@@ -23,7 +23,7 @@ export type TokenTo = { storona: SideId } | { sila: ForceId } | { kto: "gost" | 
 // storona «komu» — доверие падает у того, кому жетон положен: у той деревни, которой обещано.
 export interface TokenFail { text: string; doverie?: { storona: SideId | "komu"; v: -1 | -2 }; raspolozhenie?: -1 | -2; nedoimka?: true; reshaetSeneschal?: true }
 export type TokenId =
-  | "podat" | "lyudi_k_smotru" | "ukaz" | "otsrochka_podati" | "rost_zaimodavtsu" | "podmoga_sosedu" | "lyudi_na_gat" | "obshchiy_dozor" | "zakryt_glaza"
+  | "podat" | "lyudi_k_smotru" | "ukaz" | "otsrochka_podati" | "rost_zaimodavtsu" | "podmoga_sosedu" | "kon_sosedu" | "lyudi_na_gat" | "obshchiy_dozor" | "zakryt_glaza"
   | "zhrets_k_pokosu" | "slovo_derevnyam" | "ukrytie_k_sroku" | "mesto_gostyu" | "dolg_derevne" | "dolg_seneshalyu";
 // srok — месяц дорожки года; srokText — как срок назван в списке («по указу», «к сроку»). kartochki — карточки, которые кладут жетон; hod — ход силы.
 export interface TokenDef {
@@ -65,6 +65,12 @@ export const TOKENS: TokenDef[] = [
     id: "podmoga_sosedu", name: "подмога соседу", komu: [{ storona: "sosedi" }], komuText: "соседям", kladyot: "150 «Конь к смотру»", kartochki: ["kon_k_smotru"],
     srok: "mezhen", srokText: "межень", zakryt: ["ruki"], zakrytText: "руки на покос",
     sryv: { text: "доверие соседей вниз на два", doverie: { storona: "sosedi", v: -2 } }, slovo: "maloe",
+  },
+  // пал конь, занятый у соседа к смотру (155.1): долг соседу (ответ автора на вопрос И34, koloda.md, 11; в списке svyazi.md, 36, вида нет)
+  {
+    id: "kon_sosedu", name: "конь соседу", komu: [{ storona: "sosedi" }], komuText: "соседям", kladyot: "155 «Конь захромал»: пал занятый конь", kartochki: ["kon_zakhromal"],
+    srok: "torg", srokText: "к торгу", zakryt: ["uplata"], zakrytText: "уплата",
+    sryv: { text: "доверие соседей вниз", doverie: { storona: "sosedi", v: -1 } }, slovo: "maloe",
   },
   {
     id: "lyudi_na_gat", name: "люди на гать", komu: [{ storona: "sosedi" }], komuText: "союзу", kladyot: "136 «Гать союза»", kartochki: ["gat_soyuza"],
@@ -135,4 +141,5 @@ export const DECK_TOKENS: Record<string, TokenId | null> = {
   "условие просителю": "dolg_seneshalyu",
   "долг к торгу": "rost_zaimodavtsu",
   "обещание деревням": "slovo_derevnyam",
+  "конь соседу": "kon_sosedu",
 };
