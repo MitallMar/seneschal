@@ -1,7 +1,7 @@
 // Места владения и работы на них — данные среза «Один месяц» (задача И35; замысел — docs/design/svyazi.md, разделы 39–40, решено 28.11.2026).
 // Место — строка описи состояния 3: ступень, кто ведёт, что даёт и просит по сезонам, угроза. Работа — то, что поднимает место.
 // Нового ядра ещё нет: здесь только данные. Числа (сколько рук, сколько монет) — ручками в src/sim/balance.ts, раздел marka.
-import type { CardWhen, C3Post, DeckPlace } from "../deck";
+import type { CardWhen, C3Post, DeckPlace, PlaceShare } from "../deck";
 
 // ---------- ступень места (39.1, 39.3) ----------
 export type PlaceStep = "brosheno" | "zapushcheno" | "ispravno" | "krepko";
@@ -37,6 +37,7 @@ export interface PlaceDef {
   ugroza: PlaceThreat[];
   start: PlaceStep;
   startNote?: string;
+  dolya?: PlaceShare;        // доля на старте, если не «целиком своё»: пополам с соседом — отдача вполовину (39.1; И33б)
 }
 
 // Четырнадцать мест первого акта (39.2). id — из DECK_PLACES, не меняются.
@@ -112,6 +113,8 @@ export const PLACE_DEFS: PlaceDef[] = [
     ugroza: [], start: "brosheno",
   },
 ];
+// Доля места на старте: все четырнадцать — целиком свои; пополам место делает исход карточки (4.2 — мельница после перемера межи).
+export const placeShare = (p: PlaceDef): PlaceShare => p.dolya ?? "svoyo";
 export const placeDef = (id: DeckPlace): PlaceDef => {
   const p = PLACE_DEFS.find((x) => x.id === id);
   if (!p) throw new Error(`Нет места ${id}`);

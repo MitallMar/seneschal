@@ -430,9 +430,9 @@ test("третья пачка (И34): 19 карточек под срез «Од
     assert.ok(c.source.how === "po_zamyslu" && c.source.po, `${c.id}: по документу замысла`);
     assert.ok(c.traces.length >= 1 && c.dalshe.length >= 1, `${c.id}: следы и «дальше»`);
   }
-  // темы — из списка тем: общим карточкам про знание и вести дана тема «предания и вести» (вопрос автору, koloda.md, раздел 11)
+  // темы — из списка тем; четыре общие карточки про то, как Сенешаль узнаёт, — в одиннадцатой теме «знание и следы» (ответ автора на вопрос И34; И33б)
   assert.deepEqual(THIRD.map((c) => c.theme), [
-    "niti", "sovet", "predaniya", "sovet", "predaniya", "predaniya", "sovet", "kromka", "dengi", "dengi", "dengi", "doroga", "lyudi", "sosedi", "khram", "lyudi", "lyudi", "dvory", "kromka",
+    "niti", "znanie", "znanie", "sovet", "znanie", "znanie", "sovet", "kromka", "dengi", "dengi", "dengi", "doroga", "lyudi", "sosedi", "khram", "lyudi", "lyudi", "dvory", "kromka",
   ]);
   assert.deepEqual(THIRD.map((c) => c.level), [
     "stol", "stol", "stol", "stol", "stol", "stol", "peresechenie", "peresechenie", "dolzhnostnoe", "dolzhnostnoe", "stol", "stol", "stol", "stol", "lichnoe", "stol", "stol", "stol", "dolzhnostnoe",
@@ -468,7 +468,15 @@ test("144 «Просит»: таблица «что просит» — данн�
   }
   // серебро названо прямо — полем: своё дело и долг
   assert.deepEqual(c.prosby!.filter((p) => p.pole).map((p) => [p.nit, p.pole]), [["svoe_delo", { serebro: -1 }], ["dolg", { serebro: -1 }]]);
-  assert.deepEqual(c.prosby![3], { nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку" });
+  assert.deepEqual(c.prosby![3], {
+    nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку", zheton: "сруб под крышу до снега", zakryt: "sostoyanie", zakrytText: "состояние — сруб стоит", srok: "до снега",
+  });
+  // столбец «условие» (И33б): при «дать с условием» у каждой нити свой жетон — чужое слово Сенешалю, род закрытия и срок
+  assert.deepEqual(c.prosby!.map((p) => [p.zheton, p.zakryt, p.srok]), [
+    ["остаться до нови", "vozderzhanie", "до нови"], ["клин под пашню к севу", "sostoyanie", "к севу"], ["ссуда к торгу", "uplata", "к торгу"], ["сруб под крышу до снега", "sostoyanie", "до снега"],
+    ["двор на земле к севу", "sostoyanie", "к севу"], ["родич на месте до осени", "sostoyanie", "до осени"], ["долг к торгу", "uplata", "к торгу"],
+  ]);
+  assert.equal(new Set(c.prosby!.map((p) => p.zheton)).size, 7);
   // только у этой карточки
   assert.deepEqual(nums(DECK.filter((x) => x.prosby)), [144]);
 });

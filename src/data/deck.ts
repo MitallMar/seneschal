@@ -2,7 +2,7 @@
 // Здесь только данные: движка событий ещё нет. Карточка — одна завязка со слотами; генератор подставит людей, место и время,
 // а натура того, кто решает, двинет выбор. id — будущие ключи сохранений: не менять.
 import type { PoleKey, Want, Hold, Channel, ThreadId, HolderRole, LinkGroup } from "./types";
-import type { Force } from "./forces";
+import type { Force, SecretId } from "./forces";
 import type { Clarity } from "./threads";
 import { u, naNiti, shkala, SCALE_FORCE, type Cond, type Usl } from "./conditions";
 
@@ -47,11 +47,12 @@ export const CARD_WHEN: Record<CardWhen, string> = {
 };
 // Темы колоды акта 1 (koloda.md, раздел 2): первая пачка закрывает восемь из десяти, вторая — «дорогу» и «метки».
 // Три раздела второй пачки стоят вне десяти тем: ступени нитей, ходы сил с опорами и соседи по Талице.
-export type CardTheme = "zemlya" | "dvory" | "kromka" | "khram" | "dengi" | "doroga" | "lyudi" | "sovet" | "metki" | "predaniya" | "niti" | "sily" | "sosedi";
+export type CardTheme = "zemlya" | "dvory" | "kromka" | "khram" | "dengi" | "doroga" | "lyudi" | "sovet" | "metki" | "predaniya" | "niti" | "sily" | "sosedi" | "znanie";
 export const CARD_THEMES: Record<CardTheme, string> = {
   zemlya: "земля и межи", dvory: "дворы — уходят и приходят", kromka: "кромка и зверь", khram: "храм и обряд", dengi: "деньги, подать, долги",
   doroga: "дорога, перевоз, торг", lyudi: "люди и семьи", sovet: "совет и суд", metki: "метки", predaniya: "предания и вести",
   niti: "ступени нитей", sily: "ходы сил и опоры", sosedi: "соседи по Талице",
+  znanie: "знание и следы", // одиннадцатая тема: как Сенешаль узнаёт — свои уши, молва, следы, книги (ответ автора на вопрос И34)
 };
 // Сила за карточкой (koloda.md, 7.0, поле «Сила»): чей это ход или кто стоит за карточкой. hod — номер хода силы (src/data/forces.ts, moves),
 // opora — id её опоры; «lyubaya» — любая сила (так пишут соглядатаи). text — оговорка словами карточки.
@@ -106,11 +107,43 @@ export interface CardKnow { kak: KnowKind; o?: string; chto: string; kanal?: Cha
 export interface CardFame { v: 1 | -1; slovo?: string }
 // Человек: поправка весов (желание или удержка, вверх или вниз), переход между кругами населения (naselenie.md) или уход — марка теряет человека.
 // kto — слот карточки, «Сенешаль» или человек словами карточки.
-export type PersonChange = "vesy" | "krug" | "ukhod";
-export const PERSON_CHANGES: Record<PersonChange, string> = { vesy: "поправка весов", krug: "переход между кругами", ukhod: "уход: марка теряет человека" };
+export type PersonChange = "vesy" | "krug" | "ukhod" | "cherta";
+export const PERSON_CHANGES: Record<PersonChange, string> = {
+  vesy: "поправка весов", krug: "переход между кругами", ukhod: "уход: жив и может вернуться", cherta: "черта из мешка",
+};
 export type Circle = "blizhnie" | "vidnye" | "ostalnye";
 export const CIRCLES: Record<Circle, string> = { blizhnie: "ближние", vidnye: "видные", ostalnye: "остальные" };
-export interface CardPerson { kto: string; chto: PersonChange; want?: Want; hold?: Hold; v?: 1 | -1; kuda?: Circle }
+// cherta — человек получает черту из мешка (trait); поправка весов рядом с ней — только при условии esli: «место» вверх — у честолюбивого (И33б).
+export interface CardPerson { kto: string; chto: PersonChange; want?: Want; hold?: Hold; v?: 1 | -1; kuda?: Circle; trait?: string; esli?: PoleKey }
+// Поля исхода по ответам автора на вопросы И33а и И34 (задача И33б; koloda.md, 9.1 и 11).
+// Здоровье: кто и что — ранен (черта здоровья из src/data/health.ts), слёг на срок или погиб; ili — «или» второй человек (роженица или ребёнок);
+// izredka — изредка, случаем, выходит хуже. Погиб — не уход: ушедший жив и может вернуться.
+export type HealthBlow = "ranen" | "slyog" | "pogib";
+export const HEALTH_BLOWS: Record<HealthBlow, string> = { ranen: "ранен", slyog: "слёг на срок", pogib: "погиб" };
+export interface CardHealth { kto: string; ili?: string; chto: HealthBlow; trait?: string; izredka?: "pogib" }
+// Достаток двора на роли — на ступень вниз (naselenie.md, 1): скот и кони отдельно не считаются. prichina — что ложится на весы главы двора;
+// peshiy — пал конь служилого: он пеший до покупки, конных к смотру меньше.
+export interface CardWealth { kto: string; v: -1; prichina?: "zver"; peshiy?: true }
+// Доля места (svyazi.md, 39.1): целиком своё или пополам с соседом — пополам отдача вполовину, пока не откупили или межу не перемерили.
+export type PlaceShare = "svoyo" | "popolam";
+export const PLACE_SHARES: Record<PlaceShare, string> = { svoyo: "целиком своё", popolam: "пополам с соседом" };
+// Зверь у деревни (svyazi.md, 43.3): до срока набег и карточки зверя у этой деревни выпадают чаще, весом; натиск марки не меняется.
+export interface CardRaid { derevnya: "derevnya" | "nizhnyaya" | "verkhnyaya"; do: string }
+// Сведение силы о марке становится правдой; zheton — жетон, который пересчитывается по правде.
+export interface CardIntel { sila: ForceId; o: string; pravda: true; zheton?: string }
+// Спрятанное — запас по правде и по докладу (svyazi.md, 44.3): кто прячет и что стало — растёт, открыто, ушло в паёк, продано (недостача) или списано.
+export type HiddenMove = "rastyot" | "otkryto" | "v_payok" | "nedostacha" | "spisano";
+export const HIDDEN_MOVES: Record<HiddenMove, string> = {
+  rastyot: "спрятанное растёт: запас по правде больше, чем в докладе", otkryto: "спрятанное открыто: доклад сходится с правдой", v_payok: "спрятанное уходит в паёк",
+  nedostacha: "правда меньше, спрятанное не растёт: недостача", spisano: "недостачу списали: в книге сходится, правды не искали",
+};
+export interface CardHidden { kto: string; chto: HiddenMove }
+// Тайна Сенешаля — род из словаря тайн (forces.ts, SENESCHAL_SECRETS; sily.md, 7.4); znaet — кто ещё знает, слотами карточки.
+export interface CardSecret { id: SecretId; znaet?: string[] }
+// Рамка (svyazi.md, 25): право из словаря прав и ступень, куда оно сдвинуто, — или «по этому делу» (poDelu), когда право карточка не называет; nadzor — кто за кем смотрит.
+export type FrameRight = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom";
+export type FrameStep = "sam" | "krupnoe" | "vsyo";
+export interface CardFrame { komu?: string; pravo?: FrameRight; stupen?: FrameStep; poDelu?: true; nadzor?: { kto: string; za: string } }
 
 // ---------- словарь ролей (svyazi.md, 11.2): слот → род и условие поиска человека ----------
 // Шесть родов: где сборщик ищет человека на роль (8.3).
@@ -332,7 +365,8 @@ export interface CardOutcome {
   slovo?: 1 | -1 | "zalog";
   otnosheniya?: { kto: string; v: 1 | -1 }[];
   likho?: 1 | -1;
-  nit?: { nit: ThreadId; step?: string; kak?: "spit" | "stoit" | "vniz" }; // вариант открывает или двигает нить; kak — нить засыпает, стоит или шагает вниз
+  // вариант открывает или двигает нить; kak — нить засыпает, стоит или шагает вниз; u — у кого нить, если не у человека на роли: «пропавший» — у родни (И33б)
+  nit?: { nit: ThreadId; step?: string; kak?: "spit" | "stoit" | "vniz"; u?: string };
   trait?: string;                          // вариант даёт черту из мешка
   delo?: DealId;                           // вариант — отдельное дело Сенешаля
   zheton?: string;                         // жетон обязательства на дорожке года
@@ -353,6 +387,15 @@ export interface CardOutcome {
   znanie?: CardKnow;
   slava?: CardFame;
   chelovek?: CardPerson;
+  // Поля из ответов автора (И33б): здоровье; достаток двора; доля места; зверь у деревни; сведение силы; спрятанное; тайна Сенешаля; рамка.
+  zdorovye?: CardHealth;
+  dostatok?: CardWealth;
+  dolya?: { mesto: DeckPlace; chto: PlaceShare };
+  nabeg?: CardRaid;
+  svedenie?: CardIntel;
+  spryatannoe?: CardHidden;
+  tayna?: CardSecret;
+  ramka?: CardFrame;
 }
 // Вариант. words — слова карточки «кому по душе», likes — они же метками словаря (собирает v()).
 // derzhit — какие удержки против варианта (svyazi.md, 9.2): совесть — по умолчанию у вариантов «по душе лукавым»; страх — за вариант можно ответить;
@@ -367,7 +410,11 @@ export interface CardTrace { gde: Channel[]; text: string; yasnost?: Clarity; no
 // zametka — строка «дальше» словами остаётся заметкой: ни карточки, ни нити за ней нет (10.3).
 export interface CardNext { text: string; card?: string; nit?: ThreadId; step?: string; budet?: string; zametka?: true }
 // Просьба по нити (144 «Просит»; koloda.md, 10.1): на какой ступени нити человек идёт к Сенешалю, чего просит и чего стоит «дать»; pole — цена полем, где она названа прямо.
-export interface CardAsk { nit: ThreadId; step: string; prosit: string; stoit: string; pole?: OutcomeFields }
+// zheton, zakryt и srok — столбец «условие»: при «дать с условием» у каждой нити свой жетон — чужое слово Сенешалю (svyazi.md, 32.4), чем закрыть и срок.
+export interface CardAsk {
+  nit: ThreadId; step: string; prosit: string; stoit: string; pole?: OutcomeFields;
+  zheton: string; zakryt: "uplata" | "ruki" | "sostoyanie" | "vozderzhanie"; zakrytText: string; srok: string;
+}
 // Повод правки (163 «Правка чернилами»; koloda.md, 10.3): условие словаря поводов, что стоит в строке книги — {запись} — и что под правкой.
 // Поводов несколько — берётся первый по порядку списка: он самый тяжёлый.
 export interface CardCause { usl: Cond; povod: string; zapis: string[]; zapisText: string; pod: string }
@@ -449,10 +496,10 @@ const byDoc = (po: string, ...texts: number[]): DeckCard["source"] => ({ how: "p
 const shk = (scale: ForceScaleId, v: 1 | -1): CardScaleMove => ({ sila: SCALE_FORCE[scale], scale, v });
 const up = (kto: string): { kto: string; v: 1 } => ({ kto, v: 1 });
 const down = (kto: string): { kto: string; v: -1 } => ({ kto, v: -1 });
-// Ветви развилки: vt — поля или ничего (null); vq — вопрос автору; vc — дальше решает карточка. Последним — кому ветвь по душе.
+// Ветви развилки: vt — поля или ничего (null); vc — дальше решает карточка. Последним — кому ветвь по душе.
+// Ветвь, которая не легла в поля, пишется записью с vopros из BRANCH_QUESTIONS; сейчас таких нет: все вопросы закрыты ответами автора (И33б).
 const po = (list?: CardLike[]): { po?: CardLike[] } => (list ? { po: list } : {});
 const vt = (text: string, pole: OutcomeFields | null, likes?: CardLike[]): CardBranch => ({ text, ...po(likes), ...(pole ? { pole } : { nichego: true }) });
-const vq = (text: string, vopros: BranchQuestion, likes?: CardLike[]): CardBranch => ({ text, ...po(likes), vopros });
 const vc = (text: string, card: string, likes?: CardLike[]): CardBranch => ({ text, ...po(likes), card });
 // Знание: след (ясный, сразу) и раскрытие; слава марки; лихо не ниже ступени и вес на ступенях над ней.
 const sled = (chto: string, o?: string, extra: Omit<CardKnow, "kak" | "chto" | "o"> = {}): CardKnow => ({ kak: "sled", ...(o ? { o } : {}), chto, ...extra });
@@ -521,7 +568,7 @@ export const DECK: DeckCard[] = [
     reshaet: roli("мельник", "староста"),
     variants: [
       v("Держаться ряда", ["порядок"], "помол идёт, спор тлеет", { faktura: true }),
-      v("Перемерить межу", ["новое"], "серебро, а исход может оказаться не в пользу владения", { serebro: -1, otlozhen: [{ esli: [u.mir("sluchay")], text: "исход может оказаться не в пользу владения", vetvi: [vt("межа легла в пользу владения", null), vq("не в пользу владения", "zemlya")] }] }),
+      v("Перемерить межу", ["новое"], "серебро, а исход может оказаться не в пользу владения", { serebro: -1, otlozhen: [{ esli: [u.mir("sluchay")], text: "исход может оказаться не в пользу владения", vetvi: [vt("межа легла в пользу владения", null), vt("не в пользу владения", { dolya: { mesto: "melnitsa", chto: "popolam" } })] }] }),
       v("Откупить их половину", ["выгода", "покой", "основа"], "серебра много, мельница целиком своя", { serebro: -2 }),
     ],
     traces: [tr("zhaloba", "мельник придерживает чужой помол"), tr("mesto", "очередь у мельницы")],
@@ -667,7 +714,7 @@ export const DECK: DeckCard[] = [
     reshaet: DOSHLO,
     variants: [
       v("Удвоить дозор на берегу", ["порядок"], "люди и сено", { seno: "сено дозору", ruki: { kto: "дозор на берегу" } }),
-      v("Ловчему идти по следу", ["смелость"], "можно найти лёжку, можно потерять человека", { otlozhen: [{ esli: [u.mir("sluchay")], text: "можно найти лёжку, можно потерять человека", vetvi: [vt("нашли лёжку", { znanie: sled("лёжка зверя") }), vt("потеряли человека", { chelovek: { kto: "человек ловчего", chto: "ukhod" } })] }] }),
+      v("Ловчему идти по следу", ["смелость"], "можно найти лёжку, можно потерять человека", { otlozhen: [{ esli: [u.mir("sluchay")], text: "можно найти лёжку, можно потерять человека", vetvi: [vt("нашли лёжку", { znanie: sled("лёжка зверя") }), vt("потеряли человека", { nit: { nit: "propavshiy", u: "родня пропавшего" } })] }] }),
       v("Не поднимать шума", ["покой"], "если зверь перейдёт, спросят, кто знал", { otlozhen: [{ esli: [u.kromka("zver", { text: "зверь перейдёт лёд" })], text: "спросят, кто знал", budet: "Зверь перешёл лёд" }] }, { derzhit: ["strakh"] }),
     ],
     traces: [tr(["ushi", "prisutstvie"], "до Сенешаля доходит, только если в деревне есть свои уши или он сам там был")],
@@ -718,7 +765,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Разобраться тихо", ["осторожность", "терпение"], "может открыться, что писарь знал", { znanie: raskr("может открыться, что писарь знал", "писарь", { mozhet: true }) }),
       v("Выпороть мужика при всех", ["жёсткость"], "урок, но писарь остаётся в тени", { otnosheniya: [down("{мужик}")] }),
-      v("Списать на недогляд", ["покой"], "нить идёт дальше", { nit: { nit: "dengi", step: "привычка" } }),
+      v("Списать на недогляд", ["покой"], "нить идёт дальше", { nit: { nit: "dengi", step: "привычка" }, spryatannoe: { kto: "тот, кто списал", chto: "spisano" } }),
     ],
     traces: [tr("vedomost", "головных больше, чем убитых зверей")],
     dalshe: [],
@@ -732,7 +779,7 @@ export const DECK: DeckCard[] = [
     intro: "Стая идёт на верхнюю деревню. Если десятник уведёт людей, замок останется без стражи; не уведёт — деревня одна.",
     variants: [
       v("Вести людей в деревню", ["смелость"], "замок открыт на ночь", { ukrytie: { derevnya: "verkhnyaya", v: 1 }, ruki: { kto: "служилые десятника", do: "на ночь" } }),
-      v("Собрать деревню за тын замка", ["порядок"], "скот и дворы под зверем", { otlozhen: [{ esli: [u.mir("sluchay")], text: "скот и дворы под зверем", vetvi: [vt("зверь прошёл мимо", null), vq("скот и дворы под зверем", "skot")] }] }),
+      v("Собрать деревню за тын замка", ["порядок"], "скот и дворы под зверем", { otlozhen: [{ esli: [u.mir("sluchay")], text: "скот и дворы под зверем", vetvi: [vt("зверь прошёл мимо", null), vt("скот и дворы под зверем", { dostatok: { kto: "один-два двора деревни", v: -1, prichina: "zver" } })] }] }),
       v("Звать бывалых", ["осторожность"], "серебро вперёд, их слово — их цена", { serebro: -1 }),
     ],
     traces: [tr("mesto", "после набега уходят дворы")],
@@ -748,7 +795,7 @@ export const DECK: DeckCard[] = [
     reshaet: roli("старший"),
     variants: [
       v("Поддержать жреца", ["вера"], "бабы шепчут тайком", { faktura: true }),
-      v("Не мешать", ["покой"], "жрец в обиде, лесные могут услышать", { otnosheniya: [down("{жрец}")], otlozhen: [{ esli: [u.mir("sluchay")], text: "лесные могут услышать", vetvi: [vt("не услышали", null), vq("лесные услышали", "smysl")] }] }),
+      v("Не мешать", ["покой"], "жрец в обиде, лесные могут услышать", { otnosheniya: [down("{жрец}")], otlozhen: [{ esli: [u.mir("sluchay")], text: "лесные могут услышать", vetvi: [vt("не услышали", null), vt("лесные услышали", { otnosheniya: [up("лесные")] })] }] }),
       v("Звать ловчего рассудить, что лес любит", ["новое"], "спорно", { faktura: true }),
     ],
     traces: [tr("mesto", "ленточки на кустах у кромки")],
@@ -1020,8 +1067,8 @@ export const DECK: DeckCard[] = [
     decides: "муж",
     reshaet: roli("муж"),
     variants: [
-      v("Пустить туллью", ["любопытство", "смелость"], "обошлось — доверие к туллам растёт, беда — винят туллов", { otlozhen: [{ esli: [u.mir("sluchay")], text: "обошлось — доверие к туллам растёт, беда — винят туллов", vetvi: [vt("обошлось — доверие к туллам растёт", { otnosheniya: [up("туллы")] }), { text: "беда — винят туллов", pole: { otnosheniya: [down("туллы")] }, vopros: "zdorovye" }] }] }),
-      v("Ждать повитуху", ["обычай", "страх"], "роды без помощи, опасно для роженицы и ребёнка (zdorovye.md)", { otlozhen: [{ esli: [u.mir("sluchay")], text: "роды без помощи, опасно для роженицы и ребёнка (zdorovye.md)", vetvi: [vt("обошлось", null), vq("беда с роженицей или ребёнком", "zdorovye")] }] }),
+      v("Пустить туллью", ["любопытство", "смелость"], "обошлось — доверие к туллам растёт, беда — винят туллов", { otlozhen: [{ esli: [u.mir("sluchay")], text: "обошлось — доверие к туллам растёт, беда — винят туллов", vetvi: [vt("обошлось — доверие к туллам растёт", { otnosheniya: [up("туллы")] }), vt("беда — винят туллов", { otnosheniya: [down("туллы")], zdorovye: { kto: "роженица", ili: "ребёнок", chto: "slyog", izredka: "pogib" } })] }] }),
+      v("Ждать повитуху", ["обычай", "страх"], "роды без помощи, опасно для роженицы и ребёнка (zdorovye.md)", { otlozhen: [{ esli: [u.mir("sluchay")], text: "роды без помощи, опасно для роженицы и ребёнка (zdorovye.md)", vetvi: [vt("обошлось", null), vt("беда с роженицей или ребёнком", { zdorovye: { kto: "роженица", ili: "ребёнок", chto: "slyog", izredka: "pogib" } })] }] }),
       v("Звать знахарку", ["вера"], "своя, деревенская, но жрец косится", { faktura: true }),
     ],
     traces: [],
@@ -1217,7 +1264,8 @@ export const DECK: DeckCard[] = [
     sila: { sila: "ratsha", hod: 4, text: "Ратша, ход 4 «Скупить долги»: заимодавец с ним в доле (sily.md, 15.6)" },
     where: [], outside: "stavka", when: "torg", kogda: "srok",
     who: [slot("заимодавец"), slot("староста"), tolpa("должники из деревни", "derevni")],
-    usl: [u.khozyaystvo("dolgi", { text: "долги людей марки у прежних кредиторов" }), likhoOt("шалят")],
+    // лихо не ниже «шалят» — или карточка выходит открытым лицом хода Ратши 4 «Скупить долги»: ход идёт по повестке силы (И33б)
+    usl: [u.khozyaystvo("dolgi", { text: "долги людей марки у прежних кредиторов" }), u.ili(likhoOt("шалят"), u.sila("khod", { sila: "ratsha", hod: 4 }))],
     ves: likhoVes("воруют"),
     intro: "На торгу заимодавец скупает у прежних кредиторов долги людей марки — за дрова, соль, семена. Платит щедро, а держать будет сам.",
     reshaet: roli("староста"),
@@ -1278,7 +1326,7 @@ export const DECK: DeckCard[] = [
     ves: likhoVes("лихие люди"),
     intro: "Перед податью лицо лиха приходит с глазу на глаз: «Не мешай нам на дороге — и к торгу у тебя будет серебро».",
     variants: [
-      v("Взять долю", ["выгода", "лукавство"], "серебро — приход; круто против души Сенешаля — тягота; это его тайна; гнездо под крышей", { serebro: 1, tyagota: true }, { derzhit: ["strakh"] }),
+      v("Взять долю", ["выгода", "лукавство"], "серебро — приход; круто против души Сенешаля — тягота; это его тайна; гнездо под крышей", { serebro: 1, tyagota: true, tayna: { id: "dolya_u_likha" } }, { derzhit: ["strakh"] }),
       v("Отказать и молчать", ["покой"], "лицо лиха знает, что Сенешаль знает", { faktura: true }),
       v("Отказать и взять его", ["жёсткость", "правда"], "облава; если это была ловушка Ратши, она лопнула; лихо падает", { likho: -1 }),
       v("Сделать вид, что согласен, и выследить", ["лукавство", "смелость"], "улика на того, кто стоит за ним; сорвётся — донос уйдёт первым", { otlozhen: [{ esli: [u.mir("sluchay")], text: "сорвётся — донос уйдёт первым", vetvi: [vt("не сорвалось", null), vt("сорвётся — донос уйдёт первым", { shkala: [shk("podozrenie", 1)] })] }], znanie: sled("улика на того, кто стоит за ним", "вожак", { naruzhu: true }) }, { derzhit: ["strakh"] }),
@@ -1316,7 +1364,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v(
         "Приписать", ["лукавство", "выгода"], "по книге испытание сходится; тайна Сенешаля; ревизор найдёт — пеня и опала",
-        { otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "ревизор найдёт приписку" })], text: "пеня и опала", card: "schyot_dvorov_na_meste" }] }, { derzhit: ["strakh"] },
+        { tayna: { id: "lozh_v_otpiske", znaet: ["писарь"] }, otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "ревизор найдёт приписку" })], text: "пеня и опала", card: "schyot_dvorov_na_meste" }] }, { derzhit: ["strakh"] },
       ),
       v("Счесть честно", ["правда"], "дворов не хватает, приговор строже, тайны нет", { faktura: true }),
       v("Срочно посадить пришлых на пустые дворы", ["смелость", "основа"], "люди без отбора — лихо, избы «до разбора»", { likho: 1, otlozhen: [{ esli: [], text: "избы «до разбора»", card: "izba_do_razbora" }] }),
@@ -1402,8 +1450,8 @@ export const DECK: DeckCard[] = [
     povod: "Эпизод дела «В Ваделу» или обоза марки",
     intro: "Ночью в круг саней зашёл зверь, конь рвётся с привязи. По обычаю обозников держат огонь и рогатину, а не коней, и за конём в темноту не бегают.",
     variants: [
-      v("Держать круг", ["порядок", "осторожность"], "коня может не стать, люди целы", { otlozhen: [{ esli: [u.mir("sluchay")], text: "коня может не стать, люди целы", vetvi: [vt("конь цел", null), vq("коня не стало", "skot")] }] }),
-      v("Бежать за конём", ["смелость", "вспыльчивость"], "конь цел — или человек порван", { otlozhen: [{ esli: [u.mir("sluchay")], text: "конь цел — или человек порван", vetvi: [vt("конь цел", null), vq("человек порван", "zdorovye")] }] }),
+      v("Держать круг", ["порядок", "осторожность"], "коня может не стать, люди целы", { otlozhen: [{ esli: [u.mir("sluchay")], text: "коня может не стать, люди целы", vetvi: [vt("конь цел", null), vt("коня не стало", { dostatok: { kto: "хозяин коня", v: -1, peshiy: true } })] }] }),
+      v("Бежать за конём", ["смелость", "вспыльчивость"], "конь цел — или человек порван", { otlozhen: [{ esli: [u.mir("sluchay")], text: "конь цел — или человек порван", vetvi: [vt("конь цел", null), vt("человек порван", { zdorovye: { kto: "тот, кто бежал за конём", chto: "ranen", trait: "staraya_rana", izredka: "pogib" } })] }] }),
       v("Разжечь второй костёр", ["новое", "страх"], "зверь отходит, дров до утра не хватит", { faktura: true }),
       v("Сенешаль встаёт с рогатиной сам", ["гордость", "смелость"], "люди видят старую выучку (koncept-3.md, 13.3)", { faktura: true }),
     ],
@@ -1419,7 +1467,7 @@ export const DECK: DeckCard[] = [
     intro: "Корчмарь хочет при перевозе гостиный двор: возы ночуют, вести идут, марке пошлина. Просит лес с делянки и льготу на два года.",
     variants: [
       v("Дать лес и льготу", ["новое", "выгода"], "место «корчма» поднимается, проезжих больше — добрая слава места; без присмотра корчма растит лихо", { likho: 1, mesto: { mesto: "korchma", v: 1 }, slava: { v: 1 } }),
-      v("Дать, но под присмотром десятника", ["порядок", "основа"], "лихо не растёт; корчмарь в обиде на надзор", { otnosheniya: [down("{корчмарь}")], mesto: { mesto: "korchma", v: 1 } }),
+      v("Дать, но под присмотром десятника", ["порядок", "основа"], "лихо не растёт; корчмарь в обиде на надзор", { ramka: { nadzor: { kto: "десятник", za: "корчмарь" } }, otnosheniya: [down("{корчмарь}")], mesto: { mesto: "korchma", v: 1 } }),
       v("Отказать", ["обычай", "покой"], "староста доволен: чужих меньше", { otnosheniya: [up("{староста}")] }),
       v("Строить на казну и сдать корчмарю", ["выгода", "основа"], "серебро — большая трата; доход марке, корчмарь — в найме", { serebro: -2, mesto: { mesto: "korchma", v: 1 } }),
     ],
@@ -1439,7 +1487,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Сначала служилых к смотру", ["порядок"], "сев опаздывает", { ruki: { kto: "деревня", do: "пока служилых везут к смотру" } }),
       v("Сначала сев", ["забота", "основа"], "к смотру опоздали — грозит недоимка", { zhetonHod: { zheton: "люди к смотру", chto: "ugroza" } }),
-      v("Вязать плоты", ["новое", "смелость"], "руки на день, плот может перевернуться", { ruki: { kto: "руки", do: "на день" }, otlozhen: [{ esli: [u.mir("sluchay")], text: "плот может перевернуться", vetvi: [vt("плоты дошли", null), vq("плот перевернулся", "zdorovye")] }] }),
+      v("Вязать плоты", ["новое", "смелость"], "руки на день, плот может перевернуться", { ruki: { kto: "руки", do: "на день" }, otlozhen: [{ esli: [u.mir("sluchay")], text: "плот может перевернуться", vetvi: [vt("плоты дошли", null), vt("плот перевернулся", { zdorovye: { kto: "люди на плоту", chto: "slyog", izredka: "pogib" } })] }] }),
       v("Ждать, пока спадёт", ["покой", "терпение"], "опоздали понемногу всюду", { zhetonHod: { zheton: "люди к смотру", chto: "ugroza" }, ruki: { kto: "деревня" } }),
     ],
     traces: [tr("mesto", "возы на берегу")],
@@ -1518,7 +1566,7 @@ export const DECK: DeckCard[] = [
       ),
       v("Поверить книге", ["порядок"], "недостачу пишут на ключника, он в обиде", { otnosheniya: [down("{ключник}")] }),
       v("Поверить ключнику", ["свои"], "писарь в обиде: книгу не уважают", { otnosheniya: [down("{писарь}")] }),
-      v("Списать на мышей и сырость", ["покой", "мир"], "если крали, крадут дальше — лихо растёт слегка", { likho: 1, otlozhen: [{ esli: [u.nit("idyot", { rol: "помощник", nit: "dengi", text: "если крали" })], text: "крадут дальше — лихо растёт слегка" }] }),
+      v("Списать на мышей и сырость", ["покой", "мир"], "если крали, крадут дальше — лихо растёт слегка", { likho: 1, spryatannoe: { kto: "ключник", chto: "spisano" }, otlozhen: [{ esli: [u.nit("idyot", { rol: "помощник", nit: "dengi", text: "если крали" })], text: "крадут дальше — лихо растёт слегка" }] }),
     ],
     traces: [tr("vedomost", "ведомость не сходится"), tr("ushi", "помощник выносит мешок по ночам", { note: "если крадёт он" })],
     vyshe: "Недостача больше десятой доли, или к подати не хватит.",
@@ -1603,7 +1651,7 @@ export const DECK: DeckCard[] = [
     intro: "Ключник велел рубить дрова на зиму у опушки — ближе возить. Ловчий говорит: там тропа и лёжка, рубка распугает зверя, и тот пойдёт к деревне. Бортник: там его борти. У ржавецких на месте дров рубить было негде — холм и орешник чужие. У владения лес есть, но каждый его кусок кому-то нужен.",
     reshaet: roli("ключник", "ловчий"),
     variants: [
-      v("Рубить, где велел ключник", ["выгода", "порядок"], "дров вдоволь и близко; бортник в обиде, зверь сдвигается к деревне", { otnosheniya: [down("{бортник}")], mesto: { mesto: "borti", v: -1 }, otlozhen: [{ esli: [u.mir("sluchay")], text: "зверь сдвигается к деревне", vetvi: [vt("зверь остался в лесу", null), vq("зверь сдвигается к деревне", "kromka")] }] }),
+      v("Рубить, где велел ключник", ["выгода", "порядок"], "дров вдоволь и близко; бортник в обиде, зверь сдвигается к деревне", { otnosheniya: [down("{бортник}")], mesto: { mesto: "borti", v: -1 }, otlozhen: [{ esli: [u.mir("sluchay")], text: "зверь сдвигается к деревне", vetvi: [vt("зверь остался в лесу", null), vt("зверь сдвигается к деревне", { nabeg: { derevnya: "derevnya", do: "до конца сезона" } })] }] }),
       v("Рубить дальше, за ручьём", ["осторожность", "основа"], "руки и кони на неделю дольше, дров впритык", { ruki: { kto: "руки и кони", do: "на неделю дольше" } }),
       v("Отдать решение старосте", ["мир"], "староста решит по-своему: рубить там, где не мешает его деревне", { otlozhen: [{ esli: [u.chelovek("priznak", { text: "по натуре старосты" })], text: "староста решит по-своему: рубить там, где не мешает его деревне", vetvi: [vt("рубить там, где не мешает его деревне", { rabota: { chto: "дрова", sdelana: "da" } }, ["blizkie"])] }] }),
       v("Рубить у опушки, но обойти борти", ["забота"], "бортник доволен, ловчий ворчит", { otnosheniya: [up("{бортник}"), down("{ловчий}")] }),
@@ -1645,7 +1693,7 @@ export const DECK: DeckCard[] = [
     decides: "Сенешаль после совета",
     variants: [
       v("Поговорить с ключником с глазу на глаз", ["терпение", "мир"], "нить стоит; эпизод дела", { nit: { nit: "sabotazh", kak: "stoit" } }, { razgovor: "ключник" }),
-      v("Пусть ключник сам решает, кому и сколько", ["вольность"], "ключник доволен; совет видит, что спор с Сенешалем выигрывают тихо", { otnosheniya: [up("{ключник}")] }),
+      v("Пусть ключник сам решает, кому и сколько", ["вольность"], "ключник доволен; совет видит, что спор с Сенешалем выигрывают тихо", { otnosheniya: [up("{ключник}")], ramka: { komu: "ключник", pravo: "vydacha", stupen: "sam" } }),
       v("Оставить как есть", ["покой"], "семена выдают поздно и на треть", { rabota: { chto: "выдача семян", sdelana: "napolovinu" } }),
       v("Велеть писарю записать выдачу при свидетелях", ["порядок", "жёсткость"], "семена выданы, ключник видит недоверие и в обиде", { otnosheniya: [down("{ключник}")] }),
     ],
@@ -1701,7 +1749,10 @@ export const DECK: DeckCard[] = [
     povod: "Ключник слёг за декаду до торга: нить «хворь» или рана.",
     intro: "Везти добро к торгу и платить подать — дело ключника, а он лежит в жару. Помощник просится сам: «Цены знаю, скупщиков знаю». Писарь считает лучше, но торговаться не умеет. Можно ехать и самому — тогда это дело месяца.",
     variants: [
-      v("Послать помощника", ["новое", "смелость"], "помощник вырастет или ошибётся; ключник, встав, ревнует", { otnosheniya: [down("{ключник}")], otlozhen: [{ esli: [u.mir("sluchay")], text: "помощник вырастет или ошибётся", vetvi: [vt("помощник вырастет", { chelovek: { kto: "помощник", chto: "vesy", want: "mesto", v: 1 } }), vt("ошибётся", { serebro: -1 })] }] }),
+      v("Послать помощника", ["новое", "смелость"], "помощник вырастет или ошибётся; ключник, встав, ревнует", { otnosheniya: [down("{ключник}")], otlozhen: [{ esli: [u.mir("sluchay")], text: "помощник вырастет или ошибётся", vetvi: [
+          vt("помощник вырастет", { chelovek: { kto: "помощник", chto: "cherta", trait: "nabil_ruku", want: "mesto", v: 1, esli: "chestolyubie+" } }),
+          vt("ошибётся", { serebro: -1 }),
+        ] }] }),
       v("Послать писаря", ["порядок"], "счёт верный, мёд продан по цене скупщика", { faktura: true }),
       v("Ехать самому", ["осторожность"], "дело «Осенний торг» на месяц; ключник видит, что без него справились", { delo: "osenniy_torg" }),
       v("Ждать, пока встанет", ["свои"], "торг может уйти, жетон подати под угрозой", { zhetonHod: { zheton: "подать", chto: "ugroza" } }),
@@ -1846,7 +1897,7 @@ export const DECK: DeckCard[] = [
     intro: "В описи кладовой не хватает двух мешков. Ключник пишет: «мыши и сырость». Писарь пишет за ним, не глядя.",
     reshaet: roli("писарь"),
     variants: [
-      v("Списать на мышей", ["покой"], "если взял — обошлось, нить идёт на «привычку»", { nit: { nit: "dengi", step: "привычка" } }),
+      v("Списать на мышей", ["покой"], "если взял — обошлось, нить идёт на «привычку»", { nit: { nit: "dengi", step: "привычка" }, spryatannoe: { kto: "хозяин нити", chto: "spisano" } }),
       v("Перемерить при свидетелях", ["порядок"], "если взял — суетится на проверке, нить засыпает", { nit: { nit: "dengi", kak: "spit" } }),
       v("Поставить второй ключ к кладовой", ["осторожность", "основа"], "честный обижен недоверием", { otlozhen: [{ esli: [u.nit("idyot", { rol: "ключник", nit: "dengi", net: true, text: "если честный" })], text: "честный обижен недоверием", pole: { otnosheniya: [down("{ключник}")] } }] }),
       v("Позвать кошку и молчать", ["терпение"], "через месяц видно, мыши это или нет", { otlozhen: [{ esli: [], srok: "через месяц", text: "видно, мыши это или нет" }] }),
@@ -1958,7 +2009,7 @@ export const DECK: DeckCard[] = [
     decides: "помощник",
     reshaet: roli("помощник"),
     variants: [
-      v("Прикрыть и делать за него", ["свои"], "дело идёт вполсилы, помощник растёт", { rabota: { chto: "дело сферы", sdelana: "napolovinu" }, chelovek: { kto: "помощник", chto: "vesy", want: "mesto", v: 1 } }, { derzhit: ["vernost"] }),
+      v("Прикрыть и делать за него", ["свои"], "дело идёт вполсилы, помощник растёт", { rabota: { chto: "дело сферы", sdelana: "napolovinu" }, chelovek: { kto: "помощник", chto: "cherta", trait: "nabil_ruku", want: "mesto", v: 1, esli: "chestolyubie+" } }, { derzhit: ["vernost"] }),
       v("Сказать Сенешалю", ["порядок", "прямота"], "советник в обиде на помощника", { otnosheniya: [down("советник")] }),
       v("Позвать жену и жреца", ["забота"], "советника заперли, он проспится", { nit: { nit: "pyanstvo", step: "чарка" } }),
       v("Прикрыть и ничего не делать", ["покой"], "место запущено", { rabota: { chto: "дело сферы", sdelana: "net" } }, { derzhit: ["vernost"] }),
@@ -2248,9 +2299,9 @@ export const DECK: DeckCard[] = [
     intro: "Гонец палаты: «В книге за маркой пятьдесят дворов, а не сорок четыре. Подать к осени — по книге».",
     decides: "Сенешаль",
     variants: [
-      v("Отписка с правдой", ["порядок", "правда"], "книгу могут исправить, а могут и нет; расположение чуть вверх", { shkala: [shk("raspolozhenie", 1)], otlozhen: [{ esli: [u.mir("sluchay")], text: "книгу могут исправить, а могут и нет", vetvi: [vq("книгу исправят", "svedenie"), vt("не исправят", null)] }] }),
+      v("Отписка с правдой", ["порядок", "правда"], "книгу могут исправить, а могут и нет; расположение чуть вверх", { shkala: [shk("raspolozhenie", 1)], otlozhen: [{ esli: [u.mir("sluchay")], text: "книгу могут исправить, а могут и нет", vetvi: [vt("книгу исправят", { svedenie: { sila: "svetlost", o: "дворы", pravda: true, zheton: "подать" } }), vt("не исправят", null)] }] }),
       v("Отписка с прикрасой: пустые дворы записать «ушедшими до весны»", ["лукавство"], "подать меньше, в книге палаты ложь — тайна Сенешаля; тягота", {
-        tyagota: true,
+        tyagota: true, tayna: { id: "lozh_v_otpiske" },
         otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "вскроется ложь" })], text: "расположение вниз, подозрение вверх резко", pole: { shkala: [shk("raspolozhenie", -1), shk("podozrenie", 1)] } }],
       }, { derzhit: ["strakh"] }),
       v("Промолчать и платить по книге", ["покой"], "серебро — трата", { serebro: -1 }),
@@ -2299,7 +2350,7 @@ export const DECK: DeckCard[] = [
       v("Писать «ушёл до весны» тех, кто, может, вернётся", ["мягкость"], "дворов на бумаге больше; если вскроется — ложь в книге", {
         otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "если вскроется" })], text: "ложь в книге", pole: { shkala: [shk("podozrenie", 1)] } }],
       }, { derzhit: ["sovest", "strakh"] }),
-      v("Писать не всех", ["лукавство"], "тайна Сенешаля; тягота", { tyagota: true }, { derzhit: ["strakh"] }),
+      v("Писать не всех", ["лукавство"], "тайна Сенешаля; тягота", { tyagota: true, tayna: { id: "lozh_v_otpiske" } }, { derzhit: ["strakh"] }),
       v("Тянуть с исполнением", ["покой"], "указ лежит, расположение вниз понемногу", { shkala: [shk("raspolozhenie", -1)] }),
     ],
     ispolnenie: "Писарь и старосты пишут по своим натурам: староста, что «выгораживает», забудет своих.",
@@ -2357,9 +2408,9 @@ export const DECK: DeckCard[] = [
     intro: "Палата шлёт подьячего «помогать писарю с книгами до торга». Жить ему в замке, есть за столом челяди.",
     decides: "Сенешаль",
     variants: [
-      v("Принять и показать всё", ["правда"], "подозрение падает, если нечего прятать; писарь в обиде на надзор", { otnosheniya: [down("{писарь}")], shkala: [shk("podozrenie", -1)] }),
+      v("Принять и показать всё", ["правда"], "подозрение падает, если нечего прятать; писарь в обиде на надзор", { ramka: { nadzor: { kto: "подьячий", za: "писарь" } }, otnosheniya: [down("{писарь}")], shkala: [shk("podozrenie", -1)] }),
       v("Принять и приставить к нему воспитанника", ["лукавство", "осторожность"], "видно, что он пишет", { znanie: sled("видно, что он пишет", "подьячий", { kanal: "ushi" }) }, { bezSovesti: true }),
-      v("Принять и кормить ложью", ["лукавство"], "тягота; если поймёт — беда", { tyagota: true, otlozhen: [{ esli: [u.bylo("uznali", { rol: "подьячий", text: "если поймёт" })], text: "беда" }] }, { derzhit: ["strakh"] }),
+      v("Принять и кормить ложью", ["лукавство"], "тягота; если поймёт — беда", { tyagota: true, tayna: { id: "kormil_lozhyu" }, otlozhen: [{ esli: [u.bylo("uznali", { rol: "подьячий", text: "если поймёт" })], text: "беда" }] }, { derzhit: ["strakh"] }),
       v("Отказать: «справляемся сами»", ["гордость"], "расположение вниз", { shkala: [shk("raspolozhenie", -1)] }),
     ],
     ispolnenie: "Подьячий по натуре: честный пишет, что видит; ленивый — что скажут; берущий намекает.",
@@ -2402,7 +2453,7 @@ export const DECK: DeckCard[] = [
     decides: "Сенешаль",
     variants: [
       v("Всё — на острог и отчёт по правде", ["порядок", "основа"], "острог крепче, расположение вверх", { shkala: [shk("raspolozhenie", 1)], ukrytie: { derevnya: "zamok", v: 1 } }),
-      v("Часть — на хлеб деревне", ["забота"], "отчёт приукрашен — тайна; тягота", { tyagota: true }, { derzhit: ["sovest", "strakh"] }),
+      v("Часть — на хлеб деревне", ["забота"], "отчёт приукрашен — тайна; тягота", { tyagota: true, tayna: { id: "lozh_v_otpiske" } }, { derzhit: ["sovest", "strakh"] }),
       v("Служилого поставить на дорогу, а не на стену", ["выгода"], "лихо на дороге падает, стена слабее", { likho: -1, ukrytie: { derevnya: "zamok", v: -1 } }),
       v("Отказаться в пользу соседей, которым хуже", ["мир", "щедрость"], "доверие соседей вверх, марка без помощи", { doverie: 1 }),
     ],
@@ -2481,7 +2532,7 @@ export const DECK: DeckCard[] = [
           vt("ленивого и берущего смягчит", { shkala: [shk("podozrenie", -1)] }, ["chestnost-", "pokoy"]),
           vt("честного насторожит", { shkala: [shk("podozrenie", 1)] }, ["chestnost+"]),
         ] }] }, { razgovor: "ревизор" }),
-      v("Дать посул", ["выгода", "лукавство"], "берущий возьмёт и напишет «урону нет»; тайна, тягота; всплывёт — опала", { tyagota: true, otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "всплывёт посул" })], text: "опала" }] }, { derzhit: ["strakh"] }),
+      v("Дать посул", ["выгода", "лукавство"], "берущий возьмёт и напишет «урону нет»; тайна, тягота; всплывёт — опала", { tyagota: true, tayna: { id: "posul_predstavitelyu" }, otlozhen: [{ esli: [u.sila("vskrylos", { sila: "svetlost", text: "всплывёт посул" })], text: "опала" }] }, { derzhit: ["strakh"] }),
     ],
     ispolnenie: "Натура ревизора: честный найдёт и запишет, ленивый сочтёт по книге, берущий поторгуется.",
     traces: [tr("mesto", "ревизор в замке"), tr("ushi", "его разговоры с людьми")],
@@ -2946,7 +2997,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Записать с меткой", ["порядок"], "роспись в палату; родители боятся, что заберут", { nit: { nit: "metka", step: "записан" } }),
       v("Записать «возможно»", ["осторожность"], "до пятой зимы решать не надо", { otlozhen: [{ esli: [], srok: "до пятой зимы", text: "до пятой зимы решать не надо", card: "pyataya_zima" }] }),
-      v("Не писать", ["забота", "мягкость"], "семья верна; ложь в книге владетеля — тайна Сенешаля, тягота", { otnosheniya: [up("семья")], tyagota: true, nit: { nit: "metka", step: "укрыт" } }, { derzhit: ["sovest", "strakh"] }),
+      v("Не писать", ["забота", "мягкость"], "семья верна; ложь в книге владетеля — тайна Сенешаля, тягота", { otnosheniya: [up("семья")], tyagota: true, tayna: { id: "lozh_v_otpiske" }, nit: { nit: "metka", step: "укрыт" } }, { derzhit: ["sovest", "strakh"] }),
       v("Записать и сказать родителям про полмонеты из мостового сбора", ["правда", "выгода"], "родители успокоены, палата должна семье", { nit: { nit: "metka", step: "записан" }, otnosheniya: [up("{семья}")] }, { razgovor: "семья" }),
     ],
     traces: [tr("vedomost", "роспись в книге")],
@@ -3249,13 +3300,20 @@ export const DECK: DeckCard[] = [
     ],
     povod: "У просителя нить на ступени, где решает Сенешаль: «уйти» — «Просит», «надел» — «Просит», «своё дело» — «Просит», «свой двор» — «Лес», «вернулся» — «Пришёл», «родню пристроить» — «Просит за своего», «долг» — «На крючке». Сенешаль там, куда проситель может дойти (svyazi.md, 6.2).",
     prosby: [
-      { nit: "uyti", step: "просит", prosit: "снять причину ухода: тын, суд, хлеб, место", stoit: "по причине: руки, серебро, суд" },
-      { nit: "nadel", step: "просит", prosit: "клин, что присмотрел", stoit: "клин уходит из общего; спор с соседями по полосе" },
-      { nit: "svoe_delo", step: "просит", prosit: "серебро и место: кузню, лавку, борти", stoit: "серебро — трата; место", pole: { serebro: -1 } },
-      { nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку" },
-      { nit: "vernulsya", step: "пришёл", prosit: "принять на землю", stoit: "изба или клин; спор, чья земля" },
-      { nit: "rodnya", step: "просит за своего", prosit: "место родичу — помощником, на службу", stoit: "место; другой кандидат в обиде" },
-      { nit: "dolg", step: "на крючке", prosit: "заступиться перед заимодавцем или ссудить", stoit: "серебро — трата, или ссора с заимодавцем", pole: { serebro: -1 } },
+      { nit: "uyti", step: "просит", prosit: "снять причину ухода: тын, суд, хлеб, место", stoit: "по причине: руки, серебро, суд",
+        zheton: "остаться до нови", zakryt: "vozderzhanie", zakrytText: "воздержание — не уходить", srok: "до нови" },
+      { nit: "nadel", step: "просит", prosit: "клин, что присмотрел", stoit: "клин уходит из общего; спор с соседями по полосе",
+        zheton: "клин под пашню к севу", zakryt: "sostoyanie", zakrytText: "состояние — клин распахан", srok: "к севу" },
+      { nit: "svoe_delo", step: "просит", prosit: "серебро и место: кузню, лавку, борти", stoit: "серебро — трата; место", pole: { serebro: -1 },
+        zheton: "ссуда к торгу", zakryt: "uplata", zakrytText: "уплата", srok: "к торгу" },
+      { nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку",
+        zheton: "сруб под крышу до снега", zakryt: "sostoyanie", zakrytText: "состояние — сруб стоит", srok: "до снега" },
+      { nit: "vernulsya", step: "пришёл", prosit: "принять на землю", stoit: "изба или клин; спор, чья земля",
+        zheton: "двор на земле к севу", zakryt: "sostoyanie", zakrytText: "состояние — двор сел", srok: "к севу" },
+      { nit: "rodnya", step: "просит за своего", prosit: "место родичу — помощником, на службу", stoit: "место; другой кандидат в обиде",
+        zheton: "родич на месте до осени", zakryt: "sostoyanie", zakrytText: "состояние — человек на месте", srok: "до осени" },
+      { nit: "dolg", step: "на крючке", prosit: "заступиться перед заимодавцем или ссудить", stoit: "серебро — трата, или ссора с заимодавцем", pole: { serebro: -1 },
+        zheton: "долг к торгу", zakryt: "uplata", zakrytText: "уплата", srok: "к торгу" },
     ],
     intro: "{проситель} дождался Сенешаля — у ворот, на дороге, у старосты — и мнёт шапку. Просит своё. {старший} стоит рядом и молчит: решать не ему.",
     decides: "Сенешаль",
@@ -3278,7 +3336,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по svyazi.md, 11.4 и 6.2; «Один месяц на бумаге»"),
   },
   {
-    n: 145, id: "po_sledu", name: "По следу", theme: "sovet", level: "stol", kind: "sobytie",
+    n: 145, id: "po_sledu", name: "По следу", theme: "znanie", level: "stol", kind: "sobytie",
     where: ["lyuboe"], when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц",
     who: [slot("тот, о ком след"), slot("свидетель", { text: "свой человек или тот, кто принёс след, если он есть" })],
     usl: [u.seneschal("zapis", { rol: "тот, о ком след", text: "Сенешаль вынес на стол догадку или ясный след из своих записей (svyazi.md, 14 и 16.3)" })],
@@ -3291,7 +3349,7 @@ export const DECK: DeckCard[] = [
       v("Проверить делом", ["порядок", "терпение"], "дело месяца по его сфере или месту: «Книги и счёт», осмотр, объезд; смутные следы становятся ясными; он узнаёт, что под подозрением",
         { delo: "knigi_i_schyot", znanie: sled("смутные следы становятся ясными", "тот, о ком след") }),
       v("Знать и молчать", ["лукавство"], "крючок: его нить засыпает, он служит из страха (niti.md, 1.7); тягота; у Сенешаля тайна «покрыл порок»",
-        { tyagota: true, chelovek: { kto: "тот, о ком след", chto: "vesy", hold: "strakh", v: 1 } }),
+        { tyagota: true, tayna: { id: "kryuchok" }, chelovek: { kto: "тот, о ком след", chto: "vesy", hold: "strakh", v: 1 } }),
       v("Открыть при людях", ["жёсткость", "правда"], "дело выходит громко: суд, позор — или похвала, если след добрый (запас, тайная помощь); скупой и скрытный не любят, когда при людях лезут в их запасы; если в следах навет — бьёт по Сенешалю: невиновный в обиде, слово слабеет", {
         delo: "sud_i_skhod",
         otlozhen: [{
@@ -3305,7 +3363,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по svyazi.md, 16.3; «Один месяц на бумаге»"),
   },
   {
-    n: 146, id: "svoi_ushi", name: "Свои уши", theme: "predaniya", level: "stol", kind: "sobytie",
+    n: 146, id: "svoi_ushi", name: "Свои уши", theme: "znanie", level: "stol", kind: "sobytie",
     where: ["zamok"], when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц, когда Сенешаль занят делом в замке",
     who: [slot("свой человек", { text: "челядь или воспитанник, свой у Сенешаля" })],
     usl: [u.seneschal("ushi", { rol: "свой человек", text: "у своего человека лежит след (svyazi.md, 13.1)" }), u.seneschal("gde", { mesto: "zamok", text: "Сенешаль занят делом в замке" })],
@@ -3347,7 +3405,7 @@ export const DECK: DeckCard[] = [
       v("Дослушать с глазу на глаз", ["мир", "терпение"], "подход, который работает, — нить засыпает, советник помнит, что с ним говорили как с равным; не тот — нить на «Тянет»",
         { nit: { nit: "sabotazh", kak: "spit" }, otnosheniya: [up("{советник}")] }, { razgovor: "советник" }),
       v("Отдать ему, как исполнять", ["вольность"], "права в рамке по этому делу; нить засыпает; {соперник} и совет видят: после собрания решение у Сенешаля можно переиграть",
-        { nit: { nit: "sabotazh", kak: "spit" }, otnosheniya: [down("{соперник}")] }),
+        { nit: { nit: "sabotazh", kak: "spit" }, otnosheniya: [down("{соперник}")], ramka: { komu: "советник", stupen: "sam", poDelu: true } }),
       v("Стоять на своём", ["порядок", "жёсткость"], "нить на «Тянет»; советник в обиде", { nit: { nit: "sabotazh", step: "тянет" }, otnosheniya: [down("{советник}")] }),
       v("Некогда", ["покой"], "нить на «Тянет»; обида — по его памяти: гордый помнит унижение при людях", { nit: { nit: "sabotazh", step: "тянет" } }),
     ],
@@ -3356,7 +3414,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по niti.md, 3.6; «Один месяц на бумаге»"),
   },
   {
-    n: 148, id: "posidet_s_lyudmi", name: "Посидеть с людьми", theme: "predaniya", level: "stol", kind: "sobytie",
+    n: 148, id: "posidet_s_lyudmi", name: "Посидеть с людьми", theme: "znanie", level: "stol", kind: "sobytie",
     where: ["derevnya", "korchma"], whereNote: "деревня, корчма; где сход, свадьба, поминки", when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц",
     who: [tolpa("люди места", "derevni"), slot("говорун", { text: "общительный или тот, кто чужих тайн не держит, если такой есть" })],
     usl: [
@@ -3382,7 +3440,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по koncept-3.md, 11.2; «Один месяц на бумаге»"),
   },
   {
-    n: 149, id: "obozniki_v_korchme", name: "Обозники в корчме", theme: "predaniya", level: "stol", kind: "sobytie",
+    n: 149, id: "obozniki_v_korchme", name: "Обозники в корчме", theme: "znanie", level: "stol", kind: "sobytie",
     where: ["korchma"], outside: "stavka", whereNote: "ставка, дорога, корчма марки", when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц",
     who: [slot("обозник", { text: "приезжий, старший обоза" }), tolpa("с ним возчики", "kuptsy")],
     usl: [u.seneschal("gde", { text: "Сенешаль в ставке, в дороге или в корчме марки" }), u.mir("proezzhiy", { rol: "обозник", text: "обоз в пути" })],
@@ -3500,10 +3558,10 @@ export const DECK: DeckCard[] = [
     decides: "ключник",
     reshaet: roli("ключник"),
     variants: [
-      v("Отсыпать тайком", ["основа", "осторожность"], "за спиной Сенешаля; запас «по правде» больше, чем в докладе", { khleb: "запас «по правде» больше, чем в докладе" }, { derzhit: ["vernost"] }),
-      v("Сказать Сенешалю", ["верность", "правда"], "запас открыт, куда его — решает Сенешаль", { znanie: sled("запас ключника открыт", "ключник", { kanal: "doklad" }) }),
-      v("Пустить в паёк", ["забота"], "паёк не урезают", { khleb: "паёк не урезают" }),
-      v("Продать на сторону", ["выгода", "лукавство"], "нить «деньги» — со «Соблазна» на «Первую кражу»", { nit: { nit: "dengi", step: "первая кража" } }, { derzhit: ["strakh"] }),
+      v("Отсыпать тайком", ["основа", "осторожность"], "за спиной Сенешаля; запас «по правде» больше, чем в докладе", { spryatannoe: { kto: "ключник", chto: "rastyot" } }, { derzhit: ["vernost"] }),
+      v("Сказать Сенешалю", ["верность", "правда"], "запас открыт, куда его — решает Сенешаль", { znanie: sled("запас ключника открыт", "ключник", { kanal: "doklad" }), spryatannoe: { kto: "ключник", chto: "otkryto" } }),
+      v("Пустить в паёк", ["забота"], "паёк не урезают", { spryatannoe: { kto: "ключник", chto: "v_payok" } }),
+      v("Продать на сторону", ["выгода", "лукавство"], "нить «деньги» — со «Соблазна» на «Первую кражу»", { nit: { nit: "dengi", step: "первая кража" }, spryatannoe: { kto: "ключник", chto: "nedostacha" } }, { derzhit: ["strakh"] }),
     ],
     traces: [tr("ushi", "ключ от чулана на шее", { yasnost: "smutno" }), tr("vedomost", "мешков в кладовой меньше, чем было", { yasnost: "zametno", note: "если продал" })],
     dalshe: [{ text: "145 «По следу» — открыть чулан, оставить или похвалить", card: "po_sledu" }, { text: "нить «деньги», если продал", nit: "dengi" }],
@@ -3546,7 +3604,10 @@ export const DECK: DeckCard[] = [
       v("Гнать дальше", ["смелость"], "к смотру поспеют; конь может пасть — если он занятый, долг соседу и жетон под угрозой", {
         otlozhen: [{
           esli: [u.mir("sluchay")], text: "конь может пасть — если он занятый, долг соседу и жетон под угрозой",
-          vetvi: [vt("конь дошёл", null), { text: "конь пал", pole: { zhetonHod: { zheton: "подмога соседу на покосе", chto: "ugroza" } }, vopros: "skot" }],
+          vetvi: [
+            vt("конь дошёл", null), vt("конь пал — свой: служилый пеший до покупки", { dostatok: { kto: "служилый", v: -1, peshiy: true } }),
+            vt("конь пал — занятый у соседа: долг соседу", { zheton: "конь соседу", zhetonHod: { zheton: "подмога соседу на покосе", chto: "ugroza" } }),
+          ],
         }],
       }),
       v("Оставить коня в острожке, служилого пешим", ["правда"], "на смотре решит воевода; конь цел", {
@@ -3703,17 +3764,16 @@ export const DECK: DeckCard[] = [
     reshaet: roli("ловчий"),
     variants: [
       v("Выйти на зверя", ["смелость"], "голова — в книгу головных; ловчий может быть ранен",
-        { otlozhen: [{ esli: [u.mir("sluchay")], text: "ловчий может быть ранен", vetvi: [vt("ловчий цел", null), vq("ловчий ранен", "zdorovye")] }] }),
+        { otlozhen: [{ esli: [u.mir("sluchay")], text: "ловчий может быть ранен", vetvi: [vt("ловчий цел", null), vt("ловчий ранен", { zdorovye: { kto: "ловчий", chto: "ranen", trait: "staraya_rana" } })] }] }),
       v("Запереть скот и жечь огни на тыну", ["осторожность"], "по лору сытого зверя огонь отгонит, голодного — позовёт", {
         otlozhen: [{
           esli: [u.mir("sluchay")], text: "по лору сытого зверя огонь отгонит, голодного — позовёт",
-          vetvi: [vt("сытого зверя огонь отгонит", null), vq("голодного — позовёт", "kromka")],
+          vetvi: [vt("сытого зверя огонь отгонит", null), vt("голодного — позовёт", { dostatok: { kto: "двор у тына", v: -1, prichina: "zver" } })],
         }],
       }),
       v("Звать служилых", ["порядок"], "если служилые дома, зверя отгонят; если на смотре — звать некого",
         { otlozhen: [{ esli: [u.seneschal("gde", { delo: "smotr_po_ledokhodu", text: "служилые на смотре" })], text: "если на смотре — звать некого" }] }),
-      // «корова порвана» — урон скоту: поля под него пока нет (вопрос автору, koloda.md, раздел 11; поле придёт с И33б)
-      v("Ждать утра", ["покой"], "корова порвана", { faktura: true }),
+      v("Ждать утра", ["покой"], "корова порвана", { dostatok: { kto: "двор, чья корова", v: -1, prichina: "zver" } }),
     ],
     zametki: ["Ямы вырыты — зверь в яме: голова в книгу головных, при любом варианте."],
     traces: [tr("mesto", "корова порвана"), tr("doklad", "следы стаи у тына", { note: "ловчего" })],
@@ -3727,7 +3787,7 @@ export const DECK: DeckCard[] = [
   },
   // 163 — карточка дела «Книги и счёт» под срез (koloda.md, 10.3, Ч11; задача И35)
   {
-    n: 163, id: "pravka_chernilami", name: "Правка чернилами", theme: "predaniya", level: "stol", kind: "epizod", delo: "knigi_i_schyot",
+    n: 163, id: "pravka_chernilami", name: "Правка чернилами", theme: "znanie", level: "stol", kind: "epizod", delo: "knigi_i_schyot",
     where: ["zamok"], whereNote: "замок, писарская", when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц",
     who: [
       slot("писарь", { text: "чья рука в книге" }), slot("ключник", { text: "у него бирки кладовых" }), slot("староста", { text: "если правлена раскладка дворов" }),

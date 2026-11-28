@@ -159,11 +159,11 @@ test("свои уши: семь мест службы, два — «позже»
   for (const u of START.ushi) assert.ok(!EAR_POSTS.find((e) => e.id === u.gde)!.pozzhe, `${u.kto}: место службы есть на старте`);
 });
 
-test("жетоны: пятнадцать видов — кому, срок, род закрытия, цена срыва, слово; жетоны колоды связаны с видами", () => {
+test("жетоны: шестнадцать видов — кому, срок, род закрытия, цена срыва, слово; жетоны колоды связаны с видами", () => {
   assert.deepEqual(ids(TOKEN_RODS), ["uplata", "ruki", "sostoyanie", "vozderzhanie"]);
   assert.deepEqual([Object.keys(TOKEN_STATES), Object.keys(TOKEN_WORDS)], [["lezhit", "ugroza", "zakryt", "sdvinut", "sorvan"], ["maloe", "bolshoe", "chuzhoe"]]);
-  assert.equal(TOKENS.length, 15);
-  assert.equal(new Set(ids(TOKENS)).size, 15);
+  assert.equal(TOKENS.length, 16);
+  assert.equal(new Set(ids(TOKENS)).size, 16);
   for (const t of TOKENS) {
     assert.ok(t.name && t.komuText && t.kladyot && t.srokText && t.zakrytText && t.sryv.text && tokenDef(t.id) === t, t.id);
     assert.ok(t.komu.length >= 1, `${t.id}: кому`);
@@ -201,6 +201,8 @@ test("жетоны: пятнадцать видов — кому, срок, ро
   assert.deepEqual([DECK_TOKENS["обещание деревням"], slovo.srok, slovo.zakryt, slovo.sryv.doverie, slovo.kartochki],
     ["slovo_derevnyam", "sanny_put", ["sostoyanie"], { storona: "komu", v: -2 }, ["pustye_marki_prodayut_grafam"]]);
   assert.equal(cardById("pustye_marki_prodayut_grafam").variants[0].outcome.zheton, "обещание деревням");
+  // «конь соседу» (ветвь 155.1, И33б): пал занятый конь — долг соседям, уплата к торгу
+  assert.deepEqual([DECK_TOKENS["конь соседу"], tokenDef("kon_sosedu").zakryt, tokenDef("kon_sosedu").srok], ["kon_sosedu", ["uplata"], "torg"]);
   // «долг к торгу» (53.4) — к росту заимодавцу: соль в долг до торга, закрывается на торге (54.3)
   assert.equal(DECK_TOKENS["долг к торгу"], "rost_zaimodavtsu");
   assert.equal(cardById("svoy_oboz_za_solyu").variants[3].text, "Взять соль в долг до торга");
@@ -399,7 +401,7 @@ test("ручки среза: дворы, авторитет, деньги ста
 
 test("163 «Правка чернилами»: эпизод дела «Книги и счёт»; таблица повода — данными; совесть не держит «отметить и промолчать»", () => {
   const c = cardById("pravka_chernilami");
-  assert.deepEqual([c.n, c.kind, c.delo, c.level, c.when, c.kogda, c.theme], [163, "epizod", "knigi_i_schyot", "stol", "lyuboy", "sezon", "predaniya"]);
+  assert.deepEqual([c.n, c.kind, c.delo, c.level, c.when, c.kogda, c.theme], [163, "epizod", "knigi_i_schyot", "stol", "lyuboy", "sezon", "znanie"]);
   assert.deepEqual(c.who.map((r) => r.slot), ["писарь", "ключник", "староста"]);
   for (const r of c.who) assert.ok(ROLE_WORDS.some((w) => w.slots.includes(r.slot!)), `слот {${r.slot}}`);
   for (const x of flatConds(c.usl)) checkCond(x, "163");

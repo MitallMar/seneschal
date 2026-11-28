@@ -12,7 +12,9 @@ import {
 } from "../src/data/deck";
 import { COND_RODS, COND_CHTO, STATE_WORDS, SCALE_FORCE, flatConds, u, naNiti, shkala, type Cond, type CondRod } from "../src/data/conditions";
 import { THREAD_DEFS, STEP_RODS, STEP_DECIDERS, CLARITY, threadDef, stepTraceYasnost } from "../src/data/threads";
-import { FORCES, NEIGHBORS, forceById } from "../src/data/forces";
+import { FORCES, NEIGHBORS, SENESCHAL_SECRETS, forceById } from "../src/data/forces";
+import { HEALTH_TRAITS } from "../src/data/health";
+import { PRAVA, PRAVO_STEPS } from "../src/data/marka/ramka";
 
 // Счёт разметки И33 и И33а — по первым двум пачкам (143 карточки): он записан в koloda.md, раздел 9, и остаётся историей.
 // Третья пачка (144–162, И34) написана сразу под разметку и проверяется своими тестами в конце файла; ссылки на карточки ищутся по всей колоде.
@@ -87,8 +89,8 @@ test("всякое условие — из словаря: поводы карт
   for (const { at, c } of stepConds()) checkCond(c, at);
   const deck = DECK.flatMap(cardConds);
   const steps = stepConds().map((x) => x.c);
-  // 343: у 136 «Гать союза» правкой 28.11.2026 прибавились месяцы «и весной» (И34)
-  assert.deepEqual([deck.length, steps.length], [343, 242]);
+  // 344: у 136 «Гать союза» правкой 28.11.2026 прибавились месяцы «и весной» (И34); у 45 — «или ход Ратши 4» (И33б)
+  assert.deepEqual([deck.length, steps.length], [344, 242]);
   // каждый род словаря где-то спрошен
   const all = [...FULL.flatMap(cardConds), ...steps];
   assert.deepEqual(ids(COND_RODS).filter((r) => !all.some((c) => c.rod === r)), []);
@@ -346,7 +348,9 @@ test("знание, слава марки, человек: три поля ис�
     // поправка весов — желание или удержка и сторона; переход — в круг; уход — без довесков
     if (p.chto === "vesy") assert.ok((p.want ? ids(WANTS).includes(p.want) : ids(HOLDS).includes(p.hold!)) && [1, -1].includes(p.v!), `${id}: поправка весов`);
     if (p.chto === "krug") assert.ok(CIRCLES[p.kuda!], `${id}: круг`);
-    if (p.chto !== "vesy") assert.ok(!p.want && !p.hold && p.v === undefined, `${id}: лишнее у ухода или перехода`);
+    // черта — из мешка; поправка весов рядом с ней — только при условии: «место» вверх — у честолюбивого (И33б)
+    if (p.chto === "cherta") assert.ok(BAG.some((t) => t.id === p.trait) && (!p.want || (p.esli && POLES.includes(p.esli) && p.v)), `${id}: черта человеку`);
+    if (p.chto === "krug" || p.chto === "ukhod") assert.ok(!p.want && !p.hold && p.v === undefined && !p.trait, `${id}: лишнее у ухода или перехода`);
     assert.equal(!!p.kuda, p.chto === "krug", `${id}: «куда» — только у перехода`);
   };
   const know = (id: string, c: DeckCard, z: NonNullable<CardOutcome["znanie"]>) => {
@@ -419,17 +423,31 @@ test("развилки отложенных исходов: у каждой ве
   // 52 развилки: 24 — по случаю, 28 — по натуре; ветвей 104
   assert.deepEqual([F.length, F.filter((x) => rodOf(x.d) === "sluchay").length, F.filter((x) => rodOf(x.d) === "natura").length, B.length], [52, 24, 28, 104]);
   const k = (f: (b: (typeof B)[number]["b"]) => unknown) => B.filter((x) => f(x.b)).length;
-  assert.deepEqual([k((b) => b.pole), k((b) => b.nichego), k((b) => b.card), k((b) => b.vopros)], [58, 34, 3, 10]);
+  assert.deepEqual([k((b) => b.pole), k((b) => b.nichego), k((b) => b.card), k((b) => b.vopros)], [67, 34, 3, 0]);
   // одна ветвь — только у 65.3: «староста решит по-своему»; три — у 78.3: покается, затаится или сбежит
   assert.deepEqual(F.filter((x) => x.d.vetvi!.length !== 2).map((x) => [x.id, x.d.vetvi!.length]), [["65.3", 1], ["78.3", 3]]);
   // ветви, которые не легли в поля, — вопросами автору (koloda.md, раздел 9)
   const q = (v: string) => B.filter((x) => x.b.vopros === v).map((x) => x.id);
-  assert.deepEqual(Object.keys(BRANCH_QUESTIONS).map((v) => [v, q(v)]), [
-    ["zdorovye", ["34.1", "34.2", "55.2", "57.3"]], ["skot", ["17.2", "55.1"]], ["zemlya", ["4.2"]], ["kromka", ["65.1"]], ["svedenie", ["95.1"]], ["smysl", ["18.2"]],
-  ]);
+  // десять ветвей были вопросами автору; по его ответам (И33б) все легли в поля — вопросов не осталось
+  assert.deepEqual(Object.keys(BRANCH_QUESTIONS).flatMap((v) => q(v)), []);
+  const pole = (n: number, v: number, i: number) => DECK[n - 1].variants[v - 1].outcome.otlozhen![0].vetvi![i].pole!;
+  // здоровье: роженица или ребёнок, человек порван, плот перевернулся
+  assert.deepEqual(pole(34, 2, 1).zdorovye, { kto: "роженица", ili: "ребёнок", chto: "slyog", izredka: "pogib" });
+  assert.deepEqual(pole(34, 1, 1), { otnosheniya: [{ kto: "туллы", v: -1 }], zdorovye: { kto: "роженица", ili: "ребёнок", chto: "slyog", izredka: "pogib" } });
+  assert.deepEqual(pole(55, 2, 1).zdorovye, { kto: "тот, кто бежал за конём", chto: "ranen", trait: "staraya_rana", izredka: "pogib" });
+  assert.equal(pole(57, 3, 1).zdorovye!.chto, "slyog");
+  // скот и кони — достатком двора на ступень вниз; причина «зверь» — на весах главы; конь служилого — он пеший до покупки
+  assert.deepEqual([pole(17, 2, 1).dostatok, pole(55, 1, 1).dostatok], [{ kto: "один-два двора деревни", v: -1, prichina: "zver" }, { kto: "хозяин коня", v: -1, peshiy: true }]);
+  // земля — доля места: мельница пополам с соседями; кромка — зверь у деревни до конца сезона; сведение палаты о дворах — правда
+  assert.deepEqual(pole(4, 2, 1), { dolya: { mesto: "melnitsa", chto: "popolam" } });
+  assert.deepEqual(pole(65, 1, 1), { nabeg: { derevnya: "derevnya", do: "до конца сезона" } });
+  assert.deepEqual(pole(95, 1, 0), { svedenie: { sila: "svetlost", o: "дворы", pravda: true, zheton: "подать" } });
+  // лесные услышали — доверие стороны вверх; потеряли человека — у родни нить «пропавший»; помощник вырос — черта «Набил руку»
+  assert.deepEqual(pole(18, 2, 1), { otnosheniya: [{ kto: "лесные", v: 1 }] });
+  assert.deepEqual(pole(70, 1, 0).chelovek, { kto: "помощник", chto: "cherta", trait: "nabil_ruku", want: "mesto", v: 1, esli: "chestolyubie+" });
   const vetvi = (n: number, v: number) => DECK[n - 1].variants[v - 1].outcome.otlozhen![0].vetvi!;
   assert.deepEqual(vetvi(13, 2), [
-    { text: "нашли лёжку", pole: { znanie: { kak: "sled", chto: "лёжка зверя" } } }, { text: "потеряли человека", pole: { chelovek: { kto: "человек ловчего", chto: "ukhod" } } },
+    { text: "нашли лёжку", pole: { znanie: { kak: "sled", chto: "лёжка зверя" } } }, { text: "потеряли человека", pole: { nit: { nit: "propavshiy", u: "родня пропавшего" } } },
   ]);
   assert.deepEqual(vetvi(78, 3).map((b) => [b.text, b.po]), [["покается", ["sovest"]], ["затаится", ["smelost-"]], ["сбежит", ["strakh"]]]);
   assert.deepEqual(vetvi(66, 4), [{ text: "жернов выдержал", nichego: true }, { text: "жернов треснул", pole: { mesto: { mesto: "melnitsa", v: -1 } } }]);
@@ -696,17 +714,22 @@ test("третья пачка: исходы полями, отложенные �
   }
   const pick = (f: (o: CardOutcome) => unknown) => V.filter((x) => f(x.o)).map((x) => x.id);
   const D = V.flatMap((x) => (x.o.otlozhen ?? []).map((d) => ({ id: x.id, d })));
-  // фактура — пять: «ничего не доходит», «считают слабой», «трещина остаётся трещиной», «ничего не меняется» и «корова порвана» (вопрос автору)
-  assert.deepEqual(pick((o) => o.faktura), ["149.4", "157.2", "158.3", "160.3", "162.4"]);
+  // фактура — четыре: «ничего не доходит», «считают слабой», «трещина остаётся трещиной», «ничего не меняется»; «корова порвана» — достатком двора (И33б)
+  assert.deepEqual(pick((o) => o.faktura), ["149.4", "157.2", "158.3", "160.3"]);
   assert.deepEqual([pick((o) => o.otlozhen).length, D.length], [19, 20]);
   assert.deepEqual(D.filter((x) => x.d.vetvi).map((x) => x.id), ["150.4", "151.2", "155.1", "155.2", "156.1", "156.2", "162.1", "162.2"]);
   // ветви, не лёгшие в поля: конь пал, ловчий ранен, голодного зверя огонь позовёт
-  assert.deepEqual(D.flatMap((x) => (x.d.vetvi ?? []).filter((b) => b.vopros).map((b) => [x.id, b.vopros])), [["155.1", "skot"], ["162.1", "zdorovye"], ["162.2", "kromka"]]);
+  assert.deepEqual(D.flatMap((x) => (x.d.vetvi ?? []).filter((b) => b.vopros).map((b) => [x.id, b.vopros])), []);
   // знание — у общих карточек: просьба, след, свои уши, молва, обоз; у 153 и 158 — «сказать Сенешалю»
   assert.deepEqual(pick((o) => o.znanie), ["144.5", "145.1", "145.2", "146.1", "146.2", "148.1", "148.2", "148.3", "149.1", "149.2", "153.2", "156.1", "158.4"]);
   assert.deepEqual(pick((o) => o.znanie?.kak === "raskrytie"), ["144.5", "145.1"]);
   assert.deepEqual([pick((o) => o.slava), pick((o) => o.chelovek), pick((o) => o.tyagota)], [["161.4"], ["145.3", "146.4"], ["145.3"]]);
   const out = (n1: number, v: number) => FULL[n1 - 1].variants[v - 1].outcome;
+  // три ветви и 162.4 по ответам автора (И33б): достаток двора и здоровье; пал занятый конь — жетон «конь соседу»
+  assert.deepEqual(out(162, 4).dostatok, { kto: "двор, чья корова", v: -1, prichina: "zver" });
+  assert.deepEqual(out(162, 1).otlozhen![0].vetvi![1].pole, { zdorovye: { kto: "ловчий", chto: "ranen", trait: "staraya_rana" } });
+  assert.deepEqual(out(162, 2).otlozhen![0].vetvi![1].pole, { dostatok: { kto: "двор у тына", v: -1, prichina: "zver" } });
+  assert.deepEqual(out(155, 1).otlozhen![0].vetvi!.map((b) => Object.keys(b.pole ?? {})), [[], ["dostatok"], ["zheton", "zhetonHod"]]);
   assert.deepEqual(out(161, 4).slava, { v: -1, slovo: "здесь не принимают" });
   // жетоны: условие просителю закрывается, когда он его сдержал; люди к смотру — под угрозой и сорван
   assert.deepEqual(pick((o) => o.zheton), ["144.2", "150.2", "152.4", "157.3"]);
@@ -733,3 +756,66 @@ test("третья пачка: исходы полями, отложенные �
   assert.deepEqual([...new Set(Dl.filter((d) => d.card && FULL.find((x) => x.id === d.card)!.n > 143).map((d) => d.card))], ["po_sledu", "kon_zakhromal", "noch_ottepeli", "chyornyy_den", "chasha_za_soyuz"]);
   assert.deepEqual(nums(THIRD.filter((c) => c.traces.some((t) => t.zametka))), [146, 149]);
 });
+
+// ---------- ответы автора на вопросы И33а и И34 (И33б): новые поля исхода по всей колоде ----------
+test("И33б: здоровье, достаток, спрятанное, тайна и рамка — из словарей; тема «знание и следы»; у 45 — «или ход Ратши»", () => {
+  const V = FULL.flatMap((c) => c.variants.flatMap((v, i) => {
+    const id = `${c.n}.${i + 1}`;
+    const vetvi = (v.outcome.otlozhen ?? []).flatMap((d) => [...(d.pole ? [d.pole] : []), ...(d.vetvi ?? []).flatMap((b) => (b.pole ? [b.pole] : []))]);
+    return [{ id, c, o: v.outcome as Omit<CardOutcome, "text">, gde: "исход" }, ...vetvi.map((o) => ({ id, c, o, gde: "ветвь" }))];
+  }));
+  const pick = (f: (o: Omit<CardOutcome, "text">) => unknown) => [...new Set(V.filter((x) => f(x.o)).map((x) => x.id))];
+  for (const { id, c, o, gde } of V) {
+    if (o.zdorovye) {
+      assert.ok(["ranen", "slyog", "pogib"].includes(o.zdorovye.chto) && o.zdorovye.kto, `${id}: здоровье`);
+      // ранен — с чертой здоровья, нажитой раной
+      if (o.zdorovye.trait) assert.ok(o.zdorovye.chto === "ranen" && HEALTH_TRAITS.some((t) => t.id === o.zdorovye!.trait && t.cause === "wound"), `${id}: черта здоровья`);
+    }
+    if (o.dostatok) assert.ok(o.dostatok.kto && o.dostatok.v === -1, `${id}: достаток двора`);
+    if (o.dolya) assert.ok(ids(DECK_PLACES).includes(o.dolya.mesto) && ["svoyo", "popolam"].includes(o.dolya.chto), `${id}: доля места`);
+    if (o.svedenie) assert.ok(FORCES.some((f) => f.id === o.svedenie!.sila) && o.svedenie.o, `${id}: сведение силы`);
+    if (o.spryatannoe) assert.ok(o.spryatannoe.kto && ["rastyot", "otkryto", "v_payok", "nedostacha", "spisano"].includes(o.spryatannoe.chto), `${id}: спрятанное`);
+    if (o.tayna) {
+      assert.ok(SENESCHAL_SECRETS.some((t) => t.id === o.tayna!.id), `${id}: тайна из словаря`);
+      for (const k of o.tayna.znaet ?? []) assert.ok(slotsOf(c).includes(k), `${id}: тайну знает {${k}}`);
+    }
+    if (o.ramka) {
+      if (o.ramka.pravo) assert.ok(ids(PRAVA).includes(o.ramka.pravo), `${id}: право из словаря`);
+      if (o.ramka.stupen) assert.ok(ids(PRAVO_STEPS).includes(o.ramka.stupen), `${id}: ступень права`);
+      // человек рамки — слот карточки; надзирающий бывает и не ролью: должность совета словом («под присмотром десятника», 56.2)
+      for (const k of [o.ramka.komu, o.ramka.nadzor?.za]) if (k) assert.ok(slotsOf(c).includes(k), `${id}: рамка — {${k}}`);
+      if (o.ramka.nadzor) assert.ok(slotsOf(c).includes(o.ramka.nadzor.kto) || Object.values(C3_POSTS).includes(o.ramka.nadzor.kto), `${id}: кто смотрит`);
+      assert.ok(o.ramka.nadzor || (o.ramka.stupen && (o.ramka.pravo || o.ramka.poDelu)), `${id}: рамка — право и ступень или надзор`);
+    }
+    if (o.nit?.u) assert.ok(gde === "ветвь" && o.nit.nit === "propavshiy", `${id}: нить не у человека на роли`);
+  }
+  assert.deepEqual(pick((o) => o.zdorovye), ["34.1", "34.2", "55.2", "57.3", "162.1"]);
+  assert.deepEqual(pick((o) => o.dostatok), ["17.2", "55.1", "155.1", "162.2", "162.4"]);
+  assert.deepEqual([pick((o) => o.dolya), pick((o) => o.nabeg), pick((o) => o.svedenie)], [["4.2"], ["65.1"], ["95.1"]]);
+  // спрятанное: «Чёрный день» — четыре хода запаса; списанная недостача — 16.3, 61.4, 77.1
+  assert.deepEqual(pick((o) => o.spryatannoe), ["16.3", "61.4", "77.1", "153.1", "153.2", "153.3", "153.4"]);
+  assert.deepEqual(FULL[152].variants.map((v) => v.outcome.spryatannoe!.chto), ["rastyot", "otkryto", "v_payok", "nedostacha"]);
+  assert.deepEqual(pick((o) => o.spryatannoe?.chto === "spisano"), ["16.3", "61.4", "77.1"]);
+  // тайна Сенешаля: род из словаря тайн
+  const tayny = V.filter((x) => x.o.tayna).map((x) => [x.id, x.o.tayna!.id]);
+  assert.deepEqual(tayny, [
+    ["48.1", "dolya_u_likha"], ["50.1", "lozh_v_otpiske"], ["95.2", "lozh_v_otpiske"], ["97.3", "lozh_v_otpiske"], ["100.3", "kormil_lozhyu"], ["102.2", "lozh_v_otpiske"],
+    ["105.4", "posul_predstavitelyu"], ["129.3", "lozh_v_otpiske"], ["145.3", "kryuchok"],
+  ]);
+  // тайна — у вариантов против души Сенешаля (тягота); 50.1 «Приписать» тяготы не несёт: писарь предлагает, решение — в книге
+  assert.deepEqual(pick((o) => o.tayna && !o.tyagota), ["50.1"]);
+  // рамка: право и ступень — 67.2 и 147.2; надзор — 56.2 и 100.1
+  assert.deepEqual(V.filter((x) => x.o.ramka).map((x) => [x.id, x.o.ramka]), [
+    ["56.2", { nadzor: { kto: "десятник", za: "корчмарь" } }], ["67.2", { komu: "ключник", pravo: "vydacha", stupen: "sam" }],
+    ["100.1", { nadzor: { kto: "подьячий", za: "писарь" } }], ["147.2", { komu: "советник", stupen: "sam", poDelu: true }],
+  ]);
+  // черта «Набил руку» помощнику — 82.1 и ветвь 70.1; гибель — не уход: ухода «потеряли человека» больше нет
+  assert.deepEqual(pick((o) => o.chelovek?.chto === "cherta"), ["70.1", "82.1"]);
+  assert.deepEqual(pick((o) => o.chelovek?.chto === "ukhod"), ["33.3", "78.3", "125.3", "130.1", "130.4", "143.3"]);
+  // одиннадцатая тема «знание и следы»: четыре общие карточки и 163
+  assert.deepEqual(nums(FULL.filter((c) => c.theme === "znanie")), [145, 146, 148, 149, 163]);
+  // 45: лихо не ниже «шалят» — или открытое лицо хода Ратши 4 «Скупить долги»
+  assert.deepEqual(FULL[44].usl[1], u.ili(u.likho("stupen", { slovo: "шалят", ot: true }), u.sila("khod", { sila: "ratsha", hod: 4 })));
+  assert.equal(forceById("ratsha").moves.find((m) => m.n === 4)!.name, "Скупить долги");
+});
+
