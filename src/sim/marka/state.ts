@@ -1,0 +1,302 @@
+// Опись состояния нового ядра — среза «Один месяц» (задача И36; замысел — docs/design/svyazi.md, раздел 3: 31 строка; план среза — docs/design/srez.md).
+// Здесь типы строк описи и пустое хранилище. Ядро стоит рядом с прототипом совета и ничего из него не трогает: общее — rng, util, натура, портрет, имена, здоровье, данные.
+// Состояние — простые данные без классов и часов: одно семя даёт одну и ту же опись. Числа баланса — раздел marka в src/sim/balance.ts.
+import type { C3Post, Circle, DealId, DeckPlace, ForceId, Outside, PlaceShare } from "../../data/deck";
+import type { Channel, HolderRole, Hold, PoleKey, ThreadId, Want } from "../../data/types";
+import type { Clarity } from "../../data/threads";
+import type { SecretId, SvedClarity, SvedPath } from "../../data/forces";
+import { FORCES } from "../../data/forces";
+import { PLACE_DEFS, placeShare, type PlaceStep } from "../../data/marka/places";
+import { PRAVA, type EarPost, type NakazId, type PravoId, type PravoStep } from "../../data/marka/ramka";
+import { FAME, SIDES, type FameId, type SideId, type Trust } from "../../data/marka/sides";
+import type { TokenFail, TokenId, TokenRod, TokenState, TokenTo, TokenWord } from "../../data/marka/tokens";
+import type { Derevnya, Zhivyot } from "../../data/marka/people";
+import { GOD, type Pora } from "../../data/marka/calendar";
+import type { NaturaPerson } from "../natura";
+import type { Health } from "../health";
+
+export type PersonId = string;
+export type DvorId = string;
+// Ссылка на запись журнала причин — её номер.
+export type Ref = number;
+
+// ---------- 1. время: год акта, месяц дорожки года, декада, отрезок ----------
+export const MESYATSEV = GOD.length, DEKAD = 3, OTREZKOV = 3;
+export interface Kogda { god: number; mesyats: number; dekada: number; otrezok: number }
+// Момент одним числом — для сравнения и сроков: отрезки от начала акта.
+export const schyotKogda = (k: Kogda): number => (((k.god - 1) * MESYATSEV + (k.mesyats - 1)) * DEKAD + (k.dekada - 1)) * OTREZKOV + (k.otrezok - 1);
+export const poraOf = (k: Kogda): Pora => GOD[k.mesyats - 1];
+
+// ---------- 3. места: ступень, кто ведёт, работы, освещено, гнездо лиха, доля ----------
+// velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
+export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number }
+// Что место даёт, просит и чем ему грозит беда — в данных места (PLACE_DEFS). nedostayot — что место просило в свой сезон и не получило;
+// novoe — что на месте поставлено работами: вышка, дом жреца, гостиный двор.
+export interface Mesto {
+  stupen: PlaceStep; vedut: PersonId[]; dolya: PlaceShare; raboty: Rabota[]; osveshchenoDo?: Kogda; gnezdo?: true; novoe: string[]; nedostayot: string[];
+}
+
+// ---------- 4. дворы: деревня, глава, кто в доме, достаток, льгота, ссуда и долги ----------
+export type Dostatok = "krepkiy" | "seredniy" | "bednyy";
+export const DOSTATOK_NAMES: Record<Dostatok, string> = { krepkiy: "крепкий", seredniy: "середний", bednyy: "бедный" };
+// Слово двора: глава решает по своим весам (naselenie.md, 1.2). Слово деревни — сводка по дворам, не хранится (строка 5).
+export type DvorSlovo = "derzhitsya" | "vorchit" | "sobiraetsya" | "ushyol";
+export const DVOR_SLOVA: DvorSlovo[] = ["derzhitsya", "vorchit", "sobiraetsya", "ushyol"];
+export interface Dolg { komu: PersonId; chto: string; monet: number }
+// Руки и рты считаются по людям дома. lgotaDo — год акта, в котором льгота кончается; prichiny — причины ухода (VOICE_REASONS); pust — изба стоит пустой.
+export interface Dvor {
+  id: DvorId; derevnya: Derevnya; glava?: PersonId; lyudi: PersonId[]; dostatok: Dostatok; lgotaDo?: number; ssuda?: string[]; dolgi: Dolg[];
+  slovo: DvorSlovo; prichiny: string[]; nuzhdy: string[]; pust?: true;
+}
+
+// ---------- 6–7. люди: у всех — зерно, возраст, двор, родство, происхождение, здоровье, круг; у развёрнутых — натура ----------
+export type Dom = "glava" | "zhena" | "ditya" | "starik" | "rodich" | "rabotnik";
+// Ядро человека: слова источника, полюса признаков и черты мешка, вокруг которых его растит генератор (svyazi.md, 48).
+export interface Yadro { slovo: string; polyusa: PoleKey[]; cherty: string[] }
+// zerno — зерно случайности человека: по нему натура разворачивается, когда человек понадобился (koncept-3.md, 8.4).
+// rodilsya — год акта рождения (до старта — ноль и меньше). sluzhba — слот словаря ролей или имя службы: «служилый», «истопник»; pri — при каком месте.
+// chey — чей он свой человек: первый помощник — советника; rep — представитель силы; storona — человек стороны; lor — человек лора.
+// vernost и blizost — верность Сенешалю и близость к нему (строка 9): есть у развёрнутых. net — умер или ушёл из марки.
+export interface Person {
+  id: PersonId; zerno: string; imya: string; polnoe: string; zh?: true; rodilsya: number; gde: Zhivyot; dvor?: DvorId; dom?: Dom;
+  otets?: PersonId; mat?: PersonId; suprug?: PersonId; origin: string; krug: Circle; zdorovye: Health; metka?: true;
+  sluzhba?: string; pri?: DeckPlace; kon?: true; chey?: PersonId; sila?: ForceId; rep?: string; storona?: SideId; lor?: true;
+  yadro?: Yadro; natura?: NaturaPerson; vernost?: number; blizost?: number;
+  net?: { chto: "umer" | "ushyol"; kogda: Kogda };
+}
+
+// ---------- 8. поправки весов: что сейчас сдвигает желания и удержки человека, с причиной и сроком ----------
+export interface Popravka { u: PersonId; chto: Want | Hold; v: number; prichina: string; s?: Ref; do?: Kogda }
+
+// ---------- 10. память поступков: кто, что сделал, добро или обида, вес, ссылка на журнал; rodu — крупное перешло роду ----------
+export interface Pamyat { u: PersonId; kto: PersonId; chto: string; znak: "dobro" | "obida"; ves: number; s: Ref; kogda: Kogda; rodu?: true }
+
+// ---------- 11. совет и помощники: должность → человек; до двух помощников; s — с какого времени на должности (нет — давно) ----------
+export interface Seat { post: C3Post; derevnya?: Derevnya; kto?: PersonId; pomoshchniki: [PersonId | null, PersonId | null]; s?: Kogda }
+
+// ---------- 12. рамка Сенешаля (svyazi.md, 25.6) ----------
+export interface Ramka {
+  prava: Record<PravoId, PravoStep>;
+  nakazy: { komu: PersonId; nakaz: NakazId; s: Ref }[];
+  nadzor: { kto: PersonId; za: PersonId; s: Ref }[];
+  uStola: PersonId[];
+  zaGlavnogo?: PersonId;
+}
+
+// ---------- 13. свои уши: свой человек Сенешаля и где он служит (svyazi.md, 27) ----------
+export interface Ukho { kto: PersonId; gde: EarPost; yasnost: "yasno" | "smutno" }
+
+// ---------- 15. силы: шкалы словом, представители и агенты — люди, сведения, ход месяца ----------
+// Сведение силы о марке: та же ссылка на журнал, что и след. То, что сила знала на старте, — без пути, ясности и записи.
+export interface SvedenieSily { fakt: string; yasnost?: SvedClarity; otkuda?: SvedPath; kogda?: Kogda; lozh?: true; s?: Ref }
+export interface SilaState {
+  shkaly: Record<string, string>; lyudi: Record<string, PersonId>; agenty: PersonId[]; svedeniya: SvedenieSily[];
+  khody: { n: number; kogda: Kogda; s: Ref }[]; khod?: { n: number; dekada: number };
+  vskrylos: { chto: string; s?: Ref }[]; dolgi: { chto: string; monet?: number; s?: Ref }[];
+}
+// Соседи по Талице — сторона: люди лора и что у соседей сейчас (беда, пустые хутора, съезд, спор, просьба).
+export type SosedChto = "beda" | "pustye_khutora" | "sezd" | "spor" | "prosba";
+export interface Sosedi { lyudi: Record<string, PersonId>; dela: { chto: SosedChto; marka?: string; text?: string; do?: Kogda; s?: Ref }[] }
+
+// ---------- 16. лихо: ступень, рука Сенешаля, скрытый запас при твёрдой руке, гнёзда, лица ----------
+export type Ruka = "volnitsa" | "tikho" | "strogost" | "tvyordaya";
+export const RUKA_NAMES: Record<Ruka, string> = { volnitsa: "вольница", tikho: "тихо", strogost: "строгость", tvyordaya: "твёрдая рука" };
+// stupen — номер слова в STATE_WORDS.likho: тихо, шалят, воруют, лихие люди.
+export interface Likho { stupen: number; ruka: Ruka; zapas: number; gnyozda: DeckPlace[]; litsa: { rol: HolderRole; kto: PersonId }[] }
+
+// ---------- 17. кромка: натиск, укрытие каждой деревни, книга головных ----------
+export type Ukrytie = "net" | "tyn" | "tyn_i_yamy" | "ostrog";
+export const UKRYTIYA: { id: Ukrytie; name: string }[] = [
+  { id: "net", name: "нет" }, { id: "tyn", name: "тын" }, { id: "tyn_i_yamy", name: "тын и ямы" }, { id: "ostrog", name: "острог или храм-убежище" },
+];
+// natisk — номер слова в STATE_WORDS.natisk. zver — зверь сдвинулся к деревне до срока (43.3). Головы пишутся записями журнала; здесь — долг казны по головным.
+export interface Kromka { natisk: number; ukrytie: Record<Derevnya, Ukrytie>; dolgKazny: number; zver: { derevnya: Derevnya; do: Kogda; s?: Ref }[] }
+
+// ---------- 18. жетоны (svyazi.md, 32.1) ----------
+// komu — сторона, сила, гость, сам Сенешаль или человек. srok — год и пора календаря, где важно — декада. nado — что проверяется к сроку, числами.
+export interface Zheton {
+  id: number; vid: TokenId; chto: string; komu: TokenTo | { chelovek: PersonId }; polozhil: "kalendar" | "sila" | "igrok" | "chuzhoe"; slovo: TokenWord;
+  srok: { god: number; pora: Pora; dekada?: number }; zakryt: TokenRod[]; nado?: Record<string, number>; sryv: TokenFail;
+  sostoyanie: TokenState; prichina?: string; otkuda: Ref; sdvigali?: true;
+}
+
+// ---------- 20. нити: у человека — нить, ступень, идёт или спит, декад на ступени, кто держит, кто знает, откуда ----------
+export interface NitOtkuda { chto: "cherta" | "proiskhozhdenie" | "stsenariy" | "sobytie" | "likho" | "sila" | "nit"; id?: string; s?: Ref }
+export interface Nit { u: PersonId; nit: ThreadId; stupen: number; vetv?: string; idyot: boolean; dekad: number; derzhit?: PersonId; znayut: PersonId[]; otkuda: NitOtkuda }
+
+// ---------- 21. журнал причин (svyazi.md, 5): запись на каждое событие ----------
+export type ZapisChto =
+  | { rod: "kartochka"; card: string; n: number }
+  | { rod: "nit"; nit: ThreadId; stupen: number }
+  | { rod: "khod"; sila: ForceId; n: number }
+  | { rod: "bez_kartochki"; vid: string };
+export type Reshal = { kto: "igrok" } | { kto: "chelovek"; id: PersonId } | { kto: "nikto" };
+export type Vidimost = "skryto" | "na_vidu" | "na_stole";
+// kto — люди на ролях: слот → люди. vybor — что выбрал и две-три главные гири. izmenilos — перемены по строкам описи. izZa — одна-три ссылки на прежние записи.
+// metki — слова повода, по которым запись находят условия «было раньше» без карточки: «наказан», «узнали», текст условия.
+export interface Zapis {
+  n: Ref; kogda: Kogda; gde?: DeckPlace | Outside; chto: ZapisChto; text?: string; kto: Record<string, PersonId[]>; reshal: Reshal;
+  vybor?: { variant: string; giri: { chto: string; v: number }[]; neozhidanno?: true; neSoshlis?: true };
+  izmenilos: { stroka: number; text: string }[]; izZa: Ref[]; vidimost: Vidimost; sledy: number[]; metki: string[];
+}
+
+// ---------- 22. следы: ссылка на запись журнала, канал, ясность, текст, где лежит, срок, дошёл ли ----------
+// nositel — у кого или где след лежит (svyazi.md, 13.1). iskazhenie — неверная деталь молвы: Сенешаль её не видит, пока не раскроет причину.
+export interface Sled {
+  id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace }; o?: PersonId;
+  kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string }; pogas?: true;
+}
+
+// ---------- 23. записи Сенешаля (svyazi.md, 14): что он знает ----------
+export type Znakomstvo = "chuzhoy" | "v_litso" | "znaet" | "znaet_khorosho";
+export const ZNAKOMSTVA: { id: Znakomstvo; name: string }[] = [
+  { id: "chuzhoy", name: "чужой" }, { id: "v_litso", name: "в лицо" }, { id: "znaet", name: "знает" }, { id: "znaet_khorosho", name: "знает хорошо" },
+];
+// lyudi — знакомство словом и что раскрыто сверх него: скрытые черты, пристрастие доклада. Кого в списке нет — чужой.
+// Ссылок следа на запись журнала игрок не видит: связь открывает догадка или раскрытие. proverit — пометка игрока «проверить».
+export interface Zapisi {
+  sledy: { sled: number; otKogo?: PersonId; kogda: Kogda; proverit?: true }[];
+  dogadki: { id: number; o?: PersonId; sledy: number[]; text: string; kogda: Kogda; proverit?: true }[];
+  raskryto: Ref[];
+  lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true }>;
+  mesta: Partial<Record<DeckPlace, Kogda>>;
+  sily: Record<string, { stupen: string; kogda: Kogda }>;
+  likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda };
+}
+
+// ---------- 24. тайны Сенешаля: что это и кто знает; monet — сколько серебра умолчано ----------
+export interface Tayna { id: SecretId; znayut: PersonId[]; monet?: number; s?: Ref }
+
+// ---------- 25. Сенешаль: человек с портретом; где он и чем занят; кто с ним; тягота; план месяца ----------
+export interface SeneschalState { kto: PersonId; gde: DeckPlace | Outside; delo?: DealId; sNim: PersonId[]; tyagota: number; plan: { dekada: number; delo: DealId; mesto?: DeckPlace }[] }
+
+// ---------- 26. хозяйство (svyazi.md, 44.1) ----------
+export type Zapas = "khleb" | "seno" | "serebro" | "myod" | "vosk" | "shkury" | "lesnoe";
+// Что и сколько спрятано, кем; khudoe — недостача, которую продали, а не запас на чёрный день.
+export interface Spryatano { chto: Zapas; skolko: number; kem: PersonId; khudoe?: true; s?: Ref }
+// Запас — по правде: хлеб в пудах, сено в возах, серебро в монетах, добро — мёд и воск в пудах, шкуры штуками, лесное добро возами.
+// По докладу — правда минус спрятанное. urok — подать к торгу в счёт; rost — рост заимодавцу к торгу.
+export interface Khozyaystvo { khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number }
+
+// ---------- 27. мир: погода, беды года, вести, указы, проезжие, дни, когда люди в сборе ----------
+// text — слова повода: условие с теми же словами находит именно этот факт; без слов факт подходит любому условию своего рода.
+export interface Fakt { text?: string; kogda: Kogda; do?: Kogda; s?: Ref }
+export type Sbor = "prazdnik" | "svadba" | "pominki" | "skhod";
+export interface Mir {
+  pogoda: Fakt[]; bedy: Fakt[]; vesti: Fakt[]; ukazy: Fakt[]; proezzhie: (Fakt & { kto?: PersonId })[];
+  dni: (Fakt & { chto: Sbor; gde?: DeckPlace })[]; urozhay?: "dobryy" | "khudoy";
+}
+
+// ---------- 28. очередь стола (svyazi.md, 26): дела, ждущие Сенешаля ----------
+export interface DeloStola {
+  id: number; otkuda: "okno" | "pravo" | "spor" | "vyshe" | "sled"; card?: string; zapis: Ref; polozheno: Kogda; zhdyot: boolean; do?: Kogda; reshitBezNego?: PersonId;
+}
+
+// ---------- 29. счётчик ритма: что и когда выпадало, кто давно не шагал, тихие месяцы ----------
+export interface Ritm {
+  vypadalo: Record<string, Kogda[]>; shagal: Record<PersonId, Kogda>; glavnye: Record<PersonId, number>;
+  mesyats: { skrytykh: number; epizodov: number; vybrano: number; doshlo: number; naStole: number; vidimykh: number; dobrykh: number };
+  tikhikh: number;
+}
+
+// ---------- 30. гости: помета «гость» у человека — чего и сколько ждёт ----------
+export interface Gost { kto: PersonId; rod: "svoy" | "prishlyy" | "prislannyy" | "syuzhetnyy" | "volna" | "proezzhiy"; chego: string; gde: DeckPlace; s: Kogda; do?: Kogda; slot?: string }
+
+// ---------- опись целиком ----------
+export interface Marka {
+  vremya: Kogda;                                // 1
+  semya: string;                                // 2: семя партии; зерно человека — у него самого
+  mesta: Record<DeckPlace, Mesto>;              // 3
+  dvory: Dvor[];                                // 4; слово деревни (5) выводится
+  lyudi: Record<PersonId, Person>;              // 6 и 7
+  popravki: Popravka[];                         // 8
+  otnosheniya: Record<string, number>;          // 9: между развёрнутыми, −10…10; верность и близость к Сенешалю — у человека
+  pamyat: Pamyat[];                             // 10
+  sovet: Seat[];                                // 11
+  ramka: Ramka;                                 // 12
+  ushi: Ukho[];                                 // 13
+  storony: Record<SideId, Trust | null>;        // 14
+  sily: Record<ForceId, SilaState>;             // 15
+  sosedi: Sosedi;                               // 15: соседи — сторона
+  likho: Likho;                                 // 16
+  kromka: Kromka;                               // 17
+  zhetony: Zheton[];                            // 18
+  avtoritet: number;                            // 19
+  niti: Nit[];                                  // 20
+  zhurnal: Zapis[];                             // 21
+  sledy: Sled[];                                // 22
+  zapisi: Zapisi;                               // 23
+  tayny: Tayna[];                               // 24
+  seneschal: SeneschalState;                    // 25
+  khozyaystvo: Khozyaystvo;                     // 26
+  mir: Mir;                                     // 27
+  stol: DeloStola[];                            // 28
+  ritm: Ritm;                                   // 29
+  gosti: Gost[];                                // 30
+  slava: Record<FameId, number>;                // 31: −2 «худо» … +2 «добро»
+  schyot: { lyudi: number; dvory: number; zhetony: number; sledy: number; dela: number; dogadki: number }; // выданные номера
+}
+// Строки описи (svyazi.md, 3): номер, имя и где строка лежит — поле хранилища или «выводится».
+export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?: string }[] = [
+  { n: 1, name: "время", pole: ["vremya"] }, { n: 2, name: "случай", pole: ["semya", "lyudi"] }, { n: 3, name: "места", pole: ["mesta"] },
+  { n: 4, name: "дворы", pole: ["dvory"] }, { n: 5, name: "слово деревни", pole: [], vyvoditsya: "slovoDerevni" },
+  { n: 6, name: "люди — у всех", pole: ["lyudi"] }, { n: 7, name: "люди — развёрнутые", pole: ["lyudi"] }, { n: 8, name: "поправки весов", pole: ["popravki"] },
+  { n: 9, name: "отношения", pole: ["otnosheniya", "lyudi"] }, { n: 10, name: "память поступков", pole: ["pamyat"] },
+  { n: 11, name: "совет и помощники", pole: ["sovet"] }, { n: 12, name: "рамка Сенешаля", pole: ["ramka"] }, { n: 13, name: "свои уши", pole: ["ushi"] },
+  { n: 14, name: "стороны", pole: ["storony"] }, { n: 15, name: "силы", pole: ["sily", "sosedi"] }, { n: 16, name: "лихо", pole: ["likho"] },
+  { n: 17, name: "кромка", pole: ["kromka"] }, { n: 18, name: "жетоны", pole: ["zhetony"] }, { n: 19, name: "авторитет", pole: ["avtoritet"] },
+  { n: 20, name: "нити", pole: ["niti"] }, { n: 21, name: "журнал причин", pole: ["zhurnal"] }, { n: 22, name: "следы", pole: ["sledy"] },
+  { n: 23, name: "записи Сенешаля", pole: ["zapisi"] }, { n: 24, name: "тайны Сенешаля", pole: ["tayny"] }, { n: 25, name: "Сенешаль", pole: ["seneschal"] },
+  { n: 26, name: "хозяйство", pole: ["khozyaystvo"] }, { n: 27, name: "мир", pole: ["mir"] }, { n: 28, name: "очередь стола", pole: ["stol"] },
+  { n: 29, name: "счётчик ритма", pole: ["ritm"] }, { n: 30, name: "гости", pole: ["gosti"] }, { n: 31, name: "слава марки", pole: ["slava"] },
+];
+
+const START_VREMYA: Kogda = { god: 1, mesyats: 1, dekada: 1, otrezok: 1 };
+const pustayaSila = (): SilaState => ({ shkaly: {}, lyudi: {}, agenty: [], svedeniya: [], khody: [], vskrylos: [], dolgi: [] });
+// Пустая опись: все строки на месте, людей и событий ещё нет. Места — четырнадцать, со ступенью «как в данных»; права — «как повелось».
+export function pustayaMarka(semya: string): Marka {
+  const mesta = Object.fromEntries(PLACE_DEFS.map((p): [DeckPlace, Mesto] => [p.id, { stupen: p.start, vedut: [], dolya: placeShare(p), raboty: [], novoe: [], nedostayot: [] }]));
+  return {
+    vremya: { ...START_VREMYA }, semya, mesta: mesta as Record<DeckPlace, Mesto>, dvory: [], lyudi: {}, popravki: [], otnosheniya: {}, pamyat: [], sovet: [],
+    ramka: { prava: Object.fromEntries(PRAVA.map((p) => [p.id, p.start])) as Record<PravoId, PravoStep>, nakazy: [], nadzor: [], uStola: [] },
+    ushi: [], storony: Object.fromEntries(SIDES.map((s) => [s.id, s.start])) as Record<SideId, Trust | null>,
+    sily: Object.fromEntries(FORCES.map((f) => [f.id, pustayaSila()])) as Record<ForceId, SilaState>, sosedi: { lyudi: {}, dela: [] },
+    likho: { stupen: 0, ruka: "tikho", zapas: 0, gnyozda: [], litsa: [] },
+    kromka: { natisk: 0, ukrytie: { nizhnyaya: "net", verkhnyaya: "net" }, dolgKazny: 0, zver: [] },
+    zhetony: [], avtoritet: 0, niti: [], zhurnal: [], sledy: [],
+    zapisi: { sledy: [], dogadki: [], raskryto: [], lyudi: {}, mesta: {}, sily: {}, likho: { stupen: 0, gnyozda: [], kogda: { ...START_VREMYA } } },
+    tayny: [], seneschal: { kto: "", gde: "zamok", sNim: [], tyagota: 0, plan: [] },
+    khozyaystvo: { khleb: 0, seno: 0, serebro: 0, myod: 0, vosk: 0, shkury: 0, lesnoe: 0, spryatano: [], urok: 0, rost: 0 },
+    mir: { pogoda: [], bedy: [], vesti: [], ukazy: [], proezzhie: [], dni: [] }, stol: [],
+    ritm: { vypadalo: {}, shagal: {}, glavnye: {}, mesyats: { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 }, tikhikh: 0 },
+    gosti: [], slava: Object.fromEntries(FAME.map((f) => [f.id, 0])) as Record<FameId, number>,
+    schyot: { lyudi: 0, dvory: 0, zhetony: 0, sledy: 0, dela: 0, dogadki: 0 },
+  };
+}
+
+// ---------- чтение из описи ----------
+export const chelovek = (m: Marka, id: PersonId): Person => {
+  const p = m.lyudi[id];
+  if (!p) throw new Error(`В марке нет человека ${id}`);
+  return p;
+};
+export const dvorById = (m: Marka, id: DvorId): Dvor => {
+  const d = m.dvory.find((x) => x.id === id);
+  if (!d) throw new Error(`В марке нет двора ${id}`);
+  return d;
+};
+export const vozrast = (m: Marka, p: Person): number => m.vremya.god - p.rodilsya;
+export const zhiv = (p: Person): boolean => !p.net;
+// Все люди по порядку появления; zdes — только те, кто жив и не ушёл.
+export const vseLyudi = (m: Marka): Person[] => Object.values(m.lyudi);
+export const zdes = (m: Marka): Person[] => vseLyudi(m).filter(zhiv);
+export const seneschal = (m: Marka): Person => chelovek(m, m.seneschal.kto);
+// Места совета: у старосты — какой деревни.
+export const seat = (m: Marka, post: C3Post, derevnya?: Derevnya): Seat | undefined => m.sovet.find((s) => s.post === post && (!derevnya || s.derevnya === derevnya));
+export const seatOf = (m: Marka, id: PersonId): Seat | undefined => m.sovet.find((s) => s.kto === id);
+export const helperOf = (m: Marka, id: PersonId): Seat | undefined => m.sovet.find((s) => s.pomoshchniki.includes(id));
+// Ключ отношений пары: один счёт в обе стороны.
+export const paraKey = (a: PersonId, b: PersonId): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
+export const otnoshenie = (m: Marka, a: PersonId, b: PersonId): number => m.otnosheniya[paraKey(a, b)] ?? 0;
+export const nitiOf = (m: Marka, id: PersonId): Nit[] => m.niti.filter((x) => x.u === id);
+export const znakomstvo = (m: Marka, id: PersonId): Znakomstvo => m.zapisi.lyudi[id]?.znakomstvo ?? "chuzhoy";

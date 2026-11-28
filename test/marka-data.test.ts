@@ -388,7 +388,8 @@ test("ручки среза: дворы, авторитет, деньги ста
   // 44 двора: нижняя — 26, верхняя — 18; авторитет 10 из 15
   assert.deepEqual([m.dvoryNizhnyaya + m.dvoryVerkhnyaya, m.avtoritetStart, m.avtoritetPotolok], [44, 10, 15]);
   const pairs = Object.keys(m).filter((k) => k.endsWith("Ot")).map((k) => [k, `${k.slice(0, -2)}Do`] as const);
-  assert.equal(pairs.length, 11);
+  // 11 пар — данные среза (И35), ещё 11 — население и хозяйство старта (И36)
+  assert.equal(pairs.length, 22);
   for (const [ot, d] of pairs) assert.ok((m as Record<string, number>)[ot] <= (m as Record<string, number>)[d], `${ot} ≤ ${d}`);
   // слова исхода: мелочь — до траты, трата — до большой траты; конь — большая трата, корова — трата
   assert.ok(m.melochDo <= m.trataOt && m.trataDo <= m.bolshayaTrataOt);
@@ -433,4 +434,77 @@ test("163 «Правка чернилами»: эпизод дела «Книг�
   assert.deepEqual(c.dalshe.map((d) => d.card ?? d.nit ?? "заметка"), ["po_sledu", "kniga_protiv_zakroma", "dengi", "заметка"]);
   assert.deepEqual(c.traces.map((t) => [t.gde, t.yasnost]), [[["vedomost"], "zametno"], [["ushi"], "smutno"]]);
   assert.equal(c.zametki!.length, 2);
+});
+
+// ---------- данные генератора старта (задача И36): календарь года и люди ----------
+import { BAG } from "../src/data/natura";
+import { NAMES_BASE, NAMES_TINT, RESERVED_NAMES } from "../src/data/names";
+import { GOD, KALENDAR, STRADA, STOYLO, NOV } from "../src/data/marka/calendar";
+import { CHELYAD, DOLGI_DVOROV, DVOR_LET, FORCE_CORES, MASTERA, ORIGIN_SEMYI, SLUZHBA_DEREVNI, SLUZHILYE, SOVET_HOMES, SSUDA, VOSPITANNIKI, coreDef } from "../src/data/marka/people";
+
+test("календарь года: двенадцать месяцев, семь пор по порядку дорожки; страда и стойло — из них", () => {
+  const pory = Object.keys(CARD_WHEN).filter((k) => k !== "lyuboy");
+  assert.equal(GOD.length, 12);
+  assert.deepEqual([...new Set(GOD)], pory, "поры идут в порядке календаря и каждая — подряд");
+  assert.deepEqual(Object.keys(KALENDAR), pory);
+  assert.deepEqual([GOD[0], KALENDAR.ledokhod, KALENDAR.torg.slice(0, 2), NOV], ["ledokhod", ["смотр"], ["подать", "рост"], "zhatva"]);
+  for (const p of [...STRADA, ...STOYLO]) assert.ok(GOD.includes(p), p);
+  assert.equal(STRADA.some((p) => STOYLO.includes(p)), false, "в страду скот на траве");
+});
+
+test("люди старта: совет — по сценарию; челядь, мастера и служба деревни — слотами словаря ролей", () => {
+  assert.deepEqual(SOVET_HOMES.map((h) => [h.post, h.derevnya]), START.sovet.map((s) => [s.post, s.derevnya]));
+  for (const h of SOVET_HOMES) {
+    for (const o of [...h.origins, ...(h.pomoshchnik.origins ?? [])]) assert.ok(ids(ORIGINS).includes(o), `${h.post}: происхождение ${o}`);
+    assert.ok(h.vozrast[0] <= h.vozrast[1] && (!h.dvor || h.gde === h.derevnya || h.post === "lovchiy"), `${h.post}: где живёт`);
+    assert.equal(h.pomoshchnik.kak === "zamok", !!h.pomoshchnik.vozrast && !!h.pomoshchnik.origins, `${h.post}: помощник из замка заводится генератором`);
+    assert.equal(h.pomoshchnik.kak === "rodich", !!h.dvor, `${h.post}: родич-помощник — у того, кто держит двор`);
+  }
+  // челядь: десять ролей таблицы 48.4, восемь из них — обязательные; уши — по местам службы; свои уши сценария — среди сирот
+  assert.equal(CHELYAD.length, 10);
+  assert.equal(CHELYAD.filter((c) => c.nuzhen).length, BALANCE.marka.chelyadOt);
+  assert.deepEqual(CHELYAD.map((c) => c.nuzhen).lastIndexOf(true), 7, "обязательные роли — первые: остальных отсекает ручка");
+  for (const c of CHELYAD) {
+    if (c.uho) assert.ok(ids(EAR_POSTS).includes(c.uho), `${c.id}: место службы`);
+    if (c.slot) assert.ok(roleWord(c.slot), `${c.id}: слот`);
+    assert.ok(c.vozrast[0] <= c.vozrast[1]);
+  }
+  assert.deepEqual(START.ushi.filter((u) => u.iz === "chelyad").map((u) => CHELYAD.find((c) => c.name === u.kto && c.sirota)?.uho), ["kukhnya", "pokoi"]);
+  assert.ok(ids(ORIGINS).includes(VOSPITANNIKI.origin) && SLUZHILYE.origins.every((o) => ids(ORIGINS).includes(o)) && roleWord(SLUZHILYE.slot).rod === "sluzhba");
+  // мастера — те, кого место называет ведущим; умение — из мешка
+  const master = PLACE_DEFS.flatMap((p) => p.vedyot.filter((k) => k.master).map((k) => `${p.id}:${k.master}`));
+  assert.deepEqual(MASTERA.map((x) => `${x.mesto}:${x.slot}`).sort(), master.sort());
+  for (const x of [...MASTERA, ...SLUZHBA_DEREVNI]) {
+    assert.equal(roleWord(x.slot).rod, "sluzhba", x.slot);
+    for (const t of x.cherty) assert.ok(BAG.some((b) => b.id === t && b.kind === "perk"), `${x.slot}: умение ${t}`);
+  }
+  for (const x of MASTERA.filter((q) => q.zhena)) assert.equal(roleWord(x.zhena!).dom, "zhena");
+  for (const [iz, v] of Object.entries(ORIGIN_SEMYI)) assert.ok(ids(ORIGINS).includes(iz) && ids(ORIGINS).includes(v), iz);
+  assert.deepEqual([SSUDA.length, DOLGI_DVOROV.length], [3, 3]);
+  assert.ok(DVOR_LET.glava[0] - DVOR_LET.zhenaMolozhe[1] >= DVOR_LET.zhenaOt && DVOR_LET.vdova[1] <= BALANCE.marka.rabotnikDo, "вдова — работница, жена главы — взрослая");
+});
+
+test("ядра людей сил и лора (48.2): до трёх полюсов и одна-две черты мешка, без новых черт; представители — из записей сил", () => {
+  assert.deepEqual(FORCE_CORES.map((c) => c.id), ["sborshchitsa", "voevoda", "podyachiy", "ratsha", "ego_chelovek", "zaimodavets", "ratibor", "snovid"]);
+  const reps = FORCES.flatMap((f) => f.reps.map((r) => `${f.id}:${r.id}`));
+  assert.deepEqual(FORCE_CORES.filter((c) => c.sila).map((c) => `${c.sila}:${c.rep}`).sort(), reps.sort(), "у каждого представителя силы есть ядро");
+  for (const c of FORCE_CORES) {
+    assert.ok(c.polyusa.length >= 1 && c.polyusa.length <= 3 && c.polyusa.every((k) => POLES.includes(k)), `${c.id}: полюса`);
+    assert.equal(new Set(c.polyusa.map((k) => k.slice(0, -1))).size, c.polyusa.length, `${c.id}: полюса не спорят`);
+    assert.ok(c.cherty.length >= 1 && c.cherty.length <= 2, `${c.id}: одна-две черты`);
+    const cherty = c.cherty.map((t) => BAG.find((b) => b.id === t)!);
+    assert.ok(cherty.every((t) => t && !t.seneschal), `${c.id}: черты — из мешка`);
+    assert.equal(cherty.some((a) => cherty.some((b) => a !== b && (a.conflicts?.includes(b.id) || b.conflicts?.includes(a.id)))), false, `${c.id}: черты уживаются`);
+    // черта не тянет против полюса ядра
+    for (const t of cherty) for (const k of c.polyusa) assert.ok((t.vec[k.slice(0, -1) as keyof typeof t.vec] ?? 0) * (k.endsWith("+") ? 1 : -1) >= 0, `${c.id}: ${t.id} против ${k}`);
+    assert.ok(ids(ORIGINS).includes(c.origin) && c.vozrast[0] <= c.vozrast[1] && c.slova.length > 10 && c.otkuda.length > 3, c.id);
+    assert.ok(!!c.sila !== !!c.storona, `${c.id}: человек силы или стороны`);
+    assert.equal(coreDef(c.id), c);
+  }
+  // имена людей лора в мешках имён не лежат; Ратша занят сюжетом
+  const meshki = [...NAMES_BASE.m, ...NAMES_BASE.f, ...NAMES_TINT.m, ...NAMES_TINT.f];
+  for (const c of FORCE_CORES.filter((x) => x.imya)) assert.equal(meshki.includes(c.imya!), false, `${c.imya} — в мешке имён`);
+  assert.ok(RESERVED_NAMES.includes("Ратша"));
+  // соседи: барон Ратибор и жрец Сновид названы в записи стороны
+  for (const c of FORCE_CORES.filter((x) => x.storona)) assert.ok(NEIGHBORS.lyudi.includes(c.imya!), c.id);
 });
