@@ -11,7 +11,7 @@ export const PRAVO_STEPS: { id: PravoStep; name: string; text: string }[] = [
   { id: "krupnoe", name: "крупное — ко мне", text: "мелкое решает сам; крупное готовит и несёт на стол" },
   { id: "vsyo", name: "всё ко мне", text: "любое такое дело идёт в очередь стола" },
 ];
-export type PravoId = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom";
+export type PravoId = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom" | "pokosy";
 // chyo — чьё право: должности совета; kazhdyy — у каждого в своей сфере; пусто — ничьё, пока Сенешаль не дал. svoyaDerevnya — староста своей деревни.
 // start — ступень «как повелось»: Сенешаль годами вёл марку один, совет собран недавно. koMne — что значит «ко мне»; kartochki — карточки колоды, где право названо.
 export interface PravoDef {
@@ -29,6 +29,11 @@ export const PRAVA: PravoDef[] = [
   { id: "sluzhba", name: "служба — кого на смотр, наряд служилых", chyo: ["desyatnik"], chyoText: "десятник", start: "sam" },
   { id: "kromka", name: "работы на кромке — ямы, тропы, огни", chyo: ["desyatnik", "lovchiy"], chyoText: "десятник; часть — ловчему", start: "sam", koMne: "кто здесь хозяин, решает спор 64 «Кому кромка»", kartochki: ["komu_kromka"] },
   { id: "priyom", name: "приём пришлых", chyo: [], chyoText: "—", start: "vsyo", koMne: "дворы — условие испытания; можно дать старосте", kartochki: ["u_okolitsy"] },
+  // одиннадцатое право (ответ автора на вопрос И37а2, 2): покос и межа внутри марки — дело старосты; спор с соседом трогает доверие стороны, а это крупное — идёт на стол
+  {
+    id: "pokosy", name: "покосы и межа — покос, межа, клин, спор о них с соседом", chyo: ["starosta"], chyoText: "староста своей деревни", svoyaDerevnya: true, start: "krupnoe",
+    koMne: "спор с соседом — доверие стороны в исходе: крупное, на стол",
+  },
 ];
 export const pravoDef = (id: PravoId): PravoDef => PRAVA.find((x) => x.id === id)!;
 

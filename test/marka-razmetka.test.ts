@@ -50,7 +50,10 @@ test("разметка колоды: строка у каждой карточк
   assert.deepEqual(schyot(znakKartochki), { dobroe: 9, durnoe: 112, smeshannoe: 42 });
   assert.deepEqual(schyot(neZhdyot), { beda: 12, srok: 23, ukhodit: 13 });
   assert.equal(DECK.filter(kartochkaStola).length, 114);
-  assert.equal(DECK.filter((c) => kartochkaStola(c) && pravoKartochki(c)).length, 45);
+  assert.equal(DECK.filter((c) => kartochkaStola(c) && pravoKartochki(c)).length, 49);
+  // покосы и межа (И37а3): 1, 2, 3, 140 — право старосты; 5 и 6 остаются малым судом
+  assert.deepEqual(DECK.filter((c) => RAZMETKA[c.id].pravo === "pokosy").map((c) => c.n), [1, 2, 3, 140]);
+  assert.deepEqual([5, 6].map((n) => RAZMETKA[DECK.find((c) => c.n === n)!.id].pravo), ["sud", "sud"]);
 });
 
 test("право на дело стола (25.1): решает хозяин права карточки, даже не на роли; человек на роли чужое дело своим правом не решает; права нет — дело ждёт стола", () => {
