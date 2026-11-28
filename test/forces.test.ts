@@ -196,7 +196,8 @@ test("соседи — сторона: доверие словами со ста
   // четыре карточки первой пачки и восемь второй (Ч6, пачка 6.6) — вся тема «соседи по Талице»
   assert.deepEqual(NEIGHBORS.cards, [1, 2, 8, 40, 136, 137, 138, 139, 140, 141, 142, 143]);
   for (const n of NEIGHBORS.cards) assert.ok(CARDS.includes(n), `карточка ${n}`);
-  assert.deepEqual(DECK.filter((c) => c.theme === "sosedi").map((c) => c.n), NEIGHBORS.cards.slice(4));
+  // в третьей пачке (И34) к теме прибавилась 157 «Соседи меряются людьми» — в список стороны Ч6 она не входит
+  assert.deepEqual(DECK.filter((c) => c.theme === "sosedi" && c.n <= 143).map((c) => c.n), NEIGHBORS.cards.slice(4));
   assert.match(NEIGHBORS.zhrets, /засчитывается в условие «в храме есть жрец»/);
   // стороне не положены повестка, ходы и опоры
   assert.ok(!("moves" in NEIGHBORS) && !("agenda" in NEIGHBORS) && !("anchors" in NEIGHBORS));

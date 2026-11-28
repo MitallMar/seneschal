@@ -1,4 +1,5 @@
-// Колода событий акта 1: первая пачка — 40 карточек (задача И28), вторая — 103 карточки, № 41–143 (задача И32). Замысел — docs/design/koloda.md.
+// Колода событий акта 1: первая пачка — 40 карточек (задача И28), вторая — 103 карточки, № 41–143 (задача И32), третья — 19 карточек под срез «Один месяц», № 144–162 (задача И34).
+// Замысел — docs/design/koloda.md.
 // Движка событий ещё нет: тест проверяет, что карточки собраны только из слов словаря и ссылаются на то, что есть.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -18,7 +19,8 @@ const slotsIn = (text: string): string[] => [...text.matchAll(/\{([^}]+)\}/g)].m
 const declared = (c: DeckCard): string[] => c.who.filter((r) => r.slot).map((r) => r.slot!);
 // первая пачка — № 1–40, вторая — № 41–143
 const FIRST = DECK.filter((c) => c.n <= 40);
-const SECOND = DECK.filter((c) => c.n > 40);
+const SECOND = DECK.filter((c) => c.n > 40 && c.n <= 143);
+const THIRD = DECK.filter((c) => c.n > 143);
 const nums = (list: DeckCard[]): number[] => list.map((c) => c.n);
 const range = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // без вариантов игрока: скрытый ход (половина карточки), ход с открытой стороной в другой карточке и опора
@@ -29,14 +31,15 @@ const stepOf = (nit: string, step: string): boolean => {
   return [...t.steps, ...t.endings].some((x) => x.name.toLowerCase().startsWith(step.toLowerCase()));
 };
 
-test("колода: 143 карточки двух пачек, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
-  assert.equal(DECK.length, 143);
-  assert.deepEqual(nums(DECK), range(1, 143));
-  assert.equal(new Set(DECK.map((c) => c.id)).size, 143);
+test("колода: 162 карточки трёх пачек, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
+  assert.equal(DECK.length, 162);
+  assert.deepEqual(nums(DECK), range(1, 162));
+  assert.deepEqual([FIRST.length, SECOND.length, THIRD.length], [40, 103, 19]);
+  assert.equal(new Set(DECK.map((c) => c.id)).size, 162);
   for (const c of DECK) {
     assert.ok(/^[a-z_]+$/.test(c.id) && c.name, c.id);
     assert.equal(!!c.intro, !noVariants(c), `${c.id}: завязка`);
-    if (c.intro) assert.ok(/^[А-ЯЁ«]/.test(c.intro), c.id);
+    if (c.intro) assert.ok(/^[А-ЯЁ«{]/.test(c.intro), c.id); // в третьей пачке завязка бывает и со слота: «{проситель} дождался…»
     assert.ok(CARD_THEMES[c.theme] && CARD_KINDS[c.kind] && CARD_WHEN[c.when], c.id);
     assert.equal(cardById(c.id), c);
   }
@@ -87,7 +90,7 @@ test("уровень и вид: у события, эпизода, вести и
   // эпизоды дела «В Ваделу» — 52 и 55: в пути Сенешаль сам, поэтому уровень — стол
   assert.deepEqual(DECK.filter((c) => c.kind === "epizod").map((c) => c.n), [1, 2, 3, 31, 36, 38, 52, 55]);
   assert.deepEqual([cardById("polmedyaka_na_storozhu"), cardById("nochnoy_krug")].map((c) => [c.level, c.delo]), [["stol", "v_vadelu"], ["stol", "v_vadelu"]]);
-  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [105, 8, 1, 1, 24, 4]);
+  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [124, 8, 1, 1, 24, 4]);
   // десять карточек лиха (likho.md, раздел 10) — пачка 6.1
   assert.deepEqual(nums(DECK.filter((c) => c.tags?.includes("likho"))), range(41, 50));
   // предание решает тот, до кого дошла молва; весть о соседе — стол: за владение с соседом и палатой решает только Сенешаль
@@ -148,8 +151,9 @@ test("варианты: у карточки три-четыре, в первой
   assert.deepEqual(cardById("dva_doklada").variants[3].likes, ["lyubopytstvo+"]);
   for (const c of DECK) {
     if (noVariants(c)) { assert.equal(c.variants.length, 0, `${c.id}: варианты у половины карточки`); continue; }
-    assert.ok(c.variants.length >= 3 && c.variants.length <= 4, `${c.id}: вариантов ${c.variants.length}`);
-    if (c.n > 40) assert.equal(c.variants.length, 4, `${c.id}: во второй пачке вариантов четыре`);
+    // в третьей пачке бывает три варианта и один раз пять — у 144 «Просит»
+    assert.ok(c.variants.length >= 3 && c.variants.length <= (c.n > 143 ? 5 : 4), `${c.id}: вариантов ${c.variants.length}`);
+    if (c.n > 40 && c.n <= 143) assert.equal(c.variants.length, 4, `${c.id}: во второй пачке вариантов четыре`);
     for (const v of c.variants) {
       assert.ok(v.text && /^[А-ЯЁ«]/.test(v.text), `${c.id}: вариант без текста`);
       assert.ok(v.likes.length >= 1 && v.likes.every((k) => LIKES.includes(k)), `${c.id}: «${v.text}» — метки ${v.likes.join(", ") || "нет"}`);
@@ -209,7 +213,7 @@ test("исходы: серебро числом, хлеб и сено слова
 });
 
 test("исходы второй пачки: шкалы сил словом, доверие соседей, тягота, жетон на дорожке, «под чужой рукой»", () => {
-  const withOut = <T>(f: (o: DeckCard["variants"][number]["outcome"]) => T | undefined) => DECK.flatMap((c) => c.variants.flatMap((v, i) => (f(v.outcome) !== undefined ? [`${c.n}.${i + 1}`] : [])));
+  const withOut = <T>(f: (o: DeckCard["variants"][number]["outcome"]) => T | undefined) => [...FIRST, ...SECOND].flatMap((c) => c.variants.flatMap((v, i) => (f(v.outcome) !== undefined ? [`${c.n}.${i + 1}`] : [])));
   for (const c of DECK) {
     for (const v of c.variants) {
       const o = v.outcome;
@@ -226,7 +230,7 @@ test("исходы второй пачки: шкалы сил словом, до
     ["50.4", "95.1", "96.1", "96.4", "97.1", "97.4", "100.1", "100.4", "101.3", "101.4", "102.1", "103.4", "104.3", "105.1", "118.1", "118.3", "141.1", "141.3", "141.4"]);
   assert.deepEqual(withOut((o) => o.doverie), ["54.4", "83.3", "83.4", "102.4", "136.1", "137.1", "137.3", "138.1", "138.2", "138.3", "139.2", "140.1", "140.3", "141.1", "141.2", "141.3", "142.1", "142.4", "143.1", "143.2"]);
   assert.deepEqual(withOut((o) => o.tyagota), ["48.1", "58.1", "78.4", "95.2", "97.3", "100.3", "102.2", "105.2", "105.4", "118.2", "129.3"]);
-  assert.deepEqual(withOut((o) => o.zheton), ["10.1", "53.4", "73.1"]);
+  assert.deepEqual(withOut((o) => o.zheton), ["10.1", "53.4", "73.1", "136.1"]);
   // пять из одиннадцати — из исходов словами (И33): 57.2 и 57.4 «к смотру опоздали», 66.3 «подать в срок», 101.2 «подать мёдом», 103.4 «недоимка»
   assert.deepEqual(withOut((o) => o.zhetonHod), ["54.2", "54.3", "57.2", "57.4", "66.3", "70.4", "79.3", "96.4", "101.1", "101.2", "103.3", "103.4"]);
   // отступное (118): акт идёт дальше «под чужой рукой» по уговору — против совести Сенешаля
@@ -277,7 +281,7 @@ test("следы: канал из словаря и текст; во второ�
   const traces = (list: DeckCard[]) => list.reduce((s, c) => s + c.traces.length, 0);
   assert.deepEqual([traces(FIRST), traces(SECOND)], [29, 165]);
   // след без канала — карточка его не называет: четырём канал дан по тексту строки (И33), два — оговорки, семь — дело само на виду
-  assert.deepEqual(DECK.flatMap((c) => c.traces.filter((t) => t.gde.length === 0).map(() => c.n)), [92, 95, 96, 101, 108, 109, 111, 119, 122]);
+  assert.deepEqual(DECK.flatMap((c) => c.traces.filter((t) => t.gde.length === 0).map(() => c.n)), [92, 95, 96, 101, 108, 109, 111, 119, 122, 146, 149]);
   assert.deepEqual(cardById("nedostacha_na_myshey").traces, [{ gde: ["vedomost"], text: "мелкая недостача", yasnost: "smutno", note: "видят ясно «Глаз-алмаз» и «Чует ложь»" }]);
   assert.deepEqual(cardById("muzh_vernulsya_ranshe").traces, [{ gde: ["zhaloba"], text: "жалоба у ворот", yasnost: "yasno" }, { gde: ["molva"], text: "молва громкая", yasnost: "gromko" }]);
   assert.deepEqual(cardById("sveli_koney_u_perevoza").traces[2], { gde: ["ushi"], text: "у служилого свежие деньги", note: "если сводили свои" });
@@ -411,4 +415,70 @@ test("опоры: четыре карточки в свой срок, исход
   assert.match(cardById("glavnyy_khod_ratshi").opora!.gdeSeneschal!, /^заметил подготовку/);
   assert.deepEqual(cardById("schyot_dvorov_na_meste").opora!.ishody.map((x) => x.name),
     ["книга сходится", "дворов меньше, чем в книге, и это было в отписках", "приписка вскрылась", "дворов больше, чем в книге"]);
+});
+
+test("третья пачка (И34): 19 карточек под срез «Один месяц» — шесть общих и тринадцать под ледоход; тексты из koloda.md, раздел 10", () => {
+  assert.deepEqual(nums(THIRD), range(144, 162));
+  assert.deepEqual(THIRD.map((c) => c.id), [
+    "prosit", "po_sledu", "svoi_ushi", "vecherom_posle_soveta", "posidet_s_lyudmi", "obozniki_v_korchme", "kon_k_smotru", "yamy_do_smotra", "payok_chelyadi", "chyornyy_den",
+    "ryad_na_podpis", "kon_zakhromal", "sluzhilyy_otstal", "sosedi_meryayutsya_lyudmi", "znamenie", "posazhennyy_otets", "chasha_za_soyuz", "u_okolitsy", "noch_ottepeli",
+  ]);
+  for (const c of THIRD) {
+    assert.ok(c.kind === "sobytie" && c.level && c.intro && c.povod && c.decides, `${c.id}: событие с уровнем, завязкой, поводом и «решает»`);
+    assert.ok(c.source.how === "po_zamyslu" && c.source.po, `${c.id}: по документу замысла`);
+    assert.ok(c.traces.length >= 1 && c.dalshe.length >= 1, `${c.id}: следы и «дальше»`);
+  }
+  // темы — из списка тем: общим карточкам про знание и вести дана тема «предания и вести» (вопрос автору, koloda.md, раздел 11)
+  assert.deepEqual(THIRD.map((c) => c.theme), [
+    "niti", "sovet", "predaniya", "sovet", "predaniya", "predaniya", "sovet", "kromka", "dengi", "dengi", "dengi", "doroga", "lyudi", "sosedi", "khram", "lyudi", "lyudi", "dvory", "kromka",
+  ]);
+  assert.deepEqual(THIRD.map((c) => c.level), [
+    "stol", "stol", "stol", "stol", "stol", "stol", "peresechenie", "peresechenie", "dolzhnostnoe", "dolzhnostnoe", "stol", "stol", "stol", "stol", "lichnoe", "stol", "stol", "stol", "dolzhnostnoe",
+  ]);
+  assert.deepEqual(nums(THIRD.filter((c) => c.rises)), [150, 151, 152]);
+  // вариантов 72: у пяти карточек три, у 144 — пять
+  assert.equal(THIRD.reduce((s, c) => s + c.variants.length, 0), 72);
+  assert.deepEqual(THIRD.filter((c) => c.variants.length !== 4).map((c) => [c.n, c.variants.length]), [[144, 5], [155, 3], [156, 3], [157, 3], [159, 3], [160, 3]]);
+  // место: за пределами владения — обоз в корчме ставки, дорога, смотр в ставке
+  assert.deepEqual(THIRD.filter((c) => c.outside).map((c) => [c.n, c.outside]), [[149, "stavka"], [155, "doroga"], [156, "stavka"], [157, "stavka"]]);
+  // «Чёрный день» идёт скрыто: решает ключник, игрок встречает следы
+  assert.deepEqual(nums(THIRD.filter((c) => c.skryto)), [153]);
+  // оговорки к вариантам — при любом варианте: право на беглых, зверь в яме
+  assert.deepEqual(THIRD.filter((c) => c.zametki).map((c) => [c.n, c.zametki!.length]), [[161, 1], [162, 1]]);
+  assert.match(cardById("noch_ottepeli").zametki![0], /^Ямы вырыты — зверь в яме/);
+  // слова карточек — дословно
+  assert.equal(cardById("prosit").intro, "{проситель} дождался Сенешаля — у ворот, на дороге, у старосты — и мнёт шапку. Просит своё. {старший} стоит рядом и молчит: решать не ему.");
+  assert.deepEqual(cardById("kon_zakhromal").variants.map((v) => v.text), ["Гнать дальше", "Оставить коня в острожке, служилого пешим", "Купить коня в ставке"]);
+  assert.equal(cardById("svoi_ushi").ispolnenie, "Присматривает свой человек по натуре: совестливый за своими следить не станет, болтливый выдаст себя.");
+  // жетоны, которые кладут варианты пачки
+  const zhetony = THIRD.flatMap((c) => c.variants.flatMap((v, i) => (v.outcome.zheton ? [[`${c.n}.${i + 1}`, v.outcome.zheton]] : [])));
+  assert.deepEqual(zhetony, [["144.2", "условие просителю"], ["150.2", "подмога соседу на покосе"], ["152.4", "долг деревне к осени"], ["157.3", "общий дозор"]]);
+});
+
+test("144 «Просит»: таблица «что просит» — данными: нить и ступень, просьба и чего стоит «дать»", () => {
+  const c = cardById("prosit");
+  assert.deepEqual(c.prosby!.map((p) => [p.nit, p.step]), [
+    ["uyti", "просит"], ["nadel", "просит"], ["svoe_delo", "просит"], ["svoy_dvor", "лес"], ["vernulsya", "пришёл"], ["rodnya", "просит за своего"], ["dolg", "на крючке"],
+  ]);
+  for (const p of c.prosby!) {
+    assert.ok(ids(THREADS).includes(p.nit) && stepOf(p.nit, p.step), `${p.nit}: ступень «${p.step}»`);
+    assert.ok(p.prosit && p.stoit, `${p.nit}: просьба и цена`);
+  }
+  // серебро названо прямо — полем: своё дело и долг
+  assert.deepEqual(c.prosby!.filter((p) => p.pole).map((p) => [p.nit, p.pole]), [["svoe_delo", { serebro: -1 }], ["dolg", { serebro: -1 }]]);
+  assert.deepEqual(c.prosby![3], { nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку" });
+  // только у этой карточки
+  assert.deepEqual(nums(DECK.filter((x) => x.prosby)), [144]);
+});
+
+test("правка 136 «Гать союза» (28.11.2026): сезон, повод шире, жетон «люди на гать» в первом варианте", () => {
+  const c = cardById("gat_soyuza");
+  assert.deepEqual([c.kogda, c.when, c.whenNote, c.whereNote], ["sezon", "zhatva", "после жатвы или весной", "сосед, дорога, ставка"]);
+  assert.match(c.povod!, /^Союз делит, кому чинить общую гать к Становому: на съезде или при встрече старших/);
+  assert.match(c.intro!, /Весной это руки из сева, осенью — из молотьбы к торгу\./);
+  assert.deepEqual(c.variants[0].outcome, {
+    text: "доверие соседей растёт; на дорожку ложится жетон «люди на гать» к сроку; к сроку рук меньше — сев или молотьба опаздывают",
+    doverie: 1, zheton: "люди на гать", ruki: { kto: "мужики на гати", do: "две недели" },
+  });
+  assert.deepEqual(c.variants.map((v) => v.text), ["Дать мужиков", "Откупиться", "Просить простить, как бедную марку", "Выторговать: руки на гать — за жреца на пять марок"]);
 });
