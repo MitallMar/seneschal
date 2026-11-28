@@ -81,7 +81,7 @@ export const VOICE_TOPICS: VoiceTopic[] = [
   {
     id: "konnykh_menshe", name: "Конных меньше нужного",
     sfera: ["desyatnik"], sferaText: "десятник",
-    porog: [u.zheton("lezhit", { zheton: "люди к смотру" }), u.khozyaystvo("ruki", { net: true, text: "конных меньше нужного" })],
+    porog: [u.zheton("lezhit", { zheton: "люди к смотру" }), u.khozyaystvo("ruki", { net: true, slovo: "конные", text: "конных меньше нужного" })],
     porogText: "жетон «люди к смотру» на дорожке, а конных меньше нужного (`kraya/polosa.md`: конный с двадцати дворов).",
     anons: ["kon_k_smotru", "kon_zakhromal", "smotr_po_ledokhodu"], anonsText: "150 «Конь к смотру» — спор на собрании; 155 «Конь захромал»; 103 «Смотр по ледоходу».",
     stroki: {
@@ -264,7 +264,7 @@ export const VOICE_TOPICS: VoiceTopic[] = [
   {
     id: "zhdut_obeshchannogo", name: "Деревня ждёт обещанного",
     sfera: ["starosta"], sferaText: "староста деревни",
-    porog: [u.zheton("srok_blizko", { text: "жетон перед деревней: срок близко или прошёл" })],
+    porog: [u.zheton("srok_blizko", { mesto: "derevnya", text: "жетон перед деревней: срок близко или прошёл" })],
     porogText: "жетон перед деревней — слово Сенешаля или чужое слово от его имени (73) — срок близко или прошёл.",
     anons: ["obeshchal_ot_imeni_seneshalya"], anonsText: "73 «Обещал от имени Сенешаля»; карточка по жетону.",
     stroki: {
