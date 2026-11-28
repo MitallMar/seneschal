@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
 import { DEALS, DECK, cardById, type CardVariant, type DeckCard, type OutcomeFields } from "../src/data/deck";
 import { DEAL_DEFS, dealDef } from "../src/data/marka/deals";
-import { DEFER_TERMS, FAME_WORDS, GROUP_SIDES, STOCK_WORDS } from "../src/data/marka/iskhody";
+import { DEFER_TERMS, FAME_WORDS, GROUP_SIDES, STOCK_LATER, STOCK_WORDS } from "../src/data/marka/iskhody";
+import { GOD } from "../src/data/marka/calendar";
 import { PRIEZZHIE } from "../src/data/marka/people";
 import { C3_POSTS, roleWord } from "../src/data/deck";
 import { Rng } from "../src/sim/rng";
@@ -45,7 +46,7 @@ test("слова исходов колоды читаются движком: х
   }));
   for (const { c, o } of polya) {
     for (const slovo of [o.khleb, o.seno]) if (slovo) assert.ok(slovo in STOCK_WORDS, `${c.n}: слова запаса «${slovo}» нет в таблице`);
-    if (o.slava?.slovo) assert.ok(o.slava.slovo in FAME_WORDS, `${c.n}: слова славы «${o.slava.slovo}» нет в таблице`);
+    if (o.slava) assert.ok(o.slava.slovo ? o.slava.slovo in FAME_WORDS : !!o.slava.storona, `${c.n}: у славы нет ни слова из таблицы, ни стороны по смыслу`);
     for (const r of o.otnosheniya ?? []) {
       const slot = r.kto.replace(/^\{|\}$/g, ""), rol = c.who.some((w) => w.slot === slot), post = Object.values(C3_POSTS).includes(slot);
       assert.ok(rol || post || r.kto in GROUP_SIDES, `${c.n}: «${r.kto}» в отношениях — не роль карточки, не должность и не группа из таблицы`);
@@ -54,7 +55,8 @@ test("слова исходов колоды читаются движком: х
   for (const c of DECK) for (const v of c.variants) for (const d of v.outcome.otlozhen ?? []) if (d.srok) assert.ok(d.srok in DEFER_TERMS, `${c.n}: срока «${d.srok}» нет в таблице`);
   // таблицы не держат лишнего: всякое слово запаса и срока встречается в колоде
   const slovaZapasa = new Set(polya.flatMap(({ o }) => [o.khleb, o.seno])), sroki = new Set(DECK.flatMap((c) => c.variants.flatMap((v) => (v.outcome.otlozhen ?? []).map((d) => d.srok))));
-  for (const k of Object.keys(STOCK_WORDS)) assert.ok(slovaZapasa.has(k), `слово запаса «${k}» в колоде не встречается`);
+  for (const k of [...Object.keys(STOCK_WORDS), ...Object.keys(STOCK_LATER)]) assert.ok(slovaZapasa.has(k), `слово запаса «${k}» в колоде не встречается`);
+  for (const k of Object.keys(STOCK_LATER)) assert.equal(STOCK_WORDS[k], 0, `«${k}»: слово о том, что будет позже, сейчас запас не трогает`);
   for (const k of Object.keys(DEFER_TERMS)) assert.ok(sroki.has(k), `срок «${k}» в колоде не встречается`);
   // приезжие — слоты словаря ролей: человек силы или стороны, которого сборщик приводит сам
   for (const slot of Object.keys(PRIEZZHIE)) { const w = roleWord(slot); assert.ok(w.rod === "sila" && (w.priezzhiy || w.storona), `${slot}: не приезжий`); }
@@ -194,6 +196,21 @@ test("исход: серебро — трата, большая трата и п
   const seno = kh.seno;
   pole(m, { seno: "сено будет" });
   assert.ok(kh.seno > seno);
+  // «сено своё» — забрали силой: сено с нашего покоса вернулось, запас вверх (ответ автора на вопрос И37а, 4)
+  const seno2 = kh.seno;
+  assert.match(pole(m, { seno: "сено своё" })[0], /сено: «сено своё» — \+/);
+  assert.ok(kh.seno > seno2);
+  // «полоса не сеяна» — не сейчас, а отложенным исходом к жатве: нови меньше на шаг
+  const khleb2 = kh.khleb;
+  assert.deepEqual(pole(m, { khleb: "полоса не сеяна" }), ["21: отложено: полоса не сеяна: нови меньше — жатва"]);
+  assert.equal(kh.khleb, khleb2);
+  const otl = m.otlozheno.at(-1)!;
+  assert.deepEqual([otl.s_kogda, otl.zapas], [{ god: 1, mesyats: GOD.indexOf("zhatva") + 1, dekada: 1, otrezok: 1 }, { chto: "khleb", v: -1, text: "полоса не сеяна: нови меньше" }]);
+  assert.deepEqual(proveritOtlozhennoe(m, new Rng("рано"), () => {}), []);
+  m.vremya = { ...otl.s_kogda };
+  const [n] = proveritOtlozhennoe(m, new Rng("жатва"), () => {});
+  assert.match(zapis(m, n).izmenilos[0].text, /хлеб: «полоса не сеяна: нови меньше» — −/);
+  assert.ok(kh.khleb < khleb2 && !m.otlozheno.includes(otl));
 });
 
 test("исход «дворы»: уходит тот двор, что на роли; садится — новый двор на льготе, глава — человек на роли без двора", () => {
@@ -216,7 +233,7 @@ test("исход «дворы»: уходит тот двор, что на ро�
   assert.equal(zhilyeDvory(m).length, bylo - 2 + 2);
 });
 
-test("исход «отношения»: человеку — память поступка со ссылкой на журнал; о Сенешале — верность, о другом — отношения двоих; группе — доверие стороны на шаг", () => {
+test("исход «отношения»: человеку — память поступка со ссылкой на журнал; о Сенешале — верность, о другом — отношения двоих; группе — доверие стороны мелким счётом", () => {
   const m = startMarka("ледоход"), starosta = sovetnik(m, "starosta", "nizhnyaya"), desyatnik = sovetnik(m, "desyatnik"), vernost = chelovek(m, starosta).vernost!;
   const { ctx, s } = ctxDlya(m, { "староста": [starosta], "десятник": [desyatnik] }, { derevnya: "nizhnyaya" });
   primenit(m, { otnosheniya: [{ kto: "{староста}", v: -1 }] }, ctx, s);
@@ -229,12 +246,24 @@ test("исход «отношения»: человеку — память по�
   assert.equal(m.pamyat.at(-1)!.kto, desyatnik);
   // группа: «деревня» — доверие своей деревни; «соседи» — доверие соседей; не сторона — строка журнала
   assert.equal(m.storony.nizhnyaya, "ladyat");
+  // доверие стороны — мелкий счёт под ступенью (35): ступень сдвигается после marka.doverieShagov исходов в одну сторону
+  assert.equal(B.marka.doverieShagov, 2);
+  assert.deepEqual(pole(m, { otnosheniya: [{ kto: "деревня", v: -1 }] }, {}, { derevnya: "nizhnyaya" }), ["14: нижняя деревня: доверие вниз: шаг 1 из 2 до ступени «терпят»"]);
+  assert.deepEqual([m.storony.nizhnyaya, m.doverieSchyot.nizhnyaya], ["ladyat", -1]);
   assert.deepEqual(pole(m, { otnosheniya: [{ kto: "деревня", v: -1 }] }, {}, { derevnya: "nizhnyaya" }), ["14: нижняя деревня: доверие — «терпят»"]);
-  assert.deepEqual(pole(m, { otnosheniya: [{ kto: "соседи", v: 1 }], doverie: 1 }), ["14: соседи: доверие — «ладят»", "14: соседи: доверие — «заодно»"]);
+  assert.deepEqual([m.storony.nizhnyaya, m.doverieSchyot.nizhnyaya], ["terpyat", 0]);
+  // шаг вверх и шаг вниз гасят друг друга
+  pole(m, { otnosheniya: [{ kto: "верхние", v: 1 }] }); pole(m, { otnosheniya: [{ kto: "верхние", v: -1 }] });
+  assert.deepEqual([m.storony.verkhnyaya, m.doverieSchyot.verkhnyaya], ["terpyat", 0]);
+  assert.deepEqual(pole(m, { otnosheniya: [{ kto: "соседи", v: 1 }], doverie: 1 }), ["14: соседи: доверие вверх: шаг 1 из 2 до ступени «ладят»", "14: соседи: доверие — «ладят»"]);
+  // исход называет ступень — сразу
+  assert.deepEqual(pole(m, { doverieDo: "заодно" }), ["14: соседи: доверие — «заодно»"]);
+  B.marka.doverieShagov = 1;
+  assert.deepEqual(pole(m, { otnosheniya: [{ kto: "служилые", v: 1 }] }), ["14: служилые: доверие — «ладят»"]);
   assert.deepEqual(pole(m, { otnosheniya: [{ kto: "старики", v: -1 }] }), ["9: старики: в обиде"]);
   // храма-стороны пока нет: без жреца доверию двигаться некуда
   assert.equal(m.storony.khram, null);
-  pole(m, { otnosheniya: [{ kto: "храм", v: 1 }] });
+  assert.deepEqual(pole(m, { otnosheniya: [{ kto: "храм", v: 1 }] }), ["9: храм: довольны"]);
   assert.equal(m.storony.khram, null);
   assert.deepEqual(ktoIz(m, "Сенешаль", ctx), [m.seneschal.kto]);
   assert.deepEqual(ktoIz(m, "десятник", { roli: {} }), [desyatnik]);
@@ -293,6 +322,13 @@ test("исход «жетон»: ложится на дорожку со сро�
   assert.deepEqual([smotr.sostoyanie, smotr.prichina], ["lezhit", undefined]);
   pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "sorvan" } });
   assert.equal(smotr.sostoyanie, "sorvan");
+  // сорван жетон стороне (35.2): срыв большого слова и «на два» двигают ступень доверия сразу, малое слово — шаг мелкого счёта
+  assert.equal(m.storony.verkhnyaya, "terpyat");
+  assert.match(pole(m, { zhetonHod: { zheton: "жрец к покосу", chto: "sorvan" } })[0], /сорван; верхняя деревня: доверие — «косятся»/);
+  assert.equal(m.storony.verkhnyaya, "kosyatsya");
+  pole(m, { zheton: "конь соседу" });
+  assert.match(pole(m, { zhetonHod: { zheton: "конь соседу", chto: "sorvan" } })[0], /соседи: доверие вниз: шаг 1 из 2/);
+  assert.equal(m.storony.sosedi, "terpyat");
   assert.match(pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "ugroza" } })[0], /на дорожке его нет/);
   // срок, чья пора в этом году уже прошла, — на будущий год
   m.vremya = { god: 1, mesyats: 8, dekada: 1, otrezok: 1 };

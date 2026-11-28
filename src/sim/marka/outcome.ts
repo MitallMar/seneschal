@@ -2,7 +2,7 @@
 // Отложенный исход — запись с условием и сроком (10.2): она ждёт в описи, а когда условие сошлось, кладёт событие. «Дальше» — карточка ждёт своего повода с весом
 // выше обычного, нить открывается или шагает (10.3). Слова исходов читаются по таблицам src/data/marka/iskhody.ts; числа — ручки раздела marka.
 import type { C3Post, CardBranch, CardDeferred, CardOutcome, DeckCard, DeckPlace, OutcomeFields, Outside } from "../../data/deck";
-import { C3_POSTS, cardById, roleWord } from "../../data/deck";
+import { C3_POSTS, DECK_PLACES, cardById, roleWord } from "../../data/deck";
 import type { Hold, PoleKey, ThreadId, Want } from "../../data/types";
 import { flatConds } from "../../data/conditions";
 import { FORCES } from "../../data/forces";
@@ -11,9 +11,9 @@ import { THREADS } from "../../data/portrait";
 import { GOD, srokIzSlov, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { PLACE_STEPS } from "../../data/marka/places";
-import { TRUST_STEPS, type SideId } from "../../data/marka/sides";
+import { FAME, TRUST_STEPS, type FameId, type SideId } from "../../data/marka/sides";
 import { DECK_TOKENS, tokenDef, type TokenState } from "../../data/marka/tokens";
-import { DEFER_TERMS, FAME_PO_UMOLCHANIYU, FAME_WORDS, GROUP_SIDES, STOCK_WORDS } from "../../data/marka/iskhody";
+import { DEFER_TERMS, FAME_WORDS, GROUP_SIDES, STOCK_LATER, STOCK_WORDS } from "../../data/marka/iskhody";
 import { HEALTH_TRAITS } from "../../data/health";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
@@ -73,14 +73,24 @@ export function zapomnit(m: Marka, u: PersonId, kto: PersonId, znak: "dobro" | "
   }
   return `${p.imya} помнит ${znak === "dobro" ? "добро" : "обиду"}`;
 }
-// Доверие стороны на шаг; стороны пока нет (храм без жреца) — ничего.
-function doverie(m: Marka, side: SideId, v: number, do_?: string): string | null {
+// Доверие стороны (35; ответ автора на вопрос И37а, 7): обычный исход — шаг мелкого счёта под ступенью; ступень сдвигается, когда счёт в одну сторону дошёл до
+// marka.doverieShagov. srazu — «на два» и срыв большого слова: ступень двигается сразу, на v шагов; do_ — исход называет ступень. Стороны пока нет (храм без жреца) — ничего.
+export function doverie(m: Marka, side: SideId, v: number, kak: { srazu?: boolean; do_?: string } = {}): string | null {
   const cur = m.storony[side];
   if (!cur) return null;
-  const i = TRUST_STEPS.findIndex((x) => x.id === cur), poSlovu = do_ ? TRUST_STEPS.findIndex((x) => x.name === do_) : -1;
-  const j = poSlovu >= 0 ? poSlovu : clamp(i + v, 0, TRUST_STEPS.length - 1);
-  m.storony[side] = TRUST_STEPS[j].id;
-  return i === j ? null : `доверие — «${TRUST_STEPS[j].name}»`;
+  const i = TRUST_STEPS.findIndex((x) => x.id === cur), poSlovu = kak.do_ ? TRUST_STEPS.findIndex((x) => x.name === kak.do_) : -1, kray = TRUST_STEPS.length - 1;
+  let j = i, schyot = 0;
+  if (poSlovu >= 0) j = poSlovu;
+  else if (kak.srazu) j = clamp(i + v, 0, kray);
+  else {
+    schyot = (m.doverieSchyot[side] ?? 0) + Math.sign(v);
+    if (Math.abs(schyot) >= B.marka.doverieShagov) { j = clamp(i + Math.sign(schyot), 0, kray); schyot = 0; }
+    else if (i === (v > 0 ? kray : 0)) schyot = 0;
+  }
+  m.doverieSchyot[side] = schyot;
+  if (j !== i) { m.storony[side] = TRUST_STEPS[j].id; return `доверие — «${TRUST_STEPS[j].name}»`; }
+  if (schyot) return `доверие ${shagSlovo(v)}: шаг ${Math.abs(schyot)} из ${B.marka.doverieShagov} до ступени «${TRUST_STEPS[clamp(i + Math.sign(schyot), 0, kray)].name}»`;
+  return v ? `доверие ${shagSlovo(v)} — ${i === (v > 0 ? kray : 0) ? "дальше некуда" : `«${TRUST_STEPS[i].name}», счёт сошёл на нет`}` : null;
 }
 const SIDE_NAMES: Record<SideId, string> = {
   nizhnyaya: "нижняя деревня", verkhnyaya: "верхняя деревня", sluzhilye: "служилые", lesnye: "лесные", zaimodavets: "заимодавец", sosedi: "соседи", khram: "храм", palata: "палата",
@@ -105,7 +115,8 @@ function otnosheniya(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pereme
     const side = GROUP_SIDES[r.kto];
     const sides: SideId[] = side === "svoya" ? (ctx.derevnya ? [ctx.derevnya] : []) : side ?? [];
     if (!sides.length) { out.push({ stroka: 9, text: `${r.kto}: ${r.v > 0 ? "довольны" : "в обиде"}` }); continue; }
-    for (const id of sides) { const t = doverie(m, id, r.v); out.push({ stroka: 14, text: `${SIDE_NAMES[id]}: ${t ?? `доверие ${shagSlovo(r.v)} — дальше некуда`}` }); }
+    // стороны пока нет (храм без жреца) — доверию двигаться некуда: остаётся строка журнала
+    for (const id of sides) { const t = doverie(m, id, r.v); out.push(t ? { stroka: 14, text: `${SIDE_NAMES[id]}: ${t}` } : { stroka: 9, text: `${r.kto}: ${r.v > 0 ? "довольны" : "в обиде"}` }); }
   }
   // подход к собеседнику, которого исход не называет: сработал — добро, не действует — обида
   if (sobesednik && sdelal && ctx.podkhod!.itog !== "obychno" && (!oSobesednike || ctx.podkhod!.itog === "ne_deystvuet")) {
@@ -116,9 +127,20 @@ function otnosheniya(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pereme
 
 // ---------- хозяйство (строка 26) ----------
 const izKazny = (m: Marka, ctx: IskhodCtx): boolean => ctx.reshal.kto !== "chelovek" || m.sovet.some((s) => s.kto === (ctx.reshal as { id: PersonId }).id || s.pomoshchniki.includes((ctx.reshal as { id: PersonId }).id));
-function zapas(m: Marka, chto: "khleb" | "seno", slovo: string): Peremena {
-  const dir = STOCK_WORDS[slovo] ?? 0, name = chto === "khleb" ? "хлеб" : "сено", mera = chto === "khleb" ? "пуд." : "воз.";
+// Слово о том, что будет позже («полоса не сеяна»), запас сейчас не трогает: кладёт отложенный исход к своей поре — тогда запас сдвинется на шаг.
+function zapas(m: Marka, chto: "khleb" | "seno", slovo: string, ctx: IskhodCtx, s: Ref): Peremena {
+  const dir = STOCK_WORDS[slovo] ?? 0, name = chto === "khleb" ? "хлеб" : "сено", pozzhe = STOCK_LATER[slovo];
+  if (pozzhe) {
+    let k = cherezMesyatsev({ ...m.vremya, dekada: 1, otrezok: 1 }, 1);
+    while (GOD[k.mesyats - 1] !== pozzhe.pora) k = cherezMesyatsev(k, 1);
+    m.otlozheno.push({ id: ++m.schyot.otlozheno, s, card: ctx.card.id, variant: 0, i: 0, roli: ctx.roli, ...(ctx.gde ? { gde: ctx.gde } : {}), s_kogda: k, do: k, zapas: { chto, v: pozzhe.v, text: pozzhe.text } });
+    return { stroka: 21, text: `отложено: ${pozzhe.text} — ${poraSlovo(pozzhe.pora)}` };
+  }
   if (!dir) return { stroka: 26, text: `${name}: «${slovo}»` };
+  return sdvinutZapas(m, chto, dir, slovo);
+}
+function sdvinutZapas(m: Marka, chto: "khleb" | "seno", dir: 1 | -1, slovo: string): Peremena {
+  const name = chto === "khleb" ? "хлеб" : "сено", mera = chto === "khleb" ? "пуд." : "воз.";
   const shag = Math.max(1, Math.round(nuzhda(m, chto) * B.marka.zapasShag)), bylo = m.khozyaystvo[chto];
   m.khozyaystvo[chto] = Math.max(0, bylo + dir * shag);
   return { stroka: 26, text: `${name}: «${slovo}» — ${dir > 0 ? "+" : "−"}${Math.abs(m.khozyaystvo[chto] - bylo)} ${mera}` };
@@ -213,6 +235,7 @@ function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremen
   m.zhetony.push(z);
   return { stroka: 18, text: `жетон «${name}» лёг на дорожку: срок — ${poraSlovo(pora)}, год ${z.srok.god}` };
 }
+const slavaSlovo = (id: FameId, dobrym: boolean): string => { const f = FAME.find((x) => x.id === id)!; return dobrym ? f.dobrym : f.khudym; };
 const PORA_SLOVA: Record<Pora, string> = { ledokhod: "ледоход", sev: "сев", mezhen: "межень", zhatva: "жатва", torg: "осенний торг", sanny_put: "санный путь", zima: "зима" };
 export const poraSlovo = (p: Pora): string => PORA_SLOVA[p];
 const KHOD_ZHETONA: Record<string, { sostoyanie: TokenState; text: string }> = {
@@ -225,7 +248,10 @@ function khodZhetona(m: Marka, o: NonNullable<CardOutcome["zhetonHod"]>, ctx: Is
   z.sostoyanie = kak.sostoyanie;
   if (o.chto === "ugroza") z.prichina = ctx.card.name; else delete z.prichina;
   if (o.chto === "sdvinut") z.sdvigali = true;
-  return { stroka: 18, text: `жетон «${z.chto}» — ${kak.text}` };
+  // сорван жетон стороне: доверие вниз; «на два» и срыв большого слова двигают ступень сразу, малое — шаг мелкого счёта (35.2)
+  const tsena = o.chto === "sorvan" ? z.sryv.doverie : undefined, komu = tsena?.storona === "komu" ? ("storona" in z.komu ? z.komu.storona : undefined) : tsena?.storona;
+  const upalo = tsena && komu ? doverie(m, komu, tsena.v, { srazu: tsena.v < -1 || z.slovo === "bolshoe" }) : null;
+  return { stroka: 18, text: `жетон «${z.chto}» — ${kak.text}${upalo && komu ? `; ${SIDE_NAMES[komu]}: ${upalo}` : ""}` };
 }
 
 // ---------- человек: здоровье, достаток, весы, круг, уход (строки 4, 6–8) ----------
@@ -268,8 +294,8 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   const out: Peremena[] = [], M = B.marka;
   // серебро — казна владения: ею распоряжаются Сенешаль, совет и помощники; у остальных трата — из своего двора
   if (o.serebro) out.push(izKazny(m, ctx) ? serebro(m, o.serebro, ctx.rng) : { stroka: 4, text: o.serebro > 0 ? "прибыток — своему двору" : "трата — из своего двора" });
-  if (o.khleb) out.push(zapas(m, "khleb", o.khleb));
-  if (o.seno) out.push(zapas(m, "seno", o.seno));
+  if (o.khleb) out.push(zapas(m, "khleb", o.khleb, ctx, s));
+  if (o.seno) out.push(zapas(m, "seno", o.seno, ctx, s));
   if (o.dvory) out.push(...dvory(m, o.dvory, ctx));
   if (o.slovo) {
     if (o.slovo === "zalog") out.push({ stroka: 19, text: "слово Сенешаля дано под залог" });
@@ -296,24 +322,27 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     m.sily[sh.sila].shkaly[sh.scale] = steps[j];
     out.push({ stroka: 15, text: `шкала «${sh.scale}» ${shagSlovo(sh.v)}: «${steps[j]}»` });
   }
-  if (o.doverie || o.doverieDo) { const t = doverie(m, "sosedi", o.doverie ?? 0, o.doverieDo); out.push({ stroka: 14, text: `соседи: ${t ?? "доверие прежнее"}` }); }
+  if (o.doverie || o.doverieDo) { const t = doverie(m, "sosedi", o.doverie ?? 0, { do_: o.doverieDo }); out.push({ stroka: 14, text: `соседи: ${t ?? "доверие прежнее"}` }); }
   if (o.mesto) {
-    const mesto = m.mesta[o.mesto.mesto], i = PLACE_STEPS.findIndex((x) => x.id === mesto.stupen), j = clamp(i + o.mesto.v, 0, PLACE_STEPS.length - 1);
-    mesto.stupen = PLACE_STEPS[j].id;
-    out.push({ stroka: 3, text: `место «${o.mesto.mesto}» — ${PLACE_STEPS[j].name}` });
+    out.push(stupenMesta(m, o.mesto.mesto, o.mesto.v));
   }
   if (o.ukrytie) {
     const d = o.ukrytie.derevnya === "derevnya" ? ctx.derevnya ?? [...DEREVNI].sort((a, b) => ukr(m, a) - ukr(m, b))[0] : o.ukrytie.derevnya;
-    if (d === "zamok") out.push({ stroka: 17, text: `укрытие замка ${shagSlovo(o.ukrytie.v)}` });
+    // укрытие замка — ступень места «замок»: гнилой тын — «запущено», острог — верх и условие испытания (ответ автора на вопрос И37а, 6)
+    if (d === "zamok") out.push(stupenMesta(m, "zamok", o.ukrytie.v, "укрытие замка", false));
     else { const j = clamp(ukr(m, d) + o.ukrytie.v, 0, UKRYTIYA.length - 1); m.kromka.ukrytie[d] = UKRYTIYA[j].id; out.push({ stroka: 17, text: `укрытие, ${SIDE_NAMES[d]}: ${UKRYTIYA[j].name}` }); }
   }
   if (o.ruki) out.push({ stroka: 4, text: `руки заняты: ${o.ruki.kto}${o.ruki.do ? ` — ${o.ruki.do}` : ""}` });
   if (o.rabota) out.push({ stroka: 3, text: `работа «${o.rabota.chto}»: ${o.rabota.sdelana === "da" ? "сделана" : o.rabota.sdelana === "net" ? "не сделана" : "наполовину"}` });
   if (o.znanie) out.push({ stroka: 23, text: `стало известно: ${o.znanie.chto}` });
   if (o.slava) {
-    const id = (o.slava.slovo && FAME_WORDS[o.slava.slovo]) || FAME_PO_UMOLCHANIYU;
-    m.slava[id] = clamp(m.slava[id] + o.slava.v, -2, 2);
-    out.push({ stroka: 31, text: `слава марки ${shagSlovo(o.slava.v)}${o.slava.slovo ? `: «${o.slava.slovo}»` : ""}` });
+    // сторона славы — по слову исхода или по его смыслу; слово, что в славу не входит («здесь строго»), остаётся строкой летописи (42)
+    const id = o.slava.slovo ? FAME_WORDS[o.slava.slovo] : o.slava.storona;
+    if (!id) out.push({ stroka: 21, text: `в округе говорят: «${o.slava.slovo ?? "о марке"}» — в славу не входит` });
+    else {
+      m.slava[id] = clamp(m.slava[id] + o.slava.v, -2, 2);
+      out.push({ stroka: 31, text: `слава марки ${shagSlovo(o.slava.v)} — «${slavaSlovo(id, m.slava[id] >= 0)}»${o.slava.slovo ? `: «${o.slava.slovo}»` : ""}` });
+    }
   }
   if (o.chelovek) out.push(chelovekPole(m, o.chelovek, ctx, s));
   if (o.zdorovye) out.push(zdorovye(m, o.zdorovye, ctx));
@@ -354,6 +383,14 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   if (o.podChuzhoyRukoy) out.push({ stroka: 25, text: "акт идёт дальше под чужой рукой" });
   return out;
 }
+// Ступень места на шаг. doVerkha: false — исход до верхней ступени не поднимает: «укрытие замка» из исхода (сторож на стене, служилый на зиму) чинит и держит замок,
+// а острог — верх ступени и условие испытания — ставит работа.
+function stupenMesta(m: Marka, id: DeckPlace, v: number, chto?: string, doVerkha = true): Peremena {
+  const mesto = m.mesta[id], i = PLACE_STEPS.findIndex((x) => x.id === mesto.stupen), kray = PLACE_STEPS.length - (doVerkha ? 1 : 2), j = v > 0 ? Math.max(i, Math.min(i + v, kray)) : Math.max(0, i + v);
+  mesto.stupen = PLACE_STEPS[j].id;
+  const name = DECK_PLACES.find((p) => p.id === id)!.name;
+  return { stroka: 3, text: `${chto ? `${chto} ${shagSlovo(v)}: ` : ""}место «${name}» — ${PLACE_STEPS[j].name}${j === i ? ", ступень прежняя" : ""}` };
+}
 const ukr = (m: Marka, d: Derevnya): number => UKRYTIYA.findIndex((x) => x.id === m.kromka.ukrytie[d]);
 
 // ---------- отложенный исход (10.2) ----------
@@ -381,7 +418,7 @@ export function otlozhit(m: Marka, card: DeckCard, variant: number, ctx: IskhodC
   }
   return out;
 }
-const opredelenie = (o: Otlozheno): CardDeferred => cardById(o.card).variants[o.variant].outcome.otlozhen![o.i];
+const opredelenie = (o: Otlozheno): CardDeferred => (o.zapas ? { esli: [], text: o.zapas.text } : cardById(o.card).variants[o.variant].outcome.otlozhen![o.i]);
 // Ветвь развилки: «по натуре» — выбирает тот, о ком условие, по меткам ветвей; «по случаю» — жребий.
 function vybratVetv(m: Marka, o: Otlozheno, d: CardDeferred, rng: Rng): { vetv: CardBranch; kto?: PersonId } {
   const vetvi = d.vetvi!, rol = flatConds(d.esli).find((c) => c.rol && o.roli[c.rol])?.rol;
@@ -416,6 +453,7 @@ export function proveritOtlozhennoe(m: Marka, rng: Rng, pozvat: (card: string, s
     };
     const pole = vetv ? vetv.pole : d.pole;
     if (pole) zapis(m, n).izmenilos.push(...primenit(m, pole, ctx, n));
+    if (o.zapas) zapis(m, n).izmenilos.push(sdvinutZapas(m, o.zapas.chto, o.zapas.v, o.zapas.text));
     const dalshe = vetv?.card ?? d.card;
     if (dalshe) pozvat(dalshe, n, o.roli);
     out.push(n);

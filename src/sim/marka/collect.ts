@@ -4,8 +4,7 @@
 import type { DeckCard, DeckPlace, Outside } from "../../data/deck";
 import { DECK, cardById } from "../../data/deck";
 import { flatConds, type Cond, type CondRod } from "../../data/conditions";
-import { threadDef } from "../../data/threads";
-import type { ThreadId } from "../../data/types";
+import { znakKartochki } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
@@ -21,10 +20,8 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 // ---------- что сборщик знает о карточке без состояния ----------
 // Карточки, которые тянет сборщик: события, предание и весть; эпизод дела — только в своём деле (6.8). Ход силы и опора — не его источник.
 const izKolody = (c: DeckCard): boolean => c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest";
-// Доброе — карточка доброй нити (niti.md, 1.11): её ступень или карточка, чей повод прямо, не развилкой «или», называет добрую нить. Другого знака у карточек в данных нет.
-const dobrayaNit = (nit: ThreadId): boolean => threadDef(nit).sign === "dobraya";
-export const dobraya = (c: DeckCard): boolean =>
-  (c.thread ? dobrayaNit(c.thread.nit) : c.usl.some((x) => !("ili" in x) && x.rod === "nit" && !!x.nit && dobrayaNit(x.nit)));
+// Доброе — по знаку карточки (src/data/marka/razmetka.ts): завязка — радость, удача, помощь, свадьба, находка, гость с добром.
+export const dobraya = (c: DeckCard): boolean => znakKartochki(c) === "dobroe";
 // Рядом с целью игрока — условием испытания или жетоном: исход двигает дворы или жетон, повод спрашивает о жетоне, испытании или дворе.
 const TSEL_RODY: CondRod[] = ["zheton", "ispytanie", "dvor"];
 export const uTseli = (c: DeckCard): boolean =>

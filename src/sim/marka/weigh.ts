@@ -6,7 +6,7 @@ import type { Approach, Hold, PoleKey, Sign, Want } from "../../data/types";
 import { SIGNS } from "../../data/natura";
 import { APPROACHES, HOLDS, WANTS } from "../../data/portrait";
 import { EAR_POSTS, NAKAZY, type NakazDef } from "../../data/marka/ramka";
-import { STOCK_WORDS } from "../../data/marka/iskhody";
+import { zapasKuda } from "../../data/marka/iskhody";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { round2 } from "../util";
@@ -60,8 +60,8 @@ function vkladMetki(m: Marka, id: PersonId, like: CardLike, ctx: VesyCtx): Gira 
 
 // ---------- наказ (25.2): вариант по наказу — прибавка, вариант против — держит «правило» ----------
 const POLYA: Record<string, (v: CardVariant, card?: DeckCard) => boolean> = {
-  khleb_vniz: (v) => !!v.outcome.khleb && STOCK_WORDS[v.outcome.khleb] === -1,
-  seno_vniz: (v) => !!v.outcome.seno && STOCK_WORDS[v.outcome.seno] === -1,
+  khleb_vniz: (v) => !!v.outcome.khleb && zapasKuda(v.outcome.khleb) < 0,
+  seno_vniz: (v) => !!v.outcome.seno && zapasKuda(v.outcome.seno) < 0,
   trata: (v) => v.outcome.serebro === -1,
   bolshaya_trata: (v) => v.outcome.serebro === -2,
   dvor_minus: (v) => (v.outcome.dvory ?? 0) < 0,
