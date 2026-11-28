@@ -1,0 +1,119 @@
+// Кто решает за игрока (задача И37а; замысел — docs/design/srez.md, раздел 6; docs/design/svyazi.md, 9.5): экрана нет — выбирать некому.
+// Сенешаль-автомат выбирает по своим весам, «по душе», с малым случаем: так месяц показывает, как Сенешаль поступил бы сам. Файл выборов (choices.ts)
+// задаёт решения по шагам, а где он молчит — решает автомат. Движок спрашивает игрока в трёх местах: план месяца, какой эпизод взять, какой вариант выбрать.
+import type { DealId, DeckPlace } from "../../data/deck";
+import { DECK } from "../../data/deck";
+import type { Approach } from "../../data/types";
+import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/deals";
+import { GOD } from "../../data/marka/calendar";
+import { DEREVNI, type Derevnya } from "../../data/marka/people";
+import { BALANCE as B } from "../balance";
+import { Rng } from "../rng";
+import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
+import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
+import { izvestnyePodkhody, VSE_PODKHODY, type Otsenka } from "./weigh";
+import { reshaetStol, type Sobytie } from "./events";
+
+// Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
+export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true }
+// План месяца: три дела по декадам, кто едет и кто за главного. dolzhen — дела, которые Сенешаль взял на себя исходами карточек.
+export interface PlanVopros { nMesyatsa: number; dolzhen: PlanDela[]; dekady: number[] }
+export interface PlanOtvet { dela: { dekada: number; delo: DealId; mesto?: DeckPlace; sNim?: PersonId[] }[]; zaGlavnogo?: PersonId }
+export interface Igrok {
+  name: string;
+  plan(m: Marka, v: PlanVopros): PlanOtvet;
+  // какой эпизод окна взять: номер в списке или null — ни одного
+  epizod(m: Marka, shag: Shag, epizody: { ev: Sobytie; otsenki: Otsenka[] }[]): number | null;
+  // какой вариант выбрать; у варианта-разговора — каким подходом
+  variant(m: Marka, shag: Shag, ev: Sobytie, otsenki: Otsenka[]): { i: number; podkhod?: Approach };
+  // что из заданного игроком не сработало — для взгляда дизайнера
+  zametki: string[];
+}
+
+// ---------- места дела ----------
+// Угодья деревни: места, которые ведёт её староста или мастер, что в ней живёт (6.1: «одна деревня и её угодья»).
+export function ugodya(m: Marka, d: Derevnya): DeckPlace[] {
+  const out: DeckPlace[] = [d];
+  for (const [id, mesto] of Object.entries(m.mesta) as [DeckPlace, Marka["mesta"][DeckPlace]][]) {
+    if (id === "zamok" || DEREVNI.includes(id as Derevnya) || out.includes(id)) continue;
+    if (mesto.vedut.some((kto) => { const p = chelovek(m, kto), s = seatOf(m, kto); return zhiv(p) && (s?.derevnya === d || (!s && p.gde === d)); })) out.push(id);
+  }
+  return out;
+}
+export const mestaRabot = (m: Marka): DeckPlace[] => (Object.keys(m.mesta) as DeckPlace[]).filter((id) => m.mesta[id].raboty.length > 0);
+// Где Сенешаль в этом деле: места владения и что за пределами марки.
+export function gdeDelo(m: Marka, p: Pick<PlanDela, "delo" | "mesto">): { mesta: DeckPlace[]; vne: DealDef["vne"] & object } {
+  const def = dealDef(p.delo), derevnya = p.mesto === "nizhnyaya" || p.mesto === "verkhnyaya" ? p.mesto : undefined;
+  let mesta = [...def.mesta];
+  if (def.derevnya) mesta = ugodya(m, derevnya ?? "nizhnyaya");
+  else if (def.iliDerevnya && derevnya) mesta = [derevnya];
+  else if (def.raboty) mesta = p.mesto ? [p.mesto] : mestaRabot(m).slice(0, 1);
+  return { mesta, vne: def.vne ?? [] };
+}
+// Какие дела можно поставить в план в этом месяце: календарное — только в свою пору; осмотр работ — когда есть что смотреть.
+export const delaMesyatsa = (m: Marka): DealDef[] => DEAL_DEFS.filter((d) => (!d.pora || d.pora.includes(poraSeychas(m))) && (!d.raboty || mestaRabot(m).length > 0));
+
+// ---------- Сенешаль-автомат ----------
+// Сколько дел стола и споров колоды живёт в местах дела в эту пору: чем больше, тем вернее там есть что решать.
+function stavkaDela(m: Marka, d: DealDef, mesto?: DeckPlace): number {
+  const gde = gdeDelo(m, { delo: d.id, mesto }), pora = poraSeychas(m);
+  return DECK.filter((c) => c.variants.length && (reshaetStol(c) || c.level === "peresechenie") && (c.when === "lyuboy" || c.when === pora)
+    && (c.outside ? gde.vne.includes(c.outside) : c.where.some((w) => (w === "derevnya" ? gde.mesta.some((x) => DEREVNI.includes(x as Derevnya)) : w !== "lyuboe" && gde.mesta.includes(w))))
+    && (c.kind !== "epizod" || c.delo === d.id)).length;
+}
+// Деревня объезда — та, где слово хуже: там нужнее.
+const derevnyaObezda = (m: Marka): Derevnya => [...DEREVNI].sort((a, b) => slovoDerevni(m, b) - slovoDerevni(m, a))[0];
+const starshiyVospitannik = (m: Marka): PersonId | undefined =>
+  zdes(m).filter((p) => p.sluzhba === "воспитанник" && vozrast(m, p) >= B.marka.rabotnikOt).sort((a, b) => vozrast(m, b) - vozrast(m, a))[0]?.id;
+
+export function avtomat(semya: string): Igrok {
+  const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/автомат/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}/${sloy}`);
+  return {
+    name: "Сенешаль-автомат",
+    zametki: [],
+    plan(m, v) {
+      const rng = new Rng(`${semya}/автомат/план/${v.nMesyatsa}`), dostupny = delaMesyatsa(m), dela: PlanOtvet["dela"] = [], svobodny = [...v.dekady];
+      const postavit = (dekada: number, delo: DealId, mesto?: DeckPlace) => {
+        const def = dealDef(delo), sputnik = def.vne?.length ? starshiyVospitannik(m) : undefined;
+        dela.push({ dekada, delo, ...(mesto ? { mesto } : def.derevnya ? { mesto: derevnyaObezda(m) } : {}), ...(sputnik ? { sNim: [sputnik] } : {}) });
+        svobodny.splice(svobodny.indexOf(dekada), 1);
+      };
+      // календарное дело — в свою декаду: срок жетона этого месяца называет её, иначе середина месяца
+      for (const d of dostupny.filter((x) => x.rod === "kalendarnoe" && GOD[m.vremya.mesyats - 1] === x.pora?.[0] && GOD.indexOf(x.pora[0]) + 1 === m.vremya.mesyats)) {
+        const zheton = m.zhetony.find((z) => zhetonLezhit(z) && z.srok.dekada && srokZhetona(z).god === m.vremya.god && srokZhetona(z).mesyats === m.vremya.mesyats);
+        const dekada = svobodny.includes(zheton?.srok.dekada ?? 2) ? zheton?.srok.dekada ?? 2 : svobodny[0];
+        if (dekada) postavit(dekada, d.id);
+      }
+      // что Сенешаль взял на себя исходами карточек — в ближайшую свободную декаду
+      for (const x of v.dolzhen) if (svobodny.length && dostupny.some((d) => d.id === x.delo)) postavit(svobodny[0], x.delo, x.mesto);
+      // остальное — туда, где есть что решать; одно дело дважды в месяц не берётся, кроме «дома в замке»; туда, где он в этом месяце уже будет, едет неохотно
+      const tamUzheBudet = (d: DealDef): boolean => {
+        const mesta = gdeDelo(m, { delo: d.id, ...(d.derevnya ? { mesto: derevnyaObezda(m) } : {}) }).mesta;
+        return dela.some((x) => gdeDelo(m, x).mesta.some((y) => mesta.includes(y)));
+      };
+      while (svobodny.length) {
+        const vybor = dostupny.filter((d) => d.polno && d.rod !== "kalendarnoe" && !d.dekad && (d.id === DELO_DOMA ? !dela.some((x) => x.delo === d.id) || dela.length >= 2 : !dela.some((x) => x.delo === d.id)))
+          .map((d) => ({ d, v: stavkaDela(m, d, d.derevnya ? derevnyaObezda(m) : undefined) * (1 + rng.next() * B.marka.avtomatSluchay) * (tamUzheBudet(d) ? B.marka.avtomatTamUzhe : 1) * (d.id === DELO_DOMA ? B.marka.avtomatDoma : 1) }))
+          .sort((a, b) => b.v - a.v)[0];
+        postavit(svobodny[0], vybor?.d.id ?? DELO_DOMA);
+      }
+      return { dela: dela.sort((a, b) => a.dekada - b.dekada), ...(m.ramka.zaGlavnogo ? { zaGlavnogo: m.ramka.zaGlavnogo } : {}) };
+    },
+    // берёт то, где ему есть чего хотеть: эпизод, у которого лучший вариант ему больше всего по душе; беда не ждёт — она тяжелее
+    epizod(m, shag, epizody) {
+      if (!epizody.length) return null;
+      const rng = ryad(shag, "эпизод");
+      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga)) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
+      return vesa.indexOf(Math.max(...vesa));
+    },
+    variant(m, shag, ev, otsenki) {
+      const rng = ryad(shag, `вариант/${ev.card.id}`);
+      const luchshiy = otsenki.map((o) => ({ o, v: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).reduce((a, b) => (b.v > a.v ? b : a)).o;
+      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined;
+      if (!sobesednik) return { i: luchshiy.i };
+      // подход — из тех, что он знает об этом человеке; не знает — вслепую из общего списка
+      const izvestny = izvestnyePodkhody(m, sobesednik);
+      return { i: luchshiy.i, podkhod: izvestny.length ? izvestny[0] : rng.pick(VSE_PODKHODY) };
+    },
+  };
+}

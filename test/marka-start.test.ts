@@ -13,7 +13,9 @@ import { PLACE_DEFS } from "../src/data/marka/places";
 import { START } from "../src/data/marka/start";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, seat, vozrast, vseLyudi, zdes, znakomstvo, type Marka, type Person } from "../src/sim/marka/state";
-import { deti, estCherta, polyus, razvernut, rodnya, rodnyaDvorov, rodstvo, vesy, yadroSeneshalya, zapretSeneshalya } from "../src/sim/marka/people";
+import {
+  datChertu, deti, estCherta, polyus, razvernut, rodnya, rodnyaDvorov, rodstvo, vesy, vyrastitSeneshalya, yadroSeneshalya, zapretSeneshalya,
+} from "../src/sim/marka/people";
 import { traitVis } from "../src/sim/portrait";
 import { growSeneschal } from "../src/sim/natura";
 import { NATURES } from "../src/data/natura";
@@ -269,6 +271,18 @@ test("черты Сенешаля (ответ автора на вопрос И3
   assert.deepEqual(growSeneschal("эмулятор", NATURES[0]), growSeneschal("эмулятор", NATURES[0], []));
   const bezZapreta = Array.from({ length: 60 }, (_, i) => growSeneschal(`эмулятор-${i}`, NATURES[i % NATURES.length]));
   assert.ok(bezZapreta.some((p) => p.traits.some((t) => zapret.includes(t.id))), "без запрета пороки из общего мешка выпадают");
+});
+
+test("«Пойман на лжи» (И37а, пункт 0): на старте у Сенешаля её нет — отдельно от правила «против ядра»; в партии она может прийти по делу", () => {
+  assert.deepEqual(START.seneschal.neNaStarte, ["popalsya"]);
+  // правило «против ядра» эту черту не ловит: её вектор — к прямоте
+  assert.equal(zapretSeneshalya().includes("popalsya"), false);
+  kazhdyy((m, semya) => assert.equal(estCherta(chelovek(m, m.seneschal.kto), "popalsya"), false, `${semya}: Сенешаль «пойман на лжи» с первого дня`));
+  for (let i = 0; i < 40; i++) assert.equal(vyrastitSeneshalya(`ложь-${i}`).traits.some((t) => t.id === "popalsya"), false, `зерно ${i}`);
+  // в партии — событием: черта даётся поверх натуры
+  const m = startMarka("ложь в отписке");
+  datChertu(m, m.seneschal.kto, "popalsya");
+  assert.ok(estCherta(chelovek(m, m.seneschal.kto), "popalsya"));
 });
 
 test("круги на старте (ответ автора на вопрос И36): из челяди в ближних только свои уши; ближних около двадцати, в потолке", () => kazhdyy((m, semya) => {

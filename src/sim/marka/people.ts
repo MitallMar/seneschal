@@ -7,6 +7,7 @@ import { BACKSTORY } from "../../data/backstory";
 import { HIDDEN_ORIGINS } from "../../data/origins";
 import { NATURA_HEALTH } from "../../data/health";
 import { CHELYAD } from "../../data/marka/people";
+import { START } from "../../data/marka/start";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { clamp, round1 } from "../util";
@@ -93,9 +94,11 @@ function vokrugYadra(p: Person): NaturaPerson {
 }
 // Сенешаль: ядро задано сюжетом — три черты его мешка; натуру, происхождение и две-три черты сверх ядра даёт генератор (koncept-3.md, 13.1).
 // Пороки и тайны общего мешка ему не растут; генератор натур сам этого не делает — запрет называет новое ядро.
+// Сверх запрета — черты, которых нет только на старте (START.seneschal.neNaStarte): «Пойман на лжи» спорит с предысторией — авторитет его от честности, —
+// а в партии может прийти по делу: всплыла «ложь в отписке», раскрылась тайна (datChertu).
 export function vyrastitSeneshalya(zerno: string): NaturaPerson {
   const target = sumVec(SENESCHAL.core.map((id) => bagTrait(id).vec));
-  return growSeneschal(`${zerno}/натура`, naturaPodYadro(new Rng(`${zerno}/натура-выбор`), target), zapretSeneshalya());
+  return growSeneschal(`${zerno}/натура`, naturaPodYadro(new Rng(`${zerno}/натура-выбор`), target), [...zapretSeneshalya(), ...START.seneschal.neNaStarte]);
 }
 
 // ---------- ленивая натура ----------

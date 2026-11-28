@@ -26,6 +26,13 @@ export interface Kogda { god: number; mesyats: number; dekada: number; otrezok: 
 // Момент одним числом — для сравнения и сроков: отрезки от начала акта.
 export const schyotKogda = (k: Kogda): number => (((k.god - 1) * MESYATSEV + (k.mesyats - 1)) * DEKAD + (k.dekada - 1)) * OTREZKOV + (k.otrezok - 1);
 export const poraOf = (k: Kogda): Pora => GOD[k.mesyats - 1];
+// Момент через столько-то отрезков: обратный счёт к schyotKogda.
+export function cherezOtrezkov(k: Kogda, n: number): Kogda {
+  const t = Math.max(0, schyotKogda(k) + n), vMesyatse = DEKAD * OTREZKOV, mes = Math.floor(t / vMesyatse), ost = t % vMesyatse;
+  return { god: Math.floor(mes / MESYATSEV) + 1, mesyats: (mes % MESYATSEV) + 1, dekada: Math.floor(ost / OTREZKOV) + 1, otrezok: (ost % OTREZKOV) + 1 };
+}
+export const cherezDekad = (k: Kogda, n: number): Kogda => cherezOtrezkov(k, n * OTREZKOV);
+export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k, n * DEKAD * OTREZKOV);
 
 // ---------- 3. места: ступень, кто ведёт, работы, освещено, гнездо лиха, доля ----------
 // velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
@@ -63,6 +70,7 @@ export interface Person {
   otets?: PersonId; mat?: PersonId; suprug?: PersonId; origin: string; krug: Circle; zdorovye: Health; metka?: true;
   sluzhba?: string; pri?: DeckPlace; kon?: true; zhalovanye?: true; chey?: PersonId; sila?: ForceId; rep?: string; storona?: SideId; lor?: true;
   yadro?: Yadro; natura?: NaturaPerson; vernost?: number; blizost?: number;
+  slyogDo?: Kogda;             // слёг на срок (исход «здоровье»): до этого момента он в постели, дела сферы ведёт помощник
   net?: { chto: "umer" | "ushyol"; kogda: Kogda };
 }
 
@@ -103,7 +111,8 @@ export interface Sosedi { lyudi: Record<string, PersonId>; dela: { chto: SosedCh
 export type Ruka = "volnitsa" | "tikho" | "strogost" | "tvyordaya";
 export const RUKA_NAMES: Record<Ruka, string> = { volnitsa: "вольница", tikho: "тихо", strogost: "строгость", tvyordaya: "твёрдая рука" };
 // stupen — номер слова в STATE_WORDS.likho: тихо, шалят, воруют, лихие люди.
-export interface Likho { stupen: number; ruka: Ruka; zapas: number; gnyozda: DeckPlace[]; litsa: { rol: HolderRole; kto: PersonId }[] }
+// ochki — мелкий счёт под ступенью: исход карточки двигает его на шаг, а ступень — когда счёт дошёл до порога (ручка marka.likhoPorog).
+export interface Likho { stupen: number; ruka: Ruka; zapas: number; ochki: number; gnyozda: DeckPlace[]; litsa: { rol: HolderRole; kto: PersonId }[] }
 
 // ---------- 17. кромка: натиск, укрытие каждой деревни, книга головных ----------
 export type Ukrytie = "net" | "tyn" | "tyn_i_yamy" | "ostrog";
@@ -136,6 +145,12 @@ export type Reshal = { kto: "igrok" } | { kto: "chelovek"; id: PersonId } | { kt
 export type Vidimost = "skryto" | "na_vidu" | "na_stole";
 // kto — люди на ролях: слот → люди. vybor — что выбрал и две-три главные гири. izmenilos — перемены по строкам описи. izZa — одна-три ссылки на прежние записи.
 // metki — слова повода, по которым запись находят условия «было раньше» без карточки: «наказан», «узнали», текст условия.
+// Отложенный исход (svyazi.md, 10.2): запись с условием и сроком. Что именно отложено, лежит в карточке — её вариант и номер строки otlozhen;
+// здесь — кто был на ролях, кто решал, с какого момента условие проверяется и до какого ждёт. s — запись журнала, где исход отложен.
+export interface Otlozheno {
+  id: number; s: Ref; card: string; variant: number; i: number; roli: Record<string, PersonId[]>; gde?: DeckPlace | Outside; reshal?: PersonId; glavnyy?: PersonId;
+  s_kogda: Kogda; do: Kogda;
+}
 export interface Zapis {
   n: Ref; kogda: Kogda; gde?: DeckPlace | Outside; chto: ZapisChto; text?: string; kto: Record<string, PersonId[]>; reshal: Reshal;
   vybor?: { variant: string; giri: { chto: string; v: number }[]; neozhidanno?: true; neSoshlis?: true };
@@ -170,7 +185,12 @@ export interface Zapisi {
 export interface Tayna { id: SecretId; znayut: PersonId[]; monet?: number; s?: Ref }
 
 // ---------- 25. Сенешаль: человек с портретом; где он и чем занят; кто с ним; тягота; план месяца ----------
-export interface SeneschalState { kto: PersonId; gde: DeckPlace | Outside; delo?: DealId; sNim: PersonId[]; tyagota: number; plan: { dekada: number; delo: DealId; mesto?: DeckPlace }[] }
+// mesta — места владения, где Сенешаль в эту декаду: у объезда — деревня и её угодья; за пределами марки — пусто. gde — главное из них или место за пределами.
+// plan — три дела по декадам: дело, место (деревня объезда, место работ) и кто едет с ним. poezdka — дело дольше декады (в Ваделу — шесть): сколько декад осталось.
+export interface PlanDela { dekada: number; delo: DealId; mesto?: DeckPlace; sNim?: PersonId[]; iz?: Ref }
+export interface SeneschalState {
+  kto: PersonId; gde: DeckPlace | Outside; mesta: DeckPlace[]; delo?: DealId; sNim: PersonId[]; tyagota: number; plan: PlanDela[]; poezdka?: { delo: DealId; ostalos: number };
+}
 
 // ---------- 26. хозяйство (svyazi.md, 44.1) ----------
 export type Zapas = "khleb" | "seno" | "serebro" | "myod" | "vosk" | "shkury" | "lesnoe";
@@ -195,10 +215,13 @@ export interface DeloStola {
 }
 
 // ---------- 29. счётчик ритма: что и когда выпадало, кто давно не шагал, тихие месяцы ----------
+// vypadalo — когда и с кем в главной роли выпадала карточка; temy — когда выпадала тема; shagal — когда человек был в главной роли; glavnye — сколько раз за месяц.
+// zhdut — карточки, которых позвала строка «дальше»: ждут своего повода, вес выше обычного (10.3). tikhiy — нынешний месяц тихий: бюджет вдвое меньше (8.4).
+export interface Zhdut { card: string; s: Ref; roli: Record<string, PersonId[]> }
 export interface Ritm {
-  vypadalo: Record<string, Kogda[]>; shagal: Record<PersonId, Kogda>; glavnye: Record<PersonId, number>;
+  vypadalo: Record<string, { kogda: Kogda; kto?: PersonId }[]>; temy: Record<string, Kogda>; shagal: Record<PersonId, Kogda>; glavnye: Record<PersonId, number>;
   mesyats: { skrytykh: number; epizodov: number; vybrano: number; doshlo: number; naStole: number; vidimykh: number; dobrykh: number };
-  tikhikh: number;
+  tikhikh: number; tikhiy?: true; zhdut: Zhdut[];
 }
 
 // ---------- 30. гости: помета «гость» у человека — чего и сколько ждёт ----------
@@ -226,6 +249,7 @@ export interface Marka {
   avtoritet: number;                            // 19
   niti: Nit[];                                  // 20
   zhurnal: Zapis[];                             // 21
+  otlozheno: Otlozheno[];                       // 21: отложенные исходы — записи с условием и сроком
   sledy: Sled[];                                // 22
   zapisi: Zapisi;                               // 23
   tayny: Tayna[];                               // 24
@@ -236,7 +260,7 @@ export interface Marka {
   ritm: Ritm;                                   // 29
   gosti: Gost[];                                // 30
   slava: Record<FameId, number>;                // 31: −2 «худо» … +2 «добро»
-  schyot: { lyudi: number; dvory: number; zhetony: number; sledy: number; dela: number; dogadki: number }; // выданные номера
+  schyot: { lyudi: number; dvory: number; zhetony: number; sledy: number; dela: number; dogadki: number; otlozheno: number }; // выданные номера
 }
 // Строки описи (svyazi.md, 3): номер, имя и где строка лежит — поле хранилища или «выводится».
 export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?: string }[] = [
@@ -247,7 +271,7 @@ export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?
   { n: 11, name: "совет и помощники", pole: ["sovet"] }, { n: 12, name: "рамка Сенешаля", pole: ["ramka"] }, { n: 13, name: "свои уши", pole: ["ushi"] },
   { n: 14, name: "стороны", pole: ["storony"] }, { n: 15, name: "силы", pole: ["sily", "sosedi"] }, { n: 16, name: "лихо", pole: ["likho"] },
   { n: 17, name: "кромка", pole: ["kromka"] }, { n: 18, name: "жетоны", pole: ["zhetony"] }, { n: 19, name: "авторитет", pole: ["avtoritet"] },
-  { n: 20, name: "нити", pole: ["niti"] }, { n: 21, name: "журнал причин", pole: ["zhurnal"] }, { n: 22, name: "следы", pole: ["sledy"] },
+  { n: 20, name: "нити", pole: ["niti"] }, { n: 21, name: "журнал причин", pole: ["zhurnal", "otlozheno"] }, { n: 22, name: "следы", pole: ["sledy"] },
   { n: 23, name: "записи Сенешаля", pole: ["zapisi"] }, { n: 24, name: "тайны Сенешаля", pole: ["tayny"] }, { n: 25, name: "Сенешаль", pole: ["seneschal"] },
   { n: 26, name: "хозяйство", pole: ["khozyaystvo"] }, { n: 27, name: "мир", pole: ["mir"] }, { n: 28, name: "очередь стола", pole: ["stol"] },
   { n: 29, name: "счётчик ритма", pole: ["ritm"] }, { n: 30, name: "гости", pole: ["gosti"] }, { n: 31, name: "слава марки", pole: ["slava"] },
@@ -263,16 +287,18 @@ export function pustayaMarka(semya: string): Marka {
     ramka: { prava: Object.fromEntries(PRAVA.map((p) => [p.id, p.start])) as Record<PravoId, PravoStep>, nakazy: [], nadzor: [], uStola: [] },
     ushi: [], storony: Object.fromEntries(SIDES.map((s) => [s.id, s.start])) as Record<SideId, Trust | null>,
     sily: Object.fromEntries(FORCES.map((f) => [f.id, pustayaSila()])) as Record<ForceId, SilaState>, sosedi: { lyudi: {}, dela: [] },
-    likho: { stupen: 0, ruka: "tikho", zapas: 0, gnyozda: [], litsa: [] },
+    likho: { stupen: 0, ruka: "tikho", zapas: 0, ochki: 0, gnyozda: [], litsa: [] },
     kromka: { natisk: 0, ukrytie: { nizhnyaya: "net", verkhnyaya: "net" }, dolgKazny: 0, zver: [] },
-    zhetony: [], avtoritet: 0, niti: [], zhurnal: [], sledy: [],
+    zhetony: [], avtoritet: 0, niti: [], zhurnal: [], otlozheno: [], sledy: [],
     zapisi: { sledy: [], dogadki: [], raskryto: [], lyudi: {}, mesta: {}, sily: {}, likho: { stupen: 0, gnyozda: [], kogda: { ...START_VREMYA } } },
-    tayny: [], seneschal: { kto: "", gde: "zamok", sNim: [], tyagota: 0, plan: [] },
+    tayny: [], seneschal: { kto: "", gde: "zamok", mesta: ["zamok"], sNim: [], tyagota: 0, plan: [] },
     khozyaystvo: { khleb: 0, seno: 0, serebro: 0, myod: 0, vosk: 0, shkury: 0, lesnoe: 0, spryatano: [], urok: 0, rost: 0 },
     mir: { pogoda: [], bedy: [], vesti: [], ukazy: [], proezzhie: [], dni: [] }, stol: [],
-    ritm: { vypadalo: {}, shagal: {}, glavnye: {}, mesyats: { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 }, tikhikh: 0 },
+    ritm: {
+      vypadalo: {}, temy: {}, shagal: {}, glavnye: {}, mesyats: { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 }, tikhikh: 0, zhdut: [],
+    },
     gosti: [], slava: Object.fromEntries(FAME.map((f) => [f.id, 0])) as Record<FameId, number>,
-    schyot: { lyudi: 0, dvory: 0, zhetony: 0, sledy: 0, dela: 0, dogadki: 0 },
+    schyot: { lyudi: 0, dvory: 0, zhetony: 0, sledy: 0, dela: 0, dogadki: 0, otlozheno: 0 },
   };
 }
 

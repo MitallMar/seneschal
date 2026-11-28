@@ -30,7 +30,8 @@ export interface StartScenario {
   natisk: string;
   zhetony: { vid: TokenId; srok: CardWhen; uslovie?: string }[];
   tayna: { id: SecretId; znaet: string };
-  seneschal: { vozrast: 48; yadro: string[] };
+  // neNaStarte — черты, которых у Сенешаля нет в первый день, хотя правило «против ядра» их не ловит: в партии они могут прийти по делу (srez.md, 12, дополнение к ответу 6)
+  seneschal: { vozrast: 48; yadro: string[]; neNaStarte: string[] };
   khozyaystvo: { khleb: string; khlebDo: string; seno: string; senoDo: string; dobro: string[] };
   niti: { post: C3Post; nit: ThreadId; spit: true; text: string }[];
   ukhodyat: StartLeaver[];
@@ -72,7 +73,7 @@ export const START: StartScenario = {
     { vid: "lyudi_k_smotru", srok: "ledokhod" }, { vid: "podat", srok: "torg" }, { vid: "rost_zaimodavtsu", srok: "torg", uslovie: "на марке долг" },
   ],
   tayna: { id: "izlishek", znaet: "Сенешаль; кто ещё — генератор: писарь, если он «чует выгоду», или никто" },
-  seneschal: { vozrast: 48, yadro: ["честный хозяин", "правило совести", "мечта о дороге"] },
+  seneschal: { vozrast: 48, yadro: ["честный хозяин", "правило совести", "мечта о дороге"], neNaStarte: ["popalsya"] },
   khozyaystvo: {
     khleb: "впритык", khlebDo: "до нови", seno: "не хватит", senoDo: "до травы",
     dobro: ["мёда немного", "шкуры зимнего боя", "воска мало"],
