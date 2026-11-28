@@ -72,13 +72,13 @@ test("места: у каждого из 14 мест — кто ведёт, чт
   assert.deepEqual(Object.keys(PLACE_THREATS).filter((t) => !PLACE_DEFS.some((p) => p.ugroza.includes(t as never))), []);
 });
 
-test("работы: четырнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
-  assert.equal(WORKS.length, 14);
+test("работы: шестнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
+  assert.equal(WORKS.length, 16);
   assert.equal(new Set(ids(WORKS)).size, WORKS.length);
   for (const w of WORKS) {
     assert.ok(/^[a-z_]+$/.test(w.id) && w.name && workDef(w.id) === w, w.id);
     assert.ok(PLACES.includes(w.mesto), `${w.id}: место`);
-    assert.ok(w.dayot.stupen || w.dayot.ukrytie || w.dayot.novoe || w.dayot.novoeMesto, `${w.id}: что даёт`);
+    assert.ok(w.dayot.stupen || w.dayot.ukrytie || w.dayot.novoe || w.dayot.novoeMesto || w.dayot.derzhit, `${w.id}: что даёт`);
     assert.ok(WORK_HANDS[w.tsena.ruki], `${w.id}: руки`);
     if (w.tsena.serebro) assert.ok([-1, -2].includes(w.tsena.serebro), `${w.id}: трата или большая трата`);
     for (const m of w.sezon) assert.ok(CARD_WHEN[m] && m !== "lyuboy", `${w.id}: месяц ${m}`);
@@ -95,6 +95,9 @@ test("работы: четырнадцать работ первого акта 
   // шаг «исправно → крепко» — большая трата: острог, храм
   assert.deepEqual(WORKS.filter((w) => w.dayot.stupen && w.tsena.ruki === "mnogo").map((w) => [w.id, w.tsena.serebro ?? 0]), [["ostrog", -2], ["chasovnya_v_khram", -2], ["raschistka_pashni", 0]]);
   assert.deepEqual(WORKS.filter((w) => w.dayot.novoeMesto).map((w) => w.id), ["kuznya"]);
+  // две работы по ответам автора (И35а) места не поднимают, а держат: тын замка снимает угрозу «гнилой тын», перевозу — то, что он просит
+  assert.deepEqual(WORKS.filter((w) => w.dayot.derzhit).map((w) => [w.id, w.mesto, w.kartochki ?? null]), [["pochinka_tyna_zamka", "zamok", null], ["lodka_i_kanat", "perevoz", ["lodku_perevozchiku"]]]);
+  assert.ok(placeDef("zamok").ugroza.includes("gniloy_tyn") && placeDef("perevoz").prosit.map((f) => f.chto).join() === "лодка,канат");
 });
 
 test("права: десять прав со ступенью «как повелось»; «крупное» — по полям исхода", () => {
@@ -117,9 +120,9 @@ test("права: десять прав со ступенью «как пове�
   assert.equal(krupnoe({ otnosheniya: [{ kto: "{староста}", v: -1 }] }), false);
 });
 
-test("наказы: восемь из таблицы; «за» — слова колоды, «против» — слова, удержки и поля исхода", () => {
-  assert.equal(NAKAZY.length, 8);
-  assert.equal(new Set(ids(NAKAZY)).size, 8);
+test("наказы: двенадцать из таблицы; «за» — слова колоды, «против» — слова, удержки и поля исхода", () => {
+  assert.equal(NAKAZY.length, 12);
+  assert.equal(new Set(ids(NAKAZY)).size, 12);
   for (const n of NAKAZY) {
     assert.ok(n.name && n.protivText, n.id);
     for (const w of [...n.za, ...(n.protiv.slova ?? [])]) assert.ok(WORDS.includes(w), `${n.id}: слово «${w}»`);
@@ -131,7 +134,13 @@ test("наказы: восемь из таблицы; «за» — слова к
     // «за» и «против» не называют одно слово
     assert.deepEqual(n.za.filter((w) => n.protiv.slova?.includes(w)), [], `${n.id}: слово и за, и против`);
   }
-  assert.deepEqual(NAKAZY.map((n) => n.za), [["основа"], [], ["забота"], ["мир"], ["правда"], ["порядок"], ["мир", "забота"], ["смелость"]]);
+  assert.deepEqual(NAKAZY.slice(0, 8).map((n) => n.za), [["основа"], [], ["забота"], ["мир"], ["правда"], ["порядок"], ["мир", "забота"], ["смелость"]]);
+  // четыре по ответам автора (И35а): слово держать, лихо давить — за «по правде» и «порядок», а не «жёсткость», с палатой не спорить, чужих не брать
+  assert.deepEqual(NAKAZY.slice(8).map((n) => [n.id, n.za, n.protiv.polya]), [
+    ["slovo_derzhat", ["прямота"], ["zheton_ugroza", "zheton_sorvan"]], ["likho_davit", ["правда", "порядок"], ["likho_vverkh"]],
+    ["s_palatoy_ne_sporit", ["порядок"], ["shkaly_palaty_vniz"]], ["chuzhikh_ne_brat", [], ["beglye_sverkh_prava"]],
+  ]);
+  assert.deepEqual(NAKAZY.filter((n) => n.komu).map((n) => n.id), ["s_palatoy_ne_sporit", "chuzhikh_ne_brat"]);
   assert.deepEqual(NAKAZY.find((n) => n.id === "zverya_bit")!.protiv, { slova: ["покой"], gde: "kromka" });
   assert.deepEqual(NAKAZY.find((n) => n.id === "gostintsev_ne_brat")!.protiv, { slova: ["лукавство"], nit: "posuly" });
   // каждое поле исхода из словаря наказов кому-то нужно
@@ -150,11 +159,11 @@ test("свои уши: семь мест службы, два — «позже»
   for (const u of START.ushi) assert.ok(!EAR_POSTS.find((e) => e.id === u.gde)!.pozzhe, `${u.kto}: место службы есть на старте`);
 });
 
-test("жетоны: четырнадцать видов — кому, срок, род закрытия, цена срыва, слово; жетоны колоды связаны с видами", () => {
+test("жетоны: пятнадцать видов — кому, срок, род закрытия, цена срыва, слово; жетоны колоды связаны с видами", () => {
   assert.deepEqual(ids(TOKEN_RODS), ["uplata", "ruki", "sostoyanie", "vozderzhanie"]);
   assert.deepEqual([Object.keys(TOKEN_STATES), Object.keys(TOKEN_WORDS)], [["lezhit", "ugroza", "zakryt", "sdvinut", "sorvan"], ["maloe", "bolshoe", "chuzhoe"]]);
-  assert.equal(TOKENS.length, 14);
-  assert.equal(new Set(ids(TOKENS)).size, 14);
+  assert.equal(TOKENS.length, 15);
+  assert.equal(new Set(ids(TOKENS)).size, 15);
   for (const t of TOKENS) {
     assert.ok(t.name && t.komuText && t.kladyot && t.srokText && t.zakrytText && t.sryv.text && tokenDef(t.id) === t, t.id);
     assert.ok(t.komu.length >= 1, `${t.id}: кому`);
@@ -174,12 +183,12 @@ test("жетоны: четырнадцать видов — кому, срок, 
   }
   // чужое слово — только долг Сенешалю: его закрывает другой человек, решает Сенешаль
   assert.deepEqual(TOKENS.filter((t) => t.slovo === "chuzhoe").map((t) => [t.id, t.sryv.reshaetSeneschal]), [["dolg_seneshalyu", true]]);
-  assert.deepEqual(TOKENS.filter((t) => t.slovo === "bolshoe").map((t) => t.id), ["podat", "lyudi_k_smotru", "otsrochka_podati", "zhrets_k_pokosu"]);
+  assert.deepEqual(TOKENS.filter((t) => t.slovo === "bolshoe").map((t) => t.id), ["podat", "lyudi_k_smotru", "otsrochka_podati", "zhrets_k_pokosu", "slovo_derevnyam"]);
   assert.deepEqual(TOKENS.filter((t) => t.kalendar).map((t) => [t.id, t.srok]), [["podat", "torg"], ["lyudi_k_smotru", "ledokhod"], ["rost_zaimodavtsu", "torg"]]);
   assert.deepEqual(TOKENS.filter((t) => t.zakryt.includes("vozderzhanie")).map((t) => t.id), ["zakryt_glaza", "dolg_seneshalyu"]);
   // каждый род закрытия встречается
   assert.deepEqual(ids(TOKEN_RODS).filter((r) => !TOKENS.some((t) => t.zakryt.includes(r as never))), []);
-  // жетоны, названные в исходах карточек: каждый — в таблице связи; без вида — один, «обещание деревням» (вопрос автору)
+  // жетоны, названные в исходах карточек: каждый — в таблице связи и у каждого есть вид; «обещание деревням» (10.1) — свой вид «слово деревням» (И35а)
   const named = new Set<string>();
   for (const c of DECK) for (const v of c.variants) {
     const list = [v.outcome, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.pole ?? {}, ...(d.vetvi ?? []).map((b) => b.pole ?? {})])];
@@ -187,7 +196,14 @@ test("жетоны: четырнадцать видов — кому, срок, 
   }
   assert.deepEqual([...named].sort(), Object.keys(DECK_TOKENS).sort());
   for (const [name, vid] of Object.entries(DECK_TOKENS)) if (vid) assert.ok(ids(TOKENS).includes(vid), `жетон «${name}»`);
-  assert.deepEqual(Object.entries(DECK_TOKENS).filter(([, vid]) => !vid).map(([name]) => name), ["обещание деревням"]);
+  assert.deepEqual(Object.entries(DECK_TOKENS).filter(([, vid]) => !vid).map(([name]) => name), []);
+  const slovo = tokenDef("slovo_derevnyam");
+  assert.deepEqual([DECK_TOKENS["обещание деревням"], slovo.srok, slovo.zakryt, slovo.sryv.doverie, slovo.kartochki],
+    ["slovo_derevnyam", "sanny_put", ["sostoyanie"], { storona: "komu", v: -2 }, ["pustye_marki_prodayut_grafam"]]);
+  assert.equal(cardById("pustye_marki_prodayut_grafam").variants[0].outcome.zheton, "обещание деревням");
+  // «долг к торгу» (53.4) — к росту заимодавцу: соль в долг до торга, закрывается на торге (54.3)
+  assert.equal(DECK_TOKENS["долг к торгу"], "rost_zaimodavtsu");
+  assert.equal(cardById("svoy_oboz_za_solyu").variants[3].text, "Взять соль в долг до торга");
   assert.deepEqual([DECK_TOKENS["условие просителю"], DECK_TOKENS["люди на гать"], DECK_TOKENS["подводы сена острожку"]], ["dolg_seneshalyu", "lyudi_na_gat", "ukaz"]);
 });
 
@@ -286,12 +302,12 @@ test("мешок голосов: двенадцать тем ледохода �
   assert.deepEqual(SLOTS.filter((s) => !used.has(s)), []);
 });
 
-test("мешок голосов: 90 рамок 24 полюсов и вставки восьми пристрастий", () => {
+test("мешок голосов: 96 рамок 24 полюсов и вставки восьми пристрастий", () => {
   assert.deepEqual(VOICE_FRAMES.map((f) => f.pole).sort(), [...POLES].sort());
   const POS = ids(VOICE_POS);
   let n = 0;
   for (const f of VOICE_FRAMES) {
-    assert.ok(f.name && f.manera && f.ramki.length >= 3 && f.ramki.length <= 4, `${f.pole}: рамок ${f.ramki.length}`);
+    assert.ok(f.name && f.manera && f.ramki.length >= 3 && f.ramki.length <= 6, `${f.pole}: рамок ${f.ramki.length}`);
     assert.equal(new Set(f.ramki.map((r) => r.text)).size, f.ramki.length, `${f.pole}: рамка дважды`);
     for (const r of f.ramki) {
       n++;
@@ -304,17 +320,18 @@ test("мешок голосов: 90 рамок 24 полюсов и вставк
     // у полюса есть и зачин, и концовка
     assert.ok(f.ramki.some((r) => r.gde === "zachin") && f.ramki.some((r) => r.gde === "kontsovka"), `${f.pole}: зачин и концовка`);
   }
-  assert.equal(n, 90);
-  assert.deepEqual([VOICE_FRAMES.filter((f) => f.ramki.length === 4).length, VOICE_FRAMES.filter((f) => f.ramki.length === 3).length], [18, 6]);
+  assert.equal(n, 96);
+  assert.deepEqual([3, 4, 5, 6].map((k) => VOICE_FRAMES.filter((f) => f.ramki.length === k).length), [5, 15, 3, 1]);
   const frames = (pole: string) => VOICE_FRAMES.find((f) => f.pole === pole)!.ramki;
   assert.deepEqual(frames("chestnost+")[0], { gde: "zachin", text: "Скажу прямо:" });
   assert.deepEqual(frames("gordost+")[2], { gde: "kontsovka", text: "…Честь марки дороже.", krome: ["uspokaivaet"] });
   assert.deepEqual(frames("vera+")[3], { gde: "kontsovka", text: "…Без жреца-то оно всё не так.", k: ["trevozhitsya"], tolko: "только когда в марке нет жреца" });
-  // рамка находится не к каждой позиции: у четырёх полюсов манера к позиции не идёт — жёсткий не просит и не успокаивает, вспыльчивый не успокаивает;
-  // тогда реплика идёт без рамки или с рамкой второго полюса (golosa.md, 1.4)
+  // у каждого полюса есть рамка к каждой из четырёх позиций: шесть недостающих дописаны по ответу автора (И35а; golosa.md, раздел 3)
   const fits = (pole: string, pos: string) => frames(pole).some((r) => (!r.k || r.k.includes(pos as never)) && !r.krome?.includes(pos as never));
-  assert.deepEqual(POLES.flatMap((p) => POS.filter((pos) => !fits(p, pos)).map((pos) => `${p} ${pos}`)).sort(),
-    ["chestolyubie- predlagaet", "chestolyubie- trevozhitsya", "poryadok- prosit", "terpenie- uspokaivaet", "zhestkost+ prosit", "zhestkost+ uspokaivaet"]);
+  assert.deepEqual(POLES.flatMap((p) => POS.filter((pos) => !fits(p, pos)).map((pos) => `${p} ${pos}`)), []);
+  assert.deepEqual(frames("zhestkost+").slice(4), [{ gde: "kontsovka", text: "…И думать тут нечего.", k: ["prosit"] }, { gde: "kontsovka", text: "…А кто пикнет — уйму.", k: ["uspokaivaet"] }]);
+  assert.deepEqual(frames("chestolyubie-").slice(3), [{ gde: "kontsovka", text: "…Нам бы своё удержать, не до жиру.", k: ["trevozhitsya"] }, { gde: "zachin", text: "Можно и попроще:", k: ["predlagaet"] }]);
+  assert.deepEqual([frames("terpenie-")[4], frames("poryadok-")[4]], [{ gde: "zachin", text: "Да чего всполошились-то!", k: ["uspokaivaet"] }, { gde: "kontsovka", text: "…Дай — а там разберёмся!", k: ["prosit"] }]);
   // вставки пристрастий: все пристрастия словаря; без пристрастия — без вставки
   assert.deepEqual(VOICE_BIAS.map((b) => b.bias), ids(BIASES));
   for (const b of VOICE_BIAS) {

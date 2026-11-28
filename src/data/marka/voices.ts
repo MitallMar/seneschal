@@ -344,7 +344,7 @@ export const VOICE_TOPICS: VoiceTopic[] = [
 ];
 
 // Рамки голоса (golosa.md, раздел 3): зачин или концовка по манере полюса. k — к каким позициям рамка годится (нет — к любой), krome — к каким не годится;
-// tolko — оговорка словами. Рамок 90: у восемнадцати полюсов по четыре, у шести — по три.
+// tolko — оговорка словами. Рамок 96: у полюса от трёх до шести, и у каждого полюса есть рамка к каждой из четырёх позиций (шесть дописаны по ответу автора, И35а).
 export interface VoiceFrame { gde: "zachin" | "kontsovka"; text: string; k?: VoicePos[]; krome?: VoicePos[]; tolko?: string }
 export const VOICE_FRAMES: { pole: PoleKey; name: string; manera: string; ramki: VoiceFrame[] }[] = [
   {
@@ -444,6 +444,8 @@ export const VOICE_FRAMES: { pole: PoleKey; name: string; manera: string; ramki:
       { gde: "zachin", text: "Жалеть тут нечего:", k: ["trevozhitsya", "predlagaet"] },
       { gde: "kontsovka", text: "…А кто не согласен — с того и спросим.", k: ["predlagaet"] },
       { gde: "kontsovka", text: "…Распустились люди, хозяин.", k: ["trevozhitsya"] },
+      { gde: "kontsovka", text: "…И думать тут нечего.", k: ["prosit"] },
+      { gde: "kontsovka", text: "…А кто пикнет — уйму.", k: ["uspokaivaet"] },
     ],
   },
   {
@@ -486,6 +488,8 @@ export const VOICE_FRAMES: { pole: PoleKey; name: string; manera: string; ramki:
       { gde: "zachin", text: "Мне много не надо, хозяин, а скажу:", k: ["prosit"] },
       { gde: "kontsovka", text: "…А так — живём, и ладно.", k: ["uspokaivaet"] },
       { gde: "kontsovka", text: "…Лишнего не прошу.", k: ["prosit"] },
+      { gde: "kontsovka", text: "…Нам бы своё удержать, не до жиру.", k: ["trevozhitsya"] },
+      { gde: "zachin", text: "Можно и попроще:", k: ["predlagaet"] },
     ],
   },
   {
@@ -521,6 +525,7 @@ export const VOICE_FRAMES: { pole: PoleKey; name: string; manera: string; ramki:
       { gde: "zachin", text: "Скажу — не сдержусь:", k: ["trevozhitsya", "predlagaet"] },
       { gde: "kontsovka", text: "…Сил моих нет!", k: ["trevozhitsya", "prosit"] },
       { gde: "kontsovka", text: "…Вот где оно у меня сидит!", k: ["trevozhitsya"] },
+      { gde: "zachin", text: "Да чего всполошились-то!", k: ["uspokaivaet"] },
     ],
   },
   {
@@ -555,6 +560,7 @@ export const VOICE_FRAMES: { pole: PoleKey; name: string; manera: string; ramki:
       { gde: "kontsovka", text: "…Авось да небось — проживём.", k: ["uspokaivaet"] },
       { gde: "kontsovka", text: "…Чему быть, того не миновать.", k: ["trevozhitsya", "uspokaivaet"] },
       { gde: "kontsovka", text: "…Где наша не пропадала!", k: ["predlagaet"] },
+      { gde: "kontsovka", text: "…Дай — а там разберёмся!", k: ["prosit"] },
     ],
   },
 ];

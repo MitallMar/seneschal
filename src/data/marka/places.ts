@@ -120,7 +120,8 @@ export const placeDef = (id: DeckPlace): PlaceDef => {
 
 // ---------- работы (40.1–40.2) ----------
 // Что даёт работа: ступень места вверх, укрытие деревни вверх, новое на месте (вышка, сруб, выселок) или новое место.
-export interface WorkGain { stupen?: 1; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string }
+// derzhit — работа не поднимает место, а держит его на ступени: снимает угрозу или даёт то, что место просит (починка тына, лодка и канат).
+export interface WorkGain { stupen?: 1; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string; derzhit?: string }
 // Цена. ruki — сколько рук, словом: числа человеко-декад — ручки marka.rukiMalo* и далее (40.2); les — нужен лес;
 // serebro — «трата» (−1) или «большая трата» (−2), как в исходах карточек; master — без какого мастера не сделать (слот словаря ролей или словами).
 export type WorkHands = "malo" | "sredne" | "mnogo";
@@ -140,7 +141,7 @@ export interface WorkDef {
   zheton?: string;
   note?: string;
 }
-// Работы первого акта — четырнадцать (40.1: «около пятнадцати»). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
+// Работы первого акта — шестнадцать (40.1; две последние — по ответам автора на вопросы И35). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
 export const WORKS: WorkDef[] = [
   {
     id: "tyn_derevni", name: "тын у деревни", mesto: "verkhnyaya", dayot: { ukrytie: "derevnya" },
@@ -201,6 +202,14 @@ export const WORKS: WorkDef[] = [
   {
     id: "gostinyy_dvor", name: "гостиный двор у перевоза", mesto: "perevoz", dayot: { novoe: "гостиный двор" },
     tsena: { ruki: "sredne", les: true, serebro: -1 }, sezon: [], kartochki: ["gostinyy_dvor_u_perevoza"],
+  },
+  {
+    id: "pochinka_tyna_zamka", name: "починка тына замка", mesto: "zamok", dayot: { derzhit: "снимает угрозу «гнилой тын»: держит замок на ступени" },
+    tsena: { ruki: "malo", les: true }, sezon: [], note: "выше замок поднимает «острог»",
+  },
+  {
+    id: "lodka_i_kanat", name: "лодка и канат перевозу", mesto: "perevoz", dayot: { derzhit: "то, что перевоз просит: лодка и канат" },
+    tsena: { ruki: "malo", les: true, serebro: -1, master: "перевозчик" }, sezon: [], kartochki: ["lodku_perevozchiku"],
   },
 ];
 export const workDef = (id: string): WorkDef => {
