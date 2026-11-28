@@ -158,7 +158,9 @@ test("карточки-ступени: с номером — карточка к
   const second = (id: string) => linked.filter(([t, n]) => t === id && n > 40).map(([, n]) => n);
   assert.deepEqual([second("dengi"), second("pyanstvo"), second("lyubov"), second("proshloe")], [[76, 77, 78, 79, 80], [81, 82, 83, 84], [85, 86, 87, 88, 89], [90, 91, 92, 93, 94]]);
   assert.deepEqual([second("sabotazh"), second("metka"), second("svadba")], [[67], [123, 124, 125, 126, 127, 128, 129, 130], [138]]);
-  assert.equal(linked.length, 42);
+  // четвёртая пачка (И39): три добрые карточки, чьи названия уже стояли в каталоге без номера
+  assert.deepEqual(linked.filter(([, n]) => n > 143), [["svoy_dvor", 169], ["rebyonok", 176], ["dobroe_imya", 165]]);
+  assert.equal(linked.length, 45);
   // карточка-ступень второй пачки стоит на ступени или развязке своей нити
   for (const [id, n] of linked.filter(([, k]) => k > 40)) {
     const card = DECK.find((d) => d.n === n)!;

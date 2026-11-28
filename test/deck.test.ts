@@ -21,6 +21,8 @@ const declared = (c: DeckCard): string[] => c.who.filter((r) => r.slot).map((r) 
 const FIRST = DECK.filter((c) => c.n <= 40);
 const SECOND = DECK.filter((c) => c.n > 40 && c.n <= 143);
 const THIRD = DECK.filter((c) => c.n > 143 && c.n <= 162);
+// четвёртая пачка — добрые карточки, № 164–177 (И39): её проверяет test/deck4.test.ts
+const FOURTH = DECK.filter((c) => c.n > 163);
 // 163 «Правка чернилами» — карточка дела «Книги и счёт» под срез (И35): её проверяет test/marka-data.test.ts
 const nums = (list: DeckCard[]): number[] => list.map((c) => c.n);
 const range = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -32,11 +34,11 @@ const stepOf = (nit: string, step: string): boolean => {
   return [...t.steps, ...t.endings].some((x) => x.name.toLowerCase().startsWith(step.toLowerCase()));
 };
 
-test("колода: 163 карточки трёх пачек, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
-  assert.equal(DECK.length, 163);
-  assert.deepEqual(nums(DECK), range(1, 163));
-  assert.deepEqual([FIRST.length, SECOND.length, THIRD.length], [40, 103, 19]);
-  assert.equal(new Set(DECK.map((c) => c.id)).size, 163);
+test("колода: 177 карточек четырёх пачек, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
+  assert.equal(DECK.length, 177);
+  assert.deepEqual(nums(DECK), range(1, 177));
+  assert.deepEqual([FIRST.length, SECOND.length, THIRD.length, FOURTH.length], [40, 103, 19, 14]);
+  assert.equal(new Set(DECK.map((c) => c.id)).size, 177);
   for (const c of DECK) {
     assert.ok(/^[a-z_]+$/.test(c.id) && c.name, c.id);
     assert.equal(!!c.intro, !noVariants(c), `${c.id}: завязка`);
@@ -91,7 +93,7 @@ test("уровень и вид: у события, эпизода, вести и
   // эпизоды дела «В Ваделу» — 52 и 55: в пути Сенешаль сам, поэтому уровень — стол
   assert.deepEqual(DECK.filter((c) => c.kind === "epizod").map((c) => c.n), [1, 2, 3, 31, 36, 38, 52, 55, 163]);
   assert.deepEqual([cardById("polmedyaka_na_storozhu"), cardById("nochnoy_krug")].map((c) => [c.level, c.delo]), [["stol", "v_vadelu"], ["stol", "v_vadelu"]]);
-  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [124, 9, 1, 1, 24, 4]);
+  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [138, 9, 1, 1, 24, 4]);
   // десять карточек лиха (likho.md, раздел 10) — пачка 6.1
   assert.deepEqual(nums(DECK.filter((c) => c.tags?.includes("likho"))), range(41, 50));
   // предание решает тот, до кого дошла молва; весть о соседе — стол: за владение с соседом и палатой решает только Сенешаль

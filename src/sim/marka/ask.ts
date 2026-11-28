@@ -5,7 +5,7 @@
 // Что состояние знает само (хлеб, ступень, жетон), слов не читает.
 // «По случаю» и «по натуре» состояние не решает: случай даёт сборщик (ctx.sluchay), натура — выбор по весам (И37а).
 import type { C3Post, DeckPlace } from "../../data/deck";
-import { C3_POSTS, roleWord } from "../../data/deck";
+import { C3_POSTS, cardById, roleWord } from "../../data/deck";
 import { STATE_WORDS, type Cond, type CondArgs, type CondChto, type CondRod, type Usl } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
 import { STRADA } from "../../data/marka/calendar";
@@ -91,7 +91,8 @@ const sluzhit = (m: Marka, p: Person): DeckPlace | undefined => p.pri ?? (seatOf
 
 const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
   vremya: {
-    mesyatsy: (m, a) => !!a.mesyatsy?.some((x) => x === "lyuboy" || x === poraSeychas(m)),
+    // «выпадает и в эти месяцы» расширяет «когда» карточки (8.6): в свою пору карточка выпадает и без списка
+    mesyatsy: (m, a, c) => !!a.mesyatsy?.some((x) => x === "lyuboy" || x === poraSeychas(m)) || (!a.net && !!c.card && cardById(c.card).when === poraSeychas(m)),
     god: (m, a) => (a.ot ? m.vremya.god >= (a.n ?? 1) : m.vremya.god === (a.n ?? 1)),
     // как часто: «раз в акт» — карточка ещё не выпадала; «каждый год» и «раз в год» — не выпадала в этом году
     chasto: (m, a, c) => !c.card || !bylo(m, { card: c.card, ...(a.slovo === "раз в акт" ? {} : { god: m.vremya.god }) }),
@@ -135,7 +136,8 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     priznak: (m, a, c) => khotOdin(m, a, c, (p) => !!p.natura && (!a.pole || isNotable(Math.max(0, polyus(p.natura.signs, a.pole)))), () => sNaturoy(m)),
     pristrastie: (m, a, c) => khotOdin(m, a, c, (p) => !!p.natura && portretOf(m, p.id).voice.bias === a.bias, () => sNaturoy(m)),
     // возраст роли: пятая или десятая зима — прилив метит детей в эти годы; n — ровно столько лет
-    vozrast: (m, a, c) => khotOdin(m, a, c, (p) => (a.n !== undefined ? vozrast(m, p) === a.n : vozrast(m, p) === 5 || vozrast(m, p) === 10)),
+    // слово «в годах» — не моложе ручки marka.vGodakh
+    vozrast: (m, a, c) => khotOdin(m, a, c, (p) => (a.slovo === "в годах" ? vozrast(m, p) >= B.marka.vGodakh : a.n !== undefined ? vozrast(m, p) === a.n : vozrast(m, p) === 5 || vozrast(m, p) === 10)),
     zdorovye: (m, a, c) => khotOdin(m, a, c, (p) => p.zdorovye.off > 0 || p.zdorovye.state !== "ok" || p.zdorovye.log.some((e) => e.kind === "wound")),
     semya: (m, a, c) => khotOdin(m, a, c, (p) => !!p.suprug && !chelovek(m, p.suprug).net),
     metka: (m, a, c) => khotOdin(m, a, c, (p) => !!p.metka),

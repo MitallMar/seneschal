@@ -10,8 +10,8 @@ export type Derevnya = "nizhnyaya" | "verkhnyaya";
 export const DEREVNI: Derevnya[] = ["nizhnyaya", "verkhnyaya"];
 export const DEREVNYA_NAMES: Record<Derevnya, string> = { nizhnyaya: "нижняя деревня", verkhnyaya: "верхняя деревня" };
 // Где человек живёт: место владения или за его пределами — ставка, соседи по Талице.
-export type Zhivyot = "zamok" | Derevnya | "stavka" | "sosedi";
-export const ZHIVYOT_NAMES: Record<Zhivyot, string> = { zamok: "замок", nizhnyaya: "нижняя деревня", verkhnyaya: "верхняя деревня", stavka: "ставка", sosedi: "соседи по Талице" };
+export type Zhivyot = "zamok" | Derevnya | "stavka" | "sosedi" | "les";
+export const ZHIVYOT_NAMES: Record<Zhivyot, string> = { zamok: "замок", nizhnyaya: "нижняя деревня", verkhnyaya: "верхняя деревня", stavka: "ставка", sosedi: "соседи по Талице", les: "лес за кромкой" };
 export type Let = [number, number];
 
 // ---------- совет: где живёт набольший и кто его первый помощник (koncept-3.md, 9.1 и 9.3) ----------
@@ -152,5 +152,11 @@ export const PRIEZZHIE: Record<string, PriezzhiyDef> = {
   "игрок": { origin: "byvaly", gde: "stavka" }, "приезжий": { origin: "iz_vadely", gde: "stavka" }, "обозник": { origin: "byvaly", gde: "stavka" },
   "старый_товарищ": { origin: "byvaly", gde: "stavka" }, "староста соседа": { origin: "starozhil", gde: "sosedi" }, "староста_соседа": { origin: "starozhil", gde: "sosedi" },
   "побитый": { origin: "starozhil", gde: "sosedi" },
+  // Сайвэ из-за кромки — человек стороны «лесные» (И39): своего происхождения у лесных в мешке нет, взято ближнее — «лесная кровь»
+  "лесной": { origin: "polukrovka", gde: "les" },
 };
+// Прежний воспитанник Сенешаля, что пишет из Ваделы (175): в марке его нет — только имя в письме; заводится один раз и остаётся в мире.
+export const PREZHNIY_VOSPITANNIK = { sluzhba: "прежний воспитанник", origin: "zamkovy_sirota", gde: "stavka" as Zhivyot };
+// Умение вернувшегося с заработков сына (168): черта из мешка.
+export const UMENIE_VERNUVSHEGOSYA = "kuznets";
 export const PRIEZZHIY_PO_UMOLCHANIYU: PriezzhiyDef = { origin: "byvaly", gde: "stavka" };

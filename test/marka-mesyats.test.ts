@@ -95,10 +95,11 @@ test("файл выборов: план, спутник, за главного, 
   assert.deepEqual(Object.keys(v.mesyatsy), ["1", "2"]);
   assert.deepEqual(v.oshibki, ["строка 10: не понял «ерунда какая-то»"]);
   assert.deepEqual(v.mesyatsy[1].shagi["1.1"], [{ epizod: "Конь к смотру", variant: "2", stroka: 6 }]);
-  const { m, khr } = partiya("ледоход", 2, (sam) => poFaylu(v, sam));
+  // писаря смотрим на старте: за два месяца он может и уйти из марки
+  const pisar = sovetnik(nachalo("ледоход"), "pisar"), { m, khr } = partiya("ледоход", 2, (sam) => poFaylu(v, sam));
   const [k1, k2] = khr;
   assert.deepEqual(k1.plan.dela.map((p) => [p.delo, p.mesto]), [["doma_v_zamke", undefined], ["smotr_po_ledokhodu", undefined], ["obezd_derevni", "verkhnyaya"]]);
-  assert.deepEqual([k1.plan.dela[1].sNim, k1.plan.zaGlavnogo], [[sovetnik(m, "lovchiy")], sovetnik(m, "pisar")]);
+  assert.deepEqual([k1.plan.dela[1].sNim, k1.plan.zaGlavnogo], [[sovetnik(m, "lovchiy")], pisar]);
   assert.deepEqual(k1.dekady[2].otrezki[0].gde, ugodya(m, "verkhnyaya"));
   // шаг 1.1: если «Конь к смотру» был в окне — взят он и вариант 2; иначе — заметка
   const pervyy = k1.dekady[0].otrezki[0], vzyat = pervyy.razygrano.find((r) => r.vybran);
@@ -176,7 +177,7 @@ test("сборщик, сито времени (8.6) и повторы (8.5): с�
   pozvat(m, "revizor", 1, {});
   assert.deepEqual(m.ritm.zhdut.map((z) => z.card).filter((c) => ["sledy_na_ldu", "revizor"].includes(c)), ["sledy_na_ldu"]);
   // знаки карточек: доброе — по разметке знака (razmetka.ts); рядом с целью — дворы, жетон, испытание
-  assert.deepEqual(DECK.filter(dobraya).map((c) => c.n), [85, 88, 94, 102, 138, 148, 159, 160, 161]);
+  assert.deepEqual(DECK.filter(dobraya).map((c) => c.n), [85, 88, 94, 102, 138, 148, 159, 160, 161, ...Array.from({ length: 14 }, (_, i) => 164 + i)]);
   assert.equal(uTseli(cardById("kon_k_smotru")), true);
 });
 

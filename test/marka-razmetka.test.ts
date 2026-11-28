@@ -47,10 +47,10 @@ test("разметка колоды: строка у каждой карточк
   // помета «беда» из данных колоды — всегда «не ждёт»
   for (const c of DECK) if (c.tags?.includes("beda")) assert.equal(neZhdyot(c), "beda", `${c.n}`);
   const schyot = (po: (c: typeof DECK[number]) => string | null | undefined) => DECK.reduce<Record<string, number>>((a, c) => { const k = po(c); if (k) a[k] = (a[k] ?? 0) + 1; return a; }, {});
-  assert.deepEqual(schyot(znakKartochki), { dobroe: 9, durnoe: 112, smeshannoe: 42 });
-  assert.deepEqual(schyot(neZhdyot), { beda: 12, srok: 23, ukhodit: 13 });
-  assert.equal(DECK.filter(kartochkaStola).length, 114);
-  assert.equal(DECK.filter((c) => kartochkaStola(c) && pravoKartochki(c)).length, 49);
+  assert.deepEqual(schyot(znakKartochki), { durnoe: 112, smeshannoe: 42, dobroe: 23 });
+  assert.deepEqual(schyot(neZhdyot), { beda: 12, srok: 25, ukhodit: 15 });
+  assert.equal(DECK.filter(kartochkaStola).length, 128);
+  assert.equal(DECK.filter((c) => kartochkaStola(c) && pravoKartochki(c)).length, 61);
   // покосы и межа (И37а3): 1, 2, 3, 140 — право старосты; 5 и 6 остаются малым судом
   assert.deepEqual(DECK.filter((c) => RAZMETKA[c.id].pravo === "pokosy").map((c) => c.n), [1, 2, 3, 140]);
   assert.deepEqual([5, 6].map((n) => RAZMETKA[DECK.find((c) => c.n === n)!.id].pravo), ["sud", "sud"]);
