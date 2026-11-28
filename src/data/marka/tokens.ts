@@ -1,6 +1,7 @@
 // Жетоны обязательств на дорожке года — строка описи состояния 18 (задача И35; замысел — docs/design/svyazi.md, разделы 32 и 36, решено 28.11.2026).
 // Вид жетона: кому, кто кладёт, срок, чем закрыть, цена срыва, чьё слово. Жетоны, названные в исходах карточек (zheton в deck.ts), связаны с видами.
 import type { CardWhen, ForceId } from "../deck";
+import type { SrokKak } from "./calendar";
 import type { SideId } from "./sides";
 
 // Чем закрыть — четыре рода (32.2).
@@ -25,11 +26,12 @@ export interface TokenFail { text: string; doverie?: { storona: SideId | "komu";
 export type TokenId =
   | "podat" | "lyudi_k_smotru" | "ukaz" | "otsrochka_podati" | "rost_zaimodavtsu" | "podmoga_sosedu" | "kon_sosedu" | "lyudi_na_gat" | "obshchiy_dozor" | "zakryt_glaza"
   | "zhrets_k_pokosu" | "slovo_derevnyam" | "ukrytie_k_sroku" | "mesto_gostyu" | "dolg_derevne" | "dolg_seneshalyu";
+// srokKak — срок по слову жетона (svyazi.md, 31): «к поре» — первый месяц поры, «до поры» — месяц перед ней; не задано — без предлога, последний месяц поры.
 // srok — месяц дорожки года; srokText — как срок назван в списке («по указу», «к сроку»). kartochki — карточки, которые кладут жетон; hod — ход силы.
 export interface TokenDef {
   id: TokenId; name: string; komu: TokenTo[]; komuText: string;
   kladyot: string; kartochki?: string[]; hod?: { sila: ForceId; n: number }; kalendar?: true;
-  srok?: CardWhen; srokText: string;
+  srok?: CardWhen; srokKak?: SrokKak; srokText: string;
   zakryt: TokenRod[]; zakrytText: string;
   sryv: TokenFail; slovo: TokenWord; slovoNote?: string;
 }
@@ -42,7 +44,7 @@ export const TOKENS: TokenDef[] = [
   },
   {
     id: "lyudi_k_smotru", name: "люди к смотру", komu: [{ sila: "svetlost" }], komuText: "воеводе", kladyot: "календарь", kalendar: true,
-    srok: "ledokhod", srokText: "ледоход", zakryt: ["sostoyanie"], zakrytText: "состояние — человек с десяти дворов, конный с двадцати, считая льготных, со своим конём и оружием",
+    srok: "ledokhod", srokKak: "k", srokText: "ледоход", zakryt: ["sostoyanie"], zakrytText: "состояние — человек с десяти дворов, конный с двадцати, считая льготных, со своим конём и оружием",
     sryv: { text: "недоимка в книгу смотра; расположение вниз", raspolozhenie: -1, nedoimka: true }, slovo: "bolshoe",
   },
   {
@@ -90,7 +92,7 @@ export const TOKENS: TokenDef[] = [
   {
     id: "zhrets_k_pokosu", name: "жрец к покосу", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "деревне",
     kladyot: "чужое обещание, подтверждённое Сенешалем (73)", kartochki: ["obeshchal_ot_imeni_seneshalya"],
-    srok: "mezhen", srokText: "межень", zakryt: ["sostoyanie"], zakrytText: "состояние — жрец ездит или сидит в марке",
+    srok: "mezhen", srokKak: "k", srokText: "межень", zakryt: ["sostoyanie"], zakrytText: "состояние — жрец ездит или сидит в марке",
     sryv: { text: "доверие деревни вниз на два; дворы ворчат", doverie: { storona: "komu", v: -2 } }, slovo: "bolshoe", slovoNote: "это условие испытания",
   },
   // «марку не продадут»: слово на сходе обеим деревням (ответ автора на вопрос И35; svyazi.md, 36)
@@ -113,7 +115,7 @@ export const TOKENS: TokenDef[] = [
   },
   {
     id: "dolg_derevne", name: "долг деревне", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "деревне", kladyot: "Сенешаль занял семена или сено", kartochki: ["payok_chelyadi"],
-    srok: "torg", srokText: "к осени", zakryt: ["uplata"], zakrytText: "уплата",
+    srok: "torg", srokKak: "k", srokText: "к осени", zakryt: ["uplata"], zakrytText: "уплата",
     sryv: { text: "доверие вниз", doverie: { storona: "komu", v: -1 } }, slovo: "maloe",
   },
   {

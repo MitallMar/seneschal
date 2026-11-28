@@ -265,10 +265,11 @@ export function rollPerson(seed: string, nature: NatureDef, age?: number, place?
 // Сенешаль: тот же движок, мешок больше. Ядро из трёх черт у него всегда, часть умений из пяти и две-три черты его мешка — по генератору,
 // остальное растёт как у людей (cherty-dannye.md, раздел 9). Возраст и счёт — ручки natura.seneschal.
 // Откуда он — одно из четырёх происхождений поровну, из побочного ряда; тайного прошлого у него нет: рамка задана сюжетом (koncept-3.md, 13.1).
-export function growSeneschal(seed: string, nature: NatureDef): NaturaPerson {
+// ban — id черт общего мешка, которые ему не растут сверх этого: их называет тот, кто зовёт (новое ядро — srez.md, 12, ответ 6); без довода рост прежний.
+export function growSeneschal(seed: string, nature: NatureDef, ban: string[] = []): NaturaPerson {
   const rng = new Rng(seed), S = B.natura.seneschal;
   const origin = rng.fork("откуда Сенешаль").pick(SENESCHAL_ORIGIN.ids);
-  const p = growPerson(rng, nature, { age: S.age, origin, ban: HIDDEN_ORIGINS.map((r) => r.trait) });
+  const p = growPerson(rng, nature, { age: S.age, origin, ban: [...HIDDEN_ORIGINS.map((r) => r.trait), ...ban] });
   const take = (ids: string[], n: number) => {
     for (const id of rng.shuffle(ids)) {
       if (n <= 0) break;

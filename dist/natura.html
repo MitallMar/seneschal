@@ -5675,7 +5675,7 @@ svg.plot text { font-size: 11px; fill: var(--muted); }
       nitIdyotShare: k(0.25, 0, 1, 0.05, "\u0421\u0442\u0430\u0440\u0442 \u043C\u0430\u0440\u043A\u0438: \u0448\u0430\u043D\u0441, \u0447\u0442\u043E \u043D\u0438\u0442\u044C \u0438\u0437 \u043F\u0440\u0435\u0434\u044B\u0441\u0442\u043E\u0440\u0438\u0438 \u0438\u0434\u0451\u0442, \u0430 \u043D\u0435 \u0441\u043F\u0438\u0442"),
       nitBlizhnikhOt: k(4, 0, 10, 1, "\u0421\u0442\u0430\u0440\u0442 \u043C\u0430\u0440\u043A\u0438: \u0438\u0434\u0443\u0449\u0438\u0445 \u043D\u0438\u0442\u0435\u0439 \u0443 \u0431\u043B\u0438\u0436\u043D\u0435\u0433\u043E \u043A\u0440\u0443\u0433\u0430, \u043D\u0435 \u043C\u0435\u043D\u044C\u0448\u0435"),
       nitBlizhnikhDo: k(6, 0, 10, 1, "\u0421\u0442\u0430\u0440\u0442 \u043C\u0430\u0440\u043A\u0438: \u0438\u0434\u0443\u0449\u0438\u0445 \u043D\u0438\u0442\u0435\u0439 \u0443 \u0431\u043B\u0438\u0436\u043D\u0435\u0433\u043E \u043A\u0440\u0443\u0433\u0430, \u043D\u0435 \u0431\u043E\u043B\u044C\u0448\u0435"),
-      agentPalaty: k(1, 0, 1, 0.05, "\u0421\u0442\u0430\u0440\u0442 \u043C\u0430\u0440\u043A\u0438: \u0448\u0430\u043D\u0441, \u0447\u0442\u043E \u0443 \u043A\u043E\u0433\u043E-\u0442\u043E \u0438\u0437 \u0441\u043E\u0432\u0435\u0442\u0430 \u0441\u043F\u0438\u0442 \xAB\u041F\u0438\u0448\u0435\u0442 \u0432 \u043F\u0430\u043B\u0430\u0442\u0443\xBB"),
+      agentPalaty: k(0.67, 0, 1, 0.01, "\u0421\u0442\u0430\u0440\u0442 \u043C\u0430\u0440\u043A\u0438: \u0448\u0430\u043D\u0441, \u0447\u0442\u043E \u0443 \u043A\u043E\u0433\u043E-\u0442\u043E \u0438\u0437 \u0441\u043E\u0432\u0435\u0442\u0430 \u0441\u043F\u0438\u0442 \xAB\u041F\u0438\u0448\u0435\u0442 \u0432 \u043F\u0430\u043B\u0430\u0442\u0443\xBB \u2014 \u043E\u043A\u043E\u043B\u043E \u0434\u0432\u0443\u0445 \u043F\u0430\u0440\u0442\u0438\u0439 \u0438\u0437 \u0442\u0440\u0451\u0445"),
       nitDolgoDekad: k(6, 2, 18, 1, "\u041D\u0438\u0442\u044C: \u0441 \u043A\u0430\u043A\u043E\u0433\u043E \u0447\u0438\u0441\u043B\u0430 \u0434\u0435\u043A\u0430\u0434 \u043D\u0430 \u0441\u0442\u0443\u043F\u0435\u043D\u0438 \u044D\u0442\u043E \xAB\u0434\u043E\u043B\u0433\u043E\xBB"),
       // верность, близость и отношения на старте (svyazi.md, 3, строка 9; 27.2)
       vernostStart: k(5, 0, 10, 0.5, "\u0412\u0435\u0440\u043D\u043E\u0441\u0442\u044C \u0421\u0435\u043D\u0435\u0448\u0430\u043B\u044E \u043D\u0430 \u0441\u0442\u0430\u0440\u0442\u0435: \u0441\u0435\u0440\u0435\u0434\u0438\u043D\u0430"),
@@ -6538,10 +6538,10 @@ svg.plot text { font-size: 11px; fill: var(--muted); }
     for (let i = 0; i < BALANCE.natura.lifeSteps; i++) growLife(rng, p, { trigger: rng.pick(TRIGGERS), events: [eventVec(rng.pick(BACKSTORY))] });
     return p;
   }
-  function growSeneschal(seed, nature) {
+  function growSeneschal(seed, nature, ban = []) {
     const rng = new Rng(seed), S = BALANCE.natura.seneschal;
     const origin = rng.fork("\u043E\u0442\u043A\u0443\u0434\u0430 \u0421\u0435\u043D\u0435\u0448\u0430\u043B\u044C").pick(SENESCHAL_ORIGIN.ids);
-    const p = growPerson(rng, nature, { age: S.age, origin, ban: HIDDEN_ORIGINS.map((r) => r.trait) });
+    const p = growPerson(rng, nature, { age: S.age, origin, ban: [...HIDDEN_ORIGINS.map((r) => r.trait), ...ban] });
     const take = (ids, n) => {
       for (const id of rng.shuffle(ids)) {
         if (n <= 0) break;

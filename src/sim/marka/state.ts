@@ -11,7 +11,7 @@ import { PRAVA, type EarPost, type NakazId, type PravoId, type PravoStep } from 
 import { FAME, SIDES, type FameId, type SideId, type Trust } from "../../data/marka/sides";
 import type { TokenFail, TokenId, TokenRod, TokenState, TokenTo, TokenWord } from "../../data/marka/tokens";
 import type { Derevnya, Zhivyot } from "../../data/marka/people";
-import { GOD, type Pora } from "../../data/marka/calendar";
+import { GOD, type Pora, type SrokKak } from "../../data/marka/calendar";
 import type { NaturaPerson } from "../natura";
 import type { Health } from "../health";
 
@@ -56,11 +56,12 @@ export interface Yadro { slovo: string; polyusa: PoleKey[]; cherty: string[] }
 // zerno — зерно случайности человека: по нему натура разворачивается, когда человек понадобился (koncept-3.md, 8.4).
 // rodilsya — год акта рождения (до старта — ноль и меньше). sluzhba — слот словаря ролей или имя службы: «служилый», «истопник»; pri — при каком месте.
 // chey — чей он свой человек: первый помощник — советника; rep — представитель силы; storona — человек стороны; lor — человек лора.
+// zhalovanye — на жалованье владения: ловчий держит двор в деревне, а кормит его замок (svyazi.md, 43.4).
 // vernost и blizost — верность Сенешалю и близость к нему (строка 9): есть у развёрнутых. net — умер или ушёл из марки.
 export interface Person {
   id: PersonId; zerno: string; imya: string; polnoe: string; zh?: true; rodilsya: number; gde: Zhivyot; dvor?: DvorId; dom?: Dom;
   otets?: PersonId; mat?: PersonId; suprug?: PersonId; origin: string; krug: Circle; zdorovye: Health; metka?: true;
-  sluzhba?: string; pri?: DeckPlace; kon?: true; chey?: PersonId; sila?: ForceId; rep?: string; storona?: SideId; lor?: true;
+  sluzhba?: string; pri?: DeckPlace; kon?: true; zhalovanye?: true; chey?: PersonId; sila?: ForceId; rep?: string; storona?: SideId; lor?: true;
   yadro?: Yadro; natura?: NaturaPerson; vernost?: number; blizost?: number;
   net?: { chto: "umer" | "ushyol"; kogda: Kogda };
 }
@@ -113,10 +114,11 @@ export const UKRYTIYA: { id: Ukrytie; name: string }[] = [
 export interface Kromka { natisk: number; ukrytie: Record<Derevnya, Ukrytie>; dolgKazny: number; zver: { derevnya: Derevnya; do: Kogda; s?: Ref }[] }
 
 // ---------- 18. жетоны (svyazi.md, 32.1) ----------
-// komu — сторона, сила, гость, сам Сенешаль или человек. srok — год и пора календаря, где важно — декада. nado — что проверяется к сроку, числами.
+// komu — сторона, сила, гость, сам Сенешаль или человек. srok — год и пора календаря, где важно — декада; kak — срок по слову жетона:
+// «к поре» — первый месяц поры, «до поры» — месяц перед ней, не задано — последний месяц поры. nado — что проверяется к сроку, числами.
 export interface Zheton {
   id: number; vid: TokenId; chto: string; komu: TokenTo | { chelovek: PersonId }; polozhil: "kalendar" | "sila" | "igrok" | "chuzhoe"; slovo: TokenWord;
-  srok: { god: number; pora: Pora; dekada?: number }; zakryt: TokenRod[]; nado?: Record<string, number>; sryv: TokenFail;
+  srok: { god: number; pora: Pora; dekada?: number; kak?: SrokKak }; zakryt: TokenRod[]; nado?: Record<string, number>; sryv: TokenFail;
   sostoyanie: TokenState; prichina?: string; otkuda: Ref; sdvigali?: true;
 }
 

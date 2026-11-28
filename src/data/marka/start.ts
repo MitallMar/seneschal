@@ -13,6 +13,9 @@ import type { TokenId } from "./tokens";
 export interface CoreSeat { post: C3Post; derevnya?: "nizhnyaya" | "verkhnyaya"; slovo: string; polyusa: PoleKey[]; pol?: "zh" }
 // Свой человек на старте: кто он и где служит (svyazi.md, 27.2). yasnost — как видит: взрослый — ясно, мальчишка — смутно.
 export interface StartEar { kto: string; iz: "vospitanniki" | "chelyad"; gde: EarPost; yasnost: "yasno" | "smutno" }
+// Двор, что на старте говорит об уходе (вести зимы бумажного месяца; решено 28.11.2026, ответ на вопрос И36): у главы нить на ступени, причина — одна из названных
+// (VOICE_REASONS). dvor — какой двор берёт сценарий: вдовий на льготе или любой.
+export interface StartLeaver { derevnya: "nizhnyaya" | "verkhnyaya"; dvor: "vdoviy_na_lgote" | "lyuboy"; nit: ThreadId; step: string; prichiny: string[] }
 export interface StartScenario {
   vremya: { mesyats: CardWhen; god: 1; text: string };
   mesta: Record<DeckPlace, PlaceStep>;
@@ -30,6 +33,7 @@ export interface StartScenario {
   seneschal: { vozrast: 48; yadro: string[] };
   khozyaystvo: { khleb: string; khlebDo: string; seno: string; senoDo: string; dobro: string[] };
   niti: { post: C3Post; nit: ThreadId; spit: true; text: string }[];
+  ukhodyat: StartLeaver[];
 }
 const steps = Object.fromEntries(PLACE_DEFS.map((p) => [p.id, p.start])) as Record<DeckPlace, PlaceStep>;
 export const START: StartScenario = {
@@ -75,4 +79,9 @@ export const START: StartScenario = {
   },
   // бумажному месяцу нужна одна нить: у писаря «деньги» — спит; её ставит сценарий, если ядро писаря её не дало (48.2)
   niti: [{ post: "pisar", nit: "dengi", spit: true, text: "у писаря «деньги» — спит" }],
+  // «два двора говорят об уходе»: у двух глав верхней деревни нить «уйти» на «Собирается»; один из них — вдовий двор на льготе
+  ukhodyat: [
+    { derevnya: "verkhnyaya", dvor: "vdoviy_na_lgote", nit: "uyti", step: "Собирается", prichiny: ["zver", "negde_spryatatsya"] },
+    { derevnya: "verkhnyaya", dvor: "lyuboy", nit: "uyti", step: "Собирается", prichiny: ["zver", "negde_spryatatsya"] },
+  ],
 };

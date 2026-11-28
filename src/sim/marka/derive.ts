@@ -3,7 +3,7 @@
 import type { C3Post } from "../../data/deck";
 import { C3_POSTS } from "../../data/deck";
 import { STATE_WORDS } from "../../data/conditions";
-import { GOD, KALENDAR, NOV, STOYLO, STRADA, type Pora } from "../../data/marka/calendar";
+import { GOD, KALENDAR, NOV, STOYLO, STRADA, srokMesyats, type Pora } from "../../data/marka/calendar";
 import type { Derevnya } from "../../data/marka/people";
 import { FAME } from "../../data/marka/sides";
 import { PLACE_STEPS } from "../../data/marka/places";
@@ -28,10 +28,13 @@ export function mesyatsevDoTravy(m: Marka): number {
   while (STOYLO.includes(poraCherez(m, i)) && i < MESYATSEV) i++;
   return i;
 }
-// Месяц года, в который выходит срок: последний месяц поры.
-export const srokMesyats = (pora: Pora): number => GOD.lastIndexOf(pora) + 1;
+// Год и месяц, в который выходит срок жетона, — по его слову: «к поре» — первый месяц поры, «до поры» — месяц перед ней, без предлога — последний (svyazi.md, 31).
+export function srokZhetona(z: Zheton): { god: number; mesyats: number } {
+  const s = srokMesyats(z.srok.pora, z.srok.kak);
+  return { god: z.srok.god + s.god, mesyats: s.mesyats };
+}
 // Через сколько месяцев срок жетона: ноль — в этом месяце, меньше нуля — срок прошёл.
-export const mesyatsevDoSroka = (m: Marka, z: Zheton): number => (z.srok.god - m.vremya.god) * MESYATSEV + srokMesyats(z.srok.pora) - m.vremya.mesyats;
+export const mesyatsevDoSroka = (m: Marka, z: Zheton): number => { const s = srokZhetona(z); return (s.god - m.vremya.god) * MESYATSEV + s.mesyats - m.vremya.mesyats; };
 export const zhetonLezhit = (z: Zheton): boolean => z.sostoyanie === "lezhit" || z.sostoyanie === "ugroza" || z.sostoyanie === "sdvinut";
 // Срок близко: в этом месяце или в следующем, а жетон ещё лежит.
 export const srokBlizko = (m: Marka, z: Zheton): boolean => zhetonLezhit(z) && mesyatsevDoSroka(m, z) <= 1;
@@ -110,7 +113,7 @@ export function dorozhka(m: Marka): MesyatsDorozhki[] {
   return Array.from({ length: MESYATSEV }, (_, i) => {
     const idx = m.vremya.mesyats - 1 + i, god = m.vremya.god + Math.floor(idx / MESYATSEV), mesyats = (idx % MESYATSEV) + 1, pora = GOD[mesyats - 1];
     const pervyy = mesyats === GOD.indexOf(pora) + 1;
-    return { god, mesyats, pora, kalendar: pervyy ? KALENDAR[pora] : [], zhetony: m.zhetony.filter((z) => zhetonLezhit(z) && z.srok.god === god && srokMesyats(z.srok.pora) === mesyats) };
+    return { god, mesyats, pora, kalendar: pervyy ? KALENDAR[pora] : [], zhetony: m.zhetony.filter((z) => zhetonLezhit(z) && srokZhetona(z).god === god && srokZhetona(z).mesyats === mesyats) };
   });
 }
 export const kogdaText = (k: Kogda): string => `год ${k.god}, месяц ${k.mesyats}, декада ${k.dekada}, отрезок ${k.otrezok}`;
