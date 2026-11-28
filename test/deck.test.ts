@@ -218,7 +218,7 @@ test("исходы второй пачки: шкалы сил словом, до
       if (o.doverie !== undefined) assert.ok(o.doverie === 1 || o.doverie === -1, `${c.id}: доверие соседей`);
       if (o.doverieDo) assert.ok(o.doverie === 1 && NEIGHBORS.doverie.steps.includes(o.doverieDo), `${c.id}: доверие до «${o.doverieDo}»`);
       if (o.tyagota) assert.match(o.text, /тягота/, `${c.id}: тягота названа словом`);
-      if (o.zhetonHod) assert.ok(o.zhetonHod.zheton && ["sorvan", "sdvinut", "ugroza", "tsel"].includes(o.zhetonHod.chto), `${c.id}: жетон`);
+      if (o.zhetonHod) assert.ok(o.zhetonHod.zheton && ["sorvan", "sdvinut", "ugroza", "tsel", "zakryt"].includes(o.zhetonHod.chto), `${c.id}: жетон`);
     }
   }
   // 50.4 «палата присматривается» и 103.4 «недоимка в книгу смотра» записаны шкалой при разметке исходов словами (И33)
@@ -228,7 +228,7 @@ test("исходы второй пачки: шкалы сил словом, до
   assert.deepEqual(withOut((o) => o.tyagota), ["48.1", "58.1", "78.4", "95.2", "97.3", "100.3", "102.2", "105.2", "105.4", "118.2", "129.3"]);
   assert.deepEqual(withOut((o) => o.zheton), ["10.1", "53.4", "73.1"]);
   // пять из одиннадцати — из исходов словами (И33): 57.2 и 57.4 «к смотру опоздали», 66.3 «подать в срок», 101.2 «подать мёдом», 103.4 «недоимка»
-  assert.deepEqual(withOut((o) => o.zhetonHod), ["54.2", "57.2", "57.4", "66.3", "70.4", "79.3", "96.4", "101.1", "101.2", "103.3", "103.4"]);
+  assert.deepEqual(withOut((o) => o.zhetonHod), ["54.2", "54.3", "57.2", "57.4", "66.3", "70.4", "79.3", "96.4", "101.1", "101.2", "103.3", "103.4"]);
   // отступное (118): акт идёт дальше «под чужой рукой» по уговору — против совести Сенешаля
   assert.deepEqual(withOut((o) => o.podChuzhoyRukoy), ["118.2"]);
   assert.deepEqual(cardById("sosed_v_gostyakh").variants.map((v) => v.outcome.shkala), [[{ sila: "ratsha", scale: "napor", v: -1 }], undefined, [{ sila: "ratsha", scale: "napor", v: 1 }], undefined]);
