@@ -100,16 +100,16 @@ test("работы: шестнадцать работ первого акта �
   assert.ok(placeDef("zamok").ugroza.includes("gniloy_tyn") && placeDef("perevoz").prosit.map((f) => f.chto).join() === "лодка,канат");
 });
 
-test("права: десять прав со ступенью «как повелось»; «крупное» — по полям исхода", () => {
+test("права: одиннадцать прав со ступенью «как повелось»; «крупное» — по полям исхода", () => {
   assert.deepEqual(ids(PRAVO_STEPS), ["sam", "krupnoe", "vsyo"]);
-  assert.deepEqual(ids(PRAVA), ["ryady", "otpiski", "vydacha", "prodazha", "traty", "naryad", "sud", "sluzhba", "kromka", "priyom"]);
+  assert.deepEqual(ids(PRAVA), ["ryady", "otpiski", "vydacha", "prodazha", "traty", "naryad", "sud", "sluzhba", "kromka", "priyom", "pokosy"]);
   for (const p of PRAVA) {
     assert.ok(p.name && p.chyoText && pravoDef(p.id) === p, p.id);
     for (const post of p.chyo) assert.ok(POSTS.includes(post), `${p.id}: должность ${post}`);
     for (const c of p.kartochki ?? []) assert.ok(card(c), `${p.id}: карточка ${c}`);
     if (p.svoyaDerevnya) assert.deepEqual(p.chyo, ["starosta"], `${p.id}: своя деревня — у старосты`);
   }
-  assert.deepEqual(PRAVA.map((p) => p.start), ["sam", "sam", "sam", "krupnoe", "krupnoe", "sam", "sam", "sam", "sam", "vsyo"]);
+  assert.deepEqual(PRAVA.map((p) => p.start), ["sam", "sam", "sam", "krupnoe", "krupnoe", "sam", "sam", "sam", "sam", "vsyo", "krupnoe"]);
   // ничьё право — траты (у каждого в своей сфере) и приём пришлых (всё к Сенешалю)
   assert.deepEqual(PRAVA.filter((p) => !p.chyo.length).map((p) => [p.id, !!p.kazhdyy]), [["traty", true], ["priyom", false]]);
   assert.deepEqual(KRUPNOE.map((k) => k.pole), ["serebro", "dvory", "zheton", "doverie"]);

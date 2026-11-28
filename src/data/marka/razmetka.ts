@@ -10,13 +10,13 @@ export const CARD_ZNAKI: Record<CardZnak, string> = { dobroe: "доброе", du
 // Почему дело не ждёт (6.4): беда — зверь у дворов, огонь, вода, кровь, болезнь; срок короче месяца — гонец, смотр, торг на носу; человек вот-вот уйдёт или уедет.
 export type NeZhdyot = "beda" | "srok" | "ukhodit";
 export const NE_ZHDYOT: Record<NeZhdyot, string> = { beda: "беда", srok: "срок короче месяца", ukhodit: "человек вот-вот уйдёт или уедет" };
-// pravo — право словаря прав (svyazi.md, 25.1), которое покрывает дело, по предмету карточки; null — ничьё: дело ждёт стола. Стоит у каждой карточки стола —
+// pravo — право словаря прав (svyazi.md, 25.1), которое покрывает дело, по предмету карточки; null — ничьё: дело ждёт стола. Покос и межа — право старосты «покосы и межа» (И37а3). Стоит у каждой карточки стола —
 // той, где решает Сенешаль или которая поднимается на стол. Спор двух советников, где хозяин права сам в споре, — ничьё: своим правом чужое дело не решают.
 export interface CardMark { znak: CardZnak; pravo?: PravoId | null; neZhdyot?: NeZhdyot }
 export const RAZMETKA: Record<string, CardMark> = {
-  mezha_do_sukhoy_beryozy: { znak: "durnoe", pravo: null }, // 1 «Межа «до сухой берёзы»»
-  kosyat_pod_ruku: { znak: "durnoe", pravo: null }, // 2 «Косят «под руку»»
-  klin_za_pud_myoda: { znak: "smeshannoe", pravo: null }, // 3 «Клин за пуд мёда»
+  mezha_do_sukhoy_beryozy: { znak: "durnoe", pravo: "pokosy" }, // 1 «Межа «до сухой берёзы»»
+  kosyat_pod_ruku: { znak: "durnoe", pravo: "pokosy" }, // 2 «Косят «под руку»»
+  klin_za_pud_myoda: { znak: "smeshannoe", pravo: "pokosy" }, // 3 «Клин за пуд мёда»
   pomol_ispolu_na_zalome: { znak: "durnoe" }, // 4 «Помол исполу на заломе»
   dopakhat_polosu_vdovy: { znak: "smeshannoe", pravo: "sud" }, // 5 «Допахать полосу вдовы»
   chuzhie_v_izbe: { znak: "durnoe", pravo: "sud" }, // 6 «Чужие в избе»
@@ -153,7 +153,7 @@ export const RAZMETKA: Record<string, CardMark> = {
   podmoga_po_ognyam: { znak: "durnoe", pravo: "sluzhba", neZhdyot: "beda" }, // 137 «Подмога по огням»
   svadba_cherez_mezhu: { znak: "dobroe", pravo: "priyom" }, // 138 «Свадьба через межу»
   smanili_poselentsev: { znak: "durnoe", pravo: "priyom", neZhdyot: "ukhodit" }, // 139 «Сманили поселенцев»
-  draka_na_mezhe: { znak: "durnoe", pravo: null, neZhdyot: "beda" }, // 140 «Драка на меже»
+  draka_na_mezhe: { znak: "durnoe", pravo: "pokosy", neZhdyot: "beda" }, // 140 «Драка на меже»
   sezd_soyuza_u_khrama: { znak: "smeshannoe", pravo: null }, // 141 «Съезд союза у храма»
   sukhostoy_prosit_khleba: { znak: "durnoe", pravo: "vydacha", neZhdyot: "beda" }, // 142 «Сухостой просит хлеба»
   zhrets_soyuza_na_pyat_marok: { znak: "smeshannoe", pravo: null }, // 143 «Жрец союза на пять марок»

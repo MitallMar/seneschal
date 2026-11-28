@@ -142,7 +142,7 @@ export interface CardHidden { kto: string; chto: HiddenMove }
 // Тайна Сенешаля — род из словаря тайн (forces.ts, SENESCHAL_SECRETS; sily.md, 7.4); znaet — кто ещё знает, слотами карточки.
 export interface CardSecret { id: SecretId; znaet?: string[] }
 // Рамка (svyazi.md, 25): право из словаря прав и ступень, куда оно сдвинуто, — или «по этому делу» (poDelu), когда право карточка не называет; nadzor — кто за кем смотрит.
-export type FrameRight = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom";
+export type FrameRight = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom" | "pokosy";
 export type FrameStep = "sam" | "krupnoe" | "vsyo";
 // Знающие нити (И33в; ответ автора на вопрос И33б): чужая тайна — это нить человека на роли, а у нити есть «кто знает» (niti.md, 1).
 // Исход прибавляет (+1) или убирает (−1) знающего: kto — слот карточки; derzhit — знающий ещё и держит: требует за молчание.
