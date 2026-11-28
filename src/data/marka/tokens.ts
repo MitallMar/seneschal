@@ -24,7 +24,7 @@ export type TokenTo = { storona: SideId } | { sila: ForceId } | { kto: "gost" | 
 export interface TokenFail { text: string; doverie?: { storona: SideId | "komu"; v: -1 | -2 }; raspolozhenie?: -1 | -2; nedoimka?: true; reshaetSeneschal?: true }
 export type TokenId =
   | "podat" | "lyudi_k_smotru" | "ukaz" | "otsrochka_podati" | "rost_zaimodavtsu" | "podmoga_sosedu" | "lyudi_na_gat" | "obshchiy_dozor" | "zakryt_glaza"
-  | "zhrets_k_pokosu" | "ukrytie_k_sroku" | "mesto_gostyu" | "dolg_derevne" | "dolg_seneshalyu";
+  | "zhrets_k_pokosu" | "slovo_derevnyam" | "ukrytie_k_sroku" | "mesto_gostyu" | "dolg_derevne" | "dolg_seneshalyu";
 // srok — месяц дорожки года; srokText — как срок назван в списке («по указу», «к сроку»). kartochki — карточки, которые кладут жетон; hod — ход силы.
 export interface TokenDef {
   id: TokenId; name: string; komu: TokenTo[]; komuText: string;
@@ -87,6 +87,13 @@ export const TOKENS: TokenDef[] = [
     srok: "mezhen", srokText: "межень", zakryt: ["sostoyanie"], zakrytText: "состояние — жрец ездит или сидит в марке",
     sryv: { text: "доверие деревни вниз на два; дворы ворчат", doverie: { storona: "komu", v: -2 } }, slovo: "bolshoe", slovoNote: "это условие испытания",
   },
+  // «марку не продадут»: слово на сходе обеим деревням (ответ автора на вопрос И35; svyazi.md, 36)
+  {
+    id: "slovo_derevnyam", name: "слово деревням — «марку не продадут»", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "обеим деревням",
+    kladyot: "10 «Пустые марки продают графам», слово на сходе", kartochki: ["pustye_marki_prodayut_grafam"],
+    srok: "sanny_put", srokText: "приговор года, санный путь", zakryt: ["sostoyanie"], zakrytText: "состояние — марка у Сенешаля",
+    sryv: { text: "доверие обеих деревень вниз на два; дворы собираются уйти", doverie: { storona: "komu", v: -2 } }, slovo: "bolshoe",
+  },
   {
     id: "ukrytie_k_sroku", name: "укрытие к сроку — тын к лету, ямы до снега", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "деревне",
     kladyot: "обещание Сенешаля: «Просит», «Знамение», вдова", kartochki: ["prosit", "znamenie"],
@@ -115,7 +122,7 @@ export const tokenDef = (id: TokenId): TokenDef => {
   if (!t) throw new Error(`Нет вида жетона ${id}`);
   return t;
 };
-// Жетоны, названные в исходах карточек колоды (поля zheton и zhetonHod), → вид. Жетон без вида — вопрос автору (srez.md, «Как сделано (И35)»).
+// Жетоны, названные в исходах карточек колоды (поля zheton и zhetonHod), → вид. Жетон без вида (null) — вопрос автору; сейчас таких нет.
 export const DECK_TOKENS: Record<string, TokenId | null> = {
   "подать": "podat",
   "люди к смотру": "lyudi_k_smotru",
@@ -127,5 +134,5 @@ export const DECK_TOKENS: Record<string, TokenId | null> = {
   "долг деревне к осени": "dolg_derevne",
   "условие просителю": "dolg_seneshalyu",
   "долг к торгу": "rost_zaimodavtsu",
-  "обещание деревням": null,
+  "обещание деревням": "slovo_derevnyam",
 };

@@ -44,18 +44,26 @@ export const krupnoe = (o: Omit<CardOutcome, "text">): boolean =>
 // ---------- наказы (25.2) ----------
 // Наказ — направление для одного советника: фильтр на варианты карточек. za — слова «кому по душе», за которые наказ даёт прибавку;
 // protiv — что наказ держит «правилом»: слова вариантов, удержки варианта и поля исхода.
-// Поле исхода против наказа: хлеб и сено вниз, трата и большая трата, двор −1, доверие соседей вниз, нить «посулы».
-export type NakazPole = "khleb_vniz" | "seno_vniz" | "trata" | "bolshaya_trata" | "dvor_minus" | "doverie_sosedey_vniz";
+// Поле исхода против наказа: хлеб и сено вниз, трата и большая трата, двор −1, доверие соседей вниз, нить «посулы»;
+// по ответам автора (И35а): жетон под угрозой или сорван, лихо вверх, шкалы палаты вниз, беглые сверх права на беглых.
+export type NakazPole =
+  | "khleb_vniz" | "seno_vniz" | "trata" | "bolshaya_trata" | "dvor_minus" | "doverie_sosedey_vniz"
+  | "zheton_ugroza" | "zheton_sorvan" | "likho_vverkh" | "shkaly_palaty_vniz" | "beglye_sverkh_prava";
 export const NAKAZ_POLYA: Record<NakazPole, string> = {
   khleb_vniz: "хлеб вниз", seno_vniz: "сено вниз", trata: "трата", bolshaya_trata: "большая трата", dvor_minus: "двор −1", doverie_sosedey_vniz: "доверие соседей вниз",
+  zheton_ugroza: "жетон под угрозой", zheton_sorvan: "жетон сорван", likho_vverkh: "лихо вверх", shkaly_palaty_vniz: "расположение палаты вниз или подозрение вверх",
+  beglye_sverkh_prava: "двор +1 из беглых сверх права на беглых",
 };
-export type NakazId = "berech_khleb" | "serebro_k_podati" | "dvory_derzhat" | "s_sosedyami_ne_ssoritsya" | "gostintsev_ne_brat" | "po_birke" | "lyudey_ne_obizhat" | "zverya_bit";
+export type NakazId =
+  | "berech_khleb" | "serebro_k_podati" | "dvory_derzhat" | "s_sosedyami_ne_ssoritsya" | "gostintsev_ne_brat" | "po_birke" | "lyudey_ne_obizhat" | "zverya_bit"
+  | "slovo_derzhat" | "likho_davit" | "s_palatoy_ne_sporit" | "chuzhikh_ne_brat";
 export interface NakazDef {
   id: NakazId; name: string; za: LikeWord[];
   protiv: { slova?: LikeWord[]; derzhit?: Hold[]; polya?: NakazPole[]; nit?: ThreadId; gde?: DeckPlace };
   protivText: string;
+  komu?: string;             // главный адресат наказа, если он назван
 }
-// Восемь наказов из таблицы 25.2; словарь — «около двенадцати», остальные — вопросом автору (srez.md, «Как сделано (И35)»).
+// Двенадцать наказов таблицы 25.2: восемь первых и четыре по ответам автора на вопросы И35 (srez.md, раздел 11).
 export const NAKAZY: NakazDef[] = [
   { id: "berech_khleb", name: "беречь хлеб до нови", za: ["основа"], protiv: { polya: ["khleb_vniz", "seno_vniz"] }, protivText: "хлеб и сено вниз" },
   { id: "serebro_k_podati", name: "серебро — к подати", za: [], protiv: { polya: ["trata", "bolshaya_trata"] }, protivText: "трата, большая трата" },
@@ -65,6 +73,11 @@ export const NAKAZY: NakazDef[] = [
   { id: "po_birke", name: "по бирке и при свидетелях", za: ["порядок"], protiv: { derzhit: ["strakh"] }, protivText: "варианты, которые держит «страх»" },
   { id: "lyudey_ne_obizhat", name: "людей не обижать", za: ["мир", "забота"], protiv: { slova: ["жёсткость"] }, protivText: "«жёсткость»" },
   { id: "zverya_bit", name: "зверя бить", za: ["смелость"], protiv: { slova: ["покой"], gde: "kromka" }, protivText: "«покой» на кромке" },
+  { id: "slovo_derzhat", name: "слово держать", za: ["прямота"], protiv: { polya: ["zheton_ugroza", "zheton_sorvan"] }, protivText: "жетон под угрозой или сорван" },
+  // за — «по правде» и «порядок», а не «жёсткость»: лихо сбивают суд по правде и стража (likho.md, 3)
+  { id: "likho_davit", name: "лихо давить", za: ["правда", "порядок"], protiv: { polya: ["likho_vverkh"] }, protivText: "лихо вверх" },
+  { id: "s_palatoy_ne_sporit", name: "с палатой не спорить", za: ["порядок"], protiv: { polya: ["shkaly_palaty_vniz"] }, protivText: "шкалы палаты вниз", komu: "главный адресат — писарь с отписками" },
+  { id: "chuzhikh_ne_brat", name: "чужих не брать", za: [], protiv: { polya: ["beglye_sverkh_prava"] }, protivText: "беглые сверх права на беглых", komu: "для старосты, если ему дано право «приём»" },
 ];
 // Правила рамки, которые не числа баланса, а устройство (25.2–25.5): по одному наказу на советника, до двух надзоров и двух человек у стола.
 export const RAMKA_PRAVILA = {
