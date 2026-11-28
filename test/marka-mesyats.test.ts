@@ -175,8 +175,8 @@ test("сборщик, сито времени (8.6) и повторы (8.5): с�
   pozvat(m, "sledy_na_ldu", 1, {});
   pozvat(m, "revizor", 1, {});
   assert.deepEqual(m.ritm.zhdut.map((z) => z.card).filter((c) => ["sledy_na_ldu", "revizor"].includes(c)), ["sledy_na_ldu"]);
-  // знаки карточек: доброе — карточка доброй нити: в колоде такая одна, «Посаженный отец»; рядом с целью — дворы, жетон, испытание
-  assert.deepEqual(DECK.filter(dobraya).map((c) => c.n), [159]);
+  // знаки карточек: доброе — по разметке знака (razmetka.ts); рядом с целью — дворы, жетон, испытание
+  assert.deepEqual(DECK.filter(dobraya).map((c) => c.n), [85, 88, 94, 102, 138, 148, 159, 160, 161]);
   assert.equal(uTseli(cardById("kon_k_smotru")), true);
 });
 
@@ -284,7 +284,9 @@ test("долгая поездка (6.5): дело в Ваделу занимае
     assert.deepEqual(k.stol, []);
     for (const d of k.dekady) for (const o of d.otrezki) { assert.deepEqual(o.gde, ["doroga"]); assert.ok(o.razygrano.filter((r) => r.vOkne).every((r) => r.ev.gde === "doroga")); }
   }
-  assert.equal(khr[0].zhdutStola, m.zhurnal.filter((z) => z.vidimost === "na_stole" && z.kogda.mesyats === 1).length);
+  // дела ждут его — кроме тех, что не ждут: их на стыке декад решил оставленный за главного
+  const bezNego = m.zhurnal.filter((z) => z.kogda.god === 1 && z.kogda.mesyats === 1 && /^дело не ждало: решил оставленный за главного/.test(z.text ?? "")).length;
+  assert.equal(khr[0].zhdutStola + bezNego, m.zhurnal.filter((z) => z.vidimost === "na_stole" && z.kogda.god === 1 && z.kogda.mesyats === 1).length);
   assert.deepEqual([m.seneschal.poezdka, m.seneschal.gde], [undefined, "zamok"]);
 });
 
@@ -334,7 +336,7 @@ test("дела и места (6.1): угодья деревни — что ве�
 test("мерка: бюджет первого месяца на двадцати семенах печатается; под ориентиры 8.4 данные не подгоняются", (t) => {
   const semena = Array.from({ length: 20 }, (_, i) => `мерка-${i + 1}`), stroki = semena.map((s) => partiya(s, 1).khr[0].byudzhet);
   const ryad = (pole: keyof typeof stroki[number]) => { const xs = stroki.map((b) => b[pole]).sort((a, b) => a - b); return `${xs[0]}–${xs.at(-1)}, в среднем ${(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1)}`; };
-  t.diagnostic(`бюджет ледохода на 20 семенах: скрытых событий ${ryad("skrytykh")} (ориентир 10–25); эпизодов в окне ${ryad("epizodov")} (около 20); выбрано ${ryad("vybrano")} (9); дел легло на стол ${ryad("naStole")} (1–3)`);
+  t.diagnostic(`бюджет ледохода на 20 семенах: скрытых событий ${ryad("skrytykh")} (ориентир 10–25); эпизодов в окне ${ryad("epizodov")} (около 20); выбрано ${ryad("vybrano")} (9); дел легло на стол ${ryad("naStole")} (1–3); доброго среди видимого ${stroki.reduce((a, b) => a + b.dobrykh, 0)} из ${stroki.reduce((a, b) => a + b.vidimykh, 0)} (около трети)`);
   for (const b of stroki) {
     assert.ok(b.vybrano <= 9 && b.vybrano <= b.epizodov && b.epizodov <= 9 * B.marka.oknoDo);
     assert.ok(b.skrytykh >= 0 && b.naStole >= 0 && b.dobrykh <= b.vidimykh);

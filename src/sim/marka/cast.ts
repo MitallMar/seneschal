@@ -5,7 +5,7 @@ import type { CardRole, DeckCard, DeckPlace, Outside } from "../../data/deck";
 import { cardDecider, roleWord } from "../../data/deck";
 import { flatConds, type Cond, type Usl } from "../../data/conditions";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
-import { NE_ZHDYOT_TAGS } from "../../data/marka/iskhody";
+import { neZhdyot } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { strengthWord } from "../portrait";
@@ -151,7 +151,7 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
     return {
       ev: {
         n, card, ...(gdeSobytie ? { gde: gdeSobytie } : {}), ...(derevnya ? { derevnya } : {}), roli, ...(oKom ? { glavnyy: oKom } : {}), reshayut,
-        stol: d.kto === "seneschal", neZhdyot: !!card.tags?.some((t) => NE_ZHDYOT_TAGS.includes(t)), izZa: prichiny(m, card, roli, gde.pozvana), ves: { v: 1, pochemu: [] },
+        stol: d.kto === "seneschal", neZhdyot: !!neZhdyot(card), izZa: prichiny(m, card, roli, gde.pozvana), ves: { v: 1, pochemu: [] },
         ...(gde.pozvana ? { pozvana: gde.pozvana } : {}),
       },
     };

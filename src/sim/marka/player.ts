@@ -1,17 +1,18 @@
 // Кто решает за игрока (задача И37а; замысел — docs/design/srez.md, раздел 6; docs/design/svyazi.md, 9.5): экрана нет — выбирать некому.
 // Сенешаль-автомат выбирает по своим весам, «по душе», с малым случаем: так месяц показывает, как Сенешаль поступил бы сам. Файл выборов (choices.ts)
 // задаёт решения по шагам, а где он молчит — решает автомат. Движок спрашивает игрока в трёх местах: план месяца, какой эпизод взять, какой вариант выбрать.
-import type { DealId, DeckPlace } from "../../data/deck";
+import type { CardVariant, DealId, DeckPlace } from "../../data/deck";
 import { DECK } from "../../data/deck";
 import type { Approach } from "../../data/types";
 import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/deals";
 import { GOD } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
+import { DECK_TOKENS, type TokenId } from "../../data/marka/tokens";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
 import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
-import { izvestnyePodkhody, VSE_PODKHODY, type Otsenka } from "./weigh";
+import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
@@ -24,8 +25,8 @@ export interface Igrok {
   plan(m: Marka, v: PlanVopros): PlanOtvet;
   // какой эпизод окна взять: номер в списке или null — ни одного
   epizod(m: Marka, shag: Shag, epizody: { ev: Sobytie; otsenki: Otsenka[] }[]): number | null;
-  // какой вариант выбрать; у варианта-разговора — каким подходом
-  variant(m: Marka, shag: Shag, ev: Sobytie, otsenki: Otsenka[]): { i: number; podkhod?: Approach };
+  // какой вариант выбрать; у варианта-разговора — каким подходом; gira — что кроме натуры двинуло выбор: идёт в журнал
+  variant(m: Marka, shag: Shag, ev: Sobytie, otsenki: Otsenka[]): { i: number; podkhod?: Approach; gira?: Gira };
   // что из заданного игроком не сработало — для взгляда дизайнера
   zametki: string[];
 }
@@ -66,6 +67,23 @@ const derevnyaObezda = (m: Marka): Derevnya => [...DEREVNI].sort((a, b) => slovo
 const starshiyVospitannik = (m: Marka): PersonId | undefined =>
   zdes(m).filter((p) => p.sluzhba === "воспитанник" && vozrast(m, p) >= B.marka.rabotnikOt).sort((a, b) => vozrast(m, b) - vozrast(m, a))[0]?.id;
 
+// Гиря «дело идёт» (ответ автора на вопрос И37а, 8): автомат стоит на месте игрока, а игрок обычно играет на испытание. К весам натуры прибавляется вторая гиря:
+// за вариант, чей исход двигает веху испытания — двор садится, жетон испытания цел или закрыт, замок или часовня крепнут; против варианта, после которого веха падает
+// или ничего не меняется, кроме чьей-то обиды («отказать», «отложить», «уйти спать»). Вариант, который дело решает, а вех не трогает, гири не получает. Вес гири — ручка marka.avtomatDeloIdyot.
+const ZHETONY_ISPYTANIYA: TokenId[] = ["podat", "otsrochka_podati", "lyudi_k_smotru", "zhrets_k_pokosu"];
+const MESTA_ISPYTANIYA: DeckPlace[] = ["zamok", "chasovnya"];
+export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
+  const o = v.outcome, polya = Object.keys(o).filter((k) => k !== "text" && k !== "faktura");
+  // ничего не меняется: исход пуст, в нём одна обида или одно «придёт снова» — отложенный исход без перемен: «отказать», «отложить», «уйти спать»
+  const pustoe = (k: string): boolean => (k === "otnosheniya" && o.otnosheniya!.every((r) => r.v < 0)) || (k === "otlozhen" && o.otlozhen!.every((d) => !d.pole && !d.vetvi && !d.card));
+  if (polya.every(pustoe)) return -1;
+  const zheton = o.zhetonHod && ZHETONY_ISPYTANIYA.includes(DECK_TOKENS[o.zhetonHod.zheton] as TokenId) ? o.zhetonHod.chto : undefined;
+  const mesto = (o.mesto && MESTA_ISPYTANIYA.includes(o.mesto.mesto) ? o.mesto.v : 0) + (o.ukrytie?.derevnya === "zamok" ? o.ukrytie.v : 0);
+  const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0;
+  return vperyod === nazad ? 0 : vperyod ? 1 : -1;
+}
+const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v);
+
 export function avtomat(semya: string): Igrok {
   const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/автомат/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}/${sloy}`);
   return {
@@ -103,17 +121,20 @@ export function avtomat(semya: string): Igrok {
     epizod(m, shag, epizody) {
       if (!epizody.length) return null;
       const rng = ryad(shag, "эпизод");
-      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga)) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
+      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(o.variant))) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
       return vesa.indexOf(Math.max(...vesa));
     },
     variant(m, shag, ev, otsenki) {
       const rng = ryad(shag, `вариант/${ev.card.id}`);
-      const luchshiy = otsenki.map((o) => ({ o, v: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).reduce((a, b) => (b.v > a.v ? b : a)).o;
-      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined;
-      if (!sobesednik) return { i: luchshiy.i };
+      const vesa = otsenki.map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).map((x) => ({ ...x, v: x.poNature + giraDela(x.o.variant) }));
+      const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
+      // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
+      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(poNature.variant));
+      const gira = delo ? { gira: { chto: "дело идёт", v: delo } } : {};
+      if (!sobesednik) return { i: luchshiy.i, ...gira };
       // подход — из тех, что он знает об этом человеке; не знает — вслепую из общего списка
       const izvestny = izvestnyePodkhody(m, sobesednik);
-      return { i: luchshiy.i, podkhod: izvestny.length ? izvestny[0] : rng.pick(VSE_PODKHODY) };
+      return { i: luchshiy.i, podkhod: izvestny.length ? izvestny[0] : rng.pick(VSE_PODKHODY), ...gira };
     },
   };
 }

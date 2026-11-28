@@ -149,7 +149,7 @@ export type Vidimost = "skryto" | "na_vidu" | "na_stole";
 // здесь — кто был на ролях, кто решал, с какого момента условие проверяется и до какого ждёт. s — запись журнала, где исход отложен.
 export interface Otlozheno {
   id: number; s: Ref; card: string; variant: number; i: number; roli: Record<string, PersonId[]>; gde?: DeckPlace | Outside; reshal?: PersonId; glavnyy?: PersonId;
-  s_kogda: Kogda; do: Kogda;
+  s_kogda: Kogda; do: Kogda; zapas?: { chto: "khleb" | "seno"; v: 1 | -1; text: string };
 }
 export interface Zapis {
   n: Ref; kogda: Kogda; gde?: DeckPlace | Outside; chto: ZapisChto; text?: string; kto: Record<string, PersonId[]>; reshal: Reshal;
@@ -241,6 +241,7 @@ export interface Marka {
   ramka: Ramka;                                 // 12
   ushi: Ukho[];                                 // 13
   storony: Record<SideId, Trust | null>;        // 14
+  doverieSchyot: Partial<Record<SideId, number>>; // 14: мелкий счёт под ступенью доверия — шаги исходов в одну сторону
   sily: Record<ForceId, SilaState>;             // 15
   sosedi: Sosedi;                               // 15: соседи — сторона
   likho: Likho;                                 // 16
@@ -269,7 +270,7 @@ export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?
   { n: 6, name: "люди — у всех", pole: ["lyudi"] }, { n: 7, name: "люди — развёрнутые", pole: ["lyudi"] }, { n: 8, name: "поправки весов", pole: ["popravki"] },
   { n: 9, name: "отношения", pole: ["otnosheniya", "lyudi"] }, { n: 10, name: "память поступков", pole: ["pamyat"] },
   { n: 11, name: "совет и помощники", pole: ["sovet"] }, { n: 12, name: "рамка Сенешаля", pole: ["ramka"] }, { n: 13, name: "свои уши", pole: ["ushi"] },
-  { n: 14, name: "стороны", pole: ["storony"] }, { n: 15, name: "силы", pole: ["sily", "sosedi"] }, { n: 16, name: "лихо", pole: ["likho"] },
+  { n: 14, name: "стороны", pole: ["storony", "doverieSchyot"] }, { n: 15, name: "силы", pole: ["sily", "sosedi"] }, { n: 16, name: "лихо", pole: ["likho"] },
   { n: 17, name: "кромка", pole: ["kromka"] }, { n: 18, name: "жетоны", pole: ["zhetony"] }, { n: 19, name: "авторитет", pole: ["avtoritet"] },
   { n: 20, name: "нити", pole: ["niti"] }, { n: 21, name: "журнал причин", pole: ["zhurnal", "otlozheno"] }, { n: 22, name: "следы", pole: ["sledy"] },
   { n: 23, name: "записи Сенешаля", pole: ["zapisi"] }, { n: 24, name: "тайны Сенешаля", pole: ["tayny"] }, { n: 25, name: "Сенешаль", pole: ["seneschal"] },
@@ -285,7 +286,7 @@ export function pustayaMarka(semya: string): Marka {
   return {
     vremya: { ...START_VREMYA }, semya, mesta: mesta as Record<DeckPlace, Mesto>, dvory: [], lyudi: {}, popravki: [], otnosheniya: {}, pamyat: [], sovet: [],
     ramka: { prava: Object.fromEntries(PRAVA.map((p) => [p.id, p.start])) as Record<PravoId, PravoStep>, nakazy: [], nadzor: [], uStola: [] },
-    ushi: [], storony: Object.fromEntries(SIDES.map((s) => [s.id, s.start])) as Record<SideId, Trust | null>,
+    ushi: [], storony: Object.fromEntries(SIDES.map((s) => [s.id, s.start])) as Record<SideId, Trust | null>, doverieSchyot: {},
     sily: Object.fromEntries(FORCES.map((f) => [f.id, pustayaSila()])) as Record<ForceId, SilaState>, sosedi: { lyudi: {}, dela: [] },
     likho: { stupen: 0, ruka: "tikho", zapas: 0, ochki: 0, gnyozda: [], litsa: [] },
     kromka: { natisk: 0, ukrytie: { nizhnyaya: "net", verkhnyaya: "net" }, dolgKazny: 0, zver: [] },
