@@ -17,7 +17,7 @@ import { FORCES, NEIGHBORS, forceById } from "../src/data/forces";
 // Счёт разметки И33 и И33а — по первым двум пачкам (143 карточки): он записан в koloda.md, раздел 9, и остаётся историей.
 // Третья пачка (144–162, И34) написана сразу под разметку и проверяется своими тестами в конце файла; ссылки на карточки ищутся по всей колоде.
 const DECK = FULL.filter((c) => c.n <= 143);
-const THIRD = FULL.filter((c) => c.n > 143);
+const THIRD = FULL.filter((c) => c.n > 143 && c.n <= 162);
 const ids = <T extends string>(list: { id: T }[]): string[] => list.map((x) => x.id);
 const POLES = SIGNS.flatMap((s) => [`${s.id}+`, `${s.id}-`]);
 const PLACES = [...ids(DECK_PLACES), ...Object.keys(WHERE_ANY)];
