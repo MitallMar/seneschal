@@ -141,3 +141,16 @@ export const coreDef = (id: string): CoreDef => {
   if (!c) throw new Error(`Нет ядра человека ${id}`);
   return c;
 };
+
+// ---------- приезжие и люди соседей, которых сборщик событий приводит сам (svyazi.md, 8.2 и 8.3, пункт 5; задача И37а) ----------
+// Гонца, обозника, скупщика, посыльного в марке на старте нет: когда карточке нужен такой человек, сборщик его создаёт — он остаётся в мире и может вернуться.
+// origin — происхождение «Откуда и чей» по роли; gde — где такой человек живёт. Слот, которого здесь нет, — бывалый с дороги.
+export interface PriezzhiyDef { origin: string; gde: Zhivyot; zh?: true }
+export const PRIEZZHIE: Record<string, PriezzhiyDef> = {
+  "гонец": { origin: "sluzhily_rod", gde: "stavka" }, "ревизор": { origin: "iz_vadely", gde: "stavka" }, "посыльный": { origin: "sluzhily_rod", gde: "sosedi" },
+  "управитель заставы": { origin: "sluzhily_rod", gde: "stavka" }, "скупщик": { origin: "iz_vadely", gde: "stavka" }, "хозяин воза": { origin: "iz_vadely", gde: "stavka" },
+  "игрок": { origin: "byvaly", gde: "stavka" }, "приезжий": { origin: "iz_vadely", gde: "stavka" }, "обозник": { origin: "byvaly", gde: "stavka" },
+  "старый_товарищ": { origin: "byvaly", gde: "stavka" }, "староста соседа": { origin: "starozhil", gde: "sosedi" }, "староста_соседа": { origin: "starozhil", gde: "sosedi" },
+  "побитый": { origin: "starozhil", gde: "sosedi" },
+};
+export const PRIEZZHIY_PO_UMOLCHANIYU: PriezzhiyDef = { origin: "byvaly", gde: "stavka" };

@@ -3300,7 +3300,7 @@ export const DECK: DeckCard[] = [
         naNiti("проситель", "uyti", "просит"), naNiti("проситель", "nadel", "просит"), naNiti("проситель", "svoe_delo", "просит"), naNiti("проситель", "svoy_dvor", "лес"),
         naNiti("проситель", "vernulsya", "пришёл"), naNiti("проситель", "rodnya", "просит за своего"), naNiti("проситель", "dolg", "на крючке"),
       ),
-      u.seneschal("gde", { text: "Сенешаль там, куда проситель может дойти (svyazi.md, 6.2)" }),
+      u.seneschal("gde", { slovo: "в марке", text: "Сенешаль там, куда проситель может дойти (svyazi.md, 6.2)" }),
     ],
     povod: "У просителя нить на ступени, где решает Сенешаль: «уйти» — «Просит», «надел» — «Просит», «своё дело» — «Просит», «свой двор» — «Лес», «вернулся» — «Пришёл», «родню пристроить» — «Просит за своего», «долг» — «На крючке». Сенешаль там, куда проситель может дойти (svyazi.md, 6.2).",
     prosby: [
@@ -3422,7 +3422,7 @@ export const DECK: DeckCard[] = [
     where: ["derevnya", "korchma"], whereNote: "деревня, корчма; где сход, свадьба, поминки", when: "lyuboy", kogda: "sezon", whenNote: "в любой месяц",
     who: [tolpa("люди места", "derevni"), slot("говорун", { text: "общительный или тот, кто чужих тайн не держит, если такой есть" })],
     usl: [
-      u.seneschal("gde", { text: "Сенешаль там, где собрались люди" }),
+      u.seneschal("gde", { slovo: "на людях", text: "Сенешаль там, где собрались люди" }),
       u.ili(u.derevnya("skhod", { text: "сход" }), u.vremya("prazdnik", { text: "свадьба, поминки" }), u.mesto("est", { mesto: "korchma" })),
       u.mesto("molva", { text: "на месте лежит молва (svyazi.md, 13.1)" }),
     ],

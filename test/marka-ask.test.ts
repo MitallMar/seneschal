@@ -99,7 +99,7 @@ const PROBY: Proba[] = [
   ["sosed", () => u.sosed("sezd"), false, (m) => { m.sosedi.dela.push({ chto: "sezd" }); }],
   ["sosed", () => u.sosed("pustye_khutora", { rol: "сосед" }), true, (m) => { m.sosedi.dela = []; }],
   ["seneschal", () => u.seneschal("za_glavnogo", { rol: "ключник" }), false, (m) => { m.seneschal.gde = "stavka"; }],
-  ["seneschal", () => u.seneschal("gde", { mesto: "zamok" }), true, (m) => { m.seneschal.gde = "korchma"; }],
+  ["seneschal", () => u.seneschal("gde", { mesto: "zamok" }), true, (m) => { m.seneschal.gde = "korchma"; m.seneschal.mesta = ["korchma"]; }],
   ["ispytanie", () => u.ispytanie("uslovie", { slovo: "дворы" }), false, () => { B.marka.dvoryTsel = 44; }],
   ["mir", () => u.mir("pogoda", { text: "первый лёд" }), false, (m) => { m.mir.pogoda.push({ text: "первый лёд", kogda: kogda(m) }); }],
   ["mir", () => u.mir("beda"), false, (m) => { m.mir.bedy.push({ kogda: kogda(m) }); }],

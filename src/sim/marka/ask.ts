@@ -10,7 +10,7 @@ import { STATE_WORDS, type Cond, type CondArgs, type CondChto, type CondRod, typ
 import { threadDef } from "../../data/threads";
 import { STRADA } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
-import { EAR_POSTS } from "../../data/marka/ramka";
+import { EAR_POSTS, PRAVA } from "../../data/marka/ramka";
 import { DECK_TOKENS } from "../../data/marka/tokens";
 import { BALANCE as B } from "../balance";
 import { isNotable, strengthWord } from "../portrait";
@@ -247,14 +247,23 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     prosba: (m, a) => fakt(delaSosedey(m, "prosba"), a),
   },
   seneschal: {
-    gde: (m, a) => (a.delo ? m.seneschal.delo === a.delo : a.mesto ? m.seneschal.gde === a.mesto : !(m.seneschal.gde in m.mesta)),
+    // где Сенешаль: дело; место — одно из мест его дела в эту декаду («деревня» — любая из двух); слово «в марке» и «на людях»; без всего — он в отъезде
+    gde: (m, a) => {
+      const s = m.seneschal, vMarke = s.gde in m.mesta, vDerevne = (x: DeckPlace) => x === "nizhnyaya" || x === "verkhnyaya";
+      if (a.delo) return s.delo === a.delo;
+      if (a.mesto) return a.mesto === "lyuboe" ? vMarke : a.mesto === "derevnya" ? s.mesta.some(vDerevne) : s.mesta.includes(a.mesto);
+      if (a.slovo === "в марке") return vMarke;
+      return a.slovo === "на людях" ? s.mesta.some((x) => vDerevne(x) || x === "korchma") : !vMarke;
+    },
     za_glavnogo: (m, a, c) => !(m.seneschal.gde in m.mesta) && khotOdin(m, a, c, (p) => m.ramka.zaGlavnogo === p.id, () => []),
     tayna: (m) => m.tayny.length > 0,
     // слово Сенешаля дано: его жетон лежит на дорожке
     slovo: (m) => m.zhetony.some((z) => z.slovo !== "chuzhoe" && z.polozhil !== "kalendar" && zhetonLezhit(z)),
     milost: (m, a, c) => khotOdin(m, a, c, (p) => m.ramka.uStola.includes(p.id), () => m.ramka.uStola.map((id) => chelovek(m, id))) || zapisi(m, a, c, { metka: "милость" }, false).length > 0,
     // решение Сенешаля о роли: наказ ей или запись, где решал игрок, — со словами условия метой
-    reshenie: (m, a, c) => (oKom(m, a, c) ?? []).some((p) => m.ramka.nakazy.some((n) => n.komu === p.id)) || zapisi(m, a, c, { igrok: true }).length > 0,
+    // право в рамке — тоже решение Сенешаля: если карточку называет право (PRAVA) и оно не «всё ко мне», роли это дело дано
+    reshenie: (m, a, c) => (oKom(m, a, c) ?? []).some((p) => m.ramka.nakazy.some((n) => n.komu === p.id)) || zapisi(m, a, c, { igrok: true }).length > 0
+      || (!!c.card && PRAVA.some((p) => p.kartochki?.includes(c.card!) && m.ramka.prava[p.id] !== "vsyo")),
     // в записях есть догадка или ясный след о роли с пометой «проверить»
     zapis: (m, a, c) => {
       const o = (id?: PersonId) => (oKom(m, a, c) ?? []).some((p) => p.id === id) || !oKom(m, a, c);
