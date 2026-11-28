@@ -56,7 +56,9 @@ export interface ThreadStep {
   rod: StepRod[];            // род шага (И33): один, у двойной ступени — два
   kto?: StepDecider[];       // у «решает другой» — кто
   usl?: { vverkh?: Cond[]; stop?: Cond[]; vniz?: Cond[] };   // строки «вверх, стоп, вниз» условиями словаря поводов: хватает любого
-  chashi?: { vverkh?: Chasha[]; stop?: Chasha[] };           // что на чашах по словам каталога: тянет вверх и останавливает
+  // Что на чашах: тянет вверх и останавливает. По словам каталога; у шести ступеней «решает сам», где каталог чаш не называл, —
+  // по таблице автора (И33а; niti.md, раздел 10, «Ответы автора»), с заметкой автора в zametka.
+  chashi?: { vverkh?: Chasha[]; stop?: Chasha[]; zametka?: string };
   traces: ThreadTrace[];
   stol?: string;
   traits?: { text: string; come: string[]; go: string[] };
@@ -268,6 +270,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         name: "Срок",
         text: "Осенний торг или срок по ряду: заимодавец требует. Человек решает по весам:",
         rod: ["sam"],
+        chashi: { vverkh: ["dengi", "gordost+"], stop: ["pravilo", "strakh", "sovest"], zametka: "жалко отдать или нечем, гордый не просит отсрочки; держат ряд, страх суда и совесть" },
         usl: {
           vverkh: [u.nit("derzhatel", { text: "заимодавец требует" })],
         },
@@ -1735,6 +1738,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         stop: "разговор с глазу на глаз; ему дали дело по силам.",
         down: { est: false, text: "нет." },
         rod: ["sam"],
+        chashi: { vverkh: ["mesto", "chestolyubie+"], stop: ["vernost", "sovest"], zametka: "какой дорогой: «копает» — лукавство и жёсткость (chestnost-, zhestkost+), «показывает» — прямота (chestnost+)" },
         usl: {
           vverkh: [u.dolzhnost("mesto_svobodno", { text: "час пришёл" })],
           stop: [u.seneschal("milost", { text: "разговор с глазу на глаз" }), u.seneschal("reshenie", { text: "ему дали дело по силам" })],
@@ -1964,6 +1968,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         stop: "промолчал — нить спит до следующего сна.",
         down: { est: false, text: "нет." },
         rod: ["sam"],
+        chashi: { vverkh: ["obshchitelnost+", "vera+"], stop: ["obshchitelnost-", "strakh", "vera-"], zametka: "рассказывает общительный и верящий снам; молчит замкнутый, боящийся насмешки, сомневающийся" },
         traces: [{ gde: "molva", text: "«ему снилось…» (смутно)", yasnost: "smutno" }],
       },
       {
@@ -2317,6 +2322,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         up: "решать.",
         down: { est: true, text: "весть не подтвердилась — на «ищет вести»." },
         rod: ["sam"],
+        chashi: { vverkh: ["blizkie", "smelost+"], stop: ["pokoy", "smelost-"], zametka: "решиться — ехать искать или признать; ждать дальше — покой и осторожность" },
         usl: {
           vniz: [u.mir("vest", { text: "весть не подтвердилась", net: true })],
         },
@@ -2447,6 +2453,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         stop: "—",
         down: { est: false, text: "нет." },
         rod: ["sam"],
+        chashi: { vverkh: ["vera+", "pravilo", "chistaya_sovest"], stop: ["terpenie-", "pokoy"], zametka: "держит набожный, человек правила и тот, кто искупает вину; срывается вспыльчивый и любящий покой" },
         traces: [{ gde: "molva", text: "«зарок дал» (смутно)", yasnost: "smutno" }],
         traits: { text: "приходит «Дал зарок».", come: ["zarok"], go: [] },
       },
@@ -2697,6 +2704,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         stop: "ошибся при всех.",
         down: { est: false, text: "нет." },
         rod: ["sam"],
+        chashi: { vverkh: ["chistaya_sovest", "pochet", "obshchitelnost+"], stop: ["pokoy", "gordost-"], zametka: "берётся за новые дела тот, кому дорога совесть и почёт; отходит любящий покой и смиренный — не хочет судить других" },
         usl: {
           stop: [u.bylo("postupok", { text: "ошибся при всех" })],
         },
