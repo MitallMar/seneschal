@@ -144,4 +144,5 @@ export const DECK_TOKENS: Record<string, TokenId | null> = {
   "долг к торгу": "rost_zaimodavtsu",
   "обещание деревням": "slovo_derevnyam",
   "конь соседу": "kon_sosedu",
+  "место гостю": "mesto_gostyu",
 };

@@ -31,7 +31,7 @@ export const GROUP_SIDES: Record<string, GroupSide> = {
   "служилые": ["sluzhilye"], "лесные": ["lesnye"], "храм": ["khram"], "кредиторы": ["zaimodavets"],
   "старожилы": null, "вернувшаяся родня": null, "соседи по дворам": null, "туллы": null, "её мать": null, "род невесты": null, "обозники": null, "позванный": null,
   "старосты": null, "другой староста": null, "человек": null, "родня осуждённого": null, "родители": null, "подросток": null, "старики": null, "меченые": null,
-  "челядь": null, "совет": null,
+  "челядь": null, "совет": null, "вдовы": null,
 };
 
 // ---------- срок отложенного исхода словами (10.2) ----------
@@ -40,7 +40,7 @@ export interface DeferTerm { dekad?: [number, number]; pora?: Pora }
 export const DEFER_TERMS: Record<string, DeferTerm> = {
   "через декаду": { dekad: [1, 1] }, "через месяц": { dekad: [3, 3] }, "через месяц-два": { dekad: [3, 6] }, "через сезон": { dekad: [9, 9] }, "полгода": { dekad: [18, 18] },
   "через год": { dekad: [36, 36] }, "не скоро": { dekad: [9, 18] }, "позже": { dekad: [3, 9] },
-  "весной": { pora: "ledokhod" }, "осенью": { pora: "torg" }, "до осени": { pora: "torg" }, "как решит выездной суд": { pora: "sanny_put" },
+  "весной": { pora: "ledokhod" }, "осенью": { pora: "torg" }, "до осени": { pora: "torg" }, "как решит выездной суд": { pora: "sanny_put" }, "к покосу": { pora: "mezhen" },
   "до пятой зимы": { pora: "zima" }, "до десятой зимы": { pora: "zima" },
 };
 
@@ -48,5 +48,5 @@ export const DEFER_TERMS: Record<string, DeferTerm> = {
 // Исход называет славу словом («здесь выдают») — сторона по таблице; не называет — сторона по смыслу исхода стоит у него самого (поле storona в колоде).
 // null — слово в славу не входит: «здесь строго» — рука против лиха, исход остаётся строкой летописи.
 export const FAME_WORDS: Record<string, FameId | null> = {
-  "здесь строго": null, "здесь выдают": "prinimayut", "здесь не выдают": "prinimayut", "здесь не принимают": "prinimayut",
+  "здесь строго": null, "здесь выдают": "prinimayut", "здесь не выдают": "prinimayut", "здесь не принимают": "prinimayut", "здесь принимают": "prinimayut",
 };

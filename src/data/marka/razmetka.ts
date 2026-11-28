@@ -177,6 +177,20 @@ export const RAZMETKA: Record<string, CardMark> = {
   u_okolitsy: { znak: "dobroe", pravo: "priyom", neZhdyot: "ukhodit" }, // 161 «У околицы»
   noch_ottepeli: { znak: "durnoe", neZhdyot: "beda" }, // 162 «Ночь оттепели»
   pravka_chernilami: { znak: "durnoe", pravo: null }, // 163 «Правка чернилами»
+  les_po_vode: { znak: "dobroe", pravo: "naryad", neZhdyot: "srok" }, // 164 «Лес по воде»
+  vytashchil_iz_polyni: { znak: "dobroe", pravo: "traty" }, // 165 «Вытащил из полыньи»
+  zhernov_iz_ila: { znak: "dobroe", pravo: "traty" }, // 166 «Жернов из ила»
+  svaty_iz_nizhney: { znak: "dobroe", pravo: null }, // 167 «Сваты из нижней»
+  vernulsya_s_remeslom: { znak: "dobroe", pravo: "priyom" }, // 168 «Вернулся с ремеслом»
+  vsem_mirom: { znak: "dobroe", pravo: "naryad" }, // 169 «Всем миром»
+  artel_v_korchme: { znak: "dobroe", pravo: "traty", neZhdyot: "ukhodit" }, // 170 «Артель в корчме»
+  gosti_s_opushki: { znak: "dobroe", pravo: "prodazha", neZhdyot: "ukhodit" }, // 171 «Гости с опушки»
+  dvoynya: { znak: "dobroe", pravo: "vydacha" }, // 172 «Двойня»
+  obruch_na_kolokol: { znak: "dobroe", pravo: "traty" }, // 173 «Обруч на колокол»
+  sluzhka_prosit_knigu: { znak: "dobroe", pravo: "traty" }, // 174 «Служка просит книгу»
+  pismo_ot_prezhnego_vospitannika: { znak: "dobroe", pravo: null }, // 175 «Письмо от прежнего воспитанника»
+  k_lovchemu_v_uchenie: { znak: "dobroe", pravo: "sud" }, // 176 «К ловчему в учение»
+  trava_v_poyas: { znak: "dobroe", pravo: "vydacha", neZhdyot: "srok" }, // 177 «Трава в пояс»
 };
 const mark = (c: DeckCard): CardMark => {
   const x = RAZMETKA[c.id];

@@ -4,6 +4,7 @@
 import type { DeckCard, DeckPlace, Outside } from "../../data/deck";
 import { DECK, cardById } from "../../data/deck";
 import { flatConds, type Cond, type CondRod } from "../../data/conditions";
+import { threadDef } from "../../data/threads";
 import { znakKartochki } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
@@ -44,13 +45,21 @@ function poVremeni(m: Marka, c: DeckCard, pozvana: boolean): { da: boolean; vneS
   const silnee = c.kogda === "sezon" && (pozvana || !!c.thread);
   return { da: silnee, vneSezona: silnee };
 }
-// Повтор (8.5): с другими людьми карточка — не раньше срока повтора; карточка-ступень нити повторяется по своей нити — её держит только правило «с теми же людьми».
-function ranoPovtoryat(m: Marka, c: DeckCard): boolean {
+// Повтор (8.5): с другими людьми карточка — не раньше срока повтора. Карточка-ступень нити годового запрета не знает, когда её тянет нить: у кого-то в марке
+// нить идёт на ступени карточки, а сам он в этой карточке ещё не был, — тогда карточка ложится только с ним в главной роли. Карточка-ступень, что легла по поводу
+// первого дня и сама открыла нить (И39), — обычная: срок повтора действует, и открытая ею нить карточку снова не зовёт.
+const nedavno = (m: Marka, c: DeckCard): boolean => {
   const poslednee = m.ritm.vypadalo[c.id]?.at(-1);
-  return !!poslednee && !c.thread && mesyatsevS(m, poslednee.kogda) < B.marka.povtorMesyatsev;
+  return !!poslednee && mesyatsevS(m, poslednee.kogda) < B.marka.povtorMesyatsev;
+};
+function khozyaevaNiti(m: Marka, c: DeckCard): PersonId[] {
+  const t = c.thread, step = t?.step?.toLowerCase(), byli = m.ritm.vypadalo[c.id] ?? [];
+  if (!t) return [];
+  return m.niti.filter((n) => n.nit === t.nit && n.idyot && !byli.some((x) => x.kto === n.u) && (!step || !!threadDef(n.nit).steps[n.stupen]?.name.toLowerCase().startsWith(step))).map((n) => n.u);
 }
 // Кандидат: карточка, которой сейчас может прийти время. pozvana — запись, чья строка «дальше» её позвала.
-interface Kandidat { card: DeckCard; pozvana?: { s: Ref; roli: Record<string, PersonId[]> }; vneSezona: boolean }
+// tolko — карточку в срок повтора тянет нить: главная роль — только её хозяин.
+interface Kandidat { card: DeckCard; pozvana?: { s: Ref; roli: Record<string, PersonId[]> }; vneSezona: boolean; tolko?: PersonId[] }
 function kandidaty(m: Marka, gde: GdeSeneshal): Kandidat[] {
   const out: Kandidat[] = [];
   for (const card of DECK) {
@@ -58,10 +67,11 @@ function kandidaty(m: Marka, gde: GdeSeneshal): Kandidat[] {
     if (card.kind === "epizod" && card.delo !== gde.delo) continue;
     if (card.outside && !gde.vne.includes(card.outside)) continue;
     const zov = m.ritm.zhdut.find((z) => z.card === card.id), vremya = poVremeni(m, card, !!zov);
-    if (!vremya.da || ranoPovtoryat(m, card)) continue;
+    const tolko = nedavno(m, card) ? khozyaevaNiti(m, card) : undefined;
+    if (!vremya.da || (tolko && !tolko.length)) continue;
     const proverit = flatConds(card.usl.filter((x) => !("ili" in x))).filter((x) => bezLyudey(x) && !(vremya.vneSezona && x.chto === "mesyatsy"));
     if (!proverit.every((x) => sprosit(m, x, { card: card.id }))) continue;
-    out.push({ card, vneSezona: vremya.vneSezona, ...(zov ? { pozvana: { s: zov.s, roli: zov.roli } } : {}) });
+    out.push({ card, vneSezona: vremya.vneSezona, ...(zov ? { pozvana: { s: zov.s, roli: zov.roli } } : {}), ...(tolko ? { tolko } : {}) });
   }
   return out;
 }
@@ -101,7 +111,7 @@ export function sozrevaet(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: num
       if (!vybor) break;
       pool = pool.filter((k) => k !== vybor.k);
       const r = postavit(m, vybor.k.card, rng, schyot.n + 1, {
-        ...kuda, ...(vybor.k.pozvana ? { roli: vybor.k.pozvana.roli, pozvana: vybor.k.pozvana.s } : {}), bezMesyatsev: vybor.k.vneSezona,
+        ...kuda, ...(vybor.k.pozvana ? { roli: vybor.k.pozvana.roli, pozvana: vybor.k.pozvana.s } : {}), bezMesyatsev: vybor.k.vneSezona, ...(vybor.k.tolko ? { tolko: vybor.k.tolko } : {}),
       });
       if ("net" in r) { neSoshlos++; continue; }
       const ev = r.ev;

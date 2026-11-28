@@ -103,7 +103,9 @@ function otnosheniya(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pereme
     if (lyudi.length) {
       for (const p of lyudi) {
         // обидел не сам себя: у участников спора обида — на второго участника
-        const kto = sdelal && sdelal !== p.id ? sdelal : Object.values(ctx.roli).flat().find((id) => id !== p.id && ctx.card.reshaet?.kto === "roli" && ctx.card.reshaet.slots.some((x) => ctx.roli[x]?.includes(id)));
+        // «к кому» названо — добро или обида между двумя людьми карточки, а не тому, кто решал
+        const kKomu = r.k ? ktoIz(m, r.k, ctx).find((id) => id !== p.id) : undefined;
+        const kto = r.k ? kKomu : sdelal && sdelal !== p.id ? sdelal : Object.values(ctx.roli).flat().find((id) => id !== p.id && ctx.card.reshaet?.kto === "roli" && ctx.card.reshaet.slots.some((x) => ctx.roli[x]?.includes(id)));
         if (!kto) { out.push({ stroka: 9, text: `${p.imya}: ${r.v > 0 ? "доволен" : "в обиде"}` }); continue; }
         let znak: "dobro" | "obida" = r.v > 0 ? "dobro" : "obida";
         // удачный подход: человек согласен и помнит добро, а не обиду (9.4)
@@ -348,7 +350,8 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   if (o.zdorovye) out.push(zdorovye(m, o.zdorovye, ctx));
   if (o.dostatok) {
     const p = zhivye(m, ktoIz(m, o.dostatok.kto, ctx))[0] ?? (izDvora(m, ctx) ? chelovek(m, izDvora(m, ctx)!) : undefined);
-    if (p?.dvor) { const d = dvorById(m, p.dvor); d.dostatok = DOSTATKI[Math.min(2, DOSTATKI.indexOf(d.dostatok) + 1)]; out.push({ stroka: 4, text: `двор ${p.imya}: достаток — ${DOSTATOK_NAMES[d.dostatok]}` }); }
+    // достаток на ступень: вниз — беда двора, вверх — добро дошло до двора; список идёт от крепкого к бедному
+    if (p?.dvor) { const d = dvorById(m, p.dvor); d.dostatok = DOSTATKI[clamp(DOSTATKI.indexOf(d.dostatok) - o.dostatok.v, 0, DOSTATKI.length - 1)]; out.push({ stroka: 4, text: `двор ${p.imya}: достаток — ${DOSTATOK_NAMES[d.dostatok]}` }); }
   }
   if (o.dolya) { m.mesta[o.dolya.mesto].dolya = o.dolya.chto; out.push({ stroka: 3, text: `место «${o.dolya.mesto}»: ${o.dolya.chto === "svoyo" ? "целиком своё" : "пополам с соседом"}` }); }
   if (o.nabeg) {
@@ -368,6 +371,14 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     if (r.nadzor) {
       const kto = ktoIz(m, r.nadzor.kto, ctx)[0], za = ktoIz(m, r.nadzor.za, ctx)[0];
       if (kto && za) { m.ramka.nadzor = [...m.ramka.nadzor.filter((x) => x.za !== za), { kto, za, s }].slice(-2); out.push({ stroka: 12, text: `надзор: ${chelovek(m, kto).imya} смотрит за ${chelovek(m, za).imya}` }); }
+    }
+    // милость — позвать к своему столу (25.4): до двух человек; позванный помнит добро — верность крепче
+    if (r.milost) {
+      const kto = zhivye(m, ktoIz(m, r.milost, ctx))[0];
+      if (kto) {
+        m.ramka.uStola = [...m.ramka.uStola.filter((x) => x !== kto.id), kto.id].slice(-B.marka.uStolaDo);
+        out.push({ stroka: 12, text: `милость: ${kto.imya} позван к столу Сенешаля` }, { stroka: 10, text: zapomnit(m, kto.id, m.seneschal.kto, "dobro", `${ctx.card.name}: позван к столу`, s) });
+      }
     }
     if (r.pravo && r.stupen) { m.ramka.prava[r.pravo] = r.stupen; out.push({ stroka: 12, text: `право «${r.pravo}» — ${r.stupen === "sam" ? "сам" : r.stupen === "krupnoe" ? "крупное — ко мне" : "всё ко мне"}` }); }
     else if (r.stupen) out.push({ stroka: 12, text: `рамка: ${r.komu ?? "советнику"} отдано, как исполнять` });

@@ -2,13 +2,14 @@
 // Приезжий, которого привёл сборщик событий; двор, что сел на землю; человек или двор, что ушёл или погиб, — и что после этого делается с местом в совете и в доме.
 // Заводится человек тем же способом, что на старте (gen.ts): у него есть зерно, имя, здоровье и номер; случайность — ряд от семени партии и его номера.
 import type { DeckPlace, Outside } from "../../data/deck";
-import { PRIEZZHIE, PRIEZZHIY_PO_UMOLCHANIYU, type Derevnya } from "../../data/marka/people";
+import { roleWord } from "../../data/deck";
+import { DVOR_LET, PREZHNIY_VOSPITANNIK, PRIEZZHIE, PRIEZZHIY_PO_UMOLCHANIYU, UMENIE_VERNUVSHEGOSYA, type Derevnya } from "../../data/marka/people";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { newNameBook } from "../names";
 import { chelovek, dvorById, vozrast, vseLyudi, zhiv, type Dvor, type Marka, type Person, type PersonId } from "./state";
 import { novyy, type Gen, type NovyyChelovek } from "./gen";
-import { razvernut } from "./people";
+import { datChertu, razvernut } from "./people";
 import { sobratDvor } from "./start-dvory";
 
 // Генератор посреди партии: книга имён помнит всех, кто уже есть, — тёзок в одном месте и поколении не прибавится.
@@ -35,8 +36,27 @@ export function privesti(m: Marka, slot: string, gde: DeckPlace | Outside | unde
   const g = genSeychas(m), rng = g.r(`приезжий/${m.schyot.lyudi + 1}`);
   const p = zavesti(g, { vozrast: rng.int(B.marka.priezzhiyOt, Math.max(B.marka.priezzhiyOt, B.marka.priezzhiyDo)), gde: def.gde, origin: def.origin, krug: "vidnye", zh: def.zh, sluzhba: slot });
   if (def.gde === "sosedi") p.storona = "sosedi";
+  if (roleWord(slot).lesnye) p.storona = "lesnye";
   razvernut(m, p.id);
   return { p: gostit(p), novyy: true };
+}
+// Вернувшийся (168): сын двора марки, ушедший на заработки до начала партии. Сборщик приводит его сам и пишет родство с отцом; он моложе отца на поколение,
+// пришёл с ремеслом — черта из мешка — и пока без двора: сядет своим двором или останется у отца, решит карточка. null — отец слишком молод для взрослого сына.
+export function privestiVernuvshegosya(m: Marka, slot: string, otetsId: PersonId, gde: DeckPlace | Outside | undefined): Person | null {
+  const otets = chelovek(m, otetsId), do_ = Math.min(B.marka.priezzhiyDo, vozrast(m, otets) - DVOR_LET.zhenaOt - 1);
+  if (do_ < B.marka.rabotnikOt) return null;
+  const g = genSeychas(m), rng = g.r(`вернувшийся/${m.schyot.lyudi + 1}`), mesto: DeckPlace = gde && gde in m.mesta ? (gde as DeckPlace) : "nizhnyaya";
+  const p = zavesti(g, { vozrast: rng.int(Math.min(B.marka.priezzhiyOt, do_), do_), gde: otets.gde, origin: otets.origin, krug: "vidnye", otets: otets.id, ...(otets.suprug ? { mat: otets.suprug } : {}) });
+  datChertu(m, p.id, UMENIE_VERNUVSHEGOSYA);
+  m.gosti.push({ kto: p.id, rod: "svoy", chego: "места", gde: mesto, s: { ...m.vremya }, slot });
+  return p;
+}
+// Прежний воспитанник (175): его имя стоит в письме — слот текста {имя}. Сам он в Ваделе; заводится один раз.
+export function prezhniyVospitannik(m: Marka): { p: Person; novyy: boolean } {
+  const def = PREZHNIY_VOSPITANNIK, prezhniy = vseLyudi(m).find((p) => zhiv(p) && p.sluzhba === def.sluzhba);
+  if (prezhniy) return { p: prezhniy, novyy: false };
+  const g = genSeychas(m), rng = g.r(`прежний воспитанник/${m.schyot.lyudi + 1}`);
+  return { p: zavesti(g, { vozrast: rng.int(B.marka.priezzhiyOt, Math.max(B.marka.priezzhiyOt, B.marka.priezzhiyDo)), gde: def.gde, origin: def.origin, sluzhba: def.sluzhba }), novyy: true };
 }
 // Пришлый у ворот под слот карточки: человек без двора, по происхождению слота; сядет на землю — станет главой нового двора.
 export function privestiPrishlogo(m: Marka, slot: string, origin: string, gde: DeckPlace | Outside | undefined): Person {

@@ -15,12 +15,13 @@ import { estCherta, razvernut, rodstvo, vesy } from "./people";
 import { naRoli, type RoleCtx } from "./roles";
 import { povod, type AskCtx } from "./ask";
 import { vybrat } from "./gen";
-import { privesti, privestiPrishlogo } from "./newcomers";
+import { prezhniyVospitannik, privesti, privestiPrishlogo, privestiVernuvshegosya } from "./newcomers";
 import type { Sobytie } from "./events";
 
 // Где поставить карточку: mesta — места владения, куда событие может лечь (пусто — куда угодно); vne — Сенешаль за пределами марки и видит тамошнее.
 // pozvana — карточку позвала строка «дальше»: люди её ролей уже названы. bezMesyatsev — условие «в эти месяцы» не читается: сезонную карточку позвали вне сезона.
-export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean }
+// tolko — карточку-ступень в срок повтора тянет нить: о ком карточка — только один из хозяев нити.
+export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean; tolko?: PersonId[] }
 
 // Слоты карточки, на которые нужен человек: толпа, уточнение к роли и запасной слот «или…» людей не требуют.
 const zapasnoy = (w: CardRole): boolean => !!w.text && /^или(\s|$)/.test(w.text.trim());
@@ -84,10 +85,12 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
     const roli: Record<string, PersonId[]> = {}, postavleny: PersonId[] = [];
     const privedeny: Priveden[] = [];
     let derevnya: Derevnya | undefined = mesto === "nizhnyaya" || mesto === "verkhnyaya" ? mesto : undefined, ok = true, glavnyy: PersonId | undefined;
-    const ctx = (kto?: PersonId): AskCtx => ({ mesto, derevnya, card: card.id, nit: card.thread?.nit, roli, post: postKartochki(m, roli), kto });
+    // «по случаю» — случай даёт сам сборщик: карточка вытянута жребием по весу
+    const ctx = (kto?: PersonId): AskCtx => ({ mesto, derevnya, card: card.id, nit: card.thread?.nit, roli, post: postKartochki(m, roli), kto, sluchay: true });
     for (const [i, w] of sloty.entries()) {
       const slot = w.slot!, word = roleWord(slot), glavnaya = i === 0;
-      const role: RoleCtx = { mesto, derevnya, nit: card.thread?.nit, post: postKartochki(m, roli), roli };
+      // человек из другой деревни, чем событие: карточка называет, из какой (iz)
+      const role: RoleCtx = { mesto, derevnya: w.iz ?? derevnya, nit: card.thread?.nit, post: postKartochki(m, roli), roli };
       const proverit = usl.filter((x) => { const r = roliStroki(x); return (r.includes(slot) || (glavnaya && !r.length)) && r.every((s) => s === slot || !!roli[s]); });
       const goden = (p: Person): boolean => {
         if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoRoli(m, p, w)) return false;
@@ -102,7 +105,15 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       // кого назвала строка «дальше» — тот и идёт на слот, если годится; иначе обычный поиск
       const zvany = (gde.roli?.[slot]?.map((id) => chelovek(m, id)) ?? []).filter(goden);
       const kandidaty = zvany.length ? zvany : naRoli(m, slot, role).map((id) => chelovek(m, id)).filter(goden);
-      if (kandidaty.length) {
+      if (word.vernulsya) {
+        // вернувшийся сын: сборщик приводит его сам и пишет родство с человеком на слоте отца
+        const otets = roli[word.vernulsya]?.[0], syn = otets ? privestiVernuvshegosya(m, slot, otets, mesto) : null;
+        if (syn) {
+          pick = syn; privedeny.push({ id: syn.id, novyy: true });
+          roli[slot] = [syn.id];
+          if (!povod(m, proverit, ctx(glavnyy))) { delete roli[slot]; pick = undefined; }
+        }
+      } else if (kandidaty.length) {
         pick = vybrat(rng, kandidaty, (p) => (p.krug === "ostalnye" ? 1 : B.marka.vesVidnye) * (svyazan(m, p, postavleny) ? B.marka.vesSvoi : 1)
           * (glavnaya ? 1 + B.marka.vesDavno * Math.min(B.marka.vesDavnoMesyatsev, mesyatsevS(m, m.ritm.shagal[p.id])) : 1));
       } else if (word.rod === "sila" && (word.priezzhiy || (word.storona && !naRoli(m, slot, role).length))) {
@@ -130,10 +141,13 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       if (!derevnya) { const s = seatOf(m, pick.id); derevnya = s?.derevnya ?? (pick.dvor && (pick.gde === "nizhnyaya" || pick.gde === "verkhnyaya") ? pick.gde : undefined); }
     }
     if (!ok) continue;
+    // слот текста {имя} (175): имя прежнего воспитанника из письма — человек в мире есть, на роли карточки его нет
+    if (card.vstavki?.includes("имя")) { const x = prezhniyVospitannik(m); roli["имя"] = [x.p.id]; if (x.novyy) privedeny.push({ id: x.p.id, novyy: true }); }
     // хозяин нити — главная роль карточки-ступени, если повод называет его роль
     const khozyain = flatConds(usl).find((c) => c.rod === "nit" && c.rol && roli[c.rol])?.rol;
     const oKom = (khozyain ? roli[khozyain][0] : undefined) ?? glavnyy;
     if (!povod(m, usl, ctx(oKom))) { prichina = "повод не сошёлся с состоянием"; otozvat(m, privedeny); continue; }
+    if (gde.tolko && !(oKom && gde.tolko.includes(oKom))) { prichina = "срок повтора: карточку тянет нить, а её хозяин на роль не встал"; otozvat(m, privedeny); continue; }
     // ритм (8.3): одного человека в главной роли — не больше меры в месяц; хозяин нити — тоже главная роль
     if (oKom && (m.ritm.glavnye[oKom] ?? 0) >= B.marka.glavnykhVMesyats) { prichina = "ритм: человек уже был в главной роли в этом месяце сколько можно"; otozvat(m, privedeny); continue; }
     const d = cardDecider(card), reshayut = d.kto === "roli" ? d.slots.flatMap((s) => roli[s] ?? []) : d.kto === "doshlo" ? postavleny.slice(0, 1) : d.kto === "za_glavnogo" ? zaGlavnogo(m) : [];
