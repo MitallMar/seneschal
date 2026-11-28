@@ -143,6 +143,9 @@ export interface CardSecret { id: SecretId; znaet?: string[] }
 // Рамка (svyazi.md, 25): право из словаря прав и ступень, куда оно сдвинуто, — или «по этому делу» (poDelu), когда право карточка не называет; nadzor — кто за кем смотрит.
 export type FrameRight = "ryady" | "otpiski" | "vydacha" | "prodazha" | "traty" | "naryad" | "sud" | "sluzhba" | "kromka" | "priyom";
 export type FrameStep = "sam" | "krupnoe" | "vsyo";
+// Знающие нити (И33в; ответ автора на вопрос И33б): чужая тайна — это нить человека на роли, а у нити есть «кто знает» (niti.md, 1).
+// Исход прибавляет (+1) или убирает (−1) знающего: kto — слот карточки; derzhit — знающий ещё и держит: требует за молчание.
+export interface CardKnowers { nit: ThreadId; kto: string; v: 1 | -1; derzhit?: true }
 export interface CardFrame { komu?: string; pravo?: FrameRight; stupen?: FrameStep; poDelu?: true; nadzor?: { kto: string; za: string } }
 
 // ---------- словарь ролей (svyazi.md, 11.2): слот → род и условие поиска человека ----------
@@ -396,6 +399,7 @@ export interface CardOutcome {
   spryatannoe?: CardHidden;
   tayna?: CardSecret;
   ramka?: CardFrame;
+  znayut?: CardKnowers;        // знающие нити: чужая тайна (И33в)
 }
 // Вариант. words — слова карточки «кому по душе», likes — они же метками словаря (собирает v()).
 // derzhit — какие удержки против варианта (svyazi.md, 9.2): совесть — по умолчанию у вариантов «по душе лукавым»; страх — за вариант можно ответить;
@@ -2103,7 +2107,7 @@ export const DECK: DeckCard[] = [
     reshaet: roli("старший"),
     variants: [
       v("Перевести подальше", ["порядок"], "разлучили; работа хуже, обида", { nit: { nit: "lyubov", step: "разрыв" }, otnosheniya: [down("{хозяин нити}")] }),
-      v("Знать и молчать", ["покой"], "тайна копится", { faktura: true }),
+      v("Знать и молчать", ["покой"], "тайна копится", { znayut: { nit: "lyubov", kto: "старший", v: 1 } }),
       v("Сказать с глазу на глаз", ["прямота"], "он отступится или затаится", { otlozhen: [{ esli: [u.chelovek("priznak", { rol: "хозяин нити", text: "по натуре" })], text: "он отступится или затаится", vetvi: [
           vt("отступится", { nit: { nit: "lyubov", kak: "vniz" } }, ["sovest", "strakh"]),
           vt("затаится", { nit: { nit: "lyubov", kak: "stoit" } }, ["chestnost-"]),
@@ -2235,7 +2239,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Не выдавать: «люди вольные»", ["смелость"], "беглый верен; слава места: «здесь не выдают»; храм в обиде", { otnosheniya: [up("беглый"), down("храм")], slava: { v: 1, slovo: "здесь не выдают" } }),
       v("Выдать", ["порядок"], "храм в долгу; двор пустеет, слава места падает", { dvory: -1, slava: { v: -1 } }),
-      v("Заплатить выход", ["основа"], "серебро — трата; мир с храмом, тайне конец", { serebro: -1 }),
+      v("Заплатить выход", ["основа"], "серебро — трата; мир с храмом, тайне конец", { serebro: -1, nit: { nit: "proshloe", step: "откупить" } }),
       v("Тянуть, отсылая к воеводе", ["лукавство"], "храм ждёт, беглый может уйти сам", { otlozhen: [{ esli: [u.chelovek("priznak", { rol: "беглый", text: "по натуре" })], text: "беглый может уйти сам", vetvi: [vt("уйдёт сам", { dvory: -1 }, ["strakh"]), vt("останется ждать", null, ["smelost+"])] }] }, { bezSovesti: true }),
     ],
     traces: [tr([], "посыльный с грамотой у ворот", { yasnost: "yasno" })],
@@ -2900,7 +2904,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Сказать Сенешалю", ["порядок"], "дело на столе: что писать в книге", { otlozhen: [{ esli: [], text: "дело на столе: что писать в книге", card: "chto_pisat_v_knige" }] }),
       v("Поговорить с матерью: за меченого не заберут, а платят", ["терпение", "забота"], "мать, может, понесёт сама", { otlozhen: [{ esli: [u.chelovek("priznak", { rol: "семья", text: "по натуре" })], text: "мать, может, понесёт сама", vetvi: [vt("понесёт сама", { nit: { nit: "metka", step: "смотр" } }, ["dengi", "pravilo"]), vt("не понесёт", null, ["strakh"])] }] }, { razgovor: "семья" }),
-      v("Промолчать: семья своя", ["свои"], "тайна держится, пока соседи молчат", { otlozhen: [{ esli: [u.bylo("uznali", { text: "соседи заговорят" })], text: "тайна держится, пока соседи молчат", card: "sosedka_kositsya" }] }, { derzhit: ["vernost", "strakh"] }),
+      v("Промолчать: семья своя", ["свои"], "тайна держится, пока соседи молчат", { nit: { nit: "metka", kak: "stoit" }, znayut: { nit: "metka", kto: "староста", v: 1 }, otlozhen: [{ esli: [u.bylo("uznali", { text: "соседи заговорят" })], text: "тайна держится, пока соседи молчат", card: "sosedka_kositsya" }] }, { derzhit: ["vernost", "strakh"] }),
       v("Велеть принести на смотр", ["жёсткость"], "семья в страхе, может уйти", { otnosheniya: [down("{семья}")], otlozhen: [{ esli: [u.chelovek("priznak", { rol: "семья", text: "по натуре" })], text: "может уйти", vetvi: [vt("уйдут", { nit: { nit: "uyti" } }, ["strakh"]), vt("останутся", null, ["blizkie"])] }] }),
     ],
     traces: [tr("molva", "«ребёнка не видно»", { yasnost: "smutno" })],
@@ -2940,7 +2944,7 @@ export const DECK: DeckCard[] = [
     reshaet: roli("староста"),
     variants: [
       v("Записать ребёнка и ничего ей не дать", ["порядок"], "семья в обиде на соседку; соседка злится — молва", { otnosheniya: [down("{доносчица}")] }),
-      v("Задобрить соседку, чтобы молчала", ["лукавство"], "серебро — трата; тайна держится, соседка держит семью", { serebro: -1 }, { derzhit: ["vernost", "strakh"] }),
+      v("Задобрить соседку, чтобы молчала", ["лукавство"], "серебро — трата; тайна держится, соседка держит семью", { serebro: -1, znayut: { nit: "metka", kto: "доносчица", v: 1, derzhit: true } }, { derzhit: ["vernost", "strakh"] }),
       v("Пристыдить соседку при сходе", ["правда", "мягкость"], "семья спасибо скажет, соседка — враг", { otnosheniya: [up("семья"), down("{доносчица}")] }, { razgovor: "доносчица" }),
       v("Промолчать", ["покой"], "соседка пойдёт дальше — к жрецу или в ставку", { otlozhen: [{ esli: [u.chelovek("priznak", { rol: "доносчица", text: "по натуре" })], text: "соседка пойдёт дальше — к жрецу или в ставку", vetvi: [vt("к жрецу", { nit: { nit: "metka" } }, ["vera+"]), vt("в ставку", { nit: { nit: "metka" }, shkala: [shk("podozrenie", 1)] }, ["poryadok+"])] }] }),
     ],
@@ -3087,7 +3091,7 @@ export const DECK: DeckCard[] = [
     variants: [
       v("Отдать всю книгу как есть", ["порядок", "правда"], "укрытое всплывёт у жреца; писарь теряет рычаг", { otlozhen: [{ esli: [u.seneschal("tayna")], text: "укрытое всплывёт у жреца" }] }, { derzhit: ["strakh"] }),
       v("Отдать с этого дня, старое оставить в замке", ["осторожность"], "жрец в обиде на недоверие", { otnosheniya: [down("{жрец}")] }),
-      v("Договориться с жрецом об укрытых", ["лукавство"], "тайна теперь на двоих", { faktura: true }, { derzhit: ["strakh"], razgovor: "жрец" }),
+      v("Договориться с жрецом об укрытых", ["лукавство"], "тайна теперь на двоих", { znayut: { nit: "metka", kto: "жрец", v: 1 }, tayna: { id: "lozh_v_otpiske", znaet: ["жрец"] } }, { derzhit: ["strakh"], razgovor: "жрец" }),
       v("Тянуть", ["покой"], "жрец недоволен, храм в ставке узнает", { otnosheniya: [down("{жрец}")] }, { derzhit: ["strakh"] }),
     ],
     traces: [tr("mesto", "жрец в писарской")],
