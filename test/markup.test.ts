@@ -314,7 +314,7 @@ test("исходы: у каждого варианта — поле, отлож�
   }
   const n = (f: (o: CardOutcome) => unknown) => V.filter((x) => f(x.o)).length;
   // 194 варианта были без полей (svyazi.md, 10.2); теперь размечен каждый
-  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 46]);
+  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 44]);
   // 31 вариант, где были вопросы автору, — тремя полями: знание, слава марки, человек (И33а)
   assert.deepEqual([n((o) => o.znanie), n((o) => o.slava), n((o) => o.chelovek)], [17, 9, 5]);
   // три новых поля рода «переводится в поля»: ступень места и укрытие деревни; руки заняты до срока; работа сделана или нет
@@ -800,10 +800,23 @@ test("И33б: здоровье, достаток, спрятанное, тайн
   const tayny = V.filter((x) => x.o.tayna).map((x) => [x.id, x.o.tayna!.id]);
   assert.deepEqual(tayny, [
     ["48.1", "dolya_u_likha"], ["50.1", "lozh_v_otpiske"], ["95.2", "lozh_v_otpiske"], ["97.3", "lozh_v_otpiske"], ["100.3", "kormil_lozhyu"], ["102.2", "lozh_v_otpiske"],
-    ["105.4", "posul_predstavitelyu"], ["129.3", "lozh_v_otpiske"], ["145.3", "kryuchok"],
+    ["105.4", "posul_predstavitelyu"], ["129.3", "lozh_v_otpiske"], ["134.3", "lozh_v_otpiske"], ["145.3", "kryuchok"],
   ]);
   // тайна — у вариантов против души Сенешаля (тягота); 50.1 «Приписать» тяготы не несёт: писарь предлагает, решение — в книге
-  assert.deepEqual(pick((o) => o.tayna && !o.tyagota), ["50.1"]);
+  // и 134.3 «договориться с жрецом об укрытых» (И33в): Сенешаль сам укрывает меченых от книги, знает жрец
+  assert.deepEqual(pick((o) => o.tayna && !o.tyagota), ["50.1", "134.3"]);
+  assert.deepEqual(FULL[133].variants[2].outcome.tayna, { id: "lozh_v_otpiske", znaet: ["жрец"] });
+  // знающие нити (И33в): чужая тайна — нить человека на роли; исход прибавляет знающего, слотом карточки
+  for (const { id, c, o } of V) if (o.znayut) {
+    assert.ok(ids(THREADS).includes(o.znayut.nit) && [1, -1].includes(o.znayut.v) && slotsOf(c).includes(o.znayut.kto), `${id}: знающие нити`);
+    // нить — та, на ступени которой стоит карточка, или нить роли
+    assert.ok(c.thread?.nit === o.znayut.nit || c.n === 134, `${id}: чья нить`);
+  }
+  assert.deepEqual(V.filter((x) => x.o.znayut).map((x) => [x.id, x.o.znayut!.nit, x.o.znayut!.kto, !!x.o.znayut!.derzhit]), [
+    ["86.2", "lyubov", "старший", false], ["124.3", "metka", "староста", false], ["126.2", "metka", "доносчица", true], ["134.3", "metka", "жрец", false],
+  ]);
+  // 92.3 «тайне конец»: выход заплачен — нить «прошлое» к развязке «Откупить»; 124.3 — нить стоит
+  assert.deepEqual([FULL[91].variants[2].outcome.nit, FULL[123].variants[2].outcome.nit], [{ nit: "proshloe", step: "откупить" }, { nit: "metka", kak: "stoit" }]);
   // рамка: право и ступень — 67.2 и 147.2; надзор — 56.2 и 100.1
   assert.deepEqual(V.filter((x) => x.o.ramka).map((x) => [x.id, x.o.ramka]), [
     ["56.2", { nadzor: { kto: "десятник", za: "корчмарь" } }], ["67.2", { komu: "ключник", pravo: "vydacha", stupen: "sam" }],

@@ -66,10 +66,10 @@ export const TOKENS: TokenDef[] = [
     srok: "mezhen", srokText: "межень", zakryt: ["ruki"], zakrytText: "руки на покос",
     sryv: { text: "доверие соседей вниз на два", doverie: { storona: "sosedi", v: -2 } }, slovo: "maloe",
   },
-  // пал конь, занятый у соседа к смотру (155.1): долг соседу (ответ автора на вопрос И34, koloda.md, 11; в списке svyazi.md, 36, вида нет)
+  // пал конь, занятый у соседа к смотру (155.1): за коня платят серебром — отдельный долг от подмоги на покосе, которую отрабатывают руками (svyazi.md, 36; решено 28.11.2026)
   {
-    id: "kon_sosedu", name: "конь соседу", komu: [{ storona: "sosedi" }], komuText: "соседям", kladyot: "155 «Конь захромал»: пал занятый конь", kartochki: ["kon_zakhromal"],
-    srok: "torg", srokText: "к торгу", zakryt: ["uplata"], zakrytText: "уплата",
+    id: "kon_sosedu", name: "конь соседу", komu: [{ storona: "sosedi" }], komuText: "соседям", kladyot: "155 «Конь захромал», ветвь «пал занятый конь»", kartochki: ["kon_zakhromal"],
+    srok: "torg", srokText: "осенний торг", zakryt: ["uplata"], zakrytText: "уплата — цена коня",
     sryv: { text: "доверие соседей вниз", doverie: { storona: "sosedi", v: -1 } }, slovo: "maloe",
   },
   {

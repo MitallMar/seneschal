@@ -203,6 +203,7 @@ test("жетоны: шестнадцать видов — кому, срок, р
   assert.equal(cardById("pustye_marki_prodayut_grafam").variants[0].outcome.zheton, "обещание деревням");
   // «конь соседу» (ветвь 155.1, И33б): пал занятый конь — долг соседям, уплата к торгу
   assert.deepEqual([DECK_TOKENS["конь соседу"], tokenDef("kon_sosedu").zakryt, tokenDef("kon_sosedu").srok], ["kon_sosedu", ["uplata"], "torg"]);
+  assert.deepEqual([tokenDef("kon_sosedu").zakrytText, tokenDef("kon_sosedu").slovo, tokenDef("kon_sosedu").sryv.doverie], ["уплата — цена коня", "maloe", { storona: "sosedi", v: -1 }]);
   // «долг к торгу» (53.4) — к росту заимодавцу: соль в долг до торга, закрывается на торге (54.3)
   assert.equal(DECK_TOKENS["долг к торгу"], "rost_zaimodavtsu");
   assert.equal(cardById("svoy_oboz_za_solyu").variants[3].text, "Взять соль в долг до торга");
