@@ -83,7 +83,7 @@ const PROBY: Proba[] = [
   ["schyot", () => u.schyot("raz", { n: 3, slovo: "за год" }), false, (m) => {
     for (let i = 0; i < 2; i++) zapisat(m, { chto: { rod: "kartochka", card: card(72).id, n: 72 }, reshal: { kto: "igrok" }, vidimost: "na_stole" });
   }, () => ({ card: card(72).id })],
-  ["dvor", () => u.dvor("sobiraetsya_uyti"), false, (m) => { m.dvory[5].slovo = "sobiraetsya"; }],
+  ["dvor", () => u.dvor("sobiraetsya_uyti"), true, (m) => { for (const d of m.dvory) d.slovo = "derzhitsya"; }],
   ["dvor", () => u.dvor("pust", { n: 2 }), false, (m) => { m.dvory[5].pust = true; m.dvory[6].slovo = "ushyol"; }],
   ["derevnya", () => u.derevnya("slovo", { slovo: "ворчат" }), false, (m) => { for (const d of m.dvory.slice(0, 12)) d.slovo = "vorchit"; }, () => ({ derevnya: "nizhnyaya" })],
   ["khozyaystvo", () => u.khozyaystvo("khleb", { slovo: "хватит" }), false, (m) => { m.khozyaystvo.khleb *= 2; }],
@@ -107,6 +107,7 @@ const PROBY: Proba[] = [
 
 test("каждый род условия словаря поводов может спросить состояние: ответ меняется вместе с описью", () => {
   for (const [rod, cond, do_, peremena, ctx] of PROBY) {
+    B.marka.agentPalaty = 1; // проба черты идёт на агенте палаты: он нужен наверняка
     const m = startMarka("ледоход"), c = cond(m), o = ctx?.(m) ?? {};
     assert.equal(c.rod, rod);
     assert.equal(sprosit(m, c, o), do_, `${rod}.${c.chto}: до перемены`);
@@ -138,10 +139,10 @@ test("повод целиком: нужны все условия, группа 
   assert.deepEqual([povod(m, []), povod(m, [da]), povod(m, [da, net]), povod(m, [da, u.ili(net, da)]), lyuboe(m, [net, da]), lyuboe(m, [net])], [true, true, false, true, true, false]);
 });
 
-test("темы собрания на старте — как в бумажном месяце: хлеб, сено, конь к смотру, зверь, срок жетона", () => {
+test("темы собрания на старте — как в бумажном месяце: хлеб, сено, конь к смотру, зверь, двор уходит, срок жетона", () => {
   for (const semya of SEMENA) {
     const m = nachalo(semya);
-    assert.deepEqual(VOICE_TOPICS.filter((t) => povod(m, t.porog)).map((t) => t.id), ["khleb_vprityk", "seno_konchaetsya", "konnykh_menshe", "zver_u_syol", "srok_zhetona"], semya);
+    assert.deepEqual(VOICE_TOPICS.filter((t) => povod(m, t.porog)).map((t) => t.id), ["khleb_vprityk", "seno_konchaetsya", "konnykh_menshe", "zver_u_syol", "dvor_ukhodit", "srok_zhetona"], semya);
   }
   // 150 «Конь к смотру» созрела: жетон лежит, конных меньше нужного; 63 ждёт обиды — её ещё не было
   const m = nachalo("ледоход");

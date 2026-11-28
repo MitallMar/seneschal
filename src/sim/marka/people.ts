@@ -6,11 +6,12 @@ import { BAG, NATURES, SENESCHAL } from "../../data/natura";
 import { BACKSTORY } from "../../data/backstory";
 import { HIDDEN_ORIGINS } from "../../data/origins";
 import { NATURA_HEALTH } from "../../data/health";
+import { CHELYAD } from "../../data/marka/people";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { clamp, round1 } from "../util";
 import { bagTrait, businessStar, growPerson, growSeneschal, inConflict, originById, signsOf, type NaturaPerson } from "../natura";
-import { portrait, type Portrait } from "../portrait";
+import { portrait, traitVis, type Portrait } from "../portrait";
 import { chelovek, helperOf, seatOf, vseLyudi, type Marka, type Person, type PersonId } from "./state";
 
 // Сила полюса у человека: плюс — признак на этой стороне.
@@ -36,11 +37,23 @@ function naturaPodYadro(rng: Rng, target: SignVec): NatureDef {
 // Черты, с которыми человек зовётся не тем, кто он есть, — только пришлому без родни в марке и с простым происхождением на людях:
 // иначе у «беглого под чужим именем» в соседней избе жили бы отец и мать.
 // У человека с ядром не растут и черты, что тянут против полюса ядра: «ловчий не лжёт» не «научился хитрить».
+const protivPolyusa = (t: BagTrait, k: PoleKey): boolean => (t.vec[k.slice(0, -1) as Sign] ?? 0) * (k.endsWith("+") ? 1 : -1) < 0;
 function zapret(p: Person): string[] {
   const plain = ["derevnya", "chelyad"].includes(originById(p.origin).mera);
   const taynoe = HIDDEN_ORIGINS.filter((r) => !!p.otets || !!p.mat || !plain || r.real.includes(p.origin)).map((r) => r.trait);
-  const protivYadra = BAG.filter((t) => p.yadro?.polyusa.some((k) => (t.vec[k.slice(0, -1) as Sign] ?? 0) * (k.endsWith("+") ? 1 : -1) < 0)).map((t) => t.id);
+  const protivYadra = BAG.filter((t) => p.yadro?.polyusa.some((k) => protivPolyusa(t, k))).map((t) => t.id);
   return [...taynoe, ...protivYadra];
+}
+// Полюса ядра Сенешаля — главный признак каждой из трёх черт его ядра: прямота, порядок, любопытство.
+export const yadroSeneshalya = (): PoleKey[] => SENESCHAL.core.map((id) => {
+  const [sign, v] = Object.entries(bagTrait(id).vec).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
+  return `${sign}${v > 0 ? "+" : "-"}` as PoleKey;
+});
+// Чего Сенешалю не растёт (srez.md, 12, ответ 6): пороков, тёмного прошлого и скрытых черт-тайн — они спорят с ядром и предысторией честного хозяина.
+// Правило то же, что у совета, — «против ядра не растёт»; сверх него — скрытые черты и те, что дают лиху прикрытие. Слабости остаются: вспыльчив, горд, «Обжёгся на молоке».
+export function zapretSeneshalya(): string[] {
+  const polyusa = yadroSeneshalya();
+  return BAG.filter((t) => !t.seneschal && (traitVis(t) === "skrytaya" || (t.likho ?? 0) > 0 || polyusa.some((k) => protivPolyusa(t, k)))).map((t) => t.id);
 }
 // Нажитое до игры — у взрослого по счёту генератора; у ребёнка его нет, у отрока — одно событие.
 function predystoriya(rng: Rng, age: number) {
@@ -79,16 +92,17 @@ function vokrugYadra(p: Person): NaturaPerson {
   return best!;
 }
 // Сенешаль: ядро задано сюжетом — три черты его мешка; натуру, происхождение и две-три черты сверх ядра даёт генератор (koncept-3.md, 13.1).
+// Пороки и тайны общего мешка ему не растут; генератор натур сам этого не делает — запрет называет новое ядро.
 export function vyrastitSeneshalya(zerno: string): NaturaPerson {
   const target = sumVec(SENESCHAL.core.map((id) => bagTrait(id).vec));
-  return growSeneschal(`${zerno}/натура`, naturaPodYadro(new Rng(`${zerno}/натура-выбор`), target));
+  return growSeneschal(`${zerno}/натура`, naturaPodYadro(new Rng(`${zerno}/натура-выбор`), target), zapretSeneshalya());
 }
 
 // ---------- ленивая натура ----------
 function blizostNaStarte(m: Marka, p: Person): number {
   if (p.sluzhba === "воспитанник") return B.marka.blizostVospitannik;
   if (seatOf(m, p.id)) return B.marka.blizostSovet;
-  return p.gde === "zamok" && p.krug === "blizhnie" && !helperOf(m, p.id) ? B.marka.blizostChelyad : B.marka.blizostProchie;
+  return p.gde === "zamok" && CHELYAD.some((c) => c.name === p.sluzhba) && !helperOf(m, p.id) ? B.marka.blizostChelyad : B.marka.blizostProchie;
 }
 // Развернуть человека: натура достраивается по его зерну и тому, что о нём известно с начала партии, — возрасту, происхождению, родне, ядру.
 // Развёрнутому ставятся верность Сенешалю и близость к нему (строка описи 9) и пороки, что сказываются на здоровье.

@@ -439,7 +439,7 @@ test("163 «Правка чернилами»: эпизод дела «Книг�
 // ---------- данные генератора старта (задача И36): календарь года и люди ----------
 import { BAG } from "../src/data/natura";
 import { NAMES_BASE, NAMES_TINT, RESERVED_NAMES } from "../src/data/names";
-import { GOD, KALENDAR, STRADA, STOYLO, NOV } from "../src/data/marka/calendar";
+import { GOD, KALENDAR, STRADA, STOYLO, NOV, SROK_KAK, SROK_SLOVA, srokIzSlov, srokMesyats } from "../src/data/marka/calendar";
 import { CHELYAD, DOLGI_DVOROV, DVOR_LET, FORCE_CORES, MASTERA, ORIGIN_SEMYI, SLUZHBA_DEREVNI, SLUZHILYE, SOVET_HOMES, SSUDA, VOSPITANNIKI, coreDef } from "../src/data/marka/people";
 
 test("календарь года: двенадцать месяцев, семь пор по порядку дорожки; страда и стойло — из них", () => {
@@ -450,6 +450,55 @@ test("календарь года: двенадцать месяцев, семь
   assert.deepEqual([GOD[0], KALENDAR.ledokhod, KALENDAR.torg.slice(0, 2), NOV], ["ledokhod", ["смотр"], ["подать", "рост"], "zhatva"]);
   for (const p of [...STRADA, ...STOYLO]) assert.ok(GOD.includes(p), p);
   assert.equal(STRADA.some((p) => STOYLO.includes(p)), false, "в страду скот на траве");
+});
+
+test("срок жетона — по его слову (ответ автора на вопрос И36): «к поре» — первый месяц поры, «до поры» — месяц перед ней, без предлога — последний", () => {
+  assert.deepEqual(Object.keys(SROK_KAK), ["k", "do", "v"]);
+  // межень — третий и четвёртый месяцы: «жрец к покосу» — третий, «подмога на покосе в межень» — четвёртый
+  assert.deepEqual([srokMesyats("mezhen", "k"), srokMesyats("mezhen"), srokMesyats("mezhen", "v")], [{ mesyats: 3, god: 0 }, { mesyats: 4, god: 0 }, { mesyats: 4, god: 0 }]);
+  // «до снега» — месяц перед санным путём, торг; «до нови» — последний месяц межени; «до ледохода» — последний месяц прежнего года
+  assert.deepEqual([srokMesyats("sanny_put", "do"), srokMesyats("zhatva", "do"), srokMesyats("ledokhod", "do")], [{ mesyats: 7, god: 0 }, { mesyats: 4, god: 0 }, { mesyats: 12, god: -1 }]);
+  // у поры в один месяц слово срока ничего не сдвигает
+  assert.deepEqual([srokMesyats("torg", "k"), srokMesyats("torg")], [{ mesyats: 7, god: 0 }, { mesyats: 7, god: 0 }]);
+  assert.deepEqual(srokMesyats("sanny_put"), { mesyats: 9, god: 0 }, "приговор года — в конце санного пути");
+  for (const p of Object.values(SROK_SLOVA)) assert.ok(GOD.includes(p), p);
+  // слова срока: предлог и пора
+  const iz = (t: string) => srokIzSlov(t);
+  assert.deepEqual([iz("жрец к покосу"), iz("жрец к первому покосу"), iz("тын к лету"), iz("двор на земле к севу")],
+    [{ pora: "mezhen", kak: "k" }, { pora: "mezhen", kak: "k" }, { pora: "mezhen", kak: "k" }, { pora: "sev", kak: "k" }]);
+  assert.deepEqual([iz("сруб под крышу до снега"), iz("до нови"), iz("родич на месте до осени")], [{ pora: "sanny_put", kak: "do" }, { pora: "zhatva", kak: "do" }, { pora: "torg", kak: "do" }]);
+  assert.deepEqual([iz("подмога на покосе в межень"), iz("по указу"), iz("к сроку"), iz("подать")], [null, null, null, null]);
+  // виды жетонов: помета «к» или «до» сходится со словами имени и срока; где слов нет — срок без предлога
+  for (const t of TOKENS.filter((x) => x.srok)) {
+    const poSlovu = srokIzSlov(`${t.name}; ${t.srokText}`);
+    if (poSlovu) assert.deepEqual([poSlovu.pora, poSlovu.kak], [t.srok, t.srokKak ?? "v"], `${t.id}: срок по слову`);
+    else assert.equal(t.srokKak, undefined, `${t.id}: слов срока нет — пометы тоже`);
+  }
+  assert.deepEqual(TOKENS.filter((t) => t.srokKak).map((t) => [t.id, t.srokKak]), [["lyudi_k_smotru", "k"], ["zhrets_k_pokosu", "k"], ["dolg_derevne", "k"]]);
+  // колода: у каждой просьбы 144 «Просит» срок читается по слову
+  const prosby = cardById("prosit").prosby!;
+  assert.deepEqual(prosby.map((p) => srokIzSlov(p.srok)), [
+    { pora: "zhatva", kak: "do" }, { pora: "sev", kak: "k" }, { pora: "torg", kak: "k" }, { pora: "sanny_put", kak: "do" }, { pora: "sev", kak: "k" }, { pora: "torg", kak: "do" },
+    { pora: "torg", kak: "k" },
+  ]);
+  for (const p of prosby) assert.deepEqual(srokIzSlov(p.zheton), srokIzSlov(p.srok), `${p.zheton}: имя жетона и его срок — об одном`);
+  // жетоны, названные в исходах карточек: слова срока в имени не спорят с видом
+  for (const [name, vid] of Object.entries(DECK_TOKENS)) {
+    const poSlovu = srokIzSlov(name), def = vid ? tokenDef(vid) : undefined;
+    if (poSlovu && def?.srok) assert.equal(poSlovu.pora, def.srok, `«${name}»: пора`);
+  }
+});
+
+test("сценарий старта: два двора говорят об уходе — нить и ступень из каталога, причины — из причин ухода", () => {
+  assert.deepEqual(START.ukhodyat.map((u) => [u.derevnya, u.dvor, u.nit, u.step]), [["verkhnyaya", "vdoviy_na_lgote", "uyti", "Собирается"], ["verkhnyaya", "lyuboy", "uyti", "Собирается"]]);
+  for (const u of START.ukhodyat) {
+    assert.ok(THREAD_DEFS.find((t) => t.id === u.nit)!.steps.some((s) => s.name === u.step), `${u.nit}: ступень ${u.step}`);
+    assert.deepEqual(u.prichiny, ["zver", "negde_spryatatsya"]);
+    for (const p of u.prichiny) assert.ok(VOICE_REASONS.some((r) => r.id === p), p);
+  }
+  // тема собрания «Двор собирается уйти» ждёт именно этой ступени
+  assert.ok(flatConds(voiceTopic("dvor_ukhodit").porog).some((c) => c.nit === "uyti" && c.step?.toLowerCase() === START.ukhodyat[0].step.toLowerCase()));
+  assert.deepEqual(SOVET_HOMES.filter((h) => h.zhalovanye).map((h) => [h.post, h.gde, h.dvor]), [["lovchiy", "verkhnyaya", true]]);
 });
 
 test("люди старта: совет — по сценарию; челядь, мастера и служба деревни — слотами словаря ролей", () => {

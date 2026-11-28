@@ -6,7 +6,7 @@ import { STATE_WORDS } from "../../data/conditions";
 import { FORCES, SENESCHAL_SECRETS } from "../../data/forces";
 import { APPROACHES, BIASES, HOLDS, THREADS, WANTS } from "../../data/portrait";
 import { threadDef } from "../../data/threads";
-import { DEREVNI, DEREVNYA_NAMES, type Derevnya } from "../../data/marka/people";
+import { CHELYAD, DEREVNI, DEREVNYA_NAMES, type Derevnya } from "../../data/marka/people";
 import { PLACE_STEPS, PLACE_THREATS, placeDef } from "../../data/marka/places";
 import { EAR_POSTS, PRAVA, PRAVO_STEPS } from "../../data/marka/ramka";
 import { SIDES, TRUST_STEPS, sideWants } from "../../data/marka/sides";
@@ -80,7 +80,7 @@ function sovet(m: Marka): string[] {
   return m.sovet.flatMap((s) => {
     const p = chelovek(m, s.kto!), pom = s.pomoshchniki[0] ? chelovek(m, s.pomoshchniki[0]) : undefined;
     return [
-      `  ${postSlovo(m, s)} ${korotko(m, p)} — ядро: «${p.yadro?.slovo ?? "—"}»`,
+      `  ${postSlovo(m, s)} ${korotko(m, p)} — ядро: «${p.yadro?.slovo ?? "—"}»${p.zhalovanye ? "; на жалованье владения, двор в деревне" : ""}`,
       ...portretSlovami(m, p.id).map((x) => `    ${x}`),
       `    первый помощник — ${pom ? `${korotko(m, pom)}${pom.sluzhba ? ` (${pom.sluzhba})` : ""}` : "нет"}; второе место пусто`,
       ...nitiOf(m, p.id).map((n) => `    нить ${nitSlovo(n)}`),
@@ -91,7 +91,7 @@ function zamok(m: Marka): string[] {
   const poSluzhbe = (f: (p: Person) => boolean) => zdes(m).filter((p) => p.gde === "zamok" && f(p)).map((p) => `${p.sluzhba} ${p.imya} (${vozrast(m, p)})${p.kon ? " — с конём" : ""}`).join(", ");
   const sovetIPom = new Set(m.sovet.flatMap((s) => [s.kto, ...s.pomoshchniki]));
   return [
-    `  челядь: ${poSluzhbe((p) => p.krug === "blizhnie" && !!p.sluzhba && p.sluzhba !== "воспитанник" && !sovetIPom.has(p.id))}`,
+    `  челядь: ${poSluzhbe((p) => CHELYAD.some((c) => c.name === p.sluzhba) && !sovetIPom.has(p.id))}`,
     `  воспитанники: ${poSluzhbe((p) => p.sluzhba === "воспитанник")}`,
     `  служилые: ${poSluzhbe((p) => p.sluzhba === "служилый")}`,
     `  едоков в замке — ${edokiZamka(m).length}`,

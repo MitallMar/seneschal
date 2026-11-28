@@ -13,7 +13,10 @@ import { PLACE_DEFS } from "../src/data/marka/places";
 import { START } from "../src/data/marka/start";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, seat, vozrast, vseLyudi, zdes, znakomstvo, type Marka, type Person } from "../src/sim/marka/state";
-import { deti, estCherta, polyus, razvernut, rodnya, rodnyaDvorov, rodstvo, vesy } from "../src/sim/marka/people";
+import { deti, estCherta, polyus, razvernut, rodnya, rodnyaDvorov, rodstvo, vesy, yadroSeneshalya, zapretSeneshalya } from "../src/sim/marka/people";
+import { traitVis } from "../src/sim/portrait";
+import { growSeneschal } from "../src/sim/natura";
+import { NATURES } from "../src/data/natura";
 import { naLgote, rtyDvora, rukiDvora, slovoDerevniText, smotr, zapasText, zhilyeDvory } from "../src/sim/marka/derive";
 import { blizkayaKrov } from "../src/sim/marka/start-dvory";
 import { naRoli } from "../src/sim/marka/roles";
@@ -243,6 +246,66 @@ test("люди вокруг ядра: полюса ядра заметны, че
   assert.ok(["sluzhily_rod", "vtoroy_syn", "khramovy_vyuchenik", "iz_vadely"].includes(s.origin) && s.vernost === undefined);
 }));
 
+test("черты Сенешаля (ответ автора на вопрос И36): пороки, тёмное прошлое и скрытые черты-тайны не растут; слабости остаются", () => {
+  const zapret = zapretSeneshalya();
+  assert.deepEqual(yadroSeneshalya(), ["chestnost+", "poryadok+", "lyubopytstvo+"]);
+  for (const t of ["nechist_na_ruku", "gulyal_na_doroge", "beglyy_pod_imenem", "luchshie_dni", "charka", "igraet_v_kosti", "v_dolgakh", "gulyaka", "beryot_posuly", "khitrit", "vral", "pishet_v_palatu"]) {
+    assert.ok(zapret.includes(t), `${t} — Сенешалю не растёт`);
+  }
+  // слабости: вспыльчив, горд, осторожен после беды — остаются
+  for (const t of ["porokh", "skor_na_ruku", "shapku_ne_lomaet", "obzhyogsya", "khvastun", "ozhestochilsya", "nazhil_vragov"]) assert.equal(zapret.includes(t), false, `${t} — слабость, она остаётся`);
+  const slabosti = new Set<string>();
+  kazhdyy((m, semya) => {
+    const s = chelovek(m, m.seneschal.kto);
+    for (const t of s.natura!.traits) {
+      assert.equal(zapret.includes(t.id), false, `${semya}: у Сенешаля «${t.name}»`);
+      assert.notEqual(traitVis(t), "skrytaya", `${semya}: у Сенешаля скрытая черта «${t.name}»`);
+      if (!t.seneschal) slabosti.add(t.id);
+    }
+    assert.ok(s.natura!.traits.length >= 8, `${semya}: черт у Сенешаля ${s.natura!.traits.length}`);
+  });
+  assert.ok(slabosti.size > 20, "сверх ядра черты у Сенешалей разные");
+  // генератор натур сам запрета не знает: эмулятор натуры растит Сенешаля как прежде
+  assert.deepEqual(growSeneschal("эмулятор", NATURES[0]), growSeneschal("эмулятор", NATURES[0], []));
+  const bezZapreta = Array.from({ length: 60 }, (_, i) => growSeneschal(`эмулятор-${i}`, NATURES[i % NATURES.length]));
+  assert.ok(bezZapreta.some((p) => p.traits.some((t) => zapret.includes(t.id))), "без запрета пороки из общего мешка выпадают");
+});
+
+test("круги на старте (ответ автора на вопрос И36): из челяди в ближних только свои уши; ближних около двадцати, в потолке", () => kazhdyy((m, semya) => {
+  const blizhnie = zdes(m).filter((p) => p.krug === "blizhnie"), chelyad = zdes(m).filter((p) => CHELYAD.some((c) => c.name === p.sluzhba));
+  assert.ok(blizhnie.length >= 19 && blizhnie.length <= 23, `${semya}: ближних ${blizhnie.length}`);
+  const ushi = m.ushi.map((u) => u.kto);
+  for (const p of chelyad) {
+    assert.equal(p.krug, ushi.includes(p.id) ? "blizhnie" : "vidnye", `${semya}: ${p.sluzhba} ${p.polnoe}`);
+    assert.ok(p.natura && znakomstvo(m, p.id) === "znaet" && p.blizost === M.blizostChelyad, `${semya}: челядь — с полной натурой, Сенешаль её знает`);
+  }
+  assert.equal(chelyad.filter((p) => p.krug === "blizhnie").length, 2);
+  // ближние — Сенешаль, совет, первые помощники, воспитанники и двое своих людей из челяди
+  const sostav = new Set([m.seneschal.kto, ...m.sovet.flatMap((s) => [s.kto!, s.pomoshchniki[0]!]), ...zdes(m).filter((p) => p.sluzhba === "воспитанник").map((p) => p.id), ...ushi]);
+  assert.deepEqual(blizhnie.map((p) => p.id).sort(), [...sostav].sort(), semya);
+}));
+
+test("сценарий (ответ автора на вопрос И36): два двора верхней говорят об уходе — нить «уйти» на «Собирается», один — вдовий двор на льготе", () => kazhdyy((m, semya) => {
+  const ukhodyat = m.dvory.filter((d) => d.slovo === "sobiraetsya");
+  assert.deepEqual(ukhodyat.map((d) => d.derevnya), ["verkhnyaya", "verkhnyaya"], semya);
+  const vdovikh = ukhodyat.filter((d) => naLgote(m, d) && chelovek(m, d.glava!).zh && !chelovek(m, d.glava!).suprug && rukiDvora(m, d) === 1);
+  assert.equal(vdovikh.length, 1, `${semya}: один из двух — вдовий двор на льготе`);
+  for (const d of ukhodyat) {
+    const nit = m.niti.find((n) => n.u === d.glava && n.nit === "uyti")!;
+    assert.deepEqual([threadDef("uyti").steps[nit.stupen].name, nit.idyot, nit.otkuda.chto], ["Собирается", true, "stsenariy"], `${semya}, ${d.id}`);
+    assert.ok(START.ukhodyat[0].prichiny.includes(nit.otkuda.id!) && d.prichiny.includes(nit.otkuda.id!), `${semya}, ${d.id}: причина ${nit.otkuda.id}`);
+    assert.equal(m.sovet.some((s) => s.kto === d.glava) || MASTERA.some((x) => x.slot === chelovek(m, d.glava!).sluzhba), false, `${semya}: уходит не набольший и не мастер`);
+  }
+  assert.equal(START.ukhodyat.length, 2);
+}));
+
+test("ловчий — на жалованье владения и с двором в верхней деревне, в счёте дворов", () => kazhdyy((m, semya) => {
+  const lovchiy = chelovek(m, seat(m, "lovchiy")!.kto!), dvor = m.dvory.find((d) => d.glava === lovchiy.id)!;
+  assert.deepEqual([lovchiy.zhalovanye, dvor.derevnya, lovchiy.gde], [true, "verkhnyaya", "verkhnyaya"], semya);
+  assert.ok(zhilyeDvory(m, "verkhnyaya").includes(dvor) && dvor.lyudi.includes(seat(m, "lovchiy")!.pomoshchniki[0]!));
+  assert.deepEqual(zdes(m).filter((p) => p.zhalovanye).map((p) => p.id), [lovchiy.id]);
+}));
+
 test("знакомство на старте (15.1): совет, челядь и воспитанников Сенешаль знает, глав дворов и мастеров — в лицо, остальные — чужие", () => kazhdyy((m) => {
   for (const s of m.sovet) assert.equal(znakomstvo(m, s.kto!), "znaet");
   for (const p of zdes(m).filter((x) => x.sluzhba === "воспитанник" || CHELYAD.some((c) => c.name === x.sluzhba))) assert.equal(znakomstvo(m, p.id), "znaet", p.polnoe);
@@ -283,27 +346,34 @@ test("первые нити (niti.md, 1.4): у трети людей на дви
   kazhdyy((m, semya) => {
     const naDvizhke = zdes(m).filter((p) => p.natura && p.id !== m.seneschal.kto && !p.sila && !p.storona && vozrast(m, p) >= M.rabotnikOt);
     const sNityu = new Set(m.niti.map((n) => n.u));
-    assert.ok(sNityu.size <= Math.round(naDvizhke.length * M.nitShare) + M.nitBlizhnikhDo + 2 && sNityu.size >= 8, `${semya}: людей с нитью ${sNityu.size} из ${naDvizhke.length}`);
+    assert.ok(sNityu.size <= Math.round(naDvizhke.length * M.nitShare) + M.nitBlizhnikhDo + 4 && sNityu.size >= 8, `${semya}: людей с нитью ${sNityu.size} из ${naDvizhke.length}`);
     for (const n of m.niti) assert.ok(chelovek(m, n.u).natura && n.dekad === 0 && n.stupen < threadDef(n.nit).steps.length - 1, `${semya}: нить ${n.nit}`);
     const pisar = seat(m, "pisar")!.kto!;
     assert.ok(m.niti.some((n) => n.u === pisar && n.nit === "dengi"), `${semya}: у писаря «деньги»`);
     const idut = m.niti.filter((n) => n.idyot && chelovek(m, n.u).krug === "blizhnie").length;
     assert.ok(idut >= 1, `${semya}: у ближнего круга есть идущая нить`);
-    // агент палаты: один, из совета; черта скрытая, нить «соглядатай» спит на «Пишет», заказчик — подьячий палаты
+    // агент палаты: бывает не в каждой партии; если есть — один, из совета; черта скрытая, нить «соглядатай» спит на «Пишет», заказчик — подьячий палаты
     const agenty = m.sily.svetlost.agenty;
-    assert.equal(agenty.length, 1, semya);
-    assert.ok(m.sovet.some((s) => s.kto === agenty[0]) && estCherta(chelovek(m, agenty[0]), "pishet_v_palatu"));
+    assert.ok(agenty.length <= 1, semya);
+    assert.equal(zdes(m).filter((p) => estCherta(p, "pishet_v_palatu")).length, agenty.length);
+    assert.deepEqual(m.sily.ratsha.agenty, [], "у Ратши на старте агентов нет");
+    if (!agenty.length) return;
+    assert.ok(m.sovet.some((s) => s.kto === agenty[0]));
     const nit = m.niti.find((n) => n.u === agenty[0] && n.nit === "soglyadatay")!;
     assert.deepEqual([nit.idyot, threadDef("soglyadatay").steps[nit.stupen].name, nit.derzhit, nit.znayut], [false, "Пишет", m.sily.svetlost.lyudi.podyachiy, [m.sily.svetlost.lyudi.podyachiy]]);
-    assert.deepEqual(m.sily.ratsha.agenty, [], "у Ратши на старте агентов нет");
-    assert.equal(zdes(m).filter((p) => estCherta(p, "pishet_v_palatu")).length, 1);
   });
+  // примерно две партии из трёх: подозрение в совете может оказаться пустым
+  const sAgentom = SEMENA.filter((s) => nachalo(s).sily.svetlost.agenty.length).length;
+  assert.ok(sAgentom >= SEMENA.length / 3 && sAgentom < SEMENA.length, `партий с агентом палаты ${sAgentom} из ${SEMENA.length}`);
+  assert.ok(M.agentPalaty > 0.6 && M.agentPalaty < 0.72);
   const idut = SEMENA.map((s) => nachalo(s).niti.filter((n) => n.idyot && chelovek(nachalo(s), n.u).krug === "blizhnie").length);
   assert.ok(idut.filter((x) => x >= M.nitBlizhnikhOt).length >= SEMENA.length * 0.75, `идущих нитей у ближних: ${idut.join(", ")}`);
-  // ручка: без агента палаты
+  // ручка: без агента палаты и с агентом наверняка
   B.marka.agentPalaty = 0;
   const bez = startMarka("ледоход");
   assert.deepEqual([bez.sily.svetlost.agenty, bez.niti.filter((n) => n.nit === "soglyadatay" && n.otkuda.chto === "sila")], [[], []]);
+  B.marka.agentPalaty = 1;
+  for (const s of SEMENA.slice(0, 3)) assert.equal(startMarka(s).sily.svetlost.agenty.length, 1, s);
 });
 
 const FILE = fileURLToPath(new URL("./marka.snapshot.json", import.meta.url));

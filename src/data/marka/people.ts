@@ -17,9 +17,10 @@ export type Let = [number, number];
 // ---------- совет: где живёт набольший и кто его первый помощник (koncept-3.md, 9.1 и 9.3) ----------
 // dvor — набольший держит двор в деревне: он глава двора и входит в счёт дворов. origins — из каких происхождений («Откуда и чей») генератор берёт одно.
 // pomoshchnik — первый помощник, свой человек советника: родич из его двора, служилый десятка или человек замка.
+// zhalovanye — на жалованье владения: ловчий держит двор в верхней деревне, у самой кромки, а кормит его замок (svyazi.md, 43.4; решено 28.11.2026).
 export type HelperKind = "rodich" | "sluzhilyy" | "zamok";
 export interface SeatHome {
-  post: C3Post; derevnya?: Derevnya; gde: Zhivyot; dvor?: true; origins: string[]; vozrast: Let;
+  post: C3Post; derevnya?: Derevnya; gde: Zhivyot; dvor?: true; zhalovanye?: true; origins: string[]; vozrast: Let;
   pomoshchnik: { kak: HelperKind; name: string; origins?: string[]; vozrast?: Let };
 }
 export const SOVET_HOMES: SeatHome[] = [
@@ -28,11 +29,12 @@ export const SOVET_HOMES: SeatHome[] = [
   { post: "starosta", derevnya: "nizhnyaya", gde: "nizhnyaya", dvor: true, origins: ["starozhil"], vozrast: [45, 62], pomoshchnik: { kak: "rodich", name: "родич старосты" } },
   { post: "pisar", gde: "zamok", origins: ["khramovy_vyuchenik", "iz_vadely"], vozrast: [30, 50], pomoshchnik: { kak: "zamok", name: "подьячий писаря", origins: ["iz_chelyadi", "khramovy_vyuchenik"], vozrast: [17, 28] } },
   { post: "starosta", derevnya: "verkhnyaya", gde: "verkhnyaya", dvor: true, origins: ["starozhil"], vozrast: [45, 62], pomoshchnik: { kak: "rodich", name: "родич старосты" } },
-  { post: "lovchiy", gde: "verkhnyaya", dvor: true, origins: ["starozhil", "byvaly"], vozrast: [30, 55], pomoshchnik: { kak: "rodich", name: "подручный ловчего" } },
+  { post: "lovchiy", gde: "verkhnyaya", dvor: true, zhalovanye: true, origins: ["starozhil", "byvaly"], vozrast: [30, 55], pomoshchnik: { kak: "rodich", name: "подручный ловчего" } },
 ];
 
 // ---------- челядь замка (48.4): по ролям; nuzhen — без него замок не стоит, остальных отсекает ручка marka.chelyadDo ----------
 // slot — слот словаря ролей (ROLE_WORDS), если роль в нём названа; uho — место службы, где он слышит (svyazi.md, 27.1); sirota — подобран Сенешалем.
+// Челядь — в круге видных; в ближних из неё только свои люди Сенешаля — те, кого сценарий старта назвал его ушами (решено 28.11.2026).
 export interface ServantDef { id: string; name: string; zh?: true; vozrast: Let; nuzhen?: true; slot?: string; uho?: EarPost; sirota?: true }
 export const CHELYAD: ServantDef[] = [
   { id: "povar", name: "повар", vozrast: [30, 55], nuzhen: true, uho: "kukhnya" },

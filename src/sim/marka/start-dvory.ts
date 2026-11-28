@@ -181,15 +181,17 @@ function roditeliDlya(m: Marka, rebyonok: Person, kto: Person): { otets?: Person
 export function svyazatDvory(g: Gen): void {
   const m = g.m, M = B.marka, rng = g.r("родство");
   const vDvorakh = (derevnya: Derevnya, krome: string) => m.dvory.filter((d) => d.derevnya === derevnya && d.id !== krome).flatMap((d) => d.lyudi.map((id) => m.lyudi[id]));
-  const dat = (rebyonok: Person, suprug: Person | undefined, kandidaty: Person[]): boolean => {
+  // новые родители меняют предков не только у самого человека, но и у его детей и внуков: после каждой связи сверяются все браки марки
+  const braki = Object.values(m.lyudi).filter((p) => p.suprug && p.id < p.suprug).map((p): [Person, Person] => [p, m.lyudi[p.suprug!]]);
+  const chisto = () => braki.every(([a, b]) => !blizkayaKrov(m, a, b));
+  const dat = (rebyonok: Person, kandidaty: Person[]): boolean => {
     for (const kto of rng.shuffle(kandidaty)) {
       if (kto.zh && kto.suprug) continue; // пару берём по мужу, одинокую мать — саму
       const r = roditeliDlya(m, rebyonok, kto);
       if (!r) continue;
-      const bylo = { otets: rebyonok.otets, mat: rebyonok.mat };
       Object.assign(rebyonok, r);
-      if (!suprug || !blizkayaKrov(m, rebyonok, suprug)) return true;
-      rebyonok.otets = bylo.otets; rebyonok.mat = bylo.mat;
+      if (chisto()) return true;
+      delete rebyonok.otets; delete rebyonok.mat; // связь даётся только тому, у кого родителей в марке ещё нет
     }
     return false;
   };
@@ -198,8 +200,8 @@ export function svyazatDvory(g: Gen): void {
     const drugaya: Derevnya = d.derevnya === "nizhnyaya" ? "verkhnyaya" : "nizhnyaya";
     if (zhena && !zhena.otets && !zhena.mat && rng.chance(M.zhenaIzMarki)) {
       const iz = rng.chance(M.zhenaIzDrugoyDerevni) ? drugaya : d.derevnya;
-      if (dat(zhena, glava, vDvorakh(iz, d.id))) zhena.origin = semyaOrigin(m.lyudi[(zhena.otets ?? zhena.mat)!].origin);
+      if (dat(zhena, vDvorakh(iz, d.id))) zhena.origin = semyaOrigin(m.lyudi[(zhena.otets ?? zhena.mat)!].origin);
     }
-    if (!glava.zh && !glava.otets && !glava.mat && glava.origin === "starozhil" && rng.chance(M.bratyaDvory)) dat(glava, zhena, vDvorakh(d.derevnya, d.id));
+    if (!glava.zh && !glava.otets && !glava.mat && glava.origin === "starozhil" && rng.chance(M.bratyaDvory)) dat(glava, vDvorakh(d.derevnya, d.id));
   }
 }

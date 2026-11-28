@@ -5,6 +5,8 @@ import { DECK_PLACES } from "../src/data/deck";
 import { OPIS, chelovek, seat } from "../src/sim/marka/state";
 import { startMarka } from "../src/sim/marka/start";
 import { stolModel } from "../src/sim/marka/table";
+import { dorozhka, mesyatsevDoSroka, srokBlizko } from "../src/sim/marka/derive";
+import { tokenDef } from "../src/data/marka/tokens";
 import { svodkaStarta, portretSlovami } from "../src/sim/marka/summary";
 import { nachalo, SEMENA, dump } from "./_marka";
 
@@ -40,6 +42,27 @@ test("модель стола: дорожка года — двенадцать 
   assert.deepEqual([stol.vekhi[0].text, stol.vekhi[3].text, stol.vekhi[4].text], ["дворов 44 из 60", "смотр под угрозой: конных один из двух", "подать — к торгу"]);
   assert.deepEqual(stol.avtoritet, { stroka: 19, v: 10, potolok: 15 });
   assert.deepEqual([stol.khozyaystvo.khleb, stol.khozyaystvo.seno, stol.kromka.natisk, stol.likho.stupen, stol.seneschal.gde], ["впритык", "не хватит", "зверь у кромки", "тихо", "замок"]);
+});
+
+test("дорожка года ставит жетон по его слову: «к поре» — в первый месяц поры, «до поры» — в месяц перед ней, без предлога — в последний", () => {
+  const m = startMarka("ледоход");
+  const polozhit = (vid: "zhrets_k_pokosu" | "podmoga_sosedu" | "dolg_seneshalyu", pora: "mezhen" | "sanny_put", kak?: "k" | "do") => {
+    const def = tokenDef(vid);
+    m.zhetony.push({
+      id: ++m.schyot.zhetony, vid, chto: def.name, komu: def.komu[0], polozhil: "igrok", slovo: def.slovo, srok: { god: 1, pora, ...(kak ? { kak } : {}) }, zakryt: def.zakryt,
+      sryv: def.sryv, sostoyanie: "lezhit", otkuda: 1,
+    });
+  };
+  polozhit("zhrets_k_pokosu", "mezhen", tokenDef("zhrets_k_pokosu").srokKak as "k");
+  polozhit("podmoga_sosedu", "mezhen");
+  polozhit("dolg_seneshalyu", "sanny_put", "do");
+  const poMesyatsam = Object.fromEntries(dorozhka(m).filter((x) => x.zhetony.length).map((x) => [x.mesyats, x.zhetony.map((z) => z.vid)]));
+  assert.deepEqual(poMesyatsam, { 1: ["lyudi_k_smotru"], 3: ["zhrets_k_pokosu"], 4: ["podmoga_sosedu"], 7: ["podat", "rost_zaimodavtsu", "dolg_seneshalyu"] });
+  assert.deepEqual(m.zhetony.map((z) => mesyatsevDoSroka(m, z)), [0, 6, 6, 2, 3, 6]);
+  // срок близко — в этом месяце или в следующем
+  m.vremya.mesyats = 2;
+  assert.deepEqual(m.zhetony.filter((z) => srokBlizko(m, z)).map((z) => z.vid), ["lyudi_k_smotru", "zhrets_k_pokosu"]);
+  assert.deepEqual(stolModel(m).dorozhka[1].zhetony.map((z) => z.chto), ["жрец к покосу"]);
 });
 
 test("нет картинки без источника: у каждого блока стола — строка описи; модель опись не меняет", () => {
