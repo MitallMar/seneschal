@@ -9,7 +9,7 @@ import { Rng } from "../rng";
 import { newNameBook } from "../names";
 import { chelovek, dvorById, vozrast, vseLyudi, zhiv, type Dvor, type Marka, type Person, type PersonId } from "./state";
 import { novyy, type Gen, type NovyyChelovek } from "./gen";
-import { datChertu, razvernut } from "./people";
+import { MESTA_GOSTYA, datChertu, razvernut } from "./people";
 import { sobratDvor } from "./start-dvory";
 
 // Генератор посреди партии: книга имён помнит всех, кто уже есть, — тёзок в одном месте и поколении не прибавится.
@@ -47,8 +47,9 @@ export function privestiVernuvshegosya(m: Marka, slot: string, otetsId: PersonId
   if (do_ < B.marka.rabotnikOt) return null;
   const g = genSeychas(m), rng = g.r(`вернувшийся/${m.schyot.lyudi + 1}`), mesto: DeckPlace = gde && gde in m.mesta ? (gde as DeckPlace) : "nizhnyaya";
   const p = zavesti(g, { vozrast: rng.int(Math.min(B.marka.priezzhiyOt, do_), do_), gde: otets.gde, origin: otets.origin, krug: "vidnye", otets: otets.id, ...(otets.suprug ? { mat: otets.suprug } : {}) });
+  // гостем он становится до того, как развернётся: гость, что ждёт места, растёт по правилу редкости (people.ts, gotovyatVSovet)
+  m.gosti.push({ kto: p.id, rod: "svoy", chego: MESTA_GOSTYA, gde: mesto, s: { ...m.vremya }, slot });
   datChertu(m, p.id, UMENIE_VERNUVSHEGOSYA);
-  m.gosti.push({ kto: p.id, rod: "svoy", chego: "места", gde: mesto, s: { ...m.vremya }, slot });
   return p;
 }
 // Прежний воспитанник (175): его имя стоит в письме — слот текста {имя}. Сам он в Ваделе; заводится один раз.
