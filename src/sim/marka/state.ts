@@ -36,7 +36,11 @@ export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k,
 
 // ---------- 3. места: ступень, кто ведёт, работы, освещено, гнездо лиха, доля ----------
 // velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
-export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number }
+// nado — сколько человеко-декад работа стоит (И37г1): тянется раз, когда работа встаёт в очередь. ruk — сколько рук на ней в эту декаду; oplacheno — серебро
+// за работу уже ушло; stoit — почему работа стоит: не сезон, нет рук, нет серебра, нет мастера. kto — кто поставил, если не Сенешаль: ведущий сам (40.3).
+export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true }
+// Руки, занятые до срока (поле исхода «руки»; svyazi.md, 40.4): чьи — деревни, служилых или челяди замка, сколько и до какого момента.
+export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
 // Что место даёт, просит и чем ему грозит беда — в данных места (PLACE_DEFS). nedostayot — что место просило в свой сезон и не получило;
 // novoe — что на месте поставлено работами: вышка, дом жреца, гостиный двор.
 export interface Mesto {
@@ -176,12 +180,13 @@ export interface Zapis {
 // ---------- 22. следы: ссылка на запись журнала, канал, ясность, текст, где лежит, срок, дошёл ли ----------
 // nositel — у кого или где след лежит (svyazi.md, 13.1). iskazhenie — неверная деталь молвы или доклада: Сенешаль её не видит, пока не раскроет причину;
 // nastoyashchiy — у навета: о ком след на самом деле (o — на кого повесили).
-// istochnik — откуда след (13.6): строка карточки, ступень нити, черта участника, знающий болтает, перемена на месте; сверх пяти — поле исхода «знание» и строка доклада.
+// istochnik — откуда след (13.6): строка карточки, ступень нити, черта участника, знающий болтает, перемена на месте; сверх пяти — поле исхода «знание» и строка доклада;
+// «khozyaystvo» — ведомость месяца: книга разошлась с докладом ключника (И37г1).
 // nit — след о нити человека: два следа одной нити — об одном, даже когда записи журнала у нити нет (нить из предыстории). cherta — чья это строка: имя черты или полюса.
 // gde — у молвы: куда она уже дошла (13.5); nositel.mesto — где родилась. pereskaz — дошёл через второго своего человека: на шаг смутнее.
 // poTeme — меру беды в строке доклада назвало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно; iGlavnoe — в той же строке сработало и главное (И37б3).
 // pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
-export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad";
+export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad" | "khozyaystvo";
 export interface Sled {
   id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
   kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
@@ -231,18 +236,26 @@ export interface Spryatano { chto: Zapas; skolko: number; kem: PersonId; khudoe?
 // (v: -1). Живут до конца смотра: жетон «люди к смотру» закрыт или сорван — записи уходят. Купленный насовсем — конь служилого, а некому отдать — запись с nasovsem.
 // Поле появляется с первым конём.
 export interface KonKSmotru { chto: string; v: 1 | -1; nasovsem?: true; s: Ref }
+// podatVklad — вклад в уплату подати сверх серебра и добра к сроку (И37г1; правило коня — srez.md, 26, ответ 2): мёд, что ушёл сборщице вперёд,
+// серебро Сенешаля. Жетон подати считает остаток: урок минус вклады. podatZerno — зерно на подать смолото к сроку (66): запись журнала; без неё хлеб в подать не идёт.
+// Оба поля живут до срока подати: жетон закрыт или сорван — уходят. Появляются с первым вкладом.
+export interface PodatVklad { chto: string; monet: number; s: Ref }
 export interface Khozyaystvo {
   khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number;
-  koniKSmotru?: KonKSmotru[];
+  koniKSmotru?: KonKSmotru[]; podatVklad?: PodatVklad[]; podatZerno?: Ref;
 }
 
 // ---------- 27. мир: погода, беды года, вести, указы, проезжие, дни, когда люди в сборе ----------
 // text — слова повода: условие с теми же словами находит именно этот факт; без слов факт подходит любому условию своего рода.
 export interface Fakt { text?: string; kogda: Kogda; do?: Kogda; s?: Ref }
 export type Sbor = "prazdnik" | "svadba" | "pominki" | "skhod";
+// Погода и урожай (И37г1): pogoda — погода нынешнего месяца; schyotUrozhaya — что погода года сделала с хлебом к жатве: плюс — к добру, минус — к худу;
+// pokos — каким вышел покос; urozhay — урожай года, как он решился на жатве, и держится до следующей. vestiByli — когда весть приходила в последний раз;
+// peredyshkaDo — до какого месяца мир не шлёт худых вестей. Поля появляются с первой погодой и первой вестью.
 export interface Mir {
   pogoda: Fakt[]; bedy: Fakt[]; vesti: Fakt[]; ukazy: Fakt[]; proezzhie: (Fakt & { kto?: PersonId })[];
   dni: (Fakt & { chto: Sbor; gde?: DeckPlace })[]; urozhay?: "dobryy" | "khudoy";
+  schyotUrozhaya?: number; pokos?: 1 | -1; vestiByli?: Record<string, Kogda>; peredyshkaDo?: Kogda;
 }
 
 // ---------- 28. очередь стола (svyazi.md, 26): дела, ждущие Сенешаля ----------
@@ -273,6 +286,7 @@ export interface Marka {
   semya: string;                                // 2: семя партии; зерно человека — у него самого
   mesta: Record<DeckPlace, Mesto>;              // 3
   dvory: Dvor[];                                // 4; слово деревни (5) выводится
+  rukiZanyaty?: RukiZanyaty[];                  // 4: руки, занятые до срока (svyazi.md, 40.4); поле появляется с первыми занятыми руками
   lyudi: Record<PersonId, Person>;              // 6 и 7
   popravki: Popravka[];                         // 8
   otnosheniya: Record<string, number>;          // 9: между развёрнутыми, −10…10; верность и близость к Сенешалю — у человека

@@ -36,7 +36,8 @@ test("модель стола: дорожка года — двенадцать 
     stroka: 18, god: 1, mesyats: 1, pora: "ledokhod", poraSlovo: "ледоход", kalendar: ["смотр"],
     zhetony: [{ stroka: 18, id: 1, chto: "люди к смотру", komu: "воеводе", slovo: "большое", sostoyanie: "под угрозой", prichina: "конных один из двух", dekada: 2 }],
   });
-  assert.deepEqual(stol.dorozhka[6].zhetony.map((z) => [z.chto, z.sostoyanie]), [["подать", "лежит"], ["рост заимодавцу", "лежит"]]);
+  // уплата примеряется по прогнозу к торгу (И37г1): подать у этого семени сходится, а на рост после неё уже не хватает
+  assert.deepEqual(stol.dorozhka[6].zhetony.map((z) => [z.chto, z.sostoyanie]), [["подать", "лежит"], ["рост заимодавцу", "под угрозой"]]);
   assert.deepEqual(stol.dorozhka[3].kalendar, [], "календарь стоит в первом месяце поры");
   assert.deepEqual(stol.vekhi.map((v) => [v.id, v.vypolneno]), [["дворы", false], ["острог", false], ["храм и жрец", false], ["смотр", false], ["подать", false]]);
   assert.deepEqual([stol.vekhi[0].text, stol.vekhi[3].text, stol.vekhi[4].text], ["дворов 44 из 60", "смотр под угрозой: конных один из двух", "подать — к торгу"]);

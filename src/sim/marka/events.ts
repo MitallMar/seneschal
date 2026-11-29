@@ -10,6 +10,7 @@ import type { Doklad } from "./doklad";
 import type { Predvestie } from "./znanie";
 import type { OtvetNaVopros, Replika } from "./sobranie";
 import type { SporItog } from "./spor";
+import type { KhronikaKhozyaystva } from "./khozyaystvo";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
 import { postSlovo } from "./derive";
 
@@ -40,10 +41,11 @@ export interface KhronikaZnaniya {
 // byl — собрание было: Сенешаль не в отлучке; zhdut — споров в очереди, что на это собрание не поместились.
 export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number }
 // vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
+// mesta — что случилось с местами в конце месяца: недосмотр, беда погоды, ведущий сам поставил работу; khozyaystvo — запись прихода и расхода (И37г1).
 export interface KhronikaMesyatsa {
   god: number; mesyats: number; styk: Ref[]; plan: { zapis: Ref; dela: PlanDela[]; zaGlavnogo?: PersonId }; dekady: KhronikaDekady[];
   stol: Razygrano[]; zhdutStola: number; konets: Ref[]; byudzhet: Ritm["mesyats"]; tikhiy: boolean; zametki: string[]; znanie: KhronikaZnaniya;
-  sobranie: KhronikaSobraniya; vKontse: Ref[]; avtoritetBylo: number;
+  sobranie: KhronikaSobraniya; vKontse: Ref[]; avtoritetBylo: number; mesta: Ref[]; khozyaystvo?: KhronikaKhozyaystva;
 }
 
 // ---------- слова для текста и журнала ----------

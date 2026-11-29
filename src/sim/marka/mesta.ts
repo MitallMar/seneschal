@@ -1,0 +1,285 @@
+// Места и работы (задача И37г1; замысел — docs/design/svyazi.md, разделы 39.4 и 40; srez.md, раздел 29): что место просит и получило ли, недосмотр и беда,
+// руки, занятые до срока, очередь работ и её ход. Вверх ступень идёт только работой; вниз — недосмотром к концу поры и бедой сразу.
+// Работа встаёт в очередь тремя путями: Сенешаль велел (исход карточки), ведущий сам в своём праве, жетон со сроком. Руки считает движок, игрок их не раскладывает.
+import type { DeckPlace } from "../../data/deck";
+import { DECK_PLACES } from "../../data/deck";
+import { GOD, STRADA, type Pora } from "../../data/marka/calendar";
+import { DEREVNI, type Derevnya } from "../../data/marka/people";
+import { BLIZHNYAYA_DEREVNYA, MESTA_ISPYTANIYA, PLACE_DEFS, PLACE_STEPS, WORKS, workDef, type PlaceNeed, type WorkDef, type WorkHands } from "../../data/marka/places";
+import { BEDY_POGODY } from "../../data/marka/potoki";
+import { RABOTA_SLOVA, RUKI_DO, RUKI_KTO, type RukiSkolko } from "../../data/marka/iskhody";
+import type { PravoId } from "../../data/marka/ramka";
+import { STATE_WORDS } from "../../data/conditions";
+import { BALANCE as B } from "../balance";
+import { Rng } from "../rng";
+import { clamp, round1 } from "../util";
+import {
+  DEKAD, OTREZKOV, chelovek, cherezDekad, cherezMesyatsev, schyotKogda, seat, seatOf, zdes, type Kogda, type Marka, type PersonId, type Rabota, type Ref, type Ukrytie,
+} from "./state";
+import { zapisat } from "./journal";
+import { estZhrets, poDokladu, poraSeychas, rukiDerevni, rukiZamka } from "./derive";
+import { osveshcheno, pocherk, vedushchiy } from "./dokhod";
+import { prismotr } from "./ask";
+import { sledMesta } from "./sledy";
+import { UDAR_PO_ISPYTANIYU } from "./znanie";
+import { pogodaSeychas } from "./mir";
+import { ktoSlovo } from "./events";
+
+type Peremena = { stroka: number; text: string };
+export const VID_RABOTA = "rabota", VID_NEDOSMOTR = "nedosmotr", VID_BEDA = "beda", NEDOSTAYOT_ZHALOVANYE = "жалованье";
+const mestoName = (id: DeckPlace): string => DECK_PLACES.find((p) => p.id === id)!.name;
+const derevnyaName = (d: Derevnya): string => (d === "nizhnyaya" ? "нижняя деревня" : "верхняя деревня");
+const etoDerevnya = (id: string): id is Derevnya => (DEREVNI as string[]).includes(id);
+const posledniyMesyatsPory = (m: Marka): boolean => m.vremya.mesyats === GOD.lastIndexOf(poraSeychas(m)) + 1;
+
+// ---------- ступень места ----------
+// На шаг вверх или вниз, со следом «место»: ступень видна сразу (13.6, источник 5). null — двигаться некуда.
+export function sdvinutStupen(m: Marka, id: DeckPlace, v: 1 | -1, s: Ref): string | null {
+  const i = PLACE_STEPS.findIndex((x) => x.id === m.mesta[id].stupen), j = clamp(i + v, 0, PLACE_STEPS.length - 1);
+  if (j === i) return null;
+  m.mesta[id].stupen = PLACE_STEPS[j].id;
+  sledMesta(m, id, `${mestoName(id)}: ${PLACE_STEPS[j].name}`, s);
+  return `место «${mestoName(id)}» — ${PLACE_STEPS[j].name}`;
+}
+
+// ---------- руки заняты до срока (поле исхода «руки»; 40.4) ----------
+const RUK: Record<RukiSkolko, "rukiNemnogo" | "rukiDesyatok" | "rukiDerevnya"> = { nemnogo: "rukiNemnogo", desyatok: "rukiDesyatok", derevnya: "rukiDerevnya" };
+// Начало ближайшей такой поры — строго после нынешнего месяца.
+function nachaloPory(m: Marka, pora: Pora): Kogda {
+  let k = cherezMesyatsev({ ...m.vremya, dekada: 1, otrezok: 1 }, 1);
+  while (GOD[k.mesyats - 1] !== pora) k = cherezMesyatsev(k, 1);
+  return k;
+}
+// Чьи руки и на сколько — по таблицам слов исхода; слово не о руках (писарь, мерин) остаётся строкой журнала. Руки деревни — той, где событие.
+export function zanyatRuki(m: Marka, o: { kto: string; do?: string }, derevnya: Derevnya | undefined, s: Ref): Peremena {
+  const kto = RUKI_KTO[o.kto], slovami = `руки заняты: ${o.kto}${o.do ? ` — ${o.do}` : ""}`, srok = o.do ? RUKI_DO[o.do] : undefined;
+  if (!kto) return { stroka: 4, text: slovami };
+  if (srok?.otrezok) return { stroka: 4, text: `${slovami}: вернутся раньше, чем их хватятся` };
+  const do_ = srok?.pora ? nachaloPory(m, srok.pora) : cherezDekad(m.vremya, srok?.dekad ?? B.marka.rukiBezSrokaDekad);
+  const chyi = kto.chyi === "derevnya" ? derevnya ?? [...DEREVNI].sort((a, b) => rukiDerevni(m, b).svobodnykh - rukiDerevni(m, a).svobodnykh)[0] : kto.chyi;
+  const skolko = B.marka[RUK[kto.skolko]];
+  (m.rukiZanyaty ??= []).push({ chyi, skolko, chto: o.kto, do: do_, s });
+  const uKogo = etoDerevnya(chyi) ? `; ${derevnyaName(chyi)} — «${STATE_WORDS.ruki[rukiDerevni(m, chyi).slovo]}»` : "";
+  return { stroka: 4, text: `${slovami}: рук — ${skolko}${uKogo}` };
+}
+
+// ---------- очередь работ (40.3) ----------
+const RUKI_RABOT: Record<WorkHands, ["rukiMaloOt" | "rukiSredneOt" | "rukiMnogoOt", "rukiMaloDo" | "rukiSredneDo" | "rukiMnogoDo"]> = {
+  malo: ["rukiMaloOt", "rukiMaloDo"], sredne: ["rukiSredneOt", "rukiSredneDo"], mnogo: ["rukiMnogoOt", "rukiMnogoDo"],
+};
+// Где работа стоит: у работы деревни — в той деревне, для которой её поставили.
+const mestoRaboty = (def: WorkDef, derevnya?: Derevnya): DeckPlace => (etoDerevnya(def.mesto) && derevnya ? derevnya : def.mesto);
+// Чьими руками: замок — челядью (без деревни); деревня — своими; остальные места — руками деревни ведущего или ближней деревни.
+function chyiRuki(m: Marka, mesto: DeckPlace, derevnya?: Derevnya): Derevnya | undefined {
+  if (derevnya) return derevnya;
+  if (mesto === "zamok") return undefined;
+  if (etoDerevnya(mesto)) return mesto;
+  const kto = vedushchiy(m, mesto), poVedushchemu = kto ? seatOf(m, kto)?.derevnya ?? (etoDerevnya(chelovek(m, kto).gde) ? (chelovek(m, kto).gde as Derevnya) : undefined) : undefined;
+  return BLIZHNYAYA_DEREVNYA[mesto] ?? poVedushchemu ?? [...DEREVNI].sort((a, b) => rukiDerevni(m, b).vsego - rukiDerevni(m, a).vsego)[0];
+}
+export const vOcheredi = (m: Marka, id: string, mesto?: DeckPlace): { mesto: DeckPlace; r: Rabota } | undefined => {
+  for (const x of Object.keys(m.mesta) as DeckPlace[]) {
+    const r = (!mesto || x === mesto) && m.mesta[x].raboty.find((y) => y.id === id);
+    if (r) return { mesto: x, r };
+  }
+  return undefined;
+};
+// Поставить работу в очередь места. Сколько она стоит рук, тянется раз — по семени партии, работе и записи, где её велели. dolya — какая часть уже сделана.
+// Та же работа на том же месте второй раз не встаёт: возвращается прежняя.
+export function postavitRabotu(m: Marka, id: string, kak: { velel: Ref; derevnya?: Derevnya; zheton?: number; kto?: PersonId; dolya?: number }): { mesto: DeckPlace; r: Rabota; novaya: boolean } {
+  const def = workDef(id), mesto = mestoRaboty(def, kak.derevnya), est = vOcheredi(m, id, mesto);
+  if (est) { if (kak.dolya) est.r.sdelano = Math.max(est.r.sdelano, round1(est.r.nado * kak.dolya)); return { ...est, novaya: false }; }
+  const [ot, do_] = RUKI_RABOT[def.tsena.ruki], nado = new Rng(`${m.semya}/работа/${id}/${kak.velel}`).int(B.marka[ot], Math.max(B.marka[ot], B.marka[do_]));
+  const derevnya = chyiRuki(m, mesto, kak.derevnya);
+  const r: Rabota = {
+    id, velel: kak.velel, sdelano: kak.dolya ? round1(nado * kak.dolya) : 0, nado, ...(derevnya ? { derevnya } : {}), ...(kak.zheton ? { zheton: kak.zheton } : {}), ...(kak.kto ? { kto: kak.kto } : {}),
+  };
+  m.mesta[mesto].raboty.push(r);
+  return { mesto, r, novaya: true };
+}
+// Укрытие деревни растёт работами (43.2): тын — от «нет» до «тын»; ямы — от «тын» до «тын и ямы». Ямы без тына стоят на месте и ждут его.
+function ukrytieRabotoy(m: Marka, def: WorkDef, derevnya: Derevnya): Ukrytie | null {
+  const seychas = m.kromka.ukrytie[derevnya], yamy = m.mesta.kromka.novoe.includes("ямы");
+  if (def.id === "tyn_derevni" && seychas === "net") return yamy ? "tyn_i_yamy" : "tyn";
+  if (def.id === "yamy_na_tropakh" && seychas === "tyn") return "tyn_i_yamy";
+  return null;
+}
+const UKRYTIE_SLOVA: Record<Ukrytie, string> = { net: "нет", tyn: "тын", tyn_i_yamy: "тын и ямы", ostrog: "острог или храм-убежище" };
+// Работа сделана: место получает то, что она даёт, — ступень, укрытие деревни, новое на месте. bez — что уже дал сам исход карточки: второй раз не даётся.
+// Работа уходит из очереди; след «место» — «ямы на тропах вырыты», «дым над новым срубом».
+export function rabotaSdelana(m: Marka, mesto: DeckPlace, r: Rabota, s: Ref, bez: { stupen?: boolean; ukrytie?: boolean } = {}): Peremena[] {
+  const def = workDef(r.id), x = m.mesta[mesto], out: Peremena[] = [];
+  x.raboty = x.raboty.filter((y) => y !== r);
+  if (def.dayot.novoe && !x.novoe.includes(def.dayot.novoe)) x.novoe.push(def.dayot.novoe);
+  if (def.dayot.novoeMesto && !x.novoe.includes(def.dayot.novoeMesto)) x.novoe.push(def.dayot.novoeMesto);
+  // работа, что держит место (починка тына, лодка и канат), возвращает его к «исправно»: выше она не поднимает
+  const nizheIspravno = PLACE_STEPS.findIndex((p) => p.id === x.stupen) < PLACE_STEPS.findIndex((p) => p.id === "ispravno");
+  if ((def.dayot.stupen || (def.dayot.derzhit && nizheIspravno)) && !bez.stupen) { const t = sdvinutStupen(m, mesto, 1, s); if (t) out.push({ stroka: 3, text: t }); }
+  const derevnya = r.derevnya ?? (etoDerevnya(mesto) ? mesto : undefined), ukrytie = derevnya && def.dayot.ukrytie && def.dayot.ukrytie !== "zamok" && !bez.ukrytie ? ukrytieRabotoy(m, def, derevnya) : null;
+  if (derevnya && ukrytie) { m.kromka.ukrytie[derevnya] = ukrytie; out.push({ stroka: 17, text: `укрытие, ${derevnyaName(derevnya)}: ${UKRYTIE_SLOVA[ukrytie]}` }); }
+  sledMesta(m, mesto, def.sled?.sdelana ?? `${def.name}: работа сделана`, s);
+  return [{ stroka: 3, text: `работа «${def.name}» сделана — ${mestoName(mesto)}` }, ...out];
+}
+// Поле исхода «работа»: слово исхода — работа из списка. Сделана — место получает своё; наполовину и не сделана — работа встаёт в очередь места и ждёт рук.
+// Слово не о работе места («дело сферы», «книги набело») остаётся строкой журнала. est — что исход карточки уже называет сам: ступень места, укрытие.
+export function rabotaIskhoda(m: Marka, o: { chto: string; sdelana: "da" | "net" | "napolovinu" }, derevnya: Derevnya | undefined, est: { stupen?: boolean; ukrytie?: boolean }, s: Ref): Peremena[] {
+  const id = RABOTA_SLOVA[o.chto], slovo = o.sdelana === "da" ? "сделана" : o.sdelana === "net" ? "не сделана" : "наполовину";
+  if (!id) return [{ stroka: 3, text: `работа «${o.chto}»: ${slovo}` }];
+  const def = workDef(id), polovina = 1 / 2;
+  if (o.sdelana === "da") {
+    const mesto = mestoRaboty(def, derevnya), r = vOcheredi(m, id, mesto)?.r ?? { id, velel: s, sdelano: 0, nado: 0, ...(derevnya ? { derevnya } : {}) };
+    return rabotaSdelana(m, mesto, r, s, est);
+  }
+  const x = postavitRabotu(m, id, { velel: s, ...(derevnya ? { derevnya } : {}), ...(o.sdelana === "napolovinu" ? { dolya: polovina } : {}) });
+  return [{ stroka: 3, text: `работа «${def.name}»: ${slovo} — в очереди места «${mestoName(x.mesto)}», сделано ${String(x.r.sdelano).replace(".", ",")} из ${x.r.nado} человеко-декад` }];
+}
+// Жетон со сроком ставит работу (40.3, путь 3): «тын к лету», «ямы до снега» — по имени жетона; вид жетона называет работа в списке работ.
+export function rabotaZhetona(m: Marka, vid: string, name: string, zheton: number, derevnya: Derevnya | undefined, s: Ref): Peremena | null {
+  const raboty = WORKS.filter((w) => w.zheton === vid), def = raboty.find((w) => name.toLowerCase().includes(w.name.split(" ")[0])) ?? (raboty.length === 1 ? raboty[0] : undefined);
+  if (!def) return null;
+  const x = postavitRabotu(m, def.id, { velel: s, zheton, ...(derevnya ? { derevnya } : {}) });
+  return x.novaya ? { stroka: 3, text: `жетон ставит работу «${def.name}» — в очередь места «${mestoName(x.mesto)}»` } : null;
+}
+
+// ---------- стык декад: ход работ ----------
+// Работа в сезоне: названные поры; без них — любой месяц вне страды.
+const vSezone = (def: WorkDef, pora: Pora): boolean => (def.sezon.length ? (def.sezon as string[]).includes(pora) : !STRADA.includes(pora));
+const estMaster = (m: Marka, master: string): boolean => (master === "жрец" ? estZhrets(m) : zdes(m).some((p) => p.sluzhba === master));
+// Первая работа очереди каждого места берёт руки: деревни — её свободные, замка — челядь. Освещённое место работает быстрее; ведущий без огонька — медленнее.
+// Серебро за работу уходит разом, когда она начата; нет серебра, рук, мастера или не сезон — работа стоит, и причина пишется раз.
+export function stykRabot(m: Marka): Ref[] {
+  const out: Ref[] = [], M = B.marka, pora = poraSeychas(m), seychas = schyotKogda(m.vremya);
+  if (m.rukiZanyaty) { m.rukiZanyaty = m.rukiZanyaty.filter((r) => schyotKogda(r.do) > seychas); if (!m.rukiZanyaty.length) delete m.rukiZanyaty; }
+  const zapisRaboty = (mesto: DeckPlace, r: Rabota, text: string, metki: string[] = []): Ref => zapisat(m, {
+    chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: mesto, izZa: r.velel > 1 ? [r.velel] : [], metki: ["работа", r.id, ...metki],
+  });
+  for (const x of Object.values(m.mesta)) for (const r of x.raboty) delete r.ruk;
+  for (const mesto of PLACE_DEFS.map((p) => p.id)) {
+    const r = m.mesta[mesto].raboty[0];
+    if (!r) continue;
+    const def = workDef(r.id), stoit = (prichina: string) => { if (r.stoit !== prichina) { r.stoit = prichina; out.push(zapisRaboty(mesto, r, `работа стоит: ${def.name} (${mestoName(mesto)}) — ${prichina}`)); } };
+    if (!vSezone(def, pora)) { stoit("не сезон"); continue; }
+    if (def.tsena.master && !estMaster(m, def.tsena.master)) { stoit(`нет мастера: ${def.tsena.master}`); continue; }
+    const ruk = Math.min(M.rabotaRukDo, r.derevnya ? rukiDerevni(m, r.derevnya).svobodnykh : rukiZamka(m));
+    if (ruk <= 0) { stoit("нет рук"); continue; }
+    let trata = 0;
+    if (def.tsena.serebro && !r.oplacheno) {
+      const rng = new Rng(`${m.semya}/работа/${r.id}/${r.velel}/серебро`);
+      trata = def.tsena.serebro <= -2 ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo);
+      if (poDokladu(m, "serebro") < trata) { stoit("нет серебра"); continue; }
+      m.khozyaystvo.serebro -= trata; r.oplacheno = true;
+    }
+    delete r.stoit;
+    const kto = vedushchiy(m, mesto, r.derevnya), khod = ruk * (osveshcheno(m, mesto) ? M.rabotaOsveshcheno : 1) * (pocherk(m, kto, mesto).kak === "bez_ogonka" ? M.rabotaBez : 1);
+    r.ruk = ruk; r.sdelano = round1(r.sdelano + khod);
+    if (!r.nachata) {
+      r.nachata = true;
+      const n = zapisRaboty(mesto, r, `работа начата: ${def.name} (${mestoName(mesto)}) — рук ${ruk}`);
+      if (trata) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 26, text: `серебро: на работу ${trata} мон.` });
+      sledMesta(m, mesto, def.sled?.nachata ?? `${def.name}: работа начата`, n);
+      out.push(n);
+    }
+    if (r.sdelano >= r.nado) {
+      const n = zapisRaboty(mesto, r, `работа сделана: ${def.name} (${mestoName(mesto)})`, ["сделана"]);
+      m.zhurnal.at(-1)!.izmenilos.push(...rabotaSdelana(m, mesto, r, n));
+      out.push(n);
+    }
+  }
+  return out;
+}
+
+// ---------- конец месяца: что место просит, недосмотр, беда, ведущий сам (39.4, 40.3) ----------
+// Получило ли место то, что просит: проверяется только просьба с мерой (PlaceNeed); остальное закрывают работы и карточки.
+function nePoluchilo(m: Marka, id: DeckPlace, mera: PlaceNeed): boolean {
+  switch (mera) {
+    case "ruki": return DEREVNI.some((d) => rukiDerevni(m, d).nekhvatka > 0);
+    case "drova": return m.mesta.delyanka.stupen === "brosheno" || DEREVNI.some((d) => rukiDerevni(m, d).nekhvatka > 0);
+    case "zhrets": return !estZhrets(m);
+    case "prismotr": return !prismotr(m, id);
+    case "ukrytie": return etoDerevnya(id) && m.kromka.ukrytie[id] === "net";
+    default: return m.mesta[id].nedostayot.includes(NEDOSTAYOT_ZHALOVANYE);   // жалованье: выплачено ли, знает запись хозяйства месяца
+  }
+}
+// Нужды мест на конец месяца. Просьба своего сезона (руки в страду, дрова зимой), раз не получена, держится до конца поры: к её концу место может опуститься —
+// вернее у ведущего без огонька. Пашня без рук в сев — счёт урожая вниз: полоса не сеяна. Постоянная просьба (жрец, присмотр, укрытие) ступень не роняет:
+// она снижает отдачу и видна советнику; уронить место может беда.
+function nuzhdyMest(m: Marka, rng: Rng): Ref[] {
+  const out: Ref[] = [], M = B.marka, pora = poraSeychas(m), konets = posledniyMesyatsPory(m);
+  for (const def of PLACE_DEFS) {
+    const x = m.mesta[def.id], sezonnye = def.prosit.filter((p) => p.mera && p.kogda), vSezone = sezonnye.filter((p) => (p.kogda as string[]).includes(pora));
+    const postoyannye = def.prosit.filter((p) => p.mera && !p.kogda && nePoluchilo(m, def.id, p.mera)).map((p) => p.chto);
+    const prezhnie = x.nedostayot.filter((chto) => vSezone.some((p) => p.chto === chto)), novye = vSezone.filter((p) => !prezhnie.includes(p.chto) && nePoluchilo(m, def.id, p.mera!)).map((p) => p.chto);
+    x.nedostayot = [...postoyannye, ...prezhnie, ...novye];
+    const kto = vedushchiy(m, def.id);
+    for (const chto of novye) {
+      const n = zapisat(m, {
+        chto: { rod: "bez_kartochki", vid: VID_NEDOSMOTR }, text: `${mestoName(def.id)}: не получило, что просит, — ${chto}`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: def.id,
+        metki: ["недосмотр"], izmenilos: [{ stroka: 3, text: `место «${mestoName(def.id)}» не получило: ${chto}` }],
+      });
+      sledMesta(m, def.id, `${mestoName(def.id)}: ${chto} — не дали`, n);
+      out.push(n);
+    }
+    const sezonNeDan = [...prezhnie, ...novye];
+    if (!konets || !sezonNeDan.length) continue;
+    // конец поры: счёт урожая, шанс ступени вниз; сезонная просьба снята — новая пора спросит своё
+    if (def.id === "pashnya" && pora === "sev") m.mir.schyotUrozhaya = (m.mir.schyotUrozhaya ?? 0) - 1;
+    const kak = pocherk(m, kto, def.id).kak, shans = M.nedosmotrVniz * (kak === "bez_ogonka" ? M.nedosmotrBez : kak === "s_ogonkom" ? M.nedosmotrSOgonkom : 1);
+    x.nedostayot = postoyannye;
+    if (x.stupen === "brosheno" || !rng.fork(`недосмотр/${def.id}`).chance(shans)) continue;
+    const n = zapisat(m, {
+      chto: { rod: "bez_kartochki", vid: VID_NEDOSMOTR }, text: `недосмотр: ${mestoName(def.id)} — в свой сезон не получило (${sezonNeDan.join(", ")}), место опускается`, reshal: { kto: "nikto" },
+      vidimost: "na_vidu", gde: def.id, ...(kto ? { kto: { "ведущий": [kto] } } : {}), metki: ["недосмотр", ...(MESTA_ISPYTANIYA.includes(def.id) ? [UDAR_PO_ISPYTANIYU] : [])],
+    }), t = sdvinutStupen(m, def.id, -1, n);
+    if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
+    out.push(n);
+  }
+  return out;
+}
+// Беда погоды: погода месяца будит угрозу мест — разлив, вода, пожар. Сработала — место на ступень вниз сразу; крепкое бьёт реже. Не больше одной беды в месяц.
+// Бьёт только по месту, которое есть чем поднять: у него в списке работ есть работа на ступень или та, что держит место (вверх — только работой).
+const estChemPodnyat = (id: DeckPlace): boolean => WORKS.some((w) => w.mesto === id && (!!w.dayot.stupen || !!w.dayot.derzhit));
+function bedaPogody(m: Marka, rng: Rng): Ref[] {
+  const M = B.marka, pogoda = pogodaSeychas(m);
+  for (const ugroza of pogoda?.ugrozy ?? []) {
+    for (const def of PLACE_DEFS.filter((p) => p.ugroza.includes(ugroza) && estChemPodnyat(p.id))) {
+      const x = m.mesta[def.id], slovo = BEDY_POGODY[ugroza];
+      if (!slovo || x.stupen === "brosheno") continue;
+      const shans = M.bedaShans * (x.stupen === "krepko" ? M.bedaKrepko : x.stupen === "zapushcheno" ? M.bedaZapushcheno : 1);
+      if (!rng.fork(`беда/${ugroza}/${def.id}`).chance(shans)) continue;
+      const n = zapisat(m, {
+        chto: { rod: "bez_kartochki", vid: VID_BEDA }, text: `беда: ${slovo} — ${mestoName(def.id)} (${pogoda!.text})`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: def.id,
+        metki: ["беда", slovo, ...(MESTA_ISPYTANIYA.includes(def.id) ? [UDAR_PO_ISPYTANIYU] : [])],
+      }), t = sdvinutStupen(m, def.id, -1, n);
+      if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
+      m.mir.bedy.push({ text: slovo, kogda: { ...m.vremya }, do: { ...cherezMesyatsev(m.vremya, M.vestMesyatsev), dekada: DEKAD, otrezok: OTREZKOV }, s: n });
+      return [n];
+    }
+  }
+  return [];
+}
+// Ведущий сам ставит работу в своём праве (40.3, путь 2; шаг 34 бумажного месяца — ловчий сам взял двоих на ямы): когда место не в порядке, работа не стоит
+// серебра, сезон её и руки есть. Без огонька не ставит; право «всё ко мне» — не его дело. Ямы на кромке — когда зверь у кромки, а ям нет.
+function vedushchiySam(m: Marka, rng: Rng): Ref[] {
+  const out: Ref[] = [], pora = poraSeychas(m), nizhe = (id: DeckPlace): boolean => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno");
+  const kandidaty: { def: WorkDef; kto?: PersonId; pravo: PravoId }[] = [];
+  if (m.kromka.natisk >= 1 && !m.mesta.kromka.novoe.includes("ямы")) kandidaty.push({ def: workDef("yamy_na_tropakh"), kto: seat(m, "lovchiy")?.kto ?? vedushchiy(m, "kromka"), pravo: "kromka" });
+  for (const id of Object.keys(m.mesta) as DeckPlace[]) {
+    const def = nizhe(id) ? WORKS.find((w) => w.mesto === id && (w.dayot.stupen || w.dayot.derzhit) && !w.tsena.serebro && !w.tsena.master) : undefined;
+    if (def) kandidaty.push({ def, kto: vedushchiy(m, id), pravo: id === "kromka" ? "kromka" : "naryad" });
+  }
+  for (const k of kandidaty) {
+    const mesto = k.def.mesto, derevnya = chyiRuki(m, mesto), ruk = derevnya ? rukiDerevni(m, derevnya).svobodnykh : rukiZamka(m);
+    if (!k.kto || vOcheredi(m, k.def.id, mesto) || m.ramka.prava[k.pravo] === "vsyo" || !vSezone(k.def, pora) || ruk <= 0) continue;
+    if (pocherk(m, k.kto, mesto).kak === "bez_ogonka" || !rng.fork(`сам/${k.def.id}`).chance(B.marka.vedushchiySam)) continue;
+    const n = zapisat(m, {
+      chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text: `${ktoSlovo(m, k.kto)} сам ставит работу: ${k.def.name} (${mestoName(mesto)})`, kto: { "ведущий": [k.kto] },
+      reshal: { kto: "chelovek", id: k.kto }, vidimost: "skryto", gde: mesto, metki: ["работа", k.def.id, "сам"],
+    });
+    postavitRabotu(m, k.def.id, { velel: n, kto: k.kto });
+    m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: `работа «${k.def.name}» — в очереди места «${mestoName(mesto)}»` });
+    out.push(n);
+  }
+  return out;
+}
+// Конец месяца у мест: нужды и недосмотр, беда погоды, ведущий сам. Зовётся до записи хозяйства: отдача месяца уже знает, чего место не получило.
+export const mestaVKontse = (m: Marka, rng: Rng): Ref[] => [...nuzhdyMest(m, rng), ...bedaPogody(m, rng), ...vedushchiySam(m, rng)];

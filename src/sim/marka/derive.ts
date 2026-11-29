@@ -1,31 +1,32 @@
-// Что выводится из описи, а не хранится (задача И36): слово деревни, хлеб и сено словом, руки, счёт смотра, примерка жетона, вехи испытания, дорожка года, слава фразой.
+// Что выводится из описи, а не хранится (задача И36): слово деревни, хлеб и сено словом, руки, счёт смотра, вехи испытания, дорожка года, слава фразой.
+// Примерка жетона к состоянию, доход мест и прогноз к сроку — в dokhod.ts (И37г1).
 // Замысел — docs/design/svyazi.md: 3 (строка 5), 31–32, 35.3, 40.4, 42, 44.1. Пороги слов — ручки раздела marka; здесь только чтение состояния.
 import type { C3Post } from "../../data/deck";
 import { C3_POSTS, DOLZHNOSTI_PO_RODU } from "../../data/deck";
 import { STATE_WORDS } from "../../data/conditions";
 import { GOD, KALENDAR, NOV, STOYLO, STRADA, srokMesyats, type Pora } from "../../data/marka/calendar";
-import { DEREVNI, type Derevnya } from "../../data/marka/people";
+import type { Derevnya } from "../../data/marka/people";
 import { FAME } from "../../data/marka/sides";
 import { PLACE_STEPS } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
 import {
-  MESYATSEV, chelovek, poraOf, vozrast, zdes, zhiv, type Dvor, type Kogda, type Marka, type Person, type Seat, type Spryatano, type Zapas, type Zheton,
+  MESYATSEV, chelovek, poraOf, schyotKogda, vozrast, zdes, zhiv, type Dvor, type Kogda, type Marka, type Person, type Seat, type Spryatano, type Zapas, type Zheton,
 } from "./state";
 
 // ---------- календарь ----------
 export const poraSeychas = (m: Marka): Pora => poraOf(m.vremya);
-const poraCherez = (m: Marka, i: number): Pora => GOD[(m.vremya.mesyats - 1 + i) % MESYATSEV];
-// Сколько месяцев кормить запасом, считая нынешний: до нови — пока не придёт жатва; идёт жатва — до следующей.
-export function mesyatsevDoNovi(m: Marka): number {
-  let i = poraSeychas(m) === NOV ? 1 : 0;
-  while (poraCherez(m, i) !== NOV) i++;
+const poraOt = (mesyats: number, i: number): Pora => GOD[(mesyats - 1 + i) % MESYATSEV];
+// Сколько месяцев кормить запасом, считая нынешний: до нови — пока не придёт жатва; идёт жатва — до следующей. mesyats — считать от этого месяца года (прогноз).
+export function mesyatsevDoNovi(m: Marka, mesyats = m.vremya.mesyats): number {
+  let i = poraOt(mesyats, 0) === NOV ? 1 : 0;
+  while (poraOt(mesyats, i) !== NOV) i++;
   return i;
 }
 // До травы: сколько стойловых месяцев осталось; скот на траве — вся будущая зима.
-export function mesyatsevDoTravy(m: Marka): number {
-  if (!STOYLO.includes(poraSeychas(m))) return GOD.filter((p) => STOYLO.includes(p)).length;
+export function mesyatsevDoTravy(m: Marka, mesyats = m.vremya.mesyats): number {
+  if (!STOYLO.includes(poraOt(mesyats, 0))) return GOD.filter((p) => STOYLO.includes(p)).length;
   let i = 0;
-  while (STOYLO.includes(poraCherez(m, i)) && i < MESYATSEV) i++;
+  while (STOYLO.includes(poraOt(mesyats, i)) && i < MESYATSEV) i++;
   return i;
 }
 // Год и месяц, в который выходит срок жетона, — по его слову: «к поре» — первый месяц поры, «до поры» — месяц перед ней, без предлога — последний (svyazi.md, 31).
@@ -56,11 +57,27 @@ export function slovoDerevni(m: Marka, derevnya: Derevnya): number {
   return dolya(["vorchit", "sobiraetsya"]) >= B.marka.derevnyaVorchat ? 1 : 0;
 }
 export const slovoDerevniText = (m: Marka, derevnya: Derevnya): string => STATE_WORDS.derevnya[slovoDerevni(m, derevnya)];
+// Руки, занятые до срока (поле исхода «руки») и на работах места: чьи — деревни, служилых или челяди. naMesyats — сколько из них ещё будет занято в том месяце.
+export function rukiZanyato(m: Marka, chyi: Derevnya | "sluzhilye" | "chelyad", naMesyats?: { god: number; mesyats: number }): number {
+  const kogda = naMesyats ? schyotKogda({ ...naMesyats, dekada: 1, otrezok: 1 }) : schyotKogda(m.vremya);
+  const poIskhodam = (m.rukiZanyaty ?? []).filter((r) => r.chyi === chyi && schyotKogda(r.do) > kogda).reduce((a, r) => a + r.skolko, 0);
+  // работы считаются только сейчас: вперёд очередь работ не загадывает
+  const naRabotakh = naMesyats ? 0 : Object.values(m.mesta).flatMap((x) => x.raboty).filter((r) => (r.derevnya ?? "chelyad") === chyi).reduce((a, r) => a + (r.ruk ?? 0), 0);
+  return poIskhodam + naRabotakh;
+}
 // Руки деревни: работники её дворов за вычетом своих полей — в страду свободных почти нет (svyazi.md, 40.4). Слово — номер в STATE_WORDS.ruki.
-export function rukiDerevni(m: Marka, derevnya: Derevnya): { vsego: number; svobodnykh: number; slovo: number } {
-  const vsego = zhilyeDvory(m, derevnya).reduce((s, d) => s + rukiDvora(m, d), 0);
-  const svobodnykh = Math.round(vsego * (STRADA.includes(poraSeychas(m)) ? B.marka.rukiVStradu : B.marka.rukiVneStrady));
-  return { vsego, svobodnykh, slovo: svobodnykh >= B.marka.rukiEst ? 0 : svobodnykh >= B.marka.rukiVprityk ? 1 : 2 };
+// Из свободных вычитаются занятые — исходом карточки и работами (И37г1); nekhvatka — на сколько занятых больше, чем было свободных: эти руки сняты со своих полей.
+// naMesyats — прогноз на месяц вперёд: доля свободных — по его поре, заняты — те, кого не отпустят к тому времени.
+export function rukiDerevni(m: Marka, derevnya: Derevnya, naMesyats?: { god: number; mesyats: number }): { vsego: number; svobodnykh: number; slovo: number; nekhvatka: number } {
+  const vsego = zhilyeDvory(m, derevnya).reduce((s, d) => s + rukiDvora(m, d), 0), pora = naMesyats ? GOD[naMesyats.mesyats - 1] : poraSeychas(m);
+  const bylo = Math.round(vsego * (STRADA.includes(pora) ? B.marka.rukiVStradu : B.marka.rukiVneStrady)), zanyato = rukiZanyato(m, derevnya, naMesyats);
+  const svobodnykh = Math.max(0, bylo - zanyato);
+  return { vsego, svobodnykh, slovo: svobodnykh >= B.marka.rukiEst ? 0 : svobodnykh >= B.marka.rukiVprityk ? 1 : 2, nekhvatka: Math.max(0, zanyato - bylo) };
+}
+// Руки замка: челядь, свободная для работ владения, — доля работников замка без служилых и воспитанников (40.4).
+export function rukiZamka(m: Marka): number {
+  const chelyad = zdes(m).filter((p) => p.gde === "zamok" && rabotnik(m, p) && p.sluzhba !== "служилый" && p.sluzhba !== "воспитанник" && p.id !== m.seneschal.kto && !m.sovet.some((s) => s.kto === p.id));
+  return Math.max(0, Math.round(chelyad.length * B.marka.rukiZamkaDolya) - rukiZanyato(m, "chelyad"));
 }
 export const rukiText = (m: Marka, derevnya: Derevnya): string => STATE_WORDS.ruki[rukiDerevni(m, derevnya).slovo];
 
@@ -68,29 +85,38 @@ export const rukiText = (m: Marka, derevnya: Derevnya): string => STATE_WORDS.ru
 export const edokiZamka = (m: Marka): Person[] => zdes(m).filter((p) => p.gde === "zamok");
 export const golovZamka = (m: Marka): number => B.marka.koniZamka + B.marka.skotZamka + zdes(m).filter((p) => p.gde === "zamok" && p.kon).length;
 export const raskhod = (m: Marka, chto: "khleb" | "seno"): number => (chto === "khleb" ? edokiZamka(m).length * B.marka.khlebNaEdoka : golovZamka(m) * B.marka.senoNaGolovu);
-// Сколько нужно до нови (хлеб) или до травы (сено): расход в месяц на число месяцев.
-export const nuzhda = (m: Marka, chto: "khleb" | "seno"): number => raskhod(m, chto) * (chto === "khleb" ? mesyatsevDoNovi(m) : mesyatsevDoTravy(m));
+// Сколько нужно до нови (хлеб) или до травы (сено): расход в месяц на число месяцев. mesyats — нужда, считая от этого месяца года (прогноз).
+export const nuzhda = (m: Marka, chto: "khleb" | "seno", mesyats = m.vremya.mesyats): number =>
+  raskhod(m, chto) * (chto === "khleb" ? mesyatsevDoNovi(m, mesyats) : mesyatsevDoTravy(m, mesyats));
 const spryatano = (m: Marka, chto: Zapas, kto: (s: Spryatano) => boolean): number => m.khozyaystvo.spryatano.filter((s) => s.chto === chto && kto(s)).reduce((a, s) => a + s.skolko, 0);
 // Запас по докладу — правда минус то, что спрятали от Сенешаля; по книге — минус и то, о чём умолчал он сам.
 export const poDokladu = (m: Marka, chto: Zapas): number => m.khozyaystvo[chto] - spryatano(m, chto, (s) => s.kem !== m.seneschal.kto);
 export const poKnige = (m: Marka, chto: Zapas): number => m.khozyaystvo[chto] - spryatano(m, chto, () => true);
 // Слово запаса считается вперёд: запас делится на нужду. Номер слова в STATE_WORDS.zapas: хватит, впритык, не хватит. dokladom — как видит игрок.
 export function zapasSlovo(m: Marka, chto: "khleb" | "seno", dokladom = false): number {
-  const est = dokladom ? poDokladu(m, chto) : m.khozyaystvo[chto], nado = nuzhda(m, chto);
-  const dolya = nado > 0 ? est / nado : Infinity;
+  return slovoPoZapasu(m, chto, dokladom ? poDokladu(m, chto) : m.khozyaystvo[chto]);
+}
+// То же слово для названного запаса: каким его назвал ключник (И37г1).
+export function slovoPoZapasu(m: Marka, chto: "khleb" | "seno", est: number): number {
+  const nado = nuzhda(m, chto), dolya = nado > 0 ? est / nado : Infinity;
   return dolya >= B.marka.slovoKhvatit ? 0 : dolya >= B.marka.slovoVprityk ? 1 : 2;
 }
 export const zapasText = (m: Marka, chto: "khleb" | "seno", dokladom = false): string => STATE_WORDS.zapas[zapasSlovo(m, chto, dokladom)];
-// Добро к торгу в монетах — по ценам лора.
-export const dobroMonet = (m: Marka): number => {
-  const kh = m.khozyaystvo, vosk = (B.marka.pudVoskaOt + B.marka.pudVoskaDo) / 2;
-  return Math.round(kh.myod * B.marka.pudMyoda + kh.vosk * vosk + kh.shkury * B.marka.shkura);
+// Цена единицы запаса в монетах — по ценам лора: пуд ржи и воска — середина «от» и «до»; сено — воз.
+export const tsena = (chto: Zapas): number => {
+  const M = B.marka;
+  if (chto === "khleb") return (M.pudRzhiMedyakovOt + M.pudRzhiMedyakovDo) / 2 / M.medyakovVMonete;
+  if (chto === "vosk") return (M.pudVoskaOt + M.pudVoskaDo) / 2;
+  return chto === "myod" ? M.pudMyoda : chto === "shkury" ? M.shkura : chto === "lesnoe" ? M.vozLesnogo : chto === "seno" ? M.vozSena : 1;
 };
+// Добро к торгу в монетах — по ценам лора: мёд, воск, шкуры, лесное добро. zapas — считать не нынешний запас, а этот (прогноз).
+export const DOBRO_K_TORGU: Zapas[] = ["myod", "vosk", "shkury", "lesnoe"];
+export const dobroMonet = (m: Marka, zapas: Record<Zapas, number> = m.khozyaystvo): number => Math.round(DOBRO_K_TORGU.reduce((a, chto) => a + zapas[chto] * tsena(chto), 0));
 
 // ---------- смотр и жетоны ----------
 const SCHYOT = ["ни одного", "один", "двое", "трое", "четверо", "пятеро", "шестеро"], IZ = ["", "одного", "двух", "трёх", "четырёх", "пяти", "шести"];
-const skolko = (n: number): string => SCHYOT[n] ?? String(n);
-const iz = (n: number): string => IZ[n] ?? String(n);
+export const skolko = (n: number): string => SCHYOT[n] ?? String(n);
+export const iz = (n: number): string => IZ[n] ?? String(n);
 // Смотр: человек с десяти дворов, конный с двадцати, считая льготных (svyazi.md, 36); есть — служилые десятка и те из них, кто с конём.
 export function smotr(m: Marka): { nadoLyudey: number; nadoKonnykh: number; estLyudey: number; estKonnykh: number } {
   const dvorov = zhilyeDvory(m).length, sluzhilye = zdes(m).filter((p) => p.sluzhba === "служилый" && p.zdorovye.state === "ok");
@@ -102,45 +128,6 @@ export function smotr(m: Marka): { nadoLyudey: number; nadoKonnykh: number; estL
 }
 // Конных к смотру словом: «двое из двух».
 export const konnykhText = (m: Marka): string => { const s = smotr(m); return `конных ${skolko(s.estKonnykh)} из ${iz(s.nadoKonnykh)}`; };
-// Примерка жетона к состоянию: хватит ли к сроку, и причина словом (svyazi.md, 32.3). null — примерять нечем или рано.
-// Состояние — примеряется всегда: люди к смотру, жрец, укрытие деревни, гость на месте. Уплата и руки — когда срок близко (И37в): дохода и занятости рук
-// вперёд движок ещё не считает (хозяйство месяца — И37г), и «хватит ли к торгу» в ледоход было бы гаданием. Воздержание сходится, пока его не нарушил исход карточки.
-// Чужое слово Сенешалю не примеряется: его закрывает или срывает должник (32.4).
-export function primerit(m: Marka, z: Zheton): { khvatit: boolean; prichina?: string } | null {
-  if (z.slovo === "chuzhoe") return null;
-  const net = (prichina: string) => ({ khvatit: false, prichina }), da = { khvatit: true };
-  // о жетоне сказала карточка: её слово сильнее примерки по состоянию
-  if (z.poKartochke) return z.poKartochke === "tsel" ? da : net(z.prichina ?? "под угрозой");
-  if (z.vid === "lyudi_k_smotru") {
-    const s = smotr(m);
-    if (s.estLyudey < s.nadoLyudey) return net(`людей ${skolko(s.estLyudey)} из ${iz(s.nadoLyudey)}`);
-    return s.estKonnykh < s.nadoKonnykh ? net(`конных ${skolko(s.estKonnykh)} из ${iz(s.nadoKonnykh)}`) : da;
-  }
-  if (z.vid === "zhrets_k_pokosu") return estZhrets(m) ? da : net("жреца в марке нет");
-  if (z.vid === "slovo_derevnyam") return da;
-  const derevnya = "storona" in z.komu && (z.komu.storona === "nizhnyaya" || z.komu.storona === "verkhnyaya") ? z.komu.storona : undefined;
-  if (z.vid === "ukrytie_k_sroku") return derevnya ? (m.kromka.ukrytie[derevnya] !== "net" ? da : net("тына нет")) : null;
-  if (z.vid === "mesto_gostyu") {
-    const gost = "chelovek" in z.komu ? z.komu.chelovek : undefined;
-    return gost ? (m.sovet.some((s) => s.kto === gost || s.pomoshchniki.includes(gost)) ? da : net("гость без места")) : null;
-  }
-  if (!srokBlizko(m, z)) return null;
-  if (z.zakryt.includes("uplata")) {
-    const n = z.nado ?? {};
-    // рост платят после подати: что останется от серебра и добра, когда урок уйдёт палате
-    const podat = z.vid === "rost_zaimodavtsu" ? m.zhetony.filter((x) => x.vid === "podat" && zhetonLezhit(x) && srokBlizko(m, x)).reduce((a, x) => a + (x.nado?.monet ?? 0), 0) : 0;
-    const est = Math.round(poDokladu(m, "serebro")) + dobroMonet(m) - podat;
-    if (n.monet && est < n.monet) return net(`серебра и добра ${Math.max(0, est)} мон. из ${n.monet}`);
-    if (n.seno && m.khozyaystvo.seno < n.seno) return net(`сена ${Math.round(m.khozyaystvo.seno)} воз. из ${n.seno}`);
-    if (n.khleb && m.khozyaystvo.khleb < n.khleb) return net(`хлеба ${Math.round(m.khozyaystvo.khleb)} пуд. из ${n.khleb}`);
-    return n.monet || n.seno || n.khleb ? da : null;
-  }
-  if (z.zakryt.includes("ruki")) {
-    const svobodnykh = Math.max(...DEREVNI.map((x) => rukiDerevni(m, x).svobodnykh));
-    return svobodnykh >= B.marka.zhetonRuk ? da : net(`свободных рук ${svobodnykh} из ${B.marka.zhetonRuk}`);
-  }
-  return z.zakryt.includes("vozderzhanie") ? da : null;
-}
 // Дорожка года — двенадцать месяцев вперёд от нынешнего: календарь (в первый месяц поры) и жетоны, чей срок выходит в этом месяце (svyazi.md, 31).
 export interface MesyatsDorozhki { god: number; mesyats: number; pora: Pora; kalendar: string[]; zhetony: Zheton[] }
 export function dorozhka(m: Marka): MesyatsDorozhki[] {

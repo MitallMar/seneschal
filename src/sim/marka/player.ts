@@ -5,7 +5,7 @@ import type { CardVariant, DealId, DeckPlace } from "../../data/deck";
 import { DECK } from "../../data/deck";
 import type { Approach } from "../../data/types";
 import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/deals";
-import { GOD } from "../../data/marka/calendar";
+import { GOD, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/tokens";
 import { MESTA_ISPYTANIYA } from "../../data/marka/places";
@@ -21,6 +21,7 @@ import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
+import { prognoz } from "./dokhod";
 import { slovoVarianta } from "./weigh";
 import type { Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
@@ -120,7 +121,8 @@ export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
   const mesto = (o.mesto && MESTA_ISPYTANIYA.includes(o.mesto.mesto) ? o.mesto.v : 0) + (o.ukrytie?.derevnya === "zamok" ? o.ukrytie.v : 0);
   // конь к смотру — недостающее жетону испытания: есть — веха вперёд, не стало — назад (И37в2)
   const kon = o.kon?.v ?? 0;
-  const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0 || kon > 0, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0 || kon < 0;
+  // вклад в подать — тоже недостающее жетону испытания (И37г1)
+  const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0 || kon > 0 || !!o.podat, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0 || kon < 0;
   return vperyod === nazad ? 0 : vperyod ? 1 : -1;
 }
 // Гиря «узнать» (И37б): игрок хочет знать — за вариант, после которого Сенешаль что-то узнаёт: выслушать своего человека, расспросить, проверить. Вес — ручка marka.avtomatUznat.
@@ -178,10 +180,11 @@ export function sovetAvtomata(): SovetIgroka {
       const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
       // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
       if (!(nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat"))) return null;
-      // «заодно» — без встречного, когда встречное не по силам: вернуть к торгу будет нечем — того, о чём просит, «не хватит» и с взятым (И37в3)
-      // соседям встречное — руки на покос: не по силам, когда свободных рук на жетон нет
-      const ruk = Math.max(...DEREVNI.map((d) => rukiDerevni(m, d).svobodnykh));
-      const nechem = v.storona === "sosedi" ? ruk < B.marka.zhetonRuk : m.khozyaystvo[nuzhno.chto] + v.skolko < nuzhda(m, nuzhno.chto);
+      // «заодно» — без встречного, когда встречное не по силам (И37в3). Считается по прогнозу к сроку встречного жетона (И37г1; srez.md, 27, ответ 2):
+      // деревне — к торгу: запаса с взятым и за вычетом возврата не хватит на зиму; соседям — к покосу в межень: свободных рук на жетон не будет
+      const srok = (pora: Pora) => ({ god: GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1, mesyats: GOD.indexOf(pora) + 1 });
+      const pokos = srok("mezhen"), torg = srok("torg"), ruk = Math.max(...DEREVNI.map((d) => rukiDerevni(m, d, pokos).svobodnykh));
+      const nechem = v.storona === "sosedi" ? ruk < B.marka.zhetonRuk : prognoz(m, torg)[nuzhno.chto] + v.skolko - v.vstrechnoe < nuzhda(m, nuzhno.chto, torg.mesyats);
       const nePoSilam = v.doverie === "zaodno" && v.bezVstrechnogo <= 0 && nechem;
       return { chto: nuzhno.chto, ...(nePoSilam ? { bezVstrechnogo: true } : {}) };
     },

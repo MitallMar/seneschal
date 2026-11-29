@@ -63,7 +63,7 @@ const PROBY: Proba[] = [
   ["vremya", () => u.vremya("strada"), false, (m) => { m.vremya.mesyats = 3; }],
   ["vremya", () => u.vremya("god", { n: 2, ot: true }), false, (m) => { m.vremya.god = 3; }],
   ["mesto", () => u.mesto("stupen", { mesto: "chasovnya", slovo: "запущено" }), true, (m) => { m.mesta.chasovnya.stupen = "ispravno"; }],
-  ["mesto", () => u.mesto("rabota", { mesto: "kromka" }), false, (m) => { m.mesta.kromka.raboty.push({ id: "yamy_na_tropakh", velel: 1, sdelano: 0 }); }],
+  ["mesto", () => u.mesto("rabota", { mesto: "kromka" }), false, (m) => { m.mesta.kromka.raboty.push({ id: "yamy_na_tropakh", velel: 1, sdelano: 0, nado: 8 }); }],
   ["mesto", () => u.mesto("prismotr", { mesto: "korchma" }), false, (m) => { m.mesta.korchma.osveshchenoDo = { god: 1, mesyats: 2, dekada: 1, otrezok: 1 }; }],
   ["dolzhnost", () => u.dolzhnost("zanyata", { slovo: "жрец" }), false, (m) => { m.sovet.push({ post: "zhrets", kto: m.sosedi.lyudi.snovid, pomoshchniki: [null, null] }); }],
   ["dolzhnost", () => u.dolzhnost("pomoshchnik", { rol: "писарь" }), true, (m) => { seat(m, "pisar")!.pomoshchniki[1] = m.ushi[0].kto; }],
