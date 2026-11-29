@@ -273,6 +273,20 @@ test("реплика: позиция — по карточке-анонсу; с�
   const m = startMarka("ледоход"), mesto = seat(m, "klyuchnik")!, klyuch = mesto.kto!, khleb = voiceTopic("khleb_vprityk");
   // ключница решает «Паёк челяди» сама — предлагает свой вариант: строка — того варианта, что она выбрала бы
   B.marka.golosRamka = 0;
+  // первое крупное дело своего рода (И37в4): рамка по выдаче ей ещё не отвечала — спрашивает, как Сенешаль на такое смотрит; ответ закрывает повод по роду
+  const cherty = razvernut(m, klyuch).traits, shapka = cherty.findIndex((x) => x.id === "shapku_ne_lomaet");
+  if (shapka >= 0) cherty.splice(shapka, 1);
+  razvernut(m, klyuch).signs.smelost = 0;
+  const pervoe = replika(m, khleb, mesto, klyuch);
+  assert.deepEqual([pervoe.poz, pervoe.povod, pervoe.pravo, pervoe.card], ["prosit", "pervoe", "vydacha", "payok_chelyadi"]);
+  // наказ, что говорит об этом варианте, — тоже ответ рамки
+  m.ramka.nakazy.push({ komu: klyuch, nakaz: "berech_khleb", s: 1 });
+  assert.equal(replika(m, khleb, mesto, klyuch).poz, cardById("payok_chelyadi").variants[pervoe.variant!].words.includes("основа") ? "predlagaet" : "prosit");
+  m.ramka.nakazy = [];
+  otvetitNaVopros(m, { kto: klyuch, card: cardById(pervoe.card!), variant: pervoe.variant!, pravo: { id: "vydacha", name: "выдача из запаса", chyo: ["klyuchnik"], chyoText: "ключник" } as never, otsenki: [], povod: "pervoe" }, "pokazhi");
+  assert.match(m.zhurnal.at(-1)!.text!, /первое такое дело: как Сенешаль смотрит на «выдача из запаса»/);
+  assert.deepEqual(m.ramka.otvetila!.map((x) => [x.pravo, x.kto]), [["vydacha", klyuch]]);
+  m.zhurnal.pop(); m.ramka.prava.vydacha = "sam";
   const bez = replika(m, khleb, mesto, klyuch), card = cardById("payok_chelyadi");
   assert.deepEqual([bez.poz, bez.card, bez.ramka, bez.vstavka, bez.pravo], ["predlagaet", card.id, undefined, undefined, undefined]);
   assert.ok(khleb.stroki.predlagaet.some((l) => bez.text.startsWith(l.text.slice(0, 12))), bez.text);
@@ -531,6 +545,7 @@ test("вопрос права — по характеру и «заодно» б
   const m = startMarka("ледоход"), mesto = seat(m, "klyuchnik")!, klyuch = mesto.kto!, khleb = voiceTopic("khleb_vprityk"), signs = razvernut(m, klyuch).signs;
   B.marka.golosRamka = 0;
   const cherty = razvernut(m, klyuch).traits, bezChert = () => { for (const id of ["privyk_podchinyatsya", "shapku_ne_lomaet"]) { const i = cherty.findIndex((x) => x.id === id); if (i >= 0) cherty.splice(i, 1); } };
+  m.ramka.otvetila = [{ pravo: "vydacha", s: 1 }];
   bezChert(); signs.smelost = -3; signs.poryadok = 3;
   const ostorozhna = replika(m, khleb, mesto, klyuch);
   assert.deepEqual([ostorozhna.poz, ostorozhna.povod, ostorozhna.pravo, m.ramka.prava.vydacha], ["prosit", "kharakter", "vydacha", "sam"]);

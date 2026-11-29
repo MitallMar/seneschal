@@ -96,6 +96,8 @@ export interface Ramka {
   razresheno?: { kto: PersonId; card: string; s: Ref }[];
   zaprety?: { kto: PersonId; card: string; variant: number; s: Ref }[];
   koMne?: { card: string; s: Ref }[];
+  // по каким родам дел рамка уже ответила (И37в4): ответом на вопрос права — этому советнику; правкой права — всем. Поле появляется с первым ответом.
+  otvetila?: { pravo: PravoId; kto?: PersonId; s: Ref }[];
 }
 
 // ---------- 13. свои уши: свой человек Сенешаля и где он служит (svyazi.md, 27) ----------
