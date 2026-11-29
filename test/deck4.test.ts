@@ -3,7 +3,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
-import { DECK, ROLE_WORDS, SLOT_POL, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
+import { DECK, DOLZHNOSTI_PO_RODU, ROLE_WORDS, SLOT_POL, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
 import { flatConds } from "../src/data/conditions";
 import { THREAD_DEFS } from "../src/data/threads";
 import { DEFER_TERMS, FAME_WORDS } from "../src/data/marka/iskhody";
@@ -17,7 +17,8 @@ import { zapis, zapisat } from "../src/sim/marka/journal";
 import { estCherta, rodstvo } from "../src/sim/marka/people";
 import { postavit } from "../src/sim/marka/cast";
 import { primenit } from "../src/sim/marka/outcome";
-import { VSTAVKA_PO_RODU, sTekstom } from "../src/sim/marka/events";
+import { VSTAVKA_PO_RODU, formyTeksta, sTekstom } from "../src/sim/marka/events";
+import { postSlovo } from "../src/sim/marka/derive";
 import { naRoli } from "../src/sim/marka/roles";
 import { poSluchayu, sluchayVypal, sozrevaet } from "../src/sim/marka/collect";
 import { khozyainPrava, reshitSamo } from "../src/sim/marka/resolve";
@@ -329,7 +330,7 @@ test("И39б: пол на ролях — у слота с родом в имен
   assert.deepEqual(DECK.flatMap((c) => c.who.filter((w) => w.pol).map((w) => `${c.n}:${w.slot}:${w.pol}`)), ["32:меченый:m", "81:десятник:m", "86:хозяин нити:m", "87:хозяин нити:m", "89:хозяин нити:m", "90:пришлый:m", "93:пришлый:m"]);
 });
 
-test("И39б: вставка по роду человека на слоте — «[слот:он|она]»; в названиях вариантов вставок нет; слот вставки объявлен в «Кто»", () => {
+test("И39б: вставка по роду человека на слоте — «[слот:он|она]»; слот вставки объявлен в «Кто»", () => {
   const m = startMarka("ледоход"), dvory = m.dvory.filter((d) => d.glava), devochka = Object.values(m.lyudi).find((p) => p.zh && p.dom === "ditya" && p.dvor)!;
   const malchik = Object.values(m.lyudi).find((p) => !p.zh && p.dom === "ditya" && p.dvor)!, otets = dvory.find((d) => !chelovek(m, d.glava!).zh)!.glava!, muzhik = dvory.filter((d) => !chelovek(m, d.glava!).zh)[1].glava!;
   const zavyazka = (rebyonok: PersonId) => sTekstom(m, card(165).intro!, { "ребёнок": [rebyonok], "отец": [otets], "мужик": [muzhik] });
@@ -339,20 +340,21 @@ test("И39б: вставка по роду человека на слоте — 
   assert.equal(sTekstom(m, "[хозяин:Хозяин|Хозяйка] угощает, {хозяин} рад", {}), "Хозяин угощает, хозяин рад");
   // пара мешка голосов — без слота — вставкой карточки не считается
   assert.equal(sTekstom(m, "такую трату я [сам|сама] не подниму", {}), "такую трату я [сам|сама] не подниму");
-  // во всей колоде: слот вставки — роль этой карточки; в названии варианта вставок нет — по нему файл выборов узнаёт вариант
-  let vsego = 0; const kartochki = new Set<number>();
+  // во всей колоде: слот вставки — роль этой карточки, и роль без рода; вставка бывает и в названии варианта (И39в: файл выборов узнаёт название в любой форме)
+  let vsego = 0, vNazvaniyakh = 0; const kartochki = new Set<number>();
   for (const c of DECK) {
     const sloty = c.who.map((w) => w.slot);
-    const teksty = [c.intro ?? "", ...c.variants.flatMap((v) => [v.outcome.text, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.text, ...(d.vetvi ?? []).map((b) => b.text)])]), ...c.traces.map((t) => t.text), ...(c.zametki ?? [])];
+    const iskhody = c.variants.flatMap((v) => [v.outcome.text, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.text, ...(d.vetvi ?? []).map((b) => b.text)])]);
+    const nazvaniya = c.variants.map((v) => v.text), teksty = [c.intro ?? "", ...nazvaniya, ...iskhody, ...c.traces.map((t) => t.text), ...(c.zametki ?? [])];
     for (const t of teksty) for (const x of t.matchAll(VSTAVKA_PO_RODU)) {
       vsego++; kartochki.add(c.n);
+      if (nazvaniya.includes(t)) vNazvaniyakh++;
       assert.ok(sloty.includes(x[1]), `${c.n}: слот вставки «${x[1]}» объявлен в «Кто»`);
       assert.ok(!SLOT_POL[x[1]] && !c.who.find((w) => w.slot === x[1])!.pol, `${c.n}: вставка — у слота без рода, «${x[1]}»`);
       assert.ok(x[2] !== x[3] && x[2].length > 0 && x[3].length > 0, `${c.n}: две разные формы`);
     }
-    for (const v of c.variants) assert.ok(!/\[[^\]]*\|[^\]]*\]/.test(v.text), `${c.n}: в названии варианта вставки нет`);
   }
-  assert.deepEqual([vsego, kartochki.size], [136, 50]);
+  assert.deepEqual([vsego, vNazvaniyakh, kartochki.size], [161, 8, 62]);
 });
 
 test("И39б: 165.1 — ревность старосты не ложится, когда отметил он сам; когда решал Сенешаль — ложится", () => {
@@ -364,4 +366,59 @@ test("И39б: 165.1 — ревность старосты не ложится, �
   const m2 = startMarka("ледоход"), st2 = sovetnik(m2, "starosta", "nizhnyaya"), roli2 = { "мужик": [m2.dvory[3].glava!], "староста": [st2], "отец": [m2.dvory[5].glava!] };
   pole(m2, out(165, 1), roli2);
   assert.ok(m2.pamyat.some((x) => x.u === st2 && x.kto === m2.dvory[3].glava && x.znak === "obida"));
+});
+
+// ---------- ответы автора на вопросы И39б (задача И39в; koloda.md, раздел 17) ----------
+test("И39в: тексты без рода — названия вариантов, завязки и заметка по таблице автора", () => {
+  const nazv = (n: number, v: number) => card(n).variants[v - 1].text;
+  assert.deepEqual([nazv(6, 1), nazv(6, 2)], ["Вернуть избу прежним хозяевам, пришлым дать место на выселке", "Оставить пришлых, прежним хозяевам дать льготу на новый двор"]);
+  assert.deepEqual([nazv(15, 1), nazv(15, 2), nazv(25, 1)], ["Тому, чья стрела", "Тому, кто нашёл", "Платить за двор из своих"]);
+  assert.deepEqual([nazv(37, 4), nazv(67, 2)], ["Промолчать: меченым против людей кладовой не верят", "Кому и сколько — пусть решает кладовая"]);
+  assert.deepEqual([nazv(68, 3), nazv(69, 2), nazv(69, 4)], ["Позвать отдельно того, кого обошли, и спросить совета", "Племянника", "Не вмешиваться в выбор"]);
+  assert.deepEqual([nazv(82, 1), nazv(94, 3)], ["Прикрыть и вести дело в одиночку", "Дать место — ловчему в помощь или к острожку"]);
+  assert.deepEqual([nazv(146, 4), nazv(147, 2), nazv(154, 4)], ["Спросить, чего боится", "Как исполнять — не указывать", "Пообещать долю с разницы"]);
+  assert.deepEqual([nazv(163, 1), nazv(173, 3)], ["Спросить сразу, в глаза", "Не помогать: зарок есть зарок"]);
+  // 69: в завязке слот, а не слово «десятник»
+  assert.match(card(69).intro!, /^У \{советник\} второе место пусто\. Просит взять племянника: «Свой не продаст»\./);
+  assert.match(card(94).intro!, /^В корчме человек с обожжёнными руками/);
+  assert.match(card(144).intro!, /и не знает, куда деть руки\./);
+  assert.match(out(174, 1).text, /«замковые книги — в чужие руки»/);
+  assert.match(card(176).zametki![0], /первый помощник ловчего, свой по крови, ревнует: семейные тропы показывают чужому/);
+});
+
+test("И39в: слово должности — по роду человека на роли: во всём тексте и в названии варианта; никого на роли — слово как есть", () => {
+  const m = startMarka("ледоход"), klyuchnitsa = sovetnik(m, "klyuchnik"), desyatnik = sovetnik(m, "desyatnik"), zh = (id: PersonId) => !!chelovek(m, id).zh;
+  assert.deepEqual([zh(klyuchnitsa), zh(desyatnik)], [true, false]);
+  const t = (text: string, roli: Record<string, PersonId[]>) => sTekstom(m, text, roli);
+  // пять падежей, первая буква сохраняет регистр; «-а» — родительный
+  assert.equal(t("Ключник против; дело ключника; дать ключнику; говорить с ключником; о ключнике", { "ключник": [klyuchnitsa] }), "Ключница против; дело ключницы; дать ключнице; говорить с ключницей; о ключнице");
+  // мужчина на роли и роль без человека — слово как есть; множественное число не трогается
+  assert.equal(t("десятник в обиде, ключник доволен, ключники молчат", { "десятник": [desyatnik] }), "десятник в обиде, ключник доволен, ключники молчат");
+  assert.equal(t("ключники и помощники", { "ключник": [klyuchnitsa], "помощник": [klyuchnitsa] }), "ключники и помощники");
+  // «ловчий» склоняется как прилагательное; «помощник» ищет человека на слотах «помощник», «помощник писаря», «помощник ключника»
+  assert.equal(t("Ловчий идёт по следу; изба ловчего; сено ловчему", { "ловчий": [klyuchnitsa] }), "Ловчая идёт по следу; изба ловчей; сено ловчей");
+  assert.equal(t("вор свой: помощник ключника", { "помощник ключника": [klyuchnitsa], "ключник": [desyatnik] }), "вор свой: помощница ключника");
+  // вставку движок не трогает: винительный падеж автор даёт сам; «[=…]» — слово о другом человеке, как есть
+  assert.equal(t("староста в обиде на [десятник:десятника|десятницу], люди десятника", { "десятник": [klyuchnitsa] }), "староста в обиде на десятницу, люди десятницы");
+  assert.equal(t("узнал своего бывшего [=десятника]; десятник ревнует", { "десятник": [klyuchnitsa] }), "узнал своего бывшего десятника; десятница ревнует");
+  // в колоде: женские слова — те же, что у должности в строках движка
+  const zhenskoe = Object.fromEntries(DOLZHNOSTI_PO_RODU.map((d) => [d.slots[0], d.formy[0][1]]));
+  assert.deepEqual(zhenskoe, { "ключник": "ключница", "десятник": "десятница", "помощник": "помощница", "советник": "советница", "ловчий": "ловчая", "жрец": "жрица" });
+  assert.equal(postSlovo(m, m.sovet.find((x) => x.kto === klyuchnitsa)!), zhenskoe["ключник"]);
+  for (const d of DOLZHNOSTI_PO_RODU) { assert.equal(d.formy.length, 5); for (const s of d.slots) assert.ok(roleWord(s) && !SLOT_POL[s], s); }
+  // 67 «Согласился на совете» при ключнице: завязка, название варианта и исход — в женском роде
+  const roli = { "ключник": [klyuchnitsa] }, c67 = card(67);
+  assert.match(t(c67.intro!, roli), /Ключница была против: запас впритык\. Согласилась вслух/);
+  assert.equal(t(c67.variants[0].text, roli), "Поговорить с ключницей с глазу на глаз");
+  assert.match(t(c67.variants[3].outcome.text, roli), /ключница видит недоверие и в обиде/);
+  // файл выборов узнаёт название варианта в любой форме: как печатается, как в колоде, в мужском и в женском роде
+  assert.deepEqual(formyTeksta(m, c67.variants[0].text, roli), ["Поговорить с ключницей с глазу на глаз", "Поговорить с ключником с глазу на глаз"]);
+  assert.deepEqual(formyTeksta(m, card(156).variants[1].text, { "десятник": [desyatnik] }), ["Послать десятника", "Послать [десятник:десятника|десятницу]", "Послать десятницу"]);
+  // по всей колоде в женском роде: после предлога винительного падежа нет родительной формы, рядом с женским словом — нет мужского глагола
+  const vse = (c: DeckCard) => Object.fromEntries(c.who.filter((w) => w.slot).map((w) => [w.slot!, [klyuchnitsa]]));
+  const plokho = /(?<![а-яё])(на|про|за) (ключницы|десятницы|помощницы|советницы|жрицы)(?![а-яё])|(взял|велел|был|сказал|увёз|скуп|доволен|недоволен|уязвлён|зол|ранен|цел) (ключница|десятница|ловчая|жрица|помощница)|(ключница|десятница|ловчая|жрица|помощница|советница) (взял|велел|был|сказал|увёз|скуп|доволен|недоволен|уязвлён|зол|ранен|цел)(?![а-яё])/i;
+  for (const c of DECK) {
+    const teksty = [c.intro ?? "", ...c.variants.flatMap((v) => [v.text, v.outcome.text, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.text, ...(d.vetvi ?? []).map((b) => b.text)])]), ...c.traces.map((x) => x.text)];
+    for (const x of teksty) assert.ok(!plokho.test(sTekstom(m, x, vse(c))), `${c.n}: ${sTekstom(m, x, vse(c))}`);
+  }
 });

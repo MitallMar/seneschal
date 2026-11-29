@@ -8,7 +8,7 @@ import { APPROACHES } from "../../data/portrait";
 import { seatOf, zdes, type Marka, type PersonId } from "./state";
 import { VSE_PODKHODY, izvestnyePodkhody } from "./weigh";
 import { postSlovo } from "./derive";
-import { sTekstom, type Sobytie } from "./events";
+import { formyTeksta, type Sobytie } from "./events";
 import type { Igrok, PlanOtvet } from "./player";
 
 // Выбор на шаге: какой эпизод взять («-» — никакой), какой вариант (номер с единицы или начало текста), каким подходом. stroka — номер строки файла.
@@ -63,7 +63,8 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
   const variantPoSlovu = (m: Marka, ev: Sobytie, slovo: string): number => {
     const n = Number(slovo);
     if (Number.isInteger(n) && n >= 1 && n <= ev.card.variants.length) return n - 1;
-    return ev.card.variants.findIndex((x) => pokhozhe(sTekstom(m, x.text, ev.roli), slovo) || pokhozhe(x.text, slovo));
+    // название варианта узнаётся в любой форме: слово должности бывает по роду человека на роли — «Велеть ключнице…» (И39в)
+    return ev.card.variants.findIndex((x) => formyTeksta(m, x.text, ev.roli).some((t) => pokhozhe(t, slovo)));
   };
   const podkhodPoSlovu = (slovo?: string): Approach | undefined => (slovo ? APPROACHES.find((a) => pokhozhe(a.name, slovo))?.id : undefined);
   return {
