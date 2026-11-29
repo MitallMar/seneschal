@@ -8,6 +8,8 @@ import type { Derevnya } from "../../data/marka/people";
 import type { Gira, SlovoVarianta } from "./weigh";
 import type { Doklad } from "./doklad";
 import type { Predvestie } from "./znanie";
+import type { OtvetNaVopros, Replika } from "./sobranie";
+import type { SporItog } from "./spor";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
 import { postSlovo } from "./derive";
 
@@ -33,9 +35,14 @@ export interface KhronikaZnaniya {
   sobranie: number[]; doklady: Doklad[]; ushi: number[]; dogadki: number[]; raskryto: Ref[]; lyudi: string[]; pristrastiya: string[]; pometki: string[];
   predvestie: Predvestie; uUshey: number;
 }
+// Собрание совета (И37в): слово советников; споры, что решены при всех; споры, где участники сошлись сами; вопросы права; правка рамки.
+// byl — собрание было: Сенешаль не в отлучке; zhdut — споров в очереди, что на это собрание не поместились.
+export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number }
+// vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
 export interface KhronikaMesyatsa {
   god: number; mesyats: number; styk: Ref[]; plan: { zapis: Ref; dela: PlanDela[]; zaGlavnogo?: PersonId }; dekady: KhronikaDekady[];
   stol: Razygrano[]; zhdutStola: number; konets: Ref[]; byudzhet: Ritm["mesyats"]; tikhiy: boolean; zametki: string[]; znanie: KhronikaZnaniya;
+  sobranie: KhronikaSobraniya; vKontse: Ref[]; avtoritetBylo: number;
 }
 
 // ---------- слова для текста и журнала ----------

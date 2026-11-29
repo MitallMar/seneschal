@@ -15,6 +15,18 @@ import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type 
 import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
+import { NAKAZY, type NakazId } from "../../data/marka/ramka";
+import { STATE_WORDS } from "../../data/conditions";
+import { VOICE_NAKAZ } from "../../data/marka/voices";
+import { isNotable } from "../portrait";
+import { portretOf, razvernut } from "./people";
+import { mesyatsevDoSroka, zapasSlovo } from "./derive";
+import { slovoVarianta } from "./weigh";
+import type { Zheton } from "./state";
+import type { Spor, SporOtvet } from "./spor";
+import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
+import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
+import type { ObmenOtvet, ObmenVopros } from "./obmen";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
 export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true }
@@ -32,7 +44,23 @@ export interface Igrok {
   proverit(m: Marka, shag: Shag, mozhno: { o: PersonId; pochemu: string }[]): PersonId[];
   // что из заданного игроком не сработало — для взгляда дизайнера
   zametki: string[];
+  // Собрание и рамка (И37в). Где игрок молчит — метода нет, — решает Сенешаль-автомат (sovetAvtomata).
+  // спор на собрании: взять сторону, третий путь, отдать совету или отложить; otsenki — весы Сенешаля по вариантам карточки
+  spor?(m: Marka, shag: Shag, s: Spor, otsenki: Otsenka[]): SporOtvet;
+  // вопрос права: делай, не делай, покажи прежде, сам займусь
+  voprosPrava?(m: Marka, shag: Shag, v: VoprosPrava): OtvetPrava;
+  // рамка: наказы, надзор, милость, права и просьбы о сроке жетонов — после слова советников и споров
+  ramka?(m: Marka, shag: Shag, v: RamkaVopros): RamkaOtvet;
+  // должник не вернул долг: простить или взыскать
+  dolzhnik?(m: Marka, shag: Shag, z: Zheton): "prostit" | "vzyskat";
+  // советник ослушался, и это вскрылось: что с ним делать
+  oslushnik?(m: Marka, shag: Shag, v: Vskrylos): Oslushniku;
+  // обмен в деле у стороны: о чём просить и брать ли без встречного; null — не просить
+  obmen?(m: Marka, shag: Shag, v: ObmenVopros): ObmenOtvet | null;
 }
+// Что игрок видит, когда правит рамку: что сказали советники и о сроке каких жетонов можно просить.
+export interface RamkaVopros { repliki: Replika[]; mozhnoSdvinut: Zheton[] }
+export type SovetIgroka = Required<Pick<Igrok, "spor" | "voprosPrava" | "ramka" | "dolzhnik" | "oslushnik" | "obmen">>;
 
 // ---------- места дела ----------
 // Угодья деревни: места, которые ведёт её староста или мастер, что в ней живёт (6.1: «одна деревня и её угодья»).
@@ -87,11 +115,54 @@ export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
 const giraUznat = (v: CardVariant): number => (v.outcome.znanie ? B.marka.avtomatUznat : 0);
 const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v);
 
+// ---------- Сенешаль-автомат на собрании (И37в) ----------
+// Спор: берёт сторону того, чей вариант ему больше по душе, — с той же гирей «дело идёт»; третий путь — если он заметно лучше обоих; если спорящие
+// для него равны — отдаёт спор совету. Вопрос права: по душе — «делай», против души — «не делай», всё равно — «покажи прежде». Рамка: один наказ в месяц
+// советнику, что сказал о беде, пока авторитета хватает; надзор — за тем, чьё «прячет» вскрылось; просит о сроке малого слова, что под угрозой в этом месяце.
+// Должника прощает или взыскивает по натуре; ослушника — тоже. В обмене просит то, чего не хватает, и встречное принимает: авторитет дороже.
+export function sovetAvtomata(): SovetIgroka {
+  const zhyostok = (m: Marka): boolean => { const s = razvernut(m, m.seneschal.kto).signs; return isNotable(Math.max(0, s.zhestkost)) || isNotable(Math.max(0, s.poryadok)); };
+  return {
+    spor(m, _shag, s, otsenki) {
+      const tsena = (i: number): number => otsenki[i].tyaga + giraDela(otsenki[i].variant), storony = s.storony.map((x) => ({ x, v: tsena(x.o.i) })).sort((a, b) => b.v - a.v);
+      const drugie = otsenki.map((o) => o.i).filter((i) => !s.storony.some((x) => x.o.i === i)).map((i) => ({ i, v: tsena(i) })).sort((a, b) => b.v - a.v)[0];
+      if (drugie && drugie.v - storony[0].v >= B.marka.avtomatTretiyPut) return { kak: "tretiy", i: drugie.i };
+      if (storony[0].v - storony.at(-1)!.v < B.marka.avtomatSporVsyoRavno) return { kak: "sami" };
+      return { kak: "rassudit", za: storony[0].x.kto };
+    },
+    voprosPrava(_m, _shag, v) {
+      const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + giraDela(v.card.variants[v.variant]));
+      return slovo === "po_dushe" ? "delay" : slovo === "vsyo_ravno" ? "pokazhi" : "ne_delay";
+    },
+    ramka(m, _shag, v) {
+      const out: RamkaOtvet = {};
+      const oBede = v.repliki.find((r) => !!VOICE_NAKAZ[r.tema] && NAKAZY.some((n) => n.id === VOICE_NAKAZ[r.tema]) && !m.ramka.nakazy.some((n) => n.komu === r.kto));
+      if (oBede && m.avtoritet >= B.marka.avtomatNakazPri) out.nakazy = [{ komu: oBede.kto, nakaz: VOICE_NAKAZ[oBede.tema] as NakazId }];
+      const pryachet = m.sovet.map((x) => x.kto).find((id) => !!id && !!m.zapisi.lyudi[id]?.pristrastie && portretOf(m, id).voice.bias === "pryachet" && !m.ramka.nadzor.some((n) => n.za === id));
+      const smotrit = pryachet ? m.sovet.find((x) => !!x.kto && x.kto !== pryachet && (x.post === "pisar" || x.post === "klyuchnik"))?.kto : undefined;
+      if (pryachet && smotrit && m.ramka.nadzor.length < B.marka.nadzorDo) out.nadzor = [{ kto: smotrit, za: pryachet }];
+      const sdvinut = v.mozhnoSdvinut.filter((z) => z.sostoyanie === "ugroza" && z.slovo === "maloe" && mesyatsevDoSroka(m, z) === 0).map((z) => z.id);
+      if (sdvinut.length) out.sdvinut = sdvinut;
+      return out;
+    },
+    dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
+    oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
+    obmen(m, _shag, v) {
+      // пока прежний долг этой стороне лежит на дорожке, второй раз не просит
+      if (m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === v.storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"))) return null;
+      const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
+      // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
+      return nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat") ? { chto: nuzhno.chto } : null;
+    },
+  };
+}
+
 export function avtomat(semya: string): Igrok {
   const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/автомат/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}/${sloy}`);
   return {
     name: "Сенешаль-автомат",
     zametki: [],
+    ...sovetAvtomata(),
     plan(m, v) {
       const rng = new Rng(`${semya}/автомат/план/${v.nMesyatsa}`), dostupny = delaMesyatsa(m), dela: PlanOtvet["dela"] = [], svobodny = [...v.dekady];
       const postavit = (dekada: number, delo: DealId, mesto?: DeckPlace) => {

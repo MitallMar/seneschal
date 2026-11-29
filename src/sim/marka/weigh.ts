@@ -89,6 +89,8 @@ export function otsenit(m: Marka, id: PersonId, card: DeckCard, ctx: VesyCtx = {
     const metki = variant.likes.map((like) => vkladMetki(m, id, like, c)), n = Math.max(1, metki.length);
     const giri: Gira[] = metki.map((g) => ({ chto: g.chto, v: g.v / n }));
     for (const h of variant.derzhit ?? []) giri.push({ chto: `держит ${holdName(h)}`, v: -Math.max(0, B.marka.derzhitBaza + uderzhka(m, id, h, c)) });
+    // запрет Сенешаля на это дело — ответ «не делай» на вопрос права (24.3): сделать против — вариант держит «правило»
+    if (m.ramka.zaprety?.some((x) => x.kto === id && x.card === card.id && x.variant === i)) giri.push({ chto: "держит правило: запрет Сенешаля", v: -Math.max(0, B.marka.derzhitBaza + uderzhka(m, id, "pravilo", c)) });
     for (const nakaz of nakazy) {
       const pravilo = uderzhka(m, id, "pravilo", c);
       if (protivNakaza(nakaz, variant, c)) giri.push({ chto: `держит правило: наказ «${nakaz.name}»`, v: -Math.max(0, B.marka.derzhitBaza + pravilo) });

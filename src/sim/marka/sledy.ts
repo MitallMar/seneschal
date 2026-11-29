@@ -100,6 +100,9 @@ interface Leglo { kanal: Channel; nositel: Sled["nositel"]; yasnost: Clarity; gd
 // Советник сферы для доклада: кто из дела сидит в совете; нет — тот, чей помощник в деле; нет — кто ведёт место. О себе советник не докладывает (17).
 function dokladchik(m: Marka, s: NovyySled): PersonId | undefined {
   const lyudi = s.lyudi ?? [], mesto = s.mesto && s.mesto in m.mesta ? m.mesta[s.mesto as DeckPlace] : undefined;
+  // надзор (25.3): кто смотрит за делами человека, тот и несёт следы из его сферы в свой доклад — со своим пристрастием
+  const nadzor = s.o ? m.ramka.nadzor.find((x) => x.za === s.o)?.kto : undefined;
+  if (nadzor && zhiv(chelovek(m, nadzor))) return nadzor;
   const sovetniki = [...lyudi.filter((id) => !!seatOf(m, id)), ...lyudi.map((id) => helperOf(m, id)?.kto), ...(mesto?.vedut.filter((id) => !!seatOf(m, id)) ?? [])];
   return sovetniki.find((id): id is PersonId => !!id && id !== s.o && zhiv(chelovek(m, id)));
 }

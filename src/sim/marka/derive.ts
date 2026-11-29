@@ -4,7 +4,7 @@ import type { C3Post } from "../../data/deck";
 import { C3_POSTS, DOLZHNOSTI_PO_RODU } from "../../data/deck";
 import { STATE_WORDS } from "../../data/conditions";
 import { GOD, KALENDAR, NOV, STOYLO, STRADA, srokMesyats, type Pora } from "../../data/marka/calendar";
-import type { Derevnya } from "../../data/marka/people";
+import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { FAME } from "../../data/marka/sides";
 import { PLACE_STEPS } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
@@ -99,13 +99,44 @@ export function smotr(m: Marka): { nadoLyudey: number; nadoKonnykh: number; estL
 const SCHYOT = ["ни одного", "один", "двое", "трое", "четверо", "пятеро", "шестеро"], IZ = ["", "одного", "двух", "трёх", "четырёх", "пяти", "шести"];
 const skolko = (n: number): string => SCHYOT[n] ?? String(n);
 const iz = (n: number): string => IZ[n] ?? String(n);
-// Примерка жетона к состоянию: хватит ли к сроку, и причина словом (svyazi.md, 32.3). Пока правило есть у смотра; у остальных видов — в И37в: null.
+// Примерка жетона к состоянию: хватит ли к сроку, и причина словом (svyazi.md, 32.3). null — примерять нечем или рано.
+// Состояние — примеряется всегда: люди к смотру, жрец, укрытие деревни, гость на месте. Уплата и руки — когда срок близко (И37в): дохода и занятости рук
+// вперёд движок ещё не считает (хозяйство месяца — И37г), и «хватит ли к торгу» в ледоход было бы гаданием. Воздержание сходится, пока его не нарушил исход карточки.
+// Чужое слово Сенешалю не примеряется: его закрывает или срывает должник (32.4).
 export function primerit(m: Marka, z: Zheton): { khvatit: boolean; prichina?: string } | null {
-  if (z.vid !== "lyudi_k_smotru") return null;
-  const s = smotr(m);
-  if (s.estLyudey < s.nadoLyudey) return { khvatit: false, prichina: `людей ${skolko(s.estLyudey)} из ${iz(s.nadoLyudey)}` };
-  if (s.estKonnykh < s.nadoKonnykh) return { khvatit: false, prichina: `конных ${skolko(s.estKonnykh)} из ${iz(s.nadoKonnykh)}` };
-  return { khvatit: true };
+  if (z.slovo === "chuzhoe") return null;
+  const net = (prichina: string) => ({ khvatit: false, prichina }), da = { khvatit: true };
+  // о жетоне сказала карточка: её слово сильнее примерки по состоянию
+  if (z.poKartochke) return z.poKartochke === "tsel" ? da : net(z.prichina ?? "под угрозой");
+  if (z.vid === "lyudi_k_smotru") {
+    const s = smotr(m);
+    if (s.estLyudey < s.nadoLyudey) return net(`людей ${skolko(s.estLyudey)} из ${iz(s.nadoLyudey)}`);
+    return s.estKonnykh < s.nadoKonnykh ? net(`конных ${skolko(s.estKonnykh)} из ${iz(s.nadoKonnykh)}`) : da;
+  }
+  if (z.vid === "zhrets_k_pokosu") return estZhrets(m) ? da : net("жреца в марке нет");
+  if (z.vid === "slovo_derevnyam") return da;
+  const derevnya = "storona" in z.komu && (z.komu.storona === "nizhnyaya" || z.komu.storona === "verkhnyaya") ? z.komu.storona : undefined;
+  if (z.vid === "ukrytie_k_sroku") return derevnya ? (m.kromka.ukrytie[derevnya] !== "net" ? da : net("тына нет")) : null;
+  if (z.vid === "mesto_gostyu") {
+    const gost = "chelovek" in z.komu ? z.komu.chelovek : undefined;
+    return gost ? (m.sovet.some((s) => s.kto === gost || s.pomoshchniki.includes(gost)) ? da : net("гость без места")) : null;
+  }
+  if (!srokBlizko(m, z)) return null;
+  if (z.zakryt.includes("uplata")) {
+    const n = z.nado ?? {};
+    // рост платят после подати: что останется от серебра и добра, когда урок уйдёт палате
+    const podat = z.vid === "rost_zaimodavtsu" ? m.zhetony.filter((x) => x.vid === "podat" && zhetonLezhit(x) && srokBlizko(m, x)).reduce((a, x) => a + (x.nado?.monet ?? 0), 0) : 0;
+    const est = Math.round(poDokladu(m, "serebro")) + dobroMonet(m) - podat;
+    if (n.monet && est < n.monet) return net(`серебра и добра ${Math.max(0, est)} мон. из ${n.monet}`);
+    if (n.seno && m.khozyaystvo.seno < n.seno) return net(`сена ${Math.round(m.khozyaystvo.seno)} воз. из ${n.seno}`);
+    if (n.khleb && m.khozyaystvo.khleb < n.khleb) return net(`хлеба ${Math.round(m.khozyaystvo.khleb)} пуд. из ${n.khleb}`);
+    return n.monet || n.seno || n.khleb ? da : null;
+  }
+  if (z.zakryt.includes("ruki")) {
+    const svobodnykh = Math.max(...DEREVNI.map((x) => rukiDerevni(m, x).svobodnykh));
+    return svobodnykh >= B.marka.zhetonRuk ? da : net(`свободных рук ${svobodnykh} из ${B.marka.zhetonRuk}`);
+  }
+  return z.zakryt.includes("vozderzhanie") ? da : null;
 }
 // Дорожка года — двенадцать месяцев вперёд от нынешнего: календарь (в первый месяц поры) и жетоны, чей срок выходит в этом месяце (svyazi.md, 31).
 export interface MesyatsDorozhki { god: number; mesyats: number; pora: Pora; kalendar: string[]; zhetony: Zheton[] }
