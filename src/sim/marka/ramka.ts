@@ -90,6 +90,7 @@ export function pravitRamku(m: Marka, o: RamkaOtvet, pomnit: Pomnit, zametki: st
     const bylo = m.ramka.prava[id];
     if (!PRAVA.some((p) => p.id === id) || bylo === stupen) continue;
     m.ramka.prava[id] = stupen;
+    (m.ramka.otvetila ??= []).push({ pravo: id, s: n });
     out.push({ stroka: 12, text: `право «${pravoDef(id).name}» — «${pravoStepName(stupen)}» (было «${pravoStepName(bylo)}»)` });
     // дать право — добро тому, кому по душе воля; забрать — обида гордому и честолюбивому; людям порядка — всё равно (25.1)
     const dal = STUPENI.indexOf(stupen) < STUPENI.indexOf(bylo);

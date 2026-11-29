@@ -9,7 +9,7 @@ import type { Usl } from "../../data/conditions";
 import { STATE_WORDS } from "../../data/conditions";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { workDef } from "../../data/marka/places";
-import { PRAVA, krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
+import { NAKAZY, PRAVA, krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
 import { pravoKartochki, vtoroePravo } from "../../data/marka/razmetka";
 import { tokenDef } from "../../data/marka/tokens";
 import {
@@ -24,7 +24,7 @@ import { portretOf, razvernut } from "./people";
 import { isNotable, polesOf } from "../portrait";
 import { sprosit } from "./ask";
 import { postSlovo, smotr, srokBlizko, zhetonLezhit } from "./derive";
-import { otsenit, type Otsenka } from "./weigh";
+import { otsenit, poNakazu, protivNakaza, type Otsenka } from "./weigh";
 import { naMeste, nesyotNaStol, trataNaStol } from "./resolve";
 import { pozvat } from "./collect";
 import { sopernikOf } from "./doklad";
@@ -33,9 +33,9 @@ import { srokText } from "./zhetony";
 // Реплика: кто говорит (govorit — помощник за советника, которого нет), о чём, с какой позиции и каким голосом. card и variant — карточка-анонс и вариант,
 // который он выбрал бы сам; pravo — он просит, потому что вариант выходит за его право: это вопрос права (24.3). bezStrok — строк к теме нет: названа тема.
 // povod — почему спрашивает (И37в2): вариант за его правом или крупная трата; дело задевает чужое право; характер — спрашивает о крупном и в своём праве.
-export type PovodVoprosa = "za_pravom" | "chuzhoe" | "kharakter";
+export type PovodVoprosa = "za_pravom" | "chuzhoe" | "kharakter" | "pervoe";
 export const POVODY_VOPROSA: Record<PovodVoprosa, string> = {
-  za_pravom: "вариант за его правом", chuzhoe: "дело задевает чужое право", kharakter: "крупное — спрашивает и в своём праве",
+  za_pravom: "вариант за его правом", chuzhoe: "дело задевает чужое право", kharakter: "крупное — спрашивает и в своём праве", pervoe: "первое крупное дело своего рода",
 };
 export interface Replika {
   kto: PersonId; govorit: PersonId; tema: string; poz: VoicePos; text: string; zapis: Ref; card?: string; variant?: number; pravo?: PravoDef["id"]; povod?: PovodVoprosa;
@@ -93,6 +93,12 @@ function uzheSprashival(m: Marka, kto: PersonId, card: DeckCard): boolean {
   return m.zhurnal.some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === "vopros_prava" && z.metki.includes(card.id) && !!z.kto["советник"]?.includes(kto)
     && seychas - nomerMesyatsa(z.kogda) < B.marka.voprosPravaPovtor);
 }
+// Рамка уже ответила этому советнику по роду дел (И37в4): ответом на вопрос права, правкой права — или наказом, который говорит об этом варианте: за него или против.
+function ramkaOtvetila(m: Marka, kto: PersonId, pravo: PravoDef, o: Otsenka, card: DeckCard): boolean {
+  if (m.ramka.otvetila?.some((x) => x.pravo === pravo.id && (!x.kto || x.kto === kto))) return true;
+  const nakaz = m.ramka.nakazy.find((x) => x.komu === kto), def = nakaz ? NAKAZY.find((x) => x.id === nakaz.nakaz) : undefined;
+  return !!def && (protivNakaza(def, o.variant, { card }) || poNakazu(def, o.variant));
+}
 function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
   const por = portretOf(m, kto), bias = por.voice.bias, signs = razvernut(m, kto).signs;
   for (const id of t.anons) {
@@ -112,6 +118,9 @@ function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
       const cherty = razvernut(m, kto).traits.map((x) => x.id), poslushen = cherty.includes(CHERTA_SPRASHIVAET) || isNotable(Math.max(0, -signs.smelost));
       const volen = cherty.includes(CHERTA_NE_SPRASHIVAET) || isNotable(Math.max(0, signs.smelost)) || isNotable(Math.max(0, -signs.poryadok));
       if (krupnoe(o.variant.outcome) && poslushen && !volen) return { poz: "prosit", card, o, pravo: r.pravo ?? pravoDolzhnosti(s), povod: "kharakter" };
+      // первое крупное дело своего рода (И37в4): совет новый — пока рамка по этому роду ему не ответила, советник спрашивает, как Сенешаль на такое смотрит
+      const rod = r.pravo ?? pravoDolzhnosti(s);
+      if (krupnoe(o.variant.outcome) && !cherty.includes(CHERTA_NE_SPRASHIVAET) && !ramkaOtvetila(m, s.kto!, rod, o, card)) return { poz: "prosit", card, o, pravo: rod, povod: "pervoe" };
     }
     if (stroka) return { poz: "predlagaet", card, o, stroka };
   }
@@ -240,7 +249,8 @@ export interface VoprosPrava { kto: PersonId; card: DeckCard; variant: number; p
 export interface OtvetNaVopros { v: VoprosPrava; otvet: OtvetPrava; zapis: Ref }
 // Почему спрашивает — словами для строки собрания: чужое право названо, характер — «о крупном».
 const povodText = (v: VoprosPrava): string =>
-  v.povod === "chuzhoe" ? ` — задевает право «${v.pravo.name}» (${v.pravo.chyo.length ? v.pravo.chyoText : "ничьё"})` : v.povod === "kharakter" ? " — дело крупное, без слова Сенешаля не берётся" : "";
+  v.povod === "chuzhoe" ? ` — задевает право «${v.pravo.name}» (${v.pravo.chyo.length ? v.pravo.chyoText : "ничьё"})` : v.povod === "kharakter" ? " — дело крупное, без слова Сенешаля не берётся"
+    : v.povod === "pervoe" ? ` — первое такое дело: как Сенешаль смотрит на «${v.pravo.name}»` : "";
 export function otvetitNaVopros(m: Marka, v: VoprosPrava, otvet: OtvetPrava): OtvetNaVopros {
   const variant = v.card.variants[v.variant].text, kto = v.kto, stroki: { stroka: number; text: string }[] = [];
   const zapis = zapisat(m, {
@@ -256,6 +266,8 @@ export function otvetitNaVopros(m: Marka, v: VoprosPrava, otvet: OtvetPrava): Ot
     stroki.push({ stroka: 12, text: "Сенешаль взял дело на себя: созреет — ляжет к нему" });
     if (v.card.kind === "epizod" && v.card.delo) { m.seneschal.plan.push({ dekada: 0, delo: v.card.delo, iz: zapis }); stroki.push({ stroka: 25, text: "дело встанет в план" }); }
   }
+  // любой ответ — ответ рамки по этому роду дел этому советнику: о первом крупном деле рода он больше не спросит (И37в4)
+  (m.ramka.otvetila ??= []).push({ pravo: v.pravo.id, kto, s: zapis });
   m.zhurnal.at(-1)!.izmenilos.push(...stroki);
   return { v, otvet, zapis };
 }
