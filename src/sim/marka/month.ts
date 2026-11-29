@@ -1,9 +1,11 @@
-// Часы месяца (задача И37а; замысел — docs/design/svyazi.md, раздел 4): стык месяцев → собрание (пока только план) → три декады по три отрезка → стык декад → конец месяца.
+// Часы месяца (задача И37а; замысел — docs/design/svyazi.md, раздел 4): стык месяцев → собрание совета и план → три декады по три отрезка → стык декад → конец месяца.
 // На каждом отрезке четыре шага: созревает (сборщик) → окно (что созрело там, где Сенешаль) → игрок выбирает один эпизод и решает его → остальное разыгрывается само.
 // Игрок ходит раньше скрытого слоя: его решение действует на скрытое того же отрезка. Слой знания (И37б; svyazi.md, 13–19 и 27) стоит в часах так: на собрании —
 // «вид» советников; в начале декады — осмотр мест дела и ядро дела (книги, суд); на отрезке — эпизоды из следов, молва и жалобы там, где Сенешаль; на стыке декад —
-// нити кладут следы, молва шагает, невзятое гаснет, тайны утекают; в конце месяца — доклады, записи, пометки «проверить». Чего ещё нет — реплики, споры собрания
-// и жетоны (И37в), нити, силы, кромка, хозяйство месяца и дворы (И37г) — в часах стоит местом, куда оно встанет.
+// нити кладут следы, молва шагает, невзятое гаснет, тайны утекают; в конце месяца — доклады, записи, пометки «проверить». Собрание, рамка, жетоны и авторитет
+// (И37в; svyazi.md, 22–26 и 31–34): на собрании — слово советников, споры и вопросы права, правка рамки; в первый отрезок декады — обмен со стороной дела;
+// на стыке декад — примерка жетонов и те, чей срок вышел; в конце месяца — вскрывшиеся ослушания, стол, «оказался прав» и дела, что пролежали дольше срока.
+// Чего ещё нет — нити, силы, кромка, хозяйство месяца и дворы (И37г) — в часах стоит местом, куда оно встанет.
 import type { DealId, DeckPlace, Outside } from "../../data/deck";
 import { DEALS, cardById } from "../../data/deck";
 import { DELO_DOMA, dealDef } from "../../data/marka/deals";
@@ -28,6 +30,22 @@ import { dostavit, gromkoe, osmotr, prinyatZhaloby, stykSledov, ukhoNaSluzhbe, u
 import { dogadatsya, epizodyZnaniya, mozhnoProverit, pometit, poSledu, predvestie, vstretil, zhdutProverki } from "./znanie";
 import { dolozhit, vskrytoSlovo, vskrytPristrastiya } from "./doklad";
 import { stykUtechek } from "./utechki";
+import { otsenit } from "./weigh";
+import { iskhodDobryy } from "./doklad";
+import { zapis } from "./journal";
+import { pravoDef } from "../../data/marka/ramka";
+import { zapomnit } from "./outcome";
+import { sobratSpory } from "./collect";
+import { sgnilo } from "./resolve";
+import { reshitDolzhnika, stykZhetonov } from "./zhetony";
+import { avtoritetHod } from "./avtoritet";
+import { mozhnoProsit, pravitRamku, reshitOslushnika, vskrytNarusheniya } from "./ramka";
+import { otvetitNaVopros, slovoSovetnikov, voprosyPrava } from "./sobranie";
+import { reshitSpor, sobratSpor, soshlis, soshlisSami, tretiPuti, type SporItog, type SporOtvet } from "./spor";
+import { obmenVopros, obmenyat, storonaDela } from "./obmen";
+import { deloIdyot, sovetAvtomata, type SovetIgroka } from "./player";
+import type { KhronikaSobraniya } from "./events";
+import type { PersonId } from "./state";
 
 const deloName = (id: DealId): string => DEALS.find((d) => d.id === id)!.name;
 // Какой по счёту месяц партии: первый — месяц старта.
@@ -54,9 +72,62 @@ function stykMesyatsev(m: Marka): Ref[] {
   return [zapisat(m, { chto: { rod: "bez_kartochki", vid: "styk_mesyatsev" }, text, reshal: { kto: "nikto" }, vidimost: "na_vidu", izmenilos: stroki })];
 }
 
-// ---------- собрание: пока только план (4.2; 22.1, пункт 4) ----------
+// ---------- собрание совета (4.2; 22–24) ----------
+// Где игрок молчит, решает Сенешаль-автомат: у файла выборов и у тестовых игроков методов собрания может не быть.
+const sovetIgroka = (igrok: Igrok): SovetIgroka => {
+  const a = sovetAvtomata();
+  return {
+    spor: igrok.spor ?? a.spor, voprosPrava: igrok.voprosPrava ?? a.voprosPrava, ramka: igrok.ramka ?? a.ramka,
+    dolzhnik: igrok.dolzhnik ?? a.dolzhnik, oslushnik: igrok.oslushnik ?? a.oslushnik, obmen: igrok.obmen ?? a.obmen,
+  };
+};
+const pomnit = (m: Marka) => (u: PersonId, kto: PersonId, znak: "dobro" | "obida", chto: string, s: Ref): string => zapomnit(m, u, kto, znak, chto, s);
+const pomnitSeneshalyu = (m: Marka) => (u: PersonId, znak: "dobro" | "obida", chto: string, s: Ref): string => zapomnit(m, u, m.seneschal.kto, znak, chto, s);
+// Слово советников → споры и вопросы права → рамка (22.1). Споров и вопросов — до marka.sobranieSporovDo, в тихий месяц — одно: сперва споры, что ждут
+// в очереди стола, потом карточки, чьё место — собрание, потом вопросы права. Сенешаль в отлучке — собрания нет: споры ждут, рамка стоит прежняя.
+function sovet(m: Marka, igrok: Igrok, schyot: { n: number }): KhronikaSobraniya {
+  const out: KhronikaSobraniya = { byl: !m.seneschal.poezdka, repliki: [], spory: [], soshlis: [], voprosy: [], zhdut: 0 };
+  if (!out.byl) { out.zhdut = m.stol.filter((d) => d.naSobranie).length; return out; }
+  const sv = sovetIgroka(igrok), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya }, sen = m.seneschal.kto;
+  out.repliki = slovoSovetnikov(m);
+  let byudzhet = m.ritm.tikhiy ? 1 : B.marka.sobranieSporovDo;
+  const rassudit = (s: NonNullable<ReturnType<typeof sobratSpor>>): SporItog => {
+    const otsenki = otsenkiSeneshalya(m, s.ev);
+    let otvet: SporOtvet = sv.spor(m, shag, s, otsenki);
+    // ответ не к этому спору — сторона не участник, вариант уже назван кем-то — решает автомат
+    const goden = otvet.kak === "rassudit" ? s.storony.some((x) => x.kto === (otvet as { za: PersonId }).za) : otvet.kak !== "tretiy" || tretiPuti(s).includes(otvet.i);
+    if (!goden) { igrok.zametki.push(`собрание, спор «${s.ev.card.name}»: такого ответа нет — решил автомат`); otvet = sovetAvtomata().spor(m, shag, s, otsenki); }
+    m.ritm.mesyats.vidimykh++;
+    return reshitSpor(m, s, otvet, igrok, shag);
+  };
+  for (const d of m.stol.filter((x) => x.naSobranie).sort((a, b) => schyotKogda(a.polozheno) - schyotKogda(b.polozheno) || a.id - b.id)) {
+    if (byudzhet <= 0) break;
+    const s = sobratSpor(m, sobytieIzOcheredi(m, d), d);
+    // спорить уже некому — дело ждёт стола, как всякое
+    if (!s) { delete d.naSobranie; continue; }
+    out.spory.push(rassudit(s)); byudzhet--;
+  }
+  for (const ev of byudzhet > 0 ? sobratSpory(m, ryad(m, "собрание"), schyot, byudzhet) : []) {
+    const s = sobratSpor(m, ev);
+    // спорить некому — карточка идёт своим чередом; участники хотят одного — сошлись, Сенешаля не спрашивают
+    if (!s) { out.soshlis.push(reshitSamo(m, ev, true)); continue; }
+    if (soshlis(s)) { out.soshlis.push(soshlisSami(m, s)); continue; }
+    out.spory.push(rassudit(s)); byudzhet--;
+  }
+  for (const r of voprosyPrava(out.repliki)) {
+    if (byudzhet <= 0) break;
+    const card = cardById(r.card!), v = { kto: r.kto, card, variant: r.variant!, pravo: pravoDef(r.pravo!), otsenki: otsenit(m, sen, card, { card }) };
+    out.voprosy.push(otvetitNaVopros(m, v, sv.voprosPrava(m, shag, v))); byudzhet--;
+  }
+  const n = pravitRamku(m, sv.ramka(m, shag, { repliki: out.repliki, mozhnoSdvinut: mozhnoProsit(m) }), pomnit(m), igrok.zametki);
+  if (n) out.ramka = n;
+  out.zhdut = m.stol.filter((d) => d.naSobranie).length;
+  return out;
+}
+
+// ---------- план (4.2; 22.1, пункт 4) ----------
 // Три дела по декадам, кто едет с Сенешалем, кто за главного. Сенешаль в долгой поездке — собрания нет: план — её декады.
-function sobranie(m: Marka, igrok: Igrok): KhronikaMesyatsa["plan"] {
+function planMesyatsa(m: Marka, igrok: Igrok): KhronikaMesyatsa["plan"] {
   const s = m.seneschal, dolzhen = s.plan.filter((p) => p.dekada === 0), dostupny = delaMesyatsa(m).map((d) => d.id), dela: PlanDela[] = [];
   const vPoezdke = s.poezdka ? Math.min(DEKAD, s.poezdka.ostalos) : 0;
   for (let d = 1; d <= vPoezdke; d++) dela.push({ dekada: d, delo: s.poezdka!.delo, sNim: [...s.sNim] });
@@ -130,7 +201,7 @@ function otklik(m: Marka, gde: GdeSeneshal, rng: Rng): Ref | null {
 
 // ---------- отрезок: четыре шага (4.3) ----------
 // bylo — сколько следов и записей было до начала декады: что дошло при приезде (осмотр, ядро дела), печатается с первым отрезком.
-function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }, pervyyVDekade: boolean, bylo: Schyot, zn: KhronikaZnaniya): KhronikaOtrezka {
+function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }, pervyyVDekade: boolean, bylo: Schyot, zn: KhronikaZnaniya, plan: PlanDela): KhronikaOtrezka {
   const shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya }, khr: KhronikaOtrezka = {
     kogda: { ...m.vremya }, gde: [...gde.mesta, ...gde.vne], delo: gde.delo as DealId, razygrano: [], stroki: [], sborshchik: [], tikho: false, sledy: [], doshlo: [],
   };
@@ -145,6 +216,9 @@ function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }
   if (pervyyVDekade && yadro) khr.stroki.push(zapisat(m, { chto: { rod: "bez_kartochki", vid: "yadro_dela" }, text: `ядро дела «${deloName(gde.delo as DealId)}»: ${yadro}`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: m.seneschal.gde, metki: [gde.delo] }));
   const echo = otklik(m, gde, ryad(m, "отклик"));
   if (echo) khr.stroki.push(echo);
+  // обмен — ядро дел у сторон (34): в первый отрезок Сенешаль может просить у стороны; что она кладёт встречным — по доверию
+  const storona = pervyyVDekade ? storonaDela(plan) : undefined, obmen = storona ? obmenVopros(m, storona) : null, prosit = obmen ? sovetIgroka(igrok).obmen(m, shag, obmen) : null;
+  if (obmen && prosit) { const n = obmenyat(m, obmen, prosit); if (n) khr.stroki.push(n); else igrok.zametki.push("обмен без встречного: авторитета нет — сторона не дала"); }
   // 2. окно: от нуля до трёх эпизодов; больше трёх — три с самой высокой ставкой, остальное идёт как невыбранное (6.3)
   const okno = sbor.sobytiya.filter((ev) => vOkno(ev, gde)).sort((a, b) => stavka(b) - stavka(a) || b.ves.v - a.ves.v || a.n - b.n).slice(0, B.marka.oknoDo);
   m.ritm.mesyats.epizodov += okno.length;
@@ -170,7 +244,7 @@ const schyotSledov = (m: Marka): Schyot => ({ sledov: m.sledy.length, doshlo: m.
 // ---------- стык декад (4.4) ----------
 // «Выше»: условие подъёма на стол (10.3). Дело, которое не ждёт, приходит сейчас: его решает советник сферы или оставленный за главного (6.4, 6.5).
 // Отложенные исходы: чьё условие сошлось. Память и поправки весов гаснут по срокам; слёгший встаёт. Счёт декад у нитей и доставка следов — И37г и И37б.
-function stykDekad(m: Marka): { zapisi: Ref[]; sledy: number[]; pogasli: number[] } {
+function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; pogasli: number[] } {
   const out: Ref[] = [], seychas = schyotKogda(m.vremya), { god, mesyats, dekada } = m.vremya, bylo = schyotSledov(m);
   for (const z of m.zhurnal.filter((x) => x.kogda.god === god && x.kogda.mesyats === mesyats && x.kogda.dekada === dekada)) {
     if (z.chto.rod !== "kartochka" || z.reshal.kto !== "chelovek" || z.vidimost === "na_stole" || m.stol.some((d) => d.card === (z.chto.rod === "kartochka" ? z.chto.card : ""))) continue;
@@ -180,6 +254,10 @@ function stykDekad(m: Marka): { zapisi: Ref[]; sledy: number[]; pogasli: number[
     out.push(naStol(m, { ...ev, izZa: [z.n] }, "vyshe", `поднялось на стол: ${card.vyshe ?? "участники не сошлись"}`));
   }
   for (const d of m.stol.filter((x) => !x.zhdyot)) { const n = reshitBezSeneshalya(m, d); if (n) out.push(n); }
+  // жетоны (32.3): примерка — «под угрозой» с причиной; вышел срок — закрыт или сорван; сорвано чужое слово — простить или взыскать, решает Сенешаль
+  const zhetony = stykZhetonov(m, ryad(m, "жетоны")), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya };
+  out.push(...zhetony.zapisi);
+  for (const z of zhetony.dolzhniki) out.push(reshitDolzhnika(m, z, sovetIgroka(igrok).dolzhnik(m, shag, z), pomnitSeneshalyu(m)));
   // следы (4.4, пункт 2): нити кладут следы, знающие болтают, молва шагает, невзятое гаснет; тайны утекают, сведения доходят до сил, своего человека могут заметить
   const sledy = stykSledov(m);
   out.push(...stykUtechek(m, sledy.pogasli));
@@ -236,9 +314,25 @@ function konets(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, lyudiBylo: Map<st
   const shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya, stol: true };
   znanieVKontse(m, igrok, khr, shag, lyudiBylo);
   if (!m.seneschal.poezdka) {
-    const ochered = [...m.stol].sort((a, b) => schyotKogda(a.polozheno) - schyotKogda(b.polozheno) || a.id - b.id).slice(0, B.marka.stolDel);
+    // вскрылось: советник ослушался или пошёл против наказа (25.1, 25.2) — что делать с ослушником, решает Сенешаль
+    for (const v of vskrytNarusheniya(m, pomnit(m))) {
+      khr.vKontse.push(v.s);
+      if (v.chto === "oslushalsya") khr.vKontse.push(reshitOslushnika(m, v, sovetIgroka(igrok).oslushnik(m, shag, v), pomnit(m)));
+    }
+    // споры-пересечения ждут собрания; остальное — стол: до marka.stolDel дел, старые первыми
+    const ochered = m.stol.filter((d) => !d.naSobranie).sort((a, b) => schyotKogda(a.polozheno) - schyotKogda(b.polozheno) || a.id - b.id).slice(0, B.marka.stolDel);
     for (const d of ochered) khr.stol.push(reshitDeloStola(m, d, igrok, shag));
   }
+  // «оказался прав» (33.1): решил против совета, и вышло хорошо — авторитет возвращается
+  for (const x of khr.sobranie.spory.filter((y) => y.protivSoveta && !y.bezVesa)) {
+    const v = zapis(m, x.zapis).vybor, variant = v?.i !== undefined ? x.spor.ev.card.variants[v.i] : undefined;
+    if (variant && (deloIdyot(variant) > 0 || iskhodDobryy(variant.outcome))) {
+      khr.vKontse.push(zapisat(m, { chto: { rod: "bez_kartochki", vid: "okazalsya_prav" }, text: `оказался прав: «${x.spor.ev.card.name}» — решил против совета, и вышло хорошо`, reshal: { kto: "nikto" }, vidimost: "na_vidu", izZa: [x.zapis] }));
+      m.zhurnal.at(-1)!.izmenilos.push(avtoritetHod(m, B.marka.avtPrav, `оказался прав — «${x.spor.ev.card.name}»`, x.zapis));
+    }
+  }
+  // дело, что пролежало на столе дольше срока, решается само и хуже (26)
+  khr.vKontse.push(...sgnilo(m, pomnitSeneshalyu(m)));
   khr.zhdutStola = m.stol.length;
   const b = m.ritm.mesyats;
   const text = `итог месяца: скрытых событий ${b.skrytykh}, эпизодов в окне ${b.epizodov}, выбрано ${b.vybrano}, следов дошло ${b.doshlo}, дел легло на стол ${b.naStole}, ждут стола ${m.stol.length}`;
@@ -254,23 +348,25 @@ export function provestiMesyats(m: Marka, igrok: Igrok): KhronikaMesyatsa {
   const khr: KhronikaMesyatsa = {
     god: m.vremya.god, mesyats: m.vremya.mesyats, styk: stykMesyatsev(m), plan: { zapis: 0, dela: [] }, dekady: [], stol: [], zhdutStola: 0, konets: [],
     byudzhet: { ...m.ritm.mesyats }, tikhiy: !!m.ritm.tikhiy, zametki: [],
+    sobranie: { byl: false, repliki: [], spory: [], soshlis: [], voprosy: [], zhdut: 0 }, vKontse: [], avtoritetBylo: m.avtoritet,
     znanie: {
       sobranie: [], doklady: [], ushi: [], dogadki: [], raskryto: [], lyudi: [], pristrastiya: [], pometki: [], uUshey: 0,
       predvestie: { udarov: 0, sPrichinoy: 0, posleSleda: 0, stroki: [] },
     },
   };
-  khr.plan = sobranie(m, igrok);
-  khr.znanie.sobranie = zamechenoNaSobranii(m);
   const schyot = { n: 0 };
+  khr.sobranie = sovet(m, igrok, schyot);
+  khr.plan = planMesyatsa(m, igrok);
+  khr.znanie.sobranie = zamechenoNaSobranii(m);
   for (let d = 1; d <= DEKAD; d++) {
     m.vremya = { ...m.vremya, dekada: d, otrezok: 1 };
     const bylo = schyotSledov(m), plan = khr.plan.dela.find((p) => p.dekada === d)!, gde = nachatDekadu(m, plan);
     const dek: KhronikaDekady = { dekada: d, plan, otrezki: [], styk: [], sledy: [], pogasli: [] };
     for (let o = 1; o <= OTREZKOV; o++) {
       m.vremya = { ...m.vremya, otrezok: o };
-      dek.otrezki.push(otrezok(m, igrok, gde, schyot, o === 1, o === 1 ? bylo : schyotSledov(m), khr.znanie));
+      dek.otrezki.push(otrezok(m, igrok, gde, schyot, o === 1, o === 1 ? bylo : schyotSledov(m), khr.znanie, plan));
     }
-    const styk = stykDekad(m);
+    const styk = stykDekad(m, igrok);
     dek.styk = styk.zapisi; dek.sledy = styk.sledy; dek.pogasli = styk.pogasli;
     khr.dekady.push(dek);
   }

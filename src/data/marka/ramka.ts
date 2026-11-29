@@ -44,7 +44,7 @@ export const KRUPNOE: { pole: "serebro" | "dvory" | "zheton" | "doverie"; text: 
 ];
 export const SIDE_WORDS: string[] = ["деревня", "деревни", "своя деревня", "нижние", "верхние", "соседи", "служилые", "лесные", "туллы", "храм", "челядь", "совет"];
 export const krupnoe = (o: Omit<CardOutcome, "text">): boolean =>
-  o.serebro === -2 || !!o.dvory || !!o.zheton || !!o.zhetonHod || o.doverie !== undefined || (o.otnosheniya ?? []).some((r) => SIDE_WORDS.includes(r.kto));
+  o.serebro === -2 || !!o.dvory || !!o.zheton || (!!o.zhetonHod && o.zhetonHod.chto !== "tsel") || o.doverie !== undefined || (o.otnosheniya ?? []).some((r) => SIDE_WORDS.includes(r.kto));
 
 // ---------- наказы (25.2) ----------
 // Наказ — направление для одного советника: фильтр на варианты карточек. za — слова «кому по душе», за которые наказ даёт прибавку;

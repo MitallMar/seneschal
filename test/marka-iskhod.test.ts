@@ -320,14 +320,17 @@ test("исход «жетон»: ложится на дорожку со сро�
   const smotr = m.zhetony.find((x) => x.vid === "lyudi_k_smotru")!;
   pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "tsel" } });
   assert.deepEqual([smotr.sostoyanie, smotr.prichina], ["lezhit", undefined]);
-  pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "sorvan" } });
+  // сорвано большое слово Сенешаля (33.1): авторитет −3, расположение воеводы вниз, недоимка в книгу; строка — в ведомость авторитета
+  const sryv = pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "sorvan" } }).join(" | ");
   assert.equal(smotr.sostoyanie, "sorvan");
+  assert.match(sryv, /жетон «люди к смотру» сорван.*авторитет −3 — слово сорвано — «люди к смотру»: стало 7.*недоимка записана в книгу/);
+  assert.deepEqual([m.avtoritet, m.vedomost!.at(-1)!.v], [B.marka.avtoritetStart - B.marka.avtSryvBolshoe, -B.marka.avtSryvBolshoe]);
   // сорван жетон стороне (35.2): срыв большого слова и «на два» двигают ступень доверия сразу, малое слово — шаг мелкого счёта
   assert.equal(m.storony.verkhnyaya, "terpyat");
-  assert.match(pole(m, { zhetonHod: { zheton: "жрец к покосу", chto: "sorvan" } })[0], /сорван; верхняя деревня: доверие — «косятся»/);
+  assert.match(pole(m, { zhetonHod: { zheton: "жрец к покосу", chto: "sorvan" } }).join(" | "), /сорван.*верхняя деревня: доверие — «косятся»/);
   assert.equal(m.storony.verkhnyaya, "kosyatsya");
   pole(m, { zheton: "конь соседу" });
-  assert.match(pole(m, { zhetonHod: { zheton: "конь соседу", chto: "sorvan" } })[0], /соседи: доверие вниз: шаг 1 из 2/);
+  assert.match(pole(m, { zhetonHod: { zheton: "конь соседу", chto: "sorvan" } }).join(" | "), /соседи: доверие вниз: шаг 1 из 2/);
   assert.equal(m.storony.sosedi, "terpyat");
   assert.match(pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "ugroza" } })[0], /на дорожке его нет/);
   // срок, чья пора в этом году уже прошла, — на будущий год

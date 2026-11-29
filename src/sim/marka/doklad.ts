@@ -41,6 +41,8 @@ function ushcherb(o: Omit<CardOutcome, "text">): number {
 }
 const polza = (o: Omit<CardOutcome, "text">): boolean =>
   (o.serebro ?? 0) > 0 || (o.dvory ?? 0) > 0 || o.slovo === 1 || o.likho === -1 || (o.mesto?.v ?? 0) > 0 || (o.ukrytie?.v ?? 0) > 0 || (o.otnosheniya ?? []).some((r) => r.v > 0);
+// Исход добрый: без беды и убытка и с пользой. По нему же считается «оказался прав» — решил против совета, и вышло хорошо (33.1).
+export const iskhodDobryy = (o: Omit<CardOutcome, "text">): boolean => ushcherb(o) === 0 && polza(o);
 const variantOf = (z: Zapis): CardVariant | undefined => (z.chto.rod === "kartochka" && z.vybor?.i !== undefined ? cardById(z.chto.card).variants[z.vybor.i] : undefined);
 const slovoTyazhesti = (t: number): string => TYAZHEST[clamp(t, 0, TYAZHEST.length - 1)];
 
@@ -63,7 +65,7 @@ function svoy(m: Marka, s: Seat, id: PersonId): boolean {
   return id !== s.kto && (pomoshchniki(s).includes(id) || !!rodstvo(m, s.kto!, id) || (!!p.dvor && p.dvor === kto.dvor) || (s.post === "starosta" && p.gde === s.derevnya));
 }
 // Соперник — тот из совета, с кем у него хуже всего, если отношения ниже нуля.
-function sopernik(m: Marka, kto: PersonId): PersonId | undefined {
+export function sopernikOf(m: Marka, kto: PersonId): PersonId | undefined {
   const drugie = m.sovet.map((x) => x.kto).filter((x): x is PersonId => !!x && x !== kto && zhiv(chelovek(m, x))).map((id) => ({ id, v: otnoshenie(m, kto, id) })).sort((a, b) => a.v - b.v)[0];
   return drugie && drugie.v < 0 ? drugie.id : undefined;
 }
@@ -104,7 +106,7 @@ function pereskaz(m: Marka, s: Seat, bias: Bias, z: Zapis, rng: Rng, tema?: Them
       if (poPravde >= 1 && svoy(m, s, reshal)) { nazvan = undefined; if (!tema) t = poPravde - 1; iskazil("poteryal", tema ? "своего не назвал" : "своего не назвал, вину смягчил"); }
       break;
     case "chernit": {
-      const vrag = sopernik(m, kto);
+      const vrag = sopernikOf(m, kto);
       if (vrag && poPravde >= 1 && reshal === vrag && !tema) { t = poPravde + 1; iskazil("pribavil", "вину соперника прибавил"); }
       else if (vrag && poPravde >= 1 && sam && lyudi.includes(vrag)) { nazvan = vrag; iskazil("smenil_litso", "вину перенёс на соперника"); }
       break;
@@ -146,7 +148,7 @@ function sPristrastiem(m: Marka, s: Seat, glavnoe: Bias, sled: Sled): string | u
   const o = sled.o, svoyChelovek = !!o && svoy(m, s, o), poTeme = temaDela(m, s.kto!, sled.zapis > 1 ? zapis(m, sled.zapis) : undefined);
   const bias = poTeme?.bias ?? glavnoe;
   if (poTeme) sled.poTeme = poTeme.tema;
-  if (bias === "sgushchaet" || (bias === "chernit" && !!o && o === sopernik(m, s.kto!))) { sled.iskazhenie = { chto: "pribavil", detal: "в докладе беда больше" }; return sled.iskazhenie.detal; }
+  if (bias === "sgushchaet" || (bias === "chernit" && !!o && o === sopernikOf(m, s.kto!))) { sled.iskazhenie = { chto: "pribavil", detal: "в докладе беда больше" }; return sled.iskazhenie.detal; }
   if (bias === "preumenshaet") { sled.yasnost = sdvinutYasnost(sled.yasnost, -1); sled.iskazhenie = { chto: "poteryal", detal: "в докладе беда меньше" }; return sled.iskazhenie.detal; }
   if (bias === "vygorazhivaet" && svoyChelovek) { sled.iskazhenie = { chto: "poteryal", detal: "своего не назвал" }; return sled.iskazhenie.detal; }
   return undefined;

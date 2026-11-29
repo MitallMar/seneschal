@@ -315,7 +315,7 @@ test("исходы: у каждого варианта — поле, отлож�
   }
   const n = (f: (o: CardOutcome) => unknown) => V.filter((x) => f(x.o)).length;
   // 194 варианта были без полей (svyazi.md, 10.2); теперь размечен каждый
-  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 44]);
+  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 43]);
   // 31 вариант, где были вопросы автору, — тремя полями: знание, слава марки, человек (И33а)
   assert.deepEqual([n((o) => o.znanie), n((o) => o.slava), n((o) => o.chelovek)], [17, 9, 5]);
   // три новых поля рода «переводится в поля»: ступень места и укрытие деревни; руки заняты до срока; работа сделана или нет

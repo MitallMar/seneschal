@@ -614,6 +614,8 @@ export const VOICE_OMENS: { fraza: string; pozzhe?: true }[] = [
 ];
 // {сколько} — ступени числа словом (golosa.md, 1.4): «сгущает» — на ступень вверх, «преуменьшает» — вниз. Восемь голов у того, кто сгущает, становятся десятком.
 export const VOICE_COUNTS: string[] = ["пара", "три-четыре", "с полдесятка", "восемь", "десяток", "дюжина", "два десятка"];
+// До какого числа ступень: два — «пара», до четырёх — «три-четыре» … больше дюжины — «два десятка».
+export const VOICE_COUNTS_DO: number[] = [2, 4, 5, 8, 10, 12];
 
 export const voiceTopic = (id: string): VoiceTopic => {
   const t = VOICE_TOPICS.find((x) => x.id === id);
@@ -622,3 +624,24 @@ export const voiceTopic = (id: string): VoiceTopic => {
 };
 // Слоты строки: «{двор} собирается уходить: {причина}» → ["двор", "причина"].
 export const voiceSlots = (text: string): string[] => [...text.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
+
+// ---------- что нужно движку собрания (И37в) ----------
+// О чём говорить, когда у советника созрело несколько тем (golosa.md, 1.2): чужое слово от имени Сенешаля — прежде всего, срочное прежде дальнего,
+// беда прежде доброго. Список — от тяжёлой темы к лёгкой; темы, которой в нём нет, — в конце.
+export const VOICE_ORDER: string[] = [
+  "zhdut_obeshchannogo", "konnykh_menshe", "srok_zhetona", "zver_u_syol", "khleb_vprityk", "seno_konchaetsya", "dvor_ukhodit", "likhie_shalyat", "znamenie",
+  "sev_na_nosu", "rabota_zhdyot", "torg_skupshchik",
+];
+// Тема — беда: о ней тревожатся и её сгущают; остальные — дело и срок.
+export const VOICE_BEDY: string[] = ["khleb_vprityk", "seno_konchaetsya", "zver_u_syol", "dvor_ukhodit", "likhie_shalyat", "znamenie", "konnykh_menshe"];
+// Особые манеры черт в споре (svyazi.md, 23 и 24.2): меняют не текст, а силу в споре — «не уступает» прибавляет, «уступает» отнимает.
+export const SPOR_MANERY: Record<string, 1 | -1> = { porokh: 1, shapku_ne_lomaet: 1, khot_kol_teshi: 1, myagko_stelet: -1, nizhe_travy: -1 };
+// Деревня в строке — две формы (golosa.md, 1.6): {деревня} — именительная, {деревни} — для «у», «в», «мужики …».
+export const VOICE_DEREVNI: Record<"nizhnyaya" | "verkhnyaya", { im: string; rod: string }> = { nizhnyaya: { im: "нижняя", rod: "нижней" }, verkhnyaya: { im: "верхняя", rod: "верхней" } };
+// Наказ, который просится по теме-беде: кому и какой. Его ставит Сенешаль-автомат, когда советник о беде сказал (player.ts).
+export const VOICE_NAKAZ: Record<string, string> = { khleb_vprityk: "berech_khleb", zver_u_syol: "zverya_bit", dvor_ukhodit: "dvory_derzhat", likhie_shalyat: "likho_davit" };
+// {сторона} — кому жетон, в именительном падеже (golosa.md, 1.6): в списке жетонов «кому» записано в дательном.
+export const VOICE_KOMU: Record<string, string> = {
+  "палате": "палата", "воеводе": "воевода", "воеводе и палате": "воевода", "палате через сборщицу": "палата", "заимодавцу": "заимодавец", "соседям": "соседи",
+  "союзу": "союз", "деревне": "деревня", "обеим деревням": "деревни", "гостю": "гость",
+};

@@ -23,6 +23,8 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 // Карточки, которые тянет сборщик: события, предание и весть; эпизод дела — только в своём деле (6.8). Ход силы и опора — не его источник.
 // «Свои уши» и «По следу» кладёт слой знания: след, лежащий у своего человека, и пометка «проверить» сами становятся эпизодом окна (И37б).
 const izKolody = (c: DeckCard): boolean => (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id);
+// Спор на собрании совета (22.2): карточка-пересечение, чьё место — собрание. В декадах сборщик её не тянет: её собирает проход собрания (sobratSpory).
+export const naSobranii = (c: DeckCard): boolean => c.level === "peresechenie" && c.whereNote === "собрание совета";
 // Доброе — по знаку карточки (src/data/marka/razmetka.ts): завязка — радость, удача, помощь, свадьба, находка, гость с добром.
 export const dobraya = (c: DeckCard): boolean => znakKartochki(c) === "dobroe";
 // Рядом с целью игрока — условием испытания или жетоном: исход двигает дворы или жетон, повод спрашивает о жетоне, испытании или дворе.
@@ -68,10 +70,10 @@ export const sluchayVypal = (m: Marka, c: DeckCard): boolean =>
 // Кандидат: карточка, которой сейчас может прийти время. pozvana — запись, чья строка «дальше» её позвала.
 // tolko — карточку в срок повтора тянет нить: главная роль — только её хозяин.
 interface Kandidat { card: DeckCard; pozvana?: { s: Ref; roli: Record<string, PersonId[]> }; vneSezona: boolean; tolko?: PersonId[] }
-function kandidaty(m: Marka, gde: GdeSeneshal): Kandidat[] {
+function kandidaty(m: Marka, gde: GdeSeneshal, sobranie = false): Kandidat[] {
   const out: Kandidat[] = [];
   for (const card of DECK) {
-    if (!izKolody(card) || !card.variants.length) continue;
+    if (!izKolody(card) || !card.variants.length || naSobranii(card) !== sobranie) continue;
     if (card.kind === "epizod" && card.delo !== gde.delo) continue;
     if (card.outside && !gde.vne.includes(card.outside)) continue;
     const zov = m.ritm.zhdut.find((z) => z.card === card.id), vremya = poVremeni(m, card, !!zov);
@@ -138,6 +140,20 @@ export function sozrevaet(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: num
   zametki.push(`сборщик: по времени и повторам прошло ${vsego} карточек; на отрезок легло ${sobytiya.length} (марка — ${sobytiya.length - dobrano}, добрано под окно — ${dobrano}); не сошлись люди или повод у ${neSoshlos}`);
   return { sobytiya, zametki };
 }
+// Проход собрания (22.2): споры, чьё место — собрание совета. Те же три сита, что у декады; кладётся не больше skolko. Люди — на своих ролях в замке.
+export function sobratSpory(m: Marka, rng: Rng, schyot: { n: number }, skolko: number): Sobytie[] {
+  const out: Sobytie[] = [];
+  for (const k of kandidaty(m, { mesta: ["zamok"], vne: [], delo: "sobranie" }, true)) {
+    if (out.length >= skolko) break;
+    const r = postavit(m, k.card, rng, schyot.n + 1, { mesta: ["zamok"], ...(k.pozvana ? { roli: k.pozvana.roli, pozvana: k.pozvana.s } : {}), bezMesyatsev: k.vneSezona, ...(k.tolko ? { tolko: k.tolko } : {}) });
+    if ("net" in r) continue;
+    r.ev.n = ++schyot.n; r.ev.ves = ves(m, k);
+    uchest(m, r.ev);
+    out.push(r.ev);
+  }
+  return out;
+}
+
 // Счётчик ритма: карточка выпала — когда, с кем в главной роли, какая тема; зов строки «дальше» погашен. Так же учитывается эпизод, который положил слой знания.
 export function uchest(m: Marka, ev: Sobytie): void {
   const r = m.ritm, kogda = { ...m.vremya };

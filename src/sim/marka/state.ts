@@ -70,6 +70,7 @@ export interface Person {
   otets?: PersonId; mat?: PersonId; suprug?: PersonId; origin: string; krug: Circle; zdorovye: Health; metka?: true;
   sluzhba?: string; pri?: DeckPlace; kon?: true; zhalovanye?: true; chey?: PersonId; sila?: ForceId; rep?: string; storona?: SideId; lor?: true;
   yadro?: Yadro; natura?: NaturaPerson; vernost?: number; blizost?: number;
+  priskazka?: { pole: PoleKey; text: string }; // любимая присказка (golosa.md, 1.5): рамка сильнейшего полюса; появляется, когда человек впервые говорит на собрании
   slyogDo?: Kogda;             // слёг на срок (исход «здоровье»): до этого момента он в постели, дела сферы ведёт помощник
   net?: { chto: "umer" | "ushyol"; kogda: Kogda };
 }
@@ -84,12 +85,17 @@ export interface Pamyat { u: PersonId; kto: PersonId; chto: string; znak: "dobro
 export interface Seat { post: C3Post; derevnya?: Derevnya; kto?: PersonId; pomoshchniki: [PersonId | null, PersonId | null]; s?: Kogda }
 
 // ---------- 12. рамка Сенешаля (svyazi.md, 25.6) ----------
+// Ответы на вопросы права (24.3) — на одно дело: razresheno — «делай»: это дело советник решает сам, какая бы ступень права ни стояла; zaprety — «не делай»:
+// названный вариант держит «правило»; koMne — «сам займусь»: дело идёт на стол, когда созреет. Поля появляются с первым ответом.
 export interface Ramka {
   prava: Record<PravoId, PravoStep>;
   nakazy: { komu: PersonId; nakaz: NakazId; s: Ref }[];
   nadzor: { kto: PersonId; za: PersonId; s: Ref }[];
   uStola: PersonId[];
   zaGlavnogo?: PersonId;
+  razresheno?: { kto: PersonId; card: string; s: Ref }[];
+  zaprety?: { kto: PersonId; card: string; variant: number; s: Ref }[];
+  koMne?: { card: string; s: Ref }[];
 }
 
 // ---------- 13. свои уши: свой человек Сенешаля и где он служит (svyazi.md, 27) ----------
@@ -127,11 +133,17 @@ export interface Kromka { natisk: number; ukrytie: Record<Derevnya, Ukrytie>; do
 // ---------- 18. жетоны (svyazi.md, 32.1) ----------
 // komu — сторона, сила, гость, сам Сенешаль или человек. srok — год и пора календаря, где важно — декада; kak — срок по слову жетона:
 // «к поре» — первый месяц поры, «до поры» — месяц перед ней, не задано — последний месяц поры. nado — что проверяется к сроку, числами.
+// dolzhnik — у чужого слова Сенешалю: кто должен (32.4). poKartochke — о жетоне сказал исход карточки: «цел» — к сроку сойдётся, «под угрозой» — нет;
+// слово карточки сильнее примерки по состоянию: коня заняли у соседа — смотр примет, хотя в книге служилых конный один (И37в).
 export interface Zheton {
   id: number; vid: TokenId; chto: string; komu: TokenTo | { chelovek: PersonId }; polozhil: "kalendar" | "sila" | "igrok" | "chuzhoe"; slovo: TokenWord;
   srok: { god: number; pora: Pora; dekada?: number; kak?: SrokKak }; zakryt: TokenRod[]; nado?: Record<string, number>; sryv: TokenFail;
-  sostoyanie: TokenState; prichina?: string; otkuda: Ref; sdvigali?: true;
+  sostoyanie: TokenState; prichina?: string; otkuda: Ref; sdvigali?: true; dolzhnik?: PersonId; poKartochke?: "tsel" | "ugroza";
 }
+
+// ---------- 19. ведомость авторитета: каждая прибавка и трата — строкой, с причиной и записью журнала ----------
+// sgorelo — сколько сгорело сверх потолка; bezVesa — трата, на которую авторитета не хватило: приказ без веса (24.2).
+export interface StrokaVedomosti { kogda: Kogda; v: number; chto: string; s?: Ref; sgorelo?: number; bezVesa?: true }
 
 // ---------- 20. нити: у человека — нить, ступень, идёт или спит, декад на ступени, кто держит, кто знает, откуда ----------
 export interface NitOtkuda { chto: "cherta" | "proiskhozhdenie" | "stsenariy" | "sobytie" | "likho" | "sila" | "nit"; id?: string; s?: Ref }
@@ -225,8 +237,11 @@ export interface Mir {
 }
 
 // ---------- 28. очередь стола (svyazi.md, 26): дела, ждущие Сенешаля ----------
+// do — до какого срока дело ждёт: дольше — решается само и хуже (26); prinyos — кто принёс: он помнит «Сенешаль не принял».
+// naSobranie — спор-пересечение: его решают при всех на ближайшем собрании совета (22.2), а не за столом в конце месяца; отложенный на собрании — уже за столом.
 export interface DeloStola {
   id: number; otkuda: "okno" | "pravo" | "spor" | "vyshe" | "sled"; card?: string; zapis: Ref; polozheno: Kogda; zhdyot: boolean; do?: Kogda; reshitBezNego?: PersonId;
+  prinyos?: PersonId; naSobranie?: true;
 }
 
 // ---------- 29. счётчик ритма: что и когда выпадало, кто давно не шагал, тихие месяцы ----------
@@ -237,6 +252,7 @@ export interface Ritm {
   vypadalo: Record<string, { kogda: Kogda; kto?: PersonId }[]>; temy: Record<string, Kogda>; shagal: Record<PersonId, Kogda>; glavnye: Record<PersonId, number>;
   mesyats: { skrytykh: number; epizodov: number; vybrano: number; doshlo: number; naStole: number; vidimykh: number; dobrykh: number };
   tikhikh: number; tikhiy?: true; zhdut: Zhdut[];
+  ramki?: Record<PersonId, string>; // какую рамку голоса человек сказал на прошлом собрании: два собрания подряд её не говорят (golosa.md, 1.4)
 }
 
 // ---------- 30. гости: помета «гость» у человека — чего и сколько ждёт ----------
@@ -263,6 +279,7 @@ export interface Marka {
   kromka: Kromka;                               // 17
   zhetony: Zheton[];                            // 18
   avtoritet: number;                            // 19
+  vedomost?: StrokaVedomosti[];                 // 19: ведомость авторитета — откуда и куда (svyazi.md, 33); появляется с первой строкой
   niti: Nit[];                                  // 20
   zhurnal: Zapis[];                             // 21
   otlozheno: Otlozheno[];                       // 21: отложенные исходы — записи с условием и сроком

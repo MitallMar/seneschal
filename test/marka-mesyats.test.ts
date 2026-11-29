@@ -44,7 +44,9 @@ test("часы месяца: стык месяцев → план → три д�
   for (const d of k.dekady) assert.deepEqual(d.otrezki.map((o) => [o.kogda.dekada, o.kogda.otrezok]), [[d.dekada, 1], [d.dekada, 2], [d.dekada, 3]]);
   // записи часов: стык месяцев, план, итог — на виду; старт — первая запись
   const vidy = m.zhurnal.filter((z) => z.chto.rod === "bez_kartochki").map((z) => (z.chto.rod === "bez_kartochki" ? z.chto.vid : ""));
-  assert.deepEqual([vidy[0], vidy[1], vidy[2], vidy.at(-1)], ["start", "styk_mesyatsev", "plan", "itog_mesyatsa"]);
+  // после стыка — собрание: слово советников, споры, рамка; потом план (22.1)
+  assert.deepEqual([vidy[0], vidy[1], vidy.at(-1)], ["start", "styk_mesyatsev", "itog_mesyatsa"]);
+  assert.ok(vidy.indexOf("replika") === 2 && vidy.indexOf("plan") > vidy.lastIndexOf("replika", vidy.indexOf("plan")), "собрание — до плана");
   assert.equal(zapis(m, k.plan.zapis).reshal.kto, "igrok");
   // план автомата: три дела; смотр по ледоходу — в декаду жетона, со старшим воспитанником; за главного — ключница
   assert.equal(k.plan.dela.length, 3);
@@ -101,7 +103,8 @@ test("файл выборов: план, спутник, за главного, 
   const [k1, k2] = khr;
   assert.deepEqual(k1.plan.dela.map((p) => [p.delo, p.mesto]), [["doma_v_zamke", undefined], ["smotr_po_ledokhodu", undefined], ["obezd_derevni", "verkhnyaya"]]);
   assert.deepEqual([k1.plan.dela[1].sNim, k1.plan.zaGlavnogo], [[sovetnik(m, "lovchiy")], pisar]);
-  assert.deepEqual(k1.dekady[2].otrezki[0].gde, ugodya(m, "verkhnyaya"));
+  // угодья деревни — как на старте: за два месяца её староста может уйти из марки
+  assert.deepEqual(k1.dekady[2].otrezki[0].gde, ugodya(nachalo("ледоход"), "verkhnyaya"));
   // шаг 1.1: если «Конь к смотру» был в окне — взят он и вариант 2; иначе — заметка
   const pervyy = k1.dekady[0].otrezki[0], vzyat = pervyy.razygrano.find((r) => r.vybran);
   if (pervyy.razygrano.some((r) => r.vOkne && r.ev.card.id === "kon_k_smotru")) {
@@ -270,9 +273,12 @@ test("стол и «не ждёт» (6.4, 6.5): дело стола решает
   // стол в конце месяца: не больше marka.stolDel дел, остальное ждёт
   B.marka.stolDel = 1;
   const m3 = startMarka("замок"), igrok3 = avtomat("замок");
-  for (const card of ["brat_s_pustoy_telegoy", "kon_k_smotru"]) { const e = postavit(m3, cardById(card), new Rng(card), 1); if ("ev" in e) naStol(m3, e.ev, "okno", "ждёт"); }
-  const zhdalo = m3.stol.length, khr = provestiMesyats(m3, igrok3);
-  assert.ok(zhdalo >= 1 && khr.stol.length === 1);
+  // два дела ждут стола с начала месяца: Сенешаль берёт одно, старое первым
+  const e3 = postavit(m3, cardById("kon_k_smotru"), new Rng("kon_k_smotru"), 1);
+  assert.ok("ev" in e3);
+  for (const n of [1, 2]) naStol(m3, { ...e3.ev, n, neZhdyot: false }, "okno", "ждёт");
+  const zhdalo = m3.stol.length, pervoe = m3.stol[0].zapis, khr = provestiMesyats(m3, igrok3);
+  assert.ok(zhdalo === 2 && khr.stol.length === 1 && khr.stol[0].ev.izZa.includes(pervoe));
   assert.equal(khr.zhdutStola, m3.stol.length);
 });
 
