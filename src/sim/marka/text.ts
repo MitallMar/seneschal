@@ -19,6 +19,7 @@ import type { Sled } from "./state";
 import { kogdaText } from "./derive";
 import { biasName, biasPoTeme } from "./doklad";
 import { VOICE_POS, VOICE_TOPICS } from "../../data/marka/voices";
+import { POVODY_VOPROSA } from "./sobranie";
 import { NAKAZY, PRAVA } from "../../data/marka/ramka";
 import { strokaVedomosti, vedomostMesyatsa } from "./avtoritet";
 import { pravoStepName } from "./ramka";
@@ -133,7 +134,7 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
     out.push(`    ${zapis(m, r.zapis).text}`);
     if (vid !== "dizayner") continue;
     const tema = VOICE_TOPICS.find((t) => t.id === r.tema)!, card = r.card ? cardById(r.card) : undefined, poz = VOICE_POS.find((x) => x.id === r.poz)!.name;
-    const poKartochke = card && r.variant !== undefined ? ` — по «${card.name}»: «${card.variants[r.variant].text}»${r.pravo ? "; вариант за его правом" : ""}` : "";
+    const poKartochke = card && r.variant !== undefined ? ` — по «${card.name}»: «${card.variants[r.variant].text}»${r.pravo ? `; ${POVODY_VOPROSA[r.povod ?? "za_pravom"]}` : ""}` : "";
     const golos = r.vstavka ? `вставка пристрастия «${biasName(r.vstavka)}»` : r.ramka ? `рамка полюса ${r.ramka.pole}, ${r.ramka.gde === "zachin" ? "зачин" : "концовка"}${r.ramka.priskazka ? " — любимая присказка" : ""}` : "без рамки";
     out.push(`        [тема «${tema.name}»; позиция — ${poz}${poKartochke}; ${golos}${r.dveStroki ? "; две строки" : ""}${r.bezStrok ? "; строк к теме нет — названа тема" : ""}; анонс: ${tema.anons.map((c) => `«${cardById(c).name}»`).join(", ") || "—"}]`);
   }
@@ -142,11 +143,11 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
   let i = 0;
   for (const x of s.spory) {
     const ev = x.spor.ev;
-    out.push(`    ${++i}. Спор «${ev.card.name}» — ${roliText(m, ev.roli)}`);
+    out.push(`    ${++i}. ${x.otvet.kak === "pereshit" ? "Сошлись сами" : "Спор"} «${ev.card.name}» — ${roliText(m, ev.roli)}`);
     if (ev.card.intro) out.push(`       ${sTekstom(m, ev.card.intro, ev.roli)}`);
     for (const st of x.spor.storony) out.push(`         ${ktoSlovo(m, st.kto)} — «${sTekstom(m, st.o.variant.text, ev.roli)}»: ${vid === "dizayner" ? giriText(st.giri) : st.giri.map((g) => g.chto).join(", ")}`);
     for (const g of x.spor.golosa) out.push(`         голос: ${ktoSlovo(m, g.kto)} — за то же, что ${ktoSlovo(m, g.za)}${g.gira ? `: ${g.gira.chto}` : ""}`);
-    const schyot = x.otvet.kak === "rassudit" || x.otvet.kak === "tretiy" ? ` (голосов за — ${x.za}, против — ${x.protiv})` : "";
+    const schyot = x.otvet.kak === "rassudit" || x.otvet.kak === "tretiy" || x.otvet.kak === "pereshit" ? ` (голосов за — ${x.za}, против — ${x.protiv})` : "";
     out.push(`       Сенешаль: ${x.otvet.kak === "sami" ? `${SPOR_KAK.sami}` : x.text}${schyot}.`);
     if (x.r) { const z = zapis(m, x.zapis); out.push(`         «${z.vybor?.variant}»`); for (const t of chtoVyshlo(m, x.r)) out.push(`         → ${t}`); }
     else if (x.otvet.kak === "sami") out.push("         → чем кончилось, скажет доклад");

@@ -8,9 +8,9 @@ import type { ForceId } from "../../data/deck";
 import { ZHETONY_ISPYTANIYA } from "../../data/marka/tokens";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
-import { DEKAD, MESYATSEV, chelovek, dvorById, zhiv, type Marka, type PersonId, type Ref, type Zheton } from "./state";
+import { DEKAD, MESYATSEV, chelovek, dvorById, zdes, zhiv, type Marka, type PersonId, type Ref, type Zheton } from "./state";
 import { zapisat } from "./journal";
-import { dobroMonet, mesyatsevDoSroka, poDokladu, primerit, zhetonLezhit } from "./derive";
+import { dobroMonet, konnykhText, mesyatsevDoSroka, poDokladu, primerit, zhetonLezhit } from "./derive";
 import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
 import { avtoritetHod } from "./avtoritet";
 
@@ -51,12 +51,44 @@ function uplatit(m: Marka, z: Zheton): string {
   return out.join(", ");
 }
 
+// ---------- конь к смотру (И37в2; ответ автора на вопрос И37в, 2) ----------
+// Вариант карточки кладёт недостающее в опись, а не слово о жетоне: мерин старосты, занятый у соседа, зачёт воеводы — до конца смотра; купленный — насовсем,
+// конём пешего служилого. Жетон «люди к смотру» примеряет коня сам и сразу: хватило — цел, коня не стало — снова под угрозой, с настоящей причиной.
+export const METKA_KON = "конь к смотру";
+export function konKSmotru(m: Marka, o: { chto: string; v: 1 | -1; nasovsem?: true }, s: Ref): Peremena[] {
+  const peshiy = o.nasovsem && o.v > 0 ? zdes(m).find((p) => p.sluzhba === "служилый" && p.zdorovye.state === "ok" && !p.kon) : undefined;
+  if (peshiy) peshiy.kon = true;
+  else (m.khozyaystvo.koniKSmotru ??= []).push({ chto: o.chto, v: o.v, ...(o.nasovsem ? { nasovsem: true as const } : {}), s });
+  const out: Peremena[] = [{ stroka: 26, text: `${o.chto}${peshiy ? ` — под ${peshiy.imya}, насовсем` : o.v > 0 ? " — до конца смотра" : ""}: ${konnykhText(m)}` }];
+  return [...out, ...primeritSeychas(m, "lyudi_k_smotru")];
+}
+// Примерить жетон сейчас, не дожидаясь стыка декад: состояние изменилось на глазах. Слово карточки о жетоне (poKartochke) примерка не перебивает.
+export function primeritSeychas(m: Marka, vid: Zheton["vid"]): Peremena[] {
+  const z = m.zhetony.find((x) => x.vid === vid && zhetonLezhit(x)), p = z && !z.poKartochke ? primerit(m, z) : null;
+  if (!z || !p) return [];
+  if (!p.khvatit && (z.sostoyanie !== "ugroza" || z.prichina !== p.prichina)) {
+    z.sostoyanie = "ugroza"; z.prichina = p.prichina;
+    return [{ stroka: 18, text: `жетон «${z.chto}» — под угрозой: ${p.prichina ?? "не хватает"}` }];
+  }
+  if (p.khvatit && z.sostoyanie === "ugroza") { z.sostoyanie = z.sdvigali ? "sdvinut" : "lezhit"; delete z.prichina; return [{ stroka: 18, text: `жетон «${z.chto}» — цел: хватает` }]; }
+  return [];
+}
+// Конец смотра: кони, взятые на время, возвращаются — мерин пашет, заёмный идёт к соседу; купленный остаётся.
+function konetsSmotra(m: Marka, z: Zheton): Peremena[] {
+  const koni = m.khozyaystvo.koniKSmotru ?? [], vremennye = koni.filter((x) => !x.nasovsem);
+  if (z.vid !== "lyudi_k_smotru" || !vremennye.length) return [];
+  const ostalos = koni.filter((x) => x.nasovsem);
+  if (ostalos.length) m.khozyaystvo.koniKSmotru = ostalos; else delete m.khozyaystvo.koniKSmotru;
+  const vernulis = vremennye.filter((x) => x.v > 0).map((x) => x.chto);
+  return vernulis.length ? [{ stroka: 26, text: `смотр кончился — ${vernulis.join(", ")}: больше не в счёт` }] : [];
+}
+
 // ---------- закрыт, сорван, сдвинут ----------
 // Закрыт: слово сдержано. dosrochno — раньше месяца срока: ещё и сверху (33.1). Сторона, которой слово дано, — доверие вверх; слава «слово держит».
 export function zakrytZheton(m: Marka, z: Zheton, s: Ref, kak: { dosrochno?: boolean; platit?: boolean } = {}): Peremena[] {
   const otdano = kak.platit ? uplatit(m, z) : "", storona = storonaOf(z), out: Peremena[] = [];
   z.sostoyanie = "zakryt"; delete z.prichina;
-  out.push({ stroka: 18, text: `жетон «${z.chto}» закрыт${kak.dosrochno ? " досрочно" : " в срок"}${otdano ? `: отдано ${otdano}` : ""}` });
+  out.push({ stroka: 18, text: `жетон «${z.chto}» закрыт${kak.dosrochno ? " досрочно" : " в срок"}${otdano ? `: отдано ${otdano}` : ""}` }, ...konetsSmotra(m, z));
   if (z.slovo === "chuzhoe") return out;
   out.push(avtoritetHod(m, slovoZhetona(z, true) + (kak.dosrochno ? B.marka.avtDosrochno : 0), `слово сдержано — «${z.chto}»${kak.dosrochno ? ", досрочно" : ""}`, s));
   const vverkh = storona ? doverie(m, storona, 1) : null;
@@ -68,6 +100,7 @@ export function zakrytZheton(m: Marka, z: Zheton, s: Ref, kak: { dosrochno?: boo
 export function sorvatZheton(m: Marka, z: Zheton, s: Ref): Peremena[] {
   const out: Peremena[] = [{ stroka: 18, text: `жетон «${z.chto}» сорван${z.prichina ? `: ${z.prichina}` : ""} — ${z.sryv.text}` }], sila = silaOf(z);
   z.sostoyanie = "sorvan";
+  out.push(...konetsSmotra(m, z));
   if (z.slovo === "chuzhoe") return out;
   out.push(avtoritetHod(m, slovoZhetona(z, false), `слово сорвано — «${z.chto}»`, s));
   const tsena = z.sryv.doverie, komu = tsena?.storona === "komu" ? storonaOf(z) : tsena?.storona;

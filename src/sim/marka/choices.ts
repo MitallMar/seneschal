@@ -9,7 +9,7 @@ import { seatOf, zdes, type Marka, type PersonId } from "./state";
 import { VSE_PODKHODY, izvestnyePodkhody } from "./weigh";
 import { postSlovo } from "./derive";
 import { formyTeksta, type Sobytie } from "./events";
-import { sovetAvtomata, type Igrok, type PlanOtvet, type SovetIgroka } from "./player";
+import { sovetIgroka, type Igrok, type PlanOtvet, type SovetIgroka } from "./player";
 import { NAKAZY, PRAVA, PRAVO_STEPS } from "../../data/marka/ramka";
 import { OTVETY_PRAVA, type OtvetPrava } from "./sobranie";
 import type { RamkaOtvet } from "./ramka";
@@ -17,6 +17,7 @@ import type { RamkaOtvet } from "./ramka";
 // Выбор на шаге: какой эпизод взять («-» — никакой), какой вариант (номер с единицы или начало текста), каким подходом. stroka — номер строки файла.
 export interface VyborShaga { epizod?: string; variant?: string; podkhod?: string; stroka: number }
 // proverit — кого пометить «проверить» в конце месяца: имена, службы или должности.
+// soshlis — «сошлись: Карточка = согласен | вариант»: участники сошлись сами, Сенешаль соглашается или перерешает на названный вариант (И37в2).
 // Собрание и рамка (И37в): spory — «спор: Карточка = за кого | третий: вариант | сами | отложить»; prava — «право: Карточка = делай | не делай | покажи | сам»;
 // ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто = за кем» («- = за кем» — снять), «к столу: кто», «от стола: кто»,
 // «права: право = ступень», «сдвинуть: жетон»; dolzhnik — «должник: простить | взыскать»; oslushnik — «ослушник: простить | выговор | право»;
@@ -25,7 +26,7 @@ export interface StrokaVybora { klyuch: string; chto: string; stroka: number }
 export interface VyboryMesyatsa {
   plan?: { text: string; stroka: number }; sNim: Record<number, string[]>; zaGlavnogo?: string; shagi: Record<string, VyborShaga[]>; stol: VyborShaga[];
   proverit?: { kto: string[]; stroka: number };
-  spory: VyborShaga[]; prava: VyborShaga[]; ramka: StrokaVybora[]; dolzhnik?: StrokaVybora; oslushnik?: StrokaVybora; obmen: Record<number, StrokaVybora>;
+  spory: VyborShaga[]; soshlis?: VyborShaga[]; prava: VyborShaga[]; ramka: StrokaVybora[]; dolzhnik?: StrokaVybora; oslushnik?: StrokaVybora; obmen: Record<number, StrokaVybora>;
 }
 export interface Vybory { mesyatsy: Record<number, VyboryMesyatsa>; oshibki: string[] }
 
@@ -57,6 +58,7 @@ export function razobratVybory(text: string): Vybory {
     else if (k === "проверить") tek.proverit = { kto: chto.split(",").map((x) => x.trim()).filter((x) => !!x && x !== "-"), stroka };
     else if (k === "стол") tek.stol.push(shag());
     else if (k === "спор") tek.spory.push(shag());
+    else if (k === "сошлись") (tek.soshlis ??= []).push(shag());
     else if (k === "право") tek.prava.push(shag());
     else if (RAMKA_KLYUCHI.includes(k)) tek.ramka.push({ klyuch: k, chto, stroka });
     else if (k === "должник") tek.dolzhnik = { klyuch: k, chto, stroka };
@@ -93,10 +95,7 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
   const neSrabotalo = (stroka: number, pochemu: string) => zametki.push(`файл выборов, строка ${stroka}: ${pochemu} — решил автомат`);
   const podkhodPoSlovu = (slovo?: string): Approach | undefined => (slovo ? APPROACHES.find((a) => pokhozhe(a.name, slovo))?.id : undefined);
   // решения собрания и рамки, о которых файл молчит, — от автомата
-  const a = sovetAvtomata(), sovet: SovetIgroka = {
-    spor: avtomat.spor ?? a.spor, voprosPrava: avtomat.voprosPrava ?? a.voprosPrava, ramka: avtomat.ramka ?? a.ramka,
-    dolzhnik: avtomat.dolzhnik ?? a.dolzhnik, oslushnik: avtomat.oslushnik ?? a.oslushnik, obmen: avtomat.obmen ?? a.obmen,
-  };
+  const sovet: SovetIgroka = sovetIgroka(avtomat);
   return {
     name: "файл выборов",
     zametki,
@@ -158,6 +157,15 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
       if (storona) return { kak: "rassudit", za: storona.kto };
       neSrabotalo(zadano.stroka, `в споре «${s.ev.card.name}» нет ответа «${zadano.variant}»`);
       return svoy;
+    },
+    // сошлись сами: «согласен» — или вариант, на который Сенешаль перерешает
+    soshlis(m, shag, s, otsenki) {
+      const zadano = v.mesyatsy[shag.nMesyatsa]?.soshlis?.find((x) => !!x.epizod && pokhozhe(s.ev.card.name, x.epizod)), svoy = sovet.soshlis(m, shag, s, otsenki);
+      if (!zadano?.variant) return svoy;
+      if (norm(zadano.variant).startsWith("соглас")) return { kak: "soglasen" };
+      const i = variantPoSlovu(m, s.ev, zadano.variant);
+      if (i < 0) { neSrabotalo(zadano.stroka, `у «${s.ev.card.name}» нет варианта «${zadano.variant}»`); return svoy; }
+      return i === s.storony[0].o.i ? { kak: "soglasen" } : { kak: "pereshit", i };
     },
     voprosPrava(m, shag, vopros) {
       const zadano = v.mesyatsy[shag.nMesyatsa]?.prava.find((x) => !!x.epizod && pokhozhe(vopros.card.name, x.epizod)), slovo = norm(zadano?.variant ?? "");

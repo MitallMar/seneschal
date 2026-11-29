@@ -26,10 +26,14 @@ export interface Golos { kto: PersonId; za: PersonId; gira?: Gira }
 // delo — спор поднялся из очереди стола: там он и останется, если его отложат.
 export interface Spor { ev: Sobytie; storony: StoronaSpora[]; golosa: Golos[]; delo?: DeloStola }
 export type SporOtvet = { kak: "rassudit"; za: PersonId } | { kak: "tretiy"; i: number } | { kak: "sami" } | { kak: "otlozhit" };
-export const SPOR_KAK: Record<SporOtvet["kak"], string> = { rassudit: "рассудил", tretiy: "третий путь", sami: "пусть сговорятся сами", otlozhit: "отложил на стол" };
+// Участники сошлись сами (И37в2; ответ автора на вопрос И37в, 4): итог объявляют на собрании; Сенешаль соглашается даром или перерешает — как «против совета».
+export type SoshlisOtvet = { kak: "soglasen" } | { kak: "pereshit"; i: number };
+export const SPOR_KAK: Record<SporOtvet["kak"] | "pereshit", string> = {
+  rassudit: "рассудил", tretiy: "третий путь", sami: "пусть сговорятся сами", otlozhit: "отложил на стол", pereshit: "перерешил",
+};
 // za и protiv — голоса за решение Сенешаля и против, участники считаются; protivSoveta — решил против совета; bezVesa — и авторитета на это не было.
 export interface SporItog {
-  spor: Spor; otvet: SporOtvet; zapis: Ref; r?: Razygrano; za: number; protiv: number; protivSoveta: boolean; bezVesa: boolean; prodavleny: PersonId[]; text: string;
+  spor: Spor; otvet: SporOtvet | { kak: "pereshit"; i: number }; zapis: Ref; r?: Razygrano; za: number; protiv: number; protivSoveta: boolean; bezVesa: boolean; prodavleny: PersonId[]; text: string;
 }
 const ryad = (m: Marka, ev: Sobytie, sloy: string) => new Rng(`${m.semya}/спор/${m.vremya.god}.${m.vremya.mesyats}/${ev.card.id}/${ev.n}/${sloy}`);
 // Слова поводов карточек 147 и 67: по ним «Вечером после совета» и «Согласился на совете» находят проигравшего.
@@ -155,13 +159,29 @@ export function reshitSpor(m: Marka, s: Spor, otvet: SporOtvet, igrok: Igrok, sh
   const text = `${chto}${protivSoveta ? bezVesa ? "; против совета — авторитета нет, слово без веса" : "; против совета" : ""}`;
   return { spor: s, otvet, zapis: r.zapis, r, za, protiv, protivSoveta, bezVesa, prodavleny, text };
 }
-// Участники сошлись сами: спора нет — они делают, как решили, при всех. Сенешаля не спрашивают.
+// Участники сошлись сами: спора нет — итог объявляют на собрании строкой «на виду». Сенешаль согласен — они делают, как решили: даром.
+const soshlisKto = (m: Marka, s: Spor): string => s.storony.map((x) => chelovek(m, x.kto).imya).join(" и ");
 export function soshlisSami(m: Marka, s: Spor): Razygrano {
   const ev = s.ev, o = s.storony[0].o, reshal = { kto: "chelovek" as const, id: s.storony[0].kto };
-  const n = zapisatSobytie(m, ev, reshal, "na_vidu", { o }, `на собрании: ${s.storony.map((x) => chelovek(m, x.kto).imya).join(" и ")} сошлись`);
+  const n = zapisatSobytie(m, ev, reshal, "na_vidu", { o }, `на собрании: ${soshlisKto(m, s)} сошлись — Сенешаль согласен`);
   ispolnit(m, ev, o.i, reshal, n, ryad(m, ev, "исход"));
   m.ritm.mesyats.vidimykh++;
   return { ev, itog: "sami", zapis: n, vOkne: true, vybran: false };
+}
+// Сенешаль перерешил то, на чём сошлись участники: это решение против совета — стоит авторитета; авторитета нет — слово без веса. Все участники проиграли при всех.
+export function pereshitSoshlis(m: Marka, s: Spor, i: number, igrok: Igrok, shag: Shag): SporItog {
+  const ev = s.ev, bylo = sTekstom(m, s.storony[0].o.variant.text, ev.roli);
+  const r = reshitIgrokom(m, ev, igrok, shag, false, [], { i, text: `на собрании: ${soshlisKto(m, s)} сошлись на «${bylo}» — Сенешаль перерешил` }), z = zapis(m, r.zapis);
+  const tsena = potratit(m, B.marka.avtProtivSoveta, `перерешил против совета — «${ev.card.name}»`, r.zapis), bezVesa = !tsena.khvatilo, prodavleny: PersonId[] = [];
+  z.izmenilos.push(tsena);
+  z.metki.push("против совета", "перерешил");
+  for (const x of s.storony) {
+    const p = proigral(m, x.kto, undefined, m.seneschal.kto, r.zapis, bezVesa);
+    z.izmenilos.push(...p.stroki);
+    if (p.prodavlen) prodavleny.push(x.kto);
+  }
+  const { za, protiv } = schyotGolosov(s, i), text = `перерешил: участники сошлись на «${bylo}»; против совета${bezVesa ? " — авторитета нет, слово без веса" : ""}`;
+  return { spor: s, otvet: { kak: "pereshit", i }, zapis: r.zapis, r, za, protiv, protivSoveta: true, bezVesa, prodavleny, text };
 }
 // Третий путь — вариант, которого не назвал ни один участник.
 export const tretiPuti = (s: Spor): number[] => s.ev.card.variants.map((_, i) => i).filter((i) => !s.storony.some((x) => x.o.i === i));

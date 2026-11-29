@@ -41,9 +41,9 @@ import { reshitDolzhnika, stykZhetonov } from "./zhetony";
 import { avtoritetHod } from "./avtoritet";
 import { mozhnoProsit, pravitRamku, reshitOslushnika, vskrytNarusheniya } from "./ramka";
 import { otvetitNaVopros, slovoSovetnikov, voprosyPrava } from "./sobranie";
-import { reshitSpor, sobratSpor, soshlis, soshlisSami, tretiPuti, type SporItog, type SporOtvet } from "./spor";
+import { pereshitSoshlis, reshitSpor, sobratSpor, soshlis, soshlisSami, tretiPuti, type SporItog, type SporOtvet } from "./spor";
 import { obmenVopros, obmenyat, storonaDela } from "./obmen";
-import { deloIdyot, sovetAvtomata, type SovetIgroka } from "./player";
+import { deloIdyot, sovetAvtomata, sovetIgroka } from "./player";
 import type { KhronikaSobraniya } from "./events";
 import type { PersonId } from "./state";
 
@@ -74,19 +74,12 @@ function stykMesyatsev(m: Marka): Ref[] {
 
 // ---------- собрание совета (4.2; 22–24) ----------
 // Где игрок молчит, решает Сенешаль-автомат: у файла выборов и у тестовых игроков методов собрания может не быть.
-const sovetIgroka = (igrok: Igrok): SovetIgroka => {
-  const a = sovetAvtomata();
-  return {
-    spor: igrok.spor ?? a.spor, voprosPrava: igrok.voprosPrava ?? a.voprosPrava, ramka: igrok.ramka ?? a.ramka,
-    dolzhnik: igrok.dolzhnik ?? a.dolzhnik, oslushnik: igrok.oslushnik ?? a.oslushnik, obmen: igrok.obmen ?? a.obmen,
-  };
-};
 const pomnit = (m: Marka) => (u: PersonId, kto: PersonId, znak: "dobro" | "obida", chto: string, s: Ref): string => zapomnit(m, u, kto, znak, chto, s);
 const pomnitSeneshalyu = (m: Marka) => (u: PersonId, znak: "dobro" | "obida", chto: string, s: Ref): string => zapomnit(m, u, m.seneschal.kto, znak, chto, s);
 // Слово советников → споры и вопросы права → рамка (22.1). Споров и вопросов — до marka.sobranieSporovDo, в тихий месяц — одно: сперва споры, что ждут
 // в очереди стола, потом карточки, чьё место — собрание, потом вопросы права. Сенешаль в отлучке — собрания нет: споры ждут, рамка стоит прежняя.
 function sovet(m: Marka, igrok: Igrok, schyot: { n: number }): KhronikaSobraniya {
-  const out: KhronikaSobraniya = { byl: !m.seneschal.poezdka, repliki: [], spory: [], soshlis: [], voprosy: [], zhdut: 0 };
+  const out: KhronikaSobraniya = { byl: !m.seneschal.poezdka, repliki: [], spory: [], soshlis: [], obyavleno: 0, voprosy: [], zhdut: 0 };
   if (!out.byl) { out.zhdut = m.stol.filter((d) => d.naSobranie).length; return out; }
   const sv = sovetIgroka(igrok), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya }, sen = m.seneschal.kto;
   out.repliki = slovoSovetnikov(m);
@@ -109,16 +102,23 @@ function sovet(m: Marka, igrok: Igrok, schyot: { n: number }): KhronikaSobraniya
   }
   for (const ev of byudzhet > 0 ? sobratSpory(m, ryad(m, "собрание"), schyot, byudzhet) : []) {
     const s = sobratSpor(m, ev);
-    // спорить некому — карточка идёт своим чередом; участники хотят одного — сошлись, Сенешаля не спрашивают
+    // спорить некому — карточка идёт своим чередом
     if (!s) { out.soshlis.push(reshitSamo(m, ev, true)); continue; }
-    if (soshlis(s)) { out.soshlis.push(soshlisSami(m, s)); continue; }
+    // сошлись — итог объявляют на собрании: Сенешаль соглашается даром или перерешает, как «против совета» (И37в2)
+    if (soshlis(s)) {
+      const otvet = sv.soshlis(m, shag, s, otsenkiSeneshalya(m, s.ev)), goden = otvet.kak === "pereshit" && otvet.i !== s.storony[0].o.i && !!ev.card.variants[otvet.i];
+      if (otvet.kak === "pereshit" && !goden) igrok.zametki.push(`собрание, «${ev.card.name}»: перерешить можно только на другой вариант карточки — Сенешаль согласился`);
+      out.obyavleno++;
+      if (otvet.kak === "pereshit" && goden) { m.ritm.mesyats.vidimykh++; out.spory.push(pereshitSoshlis(m, s, otvet.i, igrok, shag)); } else out.soshlis.push(soshlisSami(m, s));
+      continue;
+    }
     out.spory.push(rassudit(s)); byudzhet--;
   }
   // о деле, что уже решено на этом же собрании, не спрашивают
   const resheno = new Set([...out.spory.map((x) => x.spor.ev.card.id), ...out.soshlis.map((x) => x.ev.card.id)]);
   for (const r of voprosyPrava(out.repliki).filter((x) => !resheno.has(x.card!))) {
     if (byudzhet <= 0) break;
-    const card = cardById(r.card!), v = { kto: r.kto, card, variant: r.variant!, pravo: pravoDef(r.pravo!), otsenki: otsenit(m, sen, card, { card }) };
+    const card = cardById(r.card!), v = { kto: r.kto, card, variant: r.variant!, pravo: pravoDef(r.pravo!), otsenki: otsenit(m, sen, card, { card }), ...(r.povod ? { povod: r.povod } : {}) };
     out.voprosy.push(otvetitNaVopros(m, v, sv.voprosPrava(m, shag, v))); byudzhet--;
   }
   const n = pravitRamku(m, sv.ramka(m, shag, { repliki: out.repliki, mozhnoSdvinut: mozhnoProsit(m) }), pomnit(m), igrok.zametki);
@@ -256,6 +256,8 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
     out.push(naStol(m, { ...ev, izZa: [z.n] }, "vyshe", `поднялось на стол: ${card.vyshe ?? "участники не сошлись"}`));
   }
   for (const d of m.stol.filter((x) => !x.zhdyot)) { const n = reshitBezSeneshalya(m, d); if (n) out.push(n); }
+  // отложенные исходы — раньше жетонов (И37в2): «на смотре решит воевода» кладёт в опись то, что жетон примерит на этом же стыке
+  out.push(...proveritOtlozhennoe(m, ryad(m, "отложенное"), (card, s, roli) => pozvat(m, card, s, roli)));
   // жетоны (32.3): примерка — «под угрозой» с причиной; вышел срок — закрыт или сорван; сорвано чужое слово — простить или взыскать, решает Сенешаль
   const zhetony = stykZhetonov(m, ryad(m, "жетоны")), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya };
   out.push(...zhetony.zapisi);
@@ -263,7 +265,6 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
   // следы (4.4, пункт 2): нити кладут следы, знающие болтают, молва шагает, невзятое гаснет; тайны утекают, сведения доходят до сил, своего человека могут заметить
   const sledy = stykSledov(m);
   out.push(...stykUtechek(m, sledy.pogasli));
-  out.push(...proveritOtlozhennoe(m, ryad(m, "отложенное"), (card, s, roli) => pozvat(m, card, s, roli)));
   m.pamyat = m.pamyat.filter((x) => {
     const p = chelovek(m, x.u), srok = p.natura ? portretOf(m, x.u).memory.srok : 0;
     return seychas < schyotKogda(cherezMesyatsev(x.kogda, Math.max(1, Math.round(B.marka.pamyatMesyatsev * (1 + B.marka.pamyatSrok * srok)))));
@@ -350,7 +351,7 @@ export function provestiMesyats(m: Marka, igrok: Igrok): KhronikaMesyatsa {
   const khr: KhronikaMesyatsa = {
     god: m.vremya.god, mesyats: m.vremya.mesyats, styk: stykMesyatsev(m), plan: { zapis: 0, dela: [] }, dekady: [], stol: [], zhdutStola: 0, konets: [],
     byudzhet: { ...m.ritm.mesyats }, tikhiy: !!m.ritm.tikhiy, zametki: [],
-    sobranie: { byl: false, repliki: [], spory: [], soshlis: [], voprosy: [], zhdut: 0 }, vKontse: [], avtoritetBylo: m.avtoritet,
+    sobranie: { byl: false, repliki: [], spory: [], soshlis: [], obyavleno: 0, voprosy: [], zhdut: 0 }, vKontse: [], avtoritetBylo: m.avtoritet,
     znanie: {
       sobranie: [], doklady: [], ushi: [], dogadki: [], raskryto: [], lyudi: [], pristrastiya: [], pometki: [], uUshey: 0,
       predvestie: { udarov: 0, sPrichinoy: 0, posleSleda: 0, stroki: [] },

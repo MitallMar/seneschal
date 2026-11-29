@@ -88,17 +88,20 @@ export const dobroMonet = (m: Marka): number => {
 };
 
 // ---------- смотр и жетоны ----------
+const SCHYOT = ["ни одного", "один", "двое", "трое", "четверо", "пятеро", "шестеро"], IZ = ["", "одного", "двух", "трёх", "четырёх", "пяти", "шести"];
+const skolko = (n: number): string => SCHYOT[n] ?? String(n);
+const iz = (n: number): string => IZ[n] ?? String(n);
 // Смотр: человек с десяти дворов, конный с двадцати, считая льготных (svyazi.md, 36); есть — служилые десятка и те из них, кто с конём.
 export function smotr(m: Marka): { nadoLyudey: number; nadoKonnykh: number; estLyudey: number; estKonnykh: number } {
   const dvorov = zhilyeDvory(m).length, sluzhilye = zdes(m).filter((p) => p.sluzhba === "служилый" && p.zdorovye.state === "ok");
   return {
     nadoLyudey: Math.floor(dvorov / B.marka.smotrDvorovNaCheloveka), nadoKonnykh: Math.floor(dvorov / B.marka.smotrDvorovNaKonnogo),
-    estLyudey: sluzhilye.length, estKonnykh: sluzhilye.filter((p) => p.kon).length,
+    // кони к смотру сверх своих — мерин, заёмный, зачёт воеводы; коня не стало — в минус (И37в2). Конных не больше, чем людей
+    estLyudey: sluzhilye.length, estKonnykh: Math.max(0, Math.min(sluzhilye.length, sluzhilye.filter((p) => p.kon).length + (m.khozyaystvo.koniKSmotru ?? []).reduce((a, x) => a + x.v, 0))),
   };
 }
-const SCHYOT = ["ни одного", "один", "двое", "трое", "четверо", "пятеро", "шестеро"], IZ = ["", "одного", "двух", "трёх", "четырёх", "пяти", "шести"];
-const skolko = (n: number): string => SCHYOT[n] ?? String(n);
-const iz = (n: number): string => IZ[n] ?? String(n);
+// Конных к смотру словом: «двое из двух».
+export const konnykhText = (m: Marka): string => { const s = smotr(m); return `конных ${skolko(s.estKonnykh)} из ${iz(s.nadoKonnykh)}`; };
 // Примерка жетона к состоянию: хватит ли к сроку, и причина словом (svyazi.md, 32.3). null — примерять нечем или рано.
 // Состояние — примеряется всегда: люди к смотру, жрец, укрытие деревни, гость на месте. Уплата и руки — когда срок близко (И37в): дохода и занятости рук
 // вперёд движок ещё не считает (хозяйство месяца — И37г), и «хватит ли к торгу» в ледоход было бы гаданием. Воздержание сходится, пока его не нарушил исход карточки.

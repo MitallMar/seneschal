@@ -1,6 +1,7 @@
 // Обмен со встречным требованием (задача И37в; замысел — docs/design/svyazi.md, раздел 34, решено 28.11.2026): попросил у стороны — она кладёт встречное на дорожку.
 // Вне карточек обмен идёт ядром дел у сторон: «Объезд деревни» — с деревней объезда, «К соседям» — с соседями по Талице. Просить можно сена или хлеба в долг.
-// Размер встречного — по доверию: заодно — меньше взятого, ладят — вровень, терпят — больше; косятся — не дают. Без встречного — за авторитет.
+// Размер встречного — по доверию: заодно — меньше взятого, ладят — вровень, терпят — больше; косятся — не дают. Без встречного — за авторитет;
+// при «заодно» — даром, но доверие тает: шаг мелкого счёта вниз (И37в2; ответ автора на вопрос И37в, 7).
 import type { DealId } from "../../data/deck";
 import { TRUST_STEPS, type SideId, type Trust } from "../../data/marka/sides";
 import { tokenDef, type TokenId } from "../../data/marka/tokens";
@@ -8,7 +9,7 @@ import { GOD, type Pora } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import type { Marka, PlanDela, Ref, Zheton } from "./state";
 import { zapisat } from "./journal";
-import { SIDE_NAMES } from "./storony";
+import { SIDE_NAMES, doverie as doverieHod } from "./storony";
 import { potratit } from "./avtoritet";
 
 export type ObmenChto = "seno" | "khleb";
@@ -27,7 +28,7 @@ export function obmenVopros(m: Marka, storona: SideId): ObmenVopros | null {
   const doverie = m.storony[storona], M = B.marka;
   if (!doverie || doverie === "kosyatsya") return null;
   const dolya = doverie === "zaodno" ? M.obmenZaodno : doverie === "terpyat" ? M.obmenTerpyat : 1;
-  return { storona, doverie, skolko: M.obmenVozov, vstrechnoe: Math.round(M.obmenVozov * dolya), bezVstrechnogo: doverie === "terpyat" ? M.obmenBezTerpyat : M.obmenBezLadyat };
+  return { storona, doverie, skolko: M.obmenVozov, vstrechnoe: Math.round(M.obmenVozov * dolya), bezVstrechnogo: doverie === "zaodno" ? 0 : doverie === "terpyat" ? M.obmenBezTerpyat : M.obmenBezLadyat };
 }
 // Что сторона кладёт встречным: деревня — долг к осени, тем же добром; соседи — подмогу на покосе.
 const VSTRECHNOE: Partial<Record<SideId, TokenId>> = { nizhnyaya: "dolg_derevne", verkhnyaya: "dolg_derevne", sosedi: "podmoga_sosedu" };
@@ -41,7 +42,10 @@ export function obmenyat(m: Marka, v: ObmenVopros, otvet: ObmenOtvet): Ref | nul
   if (otvet.bezVstrechnogo) {
     const tsena = potratit(m, v.bezVstrechnogo, `просьба без встречного — ${kto}`, n);
     if (!tsena.khvatilo) { m.zhurnal.pop(); return null; }
-    per.push(tsena);
+    // «заодно» — даром: цена меняет вид — каждая такая просьба — шаг мелкого счёта доверия вниз
+    const taet = v.bezVstrechnogo <= 0 ? doverieHod(m, v.storona, -1) : null;
+    per.push(taet ? { stroka: 14, text: `без встречного, по-свойски — ${kto}: ${taet}` } : tsena);
+    m.zhurnal.at(-1)!.metki.push("без встречного");
   } else {
     const vid = VSTRECHNOE[v.storona] ?? "dolg_derevne", def = tokenDef(vid), dolg = vid === "dolg_derevne", pora: Pora = dolg ? "torg" : "mezhen";
     // пора срока в этом году уже прошла — срок на будущий год

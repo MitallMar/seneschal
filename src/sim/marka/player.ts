@@ -23,7 +23,7 @@ import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, zapasSlovo } from "./derive";
 import { slovoVarianta } from "./weigh";
 import type { Zheton } from "./state";
-import type { Spor, SporOtvet } from "./spor";
+import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
 import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
 import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
 import type { ObmenOtvet, ObmenVopros } from "./obmen";
@@ -47,6 +47,8 @@ export interface Igrok {
   // Собрание и рамка (И37в). Где игрок молчит — метода нет, — решает Сенешаль-автомат (sovetAvtomata).
   // спор на собрании: взять сторону, третий путь, отдать совету или отложить; otsenki — весы Сенешаля по вариантам карточки
   spor?(m: Marka, shag: Shag, s: Spor, otsenki: Otsenka[]): SporOtvet;
+  // участники сошлись сами и объявили итог (И37в2): согласиться даром или перерешить — как «против совета», за авторитет
+  soshlis?(m: Marka, shag: Shag, s: Spor, otsenki: Otsenka[]): SoshlisOtvet;
   // вопрос права: делай, не делай, покажи прежде, сам займусь
   voprosPrava?(m: Marka, shag: Shag, v: VoprosPrava): OtvetPrava;
   // рамка: наказы, надзор, милость, права и просьбы о сроке жетонов — после слова советников и споров
@@ -60,7 +62,15 @@ export interface Igrok {
 }
 // Что игрок видит, когда правит рамку: что сказали советники и о сроке каких жетонов можно просить.
 export interface RamkaVopros { repliki: Replika[]; mozhnoSdvinut: Zheton[] }
-export type SovetIgroka = Required<Pick<Igrok, "spor" | "voprosPrava" | "ramka" | "dolzhnik" | "oslushnik" | "obmen">>;
+export type SovetIgroka = Required<Pick<Igrok, "spor" | "soshlis" | "voprosPrava" | "ramka" | "dolzhnik" | "oslushnik" | "obmen">>;
+// Решения собрания: что игрок назвал сам — его, где молчит — Сенешаль-автомат.
+export const sovetIgroka = (igrok: Partial<SovetIgroka>): SovetIgroka => {
+  const a = sovetAvtomata();
+  return {
+    spor: igrok.spor ?? a.spor, soshlis: igrok.soshlis ?? a.soshlis, voprosPrava: igrok.voprosPrava ?? a.voprosPrava, ramka: igrok.ramka ?? a.ramka,
+    dolzhnik: igrok.dolzhnik ?? a.dolzhnik, oslushnik: igrok.oslushnik ?? a.oslushnik, obmen: igrok.obmen ?? a.obmen,
+  };
+};
 
 // ---------- места дела ----------
 // Угодья деревни: места, которые ведёт её староста или мастер, что в ней живёт (6.1: «одна деревня и её угодья»).
@@ -108,12 +118,20 @@ export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
   if (polya.every(pustoe)) return -1;
   const zheton = o.zhetonHod && ZHETONY_ISPYTANIYA.includes(DECK_TOKENS[o.zhetonHod.zheton] as TokenId) ? o.zhetonHod.chto : undefined;
   const mesto = (o.mesto && MESTA_ISPYTANIYA.includes(o.mesto.mesto) ? o.mesto.v : 0) + (o.ukrytie?.derevnya === "zamok" ? o.ukrytie.v : 0);
-  const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0;
+  // конь к смотру — недостающее жетону испытания: есть — веха вперёд, не стало — назад (И37в2)
+  const kon = o.kon?.v ?? 0;
+  const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0 || kon > 0, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0 || kon < 0;
   return vperyod === nazad ? 0 : vperyod ? 1 : -1;
 }
 // Гиря «узнать» (И37б): игрок хочет знать — за вариант, после которого Сенешаль что-то узнаёт: выслушать своего человека, расспросить, проверить. Вес — ручка marka.avtomatUznat.
 const giraUznat = (v: CardVariant): number => (v.outcome.znanie ? B.marka.avtomatUznat : 0);
 const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v);
+// Вариант губит жетон испытания: сорван или под угрозой — сразу, отложенным исходом или одной из его ветвей; коня к смотру не стало.
+export function gubitZheton(v: CardVariant): boolean {
+  const gubit = (o: Omit<CardVariant["outcome"], "text"> | null | undefined): boolean =>
+    !!o && ((!!o.zhetonHod && ZHETONY_ISPYTANIYA.includes(DECK_TOKENS[o.zhetonHod.zheton] as TokenId) && (o.zhetonHod.chto === "sorvan" || o.zhetonHod.chto === "ugroza")) || (o.kon?.v ?? 0) < 0);
+  return gubit(v.outcome) || (v.outcome.otlozhen ?? []).some((d) => gubit(d.pole) || (d.vetvi ?? []).some((b) => gubit(b.pole)));
+}
 
 // ---------- Сенешаль-автомат на собрании (И37в) ----------
 // Спор: берёт сторону того, чей вариант ему больше по душе, — с той же гирей «дело идёт»; третий путь — если он заметно лучше обоих; если спорящие
@@ -129,6 +147,13 @@ export function sovetAvtomata(): SovetIgroka {
       if (drugie && drugie.v - storony[0].v >= B.marka.avtomatTretiyPut) return { kak: "tretiy", i: drugie.i };
       if (storony[0].v - storony.at(-1)!.v < B.marka.avtomatSporVsyoRavno) return { kak: "sami" };
       return { kak: "rassudit", za: storony[0].x.kto };
+    },
+    // сошлись сами: перерешает, если решение заметно против его души или губит жетон испытания, — когда есть чем платить и есть вариант лучше
+    soshlis(m, _shag, s, otsenki) {
+      const i0 = s.storony[0].o.i, tsena = (i: number): number => otsenki[i].tyaga + giraDela(otsenki[i].variant), gubit = gubitZheton(otsenki[i0].variant);
+      const drugie = otsenki.filter((o) => o.i !== i0 && !gubitZheton(o.variant)).map((o) => ({ i: o.i, v: tsena(o.i), poDushe: o.tyaga })).sort((a, b) => b.v - a.v)[0];
+      const protivDushi = slovoVarianta(otsenki[i0].tyaga) !== "po_dushe" && !!drugie && drugie.poDushe - otsenki[i0].tyaga >= B.marka.avtomatPereshit;
+      return drugie && m.avtoritet >= B.marka.avtProtivSoveta && (gubit || protivDushi) ? { kak: "pereshit", i: drugie.i } : { kak: "soglasen" };
     },
     voprosPrava(_m, _shag, v) {
       const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + giraDela(v.card.variants[v.variant]));
