@@ -26,7 +26,7 @@ import { izSledov } from "../../data/marka/znanie";
 import { ZNAKOMSTVA } from "./state";
 import { dostavit, gromkoe, osmotr, prinyatZhaloby, stykSledov, ukhoNaSluzhbe, uslyshat, uUkha, vedomostTochno, vstrecha } from "./sledy";
 import { dogadatsya, epizodyZnaniya, mozhnoProverit, pometit, poSledu, predvestie, vstretil, zhdutProverki } from "./znanie";
-import { biasName, dolozhit, vskrytPristrastiya } from "./doklad";
+import { dolozhit, vskrytoSlovo, vskrytPristrastiya } from "./doklad";
 import { stykUtechek } from "./utechki";
 
 const deloName = (id: DealId): string => DEALS.find((d) => d.id === id)!.name;
@@ -217,7 +217,7 @@ function znanieVKontse(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, shag: Shag
   }
   zn.dogadki.push(...dogadatsya(m).map((x) => x.id));
   zn.dogadki = [...new Set(zn.dogadki)].filter((id) => m.zapisi.dogadki.some((x) => x.id === id));
-  zn.pristrastiya = vskrytPristrastiya(m).map((x) => `${ktoSlovo(m, x.kto)} — ${biasName(x.pristrastie)}`);
+  zn.pristrastiya = vskrytPristrastiya(m).map((x) => `${ktoSlovo(m, x.kto)} — ${vskrytoSlovo(x)}`);
   if (!m.seneschal.poezdka) {
     const mozhno = mozhnoProverit(m), vybor = igrok.proverit(m, shag, mozhno);
     zn.pometki = pometit(m, vybor.filter((o) => mozhno.some((x) => x.o === o))).map((o) => ktoSlovo(m, o));

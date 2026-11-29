@@ -1,7 +1,7 @@
 // Слова и таблицы слоя знания нового ядра (задача И37б; замысел — docs/design/svyazi.md, разделы 13–18 и 27): путь молвы, искажения, слова доклада,
 // пути тайн Сенешаля наружу. Чисел здесь нет: шансы, сроки и пороги — ручки раздела marka в src/sim/balance.ts. Правила — src/sim/marka/ (sledy.ts, znanie.ts, doklad.ts).
-import type { Bias, Channel, ThreadId } from "../types";
-import type { DeckPlace, ForceId, Outside } from "../deck";
+import type { Bias, BiasTheme, Channel, ThreadId } from "../types";
+import type { DeckCard, DeckPlace, ForceId, Outside } from "../deck";
 import type { Clarity } from "../threads";
 import type { SvedClarity, SvedPath } from "../forces";
 
@@ -44,6 +44,15 @@ export const PRISTRASTIE_DELAET: Record<Exclude<Bias, "bez">, string> = {
   sgushchaet: "беду и убыток называет на шаг больше", preumenshaet: "называет на шаг меньше, мелочь опускает", priukrashivaet: "своё дело — лучше, чужую заслугу — себе",
   pryachet: "строку, где решил против наказа или себе в пользу, опускает", vygorazhivaet: "своих не называет, вину смягчает",
   chernit: "вину соперника прибавляет или переносит на него", znameniya: "причину объясняет приметой",
+};
+// Дело темы пристрастия (И37б2): как узнать по данным карточки, что дело — «про зверя и кромку» или «про запасы и зиму».
+// Кромка — тема карточки «кромка и зверь». Запасы — дело о хлебе, сене и запасах: хотя бы один вариант карточки меняет хлеб, сено или спрятанный запас,
+// или её повод спрашивает слово хлеба или сена. Дело остаётся делом о сене, какой бы вариант в нём ни выбрали.
+const O_ZAPASAKH = ["khleb", "seno"];
+export const TEMA_DELA: Record<BiasTheme, (card: DeckCard) => boolean> = {
+  kromka: (card) => card.theme === "kromka",
+  zapasy: (card) => card.variants.some((v) => !!v.outcome.khleb || !!v.outcome.seno || !!v.outcome.spryatannoe)
+    || card.usl.flatMap((x) => ("ili" in x ? x.ili : [x])).some((x) => x.rod === "khozyaystvo" && O_ZAPASAKH.includes(x.chto)),
 };
 // Приметы — тому, кто видит знамения: одна на строку, по жребию.
 export const PRIMETY: string[] = [

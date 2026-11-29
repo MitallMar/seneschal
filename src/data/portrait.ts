@@ -1,6 +1,6 @@
 // Словарь черт Концепта 3 и правило по умолчанию «признак → поля» (задача И27а). Замысел — docs/design/cherty-dannye.md, разделы 1–2.
 // Здесь только данные: слова для экрана и таблицы, по строке на полюс признака. Расчёт портрета — src/sim/portrait.ts. id не менять: под ними будут сохранения.
-import type { Sign, Vis, Want, Hold, Approach, MemKey, Bias, Channel, LinkGroup, PoleKey, ThreadId, ThreadHow, HolderRole } from "./types";
+import type { Sign, Vis, Want, Hold, Approach, MemKey, Bias, BiasTheme, Channel, LinkGroup, PoleKey, ThreadId, ThreadHow, HolderRole } from "./types";
 
 export interface Word<T extends string> { id: T; name: string; desc: string }
 const w = <T extends string>(id: T, name: string, desc: string): Word<T> => ({ id, name, desc });
@@ -81,6 +81,12 @@ export const BIASES: Word<Bias>[] = [
   w("vygorazhivaet", "выгораживает", "своих или слабых не называет, вину смягчает"),
   w("chernit", "чернит", "соперника и неприятных ему — хуже, чем есть"),
   w("znameniya", "видит знамения", "беды и удачи объясняет приметами, видит знаки там, где их нет"),
+];
+// Темы пристрастия (И37б2): черта искажает доклад только в делах своей темы — «про зверя и кромку сгущает». name — как тема названа при пристрастии,
+// desc — какие это дела; как дело узнаётся по данным карточки — TEMA_DELA в src/data/marka/znanie.ts.
+export const BIAS_THEMES: Word<BiasTheme>[] = [
+  w("kromka", "про зверя и кромку", "дела темы «кромка и зверь»"),
+  w("zapasy", "про запасы и зиму", "дела о хлебе, сене и запасах"),
 ];
 
 // ---------- 1.6. Нити: каталог принят целиком (niti.md, Ч5, 25.11.2026) — тридцать нитей, предложенных нет ----------

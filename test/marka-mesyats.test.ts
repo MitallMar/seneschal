@@ -213,7 +213,7 @@ test("окно (6.2–6.3): эпизод — дело стола или спор
       }
       // личное и должностное решают сами — запись скрыта
       for (const r of o.razygrano.filter((x) => !x.vOkne && x.itog === "sami")) assert.equal(zapis(m, r.zapis).vidimost, "skryto");
-      assert.equal(o.tikho, !okno.length && !o.stroki.length);
+      assert.equal(o.tikho, !okno.length && !o.stroki.length && !o.doshlo.length);
     }
   }
 });

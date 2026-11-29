@@ -17,7 +17,7 @@ import { FORCES, SENESCHAL_SECRETS, SVED_PATHS } from "../../data/forces";
 import { ISKAZHENIYA, KANAL_SLOVA } from "../../data/marka/znanie";
 import type { Sled } from "./state";
 import { kogdaText } from "./derive";
-import { biasName } from "./doklad";
+import { biasName, biasPoTeme } from "./doklad";
 import { sledPoNomeru } from "./znanie";
 
 export type Vid = "igrok" | "dizayner";
@@ -136,8 +136,11 @@ function doklady(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
   out.push("  Доклады:");
   for (const d of zn.doklady) {
     // пристрастие, что уже вскрылось, идёт пометой при докладе (17)
-    const pometa = d.izvestno && d.pristrastie !== "bez" ? ` (${biasName(d.pristrastie)})` : "", zaKogo = d.govorit !== d.kto ? ` — за ${poRodu(m, d.kto, "него", "неё")} ${ktoSlovo(m, d.govorit)}` : "";
-    out.push(`    ${ktoSlovo(m, d.kto)}${pometa}${zaKogo}${vid === "dizayner" ? ` [пристрастие: ${biasName(d.pristrastie)}]` : ""}:${d.stroki.length ? "" : " сказать нечего"}`);
+    // пристрастие по теме вскрывается и печатается отдельно от главного — с темой: «про зверя и кромку сгущает»
+    const izvestnye = [...(d.izvestno && d.pristrastie !== "bez" ? [biasName(d.pristrastie)] : []), ...d.poTeme.filter((x) => x.izvestno).map(biasPoTeme)];
+    const pometa = izvestnye.length ? ` (${izvestnye.join("; ")})` : "", zaKogo = d.govorit !== d.kto ? ` — за ${poRodu(m, d.kto, "него", "неё")} ${ktoSlovo(m, d.govorit)}` : "";
+    const vsyo = `[пристрастие: ${[biasName(d.pristrastie), ...d.poTeme.map(biasPoTeme)].join("; ")}; строк — до ${d.strokDo}]`;
+    out.push(`    ${ktoSlovo(m, d.kto)}${pometa}${zaKogo}${vid === "dizayner" ? ` ${vsyo}` : ""}:${d.stroki.length ? "" : " сказать нечего"}`);
     for (const x of d.stroki) {
       out.push(`      — ${x.text}`);
       if (vid === "dizayner") out.push(`          зап. ${x.zapis}${x.pravda ? `; ${x.pravda}` : "; как есть"}`);

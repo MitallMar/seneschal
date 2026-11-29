@@ -9,7 +9,7 @@ import { ALLOYS, ORIGINS, MERA_NAMES, HIDDEN_ORIGINS, ORIGIN_PLACES, SENESCHAL_O
 import { NAMES_PEOPLE } from "../src/data/names";
 import { TRAITS_C3, COUNCIL_TO_BAG } from "../src/data/traits-c3";
 import {
-  WANTS, HOLDS, APPROACHES, MEM_KEYS, MEM_SCALES, BIASES, CHANNELS, LINK_GROUPS, HOLDER_ROLES, THREADS, POLE_RULES, POLE_PEOPLE, VIS_NAMES,
+  WANTS, HOLDS, APPROACHES, MEM_KEYS, MEM_SCALES, BIASES, BIAS_THEMES, CHANNELS, LINK_GROUPS, HOLDER_ROLES, THREADS, POLE_RULES, POLE_PEOPLE, VIS_NAMES,
 } from "../src/data/portrait";
 import { BALANCE, resetBalance, setAt } from "../src/sim/balance";
 import { Rng } from "../src/sim/rng";
@@ -207,6 +207,7 @@ test("мешок: ключи полей — только из словаря", (
     assert.ok(!(t.approach?.da ?? []).some((k) => t.approach?.net?.includes(k)), `${t.id}: подход и работает, и не действует`);
     for (const k of [...(t.memory?.pomnit ?? []), ...(t.memory?.proshchaet ?? [])]) at("память", k, ids(MEM_KEYS));
     if (t.voice?.bias) at("пристрастие", t.voice.bias, ids(BIASES));
+    if (t.voice?.poTeme) { at("пристрастие по теме", t.voice.poTeme.bias, ids(BIASES)); at("тема пристрастия", t.voice.poTeme.tema, ids(BIAS_THEMES)); }
     for (const x of t.threads ?? []) { at("нить", x.nit, ids(THREADS)); assert.equal(!!x.step, x.kak === "stupen", `${t.id}: имя ступени — у ступени и только у неё`); }
     for (const k of [...(t.links?.ladit ?? []), ...(t.links?.neLadit ?? [])]) {
       assert.ok(ids(LINK_GROUPS).includes(k) || SIGNS.some((sg) => k === `${sg.id}+` || k === `${sg.id}-`), `${t.id}: связь ${k} нет в словаре`);
@@ -270,7 +271,18 @@ test("пристрастие «сильнее любой другой черты
     assert.deepEqual([p.voice.bias, p.voice.biasFrom, p.by.bias], ["bez", "Как на духу", { from: "Как на духу", trait: true }]);
   }
   assert.equal(portraitOf(zero, [bag("chtit_primety")]).voice.bias, "znameniya", "«Чтит приметы» видит знамения и без сильной Веры");
-  assert.deepEqual(portraitOf(zero, [bag("charka")]).voice, { manners: ["доклад путаный"], bias: "preumenshaet", biasFrom: "Пристрастился к чарке", notes: [] });
+  assert.deepEqual(portraitOf(zero, [bag("charka")]).voice, { manners: ["доклад путаный"], bias: "preumenshaet", biasFrom: "Пристрастился к чарке", notes: [], poTeme: [] });
+});
+
+test("пристрастие по теме (И37б2): стоит рядом с главным и его не заменяет; на тему — одно, от черты, нажитой позже; в мешке — у «Боится леса» и «Копейки к копейке»", () => {
+  const base = signs({ smelost: 4 }), les = trait("les", { voice: { poTeme: { bias: "sgushchaet", tema: "kromka" } } }), drugaya = trait("dr", { voice: { poTeme: { bias: "preumenshaet", tema: "kromka" } } });
+  const zapasy = trait("zap", { voice: { bias: "chernit", poTeme: { bias: "sgushchaet", tema: "zapasy" } } });
+  assert.deepEqual([portraitOf(base, [les]).voice.bias, portraitOf(base, [les]).voice.poTeme], ["preumenshaet", [{ bias: "sgushchaet", tema: "kromka", from: "Черта les" }]]);
+  assert.deepEqual(portraitOf(base, [les, drugaya]).voice.poTeme, [{ bias: "preumenshaet", tema: "kromka", from: "Черта dr" }]);
+  assert.deepEqual([portraitOf(base, [les, zapasy]).voice.bias, portraitOf(base, [les, zapasy]).voice.poTeme.map((x) => x.tema)], ["chernit", ["kromka", "zapasy"]]);
+  assert.deepEqual(BAG.filter((t) => t.voice?.poTeme).map((t) => [t.id, t.voice!.poTeme]), [
+    ["boitsya_lesa", { bias: "sgushchaet", tema: "kromka" }], ["kopeyka_k_kopeyke", { bias: "sgushchaet", tema: "zapasy" }],
+  ]);
 });
 
 test("нити, дело и следы черт доходят до портрета с именем черты", () => {

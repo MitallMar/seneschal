@@ -2,28 +2,35 @@
 // которые знает, — где решал сам, был участником или дело на виду в его сфере. О себе и своих нитях он не докладывает; исключение — черта «Как на духу».
 // Пристрастие меняет строку: сгущает, преуменьшает, приукрашивает, прячет, выгораживает, чернит, видит знамения. Строка доклада — дошедший след канала «доклад»:
 // искажение лежит у следа неверной деталью. Пристрастие узнаётся, когда доклад расходится с ясным следом или с другим докладом, — дальше доклады идут с пометой.
+// И37б2 (srez.md, 22): доклад скуп — одна-две строки о самом тяжёлом; у черты бывает пристрастие по теме — «про зверя и кромку сгущает»: оно правит строки
+// дел своей темы рядом с главным пристрастием и узнаётся отдельно.
 import type { CardOutcome, CardVariant, DeckPlace } from "../../data/deck";
 import { CHANNEL_YASNOST, cardById } from "../../data/deck";
-import type { Bias } from "../../data/types";
-import { BIASES } from "../../data/portrait";
+import type { Bias, BiasTheme, ThemedBias } from "../../data/types";
+import { BIASES, BIAS_THEMES } from "../../data/portrait";
 import { NAKAZY } from "../../data/marka/ramka";
 import { zapasKuda } from "../../data/marka/iskhody";
-import { K_DOBRU, PRIMETY, TYAZHEST, type Iskazhenie } from "../../data/marka/znanie";
+import { K_DOBRU, PRIMETY, TEMA_DELA, TYAZHEST, type Iskazhenie } from "../../data/marka/znanie";
 import { Rng } from "../rng";
 import { BALANCE as B } from "../balance";
 import { clamp } from "../util";
 import { chelovek, otnoshenie, schyotKogda, zhiv, type Kogda, type Marka, type PersonId, type Ref, type Seat, type Sled, type Zapis } from "./state";
-import { poslednyaya, zapisat } from "./journal";
+import { poslednyaya, zapis, zapisat } from "./journal";
 import { estCherta, portretOf, rodstvo } from "./people";
 import { protivNakaza } from "./weigh";
-import { dostavit, neTusklee, sdvinutYasnost, zapisO } from "./sledy";
+import { dostavit, molchun, neTusklee, obshchitelen, sdvinutYasnost, zapisO } from "./sledy";
 import { ktoSlovo, poRodu } from "./events";
 
 // Строка доклада: о какой записи, что сказано; pravda — как было на самом деле, если сказано иначе: её видит взгляд дизайнера.
 export interface StrokaDoklada { sled: number; zapis: Ref; text: string; pravda?: string }
 // kto — советник; govorit — кто докладывает: он сам или помощник за слёгшего; izvestno — пристрастие уже вскрыто: доклад идёт с пометой.
-export interface Doklad { kto: PersonId; govorit: PersonId; pristrastie: Bias; izvestno: boolean; stroki: StrokaDoklada[]; umolchal: Ref[] }
+// poTeme — его пристрастия по теме и вскрыто ли каждое; strokDo — сколько строк пересказа ему положено.
+export interface Doklad {
+  kto: PersonId; govorit: PersonId; pristrastie: Bias; izvestno: boolean; poTeme: (ThemedBias & { izvestno: boolean })[]; strokDo: number; stroki: StrokaDoklada[]; umolchal: Ref[];
+}
 export const biasName = (b: Bias): string => BIASES.find((x) => x.id === b)!.name;
+// Пристрастие по теме словами: «про зверя и кромку сгущает».
+export const biasPoTeme = (x: ThemedBias): string => `${BIAS_THEMES.find((t) => t.id === x.tema)!.name} ${biasName(x.bias)}`;
 const VID = "doklady";
 
 // ---------- что было на самом деле ----------
@@ -105,9 +112,32 @@ export function pereskazat(m: Marka, s: Seat, bias: Bias, z: Zapis, rng: Rng): S
   const iskazhenie: Sled["iskazhenie"] = { chto, detal, ...(chto === "smenil_litso" ? { nastoyashchiy: reshal } : {}) };
   return { text, ...(nazvan ? { o: nazvan } : {}), iskazhenie, pravda: `${detal}: по правде — ${ktoSlovo(m, reshal)}, ${pravda}` };
 }
-// След канала «доклад» или «ведомость», что лежал у советника: пристрастие ложится и на него.
-function sPristrastiem(m: Marka, s: Seat, bias: Bias, sled: Sled): string | undefined {
-  const o = sled.o, svoyChelovek = !!o && svoy(m, s, o);
+// Какое пристрастие правит строку (И37б2): в деле своей темы — пристрастие по теме; строку оно не тронуло — главное, как в любом другом деле.
+// Вне темы — всегда главное: пристрастие по теме его не заменяет, а стоит рядом.
+// Пристрастие по теме, что совпало с главным, отдельным не считается: кто сгущает всегда, тот сгущает и про зверя — узнавать тут нечего.
+export const poTemeOf = (m: Marka, kto: PersonId): ThemedBias[] => { const golos = portretOf(m, kto).voice; return golos.poTeme.filter((x) => x.bias !== golos.bias); };
+const temyDela = (m: Marka, kto: PersonId, z?: Zapis): ThemedBias[] => {
+  const card = z?.chto.rod === "kartochka" ? cardById(z.chto.card) : undefined;
+  return card ? poTemeOf(m, kto).filter((x) => TEMA_DELA[x.tema](card)) : [];
+};
+function sTemoy(m: Marka, s: Seat, bias: Bias, z: Zapis): { x: Stroka | null; tema?: BiasTheme } {
+  const kto = s.kto!, rng = (): Rng => new Rng(`${m.semya}/доклад/${kto}/${z.n}`);
+  for (const t of temyDela(m, kto, z)) {
+    const x = pereskazat(m, s, t.bias, z, rng());
+    if (!x || x.iskazhenie) return { x, tema: t.tema };
+  }
+  return { x: pereskazat(m, s, bias, z, rng()) };
+}
+// Сколько строк пересказа у того, кто докладывает: marka.dokladStrokDo; болтливому и общительному — на строку больше, молчуну — на строку меньше, не меньше одной.
+export const strokDoklada = (m: Marka, govorit: PersonId): number => {
+  const p = chelovek(m, govorit);
+  return Math.max(1, B.marka.dokladStrokDo + (obshchitelen(m, p) ? 1 : molchun(m, p) ? -1 : 0));
+};
+// След канала «доклад» или «ведомость», что лежал у советника: пристрастие ложится и на него — по теме дела, если она у советника есть.
+function sPristrastiem(m: Marka, s: Seat, glavnoe: Bias, sled: Sled): string | undefined {
+  const o = sled.o, svoyChelovek = !!o && svoy(m, s, o), poTeme = temyDela(m, s.kto!, sled.zapis > 1 ? zapis(m, sled.zapis) : undefined).find((x) => x.bias === "sgushchaet");
+  const bias = poTeme?.bias ?? glavnoe;
+  if (poTeme) sled.poTeme = poTeme.tema;
   if (bias === "sgushchaet" || (bias === "chernit" && !!o && o === sopernik(m, s.kto!))) { sled.iskazhenie = { chto: "pribavil", detal: "в докладе беда больше" }; return sled.iskazhenie.detal; }
   if (bias === "preumenshaet") { sled.yasnost = sdvinutYasnost(sled.yasnost, -1); sled.iskazhenie = { chto: "poteryal", detal: "в докладе беда меньше" }; return sled.iskazhenie.detal; }
   if (bias === "vygorazhivaet" && svoyChelovek) { sled.iskazhenie = { chto: "poteryal", detal: "своего не назвал" }; return sled.iskazhenie.detal; }
@@ -116,7 +146,8 @@ function sPristrastiem(m: Marka, s: Seat, bias: Bias, sled: Sled): string | unde
 
 // ---------- доклады конца месяца ----------
 const sProshlogo = (m: Marka): Kogda => poslednyaya(m, { vid: VID })?.kogda ?? { god: 1, mesyats: 1, dekada: 1, otrezok: 1 };
-// Доложить: каждый советник — о том, что знает с прошлого доклада; не больше marka.dokladStrokDo строк — своё решение и что тяжелее идут первыми.
+// Доложить: каждый советник — о том, что знает с прошлого доклада. Доклад скуп (И37б2): строк пересказа — не больше strokDoklada, о самом тяжёлом;
+// при равной тяжести своё решение первым. Что по счёту строк не вошло — не «умолчал»: следа о нём нет, Сенешалю оно неизвестно, светят о нём только следы.
 // Строка ложится в записи Сенешаля дошедшим следом; что спрятано — остаётся в описи погасшим следом: по нему потом узнаётся «прячет».
 export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
   const s0 = schyotKogda(sProshlogo(m)), pervyy = !poslednyaya(m, { vid: VID }), doklady: Doklad[] = [];
@@ -130,16 +161,22 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
   for (const s of m.sovet) {
     if (!s.kto || !zhiv(chelovek(m, s.kto))) continue;
     const kto = s.kto, govorit = chelovek(m, kto).slyogDo ? pomoshchniki(s).find((x) => zhiv(chelovek(m, x))) ?? kto : kto, bias = portretOf(m, kto).voice.bias;
-    const d: Doklad = { kto, govorit, pristrastie: bias, izvestno: !!m.zapisi.lyudi[kto]?.pristrastie, stroki: [], umolchal: [] };
+    const izvestnye = m.zapisi.lyudi[kto]?.poTeme ?? [], poTeme = poTemeOf(m, kto).map((x) => ({ bias: x.bias, tema: x.tema, izvestno: izvestnye.includes(x.tema) }));
+    const d: Doklad = { kto, govorit, pristrastie: bias, izvestno: !!m.zapisi.lyudi[kto]?.pristrastie, poTeme, strokDo: strokDoklada(m, govorit), stroki: [], umolchal: [] };
     const sam = (z: Zapis): number => Number(z.reshal.kto === "chelovek" && z.reshal.id === kto), tyazhest = (z: Zapis): number => ushcherb(variantOf(z)?.outcome ?? { text: "" });
-    const svoi = zapisi.filter((z) => znaet(m, s, z) && !oSebe(m, kto, z)).sort((a, b) => sam(b) - sam(a) || tyazhest(b) - tyazhest(a) || b.n - a.n).slice(0, B.marka.dokladStrokDo);
-    for (const z of svoi.sort((a, b) => a.n - b.n)) {
-      const x = pereskazat(m, s, bias, z, new Rng(`${m.semya}/доклад/${kto}/${z.n}`));
-      if (!x) { d.umolchal.push(z.n); sled(kto, z.n, { text: `о «${cardById((z.chto as { card: string }).card).name}» в докладе ни слова`, pogas: true, pochemu: `умолчал: ${biasName(bias)}`, konets: { ...m.vremya } }); continue; }
+    const svoi = zapisi.filter((z) => znaet(m, s, z) && !oSebe(m, kto, z)).sort((a, b) => tyazhest(b) - tyazhest(a) || sam(b) - sam(a) || b.n - a.n).slice(0, d.strokDo);
+    for (const z of svoi) {
+      const { x, tema } = sTemoy(m, s, bias, z), temoy = tema ? { poTeme: tema } : {};
+      if (!x) {
+        const pochemu = `умолчал: ${tema ? biasPoTeme(poTeme.find((t) => t.tema === tema)!) : biasName(bias)}`;
+        d.umolchal.push(z.n); sled(kto, z.n, { text: `о «${cardById((z.chto as { card: string }).card).name}» в докладе ни слова`, pogas: true, pochemu, konets: { ...m.vremya }, ...temoy });
+        continue;
+      }
       // строка доклада ложится в записи, но в счёт дошедших следов не идёт: доклад — пересказ записей, а не след (счёт следов — svyazi.md, 8.4)
-      const novyy = sled(kto, z.n, { text: x.text, doshyol: { ...m.vremya }, ...(x.o ? { o: x.o } : {}), ...(x.iskazhenie ? { iskazhenie: x.iskazhenie } : {}) });
+      const novyy = sled(kto, z.n, { text: x.text, doshyol: { ...m.vremya }, ...(x.o ? { o: x.o } : {}), ...(x.iskazhenie ? { iskazhenie: x.iskazhenie, ...temoy } : {}) });
       m.zapisi.sledy.push({ sled: novyy.id, otKogo: govorit, kogda: { ...m.vremya } });
-      d.stroki.push({ sled: novyy.id, zapis: z.n, text: x.text, ...(x.pravda ? { pravda: x.pravda } : {}) });
+      const pravda = x.pravda ? `${tema ? `${biasPoTeme(poTeme.find((t) => t.tema === tema)!)} — ` : ""}${x.pravda}` : undefined;
+      d.stroki.push({ sled: novyy.id, zapis: z.n, text: x.text, ...(pravda ? { pravda } : {}) });
     }
     // следы, что советник унёс в доклад (13.5): канал «доклад» — у него или его помощника; книги — у писаря. О себе писарь книг не открывает.
     const nosit = [kto, ...pomoshchniki(s)];
@@ -157,18 +194,27 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
 
 // ---------- как пристрастие узнаётся (17) ----------
 // Доклад разошёлся с ясным следом или с другим докладом о той же записи — в записях о человеке появляется его пристрастие.
-// Умолчанное вскрывается, когда о спрятанной записи до Сенешаля дошёл ясный след. Возвращает тех, чьё пристрастие вскрылось сейчас.
-export function vskrytPristrastiya(m: Marka): { kto: PersonId; pristrastie: Bias }[] {
-  const out: { kto: PersonId; pristrastie: Bias }[] = [], doshli = m.sledy.filter((s) => !!s.doshyol);
+// Умолчанное вскрывается, когда о спрятанной записи до Сенешаля дошёл ясный след. Пристрастие по теме узнаётся отдельно от главного — по строкам,
+// что исказило оно: кто знает, что десятник преуменьшает, ещё не знает, что про зверя он сгущает. Возвращает тех, чьё пристрастие вскрылось сейчас.
+export interface Vskryto { kto: PersonId; pristrastie: Bias; tema?: BiasTheme }
+export function vskrytPristrastiya(m: Marka): Vskryto[] {
+  const out: Vskryto[] = [], doshli = m.sledy.filter((s) => !!s.doshyol);
   for (const s of m.sovet) {
     const kto = s.kto;
-    if (!kto || m.zapisi.lyudi[kto]?.pristrastie || !chelovek(m, kto).natura) continue;
+    if (!kto || !chelovek(m, kto).natura) continue;
     const svoi = m.sledy.filter((x) => x.istochnik === "doklad" && x.nositel.kto === kto && (!!x.iskazhenie || !!x.pochemu?.startsWith("умолчал")));
-    const raskhoditsya = svoi.some((x) => doshli.some((y) => y.id !== x.id && y.zapis === x.zapis && y.zapis > 1 && !y.iskazhenie
+    const raskhoditsya = (tema?: BiasTheme): boolean => svoi.filter((x) => x.poTeme === tema).some((x) => doshli.some((y) => y.id !== x.id && y.zapis === x.zapis && y.zapis > 1 && !y.iskazhenie
       && ((y.kanal !== "doklad" && neTusklee(y.yasnost, "yasno")) || (y.istochnik === "doklad" && y.nositel.kto !== kto && !x.pogas))));
-    if (!raskhoditsya) continue;
-    zapisO(m, kto).pristrastie = true;
-    out.push({ kto, pristrastie: portretOf(m, kto).voice.bias });
+    if (!m.zapisi.lyudi[kto]?.pristrastie && raskhoditsya()) {
+      zapisO(m, kto).pristrastie = true;
+      out.push({ kto, pristrastie: portretOf(m, kto).voice.bias });
+    }
+    for (const t of poTemeOf(m, kto)) {
+      if (m.zapisi.lyudi[kto]?.poTeme?.includes(t.tema) || !raskhoditsya(t.tema)) continue;
+      (zapisO(m, kto).poTeme ??= []).push(t.tema);
+      out.push({ kto, pristrastie: t.bias, tema: t.tema });
+    }
   }
   return out;
 }
+export const vskrytoSlovo = (x: Vskryto): string => (x.tema ? biasPoTeme({ bias: x.pristrastie, tema: x.tema }) : biasName(x.pristrastie));

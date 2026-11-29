@@ -186,7 +186,10 @@ export interface TraitIf { chto: ScaleKey; v: number; kogda: string }
 export type TraitNoteKey = "vesy" | "podkhod" | "pamyat" | "golos" | "niti" | "svyazi" | "sledy" | "delo" | "likho" | "derzhit" | "otdykh" | "lore" | "prochee";
 export interface TraitMemory { obida?: number; srok?: number; dobro?: number; pomnit?: MemKey[]; proshchaet?: MemKey[] }
 // top — пристрастие «сильнее любой другой черты»: берёт верх независимо от редкости.
-export interface TraitVoice { manner?: string; bias?: Bias; top?: boolean; note?: string }
+// poTeme — пристрастие по теме (И37б2): действует только в делах своей темы, рядом с главным пристрастием человека и не вместо него.
+export type BiasTheme = "kromka" | "zapasy";
+export interface ThemedBias { bias: Bias; tema: BiasTheme }
+export interface TraitVoice { manner?: string; bias?: Bias; top?: boolean; note?: string; poTeme?: ThemedBias }
 // step — имя ступени, на которой черта появляется или уходит («чарка», «ждёт часа»).
 export interface TraitThread { nit: ThreadId; kak: ThreadHow; step?: string; uDrugogo?: boolean }
 export interface TraitLinks { ladit?: LinkKey[]; neLadit?: LinkKey[]; start?: number }
