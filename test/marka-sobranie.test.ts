@@ -19,12 +19,12 @@ import { mozhnoSdvinut, reshitDolzhnika, sdvinutZheton, srokVyshel, stykZhetonov
 import { METKA_OSLUSHALSYA, pravitRamku, reshitOslushnika, vskrytNarusheniya } from "../src/sim/marka/ramka";
 import { otsenit } from "../src/sim/marka/weigh";
 import { postavit } from "../src/sim/marka/cast";
-import { naStol, otsenkiSeneshalya, reshitSamo, sgnilo } from "../src/sim/marka/resolve";
+import { naStol, reshitSamo, sgnilo } from "../src/sim/marka/resolve";
 import { dostavit, polozhit } from "../src/sim/marka/sledy";
 import { ktoOChyom, otvetitNaVopros, priskazkaOf, replika, slovoSovetnikov, voprosyPrava } from "../src/sim/marka/sobranie";
 import { reshitSpor, silaVSpore, sobratSpor, tretiPuti, type Spor } from "../src/sim/marka/spor";
 import { obmenVopros, obmenyat, storonaDela } from "../src/sim/marka/obmen";
-import { avtomat, sovetAvtomata, type Igrok } from "../src/sim/marka/player";
+import { avtomat, type Igrok } from "../src/sim/marka/player";
 import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { provestiMesyats, provestiMesyatsy } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
@@ -292,12 +292,11 @@ test("реплика: позиция — по карточке-анонсу; с�
   assert.deepEqual([priskazkaOf(m, klyuch), chelovek(m, klyuch).priskazka], [lyubimaya, lyubimaya]);
   assert.ok(VOICE_FRAMES.find((x) => x.pole === lyubimaya.pole)!.ramki.some((x) => x.text === lyubimaya.text));
   // пристрастие тронуло тему — вставка встаёт концовкой вместо рамки: «сгущает» тревожится о беде
-  const st = seat(m, "starosta", "nizhnyaya")!, seno = voiceTopic("seno_konchaetsya"), n = razvernut(m, st.kto!);
+  const st = seat(m, "starosta", "nizhnyaya")!, n = razvernut(m, st.kto!);
   n.traits = []; n.signs = Object.fromEntries(Object.keys(n.signs).map((k) => [k, k === "smelost" ? -4 : 0])) as typeof n.signs;
   assert.equal(portretOf(m, st.kto!).voice.bias, "sgushchaet");
   const sgushchaet = replika(m, voiceTopic("sev_na_nosu"), st, st.kto!);
   assert.deepEqual([sgushchaet.poz, sgushchaet.vstavka], ["trevozhitsya", undefined], "сев — не беда: сгущать нечего");
-  void seno;
   const oZvere = replika(m, voiceTopic("zver_u_syol"), { ...st, post: "starosta" }, st.kto!);
   assert.ok(oZvere.poz !== "uspokaivaet" && (oZvere.vstavka === "sgushchaet" || !!oZvere.card), `${oZvere.poz}: ${oZvere.text}`);
 });
@@ -504,7 +503,6 @@ test("файл выборов (И37в): спор, наказ, надзор, к �
   // обмен без встречного в третьей декаде: жетона долга нет, авторитет потрачен
   assert.ok(m.zhurnal.some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === "obmen" && z.kogda.dekada === 3));
   assert.ok(!m.zhetony.some((z) => z.vid === "dolg_derevne") && (m.vedomost ?? []).some((x) => x.chto.startsWith("просьба без встречного")));
-  void sovetAvtomata; void otsenkiSeneshalya;
 });
 
 test("мерка собрания: первый месяц на двадцати семенах печатается; под ориентиры ручки не подгоняются", (t) => {
