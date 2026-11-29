@@ -165,14 +165,14 @@ export interface Zapis {
 // istochnik — откуда след (13.6): строка карточки, ступень нити, черта участника, знающий болтает, перемена на месте; сверх пяти — поле исхода «знание» и строка доклада.
 // nit — след о нити человека: два следа одной нити — об одном, даже когда записи журнала у нити нет (нить из предыстории). cherta — чья это строка: имя черты или полюса.
 // gde — у молвы: куда она уже дошла (13.5); nositel.mesto — где родилась. pereskaz — дошёл через второго своего человека: на шаг смутнее.
-// poTeme — строку доклада исказило или спрятало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно.
+// poTeme — меру беды в строке доклада назвало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно; iGlavnoe — в той же строке сработало и главное (И37б3).
 // pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
 export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad";
 export interface Sled {
   id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
   kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
   istochnik: SledIstochnik; nit?: { u: PersonId; nit: ThreadId }; cherta?: string; gde?: (DeckPlace | Outside)[]; pereskaz?: true;
-  pochemu?: string; konets?: Kogda; raskryt?: true; poTeme?: BiasTheme;
+  pochemu?: string; konets?: Kogda; raskryt?: true; poTeme?: BiasTheme; iGlavnoe?: true;
 }
 
 // ---------- 23. записи Сенешаля (svyazi.md, 14): что он знает ----------

@@ -474,7 +474,8 @@ export interface DeckCard {
   rises?: CardLevel | "molva"; // «→»: куда карточка поднимается; у предания — уходит в молву
   kind: CardKind;
   delo?: DealId;             // у эпизода — какого дела
-  tags?: ("sled" | "beda" | "likho")[]; // likho — карточка лиха (likho.md, раздел 10)
+  // likho — карточка лиха (likho.md, раздел 10); zapasy — дело о хлебе, сене и запасах: на кону сам запас (тема пристрастия, И37б3). Метку ставят руками: новым карточкам — чат
+  tags?: ("sled" | "beda" | "likho" | "zapasy")[];
   // ступень или начало нити; esli — при каком условии; ili — «или» вторая нить; vetv — ветвь нити
   thread?: { nit: ThreadId; step?: string; start?: boolean; esli?: string; ili?: ThreadId; vetv?: string };
   sila?: CardForce;          // чей ход или кто стоит за карточкой
@@ -992,7 +993,7 @@ export const DECK: DeckCard[] = [
     source: moved("из Жердей", 60),
   },
   {
-    n: 27, id: "seno_palaty", name: "Сено палаты", theme: "dengi", level: "stol", kind: "sobytie",
+    n: 27, id: "seno_palaty", name: "Сено палаты", theme: "dengi", level: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["zamok"], whereNote: "ведомость", when: "zima", kogda: "sezon",
     who: [slot("ключник"), slot("писарь")],
     usl: [u.sila("dolg", { sila: "svetlost", text: "доля палаты лежит сеном в стогах" })],
@@ -1162,7 +1163,7 @@ export const DECK: DeckCard[] = [
     source: asIs(31),
   },
   {
-    n: 37, id: "meshki_s_melnitsy", name: "Мешки с мельницы", theme: "sovet", level: "dolzhnostnoe", kind: "sobytie",
+    n: 37, id: "meshki_s_melnitsy", name: "Мешки с мельницы", theme: "sovet", level: "dolzhnostnoe", kind: "sobytie", tags: ["zapasy"],
     where: ["melnitsa"], when: "zhatva", kogda: "sezon", whenNote: "после жатвы",
     who: [slot("мельник"), slot("меченый", { text: "видит во тьме" }), slot("помощник ключника", { trait: "nechist_na_ruku" }), slot("ключник")],
     usl: [u.nit("idyot", { rol: "помощник ключника", nit: "dengi" })],
@@ -1567,7 +1568,7 @@ export const DECK: DeckCard[] = [
   },
   // ---------- совет и пересечения в должностях (пачка 6.2) ----------
   {
-    n: 59, id: "tyn_v_pokos", name: "Тын в покос", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie",
+    n: 59, id: "tyn_v_pokos", name: "Тын в покос", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["kromka", "pokosy"], when: "mezhen", kogda: "srok",
     who: [slot("десятник"), slot("староста", { text: "верхней деревни" })],
     usl: [u.kromka("ukrytie", { mesto: "verkhnyaya", text: "тын у опушки просел на два пролёта" })],
@@ -1589,7 +1590,7 @@ export const DECK: DeckCard[] = [
     source: moved("с Белой балки", 32),
   },
   {
-    n: 60, id: "seno_za_golovy", name: "Сено за головы", theme: "sovet", level: "peresechenie", kind: "sobytie",
+    n: 60, id: "seno_za_golovy", name: "Сено за головы", theme: "sovet", level: "peresechenie", kind: "sobytie", tags: ["zapasy"],
     where: ["kromka", "zamok"], when: "zima", kogda: "sezon",
     who: [slot("ловчий"), slot("ключник")],
     usl: [u.khozyaystvo("seno", { slovo: "впритык", text: "сена в замковом стоге до ледохода впритык" })],
@@ -1606,7 +1607,7 @@ export const DECK: DeckCard[] = [
     source: asIs(74, 76),
   },
   {
-    n: 61, id: "kniga_protiv_zakroma", name: "Книга против закрома", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie",
+    n: 61, id: "kniga_protiv_zakroma", name: "Книга против закрома", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     sila: { sila: "svetlost", hod: 1, text: "палата — если у писаря спит черта «Пишет в палату», недостача уходит в палату (sily.md, 5; ход 1 «Книга против дела»)" },
     where: ["zamok"], whereNote: "замок, кладовые", when: "zhatva", kogda: "sezon", whenNote: "после жатвы",
     who: [slot("писарь"), slot("ключник"), rol("помощник", "помощники обоих")],
@@ -1651,7 +1652,7 @@ export const DECK: DeckCard[] = [
     source: moved("из Ракитного", 20),
   },
   {
-    n: 63, id: "sena_sluzhilym_ne_dam", name: "Сена служилым не дам", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie",
+    n: 63, id: "sena_sluzhilym_ne_dam", name: "Сена служилым не дам", theme: "sovet", level: "peresechenie", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["nizhnyaya", "zamok"], when: "ledokhod", kogda: "sezon", whenNote: "ледоход — сев",
     who: [slot("староста"), slot("десятник"), slot("служилый")],
     usl: [
@@ -1942,7 +1943,7 @@ export const DECK: DeckCard[] = [
     source: { ...asIs(9, 52), po: "«Один месяц на бумаге»" },
   },
   {
-    n: 77, id: "nedostacha_na_myshey", name: "Недостача на мышей", theme: "niti", level: "dolzhnostnoe", rises: "stol", kind: "sobytie",
+    n: 77, id: "nedostacha_na_myshey", name: "Недостача на мышей", theme: "niti", level: "dolzhnostnoe", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     thread: { nit: "dengi", step: "первая кража" },
     where: ["zamok"], whereNote: "кладовые", when: "zima", kogda: "sezon",
     who: [slot("ключник"), slot("помощник", { text: "или его" }), slot("писарь")],
@@ -2368,7 +2369,7 @@ export const DECK: DeckCard[] = [
     source: { ...asIs(49, 50), po: "«Один месяц на бумаге»" },
   },
   {
-    n: 96, id: "podvody_sena_ostrozhku", name: "Подводы сена острожку", theme: "sily", level: "stol", kind: "khod",
+    n: 96, id: "podvody_sena_ostrozhku", name: "Подводы сена острожку", theme: "sily", level: "stol", kind: "khod", tags: ["zapasy"],
     sila: { sila: "svetlost", hod: 2 }, hod: { open: true },
     where: [], when: "zima", kogda: "sezon",
     who: [slot("воевода", { text: "указом через гонца" }), slot("ключник")],
@@ -3303,7 +3304,7 @@ export const DECK: DeckCard[] = [
     source: asIs(50, 51, 113),
   },
   {
-    n: 142, id: "sukhostoy_prosit_khleba", name: "Сухостой просит хлеба", theme: "sosedi", level: "stol", kind: "sobytie",
+    n: 142, id: "sukhostoy_prosit_khleba", name: "Сухостой просит хлеба", theme: "sosedi", level: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["zamok"], outside: "sosed", when: "zima", kogda: "sezon", whenNote: "зима — ледоход",
     who: [slot("сосед", { text: "владетель Сухостоя" }), slot("староста_соседа", { text: "или" }), slot("ключник")],
     usl: [u.vremya("mesyatsy", { mesyatsy: ["zima", "ledokhod"] }), u.sosed("beda", { rol: "сосед", text: "хлеб в Сухостое кончается" })],
@@ -3579,7 +3580,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по «Одному месяцу на бумаге»; kraya/kromka.md, «Повадки зверя»"),
   },
   {
-    n: 152, id: "payok_chelyadi", name: "Паёк челяди", theme: "dengi", level: "dolzhnostnoe", rises: "stol", kind: "sobytie",
+    n: 152, id: "payok_chelyadi", name: "Паёк челяди", theme: "dengi", level: "dolzhnostnoe", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["zamok"], when: "zima", kogda: "sezon", whenNote: "зима — ледоход",
     who: [slot("ключник"), tolpa("челядь", "chelyad")],
     usl: [u.vremya("mesyatsy", { mesyatsy: ["ledokhod"] }), u.ili(u.khozyaystvo("khleb", { slovo: "впритык" }), u.khozyaystvo("khleb", { slovo: "не хватит" }))],
@@ -3600,7 +3601,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по «Одному месяцу на бумаге»"),
   },
   {
-    n: 153, id: "chyornyy_den", name: "Чёрный день", theme: "dengi", level: "dolzhnostnoe", kind: "sobytie", skryto: true,
+    n: 153, id: "chyornyy_den", name: "Чёрный день", theme: "dengi", level: "dolzhnostnoe", kind: "sobytie", tags: ["zapasy"], skryto: true,
     where: ["zamok"], whereNote: "кладовые", when: "zima", kogda: "sezon", whenNote: "зима — ледоход",
     who: [slot("ключник", { text: "скупой или с «основой» в натуре" })],
     usl: [
@@ -4339,7 +4340,7 @@ export const DECK: DeckCard[] = [
     source: byDoc("по koloda.md, 13.2; niti.md, 5.7"),
   },
   {
-    n: 177, id: "trava_v_poyas", name: "Трава в пояс", theme: "zemlya", level: "peresechenie", rises: "stol", kind: "sobytie",
+    n: 177, id: "trava_v_poyas", name: "Трава в пояс", theme: "zemlya", level: "peresechenie", rises: "stol", kind: "sobytie", tags: ["zapasy"],
     where: ["pokosy"], when: "mezhen", kogda: "srok", whenNote: "покос, межень",
     who: [slot("староста", { text: "нижней", iz: "nizhnyaya" }), slot("староста_верх"), slot("десятник")],
     usl: [

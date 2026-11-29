@@ -6,7 +6,7 @@ import { BAG, NATURES, SENESCHAL } from "../../data/natura";
 import { BACKSTORY } from "../../data/backstory";
 import { HIDDEN_ORIGINS } from "../../data/origins";
 import { NATURA_HEALTH } from "../../data/health";
-import { CHELYAD } from "../../data/marka/people";
+import { CHELYAD, REDKO_U_SOVETA } from "../../data/marka/people";
 import { START } from "../../data/marka/start";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -39,11 +39,13 @@ function naturaPodYadro(rng: Rng, target: SignVec): NatureDef {
 // иначе у «беглого под чужим именем» в соседней избе жили бы отец и мать.
 // У человека с ядром не растут и черты, что тянут против полюса ядра: «ловчий не лжёт» не «научился хитрить».
 const protivPolyusa = (t: BagTrait, k: PoleKey): boolean => (t.vec[k.slice(0, -1) as Sign] ?? 0) * (k.endsWith("+") ? 1 : -1) < 0;
-function zapret(p: Person): string[] {
+// sovetnik — человек сидит в совете: черты из списка редких ему ложатся не всегда (И37б3). Жребий — по зерну человека: один на все попытки вырастить его вокруг ядра.
+const redkoe = (p: Person): string[] => REDKO_U_SOVETA.filter((id) => !p.yadro?.cherty.includes(id) && !new Rng(`${p.zerno}/редкая черта/${id}`).chance(B.marka.redkoUSoveta));
+function zapret(p: Person, sovetnik = false): string[] {
   const plain = ["derevnya", "chelyad"].includes(originById(p.origin).mera);
   const taynoe = HIDDEN_ORIGINS.filter((r) => !!p.otets || !!p.mat || !plain || r.real.includes(p.origin)).map((r) => r.trait);
   const protivYadra = BAG.filter((t) => p.yadro?.polyusa.some((k) => protivPolyusa(t, k))).map((t) => t.id);
-  return [...taynoe, ...protivYadra];
+  return [...taynoe, ...protivYadra, ...(sovetnik ? redkoe(p) : [])];
 }
 // Полюса ядра Сенешаля — главный признак каждой из трёх черт его ядра: прямота, порядок, любопытство.
 export const yadroSeneshalya = (): PoleKey[] => SENESCHAL.core.map((id) => {
@@ -61,9 +63,9 @@ function predystoriya(rng: Rng, age: number) {
   if (age >= B.natura.adultAge) return undefined;
   return age < B.marka.rabotnikOt ? [] : rng.fork("отрочество").shuffle(BACKSTORY).slice(0, 1);
 }
-function vyrastit(rng: Rng, p: Person, nature: NatureDef): NaturaPerson {
+function vyrastit(rng: Rng, p: Person, nature: NatureDef, sovetnik = false): NaturaPerson {
   const age = vozrastNaStarte(p);
-  return growPerson(rng, nature, { age, origin: p.origin, ban: zapret(p), backstory: predystoriya(rng, age) });
+  return growPerson(rng, nature, { age, origin: p.origin, ban: zapret(p, sovetnik), backstory: predystoriya(rng, age) });
 }
 // Черты ядра встают первыми; то, что с ними не уживается или повторяет их, уходит.
 function vstavit(n: NaturaPerson, ids: string[]): NaturaPerson {
@@ -80,12 +82,12 @@ function vstavit(n: NaturaPerson, ids: string[]): NaturaPerson {
 }
 // Человек вокруг ядра: натура под полюса и черты ядра, черты ядра — у него; попытки идут по зерну, пока все полюса ядра не станут заметными.
 // Не вышло за marka.yadroPopytok попыток — берётся та, где слабейший полюс ядра сильнее всего.
-function vokrugYadra(p: Person): NaturaPerson {
+function vokrugYadra(p: Person, sovetnik: boolean): NaturaPerson {
   const y = p.yadro!, target = sumVec([...y.polyusa.map((k): SignVec => ({ [k.slice(0, -1)]: k.endsWith("+") ? 1 : -1 })), ...y.cherty.map((id) => bagTrait(id).vec)]);
   let best: NaturaPerson | undefined, bestScore = -Infinity;
   for (let i = 0; i < B.marka.yadroPopytok; i++) {
     const rng = new Rng(`${p.zerno}/натура/${i}`);
-    const n = vstavit(vyrastit(rng, p, naturaPodYadro(rng, target)), y.cherty);
+    const n = vstavit(vyrastit(rng, p, naturaPodYadro(rng, target), sovetnik), y.cherty);
     const score = Math.min(B.natura.portrait.notable, ...y.polyusa.map((k) => polyus(n.signs, k)));
     if (score >= B.natura.portrait.notable) return n;
     if (score > bestScore) { best = n; bestScore = score; }
@@ -113,7 +115,7 @@ export function razvernut(m: Marka, id: PersonId): NaturaPerson {
   const p = chelovek(m, id);
   if (p.natura) return p.natura;
   if (id === m.seneschal.kto) p.natura = vyrastitSeneshalya(p.zerno);
-  else if (p.yadro) p.natura = vokrugYadra(p);
+  else if (p.yadro) p.natura = vokrugYadra(p, !!seatOf(m, id));
   else {
     const rng = new Rng(`${p.zerno}/натура`);
     p.natura = vyrastit(rng, p, rng.pick(NATURES));

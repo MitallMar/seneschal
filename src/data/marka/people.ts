@@ -160,3 +160,8 @@ export const PREZHNIY_VOSPITANNIK = { sluzhba: "прежний воспитан�
 // Умение вернувшегося с заработков сына (168): черта из мешка.
 export const UMENIE_VERNUVSHEGOSYA = "kuznets";
 export const PRIEZZHIY_PO_UMOLCHANIYU: PriezzhiyDef = { origin: "byvaly", gde: "stavka" };
+
+// Черты, что у советников ложатся реже, чем дал бы генератор натуры (И37б3; srez.md, 23): пристрастие по теме — находка, а не правило.
+// Ядра советников — порядок, терпение, бережливость — сами тянут «Копейку к копейке»; какой доле советников она может лечь — ручка marka.redkoUSoveta.
+// Черту, названную в ядре человека, список не трогает. Прототип и эмулятор натуры его не читают: это правило старта нового ядра.
+export const REDKO_U_SOVETA: string[] = ["kopeyka_k_kopeyke"];
