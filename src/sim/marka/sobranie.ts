@@ -9,8 +9,8 @@ import type { Usl } from "../../data/conditions";
 import { STATE_WORDS } from "../../data/conditions";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { workDef } from "../../data/marka/places";
-import { pravoDef, type PravoDef } from "../../data/marka/ramka";
-import { pravoKartochki } from "../../data/marka/razmetka";
+import { PRAVA, krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
+import { pravoKartochki, vtoroePravo } from "../../data/marka/razmetka";
 import { tokenDef } from "../../data/marka/tokens";
 import {
   VOICE_BEDY, VOICE_BIAS, VOICE_COUNTS, VOICE_COUNTS_DO, VOICE_DEREVNI, VOICE_KOMU, VOICE_FRAMES, VOICE_OMENS, VOICE_ORDER, VOICE_REASONS, VOICE_TOPICS, voiceSlots,
@@ -18,7 +18,7 @@ import {
 } from "../../data/marka/voices";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
-import { chelovek, dvorById, zdes, zhiv, type Marka, type PersonId, type Ref, type Seat } from "./state";
+import { MESYATSEV, chelovek, dvorById, zdes, zhiv, type Kogda, type Marka, type PersonId, type Ref, type Seat } from "./state";
 import { zapisat } from "./journal";
 import { portretOf, razvernut } from "./people";
 import { isNotable, polesOf } from "../portrait";
@@ -32,8 +32,13 @@ import { srokText } from "./zhetony";
 
 // Реплика: кто говорит (govorit — помощник за советника, которого нет), о чём, с какой позиции и каким голосом. card и variant — карточка-анонс и вариант,
 // который он выбрал бы сам; pravo — он просит, потому что вариант выходит за его право: это вопрос права (24.3). bezStrok — строк к теме нет: названа тема.
+// povod — почему спрашивает (И37в2): вариант за его правом или крупная трата; дело задевает чужое право; характер — спрашивает о крупном и в своём праве.
+export type PovodVoprosa = "za_pravom" | "chuzhoe" | "kharakter";
+export const POVODY_VOPROSA: Record<PovodVoprosa, string> = {
+  za_pravom: "вариант за его правом", chuzhoe: "дело задевает чужое право", kharakter: "крупное — спрашивает и в своём праве",
+};
 export interface Replika {
-  kto: PersonId; govorit: PersonId; tema: string; poz: VoicePos; text: string; zapis: Ref; card?: string; variant?: number; pravo?: PravoDef["id"];
+  kto: PersonId; govorit: PersonId; tema: string; poz: VoicePos; text: string; zapis: Ref; card?: string; variant?: number; pravo?: PravoDef["id"]; povod?: PovodVoprosa;
   ramka?: { pole: PoleKey; gde: VoiceFrame["gde"]; priskazka?: true }; vstavka?: Bias; dveStroki?: true; bezStrok?: true;
 }
 const ryad = (m: Marka, sloy: string) => new Rng(`${m.semya}/собрание/${m.vremya.god}.${m.vremya.mesyats}/${sloy}`);
@@ -73,7 +78,20 @@ const strokaVarianta = (stroki: VoiceLine[], card: DeckCard, o: Otsenka): VoiceL
   const svoi = stroki.filter((l) => l.card === card.id), variant = norm(o.variant.text);
   return svoi.find((l) => !!l.variant && norm(l.variant).split(" ").every((w) => variant.includes(w.slice(0, Math.max(3, w.length - 2))))) ?? svoi.find((l) => !l.variant);
 };
-interface Pozitsiya { poz: VoicePos; card?: DeckCard; o?: Otsenka; stroka?: VoiceLine; pravo?: PravoDef }
+interface Pozitsiya { poz: VoicePos; card?: DeckCard; o?: Otsenka; stroka?: VoiceLine; pravo?: PravoDef; povod?: PovodVoprosa }
+// Чужое право (И37в2): вариант трогает то, что по рамке за другим советником — или ни за кем: тогда это решает Сенешаль. О своём праве хозяин не спрашивает.
+function chuzhoePravo(s: Seat, card: DeckCard, i: number): PravoDef | undefined {
+  const id = vtoroePravo(card, i), pravo = id ? pravoDef(id) : undefined;
+  return pravo && !pravo.kazhdyy && !pravo.chyo.includes(s.post) ? pravo : undefined;
+}
+// Право должности — первое в словаре прав, что за ней: о нём спрашивает тот, кто по характеру несёт крупное Сенешалю, когда у карточки своего права нет.
+const pravoDolzhnosti = (s: Seat): PravoDef => PRAVA.find((p) => p.chyo.includes(s.post)) ?? pravoDef("traty");
+// О том же деле советник не спрашивает снова, пока ответ свеж: marka.voprosPravaPovtor месяцев.
+function uzheSprashival(m: Marka, kto: PersonId, card: DeckCard): boolean {
+  const nomerMesyatsa = (k: Kogda): number => k.god * MESYATSEV + k.mesyats, seychas = nomerMesyatsa(m.vremya);
+  return m.zhurnal.some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === "vopros_prava" && z.metki.includes(card.id) && !!z.kto["советник"]?.includes(kto)
+    && seychas - nomerMesyatsa(z.kogda) < B.marka.voprosPravaPovtor);
+}
 function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
   const por = portretOf(m, kto), bias = por.voice.bias, signs = razvernut(m, kto).signs;
   for (const id of t.anons) {
@@ -83,7 +101,15 @@ function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
     // его вариант выходит за его право или стоит крупной траты — просит; иначе говорит, что сделает сам
     // право, за которое вариант выходит: право на такое дело — или право трат, когда трата крупная
     const poPravu = !!r.pravo && nesyotNaStol(m, r.pravo, o), zaPravom = poPravu || trataNaStol(m, o), stroka = strokaVarianta(t.stroki.predlagaet, card, o);
-    if (zaPravom) return { poz: "prosit", card, o, pravo: poPravu ? r.pravo! : pravoDef("traty") };
+    if (!uzheSprashival(m, s.kto!, card)) {
+      if (zaPravom) return { poz: "prosit", card, o, pravo: poPravu ? r.pravo! : pravoDef("traty"), povod: "za_pravom" };
+      // дело задевает чужое право: его вариант трогает то, что по рамке за другим советником (И37в2)
+      const chuzhoe = chuzhoePravo(s, card, o.i);
+      if (chuzhoe) return { poz: "prosit", card, o, pravo: chuzhoe, povod: "chuzhoe" };
+      // характер: кто привык подчиняться или осторожен, спрашивает о крупном и в своём праве; смелый и вольный — нет
+      const poslushen = isNotable(Math.max(0, signs.poryadok)) || isNotable(Math.max(0, -signs.smelost)), volen = isNotable(Math.max(0, signs.smelost)) || isNotable(Math.max(0, -signs.poryadok));
+      if (krupnoe(o.variant.outcome) && poslushen && !volen) return { poz: "prosit", card, o, pravo: r.pravo ?? pravoDolzhnosti(s), povod: "kharakter" };
+    }
     if (stroka) return { poz: "predlagaet", card, o, stroka };
   }
   // своей карточки нет: успокаивает смелый, вольный, тот, кто преуменьшает, приукрашивает — и тот, кто знает больше, чем говорит: прячет или спрятал запас
@@ -150,7 +176,7 @@ export function replika(m: Marka, t: VoiceTopic, s: Seat, govorit: PersonId): Om
     return godnye.length ? rng.pick(godnye) : undefined;
   };
   const glavnaya = stroka(p.poz, p.stroka);
-  const obshchee = { kto, govorit, tema: t.id, poz: p.poz, ...(p.card ? { card: p.card.id } : {}), ...(p.o ? { variant: p.o.i } : {}), ...(p.poz === "prosit" && p.pravo ? { pravo: p.pravo.id } : {}) };
+  const obshchee = { kto, govorit, tema: t.id, poz: p.poz, ...(p.card ? { card: p.card.id } : {}), ...(p.o ? { variant: p.o.i } : {}), ...(p.poz === "prosit" && p.pravo ? { pravo: p.pravo.id, povod: p.povod ?? "za_pravom" } : {}) };
   // строк к теме нет — название темы
   if (!glavnaya) return { ...obshchee, text: t.name, bezStrok: true };
   // две строки — у прямых и общительных: сначала что случилось, потом что делать
@@ -207,13 +233,17 @@ export const voprosyPrava = (repliki: Replika[]): Replika[] => repliki.filter((r
 // покажи прежде — право по этому роду дел становится «крупное — ко мне»; сам займусь — дело пойдёт к Сенешалю, когда созреет.
 export type OtvetPrava = "delay" | "ne_delay" | "pokazhi" | "sam";
 export const OTVETY_PRAVA: Record<OtvetPrava, string> = { delay: "делай", ne_delay: "не делай", pokazhi: "покажи прежде, чем сделаешь", sam: "сам займусь" };
-export interface VoprosPrava { kto: PersonId; card: DeckCard; variant: number; pravo: PravoDef; otsenki: Otsenka[] }
+export interface VoprosPrava { kto: PersonId; card: DeckCard; variant: number; pravo: PravoDef; otsenki: Otsenka[]; povod?: PovodVoprosa }
 export interface OtvetNaVopros { v: VoprosPrava; otvet: OtvetPrava; zapis: Ref }
+// Почему спрашивает — словами для строки собрания: чужое право названо, характер — «о крупном».
+const povodText = (v: VoprosPrava): string =>
+  v.povod === "chuzhoe" ? ` — задевает право «${v.pravo.name}» (${v.pravo.chyo.length ? v.pravo.chyoText : "ничьё"})` : v.povod === "kharakter" ? " — дело крупное, без слова Сенешаля не берётся" : "";
 export function otvetitNaVopros(m: Marka, v: VoprosPrava, otvet: OtvetPrava): OtvetNaVopros {
   const variant = v.card.variants[v.variant].text, kto = v.kto, stroki: { stroka: number; text: string }[] = [];
   const zapis = zapisat(m, {
-    chto: { rod: "bez_kartochki", vid: "vopros_prava" }, kto: { "советник": [kto] }, reshal: { kto: "igrok" }, vidimost: "na_vidu", gde: "zamok", metki: ["вопрос права", v.card.id],
-    text: `вопрос права: ${chelovek(m, kto).imya} — «${v.card.name}», хочет «${variant}». Сенешаль: ${OTVETY_PRAVA[otvet]}`,
+    chto: { rod: "bez_kartochki", vid: "vopros_prava" }, kto: { "советник": [kto] }, reshal: { kto: "igrok" }, vidimost: "na_vidu", gde: "zamok",
+    metki: ["вопрос права", v.card.id, ...(v.povod ? [POVODY_VOPROSA[v.povod]] : [])],
+    text: `вопрос права: ${chelovek(m, kto).imya} — «${v.card.name}», хочет «${variant}»${povodText(v)}. Сенешаль: ${OTVETY_PRAVA[otvet]}`,
   });
   if (otvet === "delay") { (m.ramka.razresheno ??= []).push({ kto, card: v.card.id, s: zapis }); stroki.push({ stroka: 12, text: "Сенешаль позволил: это дело советник решит сам; пойдёт плохо — вина пополам" }); }
   if (otvet === "ne_delay") { (m.ramka.zaprety ??= []).push({ kto, card: v.card.id, variant: v.variant, s: zapis }); stroki.push({ stroka: 12, text: `запрет: «${variant}» держит правило` }); }

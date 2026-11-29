@@ -730,7 +730,7 @@ test("третья пачка: исходы полями, отложенные �
   assert.deepEqual(out(162, 4).dostatok, { kto: "двор, чья корова", v: -1, prichina: "zver" });
   assert.deepEqual(out(162, 1).otlozhen![0].vetvi![1].pole, { zdorovye: { kto: "ловчий", chto: "ranen", trait: "staraya_rana" } });
   assert.deepEqual(out(162, 2).otlozhen![0].vetvi![1].pole, { dostatok: { kto: "двор у тына", v: -1, prichina: "zver" } });
-  assert.deepEqual(out(155, 1).otlozhen![0].vetvi!.map((b) => Object.keys(b.pole ?? {})), [[], ["dostatok"], ["zheton", "zhetonHod"]]);
+  assert.deepEqual(out(155, 1).otlozhen![0].vetvi!.map((b) => Object.keys(b.pole ?? {})), [[], ["dostatok"], ["zheton", "zhetonHod", "kon"]]);
   assert.deepEqual(out(161, 4).slava, { v: -1, slovo: "здесь не принимают" });
   // жетоны: условие просителю закрывается, когда он его сдержал; люди к смотру — под угрозой и сорван
   assert.deepEqual(pick((o) => o.zheton), ["144.2", "150.2", "152.4", "157.3"]);

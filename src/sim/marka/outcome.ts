@@ -33,7 +33,7 @@ import { sledMesta, sledStupeni } from "./sledy";
 import { kryuchok, udar, uznat } from "./znanie";
 import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
 import { avtoritetHod } from "./avtoritet";
-import { sorvatZheton, zakrytZheton } from "./zhetony";
+import { konKSmotru, primeritSeychas, sorvatZheton, zakrytZheton } from "./zhetony";
 
 // О ком и где исход: карточка, люди на ролях, место и деревня события, кто решал; khozyain — у кого нить и кому карточка даёт черту; podkhod — приём в разговоре (9.4).
 // sdelal — у отложенного исхода: кто решал тогда, когда исход отложили, — добро и обиду помнят ему, хотя сейчас не решает никто (И37б: 145, «Открыть при людях»).
@@ -330,6 +330,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   if (o.delo) { m.seneschal.plan.push({ dekada: 0, delo: o.delo, iz: s }); out.push({ stroka: 25, text: `дело Сенешаля в план: ${o.delo}` }); }
   if (o.zheton) out.push(polozhitZheton(m, o.zheton, ctx, s));
   if (o.zhetonHod) out.push(...khodZhetona(m, o.zhetonHod, ctx, s));
+  if (o.kon) out.push(...konKSmotru(m, o.kon, s));
   for (const sh of o.shkala ?? []) out.push({ stroka: 15, text: shkalaSily(m, sh.sila, sh.scale, sh.v) });
   if (o.doverie || o.doverieDo) { const t = doverie(m, "sosedi", o.doverie ?? 0, { do_: o.doverieDo }); out.push({ stroka: 14, text: `соседи: ${t ?? "доверие прежнее"}` }); }
   if (o.mesto) out.push(stupenMesta(m, o.mesto.mesto, o.mesto.v, undefined, true, s));
@@ -355,6 +356,8 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   if (o.dostatok) {
     const p = zhivye(m, ktoIz(m, o.dostatok.kto, ctx))[0] ?? (izDvora(m, ctx) ? chelovek(m, izDvora(m, ctx)!) : undefined);
     // достаток на ступень: вниз — беда двора, вверх — добро дошло до двора; список идёт от крепкого к бедному
+    // пал конь служилого: он пеший до покупки — конных к смотру меньше, и жетон примеряет это сам (И37в2)
+    if (o.dostatok.peshiy && p?.kon) { delete p.kon; out.push({ stroka: 6, text: `${p.imya}: конь пал — ${p.zh ? "пешая" : "пеший"}` }, ...primeritSeychas(m, "lyudi_k_smotru")); }
     if (p?.dvor) { const d = dvorById(m, p.dvor); d.dostatok = DOSTATKI[clamp(DOSTATKI.indexOf(d.dostatok) - o.dostatok.v, 0, DOSTATKI.length - 1)]; out.push({ stroka: 4, text: `двор ${p.imya}: достаток — ${DOSTATOK_NAMES[d.dostatok]}` }); }
   }
   if (o.dolya) { m.mesta[o.dolya.mesto].dolya = o.dolya.chto; out.push({ stroka: 3, text: `место «${o.dolya.mesto}»: ${o.dolya.chto === "svoyo" ? "целиком своё" : "пополам с соседом"}` }); }

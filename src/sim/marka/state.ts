@@ -225,7 +225,14 @@ export type Zapas = "khleb" | "seno" | "serebro" | "myod" | "vosk" | "shkury" | 
 export interface Spryatano { chto: Zapas; skolko: number; kem: PersonId; khudoe?: true; s?: Ref }
 // Запас — по правде: хлеб в пудах, сено в возах, серебро в монетах, добро — мёд и воск в пудах, шкуры штуками, лесное добро возами.
 // По докладу — правда минус спрятанное. urok — подать к торгу в счёт; rost — рост заимодавцу к торгу.
-export interface Khozyaystvo { khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number }
+// koniKSmotru — кони к смотру сверх своих у служилых (И37в2): мерин старосты, занятый у соседа, зачёт воеводы (v: 1) и конь, которого не стало до конца смотра
+// (v: -1). Живут до конца смотра: жетон «люди к смотру» закрыт или сорван — записи уходят. Купленный насовсем — конь служилого, а некому отдать — запись с nasovsem.
+// Поле появляется с первым конём.
+export interface KonKSmotru { chto: string; v: 1 | -1; nasovsem?: true; s: Ref }
+export interface Khozyaystvo {
+  khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number;
+  koniKSmotru?: KonKSmotru[];
+}
 
 // ---------- 27. мир: погода, беды года, вести, указы, проезжие, дни, когда люди в сборе ----------
 // text — слова повода: условие с теми же словами находит именно этот факт; без слов факт подходит любому условию своего рода.

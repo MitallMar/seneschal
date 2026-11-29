@@ -30,7 +30,7 @@ export const dobraya = (c: DeckCard): boolean => znakKartochki(c) === "dobroe";
 // Рядом с целью игрока — условием испытания или жетоном: исход двигает дворы или жетон, повод спрашивает о жетоне, испытании или дворе.
 const TSEL_RODY: CondRod[] = ["zheton", "ispytanie", "dvor"];
 export const uTseli = (c: DeckCard): boolean =>
-  flatConds(c.usl).some((x) => TSEL_RODY.includes(x.rod)) || c.variants.some((v) => !!v.outcome.dvory || !!v.outcome.zheton || !!v.outcome.zhetonHod);
+  flatConds(c.usl).some((x) => TSEL_RODY.includes(x.rod)) || c.variants.some((v) => !!v.outcome.dvory || !!v.outcome.zheton || !!v.outcome.zhetonHod || !!v.outcome.kon);
 // Условия, ответ на которые не зависит от людей на ролях: по ним карточка отсеивается раньше, чем на неё ищут людей.
 const BEZ_LYUDEY: Partial<Record<CondRod, string[]>> = {
   vremya: ["mesyatsy", "god", "chasto", "strada"], likho: ["stupen", "gnezdo"], sila: ["stupen", "svedenie", "vskrylos", "khod", "dolg"],

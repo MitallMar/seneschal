@@ -348,7 +348,7 @@ export const UDAR_PO_ISPYTANIYU = "удар по испытанию", UDAR_PO_SE
 export function udar(o: OutcomeFields): string | undefined {
   const zheton = o.zhetonHod && ZHETONY_ISPYTANIYA.includes(DECK_TOKENS[o.zhetonHod.zheton] as TokenId) ? o.zhetonHod.chto : undefined;
   const mesto = (o.mesto && MESTA_ISPYTANIYA.includes(o.mesto.mesto) ? o.mesto.v : 0) + (o.ukrytie?.derevnya === "zamok" ? o.ukrytie.v : 0);
-  if ((o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0) return UDAR_PO_ISPYTANIYU;
+  if ((o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0 || (o.kon?.v ?? 0) < 0) return UDAR_PO_ISPYTANIYU;
   return o.slovo === -1 || o.shkala?.some((x) => (x.scale === "podozrenie" && x.v > 0) || (x.scale === "raspolozhenie" && x.v < 0)) ? UDAR_PO_SENESHALYU : undefined;
 }
 // Какая доля ударов месяца пришла после хотя бы одного дошедшего следа причины: следа записи из цепочки «из-за чего» или нити человека из дела.

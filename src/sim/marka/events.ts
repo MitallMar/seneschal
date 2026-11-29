@@ -36,8 +36,9 @@ export interface KhronikaZnaniya {
   predvestie: Predvestie; uUshey: number;
 }
 // Собрание совета (И37в): слово советников; споры, что решены при всех; споры, где участники сошлись сами; вопросы права; правка рамки.
+// obyavleno — сколько раз участники сошлись сами и объявили итог: согласие — в soshlis, перерешённое — в spory с ответом «перерешил» (И37в2).
 // byl — собрание было: Сенешаль не в отлучке; zhdut — споров в очереди, что на это собрание не поместились.
-export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number }
+export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number }
 // vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
 export interface KhronikaMesyatsa {
   god: number; mesyats: number; styk: Ref[]; plan: { zapis: Ref; dela: PlanDela[]; zaGlavnogo?: PersonId }; dekady: KhronikaDekady[];
