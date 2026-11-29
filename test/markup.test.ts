@@ -326,7 +326,7 @@ test("исходы: у каждого варианта — поле, отлож�
   assert.deepEqual(out(59, 2).ukrytie, { derevnya: "verkhnyaya", v: -1 });
   assert.deepEqual(out(136, 1).ruki, { kto: "мужики на гати", do: "две недели" });
   // отложенный исход: условие и срок (10.2) — «через сезон видно, чей он», «если он лихой — гнездо», «если узнают — недоимка»
-  assert.deepEqual(out(47, 3).otlozhen, [{ esli: [], srok: "через сезон", text: "видно, чей он" }]);
+  assert.deepEqual(out(47, 3).otlozhen, [{ esli: [], srok: "через сезон", text: "видно, [пришлый:чей он|чья она]" }]);
   assert.deepEqual(out(47, 1).otlozhen, [{ esli: [naNiti("пришлый", "proshloe", undefined, "лихой")], text: "гнездо лиха" }]);
   assert.deepEqual(out(103, 2).otlozhen![0].esli, [u.bylo("uznali")]);
   assert.equal(out(103, 2).otlozhen![0].pole!.zhetonHod!.chto, "sorvan");

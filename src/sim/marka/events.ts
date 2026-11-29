@@ -40,8 +40,12 @@ export function ktoSlovo(m: Marka, id: PersonId): string {
   return p.sluzhba ? `${p.sluzhba} ${p.polnoe}` : p.polnoe;
 }
 // Завязка и варианты со слотами: «{староста}» → имя человека на роли; слот без человека остаётся словом.
+// Вставка по роду человека на слоте (И39б): «[ребёнок:сын|дочь]» — первая форма у мужчины и когда на слоте никого нет, вторая — у женщины.
+export const VSTAVKA_PO_RODU = /\[([^\]:|]+):([^\]|]*)\|([^\]]*)\]/g;
 export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]>): string {
-  return text.replace(/\{([^}]+)\}/g, (_, slot: string) => (roli[slot]?.length ? roli[slot].map((id) => chelovek(m, id).imya).join(" и ") : slot));
+  return text
+    .replace(VSTAVKA_PO_RODU, (_, slot: string, muzh: string, zhen: string) => (roli[slot]?.length && chelovek(m, roli[slot][0]).zh ? zhen : muzh))
+    .replace(/\{([^}]+)\}/g, (_, slot: string) => (roli[slot]?.length ? roli[slot].map((id) => chelovek(m, id).imya).join(" и ") : slot));
 }
 export const reshaetStol = (card: DeckCard): boolean => cardDecider(card).kto === "seneschal";
 export const giriText = (giri: Gira[]): string => giri.map((g) => `${g.chto} ${g.v > 0 ? "+" : "−"}${Math.abs(g.v).toFixed(1).replace(".", ",")}`).join(", ");

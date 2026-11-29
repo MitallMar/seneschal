@@ -1,7 +1,7 @@
 // Люди на роли (задача И36; замысел — docs/design/svyazi.md, 11.2 и 8.3): по слоту словаря ролей (ROLE_WORDS в src/data/deck.ts) — кто в марке годится.
 // Здесь только поиск по состоянию: должность, служба, сила, двор, происхождение, черта или нить. Кого из годных взять и как привести приезжего — сборщик событий (И37а).
 import type { C3Post, DeckPlace, HouseRole } from "../../data/deck";
-import { roleWord } from "../../data/deck";
+import { godenPoPolu, roleWord } from "../../data/deck";
 import type { ThreadId } from "../../data/types";
 import { DVOR_LET, type Derevnya } from "../../data/marka/people";
 import { BALANCE as B } from "../balance";
@@ -32,8 +32,12 @@ const SLUZHBA: Record<string, string> = { "стражник": "служилый"
 const ids = (list: (Person | PersonId | null | undefined)[]): PersonId[] => [...new Set(list.filter((x): x is Person | PersonId => !!x).map((x) => (typeof x === "string" ? x : x.id)))];
 
 // Кто годится на слот. Пусто — роли в марке сейчас нет: нет жреца, нет приезжего, нет записи в журнале.
+// У слота с родом в имени — только люди этого пола (И39б): «мужик» — мужчина, «повитуха» — женщина.
 export function naRoli(m: Marka, slot: string, c: RoleCtx = {}): PersonId[] {
   if (c.roli?.[slot]) return c.roli[slot];
+  return poSlotu(m, slot, c).filter((id) => godenPoPolu(slot, chelovek(m, id).zh));
+}
+function poSlotu(m: Marka, slot: string, c: RoleCtx): PersonId[] {
   const w = roleWord(slot), derevnya = derevnyaOf(c), lyudi = zdes(m);
   const vDerevne = (p: Person) => !derevnya || p.gde === derevnya;
   if (w.rod === "dolzhnost") {
