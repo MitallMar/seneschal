@@ -104,6 +104,8 @@ function otnosheniya(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pereme
       for (const p of lyudi) {
         // обидел не сам себя: у участников спора обида — на второго участника
         // «к кому» названо — добро или обида между двумя людьми карточки, а не тому, кто решал
+        // обида «к кому» не ложится, когда обиженный решал сам: староста не ревнует к тому, кого сам отметил (И39б)
+        if (r.k && r.v < 0 && p.id === sdelal) continue;
         const kKomu = r.k ? ktoIz(m, r.k, ctx).find((id) => id !== p.id) : undefined;
         const kto = r.k ? kKomu : sdelal && sdelal !== p.id ? sdelal : Object.values(ctx.roli).flat().find((id) => id !== p.id && ctx.card.reshaet?.kto === "roli" && ctx.card.reshaet.slots.some((x) => ctx.roli[x]?.includes(id)));
         if (!kto) { out.push({ stroka: 9, text: `${p.imya}: ${r.v > 0 ? "доволен" : "в обиде"}` }); continue; }

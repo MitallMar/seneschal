@@ -7,7 +7,7 @@ import { flatConds, type Cond, type CondRod } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
 import { znakKartochki } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
-import type { Rng } from "../rng";
+import { Rng } from "../rng";
 import { schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
 import { poraSeychas } from "./derive";
 import { sprosit } from "./ask";
@@ -57,6 +57,12 @@ function khozyaevaNiti(m: Marka, c: DeckCard): PersonId[] {
   if (!t) return [];
   return m.niti.filter((n) => n.nit === t.nit && n.idyot && !byli.some((x) => x.kto === n.u) && (!step || !!threadDef(n.nit).steps[n.stupen]?.name.toLowerCase().startsWith(step))).map((n) => n.u);
 }
+// «По случаю» в поводе карточки — жребий (И39б; ответ автора на вопрос И39а, 1): случай выпадает с шансом marka.sluchayShans, один на все такие карточки.
+// Бросается раз в месяц на карточку — побочным рядом от семени, месяца и карточки: сборщик зовётся на каждый отрезок, и жребий на каждую попытку
+// умножил бы шанс за месяц; основной ряд сборщика жребий не сдвигает. «По случаю» внутри группы «или» и в отложенных исходах — не жребий сборщика.
+export const poSluchayu = (c: DeckCard): boolean => c.usl.some((x) => !("ili" in x) && x.rod === "mir" && x.chto === "sluchay" && !x.net);
+export const sluchayVypal = (m: Marka, c: DeckCard): boolean =>
+  !poSluchayu(c) || new Rng(`${m.semya}/случай/${m.vremya.god}.${m.vremya.mesyats}/${c.id}`).chance(B.marka.sluchayShans);
 // Кандидат: карточка, которой сейчас может прийти время. pozvana — запись, чья строка «дальше» её позвала.
 // tolko — карточку в срок повтора тянет нить: главная роль — только её хозяин.
 interface Kandidat { card: DeckCard; pozvana?: { s: Ref; roli: Record<string, PersonId[]> }; vneSezona: boolean; tolko?: PersonId[] }
@@ -68,7 +74,7 @@ function kandidaty(m: Marka, gde: GdeSeneshal): Kandidat[] {
     if (card.outside && !gde.vne.includes(card.outside)) continue;
     const zov = m.ritm.zhdut.find((z) => z.card === card.id), vremya = poVremeni(m, card, !!zov);
     const tolko = nedavno(m, card) ? khozyaevaNiti(m, card) : undefined;
-    if (!vremya.da || (tolko && !tolko.length)) continue;
+    if (!vremya.da || (tolko && !tolko.length) || !sluchayVypal(m, card)) continue;
     const proverit = flatConds(card.usl.filter((x) => !("ili" in x))).filter((x) => bezLyudey(x) && !(vremya.vneSezona && x.chto === "mesyatsy"));
     if (!proverit.every((x) => sprosit(m, x, { card: card.id }))) continue;
     out.push({ card, vneSezona: vremya.vneSezona, ...(zov ? { pozvana: { s: zov.s, roli: zov.roli } } : {}), ...(tolko ? { tolko } : {}) });

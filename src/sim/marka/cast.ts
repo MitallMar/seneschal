@@ -2,7 +2,7 @@
 // Порядок поиска: кого назвал повод → должность или мастер при месте → ближние и видные с нужной чертой → строка двора (тут разворачивается ленивая натура)
 // → приезжий: сборщик приводит его сам. Сборщик охотнее берёт людей, уже связанных с другими ролями карточки, и не даёт одному человеку главную роль чаще меры.
 import type { CardRole, DeckCard, DeckPlace, Outside } from "../../data/deck";
-import { cardDecider, roleWord } from "../../data/deck";
+import { cardDecider, godenPoPolu, roleWord } from "../../data/deck";
 import { flatConds, type Cond, type Usl } from "../../data/conditions";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { neZhdyot } from "../../data/marka/razmetka";
@@ -93,7 +93,7 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       const role: RoleCtx = { mesto, derevnya: w.iz ?? derevnya, nit: card.thread?.nit, post: postKartochki(m, roli), roli };
       const proverit = usl.filter((x) => { const r = roliStroki(x); return (r.includes(slot) || (glavnaya && !r.length)) && r.every((s) => s === slot || !!roli[s]); });
       const goden = (p: Person): boolean => {
-        if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoRoli(m, p, w)) return false;
+        if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoPolu(slot, p.zh) || (w.pol && (w.pol === "zh") !== !!p.zh) || !godenPoRoli(m, p, w)) return false;
         if (glavnaya && (m.ritm.glavnye[p.id] ?? 0) >= B.marka.glavnykhVMesyats) return false;
         if (glavnaya && povtorSChelovekom(m, card, p.id)) return false;
         roli[slot] = [p.id];
@@ -103,7 +103,9 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       };
       let pick: Person | undefined;
       // кого назвала строка «дальше» — тот и идёт на слот, если годится; иначе обычный поиск
-      const zvany = (gde.roli?.[slot]?.map((id) => chelovek(m, id)) ?? []).filter(goden);
+      // роль называет деревню (iz) — званый из другой деревни не годится: староста нижней не встаёт старостой верхней (И39б)
+      const izTam = (p: Person) => !w.iz || (seatOf(m, p.id)?.derevnya ?? p.gde) === w.iz;
+      const zvany = (gde.roli?.[slot]?.map((id) => chelovek(m, id)) ?? []).filter((p) => izTam(p) && goden(p));
       const kandidaty = zvany.length ? zvany : naRoli(m, slot, role).map((id) => chelovek(m, id)).filter(goden);
       if (word.vernulsya) {
         // вернувшийся сын: сборщик приводит его сам и пишет родство с человеком на слоте отца

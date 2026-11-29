@@ -3,7 +3,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
-import { DECK, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
+import { DECK, ROLE_WORDS, SLOT_POL, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
 import { flatConds } from "../src/data/conditions";
 import { THREAD_DEFS } from "../src/data/threads";
 import { DEFER_TERMS, FAME_WORDS } from "../src/data/marka/iskhody";
@@ -17,8 +17,9 @@ import { zapis, zapisat } from "../src/sim/marka/journal";
 import { estCherta, rodstvo } from "../src/sim/marka/people";
 import { postavit } from "../src/sim/marka/cast";
 import { primenit } from "../src/sim/marka/outcome";
-import { sTekstom } from "../src/sim/marka/events";
-import { sozrevaet } from "../src/sim/marka/collect";
+import { VSTAVKA_PO_RODU, sTekstom } from "../src/sim/marka/events";
+import { naRoli } from "../src/sim/marka/roles";
+import { poSluchayu, sluchayVypal, sozrevaet } from "../src/sim/marka/collect";
 import { khozyainPrava, reshitSamo } from "../src/sim/marka/resolve";
 
 afterEach(() => resetBalance());
@@ -205,7 +206,8 @@ test("И39а: находкам и вестям — вес «реже» без у
   for (const n of [167, 169, 173, 174, 176]) assert.equal(card(n).ves, undefined, `${n}: ступень нити — как есть`);
   // вес без условия во всей колоде — только у этих четырёх
   assert.deepEqual(DECK.filter((c) => c.ves?.some((x) => !x.esli)).map((c) => c.n), rezhe);
-  // сборщик: у «Двойни» в причинах веса — «вес карточки ×0,5»
+  // сборщик: у «Двойни» в причинах веса — «вес карточки ×0,5»; случай — выпал (И39б)
+  B.marka.sluchayShans = 1;
   const m = startMarka("ледоход"), schyot = { n: 0 }, vesa: string[] = [];
   for (let i = 0; i < 12 && !vesa.length; i++) {
     for (const ev of sozrevaet(m, new Rng(`в/${i}`), { mesta: ["zamok"], vne: [], delo: "doma_v_zamke" }, schyot, () => false).sobytiya) if (ev.card.n === 172) vesa.push(...ev.ves.pochemu);
@@ -247,6 +249,13 @@ test("И39а: 164, 165 и 170 ложатся без Сенешаля — в по
 
 test("И39а: строка «дальше» на 173 — у всех трёх радостей двора: 165, 168, 172", () => {
   assert.deepEqual(DECK.filter((c) => c.dalshe.some((d) => d.card === "obruch_na_kolokol")).map((c) => c.n), [165, 168, 172]);
+  // 165 зовёт 173 со своими людьми: староста нижней на слот старосты верхней не встаёт — роль называет деревню (И39б)
+  const m = startMarka("ледоход"), nizh = sovetnik(m, "starosta", "nizhnyaya"), verkh = sovetnik(m, "starosta", "verkhnyaya");
+  for (let i = 0; i < 10; i++) {
+    const r = postavit(m, card(173), new Rng(`з/${i}`), 1, { roli: { "староста": [nizh] } });
+    if ("ev" in r) { assert.deepEqual(r.ev.roli["староста"], [verkh]); return; }
+  }
+  assert.fail("173 не встала на роли");
 });
 
 test("И39а: «к кому» в первых трёх пачках — где исход называет второго человека карточки, он стоит слотом k; обида не ложится на того, кто решал", () => {
@@ -262,4 +271,97 @@ test("И39а: «к кому» в первых трёх пачках — где �
   const s = zapisat(m, { chto: { rod: "bez_kartochki", vid: "test" }, reshal: { kto: "igrok" }, vidimost: "na_vidu" });
   primenit(m, out(150, 1), { card: card(150), roli: { "староста": [st], "десятник": [des] }, reshal: { kto: "igrok" }, rng: new Rng("т") }, s);
   assert.deepEqual(m.pamyat.map((x) => [x.u, x.kto, x.znak]), [[st, des, "obida"]]);
+});
+
+// ---------- ответы автора на вопросы И39а (задача И39б; koloda.md, раздел 16) ----------
+test("И39б: «по случаю» в поводе — жребий раз в месяц на карточку, одна ручка на все; основной ряд сборщика жребий не сдвигает", () => {
+  // «по случаю» в поводе — у шести карточек; в отложенных исходах старой колоды — не жребий сборщика
+  assert.deepEqual(DECK.filter(poSluchayu).map((c) => c.n), [164, 166, 168, 172, 175, 177]);
+  const m = startMarka("ледоход"), shest = DECK.filter(poSluchayu);
+  // шанс 0 — не выпадает никому, шанс 1 — всем; карточке без «по случаю» жребий не нужен
+  B.marka.sluchayShans = 0;
+  assert.ok(shest.every((c) => !sluchayVypal(m, c)) && sluchayVypal(m, card(165)));
+  B.marka.sluchayShans = 1;
+  assert.ok(shest.every((c) => sluchayVypal(m, c)));
+  // жребий — от семени, месяца и карточки: в месяце ответ один, сколько ни спрашивай; в другой месяц и на другом семени — свой
+  resetBalance();
+  const raz = shest.map((c) => sluchayVypal(m, c));
+  assert.deepEqual(shest.map((c) => sluchayVypal(m, c)), raz);
+  m.vremya.otrezok = 3; m.vremya.dekada = 2;
+  assert.deepEqual(shest.map((c) => sluchayVypal(m, c)), raz, "отрезок и декада жребий не меняют");
+  const poMesyatsam = Array.from({ length: 40 }, (_, i) => { m.vremya.mesyats = 1 + (i % 7); m.vremya.god = 1 + Math.floor(i / 7); return sluchayVypal(m, card(172)); });
+  const dolya = poMesyatsam.filter(Boolean).length / poMesyatsam.length;
+  assert.ok(dolya > 0 && dolya < 2 * B.marka.sluchayShans + 0.1, `за сорок месяцев «Двойне» случай выпал в доле ${dolya}`);
+  // случай не выпал — карточки в месяце нет вовсе: сборщик её не кладёт ни на один отрезок
+  B.marka.sluchayShans = 0;
+  const m2 = startMarka("ледоход"), schyot = { n: 0 }, legli = new Set<number>();
+  for (let i = 0; i < 12; i++) for (const ev of sozrevaet(m2, new Rng(`ж/${i}`), { mesta: ["zamok"], vne: [], delo: "doma_v_zamke" }, schyot, () => false).sobytiya) legli.add(ev.card.n);
+  assert.deepEqual([164, 166, 168, 172, 175, 177].filter((n) => legli.has(n)), []);
+  assert.ok(legli.size > 0);
+});
+
+test("И39б: пол на ролях — у слота с родом в имени сборщик ставит человека этого пола; у роли карточки род бывает свой", () => {
+  // каждый слот словаря рода — слот словаря ролей; в одной строке словаря слоты бывают разного рода
+  const sloty = ROLE_WORDS.flatMap((w) => w.slots);
+  for (const s of Object.keys(SLOT_POL)) assert.ok(sloty.includes(s), `слот «${s}» есть в словаре ролей`);
+  assert.deepEqual([SLOT_POL["меченый"], SLOT_POL["меченая"], SLOT_POL["тулл"], SLOT_POL["туллья"]], [undefined, "zh", undefined, "zh"]);
+  // слова роли — без рода: на них встаёт любой
+  for (const s of ["староста", "хозяин", "ребёнок", "служка", "ключник", "ловчий", "пришлый", "проситель"]) assert.equal(SLOT_POL[s], undefined, s);
+  const m = startMarka("ледоход"), zh = (id: PersonId) => !!chelovek(m, id).zh;
+  for (const d of ["nizhnyaya", "verkhnyaya"] as const) {
+    for (const s of ["мужик", "отец", "муж", "старик", "сваты", "жених", "сын", "вдовец"]) assert.ok(naRoli(m, s, { derevnya: d }).every((id) => !zh(id)), `${s}: мужчины`);
+    for (const s of ["жена", "вдова", "мать", "невеста", "повитуха", "роженица"]) assert.ok(naRoli(m, s, { derevnya: d }).every(zh), `${s}: женщины`);
+  }
+  // вдовьи дворы есть: среди глав дворов — женщины, и на «хозяин» они встают, а на «отец» — нет
+  assert.ok(naRoli(m, "хозяин").length > naRoli(m, "отец").length);
+  assert.ok(naRoli(m, "хозяин").some(zh) && naRoli(m, "ребёнок").some(zh) && naRoli(m, "ребёнок").some((id) => !zh(id)));
+  assert.ok(naRoli(m, "мужик").length > 20 && naRoli(m, "повитуха").length >= 1);
+  // 165 «Вытащил из полыньи»: спаситель и отец — мужчины на любом жребии; спасённый — мальчик или девочка
+  const deti = new Set<boolean>();
+  for (let i = 0; i < 40; i++) {
+    const mm = startMarka(`пол-${i % 8}`), r = postavit(mm, card(165), new Rng(`п/${i}`), 1);
+    if (!("ev" in r)) continue;
+    assert.ok(!chelovek(mm, r.ev.roli["мужик"][0]).zh && !chelovek(mm, r.ev.roli["отец"][0]).zh);
+    deti.add(!!chelovek(mm, r.ev.roli["ребёнок"][0]).zh);
+  }
+  assert.deepEqual([...deti].sort(), [false, true]);
+  // род роли в карточке, когда слот его не называет, а смысл требует
+  assert.deepEqual(DECK.flatMap((c) => c.who.filter((w) => w.pol).map((w) => `${c.n}:${w.slot}:${w.pol}`)), ["32:меченый:m", "81:десятник:m", "86:хозяин нити:m", "87:хозяин нити:m", "89:хозяин нити:m", "90:пришлый:m", "93:пришлый:m"]);
+});
+
+test("И39б: вставка по роду человека на слоте — «[слот:он|она]»; в названиях вариантов вставок нет; слот вставки объявлен в «Кто»", () => {
+  const m = startMarka("ледоход"), dvory = m.dvory.filter((d) => d.glava), devochka = Object.values(m.lyudi).find((p) => p.zh && p.dom === "ditya" && p.dvor)!;
+  const malchik = Object.values(m.lyudi).find((p) => !p.zh && p.dom === "ditya" && p.dvor)!, otets = dvory.find((d) => !chelovek(m, d.glava!).zh)!.glava!, muzhik = dvory.filter((d) => !chelovek(m, d.glava!).zh)[1].glava!;
+  const zavyazka = (rebyonok: PersonId) => sTekstom(m, card(165).intro!, { "ребёнок": [rebyonok], "отец": [otets], "мужик": [muzhik] });
+  assert.match(zavyazka(malchik.id), /^Сын \S+ побежал по последнему льду к перевозу и ушёл под воду.*Мальчишку отпоили, к вечеру он уже хвастал\./);
+  assert.match(zavyazka(devochka.id), /^Дочь \S+ побежала по последнему льду к перевозу и ушла под воду.*Девчонку отпоили, к вечеру она уже хвастала\./);
+  // на слоте никого — первая форма, слот остаётся словом
+  assert.equal(sTekstom(m, "[хозяин:Хозяин|Хозяйка] угощает, {хозяин} рад", {}), "Хозяин угощает, хозяин рад");
+  // пара мешка голосов — без слота — вставкой карточки не считается
+  assert.equal(sTekstom(m, "такую трату я [сам|сама] не подниму", {}), "такую трату я [сам|сама] не подниму");
+  // во всей колоде: слот вставки — роль этой карточки; в названии варианта вставок нет — по нему файл выборов узнаёт вариант
+  let vsego = 0; const kartochki = new Set<number>();
+  for (const c of DECK) {
+    const sloty = c.who.map((w) => w.slot);
+    const teksty = [c.intro ?? "", ...c.variants.flatMap((v) => [v.outcome.text, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.text, ...(d.vetvi ?? []).map((b) => b.text)])]), ...c.traces.map((t) => t.text), ...(c.zametki ?? [])];
+    for (const t of teksty) for (const x of t.matchAll(VSTAVKA_PO_RODU)) {
+      vsego++; kartochki.add(c.n);
+      assert.ok(sloty.includes(x[1]), `${c.n}: слот вставки «${x[1]}» объявлен в «Кто»`);
+      assert.ok(!SLOT_POL[x[1]] && !c.who.find((w) => w.slot === x[1])!.pol, `${c.n}: вставка — у слота без рода, «${x[1]}»`);
+      assert.ok(x[2] !== x[3] && x[2].length > 0 && x[3].length > 0, `${c.n}: две разные формы`);
+    }
+    for (const v of c.variants) assert.ok(!/\[[^\]]*\|[^\]]*\]/.test(v.text), `${c.n}: в названии варианта вставки нет`);
+  }
+  assert.deepEqual([vsego, kartochki.size], [136, 50]);
+});
+
+test("И39б: 165.1 — ревность старосты не ложится, когда отметил он сам; когда решал Сенешаль — ложится", () => {
+  const m = startMarka("ледоход"), st = sovetnik(m, "starosta", "nizhnyaya"), muzhik = m.dvory[3].glava!, otets = m.dvory[5].glava!, roli = { "мужик": [muzhik], "староста": [st], "отец": [otets] };
+  const s = zapisat(m, { chto: { rod: "bez_kartochki", vid: "test" }, reshal: { kto: "chelovek", id: st }, vidimost: "skryto" });
+  primenit(m, out(165, 1), { card: card(165), roli, reshal: { kto: "chelovek", id: st }, rng: new Rng("т") }, s);
+  assert.ok(!m.pamyat.some((x) => x.u === st), "староста не в обиде на своё решение");
+  assert.deepEqual(m.pamyat.map((x) => [x.u, x.kto, x.znak]).sort(), [[muzhik, st, "dobro"], [otets, muzhik, "dobro"]].sort());
+  const m2 = startMarka("ледоход"), st2 = sovetnik(m2, "starosta", "nizhnyaya"), roli2 = { "мужик": [m2.dvory[3].glava!], "староста": [st2], "отец": [m2.dvory[5].glava!] };
+  pole(m2, out(165, 1), roli2);
+  assert.ok(m2.pamyat.some((x) => x.u === st2 && x.kto === m2.dvory[3].glava && x.znak === "obida"));
 });

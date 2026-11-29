@@ -42,7 +42,7 @@ test("колода: 177 карточек четырёх пачек, номера
   for (const c of DECK) {
     assert.ok(/^[a-z_]+$/.test(c.id) && c.name, c.id);
     assert.equal(!!c.intro, !noVariants(c), `${c.id}: завязка`);
-    if (c.intro) assert.ok(/^[А-ЯЁ«{]/.test(c.intro), c.id); // в третьей пачке завязка бывает и со слота: «{проситель} дождался…»
+    if (c.intro) assert.ok(/^[А-ЯЁ«{[]/.test(c.intro), c.id); // в третьей пачке завязка бывает и со слота: «{проситель} дождался…»; со вставки по роду — «[хозяин:Хозяин|Хозяйка]…» (И39б)
     assert.ok(CARD_THEMES[c.theme] && CARD_KINDS[c.kind] && CARD_WHEN[c.when], c.id);
     assert.equal(cardById(c.id), c);
   }
@@ -451,7 +451,7 @@ test("третья пачка (И34): 19 карточек под срез «Од
   assert.deepEqual(THIRD.filter((c) => c.zametki).map((c) => [c.n, c.zametki!.length]), [[161, 1], [162, 1]]);
   assert.match(cardById("noch_ottepeli").zametki![0], /^Ямы вырыты — зверь в яме/);
   // слова карточек — дословно
-  assert.equal(cardById("prosit").intro, "{проситель} дождался Сенешаля — у ворот, на дороге, у старосты — и мнёт шапку. Просит своё. {старший} стоит рядом и молчит: решать не ему.");
+  assert.equal(cardById("prosit").intro, "{проситель} [проситель:дождался|дождалась] Сенешаля — у ворот, на дороге, у старосты — и мнёт шапку. Просит своё. {старший} стоит рядом и молчит: решать не [старший:ему|ей].");
   assert.deepEqual(cardById("kon_zakhromal").variants.map((v) => v.text), ["Гнать дальше", "Оставить коня в острожке, служилого пешим", "Купить коня в ставке"]);
   assert.equal(cardById("svoi_ushi").ispolnenie, "Присматривает свой человек по натуре: совестливый за своими следить не станет, болтливый выдаст себя.");
   // жетоны, которые кладут варианты пачки

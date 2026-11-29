@@ -2,7 +2,7 @@
 // Приезжий, которого привёл сборщик событий; двор, что сел на землю; человек или двор, что ушёл или погиб, — и что после этого делается с местом в совете и в доме.
 // Заводится человек тем же способом, что на старте (gen.ts): у него есть зерно, имя, здоровье и номер; случайность — ряд от семени партии и его номера.
 import type { DeckPlace, Outside } from "../../data/deck";
-import { roleWord } from "../../data/deck";
+import { polSlota, roleWord } from "../../data/deck";
 import { DVOR_LET, PREZHNIY_VOSPITANNIK, PRIEZZHIE, PRIEZZHIY_PO_UMOLCHANIYU, UMENIE_VERNUVSHEGOSYA, type Derevnya } from "../../data/marka/people";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -27,14 +27,14 @@ export function genSeychas(m: Marka): Gen {
 export const zavesti = (g: Gen, a: NovyyChelovek): Person => novyy(g, { ...a, vozrast: Math.max(0, a.vozrast - (g.m.vremya.god - 1)) });
 
 // Приезжий под слот карточки: создаётся, остаётся в мире и может вернуться — прежний гонец или скупщик приезжает снова, нового сборщик заводит, когда прежнего нет.
-// Натура разворачивается сразу — он на роли. novyy — человек заведён этим вызовом.
+// Натура разворачивается сразу — он на роли. novyy — человек заведён этим вызовом. Пол — по записи приезжего, а у слота с родом в имени — по слоту (И39б).
 export function privesti(m: Marka, slot: string, gde: DeckPlace | Outside | undefined): { p: Person; novyy: boolean } {
   const def = PRIEZZHIE[slot] ?? PRIEZZHIY_PO_UMOLCHANIYU, mesto: DeckPlace = gde && gde in m.mesta ? (gde as DeckPlace) : "zamok";
   const gostit = (p: Person) => { m.gosti.push({ kto: p.id, rod: "proezzhiy", chego: slot, gde: mesto, s: { ...m.vremya }, slot }); return p; };
   const prezhniy = vseLyudi(m).find((p) => zhiv(p) && p.sluzhba === slot && !p.dvor && p.gde === def.gde && !m.gosti.some((x) => x.kto === p.id));
   if (prezhniy) return { p: gostit(prezhniy), novyy: false };
   const g = genSeychas(m), rng = g.r(`приезжий/${m.schyot.lyudi + 1}`);
-  const p = zavesti(g, { vozrast: rng.int(B.marka.priezzhiyOt, Math.max(B.marka.priezzhiyOt, B.marka.priezzhiyDo)), gde: def.gde, origin: def.origin, krug: "vidnye", zh: def.zh, sluzhba: slot });
+  const p = zavesti(g, { vozrast: rng.int(B.marka.priezzhiyOt, Math.max(B.marka.priezzhiyOt, B.marka.priezzhiyDo)), gde: def.gde, origin: def.origin, krug: "vidnye", zh: def.zh ?? (polSlota(slot) === "zh" || undefined), sluzhba: slot });
   if (def.gde === "sosedi") p.storona = "sosedi";
   if (roleWord(slot).lesnye) p.storona = "lesnye";
   razvernut(m, p.id);
