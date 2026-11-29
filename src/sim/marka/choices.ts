@@ -2,7 +2,7 @@
 // Так бумажный месяц можно провести через движок теми же выборами и сравнить. Где файл молчит — решает Сенешаль-автомат. Что из файла не сработало
 // (эпизода в окне не оказалось, вариант не найден), ложится в заметки и печатается во взгляде дизайнера. Формат — строками, описан в srez.md, раздел 13.
 import type { DealId, DeckPlace } from "../../data/deck";
-import { DEALS } from "../../data/deck";
+import { DEALS, PREZHNIE_NAZVANIYA } from "../../data/deck";
 import type { Approach } from "../../data/types";
 import { APPROACHES } from "../../data/portrait";
 import { seatOf, zdes, type Marka, type PersonId } from "./state";
@@ -56,16 +56,20 @@ function ktoPoSlovu(m: Marka, slovo: string): PersonId | undefined {
 // Место дела словом: деревня объезда или схода — «верхняя», «нижняя».
 const MESTA_SLOVA: Record<string, DeckPlace> = { "верхняя": "verkhnyaya", "нижняя": "nizhnyaya", "замок": "zamok", "кромка": "kromka", "покосы": "pokosy", "корчма": "korchma", "часовня": "chasovnya" };
 
+// Вариант по слову файла: номер или название. Название узнаётся в любой форме: слово должности бывает по роду человека на роли — «Велеть ключнице…» (И39в);
+// прежнее название варианта, переписанного без рода, — тот же вариант (И39г). −1 — такого варианта у карточки нет.
+export function variantPoSlovu(m: Marka, ev: Pick<Sobytie, "card" | "roli">, slovo: string): number {
+  const n = Number(slovo);
+  if (Number.isInteger(n) && n >= 1 && n <= ev.card.variants.length) return n - 1;
+  const poNazvaniyu = ev.card.variants.findIndex((x) => formyTeksta(m, x.text, ev.roli).some((t) => pokhozhe(t, slovo)));
+  const prezhnee = PREZHNIE_NAZVANIYA.find((x) => x.n === ev.card.n && pokhozhe(x.bylo, slovo));
+  return poNazvaniyu >= 0 ? poNazvaniyu : prezhnee ? prezhnee.v - 1 : -1;
+}
+
 // Игрок по файлу: что названо — из файла, остальное — автомат.
 export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
   const zametki: string[] = [...v.oshibki.map((x) => `файл выборов, ${x}`)];
   const neSrabotalo = (stroka: number, pochemu: string) => zametki.push(`файл выборов, строка ${stroka}: ${pochemu} — решил автомат`);
-  const variantPoSlovu = (m: Marka, ev: Sobytie, slovo: string): number => {
-    const n = Number(slovo);
-    if (Number.isInteger(n) && n >= 1 && n <= ev.card.variants.length) return n - 1;
-    // название варианта узнаётся в любой форме: слово должности бывает по роду человека на роли — «Велеть ключнице…» (И39в)
-    return ev.card.variants.findIndex((x) => formyTeksta(m, x.text, ev.roli).some((t) => pokhozhe(t, slovo)));
-  };
   const podkhodPoSlovu = (slovo?: string): Approach | undefined => (slovo ? APPROACHES.find((a) => pokhozhe(a.name, slovo))?.id : undefined);
   return {
     name: "файл выборов",

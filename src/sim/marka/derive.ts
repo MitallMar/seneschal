@@ -1,7 +1,7 @@
 // Что выводится из описи, а не хранится (задача И36): слово деревни, хлеб и сено словом, руки, счёт смотра, примерка жетона, вехи испытания, дорожка года, слава фразой.
 // Замысел — docs/design/svyazi.md: 3 (строка 5), 31–32, 35.3, 40.4, 42, 44.1. Пороги слов — ручки раздела marka; здесь только чтение состояния.
 import type { C3Post } from "../../data/deck";
-import { C3_POSTS } from "../../data/deck";
+import { C3_POSTS, DOLZHNOSTI_PO_RODU } from "../../data/deck";
 import { STATE_WORDS } from "../../data/conditions";
 import { GOD, KALENDAR, NOV, STOYLO, STRADA, srokMesyats, type Pora } from "../../data/marka/calendar";
 import type { Derevnya } from "../../data/marka/people";
@@ -148,7 +148,9 @@ export const slavaVidno = (m: Marka): string[] =>
   FAME.filter((f) => m.slava[f.id] !== 0).sort((a, b) => Math.abs(m.slava[b.id]) - Math.abs(m.slava[a.id])).slice(0, 2).map((f) => (m.slava[f.id] > 0 ? f.dobrym : f.khudym));
 
 // ---------- слова должности ----------
-const POST_ZH: Partial<Record<C3Post, string>> = { klyuchnik: "ключница", desyatnik: "десятница", lovchiy: "ловчая", zhrets: "жрица" };
+// Женское слово должности — из той же таблицы форм, что ставит слова в тексте карточек (DOLZHNOSTI_PO_RODU, И39в): слот должности → именительный падеж.
+const zhenskoe = (slot: string): string | undefined => DOLZHNOSTI_PO_RODU.find((d) => d.slots[0] === slot)?.formy[0][1];
+const POST_ZH: Partial<Record<C3Post, string | undefined>> = Object.fromEntries((Object.entries(C3_POSTS) as [C3Post, string][]).map(([post, slovo]) => [post, zhenskoe(slovo)]));
 export const postSlovo = (m: Marka, s: Seat): string => {
   const zh = s.kto ? chelovek(m, s.kto).zh : false, name = (zh && POST_ZH[s.post]) || C3_POSTS[s.post];
   return s.derevnya ? `${name} ${s.derevnya === "nizhnyaya" ? "нижней" : "верхней"}` : name;

@@ -286,7 +286,7 @@ test("долгая поездка (6.5): дело в Ваделу занимае
     for (const d of k.dekady) for (const o of d.otrezki) { assert.deepEqual(o.gde, ["doroga"]); assert.ok(o.razygrano.filter((r) => r.vOkne).every((r) => r.ev.gde === "doroga")); }
   }
   // дела ждут его — кроме тех, что не ждут: их на стыке декад решил оставленный за главного
-  const bezNego = m.zhurnal.filter((z) => z.kogda.god === 1 && z.kogda.mesyats === 1 && /^дело не ждало: решил оставленный за главного/.test(z.text ?? "")).length;
+  const bezNego = m.zhurnal.filter((z) => z.kogda.god === 1 && z.kogda.mesyats === 1 && /^дело не ждало: (решил оставленный|решила оставленная) за главного/.test(z.text ?? "")).length;
   assert.equal(khr[0].zhdutStola + bezNego, m.zhurnal.filter((z) => z.vidimost === "na_stole" && z.kogda.god === 1 && z.kogda.mesyats === 1).length);
   assert.deepEqual([m.seneschal.poezdka, m.seneschal.gde], [undefined, "zamok"]);
 });

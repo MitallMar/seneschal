@@ -71,5 +71,7 @@ export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]
 // Название варианта во всех формах: как печатается сейчас, как записано в колоде, целиком в мужском и целиком в женском роде.
 export const formyTeksta = (m: Marka, text: string, roli: Record<string, PersonId[]>): string[] =>
   [...new Set([sTekstom(m, text, roli), text, sTekstom(m, text, roli, "m"), sTekstom(m, text, roli, "zh")])];
+// Слово о человеке по его роду — в строках движка: «решал — решала», «продавил — продавила» (И39г).
+export const poRodu = (m: Marka, id: PersonId | undefined, muzh: string, zhen: string): string => (id && chelovek(m, id).zh ? zhen : muzh);
 export const reshaetStol = (card: DeckCard): boolean => cardDecider(card).kto === "seneschal";
 export const giriText = (giri: Gira[]): string => giri.map((g) => `${g.chto} ${g.v > 0 ? "+" : "−"}${Math.abs(g.v).toFixed(1).replace(".", ",")}`).join(", ");

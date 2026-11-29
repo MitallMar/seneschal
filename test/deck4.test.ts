@@ -3,7 +3,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
-import { DECK, DOLZHNOSTI_PO_RODU, ROLE_WORDS, SLOT_POL, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
+import { DECK, DOLZHNOSTI_PO_RODU, PREZHNIE_NAZVANIYA, ROLE_WORDS, SLOT_POL, cardById, roleWord, type DeckCard, type OutcomeFields } from "../src/data/deck";
 import { flatConds } from "../src/data/conditions";
 import { THREAD_DEFS } from "../src/data/threads";
 import { DEFER_TERMS, FAME_WORDS } from "../src/data/marka/iskhody";
@@ -19,6 +19,10 @@ import { postavit } from "../src/sim/marka/cast";
 import { primenit } from "../src/sim/marka/outcome";
 import { VSTAVKA_PO_RODU, formyTeksta, sTekstom } from "../src/sim/marka/events";
 import { postSlovo } from "../src/sim/marka/derive";
+import { avtomat } from "../src/sim/marka/player";
+import { provestiMesyatsy } from "../src/sim/marka/month";
+import { mesyatsTekstom } from "../src/sim/marka/text";
+import { variantPoSlovu } from "../src/sim/marka/choices";
 import { naRoli } from "../src/sim/marka/roles";
 import { poSluchayu, sluchayVypal, sozrevaet } from "../src/sim/marka/collect";
 import { khozyainPrava, reshitSamo } from "../src/sim/marka/resolve";
@@ -421,4 +425,32 @@ test("И39в: слово должности — по роду человека �
     const teksty = [c.intro ?? "", ...c.variants.flatMap((v) => [v.text, v.outcome.text, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.text, ...(d.vetvi ?? []).map((b) => b.text)])]), ...c.traces.map((x) => x.text)];
     for (const x of teksty) assert.ok(!plokho.test(sTekstom(m, x, vse(c))), `${c.n}: ${sTekstom(m, x, vse(c))}`);
   }
+});
+
+// ---------- ответы автора на вопросы И39в (задача И39г; koloda.md, раздел 18) ----------
+test("И39г: 80.1 и 94.2 — без рода; файл выборов узнаёт вариант и по прежнему названию", () => {
+  assert.deepEqual([card(80).variants[0].text, card(94).variants[1].text], ["Выкупить у держателя", "Позвать в замок и расспросить о деле"]);
+  // прежние названия: карточка и вариант есть, прежнее название отличается от нынешнего
+  assert.equal(PREZHNIE_NAZVANIYA.length, 19);
+  for (const x of PREZHNIE_NAZVANIYA) assert.ok(card(x.n).variants[x.v - 1] && card(x.n).variants[x.v - 1].text !== x.bylo, `${x.n}.${x.v}`);
+  // файл выборов: прежнее название, нынешнее и номер — один и тот же вариант; чужое слово — никакой
+  const m = startMarka("ледоход"), ev = { card: card(173), roli: {} };
+  assert.deepEqual(["Пусть исполняет сам", "Не помогать: зарок есть зарок", "3", "Такого варианта нет"].map((x) => variantPoSlovu(m, ev, x)), [2, 2, 2, -1]);
+  assert.deepEqual(["Выкупить его у держателя", "Выкупить у держателя"].map((x) => variantPoSlovu(m, { card: card(80), roli: {} }, x)), [0, 0]);
+  assert.equal(variantPoSlovu(m, { card: card(94), roli: {} }, "Позвать его в замок и расспросить о деле"), 1);
+});
+
+test("И39г: строки движка в тексте месяца — по роду человека: «решала ключница», а не «решал ключница»", () => {
+  let zhenskikh = 0;
+  for (const semya of ["ледоход", "мерка-3", "мерка-7"]) {
+    const m = startMarka(semya), khr = provestiMesyatsy(m, avtomat(semya), 2);
+    const text = khr.map((k) => `${mesyatsTekstom(m, k, "igrok")}\n${mesyatsTekstom(m, k, "dizayner")}`).join("\n");
+    assert.ok(!/(решал|решил|продавил|выбрал) (ключница|десятница|ловчая|староста верхней)/.test(text), semya);
+    assert.ok(!/решала (десятник|ловчий|писарь|староста нижней) /.test(text), semya);
+    zhenskikh += (text.match(/решала (ключница|староста верхней)/g) ?? []).length;
+  }
+  assert.ok(zhenskikh > 0, "ключница и староста верхней в сценарии старта — женщины, и они решали");
+  // слово должности у движка — из той же таблицы форм, что в тексте карточек
+  const m = startMarka("ледоход");
+  assert.equal(postSlovo(m, m.sovet.find((x) => x.post === "klyuchnik")!), DOLZHNOSTI_PO_RODU[0].formy[0][1]);
 });
