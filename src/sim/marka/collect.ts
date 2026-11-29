@@ -78,7 +78,7 @@ function kandidaty(m: Marka, gde: GdeSeneshal): Kandidat[] {
 
 // ---------- вес (8.2) ----------
 // Вес выше: у события рядом с целью игрока; у темы, которая давно не выпадала; у доброго, пока доброго среди видимого меньше трети; у карточки, которую позвала строка «дальше».
-// Свой вес карточки («чаще — реже» по условию) — её поле ves.
+// Свой вес карточки («чаще — реже» по условию) — её поле ves; строка без условия действует всегда: находка и весть — «реже».
 function ves(m: Marka, k: Kandidat): { v: number; pochemu: string[] } {
   const M = B.marka, c = k.card, pochemu: string[] = [];
   let v = 1;
@@ -89,7 +89,7 @@ function ves(m: Marka, k: Kandidat): { v: number; pochemu: string[] } {
   const r = m.ritm.mesyats;
   if (dobraya(c) && r.dobrykh < M.dobroeDolya * Math.max(1, r.vidimykh)) mnozh(M.vesDobroe, "доброго мало");
   if (k.pozvana) mnozh(M.vesDalshe, "позвала строка «дальше»");
-  for (const x of c.ves ?? []) if (sprosit(m, x.esli, { card: c.id })) mnozh(Math.max(0, 1 + x.v * M.vesKartochki), "вес карточки");
+  for (const x of c.ves ?? []) if (!x.esli || sprosit(m, x.esli, { card: c.id })) mnozh(Math.max(0, 1 + x.v * M.vesKartochki), "вес карточки");
   return { v, pochemu };
 }
 

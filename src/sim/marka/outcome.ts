@@ -373,9 +373,12 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
       if (kto && za) { m.ramka.nadzor = [...m.ramka.nadzor.filter((x) => x.za !== za), { kto, za, s }].slice(-2); out.push({ stroka: 12, text: `надзор: ${chelovek(m, kto).imya} смотрит за ${chelovek(m, za).imya}` }); }
     }
     // милость — позвать к своему столу (25.4): до двух человек; позванный помнит добро — верность крепче
+    // стол — Сенешаля: без него дело решил хозяин права (И39а) — он отметил человека при людях от себя, и добро помнят ему
     if (r.milost) {
-      const kto = zhivye(m, ktoIz(m, r.milost, ctx))[0];
-      if (kto) {
+      const kto = zhivye(m, ktoIz(m, r.milost, ctx))[0], sam = delatel(m, ctx);
+      if (kto && ctx.reshal.kto !== "igrok") {
+        if (sam) out.push({ stroka: 10, text: zapomnit(m, kto.id, sam, "dobro", `${ctx.card.name}: отмечен при людях`, s) });
+      } else if (kto) {
         m.ramka.uStola = [...m.ramka.uStola.filter((x) => x !== kto.id), kto.id].slice(-B.marka.uStolaDo);
         out.push({ stroka: 12, text: `милость: ${kto.imya} позван к столу Сенешаля` }, { stroka: 10, text: zapomnit(m, kto.id, m.seneschal.kto, "dobro", `${ctx.card.name}: позван к столу`, s) });
       }
