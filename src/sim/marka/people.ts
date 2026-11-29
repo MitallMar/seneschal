@@ -6,7 +6,7 @@ import { BAG, NATURES, SENESCHAL } from "../../data/natura";
 import { BACKSTORY } from "../../data/backstory";
 import { HIDDEN_ORIGINS } from "../../data/origins";
 import { NATURA_HEALTH } from "../../data/health";
-import { CHELYAD, REDKO_U_SOVETA } from "../../data/marka/people";
+import { CHELYAD, REDKO_KROME, REDKO_U_SOVETA } from "../../data/marka/people";
 import { START } from "../../data/marka/start";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -39,7 +39,16 @@ function naturaPodYadro(rng: Rng, target: SignVec): NatureDef {
 // иначе у «беглого под чужим именем» в соседней избе жили бы отец и мать.
 // У человека с ядром не растут и черты, что тянут против полюса ядра: «ловчий не лжёт» не «научился хитрить».
 const protivPolyusa = (t: BagTrait, k: PoleKey): boolean => (t.vec[k.slice(0, -1) as Sign] ?? 0) * (k.endsWith("+") ? 1 : -1) < 0;
-// sovetnik — человек сидит в совете: черты из списка редких ему ложатся не всегда (И37б3). Жребий — по зерну человека: один на все попытки вырастить его вокруг ядра.
+// Кого движок готовит на место советника (И37б3, И37б4): сам советник, его помощник и гость скамейки — тот, кто ждёт места. Им черты из списка редких
+// ложатся не всегда: иначе при сменах в совете частота вернулась бы к прежней. Ключник и его помощник от правила свободны (REDKO_KROME): скупая ключница —
+// самое читаемое место для «про запасы сгущает». Остальные люди марки растут как прежде. Правило читается, когда человека разворачивают:
+// кого ставят на место уже развёрнутым, того оно не меняет.
+export const MESTA_GOSTYA = "места";
+export function gotovyatVSovet(m: Marka, id: PersonId): boolean {
+  const mesto = seatOf(m, id) ?? helperOf(m, id);
+  return mesto ? !REDKO_KROME.includes(mesto.post) : m.gosti.some((g) => g.kto === id && g.chego === MESTA_GOSTYA);
+}
+// sovetnik — человека готовят на место советника: черты из списка редких ему ложатся не всегда. Жребий — по зерну человека: один на все попытки вырастить его вокруг ядра.
 const redkoe = (p: Person): string[] => REDKO_U_SOVETA.filter((id) => !p.yadro?.cherty.includes(id) && !new Rng(`${p.zerno}/редкая черта/${id}`).chance(B.marka.redkoUSoveta));
 function zapret(p: Person, sovetnik = false): string[] {
   const plain = ["derevnya", "chelyad"].includes(originById(p.origin).mera);
@@ -115,10 +124,10 @@ export function razvernut(m: Marka, id: PersonId): NaturaPerson {
   const p = chelovek(m, id);
   if (p.natura) return p.natura;
   if (id === m.seneschal.kto) p.natura = vyrastitSeneshalya(p.zerno);
-  else if (p.yadro) p.natura = vokrugYadra(p, !!seatOf(m, id));
+  else if (p.yadro) p.natura = vokrugYadra(p, gotovyatVSovet(m, id));
   else {
     const rng = new Rng(`${p.zerno}/натура`);
-    p.natura = vyrastit(rng, p, rng.pick(NATURES));
+    p.natura = vyrastit(rng, p, rng.pick(NATURES), gotovyatVSovet(m, id));
   }
   if (id !== m.seneschal.kto) {
     const por = portrait(p.natura);

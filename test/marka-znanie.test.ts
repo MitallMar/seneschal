@@ -12,7 +12,7 @@ import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, cherezDekad, cherezMesyatsev, paraKey, schyotKogda, seat, znakomstvo, type Marka, type PersonId, type Ref, type Sled } from "../src/sim/marka/state";
 import { zapis, zapisat } from "../src/sim/marka/journal";
-import { datChertu, portretOf } from "../src/sim/marka/people";
+import { MESTA_GOSTYA, datChertu, gotovyatVSovet, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
 import { primenit, proveritOtlozhennoe } from "../src/sim/marka/outcome";
 import { avtomat, type Igrok } from "../src/sim/marka/player";
@@ -727,21 +727,41 @@ test("спрятанная строка места в докладе не зан
   assert.deepEqual(vskrytPristrastiya(p.m), [{ kto: p.kto, pristrastie: "pryachet" }]);
 });
 
-test("пристрастие по теме — находка (И37б3): «Копейка к копейке» у советников ложится реже — ручкой; черту из ядра человека и остальных людей правило не трогает", () => {
-  const semena = Array.from({ length: 10 }, (_, i) => `мерка-${i + 1}`);
-  const uSoveta = (dolya: number): number => {
+test("пристрастие по теме — находка (И37б3, И37б4): «Копейка к копейке» ложится реже у советников, помощников и гостей скамейки; ключник и его помощник от правила свободны", () => {
+  const semena = Array.from({ length: 12 }, (_, i) => `мерка-${i + 1}`), sKopeykoy = (m: Marka, id: PersonId): boolean => portretOf(m, id).voice.poTeme.some((x) => x.from === "Копейка к копейке");
+  // сколько их: у советников и помощников под правилом и на месте ключника — по семенам
+  const schyot = (dolya: number) => {
     B.marka.redkoUSoveta = dolya;
-    return semena.reduce((n, semya) => { const m = startMarka(semya); return n + m.sovet.filter((s) => portretOf(m, s.kto!).voice.poTeme.some((x) => x.from === "Копейка к копейке")).length; }, 0);
+    const out = { sovet: 0, pomoshchniki: 0, klyuchniki: 0 };
+    for (const semya of semena) {
+      const m = startMarka(semya);
+      for (const s of m.sovet) for (const id of [s.kto, ...s.pomoshchniki]) {
+        if (!id || !sKopeykoy(m, id)) continue;
+        if (s.post === "klyuchnik") out.klyuchniki++; else if (id === s.kto) out.sovet++; else out.pomoshchniki++;
+        assert.equal(gotovyatVSovet(m, id), s.post !== "klyuchnik");
+      }
+    }
+    return out;
   };
-  const nikomu = uSoveta(0), kakUVsekh = uSoveta(1);
+  const nikomu = schyot(0), kakUVsekh = schyot(1);
   resetBalance();
-  const poUmolchaniyu = uSoveta(B.marka.redkoUSoveta);
-  assert.equal(nikomu, 0);
-  assert.ok(kakUVsekh > poUmolchaniyu && poUmolchaniyu > 0 && poUmolchaniyu * 2 <= kakUVsekh, `реже: ${poUmolchaniyu} из ${kakUVsekh}`);
-  // воевода — «Копейка к копейке» в ядре: черта у него и при нулевой доле
+  const poUmolchaniyu = schyot(B.marka.redkoUSoveta);
+  assert.deepEqual([nikomu.sovet, nikomu.pomoshchniki], [0, 0]);
+  // ключника правило не касается: при любой доле у него столько же
+  assert.ok(nikomu.klyuchniki > 0 && nikomu.klyuchniki === kakUVsekh.klyuchniki && poUmolchaniyu.klyuchniki === kakUVsekh.klyuchniki, `ключники: ${nikomu.klyuchniki} и ${kakUVsekh.klyuchniki}`);
+  const podPravilom = (x: typeof nikomu): number => x.sovet + x.pomoshchniki;
+  assert.ok(kakUVsekh.sovet > 0 && kakUVsekh.pomoshchniki > 0 && podPravilom(poUmolchaniyu) > 0 && podPravilom(poUmolchaniyu) * 2 <= podPravilom(kakUVsekh), `реже: ${podPravilom(poUmolchaniyu)} из ${podPravilom(kakUVsekh)}`);
+  // воевода — «Копейка к копейке» в ядре: черта у него и при нулевой доле; остальные люди марки растут как прежде
   B.marka.redkoUSoveta = 0;
   const m = startMarka("ледоход"), sYadrom = Object.values(m.lyudi).filter((x) => x.yadro?.cherty.includes("kopeyka_k_kopeyke"));
-  assert.ok(sYadrom.length > 0 && sYadrom.every((x) => portretOf(m, x.id).voice.poTeme.some((y) => y.tema === "zapasy")));
+  assert.ok(sYadrom.length > 0 && sYadrom.every((x) => sKopeykoy(m, x.id)));
+  const muzhik = muzhikIz(m, "nizhnyaya");
+  assert.equal(gotovyatVSovet(m, muzhik), false);
+  // гость скамейки, что ждёт места, — под правилом; гость, что ждёт двора, — нет
+  m.gosti.push({ kto: muzhik, rod: "svoy", chego: "двора", gde: "nizhnyaya", s: { ...m.vremya } });
+  assert.equal(gotovyatVSovet(m, muzhik), false);
+  m.gosti[m.gosti.length - 1].chego = MESTA_GOSTYA;
+  assert.equal(gotovyatVSovet(m, muzhik), true);
 });
 
 test("«Посидеть с людьми» (И37б2): не больше трёх самых свежих следов молвы места, при равной свежести — яснее; остальная молва лежит дальше", () => {
