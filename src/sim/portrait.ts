@@ -3,7 +3,7 @@
 // Происхождение ложится поверх признаков и под чертами — как слабая черта (задача И27д; natura.md, раздел 9, ответы автора по И27в).
 // Случайности нет: один и тот же человек — один и тот же портрет. Стоит отдельно от совета, числа — natura.portrait в balance.ts.
 import type {
-  Sign, BagTrait, Rarity, Vis, Want, Hold, Approach, MemKey, Bias, Channel, LinkKey, TraitThread, TraitDeed, TraitHolder, TraitTraces, TraitIf, TraitNoteKey,
+  Sign, BagTrait, Rarity, Vis, Want, Hold, Approach, MemKey, Bias, Channel, LinkKey, TraitThread, TraitDeed, TraitHolder, TraitTraces, TraitIf, TraitNoteKey, ThemedBias,
 } from "../data/types";
 import { SIGNS } from "../data/natura";
 import { POLE_RULES, WANTS, HOLDS, APPROACHES, MEM_KEYS, LINK_GROUPS, POLE_PEOPLE, type PoleRule, type MemScale } from "../data/portrait";
@@ -27,7 +27,8 @@ export interface Portrait {
   sluchay: number;
   approach: { da: Approach[]; net: Approach[]; notes: string[] };
   memory: Record<MemScale, number> & { pomnit: MemKey[]; proshchaet: MemKey[] };
-  voice: { manners: string[]; bias: Bias; biasFrom: string; notes: string[] };
+  // poTeme — пристрастия по теме: действуют в делах своей темы рядом с главным; на тему — одно, от черты, нажитой позже
+  voice: { manners: string[]; bias: Bias; biasFrom: string; notes: string[]; poTeme: (ThemedBias & { from: string })[] };
   links: { ladit: LinkKey[]; neLadit: LinkKey[]; start: number; notes: string[] };
   traces: { ten: number; tenSfery: number; yasnost: number; razgovor: number; chuzhie?: TraitTraces["chuzhie"]; lines: PortraitTrace[] };
   ifs: (TraitIf & { from: string })[];          // поправки с оговоркой: в числа выше не входят
@@ -149,7 +150,7 @@ export function portraitOf(signs: Record<Sign, number>, own: BagTrait[] = [], wh
   // пристрастие доклада: у самого сильного из заметных полюсов, у которых оно есть
   const biased = notable.find((p) => p.rule.bias && (!p.rule.biasStrong || isStrong(p.v)));
   let bias: Bias = biased?.rule.bias ?? "bez", biasSrc: Src | null = biased ? { from: biased.name, trait: false } : null, biasRank = -1;
-  const top = Number.MAX_SAFE_INTEGER, said: { text: string; src: Src }[] = [];
+  const top = Number.MAX_SAFE_INTEGER, said: { text: string; src: Src }[] = [], poTeme: Portrait["voice"]["poTeme"] = [];
   const ifs: Portrait["ifs"] = [], threads: Portrait["threads"] = [], deed: Portrait["deed"] = [], holder: Portrait["holder"] = [], notes: Portrait["notes"] = [];
   // происхождение: сильнее любого признака, слабее любой черты
   if (whence) {
@@ -176,6 +177,8 @@ export function portraitOf(signs: Record<Sign, number>, own: BagTrait[] = [], wh
     // из двух черт с пристрастием — у более редкой, при равной редкости — у нажитой позже; «сильнее любой другой черты» — выше всякой редкости
     const rank = RARITY_RANK[t.rarity] + (t.voice?.top ? Object.keys(RARITY_RANK).length : 0);
     if (t.voice?.bias && rank >= biasRank) { bias = t.voice.bias; biasSrc = src; biasRank = rank; }
+    const tema = t.voice?.poTeme;
+    if (tema) poTeme.splice(0, poTeme.length, ...poTeme.filter((x) => x.tema !== tema.tema), { ...tema, from: t.name });
     start += t.links?.start ?? 0;
     ten += t.traces?.ten ?? 0; tenSfery += t.traces?.tenSfery ?? 0; yasnost += t.traces?.yasnost ?? 0; razgovor += t.traces?.razgovor ?? 0;
     chuzhie = t.traces?.chuzhie ?? chuzhie;
@@ -198,7 +201,7 @@ export function portraitOf(signs: Record<Sign, number>, own: BagTrait[] = [], wh
     wants: rounded(wants), holds: rounded(holds), holdNotes, sluchay: round2(sluchay),
     approach: { da: approach.side(false, approachOrder), net: approach.side(true, approachOrder), notes: approachNotes },
     memory: { ...rounded(mem), pomnit: memory.side(false, memOrder), proshchaet: memory.side(true, memOrder) },
-    voice: { manners: [...said.map((x) => x.text), ...mannered.map((p) => p.rule.manner!)], bias, biasFrom: biasSrc?.from ?? "", notes: voiceNotes },
+    voice: { manners: [...said.map((x) => x.text), ...mannered.map((p) => p.rule.manner!)], bias, biasFrom: biasSrc?.from ?? "", notes: voiceNotes, poTeme },
     links: { ladit: links.side(false, linkOrder), neLadit: links.side(true, linkOrder), start: round2(start), notes: linkNotes },
     traces: { ten: round2(ten), tenSfery: round2(tenSfery), yasnost: round2(yasnost), razgovor: round2(razgovor), chuzhie, lines },
     ifs, threads, deed, holder, likho: round2(likho), likhoYasnost: round2(likhoYasnost), notes,

@@ -113,7 +113,7 @@ export const TRAITS_C3: Record<string, TraitC3 & { effect: string }> = {
     effect: "На кромке и ловчим работает хуже, про зверя сгущает; за тын после заката не ходит",
     ifs: [{ chto: "strakh", v: 2, kogda: "на кромке и в делах за тыном" }],
     approach: { da: ["zashchita"] },
-    voice: { manner: "про зверя и кромку сгущает" },
+    voice: { manner: "про зверя и кромку сгущает", poTeme: { bias: "sgushchaet", tema: "kromka" } },
     links: { neLadit: ["lesnye"] },
     traces: {
       lines: [
@@ -781,7 +781,7 @@ export const TRAITS_C3: Record<string, TraitC3 & { effect: string }> = {
     vis: "so_vremenem",
     effect: "Копит на чёрный день: запас при нём всегда есть, а про зиму он сгущает",
     wants: { pokoy: 1 },
-    voice: { manner: "первым спрашивает, хватит ли хлеба до ледохода; про запасы и зиму сгущает" },
+    voice: { manner: "первым спрашивает, хватит ли хлеба до ледохода; про запасы и зиму сгущает", poTeme: { bias: "sgushchaet", tema: "zapasy" } },
     threads: [{ nit: "dolg", kak: "tormozit" }],
     traces: { lines: [{ gde: "vedomost", text: "запас его места с избытком" }] },
     deed: [{ gde: "ключником", sila: 1 }],

@@ -2,7 +2,7 @@
 import type { TraitNoteKey } from "../../data/types";
 import { bagTrait, originById, isSeneschal, type NaturaPerson } from "../../sim/natura";
 import { MERA_NAMES, SENESCHAL_ORIGIN } from "../../data/origins";
-import { WANTS, HOLDS, APPROACHES, MEM_KEYS, MEM_SCALES, BIASES, CHANNELS, VIS_NAMES, THREADS, THREAD_HOW } from "../../data/portrait";
+import { WANTS, HOLDS, APPROACHES, MEM_KEYS, MEM_SCALES, BIASES, BIAS_THEMES, CHANNELS, VIS_NAMES, THREADS, THREAD_HOW } from "../../data/portrait";
 import { portrait, strengthWord, linkName, traitVis, type Portrait, type Src, type Part } from "../../sim/portrait";
 import { esc } from "../dom";
 import { f1 } from "./app";
@@ -64,6 +64,10 @@ export function portraitBlock(p: NaturaPerson): string {
   const sluchay = strengthWord(P.sluchay) ? `<span class="tag ${P.sluchay > 0 ? "plus" : "minus"}" title="${esc(`Из чего: ${sum(O.sluchay)}`)}">случай —
     ${P.sluchay > 0 ? "решения труднее предсказать" : "решения ровнее"} (${signed(P.sluchay)})${byTrait(O.sluchay)}</span>` : "";
   const bias = BIASES.find((b) => b.id === P.voice.bias)!;
+  const poTeme = P.voice.poTeme.map((x) => {
+    const tema = BIAS_THEMES.find((t) => t.id === x.tema)!, slovo = BIASES.find((b) => b.id === x.bias)!.name;
+    return ` <span class="tag minus" title="${esc(`Пристрастие по теме — ${tema.desc}; вне темы доклад идёт как обычно. Откуда: ${x.from}`)}">${esc(`${tema.name} ${slovo}`)}</span>`;
+  }).join("");
   const manners = P.voice.manners.map((text, i) => `<span title="${esc(whence(O.manners[i]))}">${esc(text)}${mark(O.manners[i])}</span>`).join("; ");
   const shade = [P.traces.ten ? `о нём следов ${P.traces.ten > 0 ? "больше" : "меньше"} (${signed(P.traces.ten)})` : "",
     P.traces.tenSfery ? `о его делах следов ${P.traces.tenSfery > 0 ? "больше" : "меньше"} (${signed(P.traces.tenSfery)})` : "",
@@ -101,7 +105,7 @@ export function portraitBlock(p: NaturaPerson): string {
       + (P.memory.pomnit.length ? ` помнит особо: ${words(P.memory.pomnit, MEM_KEYS, "role", O.memKeys)}` : "")
       + (P.memory.proshchaet.length ? ` прощает легко: ${words(P.memory.proshchaet, MEM_KEYS, "role", O.memKeys)}` : ""))}
     ${row("Говорит", `${manners || none("без особой манеры")}${notes(P.voice.notes)}`)}
-    ${row("Доклад", `<span class="tag ${P.voice.bias === "bez" ? "plus" : "minus"}" title="${esc(`${bias.desc}. ${whence(O.bias ?? undefined)}`)}">${esc(bias.name)}${mark(O.bias ?? undefined)}</span>
+    ${row("Доклад", `<span class="tag ${P.voice.bias === "bez" ? "plus" : "minus"}" title="${esc(`${bias.desc}. ${whence(O.bias ?? undefined)}`)}">${esc(bias.name)}${mark(O.bias ?? undefined)}</span>${poTeme}
       <span class="muted">${esc(bias.desc)}${O.bias && !O.bias.trait ? ` — ${esc(O.bias.from)}` : ""}</span>`)}
     ${row("Ладит", linkTags(P.links.ladit, "plus"))}
     ${row("Не ладит", linkTags(P.links.neLadit, "minus") + speed + notes(P.links.notes))}

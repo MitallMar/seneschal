@@ -45,7 +45,10 @@ export function domOf(m: Marka, id: PersonId): DeckPlace | undefined {
 }
 // Поля следов портрета — только у развёрнутых: ради следа человека не разворачивают.
 const sledyPortreta = (m: Marka, id?: PersonId) => (id && chelovek(m, id).natura ? portretOf(m, id).traces : undefined);
-const obshchitelen = (m: Marka, p: Person): boolean => !!p.natura && (isNotable(Math.max(0, polyus(p.natura.signs, "obshchitelnost+"))) || portretOf(m, p.id).traces.chuzhie === "boltaet");
+// Общительный — заметная общительность или «болтает» о чужих тайнах; молчун — заметная замкнутость или «молчит». По этому же правилу доклад длиннее и короче (doklad.ts).
+export const obshchitelen = (m: Marka, p: Person): boolean => !!p.natura && (isNotable(Math.max(0, polyus(p.natura.signs, "obshchitelnost+"))) || portretOf(m, p.id).traces.chuzhie === "boltaet");
+export const molchun = (m: Marka, p: Person): boolean =>
+  !!p.natura && !obshchitelen(m, p) && (isNotable(Math.max(0, polyus(p.natura.signs, "obshchitelnost-"))) || portretOf(m, p.id).traces.chuzhie === "molchit");
 export const boltaet = (m: Marka, id: PersonId): boolean => sledyPortreta(m, id)?.chuzhie === "boltaet";
 const osveshcheno = (m: Marka, mesto?: MolvaMesto): boolean => {
   const osv = mesto && mesto in m.mesta ? m.mesta[mesto as DeckPlace].osveshchenoDo : undefined;
@@ -227,10 +230,12 @@ export const osmotr = (m: Marka, mesta: DeckPlace[]): Sled[] =>
   zhdut(m, (s) => s.kanal === "mesto" && !!s.nositel.mesto && (mesta as MolvaMesto[]).includes(s.nositel.mesto)).map((s) => dostavit(m, s, { sdvig: 1 }));
 // Громкое дело доходит само, когда Сенешаль в марке: по возвращении — всё, что накопилось.
 export const gromkoe = (m: Marka): Sled[] => (vMarke(m) ? zhdut(m, (s) => s.yasnost === "gromko" && (s.kanal === "molva" || s.kanal === "mesto")).map((s) => dostavit(m, s)) : []);
-// Молва доходит туда, где Сенешаль: за отрезок — по жребию; посидел с людьми — вся молва места, за угощением — на шаг яснее (148).
-export function uslyshat(m: Marka, rng: Rng, mesta: MolvaMesto[], kak: { vsyo?: boolean; sdvig?: number } = {}): Sled[] {
-  return zhdut(m, (s) => s.kanal === "molva" && gdeMolva(s).some((x) => mesta.includes(x))).filter(() => kak.vsyo || rng.chance(B.marka.molvaSlyshit))
-    .map((s) => dostavit(m, s, { sdvig: kak.sdvig ?? 0 }));
+// Молва доходит туда, где Сенешаль: за отрезок — по жребию. Посидел с людьми (148) — не больше marka.posidetSledovDo самых свежих следов молвы места,
+// при равной свежести — яснее; за угощением — на шаг яснее. Остальная молва лежит дальше: дойдёт позже обычным путём или погаснет.
+export function uslyshat(m: Marka, rng: Rng, mesta: MolvaMesto[], kak: { posidel?: boolean; sdvig?: number } = {}): Sled[] {
+  const lezhit = zhdut(m, (s) => s.kanal === "molva" && gdeMolva(s).some((x) => mesta.includes(x)));
+  const svezhie = [...lezhit].sort((a, b) => schyotKogda(b.kogda) - schyotKogda(a.kogda) || nomer(b.yasnost) - nomer(a.yasnost) || a.id - b.id).slice(0, B.marka.posidetSledovDo);
+  return lezhit.filter((s) => (kak.posidel ? svezhie.includes(s) : rng.chance(B.marka.molvaSlyshit))).map((s) => dostavit(m, s, { sdvig: kak.sdvig ?? 0 }));
 }
 // Жалоба ждёт у просителя: на суде и сходе разбирают все; в окне дела проситель доходит по жребию — там, где живёт (13.1; 6.2).
 export function prinyatZhaloby(m: Marka, rng: Rng, mesta: DeckPlace[], vse: boolean): Sled[] {

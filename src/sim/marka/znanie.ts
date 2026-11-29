@@ -309,10 +309,10 @@ export function uznat(m: Marka, z: CardKnow, ctx: IskhodCtx, s: Ref): Peremena[]
     }
     return out;
   }
-  // молва места — со всеми её искажениями; из ставки и с дороги — ещё и вести сил
+  // молва места — самое свежее, со всеми искажениями (148: не больше marka.posidetSledovDo следов); из ставки и с дороги — ещё и вести сил
   if (z.kanal === "molva" && !z.o) {
     const mesta: MolvaMesto[] = [...m.seneschal.mesta, ...(vMarke(m) ? [] : [m.seneschal.gde, "stavka" as const])];
-    const sledy = uslyshat(m, ctx.rng, mesta, { vsyo: true, sdvig: z.yasnee ? 1 : 0 });
+    const sledy = uslyshat(m, ctx.rng, mesta, { posidel: true, sdvig: z.yasnee ? 1 : 0 });
     return [{ stroka: 23, text: sledy.length ? `молва дошла: следов — ${sledy.length}` : "молвы здесь нет" }, ...(z.naruzhu ? [vestiSil(m)] : [])];
   }
   if (z.proyasnyaet && o) {

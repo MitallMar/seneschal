@@ -2,7 +2,7 @@
 // Здесь типы строк описи и пустое хранилище. Ядро стоит рядом с прототипом совета и ничего из него не трогает: общее — rng, util, натура, портрет, имена, здоровье, данные.
 // Состояние — простые данные без классов и часов: одно семя даёт одну и ту же опись. Числа баланса — раздел marka в src/sim/balance.ts.
 import type { C3Post, Circle, DealId, DeckPlace, ForceId, Outside, PlaceShare } from "../../data/deck";
-import type { Channel, HolderRole, Hold, PoleKey, ThreadId, Want } from "../../data/types";
+import type { BiasTheme, Channel, HolderRole, Hold, PoleKey, ThreadId, Want } from "../../data/types";
 import type { Clarity } from "../../data/threads";
 import type { SecretId, SvedClarity, SvedPath } from "../../data/forces";
 import { FORCES } from "../../data/forces";
@@ -165,13 +165,14 @@ export interface Zapis {
 // istochnik — откуда след (13.6): строка карточки, ступень нити, черта участника, знающий болтает, перемена на месте; сверх пяти — поле исхода «знание» и строка доклада.
 // nit — след о нити человека: два следа одной нити — об одном, даже когда записи журнала у нити нет (нить из предыстории). cherta — чья это строка: имя черты или полюса.
 // gde — у молвы: куда она уже дошла (13.5); nositel.mesto — где родилась. pereskaz — дошёл через второго своего человека: на шаг смутнее.
+// poTeme — строку доклада исказило или спрятало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно.
 // pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
 export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad";
 export interface Sled {
   id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
   kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
   istochnik: SledIstochnik; nit?: { u: PersonId; nit: ThreadId }; cherta?: string; gde?: (DeckPlace | Outside)[]; pereskaz?: true;
-  pochemu?: string; konets?: Kogda; raskryt?: true;
+  pochemu?: string; konets?: Kogda; raskryt?: true; poTeme?: BiasTheme;
 }
 
 // ---------- 23. записи Сенешаля (svyazi.md, 14): что он знает ----------
@@ -179,7 +180,7 @@ export type Znakomstvo = "chuzhoy" | "v_litso" | "znaet" | "znaet_khorosho";
 export const ZNAKOMSTVA: { id: Znakomstvo; name: string }[] = [
   { id: "chuzhoy", name: "чужой" }, { id: "v_litso", name: "в лицо" }, { id: "znaet", name: "знает" }, { id: "znaet_khorosho", name: "знает хорошо" },
 ];
-// lyudi — знакомство словом и что раскрыто сверх него: скрытые черты, пристрастие доклада. Кого в списке нет — чужой.
+// lyudi — знакомство словом и что раскрыто сверх него: скрытые черты, пристрастие доклада; poTeme — вскрытые пристрастия по теме. Кого в списке нет — чужой.
 // vstrechi — сколько раз Сенешаль был с человеком в деле: по ним растёт знакомство (15.1); zamknulsyaDo — не тот подход: до этого срока следов о нём меньше (145).
 // Ссылок следа на запись журнала игрок не видит: связь открывает догадка или раскрытие. proverit — пометка игрока «проверить».
 // Догадка (15.2): stupen — насколько близко к правде, 1–3; naLozhnom — стоит на навете: указывает не на того (игрок этого не видит);
@@ -189,7 +190,7 @@ export interface Zapisi {
   sledy: { sled: number; otKogo?: PersonId; kogda: Kogda; proverit?: true }[];
   dogadki: Dogadka[];
   raskryto: Ref[];
-  lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true; vstrechi?: number; zamknulsyaDo?: Kogda }>;
+  lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true; poTeme?: BiasTheme[]; vstrechi?: number; zamknulsyaDo?: Kogda }>;
   mesta: Partial<Record<DeckPlace, Kogda>>;
   sily: Record<string, { stupen: string; kogda: Kogda }>;
   likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda };
