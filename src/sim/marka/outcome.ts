@@ -29,6 +29,7 @@ import { nuzhda, zhetonLezhit } from "./derive";
 import { lyuboe, povod, type AskCtx } from "./ask";
 import { dvorUkhodit, poselitDvor, ubyl } from "./newcomers";
 import { otsenit, type PodkhodItog } from "./weigh";
+import { sTekstom } from "./events";
 
 // О ком и где исход: карточка, люди на ролях, место и деревня события, кто решал; khozyain — у кого нить и кому карточка даёт черту; podkhod — приём в разговоре (9.4).
 export interface IskhodCtx {
@@ -430,7 +431,7 @@ export function otlozhit(m: Marka, card: DeckCard, variant: number, ctx: IskhodC
       id: ++m.schyot.otlozheno, s, card: card.id, variant, i, roli: ctx.roli, ...(ctx.gde ? { gde: ctx.gde } : {}), ...(reshal ? { reshal } : {}), ...(ctx.glavnyy ? { glavnyy: ctx.glavnyy } : {}),
       s_kogda: srok.s, do: srok.do,
     });
-    out.push({ stroka: 21, text: `отложено: ${d.text}${d.srok ? ` — ${d.srok}` : ""}` });
+    out.push({ stroka: 21, text: `отложено: ${sTekstom(m, d.text, ctx.roli)}${d.srok ? ` — ${d.srok}` : ""}` });
   }
   return out;
 }
@@ -460,7 +461,7 @@ export function proveritOtlozhennoe(m: Marka, rng: Rng, pozvat: (card: string, s
     const r = rng.fork(`отложено/${o.id}`), razvilka = d.vetvi ? vybratVetv(m, o, d, r) : undefined, vetv = razvilka?.vetv;
     const reshal: Reshal = razvilka?.kto ? { kto: "chelovek", id: razvilka.kto } : { kto: "nikto" };
     const n = zapisat(m, {
-      chto: { rod: "bez_kartochki", vid: "otlozhennoe" }, text: vetv ? `${card.name}: ${d.text} — ${vetv.text}` : `${card.name}: ${d.text}`, kto: o.roli, reshal,
+      chto: { rod: "bez_kartochki", vid: "otlozhennoe" }, text: sTekstom(m, vetv ? `${card.name}: ${d.text} — ${vetv.text}` : `${card.name}: ${d.text}`, o.roli), kto: o.roli, reshal,
       vidimost: zapis(m, o.s).vidimost === "skryto" ? "skryto" : "na_vidu", izZa: [o.s], ...(o.gde ? { gde: o.gde } : {}), metki: [d.text, ...(vetv ? [vetv.text] : [])],
     });
     const ctx: IskhodCtx = {

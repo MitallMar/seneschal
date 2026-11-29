@@ -2,7 +2,7 @@
 // Созревшее событие — карточка, у которой уже есть место, люди на ролях и уровень, а решения ещё нет. Хроника — что движок отдаёт наружу за месяц:
 // по ней печатается «месяц текстом» и считаются мерки; в описи она не хранится — всё, что случилось, лежит в журнале причин.
 import type { DealId, DeckCard, DeckPlace, Outside } from "../../data/deck";
-import { DECK_PLACES, OUTSIDE, cardDecider } from "../../data/deck";
+import { DECK_PLACES, DOLZHNOSTI_PO_RODU, OUTSIDE, cardDecider } from "../../data/deck";
 import type { Approach } from "../../data/types";
 import type { Derevnya } from "../../data/marka/people";
 import type { Gira, SlovoVarianta } from "./weigh";
@@ -42,10 +42,34 @@ export function ktoSlovo(m: Marka, id: PersonId): string {
 // Завязка и варианты со слотами: «{староста}» → имя человека на роли; слот без человека остаётся словом.
 // Вставка по роду человека на слоте (И39б): «[ребёнок:сын|дочь]» — первая форма у мужчины и когда на слоте никого нет, вторая — у женщины.
 export const VSTAVKA_PO_RODU = /\[([^\]:|]+):([^\]|]*)\|([^\]]*)\]/g;
-export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]>): string {
-  return text
-    .replace(VSTAVKA_PO_RODU, (_, slot: string, muzh: string, zhen: string) => (roli[slot]?.length && chelovek(m, roli[slot][0]).zh ? zhen : muzh))
-    .replace(/\{([^}]+)\}/g, (_, slot: string) => (roli[slot]?.length ? roli[slot].map((id) => chelovek(m, id).imya).join(" и ") : slot));
+// Слово должности по роду человека на роли (И39в): «ключник в обиде» → «ключница в обиде», когда на слоте «ключник» женщина. Таблица форм — DOLZHNOSTI_PO_RODU.
+// Слово ищется целиком и только в единственном числе; первая буква сохраняет регистр. Человека с этой должностью на ролях нет — слово как есть.
+const SLOVA_DOLZHNOSTEY = new Map(DOLZHNOSTI_PO_RODU.flatMap((d) => d.formy.map(([muzh, zhen]): [string, { zhen: string; slots: string[] }] => [muzh, { zhen, slots: d.slots }])));
+const DOLZHNOST = new RegExp(`(?<![а-яёА-ЯЁ])(${[...SLOVA_DOLZHNOSTEY.keys()].sort((a, b) => b.length - a.length).join("|")})(?![а-яёА-ЯЁ])`, "gi");
+const sBolshoy = (obrazets: string, slovo: string): string => (obrazets[0] !== obrazets[0].toLowerCase() ? slovo[0].toUpperCase() + slovo.slice(1) : slovo);
+// Слово как есть — «[=десятника]»: оно о другом человеке, а не о том, кто на роли («узнал своего бывшего [=десятника]»), и по роду не меняется.
+// Текст разбирается по кускам: вставка даёт форму, которую написал автор, — её движок не трогает; слот даёт имя; в остальном тексте слова должностей идут по роду.
+const KUSOK = /\[=([^\]]*)\]|\[([^\]:|]+):([^\]|]*)\|([^\]]*)\]|\{([^}]+)\}/g;
+// rod — все слова в одном роде, кто бы ни стоял на ролях: так файл выборов узнаёт название варианта в любой форме.
+export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]>, rod?: "m" | "zh"): string {
+  const zhenshchina = (slot: string): boolean => (rod ? rod === "zh" : !!roli[slot]?.length && !!chelovek(m, roli[slot][0]).zh);
+  const imya = (slot: string): string => (roli[slot]?.length ? roli[slot].map((id) => chelovek(m, id).imya).join(" и ") : slot);
+  const poRodu = (kusok: string): string => kusok.replace(DOLZHNOST, (slovo: string) => {
+    const d = SLOVA_DOLZHNOSTEY.get(slovo.toLowerCase())!, slot = d.slots.find((s) => roli[s]?.length);
+    return (rod ? rod === "zh" : !!slot && zhenshchina(slot)) ? sBolshoy(slovo, d.zhen) : slovo;
+  });
+  let out = "", konets = 0;
+  for (const x of text.matchAll(KUSOK)) {
+    out += poRodu(text.slice(konets, x.index));
+    if (x[1] !== undefined) out += x[1];
+    else if (x[2] !== undefined) out += (zhenshchina(x[2]) ? x[4] : x[3]).replace(/\{([^}]+)\}/g, (_, slot: string) => imya(slot));
+    else out += imya(x[5]);
+    konets = x.index + x[0].length;
+  }
+  return out + poRodu(text.slice(konets));
 }
+// Название варианта во всех формах: как печатается сейчас, как записано в колоде, целиком в мужском и целиком в женском роде.
+export const formyTeksta = (m: Marka, text: string, roli: Record<string, PersonId[]>): string[] =>
+  [...new Set([sTekstom(m, text, roli), text, sTekstom(m, text, roli, "m"), sTekstom(m, text, roli, "zh")])];
 export const reshaetStol = (card: DeckCard): boolean => cardDecider(card).kto === "seneschal";
 export const giriText = (giri: Gira[]): string => giri.map((g) => `${g.chto} ${g.v > 0 ? "+" : "−"}${Math.abs(g.v).toFixed(1).replace(".", ",")}`).join(", ");

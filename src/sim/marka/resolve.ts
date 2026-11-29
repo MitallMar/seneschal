@@ -148,7 +148,7 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
   const reshayut = ev.reshayut.map((id) => naMeste(m, id)).filter((x): x is PersonId => !!x);
   if (!reshayut.length) return { ev, itog: "na_stol", zapis: naStol(m, ev, "okno", "решать некому — дело ждёт Сенешаля"), ...net };
   // «выше» сошлось ещё до решения — дело идёт на стол, участники не решают (10.3)
-  if (podnyalosDoResheniya(m, ev)) return { ev, itog: "na_stol", zapis: naStol(m, ev, "vyshe", `поднялось на стол: ${ev.card.vyshe ?? "условие «выше»"}`), ...net };
+  if (podnyalosDoResheniya(m, ev)) return { ev, itog: "na_stol", zapis: naStol(m, ev, "vyshe", `поднялось на стол: ${sTekstom(m, ev.card.vyshe ?? "условие «выше»", ev.roli)}`), ...net };
   // личное и должностное — сам человек; пересечение — участники между собой
   const vybory = reshayut.map((id, i) => ({ id, r: vybratPoVesam(m, id, ev.card, ryad(m, ev, `участник/${i}`), c) }));
   const pervyy = vybory[0], vseZaOdno = vybory.every((x) => x.r.vybor.i === pervyy.r.vybor.i);
