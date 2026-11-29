@@ -62,7 +62,7 @@ test("право на дело стола (25.1): решает хозяин пр
   const khleb = sobytie("podvody_sena_ostrozhku", { gde: "zamok" });
   assert.deepEqual([khozyainPrava(m, khleb)?.pravo.id, khozyainPrava(m, khleb)?.kto], ["vydacha", klyuchnik]);
   const r1 = reshitSamo(m, khleb, false), z1 = zapis(m, r1.zapis);
-  if (r1.itog === "sami") { assert.deepEqual(z1.reshal, { kto: "chelovek", id: klyuchnik }); assert.match(z1.text!, /решил по праву «выдача из запаса/); }
+  if (r1.itog === "sami") { assert.deepEqual(z1.reshal, { kto: "chelovek", id: klyuchnik }); assert.match(z1.text!, /решила по праву «выдача из запаса/); }
   else assert.match(z1.text!, /несёт на стол/);
   // «Просит» — права нет ни у кого: десятник на роли своим правом службы дело не решает, оно ждёт Сенешаля
   const prosit = sobytie("prosit", { gde: "zamok", roli: { "старший": [desyatnik] } });
@@ -99,7 +99,7 @@ test("«не ждёт» (6.4): помета — из разметки; на ст
   assert.deepEqual([m.stol[0].zhdyot, m.stol[0].reshitBezNego], [false, klyuchnik]);
   const n = reshitBezSeneshalya(m, m.stol[0])!;
   assert.deepEqual(zapis(m, n).reshal, { kto: "chelovek", id: klyuchnik });
-  assert.match(zapis(m, n).text!, /решил хозяин права/);
+  assert.match(zapis(m, n).text!, /решила хозяйка права/);
 });
 
 test("слава (42): сторона — по слову исхода или по его смыслу; «здесь строго» в славу не входит — строка летописи", () => {

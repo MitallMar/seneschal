@@ -9,7 +9,7 @@ import { zapis } from "./journal";
 import { poDokladu, poKnige, slavaVidno, slovoDerevniText, vekhi, zapasText, zhilyeDvory, zhetonLezhit } from "./derive";
 import { poraSlovo } from "./outcome";
 import { SLOVA_VARIANTA, podkhodName } from "./weigh";
-import { giriText, ktoSlovo, mestoName, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
+import { giriText, ktoSlovo, mestoName, poRodu, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
 import { GOD } from "../../data/marka/calendar";
 
 export type Vid = "igrok" | "dizayner";
@@ -24,10 +24,11 @@ const roliText = (m: Marka, roli: Record<string, string[]>): string => Object.va
 function zapisDizaynera(m: Marka, z: Zapis, otstup: string): string[] {
   const chto = z.chto.rod === "kartochka" ? `№ ${z.chto.n} «${cardById(z.chto.card).name}»` : z.chto.rod === "bez_kartochki" ? `[${z.chto.vid}]` : z.chto.rod;
   const vid = z.vidimost === "skryto" ? "скрыто" : z.vidimost === "na_stole" ? "на столе" : "на виду";
+  const kto = z.reshal.kto === "igrok" ? m.seneschal.kto : z.reshal.kto === "chelovek" ? z.reshal.id : undefined;
   const resh = z.reshal.kto === "igrok" ? "Сенешаль" : z.reshal.kto === "chelovek" ? ktoSlovo(m, z.reshal.id) : "никто";
   const out = [`${otstup}зап. ${z.n} · ${vid} · ${mestoName(z.gde)} · ${chto}${Object.keys(z.kto).length ? ` · ${roliText(m, z.kto)}` : ""}`];
   if (z.text) out.push(`${otstup}    ${z.text}`);
-  if (z.vybor) out.push(`${otstup}    ${z.vidimost === "na_stole" ? "к столу склонялся к варианту" : `решал ${resh}:`} «${z.vybor.variant}»${z.vybor.giri.length ? ` — гири: ${giriText(z.vybor.giri)}` : ""}${z.vybor.neozhidanno ? " — НЕОЖИДАННО: без случая выбрал бы другое" : ""}`);
+  if (z.vybor) out.push(`${otstup}    ${z.vidimost === "na_stole" ? "к столу склонялся к варианту" : `${poRodu(m, kto, "решал", "решала")} ${resh}:`} «${z.vybor.variant}»${z.vybor.giri.length ? ` — гири: ${giriText(z.vybor.giri)}` : ""}${z.vybor.neozhidanno ? ` — НЕОЖИДАННО: без случая ${poRodu(m, kto, "выбрал", "выбрала")} бы другое` : ""}`);
   if (z.izZa.length) out.push(`${otstup}    из-за чего: ${z.izZa.map((n) => `зап. ${n}`).join(", ")}`);
   for (const x of z.izmenilos) out.push(`${otstup}    · (строка ${x.stroka}) ${x.text}`);
   return out;

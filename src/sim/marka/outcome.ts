@@ -109,7 +109,7 @@ function otnosheniya(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pereme
         if (r.k && r.v < 0 && p.id === sdelal) continue;
         const kKomu = r.k ? ktoIz(m, r.k, ctx).find((id) => id !== p.id) : undefined;
         const kto = r.k ? kKomu : sdelal && sdelal !== p.id ? sdelal : Object.values(ctx.roli).flat().find((id) => id !== p.id && ctx.card.reshaet?.kto === "roli" && ctx.card.reshaet.slots.some((x) => ctx.roli[x]?.includes(id)));
-        if (!kto) { out.push({ stroka: 9, text: `${p.imya}: ${r.v > 0 ? "доволен" : "в обиде"}` }); continue; }
+        if (!kto) { out.push({ stroka: 9, text: `${p.imya}: ${r.v > 0 ? (p.zh ? "довольна" : "доволен") : "в обиде"}` }); continue; }
         let znak: "dobro" | "obida" = r.v > 0 ? "dobro" : "obida";
         // удачный подход: человек согласен и помнит добро, а не обиду (9.4)
         if (p.id === sobesednik) { oSobesednike = true; if (ctx.podkhod!.itog === "rabotaet") znak = "dobro"; }
@@ -380,10 +380,10 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     if (r.milost) {
       const kto = zhivye(m, ktoIz(m, r.milost, ctx))[0], sam = delatel(m, ctx);
       if (kto && ctx.reshal.kto !== "igrok") {
-        if (sam) out.push({ stroka: 10, text: zapomnit(m, kto.id, sam, "dobro", `${ctx.card.name}: отмечен при людях`, s) });
+        if (sam) out.push({ stroka: 10, text: zapomnit(m, kto.id, sam, "dobro", `${ctx.card.name}: ${kto.zh ? "отмечена" : "отмечен"} при людях`, s) });
       } else if (kto) {
         m.ramka.uStola = [...m.ramka.uStola.filter((x) => x !== kto.id), kto.id].slice(-B.marka.uStolaDo);
-        out.push({ stroka: 12, text: `милость: ${kto.imya} позван к столу Сенешаля` }, { stroka: 10, text: zapomnit(m, kto.id, m.seneschal.kto, "dobro", `${ctx.card.name}: позван к столу`, s) });
+        out.push({ stroka: 12, text: `милость: ${kto.imya} ${kto.zh ? "позвана" : "позван"} к столу Сенешаля` }, { stroka: 10, text: zapomnit(m, kto.id, m.seneschal.kto, "dobro", `${ctx.card.name}: позван к столу`, s) });
       }
     }
     if (r.pravo && r.stupen) { m.ramka.prava[r.pravo] = r.stupen; out.push({ stroka: 12, text: `право «${r.pravo}» — ${r.stupen === "sam" ? "сам" : r.stupen === "krupnoe" ? "крупное — ко мне" : "всё ко мне"}` }); }
@@ -394,7 +394,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     if (n && kto) {
       n.znayut = o.znayut.v > 0 ? [...new Set([...n.znayut, kto])] : n.znayut.filter((x) => x !== kto);
       if (o.znayut.derzhit) n.derzhit = kto;
-      out.push({ stroka: 20, text: `о нити «${nitName(n.nit)}» ${o.znayut.v > 0 ? "узнал" : "забыл"} ${chelovek(m, kto).imya}` });
+      out.push({ stroka: 20, text: `о нити «${nitName(n.nit)}» ${o.znayut.v > 0 ? "узнал" : "забыл"}${chelovek(m, kto).zh ? "а" : ""} ${chelovek(m, kto).imya}` });
     }
   }
   if (o.podChuzhoyRukoy) out.push({ stroka: 25, text: "акт идёт дальше под чужой рукой" });
