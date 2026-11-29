@@ -208,7 +208,6 @@ export const PRAVO2: Record<string, Partial<Record<number, PravoId>>> = {
   kon_k_smotru: { 1: "naryad", 2: "naryad" }, // 150, десятник: «Взять мерина у старосты», «Занять коня у соседа» — подмога мужиками на покосе
   yamy_do_smotra: { 1: "sluzhba", 3: "naryad" }, // 151, ловчий: «Рыть сейчас служилыми»; ловчий и десятник: «Рыть мужиками деревни»
   noch_ottepeli: { 3: "sluzhba" }, // 162, ловчий: «Звать служилых»
-  trava_v_poyas: { 2: "vydacha", 4: "prodazha" }, // 177, старосты и десятник: «Деревням поровну», «Продать соседям по Талице»
 };
 // Второе право варианта: i — номер варианта с нуля.
 export const vtoroePravo = (c: DeckCard, i: number): PravoId | null => PRAVO2[c.id]?.[i + 1] ?? null;

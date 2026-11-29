@@ -85,8 +85,12 @@ function schyotGolosov(s: Spor, i: number): { za: number; protiv: number } {
 // ---------- проигравший (24.2) ----------
 // Уязвлён при всех: помнит обиду; гордый, честолюбивый или вспыльчивый — его нить «тихий саботаж» встаёт на «Продавили» (дальше — 147 или 67).
 // vse — приказ без веса: продавлены все проигравшие, каков бы ни был нрав.
+const nravnyy = (m: Marka, kto: PersonId): boolean => {
+  const signs = razvernut(m, kto).signs;
+  return isNotable(Math.max(0, polyus(signs, "gordost+"))) || isNotable(Math.max(0, polyus(signs, "chestolyubie+"))) || isNotable(Math.max(0, polyus(signs, "terpenie-")));
+};
 function proigral(m: Marka, kto: PersonId, pobedil: PersonId | undefined, komu: PersonId, s: Ref, vse: boolean): { prodavlen: boolean; stroki: { stroka: number; text: string }[] } {
-  const signs = razvernut(m, kto).signs, nrav = isNotable(Math.max(0, polyus(signs, "gordost+"))) || isNotable(Math.max(0, polyus(signs, "chestolyubie+"))) || isNotable(Math.max(0, polyus(signs, "terpenie-")));
+  const nrav = nravnyy(m, kto);
   const stroki = [{ stroka: 10, text: zapomnit(m, kto, komu, "obida", "спор решён против него при всех", s) }];
   // запись «проиграл спор»: по ней карточки 147 и 67 находят проигравшего и того, кто выиграл
   zapisat(m, {
@@ -175,10 +179,16 @@ export function pereshitSoshlis(m: Marka, s: Spor, i: number, igrok: Igrok, shag
   const tsena = potratit(m, B.marka.avtProtivSoveta, `перерешил против совета — «${ev.card.name}»`, r.zapis), bezVesa = !tsena.khvatilo, prodavleny: PersonId[] = [];
   z.izmenilos.push(tsena);
   z.metki.push("против совета", "перерешил");
+  // поправка сверху, а не проигрыш сопернику (И37в3): обиду помнят гордые, честолюбивые и вспыльчивые — и все, если слово без веса; остальные принимают: «хозяин решил».
+  // Запись «Сенешаль перерешил при всех» зовёт 67 «Согласился на совете», но не 147: выигравшего соперника здесь нет.
   for (const x of s.storony) {
-    const p = proigral(m, x.kto, undefined, m.seneschal.kto, r.zapis, bezVesa);
-    z.izmenilos.push(...p.stroki);
-    if (p.prodavlen) prodavleny.push(x.kto);
+    zapisat(m, {
+      chto: { rod: "bez_kartochki", vid: "seneshal_pereshil" }, text: `Сенешаль перерешил при всех: ${ktoSlovo(m, x.kto)} ${poRodu(m, x.kto, "хотел", "хотела")} «${bylo}»`,
+      kto: { "советник": [x.kto] }, reshal: { kto: "igrok" }, vidimost: "na_vidu", izZa: [r.zapis], metki: [PROIGRAL[1]],
+    });
+    if (!nravnyy(m, x.kto) && !bezVesa) { z.izmenilos.push({ stroka: 10, text: `${chelovek(m, x.kto).imya}: принимает — «хозяин решил»` }); continue; }
+    z.izmenilos.push({ stroka: 10, text: zapomnit(m, x.kto, m.seneschal.kto, "obida", "перерешил при всех", r.zapis) }, { stroka: 20, text: dvinutNit(m, x.kto, { nit: "sabotazh", step: "продавили" }, r.zapis) });
+    prodavleny.push(x.kto);
   }
   const { za, protiv } = schyotGolosov(s, i), text = `перерешил: участники сошлись на «${bylo}»; против совета${bezVesa ? " — авторитета нет, слово без веса" : ""}`;
   return { spor: s, otvet: { kak: "pereshit", i }, zapis: r.zapis, r, za, protiv, protivSoveta: true, bezVesa, prodavleny, text };

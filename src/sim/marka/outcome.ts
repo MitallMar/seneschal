@@ -2,7 +2,7 @@
 // Отложенный исход — запись с условием и сроком (10.2): она ждёт в описи, а когда условие сошлось, кладёт событие. «Дальше» — карточка ждёт своего повода с весом
 // выше обычного, нить открывается или шагает (10.3). Слова исходов читаются по таблицам src/data/marka/iskhody.ts; числа — ручки раздела marka.
 import type { C3Post, CardBranch, CardDeferred, CardOutcome, DeckCard, DeckPlace, OutcomeFields, Outside } from "../../data/deck";
-import { C3_POSTS, DECK_PLACES, cardById, roleWord } from "../../data/deck";
+import { C3_POSTS, DECK_PLACES, KON_ZANYATYY, cardById, roleWord } from "../../data/deck";
 import type { Hold, PoleKey, ThreadId, Want } from "../../data/types";
 import { flatConds } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
@@ -448,7 +448,9 @@ export function otlozhit(m: Marka, card: DeckCard, variant: number, ctx: IskhodC
 const opredelenie = (o: Otlozheno): CardDeferred => (o.zapas ? { esli: [], text: o.zapas.text } : cardById(o.card).variants[o.variant].outcome.otlozhen![o.i]);
 // Ветвь развилки: «по натуре» — выбирает тот, о ком условие, по меткам ветвей; «по случаю» — жребий.
 function vybratVetv(m: Marka, o: Otlozheno, d: CardDeferred, rng: Rng): { vetv: CardBranch; kto?: PersonId } {
-  const vetvi = d.vetvi!, rol = flatConds(d.esli).find((c) => c.rol && o.roli[c.rol])?.rol;
+  // ветвь с условием возможна только при своём состоянии: «конь пал — занятый» — когда к смотру занят конь у соседа (И37в3)
+  const zanyat = (m.khozyaystvo.koniKSmotru ?? []).some((x) => x.chto === KON_ZANYATYY && x.v > 0);
+  const vetvi = d.vetvi!.filter((b) => b.tolko !== "kon_zanyat" || zanyat), rol = flatConds(d.esli).find((c) => c.rol && o.roli[c.rol])?.rol;
   const kto = (rol ? o.roli[rol][0] : undefined) ?? o.glavnyy ?? (o.reshal && o.reshal !== m.seneschal.kto ? o.reshal : undefined);
   if (vetvi.some((b) => b.po) && kto && !chelovek(m, kto).net) {
     const card: DeckCard = { ...cardById(o.card), variants: vetvi.map((b) => ({ text: b.text, words: [], likes: b.po ?? [], outcome: { text: b.text } })) };

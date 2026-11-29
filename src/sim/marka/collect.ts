@@ -65,8 +65,12 @@ function khozyaevaNiti(m: Marka, c: DeckCard): PersonId[] {
 // Бросается раз в месяц на карточку — побочным рядом от семени, месяца и карточки: сборщик зовётся на каждый отрезок, и жребий на каждую попытку
 // умножил бы шанс за месяц; основной ряд сборщика жребий не сдвигает. «По случаю» внутри группы «или» и в отложенных исходах — не жребий сборщика.
 export const poSluchayu = (c: DeckCard): boolean => c.usl.some((x) => !("ili" in x) && x.rod === "mir" && x.chto === "sluchay" && !x.net);
-export const sluchayVypal = (m: Marka, c: DeckCard): boolean =>
-  !poSluchayu(c) || new Rng(`${m.semya}/случай/${m.vremya.god}.${m.vremya.mesyats}/${c.id}`).chance(B.marka.sluchayShans);
+// Свой жребий карточки (И37в3; ответ автора на вопрос И37в2, 3): беда, что случается каждый раз, становится расписанием — у такой карточки своя ручка шанса.
+const SVOY_ZHREBIY: Record<string, "konZakhromal"> = { kon_zakhromal: "konZakhromal" };
+export const sluchayVypal = (m: Marka, c: DeckCard): boolean => {
+  const svoy = SVOY_ZHREBIY[c.id];
+  return (!poSluchayu(c) && !svoy) || new Rng(`${m.semya}/случай/${m.vremya.god}.${m.vremya.mesyats}/${c.id}`).chance(svoy ? B.marka[svoy] : B.marka.sluchayShans);
+};
 // Кандидат: карточка, которой сейчас может прийти время. pozvana — запись, чья строка «дальше» её позвала.
 // tolko — карточку в срок повтора тянет нить: главная роль — только её хозяин.
 interface Kandidat { card: DeckCard; pozvana?: { s: Ref; roli: Record<string, PersonId[]> }; vneSezona: boolean; tolko?: PersonId[] }
