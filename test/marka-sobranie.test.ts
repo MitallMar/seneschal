@@ -13,9 +13,9 @@ import { chelovek, cherezMesyatsev, paraKey, seat, type Marka, type PersonId, ty
 import { zapis, zapisat } from "../src/sim/marka/journal";
 import { datChertu, gotovyatVSovet, portretOf, razvernut } from "../src/sim/marka/people";
 import { primenit, zapomnit } from "../src/sim/marka/outcome";
-import { primerit } from "../src/sim/marka/derive";
+import { platyozh, primerit, prognoz } from "../src/sim/marka/dokhod";
 import { avtoritetHod, potratit, vedomostMesyatsa } from "../src/sim/marka/avtoritet";
-import { mozhnoSdvinut, reshitDolzhnika, sdvinutZheton, srokVyshel, stykZhetonov } from "../src/sim/marka/zhetony";
+import { estCemPlatit, mozhnoSdvinut, reshitDolzhnika, sdvinutZheton, srokVyshel, stykZhetonov } from "../src/sim/marka/zhetony";
 import { METKA_OSLUSHALSYA, pravitRamku, reshitOslushnika, vskrytNarusheniya } from "../src/sim/marka/ramka";
 import { otsenit } from "../src/sim/marka/weigh";
 import { postavit } from "../src/sim/marka/cast";
@@ -67,20 +67,23 @@ test("авторитет (33): прибавка и трата — строкой
 });
 
 // ---------- жетоны (32) ----------
-test("жетон: примерка по состоянию — смотр, жрец, укрытие; уплата и руки — когда срок близко; слово карточки сильнее примерки", () => {
+test("жетон: примерка по состоянию — смотр, жрец, укрытие; уплата и руки — по прогнозу к сроку; слово карточки сильнее примерки", () => {
   const m = startMarka("ледоход"), smotr = zheton(m, "lyudi_k_smotru"), podat = zheton(m, "podat");
-  // на старте конных один из двух — под угрозой; подать к торгу в ледоход не примеряется: дохода вперёд движок не считает
-  assert.deepEqual([primerit(m, smotr), primerit(m, podat)], [{ khvatit: false, prichina: "конных один из двух" }, null]);
+  // на старте конных один из двух — под угрозой; подать к торгу примеряется по прогнозу к сроку: запас сейчас плюс приход и минус расход месяцев до торга (И37г1)
+  assert.deepEqual(primerit(m, smotr), { khvatit: false, prichina: "конных один из двух" });
+  const kSroku = platyozh(m, podat, prognoz(m, { god: 1, mesyats: 7 }));
+  assert.deepEqual(primerit(m, podat), kSroku >= 500 ? { khvatit: true } : { khvatit: false, prichina: `к сроку серебра и добра ${kSroku} мон. из 500` });
+  assert.ok(kSroku > estCemPlatit(m), "к торгу придёт оброк, мыто, мёд и воск: прогноз больше того, что есть сейчас");
   // коня заняли у соседа — карточка сказала «цел»: смотр примет, хотя в книге служилых конный один
   pole(m, { zhetonHod: { zheton: "люди к смотру", chto: "tsel" } });
   assert.deepEqual([smotr.poKartochke, primerit(m, smotr), smotr.sostoyanie], ["tsel", { khvatit: true }, "lezhit"]);
   // жрец к покосу — состояние: жреца нет
   pole(m, { zheton: "жрец к покосу" });
   assert.deepEqual(primerit(m, m.zhetony.at(-1)!), { khvatit: false, prichina: "жреца в марке нет" });
-  // срок близко — уплата примеряется: серебра и добра меньше урока
-  m.vremya = { god: 1, mesyats: 6, dekada: 1, otrezok: 1 };
+  // месяц срока — прогнозу прибавить нечего: серебра и добра меньше урока
+  m.vremya = { god: 1, mesyats: 7, dekada: 1, otrezok: 1 };
   m.khozyaystvo.serebro = 10; m.khozyaystvo.myod = 0; m.khozyaystvo.vosk = 0; m.khozyaystvo.shkury = 0;
-  assert.match(primerit(m, podat)!.prichina!, /серебра и добра 10 мон\. из 500/);
+  assert.equal(primerit(m, podat)!.prichina, "серебра и добра 10 мон. из 500");
   m.khozyaystvo.serebro = 600;
   assert.deepEqual(primerit(m, podat), { khvatit: true });
 });
@@ -108,7 +111,8 @@ test("жетон на стыке декад: «под угрозой» с при
   for (const z of c.zhetony) if (z !== podat) z.sostoyanie = "zakryt";
   c.khozyaystvo.serebro = urok - 20; c.khozyaystvo.myod = 100;
   const zakryt = zapis(c, stykZhetonov(c, new Rng("т")).zapisi[0]).izmenilos.map((x) => x.text).join(" | ");
-  assert.match(zakryt, /жетон «подать» закрыт в срок: отдано серебром 480 мон\., мёдом на \d+ мон\./);
+  // добро идёт по цене, по которой его берут в уплату, — ниже торговой: на двадцать монет уходит девять пудов мёда, а не семь
+  assert.match(zakryt, /жетон «подать» закрыт в срок: отдано серебром 480 мон\., мёд — 9 пуд\. на 20 мон\./);
   assert.deepEqual([podat.sostoyanie, c.khozyaystvo.serebro, c.khozyaystvo.myod < 100], ["zakryt", 0, true]);
   // закрыт исходом карточки раньше месяца срока — досрочно: ещё +1
   const d = startMarka("ледоход");
@@ -562,9 +566,13 @@ test("вопрос права — по характеру и «заодно» б
   assert.deepEqual([PRAVO2.trava_v_poyas, Object.keys(PRAVO2).length, Object.values(PRAVO2).flatMap((x) => Object.keys(x)).length], [undefined, 12, 15]);
   // «конь пал — занятый» — ветвь только при занятом коне; автомат при «заодно» просит без встречного, когда вернуть будет нечем
   assert.equal(cardById("kon_zakhromal").variants[0].outcome.otlozhen![0].vetvi![2].tolko, "kon_zanyat");
+  // «не по силам» — по прогнозу к торгу (И37г1): покос даст сена на зиму — встречное по силам; покосы брошены — вернуть будет нечем
   const mz = startMarka("ледоход");
   mz.storony.nizhnyaya = "zaodno"; mz.khozyaystvo.seno = 0; mz.khozyaystvo.khleb = 9999;
+  assert.deepEqual(sovetAvtomata().obmen(mz, shag(mz), obmenVopros(mz, "nizhnyaya")!), { chto: "seno" });
+  mz.mesta.pokosy.stupen = "brosheno";
   assert.deepEqual(sovetAvtomata().obmen(mz, shag(mz), obmenVopros(mz, "nizhnyaya")!), { chto: "seno", bezVstrechnogo: true });
+  mz.mesta.pokosy.stupen = "ispravno";
   mz.storony.nizhnyaya = "ladyat";
   assert.deepEqual(sovetAvtomata().obmen(mz, shag(mz), obmenVopros(mz, "nizhnyaya")!), { chto: "seno" });
   // «заодно» без встречного — даром, но шаг мелкого счёта доверия вниз

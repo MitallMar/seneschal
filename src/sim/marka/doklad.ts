@@ -20,6 +20,7 @@ import { estCherta, portretOf, rodstvo } from "./people";
 import { protivNakaza } from "./weigh";
 import { dostavit, molchun, neTusklee, obshchitelen, sdvinutYasnost, zapisO } from "./sledy";
 import { ktoSlovo, poRodu } from "./events";
+import { dokladKlyuchnika } from "./khozyaystvo";
 
 // Строка доклада: о какой записи, что сказано; pravda — как было на самом деле, если сказано иначе: её видит взгляд дизайнера.
 export interface StrokaDoklada { sled: number; zapis: Ref; text: string; pravda?: string }
@@ -198,6 +199,14 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
       dostavit(m, x, { otKogo: govorit });
       const oKom = x.o && x.iskazhenie?.chto !== "poteryal" ? `${ktoSlovo(m, x.o)} — ` : "";
       d.stroki.push({ sled: x.id, zapis: x.zapis, text: `${oKom}${x.text}${x.kanal === "vedomost" ? " (по книгам)" : ""}`, ...(pravda ? { pravda } : {}) });
+    }
+    // ключник — о запасах (44.3): правда минус спрятанное, с его пристрастием; строка сверх счёта пересказа — это его служба, а не дело месяца
+    const zapasy = s.post === "klyuchnik" ? dokladKlyuchnika(m) : null;
+    if (zapasy) {
+      const chyo = zapasy.poTeme ? { poTeme: zapasy.poTeme } : {};
+      const novyy = sled(kto, zapasy.zapis, { text: zapasy.text, doshyol: { ...m.vremya }, ...(zapasy.iskazhenie ? { iskazhenie: zapasy.iskazhenie, o: kto, ...chyo } : {}) });
+      m.zapisi.sledy.push({ sled: novyy.id, otKogo: govorit, kogda: { ...m.vremya } });
+      d.stroki.push({ sled: novyy.id, zapis: zapasy.zapis, text: zapasy.text, ...(zapasy.pravda ? { pravda: zapasy.pravda } : {}) });
     }
     if (d.stroki.length || d.umolchal.length) doklady.push(d);
   }

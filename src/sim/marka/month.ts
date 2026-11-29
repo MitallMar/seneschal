@@ -5,7 +5,8 @@
 // нити кладут следы, молва шагает, невзятое гаснет, тайны утекают; в конце месяца — доклады, записи, пометки «проверить». Собрание, рамка, жетоны и авторитет
 // (И37в; svyazi.md, 22–26 и 31–34): на собрании — слово советников, споры и вопросы права, правка рамки; в первый отрезок декады — обмен со стороной дела;
 // на стыке декад — примерка жетонов и те, чей срок вышел; в конце месяца — вскрывшиеся ослушания, стол, «оказался прав» и дела, что пролежали дольше срока.
-// Чего ещё нет — нити, силы, кромка, хозяйство месяца и дворы (И37г) — в часах стоит местом, куда оно встанет.
+// Жизнь марки, часть первая (И37г1; svyazi.md, 39–40, 44–45): на стыке месяцев — погода и вести, с новым годом — жетоны календаря; на стыке декад — ход работ;
+// в конце месяца — нужды мест, недосмотр и беда, запись прихода и расхода, доклад ключника. Чего ещё нет — нити, силы, кромка, лихо и дворы — следующие части И37г.
 import type { DealId, DeckPlace, Outside } from "../../data/deck";
 import { DEALS, cardById } from "../../data/deck";
 import { DELO_DOMA, dealDef } from "../../data/marka/deals";
@@ -18,7 +19,7 @@ import {
 } from "./state";
 import { zapisat } from "./journal";
 import { portretOf } from "./people";
-import { dorozhka, poraSeychas, slovoDerevniText, zapasText } from "./derive";
+import { dorozhka, poraSeychas, slovoDerevniText } from "./derive";
 import { podnyalos, poraSlovo, proveritOtlozhennoe } from "./outcome";
 import { pozvat, sozrevaet, uchest, uTseli, type GdeSeneshal } from "./collect";
 import { delaMesyatsa, gdeDelo, type Igrok, type Shag } from "./player";
@@ -46,6 +47,12 @@ import { obmenVopros, obmenyat, storonaDela } from "./obmen";
 import { deloIdyot, sovetAvtomata, sovetIgroka } from "./player";
 import type { KhronikaSobraniya } from "./events";
 import type { PersonId } from "./state";
+import type { Pora } from "../../data/marka/calendar";
+import { START } from "../../data/marka/start";
+import { stykMira } from "./mir";
+import { mestaVKontse, stykRabot } from "./mesta";
+import { khozyaystvoMesyatsa, sveritZapasy, zapasKlyuchnikaText } from "./khozyaystvo";
+import { kalendarnyeZhetony } from "./zhetony";
 
 const deloName = (id: DealId): string => DEALS.find((d) => d.id === id)!.name;
 // Какой по счёту месяц партии: первый — месяц старта.
@@ -55,21 +62,26 @@ const konetsMesyatsa = (k: Kogda): Kogda => ({ god: k.god, mesyats: k.mesyats, d
 
 // ---------- стык месяцев (4.1) ----------
 // Календарь: новый месяц и что в нём стоит на дорожке года. Счётчик ритма начинает месяц; тихий месяц — жребием. Приезжие прошлого месяца разъезжаются.
-// Мир, хозяйство месяца, население, давления и ходы сил придут с И37г; слово советников к собранию — с И37в.
+// Мир — погода и вести (И37г1). Приход и расход прошедшего месяца записаны в его конце (khozyaystvoMesyatsa): здесь — слова запасов по докладу ключника.
+// Население, давления и ходы сил придут со следующими частями И37г.
 function stykMesyatsev(m: Marka): Ref[] {
   const rng = ryad(m, "стык"), r = m.ritm;
   r.mesyats = { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 };
   r.glavnye = {};
   if (rng.chance(B.marka.tikhiyMesyats)) { r.tikhiy = true; r.tikhikh++; } else delete r.tikhiy;
   m.gosti = m.gosti.filter((g) => g.rod !== "proezzhiy" || schyotKogda(m.vremya) - schyotKogda(g.s) < DEKAD * OTREZKOV);
-  const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((z) => `жетон «${z.chto}»${z.sostoyanie === "ugroza" ? ` — под угрозой: ${z.prichina ?? "не хватает"}` : ""}`)];
-  const text = `${poraSlovo(poraSeychas(m))}, год ${m.vremya.god}, месяц ${m.vremya.mesyats}: на дорожке — ${naDorozhke.length ? naDorozhke.join("; ") : "ничего"}`;
-  const stroki = [
+  // мир (4.1, пункт 2): погода месяца и вести — свой ряд случая, ряд стыка он не сдвигает
+  const mir = stykMira(m, ryad(m, "мир"));
+  const n = zapisat(m, { chto: { rod: "bez_kartochki", vid: "styk_mesyatsev" }, reshal: { kto: "nikto" }, vidimost: "na_vidu" }), z = m.zhurnal.at(-1)!;
+  const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((x) => `жетон «${x.chto}»${x.sostoyanie === "ugroza" ? ` — под угрозой: ${x.prichina ?? "не хватает"}` : ""}`)];
+  z.text = `${poraSlovo(poraSeychas(m))}, год ${m.vremya.god}, месяц ${m.vremya.mesyats}: на дорожке — ${naDorozhke.length ? naDorozhke.join("; ") : "ничего"}`;
+  z.izmenilos = [
     { stroka: 1, text: `На дорожке года: ${naDorozhke.length ? naDorozhke.join("; ") : "в этом месяце ничего"}.` },
+    ...mir,
     { stroka: 5, text: `Деревни: нижняя — «${slovoDerevniText(m, "nizhnyaya")}», верхняя — «${slovoDerevniText(m, "verkhnyaya")}».` },
-    { stroka: 26, text: `Запасы: хлеб — «${zapasText(m, "khleb", true)}», сено — «${zapasText(m, "seno", true)}».` },
+    { stroka: 26, text: `Запасы: хлеб — «${zapasKlyuchnikaText(m, "khleb")}», сено — «${zapasKlyuchnikaText(m, "seno")}».` },
   ];
-  return [zapisat(m, { chto: { rod: "bez_kartochki", vid: "styk_mesyatsev" }, text, reshal: { kto: "nikto" }, vidimost: "na_vidu", izmenilos: stroki })];
+  return [n];
 }
 
 // ---------- собрание совета (4.2; 22–24) ----------
@@ -178,7 +190,7 @@ function nachatDekadu(m: Marka, p: PlanDela): GdeSeneshal {
   for (const id of s.sNim) { const sp = chelovek(m, id); if (sp.blizost !== undefined) sp.blizost = round1(Math.min(10, sp.blizost + B.marka.blizostSNim)); vstretil(m, id, 2); }
   // осмотр: след «место» при деле на месте доходит ясным (13.1). Ядро дела (6.2, пункт 7): книги — точная ведомость; суд — разбор жалоб
   osmotr(m, gde.mesta);
-  if (p.delo === "knigi_i_schyot") vedomostTochno(m);
+  if (p.delo === "knigi_i_schyot") { vedomostTochno(m); sveritZapasy(m); }
   if (def.yadro && p.delo !== "knigi_i_schyot") prinyatZhaloby(m, ryad(m, "суд"), gde.mesta, true);
   return { mesta: gde.mesta, vne: gde.vne, delo: p.delo };
 }
@@ -258,6 +270,8 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
   for (const d of m.stol.filter((x) => !x.zhdyot)) { const n = reshitBezSeneshalya(m, d); if (n) out.push(n); }
   // отложенные исходы — раньше жетонов (И37в2): «на смотре решит воевода» кладёт в опись то, что жетон примерит на этом же стыке
   out.push(...proveritOtlozhennoe(m, ryad(m, "отложенное"), (card, s, roli) => pozvat(m, card, s, roli)));
+  // работы (40.3): первая работа очереди каждого места берёт руки; сделана — место получает своё. Раньше жетонов: «тын к лету» примерит новое укрытие
+  out.push(...stykRabot(m));
   // жетоны (32.3): примерка — «под угрозой» с причиной; вышел срок — закрыт или сорван; сорвано чужое слово — простить или взыскать, решает Сенешаль
   const zhetony = stykZhetonov(m, ryad(m, "жетоны")), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya };
   out.push(...zhetony.zapisi);
@@ -315,6 +329,9 @@ function znanieVKontse(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, shag: Shag
 }
 function konets(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, lyudiBylo: Map<string, string>): void {
   const shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya, stol: true };
+  // места и хозяйство (39.4, 44.2): чего места не получили, недосмотр и беда; потом — одна запись прихода и расхода. Раньше докладов: ключник скажет о новом запасе
+  khr.mesta = mestaVKontse(m, ryad(m, "места"));
+  khr.khozyaystvo = khozyaystvoMesyatsa(m);
   znanieVKontse(m, igrok, khr, shag, lyudiBylo);
   if (!m.seneschal.poezdka) {
     // вскрылось: советник ослушался или пошёл против наказа (25.1, 25.2) — что делать с ослушником, решает Сенешаль
@@ -351,7 +368,7 @@ export function provestiMesyats(m: Marka, igrok: Igrok): KhronikaMesyatsa {
   const khr: KhronikaMesyatsa = {
     god: m.vremya.god, mesyats: m.vremya.mesyats, styk: stykMesyatsev(m), plan: { zapis: 0, dela: [] }, dekady: [], stol: [], zhdutStola: 0, konets: [],
     byudzhet: { ...m.ritm.mesyats }, tikhiy: !!m.ritm.tikhiy, zametki: [],
-    sobranie: { byl: false, repliki: [], spory: [], soshlis: [], obyavleno: 0, voprosy: [], zhdut: 0 }, vKontse: [], avtoritetBylo: m.avtoritet,
+    sobranie: { byl: false, repliki: [], spory: [], soshlis: [], obyavleno: 0, voprosy: [], zhdut: 0 }, vKontse: [], avtoritetBylo: m.avtoritet, mesta: [],
     znanie: {
       sobranie: [], doklady: [], ushi: [], dogadki: [], raskryto: [], lyudi: [], pristrastiya: [], pometki: [], uUshey: 0,
       predvestie: { udarov: 0, sPrichinoy: 0, posleSleda: 0, stroki: [] },
@@ -380,6 +397,11 @@ export function provestiMesyats(m: Marka, igrok: Igrok): KhronikaMesyatsa {
   // Сенешаль дома к собранию — если он не в долгой поездке
   if (!m.seneschal.poezdka) { m.seneschal.gde = "zamok"; m.seneschal.mesta = ["zamok"]; m.seneschal.sNim = []; delete m.seneschal.delo; }
   m.vremya = cherezMesyatsev({ ...m.vremya, dekada: 1, otrezok: 1 }, 1);
+  // новый год — календарь кладёт свои жетоны заново: подать, смотр, рост (31, слой 1). Сразу за концом года: итог последнего месяца уже видит дорожку нового
+  if (m.vremya.mesyats === 1) {
+    const n = zapisat(m, { chto: { rod: "bez_kartochki", vid: "novyy_god" }, text: `год ${m.vremya.god}: календарь кладёт жетоны года`, reshal: { kto: "nikto" }, vidimost: "na_vidu" });
+    m.zhurnal.at(-1)!.izmenilos = kalendarnyeZhetony(m, START.zhetony.map((x) => ({ vid: x.vid, pora: x.srok as Pora })), n).map((x) => ({ stroka: 18, text: `жетон «${x.chto}» лёг на дорожку` }));
+  }
   return khr;
 }
 export const provestiMesyatsy = (m: Marka, igrok: Igrok, skolko: number): KhronikaMesyatsa[] => Array.from({ length: skolko }, () => provestiMesyats(m, igrok));

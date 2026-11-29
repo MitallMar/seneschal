@@ -20,7 +20,8 @@ import {
 } from "./state";
 import { bylo, byloRanshe, zapis, type Bylo } from "./journal";
 import { estCherta, polyus, portretOf, rodnya, rodstvo } from "./people";
-import { dobroMonet, estZhrets, naLgote, poDokladu, poraSeychas, rukiDerevni, slovoDerevni, smotr, srokBlizko, vekhi, zapasSlovo, zhetonLezhit } from "./derive";
+import { estZhrets, naLgote, poraSeychas, rukiDerevni, slovoDerevni, smotr, srokBlizko, vekhi, zapasSlovo, zhetonLezhit } from "./derive";
+import { podatnyy, primerit } from "./dokhod";
 import { derevnyaOf, naRoli, type RoleCtx } from "./roles";
 import { molvaNa } from "./sledy";
 
@@ -84,7 +85,7 @@ const zhetonPoImeni = (m: Marka, a: A) => m.zhetony.filter((z) => {
   const kDerevne = !a.mesto || (a.mesto === "derevnya" ? DEREVNI.includes(storona as Derevnya) : storona === a.mesto);
   return kDerevne && (!a.zheton || z.vid === DECK_TOKENS[a.zheton] || z.chto === a.zheton);
 });
-const prismotr = (m: Marka, mesto: DeckPlace): boolean => {
+export const prismotr = (m: Marka, mesto: DeckPlace): boolean => {
   const osv = m.mesta[mesto].osveshchenoDo;
   return (!!osv && schyotKogda(osv) >= schyotKogda(m.vremya)) || m.ushi.some((u) => EAR_POSTS.find((e) => e.id === u.gde)?.mesto === mesto);
 };
@@ -209,8 +210,8 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
   khozyaystvo: {
     khleb: (m, a) => slovo(STATE_WORDS.zapas, zapasSlovo(m, "khleb", true), a, 1),
     seno: (m, a) => slovo(STATE_WORDS.zapas, zapasSlovo(m, "seno", true), a, 1),
-    // нужда перед податью: срок подати близко, а серебра с добром в счёт урока не хватает
-    nuzhda_pered_podatyu: (m) => m.zhetony.some((z) => z.vid === "podat" && srokBlizko(m, z)) && poDokladu(m, "serebro") + dobroMonet(m) < m.khozyaystvo.urok,
+    // нужда перед податью: срок подати близко, а серебра с добром в счёт урока не хватает — по той же примерке, что у жетона (И37г1)
+    nuzhda_pered_podatyu: (m) => m.zhetony.some((z) => podatnyy(z) && srokBlizko(m, z) && primerit(m, z)?.khvatit === false),
     nedostacha: (m) => m.khozyaystvo.spryatano.some((s) => s.khudoe),
     dobro: (m) => m.khozyaystvo.myod + m.khozyaystvo.vosk + m.khozyaystvo.shkury + m.khozyaystvo.lesnoe > 0,
     // рук хватает: у деревни слово «руки есть»; «конные» — конных к смотру не меньше нужного

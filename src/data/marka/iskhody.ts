@@ -50,3 +50,35 @@ export const DEFER_TERMS: Record<string, DeferTerm> = {
 export const FAME_WORDS: Record<string, FameId | null> = {
   "здесь строго": null, "здесь выдают": "prinimayut", "здесь не выдают": "prinimayut", "здесь не принимают": "prinimayut", "здесь принимают": "prinimayut",
 };
+
+// ---------- руки заняты до срока (10.1; svyazi.md, 40.4; задача И37г1) ----------
+// Чьи руки: деревни события, служилых или челяди замка; null — не руки, а человек или конь: исход остаётся строкой журнала.
+// skolko — сколько, словом: «немного» — двое-трое, «десяток» — артель, «деревня» — мужики деревни; числа — ручки marka.rukiNemnogo, rukiDesyatok, rukiDerevnya.
+export type RukiChyi = "derevnya" | "sluzhilye" | "chelyad";
+export type RukiSkolko = "nemnogo" | "desyatok" | "derevnya";
+const ruki = (chyi: RukiChyi, skolko: RukiSkolko) => ({ chyi, skolko });
+export const RUKI_KTO: Record<string, { chyi: RukiChyi; skolko: RukiSkolko } | null> = {
+  "{мужик}": null, "мерин старосты": null, "писарь": null,
+  "двое из челяди": ruki("chelyad", "nemnogo"),
+  "двое служилых": ruki("sluzhilye", "nemnogo"), "дозор на берегу": ruki("sluzhilye", "nemnogo"), "люди десятника": ruki("sluzhilye", "desyatok"),
+  "служилые десятника": ruki("sluzhilye", "desyatok"), "служилые": ruki("sluzhilye", "desyatok"), "четверо служилых": ruki("sluzhilye", "desyatok"),
+  "четверо служилых и десятник": ruki("sluzhilye", "desyatok"),
+  "руки": ruki("derevnya", "nemnogo"), "руки на сруб": ruki("derevnya", "nemnogo"), "мужики на ямах": ruki("derevnya", "nemnogo"), "люди на вышках": ruki("derevnya", "nemnogo"),
+  "люди при ставском обозе": ruki("derevnya", "nemnogo"),
+  "люди и кони": ruki("derevnya", "desyatok"), "руки и кони": ruki("derevnya", "desyatok"), "мужики на гати": ruki("derevnya", "desyatok"), "мужики с рогатинами": ruki("derevnya", "desyatok"),
+  "деревня": ruki("derevnya", "derevnya"), "мужики деревни": ruki("derevnya", "derevnya"), "люди марки": ruki("derevnya", "derevnya"),
+};
+// До какого срока: dekad — на столько декад; pora — до начала этой поры; otrezok — до конца отрезка: «на ночь», «на день» — руки вернутся раньше, чем их хватятся.
+export interface RukiSrok { dekad?: number; pora?: Pora; otrezok?: true }
+export const RUKI_DO: Record<string, RukiSrok> = {
+  "на ночь": { otrezok: true }, "на день": { otrezok: true }, "пока служилых везут к смотру": { dekad: 1 }, "на неделю дольше": { dekad: 1 },
+  "две декады": { dekad: 2 }, "две недели": { dekad: 2 }, "на месяц": { dekad: 3 }, "месяц": { dekad: 3 },
+  "до сева": { pora: "sev" }, "в сев": { pora: "mezhen" }, "до торга": { pora: "torg" }, "до смотра": { dekad: 1 },
+};
+
+// ---------- работа сделана или нет (10.1; svyazi.md, 40.3) ----------
+// Слово исхода → работа из списка работ (WORKS в places.ts); null — не работа места, а дело человека: строка журнала.
+export const RABOTA_SLOVA: Record<string, string | null> = {
+  "ямы": "yamy_na_tropakh", "тын": "tyn_derevni", "тын у деревни": "tyn_derevni", "сруб избы для пришлых": "srub_izby", "жернов": "zhernov",
+  "дело сферы": null, "книги набело": null, "перенести кострище": null, "дрова": null, "выдача семян": null,
+};

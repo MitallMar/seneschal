@@ -35,10 +35,10 @@ test("одно семя — одна партия; другое семя — д�
   assert.equal(dump(a), dump(b));
   const sovet = (m: Marka) => m.sovet.map((s) => chelovek(m, s.kto!).imya).join(",");
   assert.notEqual(sovet(a), sovet(c));
-  // каркас бумажного месяца — у каждого семени тот же
+  // каркас бумажного месяца — у каждого семени тот же; жетон уплаты примеряется по прогнозу к торгу, а серебро и добро у семени свои (И37г1)
   const karkas = (m: Marka) => ({
     vremya: m.vremya, mesta: PLACE_DEFS.map((p) => m.mesta[p.id].stupen), ukrytie: m.kromka.ukrytie, storony: m.storony, shkaly: [m.sily.svetlost.shkaly, m.sily.ratsha.shkaly],
-    zhetony: m.zhetony.map((z) => [z.vid, z.srok.pora, z.sostoyanie]), prava: m.ramka.prava, ushi: m.ushi.map((u) => [u.gde, u.yasnost]), avtoritet: m.avtoritet, natisk: m.kromka.natisk,
+    zhetony: m.zhetony.map((z) => [z.vid, z.srok.pora, z.zakryt.includes("uplata") ? "по прогнозу" : z.sostoyanie]), prava: m.ramka.prava, ushi: m.ushi.map((u) => [u.gde, u.yasnost]), avtoritet: m.avtoritet, natisk: m.kromka.natisk,
   });
   assert.deepEqual(karkas(a), karkas(c));
 });

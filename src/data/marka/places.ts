@@ -26,7 +26,14 @@ export const PLACE_THREATS: Record<PlaceThreat, string> = {
 // chto — какой частью места он ведёт, если ведущих двое; pri — условие словами («при жреце»).
 export interface PlaceKeeper { post?: C3Post; derevnya?: "nizhnyaya" | "verkhnyaya"; master?: string; chto?: string; pri?: string }
 // Что место даёт или просит; kogda — в какие месяцы дорожки года, если карточка замысла их называет.
-export interface PlaceFlow { chto: string; kogda?: CardWhen[] }
+// mera — чем движок проверяет, получило ли место то, что просит (И37г1): руки деревни в страду, жалованье, дрова, жрец, присмотр, укрытие.
+// Без mera просьба остаётся словами: её закрывает работа или карточка (плотина, жернов, лодка, суд).
+export type PlaceNeed = "ruki" | "zhalovanye" | "drova" | "zhrets" | "prismotr" | "ukrytie";
+export const PLACE_NEEDS: Record<PlaceNeed, string> = {
+  ruki: "руки деревень в свой сезон не сняты на другое", zhalovanye: "жалованье выплачено", drova: "делянка даёт дрова", zhrets: "в марке есть жрец",
+  prismotr: "место освещено делом Сенешаля или рядом служит свой человек", ukrytie: "у деревни есть укрытие",
+};
+export interface PlaceFlow { chto: string; kogda?: CardWhen[]; mera?: PlaceNeed }
 // start — ступень в первый день партии (svyazi.md, 48.1); startNote — оговорка сценария старта.
 export interface PlaceDef {
   id: DeckPlace;
@@ -44,7 +51,7 @@ export interface PlaceDef {
 export const PLACE_DEFS: PlaceDef[] = [
   {
     id: "zamok", vedyot: [{ post: "klyuchnik", chto: "двор и кладовые" }, { post: "desyatnik", chto: "острог и тын" }],
-    dayot: [{ chto: "кров" }, { chto: "кладовые" }, { chto: "укрытие своим" }], prosit: [{ chto: "дрова" }, { chto: "починка" }, { chto: "жалованье" }],
+    dayot: [{ chto: "кров" }, { chto: "кладовые" }, { chto: "укрытие своим" }], prosit: [{ chto: "дрова", kogda: ["sanny_put", "zima"], mera: "drova" }, { chto: "починка" }, { chto: "жалованье", mera: "zhalovanye" }],
     ugroza: ["ogon", "gniloy_tyn"], start: "ispravno",
   },
   {
@@ -54,17 +61,17 @@ export const PLACE_DEFS: PlaceDef[] = [
   },
   {
     id: "verkhnyaya", vedyot: [{ post: "starosta", derevnya: "verkhnyaya" }],
-    dayot: [{ chto: "дворы: руки, оброк, людей на смотр" }], prosit: [{ chto: "укрытие от зверя" }],
+    dayot: [{ chto: "дворы: руки, оброк, людей на смотр" }], prosit: [{ chto: "укрытие от зверя", mera: "ukrytie" }],
     ugroza: ["zver"], start: "ispravno", startNote: "тын гнилой: укрытия нет",
   },
   {
     id: "pashnya", vedyot: [{ post: "starosta", derevnya: "nizhnyaya" }, { post: "starosta", derevnya: "verkhnyaya" }],
-    dayot: [{ chto: "хлеб", kogda: ["zhatva"] }], prosit: [{ chto: "руки в сев и жатву", kogda: ["sev", "zhatva"] }],
+    dayot: [{ chto: "хлеб", kogda: ["zhatva"] }], prosit: [{ chto: "руки в сев и жатву", kogda: ["sev", "zhatva"], mera: "ruki" }],
     ugroza: ["nedorod", "potrava"], start: "ispravno",
   },
   {
     id: "pokosy", vedyot: [{ post: "starosta", derevnya: "nizhnyaya" }, { post: "starosta", derevnya: "verkhnyaya" }],
-    dayot: [{ chto: "сено", kogda: ["mezhen"] }], prosit: [{ chto: "руки в межень", kogda: ["mezhen"] }],
+    dayot: [{ chto: "сено", kogda: ["mezhen"] }], prosit: [{ chto: "руки в межень", kogda: ["mezhen"], mera: "ruki" }],
     ugroza: ["sosed", "dozhdi"], start: "ispravno",
   },
   {
@@ -84,7 +91,7 @@ export const PLACE_DEFS: PlaceDef[] = [
   },
   {
     id: "korchma", vedyot: [{ master: "корчмарь" }],
-    dayot: [{ chto: "сбор" }, { chto: "вести" }, { chto: "молва" }], prosit: [{ chto: "присмотр" }],
+    dayot: [{ chto: "сбор" }, { chto: "вести" }, { chto: "молва" }], prosit: [{ chto: "присмотр", mera: "prismotr" }],
     ugroza: ["likho", "draki"], start: "ispravno",
   },
   {
@@ -94,7 +101,7 @@ export const PLACE_DEFS: PlaceDef[] = [
   },
   {
     id: "delyanka", vedyot: [{ post: "klyuchnik", chto: "дрова" }, { post: "lovchiy", chto: "лес" }],
-    dayot: [{ chto: "дрова" }, { chto: "лес на срубы" }], prosit: [{ chto: "руки зимой", kogda: ["sanny_put", "zima"] }],
+    dayot: [{ chto: "дрова" }, { chto: "лес на срубы" }], prosit: [{ chto: "руки зимой", kogda: ["sanny_put", "zima"], mera: "ruki" }],
     ugroza: [], start: "ispravno",
   },
   {
@@ -104,7 +111,7 @@ export const PLACE_DEFS: PlaceDef[] = [
   },
   {
     id: "chasovnya", vedyot: [{ post: "starosta", derevnya: "verkhnyaya" }, { post: "zhrets", pri: "при жреце" }],
-    dayot: [{ chto: "обряд" }, { chto: "на крепкой ступени — храм-убежище" }], prosit: [{ chto: "жреца" }, { chto: "дрова" }],
+    dayot: [{ chto: "обряд" }, { chto: "на крепкой ступени — храм-убежище" }], prosit: [{ chto: "жреца", mera: "zhrets" }, { chto: "дрова" }],
     ugroza: ["ropot"], start: "zapushcheno", startNote: "колокол треснул",
   },
   {
@@ -143,6 +150,7 @@ export interface WorkDef {
   kartochki?: string[];
   zheton?: string;
   note?: string;
+  sled?: { nachata: string; sdelana: string };   // след «место», когда работа начата и сделана (40.3); без него — название работы
 }
 // Работы первого акта — шестнадцать (40.1; две последние — по ответам автора на вопросы И35). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
 export const WORKS: WorkDef[] = [
@@ -155,6 +163,7 @@ export const WORKS: WorkDef[] = [
     id: "yamy_na_tropakh", name: "ямы на тропах", mesto: "kromka", dayot: { ukrytie: "derevnya", novoe: "ямы" },
     tsena: { ruki: "malo" }, sezon: ["ledokhod", "sev", "torg"], sezonNote: "пока земля мягкая",
     kartochki: ["yamy_do_smotra", "snyali_muzhikov_s_yam", "noch_ottepeli"], zheton: "ukrytie_k_sroku",
+    sled: { nachata: "ямы начаты", sdelana: "ямы на тропах вырыты" },
   },
   {
     id: "vyshka_s_ognyami", name: "вышка с огнями", mesto: "kromka", dayot: { ukrytie: "derevnya", novoe: "вышка" },
@@ -175,7 +184,7 @@ export const WORKS: WorkDef[] = [
   {
     id: "srub_izby", name: "сруб избы для пришлых", mesto: "nizhnyaya", dayot: { novoe: "изба" },
     tsena: { ruki: "sredne", les: true, serebro: -2 }, sezon: ["sanny_put", "zima", "ledokhod"], sezonNote: "лес — по санному пути",
-    kartochki: ["u_okolitsy"], note: "в любой из двух деревень",
+    kartochki: ["u_okolitsy"], note: "в любой из двух деревень", sled: { nachata: "венцы нового сруба", sdelana: "дым над новым срубом" },
   },
   {
     id: "vyselok", name: "выселок", mesto: "pashnya", dayot: { novoe: "выселок" },
@@ -222,3 +231,8 @@ export const workDef = (id: string): WorkDef => {
 };
 // Места, что стоят на вехах испытания: острог и храм. Ступень вниз у такого места — удар по испытанию.
 export const MESTA_ISPYTANIYA: DeckPlace[] = ["zamok", "chasovnya"];
+// Чьи руки ближе к месту (39.2; И37г1): нижняя деревня стоит у брода — её мужики ходят на перевоз, мельницу и в корчму; верхняя — у опушки:
+// кромка, делянка, борти и часовня. Замок работает руками челяди; поля и угодья — руками деревни, чей староста их ведёт.
+export const BLIZHNYAYA_DEREVNYA: Partial<Record<DeckPlace, "nizhnyaya" | "verkhnyaya">> = {
+  perevoz: "nizhnyaya", melnitsa: "nizhnyaya", korchma: "nizhnyaya", kromka: "verkhnyaya", delyanka: "verkhnyaya", borti: "verkhnyaya", chasovnya: "verkhnyaya",
+};

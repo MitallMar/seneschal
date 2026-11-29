@@ -10,7 +10,6 @@ import { SENESCHAL_ORIGIN } from "../../data/origins";
 import { GOD } from "../../data/marka/calendar";
 import { PLACE_DEFS } from "../../data/marka/places";
 import { START } from "../../data/marka/start";
-import { tokenDef, type TokenId } from "../../data/marka/tokens";
 import {
   CHELYAD, DEREVNI, DVOR_LET, FORCE_CORES, MASTERA, SLUZHBA_DEREVNI, SLUZHILYE, SOVET_HOMES, VOSPITANNIKI, type Derevnya, type SeatHome,
 } from "../../data/marka/people";
@@ -23,7 +22,8 @@ import {
 } from "./state";
 import { zapisat } from "./journal";
 import { datChertu, estCherta, polyus, razvernut, rodstvo } from "./people";
-import { nuzhda, primerit, rukiDvora, smotr } from "./derive";
+import { nuzhda, rukiDvora } from "./derive";
+import { kalendarnyeZhetony } from "./zhetony";
 import { izRamki, monetka, novyy, novyyGen, vybrat, type Gen } from "./gen";
 import { razdatDolgi, razdatDostatok, sobratDvor, svyazatDvory } from "./start-dvory";
 
@@ -329,25 +329,8 @@ function khozyaystvo(g: Gen): void {
   m.tayny.push({ id: START.tayna.id, znayut: [m.seneschal.kto, ...(pisar && estCherta(chelovek(m, pisar), "chuet_vygodu") ? [pisar] : [])], monet: umolchano, s: 1 });
 }
 function zhetony(m: Marka): void {
-  const nado = (vid: TokenId): Record<string, number> | undefined => {
-    if (vid === "lyudi_k_smotru") { const s = smotr(m); return { lyudey: s.nadoLyudey, konnykh: s.nadoKonnykh }; }
-    return vid === "podat" ? { monet: m.khozyaystvo.urok } : vid === "rost_zaimodavtsu" ? { monet: m.khozyaystvo.rost } : undefined;
-  };
-  for (const z of START.zhetony) {
-    if (z.vid === "rost_zaimodavtsu" && m.khozyaystvo.rost <= 0) continue; // рост кладётся, если на марке долг
-    const def = tokenDef(z.vid), n = nado(z.vid);
-    // смотр — во второй декаде ледохода, как в бумажном месяце
-    const srok = { god: m.vremya.god, pora: z.srok as (typeof GOD)[number], ...(z.vid === "lyudi_k_smotru" ? { dekada: 2 } : {}), ...(def.srokKak ? { kak: def.srokKak } : {}) };
-    m.zhetony.push({
-      id: ++m.schyot.zhetony, vid: z.vid, chto: def.name, komu: def.komu[0], polozhil: "kalendar", slovo: def.slovo, srok, zakryt: def.zakryt, sryv: def.sryv,
-      sostoyanie: "lezhit", otkuda: 1, ...(n ? { nado: n } : {}),
-    });
-  }
-  // первая примерка: хватит ли к сроку (32.3) — у смотра конного не хватает, как в бумажном месяце
-  for (const z of m.zhetony) {
-    const p = primerit(m, z);
-    if (p && !p.khvatit) { z.sostoyanie = "ugroza"; z.prichina = p.prichina; }
-  }
+  // жетоны календаря — тем же счётом, что и в каждый новый год; первая примерка — у смотра конного не хватает, как в бумажном месяце
+  kalendarnyeZhetony(m, START.zhetony.map((z) => ({ vid: z.vid, pora: z.srok as (typeof GOD)[number] })), 1);
 }
 function zapisiSeneshalya(m: Marka): void {
   for (const f of FORCES) for (const [scale, stupen] of Object.entries(m.sily[f.id].shkaly)) m.zapisi.sily[scale] = { stupen, kogda: { ...m.vremya } };

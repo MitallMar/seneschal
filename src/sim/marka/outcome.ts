@@ -34,6 +34,8 @@ import { kryuchok, udar, uznat } from "./znanie";
 import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
 import { avtoritetHod } from "./avtoritet";
 import { konKSmotru, primeritSeychas, sorvatZheton, zakrytZheton } from "./zhetony";
+import { rabotaIskhoda, rabotaZhetona, zanyatRuki } from "./mesta";
+import { utochnitSpryatannoe, vkladVPodat } from "./khozyaystvo";
 
 // О ком и где исход: карточка, люди на ролях, место и деревня события, кто решал; khozyain — у кого нить и кому карточка даёт черту; podkhod — приём в разговоре (9.4).
 // sdelal — у отложенного исхода: кто решал тогда, когда исход отложили, — добро и обиду помнят ему, хотя сейчас не решает никто (И37б: 145, «Открыть при людях»).
@@ -137,6 +139,7 @@ function serebro(m: Marka, v: number, rng: Rng): Peremena {
   const M = B.marka, bolshaya = v <= -2;
   const n = bolshaya ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo), bylo = m.khozyaystvo.serebro;
   m.khozyaystvo.serebro = Math.max(0, bylo + (v > 0 ? n : -n));
+  utochnitSpryatannoe(m);
   const stalo = m.khozyaystvo.serebro - bylo;
   return { stroka: 26, text: v > 0 ? `серебро: приход ${monet(stalo)}` : `серебро: ${bolshaya ? "большая трата" : "трата"} ${monet(-stalo)}${-stalo < n ? " — казна пуста" : ""}` };
 }
@@ -211,9 +214,9 @@ export function dvinutNit(m: Marka, u: PersonId, o: { nit: ThreadId; step?: stri
 function godSroka(m: Marka, pora: Pora): number {
   return GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1;
 }
-function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremena {
+function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremena[] {
   const vid = DECK_TOKENS[name];
-  if (!vid) return { stroka: 18, text: `жетон «${name}»: вида в списке жетонов нет` };
+  if (!vid) return [{ stroka: 18, text: `жетон «${name}»: вида в списке жетонов нет` }];
   const def = tokenDef(vid), poSlovam = srokIzSlov(name), cherezSezon = GOD[(m.vremya.mesyats - 1 + 3) % MESYATSEV];
   const pora = poSlovam?.pora ?? (def.srok && def.srok !== "lyuboy" ? def.srok : cherezSezon), kak = poSlovam?.kak ?? def.srokKak;
   const komu = def.komu.find((k) => "storona" in k && k.storona === ctx.derevnya) ?? def.komu[0];
@@ -223,7 +226,9 @@ function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremen
     srok: { god: godSroka(m, pora), pora, ...(kak ? { kak } : {}) }, zakryt: def.zakryt, sryv: def.sryv, sostoyanie: "lezhit", otkuda: s,
   };
   m.zhetony.push(z);
-  return { stroka: 18, text: `жетон «${name}» лёг на дорожку: срок — ${poraSlovo(pora)}, год ${z.srok.god}` };
+  // жетон со сроком ставит работу в очередь места (40.3, путь 3): «тын к лету», «ямы до снега»
+  const rabota = rabotaZhetona(m, vid, name, z.id, ctx.derevnya, s);
+  return [{ stroka: 18, text: `жетон «${name}» лёг на дорожку: срок — ${poraSlovo(pora)}, год ${z.srok.god}` }, ...(rabota ? [rabota] : [])];
 }
 const PORA_SLOVA: Record<Pora, string> = { ledokhod: "ледоход", sev: "сев", mezhen: "межень", zhatva: "жатва", torg: "осенний торг", sanny_put: "санный путь", zima: "зима" };
 export const poraSlovo = (p: Pora): string => PORA_SLOVA[p];
@@ -301,11 +306,13 @@ function vtoroyPomoshchnik(m: Marka, o: NonNullable<CardOutcome["pomoshchnik"]>,
 }
 
 // ---------- применить поля исхода ----------
-// Возвращает перемены по строкам описи — их несёт запись журнала s. Поля, чей дом — следующие задачи (знание, руки, работа), пока пишутся строкой журнала.
+// Возвращает перемены по строкам описи — их несёт запись журнала s.
 export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Peremena[] {
-  const out: Peremena[] = [], M = B.marka;
+  const out: Peremena[] = [], M = B.marka, serebroBylo = m.khozyaystvo.serebro;
   // серебро — казна владения: ею распоряжаются Сенешаль, совет и помощники; у остальных трата — из своего двора
   if (o.serebro) out.push(izKazny(m, ctx) ? serebro(m, o.serebro, ctx.rng) : { stroka: 4, text: o.serebro > 0 ? "прибыток — своему двору" : "трата — из своего двора" });
+  // вклад в подать: серебро, что вариант потратил, мёд сборщице вперёд или смолотое зерно — в опись; жетон подати примеряется сразу (правило коня)
+  if (o.podat) out.push(...vkladVPodat(m, o.podat, Math.max(0, serebroBylo - m.khozyaystvo.serebro), s), ...primeritSeychas(m, "podat"));
   if (o.khleb) out.push(zapas(m, "khleb", o.khleb, ctx, s));
   if (o.seno) out.push(zapas(m, "seno", o.seno, ctx, s));
   if (o.dvory) out.push(...dvory(m, o.dvory, ctx, s));
@@ -328,7 +335,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   }
   if (o.trait) { const u = izDvora(m, ctx); if (u) out.push({ stroka: 7, text: `${chelovek(m, u).imya}: черта «${datChertu(m, u, o.trait).name}»` }); }
   if (o.delo) { m.seneschal.plan.push({ dekada: 0, delo: o.delo, iz: s }); out.push({ stroka: 25, text: `дело Сенешаля в план: ${o.delo}` }); }
-  if (o.zheton) out.push(polozhitZheton(m, o.zheton, ctx, s));
+  if (o.zheton) out.push(...polozhitZheton(m, o.zheton, ctx, s));
   if (o.zhetonHod) out.push(...khodZhetona(m, o.zhetonHod, ctx, s));
   if (o.kon) out.push(...konKSmotru(m, o.kon, s));
   for (const sh of o.shkala ?? []) out.push({ stroka: 15, text: shkalaSily(m, sh.sila, sh.scale, sh.v) });
@@ -340,8 +347,9 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     if (d === "zamok") out.push(stupenMesta(m, "zamok", o.ukrytie.v, "укрытие замка", false, s));
     else { const j = clamp(ukr(m, d) + o.ukrytie.v, 0, UKRYTIYA.length - 1); m.kromka.ukrytie[d] = UKRYTIYA[j].id; out.push({ stroka: 17, text: `укрытие, ${SIDE_NAMES[d]}: ${UKRYTIYA[j].name}` }); }
   }
-  if (o.ruki) out.push({ stroka: 4, text: `руки заняты: ${o.ruki.kto}${o.ruki.do ? ` — ${o.ruki.do}` : ""}` });
-  if (o.rabota) out.push({ stroka: 3, text: `работа «${o.rabota.chto}»: ${o.rabota.sdelana === "da" ? "сделана" : o.rabota.sdelana === "net" ? "не сделана" : "наполовину"}` });
+  // руки заняты до срока — уходят из свободных рук деревни, служилых или челяди (40.4); работа сделана или нет — место получает своё или работа ждёт в очереди (40.3)
+  if (o.ruki) out.push(zanyatRuki(m, o.ruki, ctx.derevnya, s));
+  if (o.rabota) out.push(...rabotaIskhoda(m, o.rabota, ctx.derevnya, { stupen: !!o.mesto, ukrytie: !!o.ukrytie }, s));
   if (o.znanie) out.push(...uznat(m, o.znanie, ctx, s));
   if (o.slava) {
     // сторона славы — по слову исхода или по его смыслу; слово, что в славу не входит («здесь строго»), остаётся строкой летописи (42)
