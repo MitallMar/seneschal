@@ -7,7 +7,8 @@ import type { Approach } from "../../data/types";
 import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/deals";
 import { GOD } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
-import { DECK_TOKENS, type TokenId } from "../../data/marka/tokens";
+import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/tokens";
+import { MESTA_ISPYTANIYA } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
@@ -27,6 +28,8 @@ export interface Igrok {
   epizod(m: Marka, shag: Shag, epizody: { ev: Sobytie; otsenki: Otsenka[] }[]): number | null;
   // какой вариант выбрать; у варианта-разговора — каким подходом; gira — что кроме натуры двинуло выбор: идёт в журнал
   variant(m: Marka, shag: Shag, ev: Sobytie, otsenki: Otsenka[]): { i: number; podkhod?: Approach; gira?: Gira };
+  // кого пометить «проверить» в конце месяца (svyazi.md, 14 и 16.3): люди из того, что лежит в записях, — о ком догадка или ясный след
+  proverit(m: Marka, shag: Shag, mozhno: { o: PersonId; pochemu: string }[]): PersonId[];
   // что из заданного игроком не сработало — для взгляда дизайнера
   zametki: string[];
 }
@@ -70,8 +73,6 @@ const starshiyVospitannik = (m: Marka): PersonId | undefined =>
 // Гиря «дело идёт» (ответ автора на вопрос И37а, 8): автомат стоит на месте игрока, а игрок обычно играет на испытание. К весам натуры прибавляется вторая гиря:
 // за вариант, чей исход двигает веху испытания — двор садится, жетон испытания цел или закрыт, замок или часовня крепнут; против варианта, после которого веха падает
 // или ничего не меняется, кроме чьей-то обиды («отказать», «отложить», «уйти спать»). Вариант, который дело решает, а вех не трогает, гири не получает. Вес гири — ручка marka.avtomatDeloIdyot.
-const ZHETONY_ISPYTANIYA: TokenId[] = ["podat", "otsrochka_podati", "lyudi_k_smotru", "zhrets_k_pokosu"];
-const MESTA_ISPYTANIYA: DeckPlace[] = ["zamok", "chasovnya"];
 export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
   const o = v.outcome, polya = Object.keys(o).filter((k) => k !== "text" && k !== "faktura");
   // ничего не меняется: исход пуст, в нём одна обида или одно «придёт снова» — отложенный исход без перемен: «отказать», «отложить», «уйти спать»
@@ -82,7 +83,9 @@ export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
   const vperyod = (o.dvory ?? 0) > 0 || zheton === "tsel" || zheton === "zakryt" || mesto > 0, nazad = (o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0;
   return vperyod === nazad ? 0 : vperyod ? 1 : -1;
 }
-const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v);
+// Гиря «узнать» (И37б): игрок хочет знать — за вариант, после которого Сенешаль что-то узнаёт: выслушать своего человека, расспросить, проверить. Вес — ручка marka.avtomatUznat.
+const giraUznat = (v: CardVariant): number => (v.outcome.znanie ? B.marka.avtomatUznat : 0);
+const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v);
 
 export function avtomat(semya: string): Igrok {
   const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/автомат/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}/${sloy}`);
@@ -117,6 +120,8 @@ export function avtomat(semya: string): Igrok {
       }
       return { dela: dela.sort((a, b) => a.dekada - b.dekada), ...(m.ramka.zaGlavnogo ? { zaGlavnogo: m.ramka.zaGlavnogo } : {}) };
     },
+    // помечает догадку — одну в месяц, первую: догадка — повод проверить, а не улика; ясный след без догадки оставляет лежать
+    proverit: (_m, _shag, mozhno) => mozhno.filter((x) => x.pochemu.startsWith("догадка")).slice(0, 1).map((x) => x.o),
     // берёт то, где ему есть чего хотеть: эпизод, у которого лучший вариант ему больше всего по душе; беда не ждёт — она тяжелее
     epizod(m, shag, epizody) {
       if (!epizody.length) return null;
@@ -130,7 +135,9 @@ export function avtomat(semya: string): Igrok {
       const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
       // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
       const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(poNature.variant));
-      const gira = delo ? { gira: { chto: "дело идёт", v: delo } } : {};
+      // гиря зовётся по тому, что в ней тяжелее: «узнать» или «дело идёт»
+      const uznat = giraUznat(luchshiy.variant) - (poNature === luchshiy ? 0 : giraUznat(poNature.variant));
+      const gira = delo ? { gira: { chto: Math.abs(uznat) > Math.abs(delo - uznat) ? "узнать" : "дело идёт", v: delo } } : {};
       if (!sobesednik) return { i: luchshiy.i, ...gira };
       // подход — из тех, что он знает об этом человеке; не знает — вслепую из общего списка
       const izvestny = izvestnyePodkhody(m, sobesednik);

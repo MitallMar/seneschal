@@ -13,14 +13,18 @@ import type { Igrok, PlanOtvet } from "./player";
 
 // Выбор на шаге: какой эпизод взять («-» — никакой), какой вариант (номер с единицы или начало текста), каким подходом. stroka — номер строки файла.
 export interface VyborShaga { epizod?: string; variant?: string; podkhod?: string; stroka: number }
-export interface VyboryMesyatsa { plan?: { text: string; stroka: number }; sNim: Record<number, string[]>; zaGlavnogo?: string; shagi: Record<string, VyborShaga[]>; stol: VyborShaga[] }
+// proverit — кого пометить «проверить» в конце месяца: имена, службы или должности.
+export interface VyboryMesyatsa {
+  plan?: { text: string; stroka: number }; sNim: Record<number, string[]>; zaGlavnogo?: string; shagi: Record<string, VyborShaga[]>; stol: VyborShaga[];
+  proverit?: { kto: string[]; stroka: number };
+}
 export interface Vybory { mesyatsy: Record<number, VyboryMesyatsa>; oshibki: string[] }
 
 const norm = (s: string): string => s.toLowerCase().replace(/ё/g, "е").replace(/[«»"“”.,!?]/g, "").replace(/\s+/g, " ").trim();
 const pokhozhe = (a: string, b: string): boolean => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x) || x.includes(y)); };
 
 // Разобрать файл. Строки: «месяц N»; «план: дело | дело | дело» (у дела после двоеточия — место: «Объезд деревни: верхняя»); «с собой D: кто, кто»;
-// «за главного: кто»; «D.O: Название карточки = вариант; подход: слово» или «D.O: -»; «стол: Название карточки = вариант». # — заметка.
+// «за главного: кто»; «D.O: Название карточки = вариант; подход: слово» или «D.O: -»; «стол: Название карточки = вариант»; «проверить: кто, кто» («-» — никого). # — заметка.
 export function razobratVybory(text: string): Vybory {
   const out: Vybory = { mesyatsy: {}, oshibki: [] };
   let tek: VyboryMesyatsa | undefined;
@@ -40,6 +44,7 @@ export function razobratVybory(text: string): Vybory {
     if (k === "план") tek.plan = { text: chto, stroka };
     else if (sSoboy) tek.sNim[Number(sSoboy[1])] = chto.split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "за главного") tek.zaGlavnogo = chto;
+    else if (k === "проверить") tek.proverit = { kto: chto.split(",").map((x) => x.trim()).filter((x) => !!x && x !== "-"), stroka };
     else if (k === "стол") tek.stol.push(shag());
     else if (poShagu) (tek.shagi[`${poShagu[1]}.${poShagu[2]}`] ??= []).push(shag());
     else out.oshibki.push(`строка ${stroka}: не понял «${line}»`);
@@ -99,6 +104,17 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
         if (kto) out.zaGlavnogo = kto; else zametki.push(`файл выборов: «за главного» — человека «${mes.zaGlavnogo}» в марке нет`);
       }
       return out;
+    },
+    // «проверить: …» — только названные; человека нет в записях — в заметки. Файл молчит — помечает автомат
+    proverit(m, shag, mozhno) {
+      const zadano = v.mesyatsy[shag.nMesyatsa]?.proverit;
+      if (!zadano) return avtomat.proverit(m, shag, mozhno);
+      return zadano.kto.flatMap((slovo) => {
+        const kto = ktoPoSlovu(m, slovo);
+        if (kto && mozhno.some((x) => x.o === kto)) return [kto];
+        neSrabotalo(zadano.stroka, `пометить «проверить» некого: о «${slovo}» в записях нет ни догадки, ни ясного следа`);
+        return [];
+      });
     },
     epizod(m, shag, epizody) {
       const zadano = v.mesyatsy[shag.nMesyatsa]?.shagi[`${shag.dekada}.${shag.otrezok}`]?.[0];

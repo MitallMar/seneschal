@@ -22,6 +22,7 @@ import { bylo, byloRanshe, zapis, type Bylo } from "./journal";
 import { estCherta, polyus, portretOf, rodnya, rodstvo } from "./people";
 import { dobroMonet, estZhrets, naLgote, poDokladu, poraSeychas, rukiDerevni, slovoDerevni, smotr, srokBlizko, vekhi, zapasSlovo, zhetonLezhit } from "./derive";
 import { derevnyaOf, naRoli, type RoleCtx } from "./roles";
+import { molvaNa } from "./sledy";
 
 // О чём спрашивают: kto — человек, о котором условие, если роль в нём не названа (хозяин нити, главная роль карточки); card — карточка, чей это повод;
 // zapis — запись журнала, от которой идёт вопрос («участники этой карточки не сошлись»); sluchay — что выпало по случаю.
@@ -113,7 +114,8 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     },
     rabota: (m, a, c) => { const x = mestoOf(m, a, c); return (x ? [m.mesta[x]] : Object.values(m.mesta)).some((p) => p.raboty.length > 0); },
     master: (m, a, c) => { const x = mestoOf(m, a, c); return (x ? [m.mesta[x]] : Object.values(m.mesta)).some((p) => p.vedut.some((id) => !chelovek(m, id).net)); },
-    molva: (m, a, c) => { const x = mestoOf(m, a, c); return m.sledy.some((s) => s.kanal === "molva" && !s.pogas && (!x || s.nositel.mesto === x)); },
+    // молва лежит там, куда уже дошла (13.5); место не названо — там, где Сенешаль
+    molva: (m, a, c) => { const x = mestoOf(m, a, c); return (x ? [x] : m.seneschal.mesta).some((mesto) => molvaNa(m, mesto).length > 0); },
   },
   dolzhnost: {
     zanyata: (m, a) => { const post = postPoSlovam(a); return post === "zhrets" ? estZhrets(m) : !!post && m.sovet.some((s) => s.post === post && !!s.kto); },
@@ -235,7 +237,8 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
   },
   sila: {
     stupen: (m, a) => !!a.sila && !!a.scale && !!a.steps?.includes(m.sily[a.sila].shkaly[a.scale]),
-    svedenie: (m, a) => !!a.sila && m.sily[a.sila].svedeniya.some((s) => !!s.s),
+    // сведение в пути сила ещё не знает (18)
+    svedenie: (m, a) => !!a.sila && m.sily[a.sila].svedeniya.some((s) => !!s.s && !s.vPuti),
     vskrylos: (m, a) => !!a.sila && m.sily[a.sila].vskrylos.length > 0,
     na_roli: (m, a, c) => (oKom(m, a, c, a.rol ?? "сосед") ?? []).some((p) => p.sila === a.sila),
     khod: (m, a) => !!a.sila && m.sily[a.sila].khody.some((x) => a.hod === undefined || x.n === a.hod),
@@ -274,6 +277,11 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     ushi: (m, a, c) => {
       const svoi = oKom(m, a, c)?.map((p) => p.id) ?? m.ushi.map((u) => u.kto);
       return m.sledy.some((s) => !s.pogas && !s.doshyol && !!s.nositel.kto && svoi.includes(s.nositel.kto) && m.ushi.some((u) => u.kto === s.nositel.kto));
+    },
+    // в записях о роли — навет: молва сменила лицо, и вина висит на ней (13.5; 145, «Открыть при людях»)
+    navet: (m, a, c) => {
+      const lyudi = oKom(m, a, c)?.map((p) => p.id);
+      return m.zapisi.sledy.some((x) => { const s = m.sledy.find((y) => y.id === x.sled); return s?.iskazhenie?.chto === "smenil_litso" && !s.raskryt && (!lyudi || (!!s.o && lyudi.includes(s.o))); });
     },
   },
   ispytanie: {

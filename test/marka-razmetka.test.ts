@@ -140,8 +140,8 @@ test("Сенешаль-автомат, гиря «дело идёт»: за ва
   const hod = (zheton: string, chto: "sorvan" | "ugroza" | "tsel" | "zakryt" | "sdvinut") => deloIdyot(v({ zhetonHod: { zheton, chto } }));
   assert.deepEqual([hod("люди к смотру", "tsel"), hod("подать", "zakryt"), hod("подать", "sorvan"), hod("люди к смотру", "ugroza"), hod("конь соседу", "sorvan")], [1, 1, -1, -1, 0]);
   // «Обозники в корчме»: по натуре Сенешалю семени «ледоход» по душе уйти спать; с гирей автомат так не делает, без гири — делает
-  const vybor = (gira: number): { text: string; giri: string[] } => {
-    B.marka.avtomatDeloIdyot = gira; B.marka.avtomatSluchay = 0;
+  const vybor = (gira: number, uznat = 0): { text: string; giri: string[] } => {
+    B.marka.avtomatDeloIdyot = gira; B.marka.avtomatSluchay = 0; B.marka.avtomatUznat = uznat;
     const m = startMarka("ледоход"), ev = sobytie("obozniki_v_korchme", { gde: "stavka" }), sam = avtomat("ледоход");
     const r = reshitIgrokom(m, ev, sam, { nMesyatsa: 1, ...m.vremya }, true), z = zapis(m, r.zapis);
     return { text: z.vybor!.variant, giri: z.vybor!.giri.map((g) => g.chto) };
@@ -152,4 +152,7 @@ test("Сенешаль-автомат, гиря «дело идёт»: за ва
   assert.notEqual(vybor(4).text, poDushe.variant.text);
   // в журнал гиря идёт, когда перевесила натуру; без гири её в записи нет
   assert.ok(vybor(4).giri.includes("дело идёт") && !vybor(0).giri.includes("дело идёт"));
+  // гиря «узнать» (И37б): игрок хочет знать — за вариант, после которого Сенешаль что-то узнаёт; без гири «дело идёт» она одна ведёт его слушать обозников
+  const uznal = vybor(0, 4);
+  assert.ok(!!cardById("obozniki_v_korchme").variants.find((x) => x.text === uznal.text)!.outcome.znanie && uznal.giri.includes("узнать"));
 });

@@ -100,8 +100,8 @@ test("скрытого на столе нет: лихо и шкалы сил —
   // умолчанный излишек Сенешаль знает сам: в его серебре он есть
   assert.equal(stol.khozyaystvo.serebro, m.khozyaystvo.serebro);
   // след на месте и освещённое место — видны
-  m.sledy.push({ id: 1, zapis: 1, kanal: "mesto", yasnost: "yasno", text: "ямы начаты", nositel: { mesto: "kromka" }, kogda: { ...m.vremya }, do: { god: 1, mesyats: 4, dekada: 1, otrezok: 1 } });
-  m.sledy.push({ id: 2, zapis: 1, kanal: "ushi", yasnost: "smutno", text: "к нему ночью заходил скупщик", nositel: { kto: m.ushi[0].kto, mesto: "zamok" }, kogda: { ...m.vremya }, do: { god: 1, mesyats: 2, dekada: 1, otrezok: 1 } });
+  m.sledy.push({ id: 1, zapis: 1, kanal: "mesto", yasnost: "yasno", istochnik: "mesto", text: "ямы начаты", nositel: { mesto: "kromka" }, kogda: { ...m.vremya }, do: { god: 1, mesyats: 4, dekada: 1, otrezok: 1 } });
+  m.sledy.push({ id: 2, zapis: 1, kanal: "ushi", yasnost: "smutno", istochnik: "nit", text: "к нему ночью заходил скупщик", nositel: { kto: m.ushi[0].kto, mesto: "zamok" }, kogda: { ...m.vremya }, do: { god: 1, mesyats: 2, dekada: 1, otrezok: 1 } });
   m.mesta.kromka.osveshchenoDo = { god: 1, mesyats: 1, dekada: 3, otrezok: 3 };
   const posle = stolModel(m), kromka = posle.mesta.find((x) => x.id === "kromka")!;
   assert.deepEqual([kromka.sledy.map((s) => s.text), kromka.osveshcheno], [["ямы начаты"], true]);

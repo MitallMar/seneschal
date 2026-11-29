@@ -6,6 +6,7 @@ import { DECK, cardById } from "../../data/deck";
 import { flatConds, type Cond, type CondRod } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
 import { znakKartochki } from "../../data/marka/razmetka";
+import { izSledov } from "../../data/marka/znanie";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
@@ -20,7 +21,8 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 
 // ---------- что сборщик знает о карточке без состояния ----------
 // Карточки, которые тянет сборщик: события, предание и весть; эпизод дела — только в своём деле (6.8). Ход силы и опора — не его источник.
-const izKolody = (c: DeckCard): boolean => c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest";
+// «Свои уши» и «По следу» кладёт слой знания: след, лежащий у своего человека, и пометка «проверить» сами становятся эпизодом окна (И37б).
+const izKolody = (c: DeckCard): boolean => (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id);
 // Доброе — по знаку карточки (src/data/marka/razmetka.ts): завязка — радость, удача, помощь, свадьба, находка, гость с добром.
 export const dobraya = (c: DeckCard): boolean => znakKartochki(c) === "dobroe";
 // Рядом с целью игрока — условием испытания или жетоном: исход двигает дворы или жетон, повод спрашивает о жетоне, испытании или дворе.
@@ -123,7 +125,7 @@ export function sozrevaet(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: num
       const ev = r.ev;
       ev.n = ++schyot.n; ev.ves = vybor.ves;
       if (okno) ev.okno = true;
-      polozhit(m, ev);
+      uchest(m, ev);
       sobytiya.push(ev);
       polozheno++;
     }
@@ -136,8 +138,8 @@ export function sozrevaet(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: num
   zametki.push(`сборщик: по времени и повторам прошло ${vsego} карточек; на отрезок легло ${sobytiya.length} (марка — ${sobytiya.length - dobrano}, добрано под окно — ${dobrano}); не сошлись люди или повод у ${neSoshlos}`);
   return { sobytiya, zametki };
 }
-// Счётчик ритма: карточка выпала — когда, с кем в главной роли, какая тема; зов строки «дальше» погашен.
-function polozhit(m: Marka, ev: Sobytie): void {
+// Счётчик ритма: карточка выпала — когда, с кем в главной роли, какая тема; зов строки «дальше» погашен. Так же учитывается эпизод, который положил слой знания.
+export function uchest(m: Marka, ev: Sobytie): void {
   const r = m.ritm, kogda = { ...m.vremya };
   (r.vypadalo[ev.card.id] ??= []).push({ kogda, ...(ev.glavnyy ? { kto: ev.glavnyy } : {}) });
   r.temy[ev.card.theme] = kogda;

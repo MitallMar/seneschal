@@ -1,7 +1,8 @@
 // «Месяц текстом» (задача И37а; замысел — docs/design/srez.md, раздел 6): один месяц в двух видах.
 // Как видит игрок — заставка, собрание (пока план), по отрезкам — окно и выбор, конец месяца — стол, жетоны, итог.
 // Взгляд дизайнера — журнал целиком: скрытый слой, кто решал и что перевесило, почему сборщик выбрал это, а не другое.
-// Текст собирается из хроники месяца и журнала причин; состояния он не меняет. Следы, записи и доклады придут с И37б, реплики собрания — с И37в.
+// Текст собирается из хроники месяца и журнала причин; состояния он не меняет. Знание (И37б): игрок видит, что замечено, доклады и свои записи — без ссылок
+// на журнал; дизайнер — где след лёг и почему не лёг, что доклад исказил, какая догадка стоит на навете, счёт предвестия. Реплики собрания придут с И37в.
 import { DEALS, cardById } from "../../data/deck";
 import { TOKEN_STATES } from "../../data/marka/tokens";
 import { chelovek, type Marka, type Zapis } from "./state";
@@ -11,6 +12,13 @@ import { poraSlovo } from "./outcome";
 import { SLOVA_VARIANTA, podkhodName } from "./weigh";
 import { giriText, ktoSlovo, mestoName, poRodu, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
 import { GOD } from "../../data/marka/calendar";
+import { CLARITY } from "../../data/threads";
+import { FORCES, SENESCHAL_SECRETS, SVED_PATHS } from "../../data/forces";
+import { ISKAZHENIYA, KANAL_SLOVA } from "../../data/marka/znanie";
+import type { Sled } from "./state";
+import { kogdaText } from "./derive";
+import { biasName } from "./doklad";
+import { sledPoNomeru } from "./znanie";
 
 export type Vid = "igrok" | "dizayner";
 const deloName = (id: string): string => DEALS.find((d) => d.id === id)?.name ?? id;
@@ -34,12 +42,36 @@ function zapisDizaynera(m: Marka, z: Zapis, otstup: string): string[] {
   return out;
 }
 // Что вышло — для игрока: исход словами карточки и то, что он видит сам: жетон, слово, тягота, двор.
-const VIDNO_IGROKU = [4, 18, 19, 25, 31];
+// строки 13 и 23 — свои уши и записи Сенешаля: что он узнал своим решением (И37б)
+const VIDNO_IGROKU = [4, 13, 18, 19, 23, 25, 31];
 function chtoVyshlo(m: Marka, r: Razygrano): string[] {
   const z = zapis(m, r.zapis), variant = r.ev.card.variants.find((v) => sTekstom(m, v.text, r.ev.roli) === z.vybor?.variant);
   const out = variant?.outcome.text ? [sTekstom(m, variant.outcome.text, r.ev.roli)] : [];
   return [...out, ...z.izmenilos.filter((x) => VIDNO_IGROKU.includes(x.stroka)).map((x) => x.text)];
 }
+
+// ---------- следы ----------
+// След в записях Сенешаля: что замечено; о ком; через что и через кого дошло; насколько ясно. Ссылки на журнал игрок не видит (14).
+// Искажение видно, только когда причина раскрыта; у молвы, что потеряла имя, — «о ком — не говорят».
+const vKavychkakh = (text: string): string => (/^[«"]/.test(text) ? text : `«${text}»`);
+function sledIgroku(m: Marka, s: Sled): string {
+  const zap = m.zapisi.sledy.find((x) => x.sled === s.id), bezImeni = s.iskazhenie?.chto === "poteryal" && !s.raskryt && s.kanal === "molva";
+  const oKom = bezImeni ? "о ком — не говорят: " : s.o ? `${ktoSlovo(m, s.o)} — ` : "";
+  const gde = s.kanal === "mesto" && s.nositel.mesto ? ` (${mestoName(s.nositel.mesto)})` : "";
+  const cherez = `${KANAL_SLOVA[s.kanal]}${gde}${zap?.otKogo ? `, ${ktoSlovo(m, zap.otKogo)}` : ""}${s.pereskaz ? ", с чужих слов" : ""}`;
+  return `${oKom}${vKavychkakh(s.text)}: ${cherez}; ${CLARITY[s.yasnost]}${s.raskryt && s.iskazhenie ? ` (на деле: ${s.iskazhenie.detal})` : ""}`;
+}
+// След для взгляда дизайнера: источник, запись журнала, где лежит и до какого срока — или почему не лёг; искажение и навет.
+const ISTOCHNIKI: Record<Sled["istochnik"], string> = { kartochka: "карточка", nit: "ступень нити", cherta: "черта", boltaet: "знающий болтает", mesto: "перемена на месте", znanie: "исход «знание»", doklad: "доклад" };
+function sledDizayneru(m: Marka, s: Sled): string {
+  const gde = s.nositel.kto ? `у ${ktoSlovo(m, s.nositel.kto)}` : s.kanal === "molva" && s.gde ? `молва: ${s.gde.map((x) => mestoName(x)).join(", ")}` : s.nositel.mesto ? `на месте: ${mestoName(s.nositel.mesto)}` : "";
+  const sudba = s.doshyol ? `дошёл — ${kogdaText(s.doshyol)}` : s.pogas ? `не дошёл: ${s.pochemu ?? "погас"}` : `лежит до: ${kogdaText(s.do)}`;
+  const iskazhenie = s.iskazhenie ? `; ${ISKAZHENIYA[s.iskazhenie.chto]} — ${s.iskazhenie.detal}` : "";
+  const chto = `след ${s.id} · ${ISTOCHNIKI[s.istochnik]} · зап. ${s.zapis} · ${KANAL_SLOVA[s.kanal]}, ${CLARITY[s.yasnost]} · ${vKavychkakh(s.text)}`;
+  return `${chto}${s.o ? ` · о ком — ${ktoSlovo(m, s.o)}` : ""}${gde ? ` · ${gde}` : ""} · ${sudba}${iskazhenie}`;
+}
+const zamecheno = (m: Marka, ids: number[], otstup: string, vid: Vid): string[] =>
+  ids.map((id) => sledPoNomeru(m, id)).filter((x) => x.istochnik !== "doklad").map((x) => `${otstup}${vid === "dizayner" ? `[след ${x.id}] ` : ""}${sledIgroku(m, x)}`);
 
 // ---------- эпизод окна ----------
 function epizod(m: Marka, r: Razygrano, vid: Vid, n: number): string[] {
@@ -56,7 +88,7 @@ function epizod(m: Marka, r: Razygrano, vid: Vid, n: number): string[] {
 function otrezok(m: Marka, o: KhronikaOtrezka, vid: Vid): string[] {
   const out: string[] = [], okno = o.razygrano.filter((r) => r.vOkne), vzyat = okno.find((r) => r.vybran), neVzyato = okno.filter((r) => !r.vybran);
   const zagolovok = `  Отрезок ${o.kogda.otrezok} — ${OTREZKI[o.kogda.otrezok - 1]}`;
-  if (vid === "igrok" && !okno.length && !o.stroki.length) return [`${zagolovok}: тихо.`];
+  if (vid === "igrok" && !okno.length && !o.stroki.length && !o.doshlo.length) return [`${zagolovok}: тихо.`];
   out.push(`${zagolovok}`);
   for (const n of o.stroki) out.push(`    ${zapis(m, n).text}`);
   if (okno.length) {
@@ -70,7 +102,10 @@ function otrezok(m: Marka, o: KhronikaOtrezka, vid: Vid): string[] {
     } else out.push("    Сенешаль не берёт ничего.");
     if (neVzyato.length) out.push(`    Не взято: ${neVzyato.map((r) => `«${r.ev.card.name}» — ${r.itog === "na_stol" || r.itog === "ne_soshlis" ? "ляжет на стол" : r.itog === "mimo" ? "прошло мимо" : "решат без него"}`).join("; ")}.`);
   } else if (vid === "igrok") out.push("    Окно пустое.");
+  const doshlo = zamecheno(m, o.doshlo, "      ", vid);
+  if (doshlo.length) out.push("    Замечено:", ...doshlo);
   if (vid === "dizayner") {
+    for (const id of o.sledy) out.push(`    ${sledDizayneru(m, sledPoNomeru(m, id))}`);
     for (const s of o.sborshchik) out.push(`    ${s}`);
     if (!o.razygrano.length) out.push("    событий нет");
     for (const r of o.razygrano) {
@@ -94,6 +129,77 @@ function itog(m: Marka): string[] {
   ];
 }
 
+// ---------- знание в конце месяца: доклады и записи Сенешаля (4.5, пункты 1 и 2; раздел 14) ----------
+function doklady(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
+  const out: string[] = [], zn = k.znanie;
+  if (!zn.doklady.length) return ["  Докладов нет."];
+  out.push("  Доклады:");
+  for (const d of zn.doklady) {
+    // пристрастие, что уже вскрылось, идёт пометой при докладе (17)
+    const pometa = d.izvestno && d.pristrastie !== "bez" ? ` (${biasName(d.pristrastie)})` : "", zaKogo = d.govorit !== d.kto ? ` — за ${poRodu(m, d.kto, "него", "неё")} ${ktoSlovo(m, d.govorit)}` : "";
+    out.push(`    ${ktoSlovo(m, d.kto)}${pometa}${zaKogo}${vid === "dizayner" ? ` [пристрастие: ${biasName(d.pristrastie)}]` : ""}:${d.stroki.length ? "" : " сказать нечего"}`);
+    for (const x of d.stroki) {
+      out.push(`      — ${x.text}`);
+      if (vid === "dizayner") out.push(`          зап. ${x.zapis}${x.pravda ? `; ${x.pravda}` : "; как есть"}`);
+    }
+    if (vid === "dizayner" && d.umolchal.length) out.push(`      умолчано: ${d.umolchal.map((n) => `зап. ${n}`).join(", ")}`);
+  }
+  return out;
+}
+function zapisiSeneshalya(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
+  const zn = k.znanie, out: string[] = ["  Записи Сенешаля:"];
+  const strokDokladov = zn.doklady.reduce((n, d) => n + d.stroki.length, 0), doklad = zn.doklady.flatMap((d) => d.stroki.map((x) => x.sled));
+  const zaMesyats = m.zapisi.sledy.filter((x) => x.kogda.god === k.god && x.kogda.mesyats === k.mesyats && !doklad.includes(x.sled)).map((x) => sledPoNomeru(m, x.sled));
+  const poKanalam = Object.entries(KANAL_SLOVA).map(([kanal, slovo]) => ({ slovo, n: zaMesyats.filter((x) => x.kanal === kanal).length })).filter((x) => x.n > 0);
+  out.push(`    за месяц дошло следов — ${zaMesyats.length}${poKanalam.length ? `: ${poKanalam.map((x) => `${x.slovo} — ${x.n}`).join(", ")}` : ""}; строк докладов — ${strokDokladov}`);
+  const ushi = zamecheno(m, zn.ushi, "      ", vid);
+  if (ushi.length) out.push("    От своих людей:", ...ushi);
+  const dogadki = zn.dogadki.map((id) => m.zapisi.dogadki.find((d) => d.id === id)).filter((d): d is NonNullable<typeof d> => !!d);
+  if (dogadki.length) {
+    out.push("    Догадки:");
+    for (const d of dogadki) out.push(`      — ${d.text}${vid === "dizayner" ? ` [догадка ${d.id}, ступень ${d.stupen ?? 1}, следы: ${d.sledy.join(", ") || "—"}${d.naLozhnom ? "; СТОИТ НА НАВЕТЕ" : ""}]` : ""}`);
+  }
+  for (const n of zn.raskryto) out.push(`    ${zapis(m, n).text}${vid === "dizayner" ? ` [зап. ${n}]` : ""}`);
+  if (zn.lyudi.length) out.push(`    О людях: ${zn.lyudi.join("; ")}.`);
+  if (zn.pristrastiya.length) out.push(`    Доклад разошёлся с тем, что известно, — пристрастие: ${zn.pristrastiya.join("; ")}.`);
+  if (zn.pometki.length) out.push(`    Помечено «проверить»: ${zn.pometki.join(", ")}.`);
+  const tayny = m.tayny.map((t) => {
+    const znayut = t.znayut.filter((id) => id !== m.seneschal.kto).map((id) => ktoSlovo(m, id));
+    return `${SENESCHAL_SECRETS.find((x) => x.id === t.id)!.name} — ${znayut.length ? `знает ${znayut.join(", ")}` : "не знает никто"}`;
+  });
+  if (tayny.length) out.push(`    Свои тайны: ${tayny.join("; ")}.`);
+  return out;
+}
+// Следы месяца счётом — для взгляда дизайнера и мерок: сколько легло и почему не легло, сколько дошло и погасло; предвестие (19.1); сведения сил (18).
+function sledyDizayneru(m: Marka, k: KhronikaMesyatsa): string[] {
+  const zn = k.znanie, vse = [...k.dekady.flatMap((d) => [...d.otrezki.flatMap((o) => o.sledy), ...d.sledy])].map((id) => sledPoNomeru(m, id)).filter((s) => s.istochnik !== "doklad");
+  const neLegli = vse.filter((s) => s.pogas && s.pochemu !== "не взяли за срок"), prichiny = new Map<string, number>();
+  for (const s of neLegli) prichiny.set(s.pochemu ?? "", (prichiny.get(s.pochemu ?? "") ?? 0) + 1);
+  const pogasli = k.dekady.flatMap((d) => d.pogasli), p = zn.predvestie;
+  const out = [
+    "", "СЛЕДЫ",
+    `  за месяц: легло у носителей — ${vse.length - neLegli.length}; не легло — ${neLegli.length}${prichiny.size ? ` (${[...prichiny].map(([slovo, n]) => `${slovo} — ${n}`).join("; ")})` : ""}`,
+    `  дошло до Сенешаля — ${k.byudzhet.doshlo}; строк докладов сверх того — ${zn.doklady.reduce((n, d) => n + d.stroki.length, 0)}; погасло невзятыми — ${pogasli.length}; у своих людей ждёт — ${zn.uUshey}`,
+    `  предвестие: ударов по испытанию и по Сенешалю — ${p.udarov}; с причиной в журнале — ${p.sPrichinoy}; после дошедшего следа причины — ${p.posleSleda}`,
+  ];
+  for (const x of p.stroki) out.push(`    зап. ${x.zapis} · ${x.chto} · причин — ${x.prichin}${x.sled ? ` · до удара дошёл след ${x.sled}` : " · следа причины не было"}`);
+  for (const d of k.dekady) {
+    if (!d.sledy.length && !d.pogasli.length) continue;
+    out.push(`  стык декады ${d.dekada}:`);
+    for (const id of d.sledy) out.push(`    ${sledDizayneru(m, sledPoNomeru(m, id))}`);
+    for (const id of d.pogasli) out.push(`    погас: ${sledDizayneru(m, sledPoNomeru(m, id))}`);
+  }
+  const molva = m.sledy.filter((s) => s.kanal === "molva" && !s.pogas && !!s.iskazhenie);
+  if (molva.length) out.push(`  молва с искажением: ${molva.map((s) => `след ${s.id} — ${ISKAZHENIYA[s.iskazhenie!.chto]}`).join("; ")}`);
+  const smotryat = m.ushi.filter((u) => u.smotrit).map((u) => `${ktoSlovo(m, u.kto)} — за ${ktoSlovo(m, u.smotrit!.za)}`);
+  if (smotryat.length) out.push(`  присмотр: ${smotryat.join("; ")}`);
+  for (const f of FORCES) {
+    const sved = m.sily[f.id].svedeniya.filter((x) => !!x.otkuda);
+    if (sved.length) out.push(`  ${f.name} — сведения: ${sved.map((x) => `«${x.fakt}» (${SVED_PATHS.find((y) => y.id === x.otkuda)!.name}; ${x.vPuti ? "в пути" : "дошло"})`).join("; ")}`);
+  }
+  return out;
+}
+
 // ---------- месяц целиком ----------
 export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string {
   const pora = poraSlovo(GOD[k.mesyats - 1]), out: string[] = [];
@@ -103,6 +209,8 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
   out.push("", "СОБРАНИЕ СОВЕТА");
   out.push(`  ${zapis(m, k.plan.zapis).text}`);
   if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, k.plan.zapis), "  "));
+  const naSobranii = zamecheno(m, k.znanie.sobranie, "    ", vid);
+  if (naSobranii.length) out.push("  На собрании замечено:", ...naSobranii);
   for (const d of k.dekady) {
     out.push("", `ДЕКАДА ${d.dekada} — «${deloName(d.plan.delo)}»: ${d.otrezki[0].gde.map((g) => mestoName(g)).join(", ") || "марка"}${d.plan.sNim?.length ? `; с ним ${d.plan.sNim.map((id) => chelovek(m, id).imya).join(", ")}` : ""}`);
     for (const o of d.otrezki) out.push(...otrezok(m, o, vid));
@@ -111,6 +219,7 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
     else for (const z of styk.filter((x) => x.vidimost !== "skryto")) out.push(`  На стыке декады: ${z.chto.rod === "kartochka" ? `«${cardById(z.chto.card).name}» — ` : ""}${z.text ?? ""}`);
   }
   out.push("", "КОНЕЦ МЕСЯЦА");
+  out.push(...doklady(m, k, vid), ...zapisiSeneshalya(m, k, vid));
   if (k.stol.length) {
     out.push(`  Стол — дел ${k.stol.length}:`);
     for (const [i, r] of k.stol.entries()) {
@@ -125,9 +234,10 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
   out.push(...itog(m));
   if (vid === "dizayner") {
     const b = k.byudzhet;
-    out.push("", "СЧЁТЧИК РИТМА", `  скрытых событий — ${b.skrytykh}; эпизодов в окне — ${b.epizodov}; выбрано — ${b.vybrano}; дел легло на стол — ${b.naStole}; видимых — ${b.vidimykh}, из них добрых — ${b.dobrykh}`);
+    out.push("", "СЧЁТЧИК РИТМА", `  скрытых событий — ${b.skrytykh}; эпизодов в окне — ${b.epizodov}; выбрано — ${b.vybrano}; следов дошло — ${b.doshlo}; дел легло на стол — ${b.naStole}; видимых — ${b.vidimykh}, из них добрых — ${b.dobrykh}`);
     out.push(`  отложенных исходов ждёт — ${m.otlozheno.length}; карточек, позванных строкой «дальше», — ${m.ritm.zhdut.length}${m.ritm.zhdut.length ? `: ${m.ritm.zhdut.map((z) => `«${cardById(z.card).name}»`).join(", ")}` : ""}`);
     for (const n of k.konets) out.push(...zapisDizaynera(m, zapis(m, n), "  "));
+    out.push(...sledyDizayneru(m, k));
     if (k.zametki.length) { out.push("", "ЗАМЕТКИ"); for (const z of k.zametki) out.push(`  ${z}`); }
   }
   return out.join("\n");

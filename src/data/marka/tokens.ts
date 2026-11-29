@@ -146,3 +146,5 @@ export const DECK_TOKENS: Record<string, TokenId | null> = {
   "конь соседу": "kon_sosedu",
   "место гостю": "mesto_gostyu",
 };
+// Жетоны, что стоят на вехах испытания: подать, смотр, жрец. Исход, который их срывает или ставит под угрозу, — удар по испытанию (svyazi.md, 19.1; srez.md, 13, ответ 8).
+export const ZHETONY_ISPYTANIYA: TokenId[] = ["podat", "otsrochka_podati", "lyudi_k_smotru", "zhrets_k_pokosu"];

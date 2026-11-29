@@ -8,6 +8,7 @@ import { flatConds } from "../../data/conditions";
 import type { C3Post } from "../../data/deck";
 import { krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
 import { pravoKartochki } from "../../data/marka/razmetka";
+import { KARTOCHKI_SLEDA } from "../../data/marka/znanie";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round1 } from "../util";
@@ -20,6 +21,8 @@ import { glavnyeGiri, otsenit, podkhodItog, podkhodName, slovoVarianta, tyagotaZ
 import { sovetnikSfery } from "./cast";
 import { dobraya, pozvat } from "./collect";
 import { ktoSlovo, poRodu, sTekstom, type Razygrano, type Sobytie } from "./events";
+import { peredat, sledCherty, sledyKartochki, vstrecha } from "./sledy";
+import { snyatPometki, udar, vstretil } from "./znanie";
 import type { Igrok, Shag } from "./player";
 
 const mestoOf = (ev: Sobytie): DeckPlace | undefined => (ev.gde && !["stavka", "sosed", "doroga"].includes(ev.gde) ? (ev.gde as DeckPlace) : undefined);
@@ -34,7 +37,12 @@ function zapisatSobytie(m: Marka, ev: Sobytie, reshal: Reshal, vidimost: Vidimos
   return zapisat(m, {
     chto: { rod: "kartochka", card: ev.card.id, n: ev.card.n }, kto: ev.roli, reshal, vidimost, izZa: [...new Set([...ev.izZa, ...izZa])].slice(0, 3),
     ...(ev.gde ? { gde: ev.gde } : {}), ...(text ? { text } : {}),
-    ...(vybor ? { vybor: { variant: sTekstom(m, vybor.o.variant.text, ev.roli), giri, ...(vybor.neozhidanno ? { neozhidanno: true as const } : {}), ...(vybor.neSoshlis ? { neSoshlis: true as const } : {}) } } : {}),
+    ...(vybor ? {
+      vybor: {
+        variant: sTekstom(m, vybor.o.variant.text, ev.roli), i: vybor.o.i, giri,
+        ...(vybor.neozhidanno ? { neozhidanno: true as const } : {}), ...(vybor.neSoshlis ? { neSoshlis: true as const } : {}),
+      },
+    } : {}),
   });
 }
 // Вариант выбран: перемены в состоянии, отложенные исходы, строки «дальше» — всё на запись n.
@@ -47,6 +55,15 @@ function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal, n: Ref
   z.izmenilos.push(...primenit(m, o, ctx, n), ...otlozhit(m, ev.card, variant, ctx, n));
   if (o.faktura && o.text) z.izmenilos.push({ stroka: 21, text: sTekstom(m, o.text, ev.roli) });
   dalshe(m, ev.card, ctx, n, zov(m));
+  // удар по испытанию или по Сенешалю — мета записи: по ней считается предвестие (19.1)
+  const bit = udar(o);
+  if (bit) z.metki.push(bit);
+  // следы (13.6): дело, которое решил не Сенешаль, кладёт строки следов карточки и, с шансом, строку черты того, кто решал. Что Сенешаль решил сам, он знает и так.
+  if (reshal.kto !== "igrok") {
+    const kto = reshal.kto === "chelovek" ? reshal.id : undefined;
+    sledyKartochki(m, ev, n, kto, ev.card.variants[variant].text);
+    if (kto) sledCherty(m, kto, n, ev.gde);
+  }
 }
 const vidno = (m: Marka, ev: Sobytie): void => { m.ritm.mesyats.vidimykh++; if (dobraya(ev.card)) m.ritm.mesyats.dobrykh++; };
 
@@ -69,6 +86,17 @@ export function reshitIgrokom(m: Marka, ev: Sobytie, igrok: Igrok, shag: Shag, v
   }
   ispolnit(m, ev, o.i, { kto: "igrok" }, n, ryad(m, ev, "исход"), sobesednik && itog ? { kto: sobesednik, itog } : undefined);
   if (vOkne) m.ritm.mesyats.vybrano++;
+  // встреча (13.1, 15.1): «вид» несёт сам человек — след доходит в эпизоде с ним; по делам с человеком растёт знакомство, разговор с верным подходом — вдвойне
+  // слот текста — имя в письме, а не человек в деле: с ним Сенешаль не встречался
+  const lyudi = Object.entries(ev.roli).filter(([slot]) => !ev.card.vstavki?.includes(slot)).flatMap(([, ids]) => ids);
+  vstrecha(m, lyudi);
+  for (const id of lyudi) vstretil(m, id, id === sobesednik && itog === "rabotaet" ? 2 : 1);
+  // дело по следу сделано — пометка «проверить» снята; «Некогда» своему человеку — след остаётся у него и идёт дальше по его натуре (13.5)
+  if (ev.card.id === KARTOCHKI_SLEDA.poSledu && ev.glavnyy) snyatPometki(m, ev.glavnyy);
+  if (ev.card.id === KARTOCHKI_SLEDA.ushi && !o.variant.outcome.znanie && !o.variant.razgovor && ev.glavnyy) {
+    const ushlo = peredat(m, ev.glavnyy);
+    if (ushlo.length) z.izmenilos.push({ stroka: 22, text: `след ушёл к другому своему человеку: дойдёт пересказом, смутнее (${ushlo.length})` });
+  }
   return { ev, itog: "igrok", zapis: n, vOkne, vybran: true, slova: otsenki.map((x) => ({ i: x.i, slovo: slovoVarianta(x.tyaga), tyaga: x.tyaga })), ...(podkhod ? { podkhod } : {}) };
 }
 
@@ -125,6 +153,14 @@ const podnyalosDoResheniya = (m: Marka, ev: Sobytie): boolean => {
 export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
   const c = vesyCtx(ev), net = { vOkne, vybran: false };
   if (vOkne) vidno(m, ev);
+  // эпизод-след, который Сенешаль не взял (6.4; 13.5): свой человек остаётся со своим следом — общительный перескажет другому; дело по следу ждёт стола
+  if (ev.card.id === KARTOCHKI_SLEDA.ushi) {
+    // в окно не попал — и не подходил: след лежит как лежал
+    const ushlo = vOkne && ev.glavnyy ? peredat(m, ev.glavnyy) : [];
+    const text = !vOkne ? "свой человек не подошёл: Сенешаль занят другим" : `Сенешаль не выслушал — след ${ushlo.length ? "ушёл к другому своему человеку" : "остался у своего человека"}`;
+    return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, vOkne ? "na_vidu" : "skryto", undefined, text), ...net };
+  }
+  if (ev.card.id === KARTOCHKI_SLEDA.poSledu) return { ev, itog: "na_stol", zapis: naStol(m, ev, "sled", "помечено «проверить»: дело по следу ждёт Сенешаля"), ...net };
   // за пределами марки невзятое проходит мимо: обозники уехали, встреча не случилась — в очередь стола оно не ложится (6.4: ход чужого человека идёт своим чередом)
   if (ev.stol && ev.card.outside) {
     return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, "na_vidu", undefined, "Сенешаль не взял — прошло мимо"), ...net };
