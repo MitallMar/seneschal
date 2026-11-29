@@ -74,7 +74,8 @@ test("одно семя и один файл выборов — один тек�
   // два вида одного месяца: игрок скрытого слоя не видит, дизайнер видит журнал с гирями
   const igrok = mesyatsTekstom(a.m, a.khr[0], "igrok"), dizayner = mesyatsTekstom(a.m, a.khr[0], "dizayner");
   assert.match(igrok, /как видит игрок/);
-  assert.equal(/скрыто|гири|сборщик/.test(igrok), false, "скрытый слой игроку не печатается");
+  // «раскрыто» — слово записей Сенешаля, а не скрытого слоя
+  assert.equal(/(?<!ра)скрыто|гири|сборщик/.test(igrok), false, "скрытый слой игроку не печатается");
   assert.match(dizayner, /взгляд дизайнера[\s\S]*сборщик: по времени и повторам прошло[\s\S]*гири:[\s\S]*СЧЁТЧИК РИТМА/);
   for (const chast of ["ЗАСТАВКА", "СОБРАНИЕ СОВЕТА", "ДЕКАДА 1", "ДЕКАДА 2", "ДЕКАДА 3", "КОНЕЦ МЕСЯЦА", "Вехи испытания"]) { assert.ok(igrok.includes(chast), chast); assert.ok(dizayner.includes(chast), chast); }
 });
@@ -160,8 +161,10 @@ test("сборщик, сито времени (8.6) и повторы (8.5): с�
     assert.ok(!c.outside, `${c.n}: за пределами марки без Сенешаля не ложится`);
     const mes = c.usl.flatMap((x) => ("ili" in x ? [] : [x])).find((x) => x.rod === "vremya" && x.chto === "mesyatsy")?.mesyatsy;
     assert.ok(c.when === "lyuboy" || c.when === "ledokhod" || mes?.includes("ledokhod") || (c.kogda === "sezon" && !!c.thread), `${c.n}: не в свою пору`);
-    assert.equal(lyogli.has(c.id), false, `${c.n}: вторая за месяц`);
-    lyogli.add(c.id);
+    // карточку-ступень нить зовёт к каждому, у кого она на этой ступени (8.5): вторая за месяц — только с другим человеком в главной роли
+    const klyuch = c.thread ? `${c.id}/${ev.glavnyy}` : c.id;
+    assert.equal(lyogli.has(klyuch), false, `${c.n}: вторая за месяц`);
+    lyogli.add(klyuch);
     assert.deepEqual(m.ritm.vypadalo[c.id].at(-1), { kogda: m.vremya, ...(ev.glavnyy ? { kto: ev.glavnyy } : {}) });
   }
   assert.ok(lyogli.size >= 5, `на старте ложится хотя бы пять карточек, легло ${lyogli.size}`);

@@ -188,7 +188,9 @@ export interface TraitMemory { obida?: number; srok?: number; dobro?: number; po
 // top — пристрастие «сильнее любой другой черты»: берёт верх независимо от редкости.
 // poTeme — пристрастие по теме (И37б2): действует только в делах своей темы, рядом с главным пристрастием человека и не вместо него.
 export type BiasTheme = "kromka" | "zapasy";
-export interface ThemedBias { bias: Bias; tema: BiasTheme }
+// Правит оно одну ось — меру беды (И37б3): «сгущает» или «преуменьшает»; вина, заслуга и примета остаются за главным.
+export type MeraBias = Extract<Bias, "sgushchaet" | "preumenshaet">;
+export interface ThemedBias { bias: MeraBias; tema: BiasTheme }
 export interface TraitVoice { manner?: string; bias?: Bias; top?: boolean; note?: string; poTeme?: ThemedBias }
 // step — имя ступени, на которой черта появляется или уходит («чарка», «ждёт часа»).
 export interface TraitThread { nit: ThreadId; kak: ThreadHow; step?: string; uDrugogo?: boolean }

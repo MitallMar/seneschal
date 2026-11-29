@@ -652,12 +652,96 @@ test("пристрастие по теме (И37б2): «Боится леса» 
   assert.deepEqual([portretOf(vsegda.m, trus).voice.bias, portretOf(vsegda.m, trus).voice.poTeme.length, poTemeOf(vsegda.m, trus)], ["sgushchaet", 1, []]);
 });
 
-test("дело темы пристрастия узнаётся по данным карточки: кромка — тема «кромка и зверь»; запасы — вариант меняет хлеб, сено или спрятанный запас, или повод спрашивает их слово", () => {
+test("дело темы пристрастия (И37б3): кромка — тема карточки «кромка и зверь»; запасы — метка на карточке руками: двенадцать дел, где на кону сам запас", () => {
   const nomera = (tema: BiasTheme): number[] => DECK.filter(TEMA_DELA[tema]).map((c) => c.n);
   assert.deepEqual(nomera("kromka"), DECK.filter((c) => c.theme === "kromka").map((c) => c.n));
-  assert.deepEqual(nomera("zapasy"), [1, 2, 3, 5, 7, 13, 16, 21, 23, 27, 37, 59, 60, 61, 63, 77, 96, 142, 152, 153, 161, 170, 171, 172, 177]);
-  // «Сено за головы» — по поводу и по исходам; «Чёрный день» — спрятанный запас ключника; «Дрова в долг» — о долгах, а не о запасах
-  assert.deepEqual(["seno_za_golovy", "chyornyy_den", "drova_v_dolg"].map((id) => TEMA_DELA.zapasy(cardById(id))), [true, true, false]);
+  assert.deepEqual(nomera("zapasy"), [27, 37, 59, 60, 61, 63, 77, 96, 142, 152, 153, 177]);
+  assert.deepEqual(nomera("zapasy"), DECK.filter((c) => c.tags?.includes("zapasy")).map((c) => c.n));
+  // где хлеб или сено — только цена варианта, дело — о том, о чём спор: межи и покосы, «Десятый сноп», «Ушёл до весны» — вне темы
+  assert.deepEqual([1, 2, 3, 5, 7, 23, 21, 172, 161, 170, 171, 13, 16].filter((n) => TEMA_DELA.zapasy(DECK.find((c) => c.n === n)!)), []);
+});
+
+test("оси пристрастия (И37б3): в деле темы меру беды называет пристрастие по теме, а «чернит», «выгораживает», «видит знамения» работают в той же строке; вскрываются по своей оси", () => {
+  const oKromke = vTeme("kromka", "zapasy"), sledDoklada = (m: Marka, z: Ref): Sled => m.sledy.find((s) => s.zapis === z && s.istochnik === "doklad")!;
+  const naShag = (m: Marka, kto: PersonId, z: Ref, n: number): string => TYAZHEST[Math.min(TYAZHEST.length - 1, TYAZHEST.indexOf(ushcherbSlovo(m, kto, z)) + n)];
+  // чернит и боится леса: своё дело на кромке, соперник в деле — «беда, и виноват соперник»
+  const a = sPristrastiem("chernit"), vrag = a.drugoy;
+  datChertu(a.m, a.kto, "boitsya_lesa");
+  a.m.otnosheniya[paraKey(a.kto, vrag)] = -B.marka.vrazhda;
+  const az = reshil(a.m, oKromke, a.kto, [a.kto, vrag]), ad = dokladOf(a.m, a.kto)!, as = sledDoklada(a.m, az);
+  assert.deepEqual([slovo(ad.stroki[0].text), as.o, as.iskazhenie?.chto, as.iskazhenie?.nastoyashchiy, as.poTeme, as.iGlavnoe], [naShag(a.m, a.kto, az, 1), vrag, "smenil_litso", a.kto, "kromka", true]);
+  assert.match(ad.stroki[0].pravda!, /^про зверя и кромку сгущает — беду назвал на шаг больше; чернит — вину перенёс на соперника: по правде — /);
+  // ясный след о той же записи вскрывает оба — каждое по своей оси
+  dostavit(a.m, rovno(a.m, { kanal: "vid", o: a.kto, zapis: az, yasnost: "yasno" }));
+  assert.deepEqual(vskrytPristrastiya(a.m).map(vskrytoSlovo), ["чернит", "про зверя и кромку сгущает"]);
+  // вину соперника в деле темы «чернит» не прибавляет: мера беды — за пристрастием по теме, на шаг, а не на два
+  const b = sPristrastiem("chernit");
+  datChertu(b.m, b.kto, "boitsya_lesa");
+  b.m.otnosheniya[paraKey(b.kto, b.drugoy)] = -B.marka.vrazhda;
+  const bz = reshil(b.m, oKromke, b.drugoy, [b.drugoy, b.kto]), bs = (dokladOf(b.m, b.kto), sledDoklada(b.m, bz));
+  assert.deepEqual([slovo(bs.text), bs.poTeme, bs.iGlavnoe], [naShag(b.m, b.kto, bz, 1), "kromka", undefined]);
+  // строка разошлась только мерой беды — вскрыто пристрастие по теме, главное — нет
+  dostavit(b.m, rovno(b.m, { kanal: "vid", o: b.drugoy, zapis: bz, yasnost: "yasno" }));
+  assert.deepEqual([vskrytPristrastiya(b.m).map(vskrytoSlovo), b.m.zapisi.lyudi[b.kto].pristrastie], [["про зверя и кромку сгущает"], undefined]);
+  // выгораживает: своего не называет, а беду на кромке всё равно сгущает; видит знамения: «беда — это знак»
+  const c = sPristrastiem("vygorazhivaet"), svoy = seat(c.m, c.post)!.pomoshchniki[0]!;
+  datChertu(c.m, c.kto, "boitsya_lesa");
+  const cz = reshil(c.m, oKromke, svoy, [svoy, c.kto]), cs = (dokladOf(c.m, c.kto), sledDoklada(c.m, cz));
+  assert.deepEqual([slovo(cs.text), /решал один из наших/.test(cs.text), cs.poTeme, cs.iGlavnoe], [naShag(c.m, c.kto, cz, 1), true, "kromka", true]);
+  const g = sPristrastiem("znameniya");
+  datChertu(g.m, g.kto, "boitsya_lesa");
+  const gz = reshil(g.m, oKromke, g.kto), gs = (dokladOf(g.m, g.kto), sledDoklada(g.m, gz));
+  assert.match(gs.text, new RegExp(`; ${naShag(g.m, g.kto, gz, 1)} — это знак: `));
+  assert.deepEqual([gs.poTeme, gs.iGlavnoe], ["kromka", true]);
+  // приукрашивает: своё дело темы добрым не называет — меру беды в деле темы оно не трогает
+  const e = sPristrastiem("priukrashivaet");
+  datChertu(e.m, e.kto, "boitsya_lesa");
+  const ez = reshil(e.m, oKromke, e.kto), es = (dokladOf(e.m, e.kto), sledDoklada(e.m, ez));
+  assert.deepEqual([slovo(es.text), es.poTeme, es.iGlavnoe], [naShag(e.m, e.kto, ez, 1), "kromka", undefined]);
+  // прячет — раньше всех: спрятанную строку искажать нечего
+  const d = sPristrastiem("pryachet"), sebeNaKromke = { card: oKromke.card, i: oKromke.i };
+  datChertu(d.m, d.kto, "boitsya_lesa");
+  d.m.ramka.nakazy.length = 0;
+  const dz = reshil(d.m, sebe(), d.kto), dk = reshil(d.m, sebeNaKromke, d.kto), dd = dokladOf(d.m, d.kto)!;
+  assert.deepEqual([dd.umolchal, dd.stroki.map((x) => x.zapis), d.m.sledy.find((s) => s.zapis === dz && s.pogas)!.pochemu], [[dz], [dk], "умолчал: прячет"]);
+});
+
+test("спрятанная строка места в докладе не занимает (И37б3): на её место встаёт следующее по тяжести дело — и у «прячет», и когда «преуменьшает» счёл запись мелочью", () => {
+  // преуменьшает: беда — «убыток», убыток — мелочь, о ней ни слова; вторая строка — следующее дело
+  const a = sPristrastiem("preumenshaet");
+  resetBalance(); navernyaka();
+  chelovek(a.m, a.kto).natura!.signs.obshchitelnost = 0;
+  const aBeda = reshil(a.m, beda(), a.kto), aMeloch = reshil(a.m, ubytok(), a.kto), aDobro = reshil(a.m, dobro(), a.kto), ad = dokladOf(a.m, a.kto)!;
+  assert.deepEqual([ad.strokDo, ad.stroki.map((x) => [x.zapis, slovo(x.text)]), ad.umolchal], [2, [[aBeda, "убыток"], [aDobro, "к добру"]], [aMeloch]]);
+  // прячет: убыток, спрятанный пустяк, чужой пустяк — две строки: спрятанное пропущено, на его место встал чужой пустяк. Доклад той же длины
+  const p = sPristrastiem("pryachet");
+  resetBalance(); navernyaka();
+  chelovek(p.m, p.kto).natura!.signs.obshchitelnost = 0;
+  const pustyak = variant((o, v) => odnoPole(o, "faktura") && chistyy(v), "peresechenie");
+  const chuzhoy = reshil(p.m, pustyak, p.drugoy, [p.drugoy, p.kto]), spryatano = reshil(p.m, sebe(), p.kto), ubytochnoe = reshil(p.m, ubytok(), p.drugoy, [p.drugoy, p.kto]);
+  assert.deepEqual([chuzhoy, spryatano].map((z) => ushcherbSlovo(p.m, p.kto, z)), ["пустяк", "пустяк"], "при равной тяжести своё — первым: спрятанное вошло бы второй строкой");
+  const pd = dokladOf(p.m, p.kto)!;
+  assert.deepEqual([pd.strokDo, pd.stroki.map((x) => x.zapis), pd.umolchal], [2, [ubytochnoe, chuzhoy], [spryatano]]);
+  // «умолчал» лежит погасшим следом — ясный след о спрятанном вскрывает «прячет», как прежде
+  dostavit(p.m, rovno(p.m, { kanal: "vid", o: p.kto, zapis: spryatano, yasnost: "yasno" }));
+  assert.deepEqual(vskrytPristrastiya(p.m), [{ kto: p.kto, pristrastie: "pryachet" }]);
+});
+
+test("пристрастие по теме — находка (И37б3): «Копейка к копейке» у советников ложится реже — ручкой; черту из ядра человека и остальных людей правило не трогает", () => {
+  const semena = Array.from({ length: 10 }, (_, i) => `мерка-${i + 1}`);
+  const uSoveta = (dolya: number): number => {
+    B.marka.redkoUSoveta = dolya;
+    return semena.reduce((n, semya) => { const m = startMarka(semya); return n + m.sovet.filter((s) => portretOf(m, s.kto!).voice.poTeme.some((x) => x.from === "Копейка к копейке")).length; }, 0);
+  };
+  const nikomu = uSoveta(0), kakUVsekh = uSoveta(1);
+  resetBalance();
+  const poUmolchaniyu = uSoveta(B.marka.redkoUSoveta);
+  assert.equal(nikomu, 0);
+  assert.ok(kakUVsekh > poUmolchaniyu && poUmolchaniyu > 0 && poUmolchaniyu * 2 <= kakUVsekh, `реже: ${poUmolchaniyu} из ${kakUVsekh}`);
+  // воевода — «Копейка к копейке» в ядре: черта у него и при нулевой доле
+  B.marka.redkoUSoveta = 0;
+  const m = startMarka("ледоход"), sYadrom = Object.values(m.lyudi).filter((x) => x.yadro?.cherty.includes("kopeyka_k_kopeyke"));
+  assert.ok(sYadrom.length > 0 && sYadrom.every((x) => portretOf(m, x.id).voice.poTeme.some((y) => y.tema === "zapasy")));
 });
 
 test("«Посидеть с людьми» (И37б2): не больше трёх самых свежих следов молвы места, при равной свежести — яснее; остальная молва лежит дальше", () => {
