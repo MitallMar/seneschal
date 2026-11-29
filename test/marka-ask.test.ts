@@ -19,7 +19,7 @@ const card = (n: number) => DECK.find((c) => c.n === n)!;
 function vseUsloviya(): Cond[] {
   const out: Cond[] = [], push = (list?: Usl[]) => out.push(...flatConds(list ?? []));
   for (const c of DECK) {
-    push(c.usl); push(c.vysheUsl); push((c.ves ?? []).map((x) => x.esli)); push((c.povody ?? []).map((x) => x.usl));
+    push(c.usl); push(c.vysheUsl); push((c.ves ?? []).flatMap((x) => (x.esli ? [x.esli] : []))); push((c.povody ?? []).map((x) => x.usl));
     for (const v of c.variants) for (const o of v.outcome.otlozhen ?? []) push(o.esli);
   }
   for (const t of THREAD_DEFS) for (const s of t.steps) { push(s.usl?.vverkh); push(s.usl?.stop); push(s.usl?.vniz); }

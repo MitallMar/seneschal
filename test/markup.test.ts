@@ -62,7 +62,7 @@ const checkCond = (c: Cond, at: string, slots?: string[]): void => {
   if (list && c.slovo) assert.ok(list.includes(c.slovo), `${at}: слова «${c.slovo}» нет в описи`);
 };
 const cardConds = (c: DeckCard): Cond[] => [
-  ...flatConds(c.usl), ...(c.vysheUsl ?? []), ...(c.ves ?? []).map((w) => w.esli), ...c.variants.flatMap((v) => (v.outcome.otlozhen ?? []).flatMap((o) => flatConds(o.esli))),
+  ...flatConds(c.usl), ...(c.vysheUsl ?? []), ...(c.ves ?? []).flatMap((w) => (w.esli ? [w.esli] : [])), ...c.variants.flatMap((v) => (v.outcome.otlozhen ?? []).flatMap((o) => flatConds(o.esli))),
 ];
 const stepConds = (): { at: string; c: Cond }[] => THREAD_DEFS.flatMap((t) => t.steps.flatMap((s) =>
   [...(s.usl?.vverkh ?? []), ...(s.usl?.stop ?? []), ...(s.usl?.vniz ?? [])].map((c) => ({ at: `${t.id}, «${s.name}»`, c }))));

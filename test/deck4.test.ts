@@ -13,12 +13,13 @@ import { neZhdyot, pravoKartochki, znakKartochki } from "../src/data/marka/razme
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, dvorById, seat, type Marka, type PersonId } from "../src/sim/marka/state";
-import { zapisat } from "../src/sim/marka/journal";
+import { zapis, zapisat } from "../src/sim/marka/journal";
 import { estCherta, rodstvo } from "../src/sim/marka/people";
 import { postavit } from "../src/sim/marka/cast";
 import { primenit } from "../src/sim/marka/outcome";
 import { sTekstom } from "../src/sim/marka/events";
 import { sozrevaet } from "../src/sim/marka/collect";
+import { khozyainPrava, reshitSamo } from "../src/sim/marka/resolve";
 
 afterEach(() => resetBalance());
 
@@ -97,10 +98,10 @@ test("четвёртая пачка: поля исхода по ответам �
   // 173: часовня на ступень вверх — к покосу; жетон «жрец к покосу» карточка не трогает; 158 «Знамение» после неё — реже
   assert.deepEqual(out(173, 1).otlozhen![0], { esli: [], srok: "к покосу", text: "к покосу часовня на ступень вверх", pole: { mesto: { mesto: "chasovnya", v: 1 } } });
   assert.ok(card(173).variants.every((v) => !v.outcome.zheton && !v.outcome.zhetonHod));
-  assert.deepEqual(cardById("znamenie").ves!.map((x) => [x.esli.rod, x.esli.chto, x.esli.card, x.v]), [["bylo", "kartochka", "obruch_na_kolokol", -1]]);
-  // 168 не ждёт волны пришлых: повод — старожил в годах и случай; в месяц волны — весом чаще
+  assert.deepEqual(cardById("znamenie").ves!.map((x) => [x.esli?.rod, x.esli?.chto, x.esli?.card, x.v]), [["bylo", "kartochka", "obruch_na_kolokol", -1]]);
+  // 168 не ждёт волны пришлых: повод — старожил в годах и случай; сама по себе — реже (И39а), в месяц волны — весом чаще
   assert.ok(!flatConds(card(168).usl).some((x) => x.rod === "dvor"));
-  assert.deepEqual(card(168).ves!.map((x) => [x.esli.rod, x.esli.chto, x.v]), [["dvor", "volna", 1]]);
+  assert.deepEqual(card(168).ves!.map((x) => [x.esli?.rod, x.esli?.chto, x.v]), [[undefined, undefined, -1], ["dvor", "volna", 1]]);
   // слова исходов: срок «к покосу», слава «здесь принимают», жетон «место гостю»
   assert.deepEqual([DEFER_TERMS["к покосу"], FAME_WORDS["здесь принимают"], DECK_TOKENS["место гостю"]], [{ pora: "mezhen" }, "prinimayut", "mesto_gostyu"]);
   assert.equal(out(175, 1).zheton, "место гостю");
@@ -195,4 +196,70 @@ test("повод «по случаю» — случай даёт сборщик:
   const s3 = { n: 0 }, legli3 = new Set<number>();
   for (let i = 0; i < 20; i++) for (const ev of sozrevaet(m3, new Rng(`п/${i}`), { mesta: ["zamok"], vne: [], delo: "doma_v_zamke" }, s3, () => false).sobytiya) legli3.add(ev.card.n);
   assert.equal(legli3.has(173), false);
+});
+
+// ---------- ответы автора на вопросы И39 (задача И39а; koloda.md, раздел 15) ----------
+test("И39а: находкам и вестям — вес «реже» без условия; ступени нитей не тронуты; сборщик читает вес без условия", () => {
+  const rezhe = FOURTH.filter((c) => c.ves?.some((x) => !x.esli && x.v === -1)).map((c) => c.n);
+  assert.deepEqual(rezhe, [166, 168, 172, 175]);
+  for (const n of [167, 169, 173, 174, 176]) assert.equal(card(n).ves, undefined, `${n}: ступень нити — как есть`);
+  // вес без условия во всей колоде — только у этих четырёх
+  assert.deepEqual(DECK.filter((c) => c.ves?.some((x) => !x.esli)).map((c) => c.n), rezhe);
+  // сборщик: у «Двойни» в причинах веса — «вес карточки ×0,5»
+  const m = startMarka("ледоход"), schyot = { n: 0 }, vesa: string[] = [];
+  for (let i = 0; i < 12 && !vesa.length; i++) {
+    for (const ev of sozrevaet(m, new Rng(`в/${i}`), { mesta: ["zamok"], vne: [], delo: "doma_v_zamke" }, schyot, () => false).sobytiya) if (ev.card.n === 172) vesa.push(...ev.ves.pochemu);
+  }
+  assert.ok(vesa.includes(`вес карточки ×${String(1 - B.marka.vesKartochki).replace(".", ",")}`), vesa.join("; "));
+});
+
+test("И39а: 164, 165 и 170 ложатся без Сенешаля — в поводе его нет; дело стола решает хозяин права, найм на тын — на стол", () => {
+  for (const n of [164, 165, 170]) assert.ok(!flatConds(card(n).usl).some((x) => x.rod === "seneschal"), `${n}: повод без Сенешаля`);
+  // Сенешаль в замке, событие — у перевоза, в нижней, в корчме
+  const m = startMarka("ледоход"), nizh = sovetnik(m, "starosta", "nizhnyaya"), verkh = sovetnik(m, "starosta", "verkhnyaya");
+  assert.equal(m.seneschal.gde, "zamok");
+  // староста нижней — сам глава двора: жребий может поставить его спасителем или отцом, тогда на свой слот он не встаёт — берём жребий, где карточка сошлась
+  const postav = (n: number, extra = {}) => {
+    for (let i = 0; i < 10; i++) { const r = postavit(m, card(n), new Rng(`к/${n}/${i}`), n, extra); if ("ev" in r) return r.ev; }
+    throw new Error(`${n}: карточка не встала на роли`);
+  };
+  const les = postav(164), polynya = postav(165), artel = postav(170, { bezMesyatsev: true });
+  assert.deepEqual([les.gde, polynya.gde, artel.gde, les.stol && polynya.stol && artel.stol], ["perevoz", "nizhnyaya", "korchma", true]);
+  assert.deepEqual([khozyainPrava(m, les)?.pravo.id, khozyainPrava(m, les)?.kto], ["naryad", nizh]);
+  assert.deepEqual([khozyainPrava(m, polynya)?.pravo.id, khozyainPrava(m, polynya)?.kto], ["traty", nizh]);
+  assert.deepEqual([khozyainPrava(m, artel)?.pravo.id, khozyainPrava(m, artel)?.kto], ["traty", verkh]);
+  // «Лес по воде»: наряд — «сам»: староста нижней решает скрыто, Сенешаль узнает по следу
+  const r1 = reshitSamo(m, les, false), z1 = zapis(m, r1.zapis);
+  assert.deepEqual([r1.itog, z1.reshal, z1.vidimost], ["sami", { kto: "chelovek", id: nizh }, "skryto"]);
+  assert.match(z1.text!, /решил по праву «наряд мужиков/);
+  // «Артель в корчме»: решает староста верхней; найм на тын — большая трата, крупное — несёт на стол
+  const r3 = reshitSamo(m, artel, false), z3 = zapis(m, r3.zapis);
+  if (r3.itog === "sami") assert.deepEqual(z3.reshal, { kto: "chelovek", id: verkh });
+  else { assert.equal(r3.itog, "na_stol"); assert.match(z3.text!, /несёт на стол/); }
+  assert.equal(out(170, 1).serebro, -2);
+  // «позвать к своему столу» без Сенешаля: стол — его; староста отметил человека от себя — добро помнят старосте, у стола Сенешаля никого
+  const m2 = startMarka("ледоход"), st = sovetnik(m2, "starosta", "nizhnyaya"), muzhik = m2.dvory[3].glava!, otets = m2.dvory[5].glava!;
+  const s = zapisat(m2, { chto: { rod: "bez_kartochki", vid: "test" }, reshal: { kto: "chelovek", id: st }, vidimost: "skryto" });
+  primenit(m2, out(165, 1), { card: card(165), roli: { "мужик": [muzhik], "староста": [st], "отец": [otets] }, reshal: { kto: "chelovek", id: st }, rng: new Rng("т") }, s);
+  assert.deepEqual(m2.ramka.uStola, []);
+  assert.ok(m2.pamyat.some((x) => x.u === muzhik && x.kto === st && x.znak === "dobro") && !m2.pamyat.some((x) => x.kto === m2.seneschal.kto));
+});
+
+test("И39а: строка «дальше» на 173 — у всех трёх радостей двора: 165, 168, 172", () => {
+  assert.deepEqual(DECK.filter((c) => c.dalshe.some((d) => d.card === "obruch_na_kolokol")).map((c) => c.n), [165, 168, 172]);
+});
+
+test("И39а: «к кому» в первых трёх пачках — где исход называет второго человека карточки, он стоит слотом k; обида не ложится на того, кто решал", () => {
+  const stroki = DECK.filter((c) => c.n <= 163).flatMap((c) => c.variants.flatMap((v, i) => (v.outcome.otnosheniya ?? []).filter((r) => r.k).map((r) => `${c.n}.${i + 1}: ${r.kto} ${r.v > 0 ? "+" : "−"} ${r.k}`)));
+  assert.deepEqual(stroki, [
+    "32.2: {рыбак} − меченый", "59.3: {десятник} + староста", "63.1: {староста} − десятник", "70.1: {ключник} − помощник", "82.2: советник − помощник",
+    "89.2: {муж} − хозяин нити", "91.2: {старый_товарищ} − пришлый", "93.2: {десятник} − пришлый", "126.1: {семья} − доносчица", "150.1: {староста} − десятник",
+  ]);
+  // второй человек — слот своей карточки
+  for (const c of DECK) for (const v of c.variants) for (const r of v.outcome.otnosheniya ?? []) if (r.k) assert.ok(c.who.some((w) => w.slot === r.k), `${c.n}: слот «${r.k}»`);
+  // 150.1 «Взять мерина у старосты» решил Сенешаль: староста помнит обиду десятнику, а не Сенешалю
+  const m = startMarka("ледоход"), st = sovetnik(m, "starosta", "nizhnyaya"), des = sovetnik(m, "desyatnik");
+  const s = zapisat(m, { chto: { rod: "bez_kartochki", vid: "test" }, reshal: { kto: "igrok" }, vidimost: "na_vidu" });
+  primenit(m, out(150, 1), { card: card(150), roli: { "староста": [st], "десятник": [des] }, reshal: { kto: "igrok" }, rng: new Rng("т") }, s);
+  assert.deepEqual(m.pamyat.map((x) => [x.u, x.kto, x.znak]), [[st, des, "obida"]]);
 });
