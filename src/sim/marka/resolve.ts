@@ -176,6 +176,8 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
   if (ev.stol && ev.card.outside) {
     return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, "na_vidu", undefined, "Сенешаль не взял — прошло мимо"), ...net };
   }
+  // «сам займусь» — ответ на вопрос права: дело идёт к Сенешалю, что бы ни стояло в рамке
+  if (koMne(m, ev.card)) return { ev, itog: "na_stol", zapis: naStol(m, ev, "pravo", "Сенешаль взял это дело на себя"), ...net };
   // дело стола без Сенешаля: хозяин права на такое дело — по ступени права в рамке
   if (ev.stol) {
     const kh = khozyainPrava(m, ev), reshaet = kh ? naMeste(m, kh.kto) : undefined;
@@ -183,8 +185,6 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
     const pravo = kh.pravo;
     if (!reshaet) return { ev, itog: "na_stol", zapis: naStol(m, ev, vOkne ? "okno" : "pravo", `дело ждёт Сенешаля: хозяина права «${pravo.name}» нет на месте`), ...net };
     razvernut(m, reshaet);
-    // «сам займусь» — ответ на вопрос права: дело идёт к Сенешалю, что бы ни стояло в рамке
-    if (koMne(m, ev.card)) return { ev, itog: "na_stol", zapis: naStol(m, ev, "pravo", "Сенешаль взял это дело на себя", undefined, [], reshaet), ...net };
     const r = vybratPoVesam(m, reshaet, ev.card, ryad(m, ev, "советник"), c);
     // «делай» — разрешение на это дело; без него — по ступени права: несёт на стол, а если желание перевесило «правило» — делает сам и прячет (25.1)
     const pozvoleno = razresheno(m, reshaet, ev.card), naStolPoPravu = !pozvoleno && nesyotNaStol(m, pravo, r.vybor), oslushalsya = naStolPoPravu && oslushaetsya(m, reshaet, r.vybor, c);
@@ -217,7 +217,8 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
     pobedil = poSile[0]; text = `не сошлись: ${khotyat}; ${poRodu(m, pobedil.id, "продавил", "продавила")} ${ktoSlovo(m, pobedil.id)}`;
   } else if (vybory.length > 1) text = "сошлись";
   // советник в своём деле тратит казну по праву трат: крупное — на стол
-  const kStolu = !!seatOf(m, pobedil.id) && trataNaStol(m, pobedil.r.vybor), mimoStola = kStolu && oslushaetsya(m, pobedil.id, pobedil.r.vybor, c);
+  // крупная трата — на стол, если Сенешаль не позволил это дело ответом «делай»
+  const kStolu = !!seatOf(m, pobedil.id) && trataNaStol(m, pobedil.r.vybor) && !razresheno(m, pobedil.id, ev.card), mimoStola = kStolu && oslushaetsya(m, pobedil.id, pobedil.r.vybor, c);
   if (kStolu && !mimoStola) {
     return { ev, itog: "na_stol", zapis: naStol(m, ev, "pravo", `${ktoSlovo(m, pobedil.id)} несёт на стол: крупная трата — по праву трат это решает Сенешаль`, { o: pobedil.r.vybor }, [], pobedil.id), ...net };
   }

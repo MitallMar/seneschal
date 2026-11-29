@@ -4,6 +4,7 @@
 import type { DealId } from "../../data/deck";
 import { TRUST_STEPS, type SideId, type Trust } from "../../data/marka/sides";
 import { tokenDef, type TokenId } from "../../data/marka/tokens";
+import { GOD, type Pora } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import type { Marka, PlanDela, Ref, Zheton } from "./state";
 import { zapisat } from "./journal";
@@ -42,10 +43,12 @@ export function obmenyat(m: Marka, v: ObmenVopros, otvet: ObmenOtvet): Ref | nul
     if (!tsena.khvatilo) { m.zhurnal.pop(); return null; }
     per.push(tsena);
   } else {
-    const vid = VSTRECHNOE[v.storona] ?? "dolg_derevne", def = tokenDef(vid), dolg = vid === "dolg_derevne";
+    const vid = VSTRECHNOE[v.storona] ?? "dolg_derevne", def = tokenDef(vid), dolg = vid === "dolg_derevne", pora: Pora = dolg ? "torg" : "mezhen";
+    // пора срока в этом году уже прошла — срок на будущий год
+    const god = GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1;
     const z: Zheton = {
       id: ++m.schyot.zhetony, vid, chto: def.name, komu: { storona: v.storona }, polozhil: "igrok", slovo: def.slovo, zakryt: def.zakryt, sryv: def.sryv, sostoyanie: "lezhit", otkuda: n,
-      srok: { god: m.vremya.god, pora: dolg ? "torg" : "mezhen", ...(def.srokKak ? { kak: def.srokKak } : {}) }, ...(dolg ? { nado: { [otvet.chto]: v.vstrechnoe } } : {}),
+      srok: { god, pora, ...(def.srokKak ? { kak: def.srokKak } : {}) }, ...(dolg ? { nado: { [otvet.chto]: v.vstrechnoe } } : {}),
     };
     m.zhetony.push(z);
     per.push({ stroka: 18, text: `встречное: жетон «${def.name}» — ${dolg ? `вернуть ${v.vstrechnoe} ${chto.mera} к торгу` : "руки на покос в межень"}` });

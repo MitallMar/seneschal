@@ -114,7 +114,9 @@ function sovet(m: Marka, igrok: Igrok, schyot: { n: number }): KhronikaSobraniya
     if (soshlis(s)) { out.soshlis.push(soshlisSami(m, s)); continue; }
     out.spory.push(rassudit(s)); byudzhet--;
   }
-  for (const r of voprosyPrava(out.repliki)) {
+  // о деле, что уже решено на этом же собрании, не спрашивают
+  const resheno = new Set([...out.spory.map((x) => x.spor.ev.card.id), ...out.soshlis.map((x) => x.ev.card.id)]);
+  for (const r of voprosyPrava(out.repliki).filter((x) => !resheno.has(x.card!))) {
     if (byudzhet <= 0) break;
     const card = cardById(r.card!), v = { kto: r.kto, card, variant: r.variant!, pravo: pravoDef(r.pravo!), otsenki: otsenit(m, sen, card, { card }) };
     out.voprosy.push(otvetitNaVopros(m, v, sv.voprosPrava(m, shag, v))); byudzhet--;

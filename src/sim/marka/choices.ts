@@ -18,7 +18,7 @@ import type { RamkaOtvet } from "./ramka";
 export interface VyborShaga { epizod?: string; variant?: string; podkhod?: string; stroka: number }
 // proverit — кого пометить «проверить» в конце месяца: имена, службы или должности.
 // Собрание и рамка (И37в): spory — «спор: Карточка = за кого | третий: вариант | сами | отложить»; prava — «право: Карточка = делай | не делай | покажи | сам»;
-// ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто за кем» («- за кем» — снять), «к столу: кто», «от стола: кто»,
+// ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто = за кем» («- = за кем» — снять), «к столу: кто», «от стола: кто»,
 // «права: право = ступень», «сдвинуть: жетон»; dolzhnik — «должник: простить | взыскать»; oslushnik — «ослушник: простить | выговор | право»;
 // obmen — «обмен D: сено | хлеб | -», после точки с запятой — «без встречного».
 export interface StrokaVybora { klyuch: string; chto: string; stroka: number }
@@ -176,8 +176,8 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
           const komu = kto(levo, x.stroka), nakaz = pravo === "-" ? null : NAKAZY.find((n) => pokhozhe(n.name, pravo ?? ""))?.id;
           if (komu && nakaz !== undefined) (out.nakazy ??= []).push({ komu, nakaz }); else if (komu) neSrabotalo(x.stroka, `наказа «${pravo}» в словаре нет`);
         } else if (x.klyuch === "надзор") {
-          const [smotrit, zaKem] = x.chto.split(/\s+за\s+/).map((y) => y.trim()), za = zaKem ? kto(zaKem, x.stroka) : undefined, nadziratel = smotrit && smotrit !== "-" ? kto(smotrit, x.stroka) : undefined;
-          if (za && (nadziratel || smotrit === "-")) (out.nadzor ??= []).push({ za, ...(nadziratel ? { kto: nadziratel } : {}) });
+          const za = pravo ? kto(pravo, x.stroka) : undefined, nadziratel = levo && levo !== "-" ? kto(levo, x.stroka) : undefined;
+          if (za && (nadziratel || levo === "-")) (out.nadzor ??= []).push({ za, ...(nadziratel ? { kto: nadziratel } : {}) });
         } else if (x.klyuch === "к столу" || x.klyuch === "от стола") {
           const lyudi = x.chto.split(",").map((y) => kto(y.trim(), x.stroka)).filter((y): y is PersonId => !!y);
           if (x.klyuch === "к столу") out.kStolu = [...(out.kStolu ?? []), ...lyudi]; else out.otStola = [...(out.otStola ?? []), ...lyudi];

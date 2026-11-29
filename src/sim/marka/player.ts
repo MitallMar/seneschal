@@ -16,6 +16,7 @@ import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
 import { NAKAZY, type NakazId } from "../../data/marka/ramka";
+import { STATE_WORDS } from "../../data/conditions";
 import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
@@ -147,8 +148,11 @@ export function sovetAvtomata(): SovetIgroka {
     dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
     obmen(m, _shag, v) {
+      // пока прежний долг этой стороне лежит на дорожке, второй раз не просит
+      if (m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === v.storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"))) return null;
       const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
-      return nuzhno.slovo > 0 && v.doverie !== "terpyat" ? { chto: nuzhno.chto } : null;
+      // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
+      return nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat") ? { chto: nuzhno.chto } : null;
     },
   };
 }

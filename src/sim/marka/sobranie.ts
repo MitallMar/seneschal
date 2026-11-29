@@ -81,8 +81,9 @@ function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
     if (!r.da || !card.variants.length) continue;
     const o = luchshiy(otsenit(m, kto, card, { card }));
     // его вариант выходит за его право или стоит крупной траты — просит; иначе говорит, что сделает сам
-    const zaPravom = (!!r.pravo && nesyotNaStol(m, r.pravo, o)) || trataNaStol(m, o), stroka = strokaVarianta(t.stroki.predlagaet, card, o);
-    if (zaPravom) return { poz: "prosit", card, o, ...(r.pravo ? { pravo: r.pravo } : {}) };
+    // право, за которое вариант выходит: право на такое дело — или право трат, когда трата крупная
+    const poPravu = !!r.pravo && nesyotNaStol(m, r.pravo, o), zaPravom = poPravu || trataNaStol(m, o), stroka = strokaVarianta(t.stroki.predlagaet, card, o);
+    if (zaPravom) return { poz: "prosit", card, o, pravo: poPravu ? r.pravo! : pravoDef("traty") };
     if (stroka) return { poz: "predlagaet", card, o, stroka };
   }
   // своей карточки нет: успокаивает смелый, вольный, тот, кто преуменьшает, приукрашивает — и тот, кто знает больше, чем говорит: прячет или спрятал запас
