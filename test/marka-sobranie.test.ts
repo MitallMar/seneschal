@@ -484,7 +484,14 @@ test("сошлись сами: итог объявлен — Сенешаль с
   const itog = pereshitSoshlis(m, s, 0, igrok(), shag(m)), z = zapis(m, itog.zapis);
   assert.deepEqual([itog.otvet, itog.protivSoveta, itog.bezVesa, m.avtoritet, z.vybor!.i, z.vidimost, z.metki.includes("против совета")], [{ kak: "pereshit", i: 0 }, true, false, avt - B.marka.avtProtivSoveta, 0, "na_vidu", true]);
   assert.match(z.text!, /сошлись на «Ехать с одним конным» — Сенешаль перерешил/);
-  assert.deepEqual([pamyat(m, des, "obida"), pamyat(m, st, "obida")], [1, 1]);
+  // поправка сверху (И37в3): обида и «Продавили» — только гордым, честолюбивым и вспыльчивым; запись «Сенешаль перерешил при всех» зовёт 67, но не 147
+  const zapisi = m.zhurnal.filter((x) => x.chto.rod === "bez_kartochki" && x.chto.vid === "seneshal_pereshil");
+  assert.deepEqual([zapisi.length, zapisi.every((x) => x.metki.length === 1 && /спор решили против него/.test(x.metki[0])), m.zhurnal.some((x) => x.chto.rod === "bez_kartochki" && x.chto.vid === "spor_proigran")], [2, true, false]);
+  assert.deepEqual([pamyat(m, des, "obida"), pamyat(m, st, "obida")], [des, st].map((id) => Number(itog.prodavleny.includes(id))));
+  const mg = startMarka("ледоход"), sg = spor(mg, 3, 3), gordyy = sg.storony[0].kto;
+  razvernut(mg, gordyy).signs.gordost = 4; razvernut(mg, sg.storony[1].kto).signs.gordost = 0; razvernut(mg, sg.storony[1].kto).signs.chestolyubie = 0; razvernut(mg, sg.storony[1].kto).signs.terpenie = 0;
+  const ig = pereshitSoshlis(mg, sg, 0, igrok(), shag(mg));
+  assert.deepEqual([ig.prodavleny, pamyat(mg, gordyy, "obida"), pamyat(mg, sg.storony[1].kto, "obida")], [[gordyy], 1, 0]);
   // авторитета нет — слово без веса: продавлены оба
   const m2 = startMarka("ледоход"), s2 = spor(m2, 3, 3);
   m2.avtoritet = 0;
@@ -523,11 +530,28 @@ test("вопрос права — по характеру и «заодно» б
   // характер: осторожная ключница о крупном спрашивает и в своём праве «сам»; смелая — нет
   const m = startMarka("ледоход"), mesto = seat(m, "klyuchnik")!, klyuch = mesto.kto!, khleb = voiceTopic("khleb_vprityk"), signs = razvernut(m, klyuch).signs;
   B.marka.golosRamka = 0;
-  signs.smelost = -3; signs.poryadok = 3;
+  const cherty = razvernut(m, klyuch).traits, bezChert = () => { for (const id of ["privyk_podchinyatsya", "shapku_ne_lomaet"]) { const i = cherty.findIndex((x) => x.id === id); if (i >= 0) cherty.splice(i, 1); } };
+  bezChert(); signs.smelost = -3; signs.poryadok = 3;
   const ostorozhna = replika(m, khleb, mesto, klyuch);
   assert.deepEqual([ostorozhna.poz, ostorozhna.povod, ostorozhna.pravo, m.ramka.prava.vydacha], ["prosit", "kharakter", "vydacha", "sam"]);
-  signs.smelost = 3; signs.poryadok = -3;
+  // «Шапку не ломает» не спрашивает никогда; один полюс порядка — не повод; «Привык подчиняться» — спрашивает (И37в3)
+  datChertu(m, klyuch, "shapku_ne_lomaet");
   assert.equal(replika(m, khleb, mesto, klyuch).poz, "predlagaet");
+  bezChert(); signs.smelost = 0; signs.poryadok = 3;
+  assert.equal(replika(m, khleb, mesto, klyuch).poz, "predlagaet");
+  datChertu(m, klyuch, "privyk_podchinyatsya"); signs.smelost = 0; signs.poryadok = 3;
+  assert.equal(replika(m, khleb, mesto, klyuch).povod, "kharakter");
+  bezChert(); signs.smelost = 3; signs.poryadok = -3;
+  assert.equal(replika(m, khleb, mesto, klyuch).poz, "predlagaet");
+  // второе право: «Трава в пояс» в таблице нет — лишек сена деревенский
+  assert.deepEqual([PRAVO2.trava_v_poyas, Object.keys(PRAVO2).length, Object.values(PRAVO2).flatMap((x) => Object.keys(x)).length], [undefined, 12, 15]);
+  // «конь пал — занятый» — ветвь только при занятом коне; автомат при «заодно» просит без встречного, когда вернуть будет нечем
+  assert.equal(cardById("kon_zakhromal").variants[0].outcome.otlozhen![0].vetvi![2].tolko, "kon_zanyat");
+  const mz = startMarka("ледоход");
+  mz.storony.nizhnyaya = "zaodno"; mz.khozyaystvo.seno = 0; mz.khozyaystvo.khleb = 9999;
+  assert.deepEqual(sovetAvtomata().obmen(mz, shag(mz), obmenVopros(mz, "nizhnyaya")!), { chto: "seno", bezVstrechnogo: true });
+  mz.storony.nizhnyaya = "ladyat";
+  assert.deepEqual(sovetAvtomata().obmen(mz, shag(mz), obmenVopros(mz, "nizhnyaya")!), { chto: "seno" });
   // «заодно» без встречного — даром, но шаг мелкого счёта доверия вниз
   m.storony.nizhnyaya = "zaodno";
   const v = obmenVopros(m, "nizhnyaya")!, avt = m.avtoritet, zhetonov = m.zhetony.length, n = obmenyat(m, v, { chto: "seno", bezVstrechnogo: true })!;

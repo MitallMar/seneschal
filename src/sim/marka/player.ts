@@ -20,7 +20,7 @@ import { STATE_WORDS } from "../../data/conditions";
 import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
-import { mesyatsevDoSroka, zapasSlovo } from "./derive";
+import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
 import { slovoVarianta } from "./weigh";
 import type { Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
@@ -177,7 +177,13 @@ export function sovetAvtomata(): SovetIgroka {
       if (m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === v.storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"))) return null;
       const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
       // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
-      return nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat") ? { chto: nuzhno.chto } : null;
+      if (!(nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat"))) return null;
+      // «заодно» — без встречного, когда встречное не по силам: вернуть к торгу будет нечем — того, о чём просит, «не хватит» и с взятым (И37в3)
+      // соседям встречное — руки на покос: не по силам, когда свободных рук на жетон нет
+      const ruk = Math.max(...DEREVNI.map((d) => rukiDerevni(m, d).svobodnykh));
+      const nechem = v.storona === "sosedi" ? ruk < B.marka.zhetonRuk : m.khozyaystvo[nuzhno.chto] + v.skolko < nuzhda(m, nuzhno.chto);
+      const nePoSilam = v.doverie === "zaodno" && v.bezVstrechnogo <= 0 && nechem;
+      return { chto: nuzhno.chto, ...(nePoSilam ? { bezVstrechnogo: true } : {}) };
     },
   };
 }

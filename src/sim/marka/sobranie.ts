@@ -78,6 +78,7 @@ const strokaVarianta = (stroki: VoiceLine[], card: DeckCard, o: Otsenka): VoiceL
   const svoi = stroki.filter((l) => l.card === card.id), variant = norm(o.variant.text);
   return svoi.find((l) => !!l.variant && norm(l.variant).split(" ").every((w) => variant.includes(w.slice(0, Math.max(3, w.length - 2))))) ?? svoi.find((l) => !l.variant);
 };
+const CHERTA_SPRASHIVAET = "privyk_podchinyatsya", CHERTA_NE_SPRASHIVAET = "shapku_ne_lomaet";
 interface Pozitsiya { poz: VoicePos; card?: DeckCard; o?: Otsenka; stroka?: VoiceLine; pravo?: PravoDef; povod?: PovodVoprosa }
 // Чужое право (И37в2): вариант трогает то, что по рамке за другим советником — или ни за кем: тогда это решает Сенешаль. О своём праве хозяин не спрашивает.
 function chuzhoePravo(s: Seat, card: DeckCard, i: number): PravoDef | undefined {
@@ -107,7 +108,9 @@ function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
       const chuzhoe = chuzhoePravo(s, card, o.i);
       if (chuzhoe) return { poz: "prosit", card, o, pravo: chuzhoe, povod: "chuzhoe" };
       // характер: кто привык подчиняться или осторожен, спрашивает о крупном и в своём праве; смелый и вольный — нет
-      const poslushen = isNotable(Math.max(0, signs.poryadok)) || isNotable(Math.max(0, -signs.smelost)), volen = isNotable(Math.max(0, signs.smelost)) || isNotable(Math.max(0, -signs.poryadok));
+      // спрашивает тот, у кого черта «Привык подчиняться», и заметно несмелый; один полюс порядка — не повод; «Шапку не ломает» не спрашивает никогда (И37в3)
+      const cherty = razvernut(m, kto).traits.map((x) => x.id), poslushen = cherty.includes(CHERTA_SPRASHIVAET) || isNotable(Math.max(0, -signs.smelost));
+      const volen = cherty.includes(CHERTA_NE_SPRASHIVAET) || isNotable(Math.max(0, signs.smelost)) || isNotable(Math.max(0, -signs.poryadok));
       if (krupnoe(o.variant.outcome) && poslushen && !volen) return { poz: "prosit", card, o, pravo: r.pravo ?? pravoDolzhnosti(s), povod: "kharakter" };
     }
     if (stroka) return { poz: "predlagaet", card, o, stroka };
