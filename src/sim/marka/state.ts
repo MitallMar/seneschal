@@ -93,11 +93,13 @@ export interface Ramka {
 }
 
 // ---------- 13. свои уши: свой человек Сенешаля и где он служит (svyazi.md, 27) ----------
-export interface Ukho { kto: PersonId; gde: EarPost; yasnost: "yasno" | "smutno" }
+// smotrit — Сенешаль велел присмотреть (146): за кем, до какого срока и с какой записи журнала; пока присмотр стоит, следы о том человеке идут своему человеку ясными.
+export interface Ukho { kto: PersonId; gde: EarPost; yasnost: "yasno" | "smutno"; smotrit?: { za: PersonId; do: Kogda; s: Ref } }
 
 // ---------- 15. силы: шкалы словом, представители и агенты — люди, сведения, ход месяца ----------
 // Сведение силы о марке: та же ссылка на журнал, что и след. То, что сила знала на старте, — без пути, ясности и записи.
-export interface SvedenieSily { fakt: string; yasnost?: SvedClarity; otkuda?: SvedPath; kogda?: Kogda; lozh?: true; s?: Ref }
+// tayna — это тайна Сенешаля, что утекла (svyazi.md, 18); vPuti — сведение ещё в дороге: kogda — когда дойдёт, до того сила его не знает.
+export interface SvedenieSily { fakt: string; yasnost?: SvedClarity; otkuda?: SvedPath; kogda?: Kogda; lozh?: true; s?: Ref; tayna?: SecretId; vPuti?: true }
 export interface SilaState {
   shkaly: Record<string, string>; lyudi: Record<string, PersonId>; agenty: PersonId[]; svedeniya: SvedenieSily[];
   khody: { n: number; kogda: Kogda; s: Ref }[]; khod?: { n: number; dekada: number };
@@ -143,7 +145,7 @@ export type ZapisChto =
   | { rod: "bez_kartochki"; vid: string };
 export type Reshal = { kto: "igrok" } | { kto: "chelovek"; id: PersonId } | { kto: "nikto" };
 export type Vidimost = "skryto" | "na_vidu" | "na_stole";
-// kto — люди на ролях: слот → люди. vybor — что выбрал и две-три главные гири. izmenilos — перемены по строкам описи. izZa — одна-три ссылки на прежние записи.
+// kto — люди на ролях: слот → люди. vybor — что выбрал (i — номер варианта карточки) и две-три главные гири. izmenilos — перемены по строкам описи. izZa — одна-три ссылки на прежние записи.
 // metki — слова повода, по которым запись находят условия «было раньше» без карточки: «наказан», «узнали», текст условия.
 // Отложенный исход (svyazi.md, 10.2): запись с условием и сроком. Что именно отложено, лежит в карточке — её вариант и номер строки otlozhen;
 // здесь — кто был на ролях, кто решал, с какого момента условие проверяется и до какого ждёт. s — запись журнала, где исход отложен.
@@ -153,15 +155,23 @@ export interface Otlozheno {
 }
 export interface Zapis {
   n: Ref; kogda: Kogda; gde?: DeckPlace | Outside; chto: ZapisChto; text?: string; kto: Record<string, PersonId[]>; reshal: Reshal;
-  vybor?: { variant: string; giri: { chto: string; v: number }[]; neozhidanno?: true; neSoshlis?: true };
+  vybor?: { variant: string; i?: number; giri: { chto: string; v: number }[]; neozhidanno?: true; neSoshlis?: true };
   izmenilos: { stroka: number; text: string }[]; izZa: Ref[]; vidimost: Vidimost; sledy: number[]; metki: string[];
 }
 
 // ---------- 22. следы: ссылка на запись журнала, канал, ясность, текст, где лежит, срок, дошёл ли ----------
-// nositel — у кого или где след лежит (svyazi.md, 13.1). iskazhenie — неверная деталь молвы: Сенешаль её не видит, пока не раскроет причину.
+// nositel — у кого или где след лежит (svyazi.md, 13.1). iskazhenie — неверная деталь молвы или доклада: Сенешаль её не видит, пока не раскроет причину;
+// nastoyashchiy — у навета: о ком след на самом деле (o — на кого повесили).
+// istochnik — откуда след (13.6): строка карточки, ступень нити, черта участника, знающий болтает, перемена на месте; сверх пяти — поле исхода «знание» и строка доклада.
+// nit — след о нити человека: два следа одной нити — об одном, даже когда записи журнала у нити нет (нить из предыстории). cherta — чья это строка: имя черты или полюса.
+// gde — у молвы: куда она уже дошла (13.5); nositel.mesto — где родилась. pereskaz — дошёл через второго своего человека: на шаг смутнее.
+// pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
+export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad";
 export interface Sled {
-  id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace }; o?: PersonId;
-  kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string }; pogas?: true;
+  id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
+  kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
+  istochnik: SledIstochnik; nit?: { u: PersonId; nit: ThreadId }; cherta?: string; gde?: (DeckPlace | Outside)[]; pereskaz?: true;
+  pochemu?: string; konets?: Kogda; raskryt?: true;
 }
 
 // ---------- 23. записи Сенешаля (svyazi.md, 14): что он знает ----------
@@ -170,12 +180,16 @@ export const ZNAKOMSTVA: { id: Znakomstvo; name: string }[] = [
   { id: "chuzhoy", name: "чужой" }, { id: "v_litso", name: "в лицо" }, { id: "znaet", name: "знает" }, { id: "znaet_khorosho", name: "знает хорошо" },
 ];
 // lyudi — знакомство словом и что раскрыто сверх него: скрытые черты, пристрастие доклада. Кого в списке нет — чужой.
+// vstrechi — сколько раз Сенешаль был с человеком в деле: по ним растёт знакомство (15.1); zamknulsyaDo — не тот подход: до этого срока следов о нём меньше (145).
 // Ссылок следа на запись журнала игрок не видит: связь открывает догадка или раскрытие. proverit — пометка игрока «проверить».
+// Догадка (15.2): stupen — насколько близко к правде, 1–3; naLozhnom — стоит на навете: указывает не на того (игрок этого не видит);
+// zaKem — догадка «за ним кто-то стоит»: ссылка раскрытой цепочки наружу (16.2).
+export interface Dogadka { id: number; o?: PersonId; sledy: number[]; text: string; kogda: Kogda; proverit?: true; stupen?: number; naLozhnom?: true; zaKem?: Ref }
 export interface Zapisi {
   sledy: { sled: number; otKogo?: PersonId; kogda: Kogda; proverit?: true }[];
-  dogadki: { id: number; o?: PersonId; sledy: number[]; text: string; kogda: Kogda; proverit?: true }[];
+  dogadki: Dogadka[];
   raskryto: Ref[];
-  lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true }>;
+  lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true; vstrechi?: number; zamknulsyaDo?: Kogda }>;
   mesta: Partial<Record<DeckPlace, Kogda>>;
   sily: Record<string, { stupen: string; kogda: Kogda }>;
   likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda };

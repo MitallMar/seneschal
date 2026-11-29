@@ -220,3 +220,5 @@ export const workDef = (id: string): WorkDef => {
   if (!w) throw new Error(`Нет работы ${id}`);
   return w;
 };
+// Места, что стоят на вехах испытания: острог и храм. Ступень вниз у такого места — удар по испытанию.
+export const MESTA_ISPYTANIYA: DeckPlace[] = ["zamok", "chasovnya"];

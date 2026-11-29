@@ -69,7 +69,11 @@ function poSlotu(m: Marka, slot: string, c: RoleCtx): PersonId[] {
   if (w.khozyain) return ids(m.niti.filter((n) => (c.nit ? n.nit === c.nit : n.idyot)).map((n) => n.u));
   if (slot === "держатель") return ids(m.niti.filter((n) => !c.nit || n.nit === c.nit).map((n) => n.derzhit));
   if (slot === "обиженный") return ids(m.pamyat.filter((x) => x.znak === "obida" && x.kto === m.seneschal.kto).map((x) => x.u));
-  if (slot === "свидетель") return ids(m.sledy.filter((s) => !s.pogas && !s.doshyol).map((s) => s.nositel.kto));
+  // свидетель — тот, кто принёс след о человеке, о котором дело; человек ещё не назван — любой, кто приносил следы (И37б)
+  if (slot === "свидетель") {
+    const oKom = c.roli?.["тот, о ком след"]?.[0];
+    return ids(m.zapisi.sledy.filter((x) => !!x.otKogo && (!oKom || m.sledy.find((s) => s.id === x.sled)?.o === oKom)).map((x) => x.otKogo)).filter((id) => id !== oKom);
+  }
   if (slot === "тот, о ком след") return ids(m.zapisi.sledy.map((x) => m.sledy.find((s) => s.id === x.sled)?.o));
   if (slot === "говорун") return ids(lyudi.filter((p) => p.natura && vDerevne(p) && isNotable(Math.max(0, polyus(p.natura.signs, "obshchitelnost+")))));
   if (w.holder) return ids(m.niti.map((n) => n.derzhit).filter((x) => x && m.likho.litsa.some((l) => l.kto === x && l.rol === w.holder)));

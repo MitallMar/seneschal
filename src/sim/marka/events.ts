@@ -6,6 +6,8 @@ import { DECK_PLACES, DOLZHNOSTI_PO_RODU, OUTSIDE, cardDecider } from "../../dat
 import type { Approach } from "../../data/types";
 import type { Derevnya } from "../../data/marka/people";
 import type { Gira, SlovoVarianta } from "./weigh";
+import type { Doklad } from "./doklad";
+import type { Predvestie } from "./znanie";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
 import { postSlovo } from "./derive";
 
@@ -19,13 +21,21 @@ export interface Sobytie {
 export type Itog = "igrok" | "sami" | "na_stol" | "ne_soshlis" | "mimo";
 export interface Razygrano { ev: Sobytie; itog: Itog; zapis: Ref; vOkne: boolean; vybran: boolean; slova?: { i: number; slovo: SlovoVarianta; tyaga: number }[]; podkhod?: Approach }
 // Отрезок: где Сенешаль и чем занят; что показало окно; что разыгралось; строки без выбора (ядро дела, отклик) — записями журнала; заметки сборщика.
+// sledy — следы, что на отрезке легли у носителей или не легли (номера в описи); doshlo — что дошло до Сенешаля (И37б).
 export interface KhronikaOtrezka {
-  kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; sborshchik: string[]; tikho: boolean;
+  kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; sborshchik: string[]; tikho: boolean; sledy: number[]; doshlo: number[];
 }
-export interface KhronikaDekady { dekada: number; plan: PlanDela; otrezki: KhronikaOtrezka[]; styk: Ref[] }
+// sledy и pogasli — следы стыка декады: что легло от нитей и болтунов и что погасло невзятым.
+export interface KhronikaDekady { dekada: number; plan: PlanDela; otrezki: KhronikaOtrezka[]; styk: Ref[]; sledy: number[]; pogasli: number[] }
+// Знание месяца (И37б): что замечено на собрании; доклады; строка своих ушей в конце месяца; новые и подросшие догадки; раскрытое; что нового о людях;
+// чьё пристрастие вскрылось; что помечено «проверить»; счёт предвестия; сколько следов ждёт у своих людей.
+export interface KhronikaZnaniya {
+  sobranie: number[]; doklady: Doklad[]; ushi: number[]; dogadki: number[]; raskryto: Ref[]; lyudi: string[]; pristrastiya: string[]; pometki: string[];
+  predvestie: Predvestie; uUshey: number;
+}
 export interface KhronikaMesyatsa {
   god: number; mesyats: number; styk: Ref[]; plan: { zapis: Ref; dela: PlanDela[]; zaGlavnogo?: PersonId }; dekady: KhronikaDekady[];
-  stol: Razygrano[]; zhdutStola: number; konets: Ref[]; byudzhet: Ritm["mesyats"]; tikhiy: boolean; zametki: string[];
+  stol: Razygrano[]; zhdutStola: number; konets: Ref[]; byudzhet: Ritm["mesyats"]; tikhiy: boolean; zametki: string[]; znanie: KhronikaZnaniya;
 }
 
 // ---------- слова для текста и журнала ----------

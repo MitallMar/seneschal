@@ -102,7 +102,7 @@ test("всякое условие — из словаря: поводы карт
   assert.deepEqual(idle, ["chelovek.zhelanie", "likho.gnezdo"]);
   const third = new Set(THIRD.flatMap(cardConds).map((c) => `${c.rod}.${c.chto}`));
   for (const q of ["mesto.molva", "dvor.volna", "seneschal.zapis", "seneschal.ushi", "zheton.sorvan"]) assert.ok(third.has(q) && !deck.some((c) => `${c.rod}.${c.chto}` === q), q);
-  assert.equal(Object.values(COND_CHTO).reduce((n, m) => n + Object.keys(m).length, 0), 96);
+  assert.equal(Object.values(COND_CHTO).reduce((n, m) => n + Object.keys(m).length, 0), 97); // 97-й — «в записях о роли навет» (И37б)
 });
 
 test("повод каждой карточки — условиями словаря; у события без повода — «время, место и роли» и то, что вынуто из завязки", () => {

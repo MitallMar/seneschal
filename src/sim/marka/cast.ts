@@ -21,7 +21,8 @@ import type { Sobytie } from "./events";
 // Где поставить карточку: mesta — места владения, куда событие может лечь (пусто — куда угодно); vne — Сенешаль за пределами марки и видит тамошнее.
 // pozvana — карточку позвала строка «дальше»: люди её ролей уже названы. bezMesyatsev — условие «в эти месяцы» не читается: сезонную карточку позвали вне сезона.
 // tolko — карточку-ступень в срок повтора тянет нить: о ком карточка — только один из хозяев нити.
-export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean; tolko?: PersonId[] }
+// povtor — карточку кладёт слой знания (И37б): «Свои уши» и «По следу» срока повтора не знают — с тем же человеком они выпадают снова и снова.
+export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean; tolko?: PersonId[]; povtor?: boolean }
 
 // Слоты карточки, на которые нужен человек: толпа, уточнение к роли и запасной слот «или…» людей не требуют.
 const zapasnoy = (w: CardRole): boolean => !!w.text && /^или(\s|$)/.test(w.text.trim());
@@ -95,7 +96,7 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       const goden = (p: Person): boolean => {
         if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoPolu(slot, p.zh) || (w.pol && (w.pol === "zh") !== !!p.zh) || !godenPoRoli(m, p, w)) return false;
         if (glavnaya && (m.ritm.glavnye[p.id] ?? 0) >= B.marka.glavnykhVMesyats) return false;
-        if (glavnaya && povtorSChelovekom(m, card, p.id)) return false;
+        if (glavnaya && !gde.povtor && povtorSChelovekom(m, card, p.id)) return false;
         roli[slot] = [p.id];
         const da = povod(m, proverit, ctx(glavnaya ? p.id : glavnyy));
         delete roli[slot];
@@ -132,6 +133,8 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
         roli[slot] = [pick.id];
         if (!povod(m, proverit, ctx(glavnaya ? pick.id : glavnyy))) { delete roli[slot]; pick = undefined; }
       }
+      // «нет такого — роль пуста»: свидетель и говорун карточке не обязательны
+      if (!pick && word.pusto) continue;
       if (!pick) {
         ok = false; otozvat(m, privedeny);
         prichina = naRoli(m, slot, role).length ? `о роли «${slot}» повод не сошёлся: ни один из годных не подходит` : `нет человека на роль «${slot}»`;
