@@ -26,7 +26,7 @@ import { pogodaSeychas } from "./mir";
 import { ktoSlovo } from "./events";
 
 type Peremena = { stroka: number; text: string };
-export const VID_RABOTA = "rabota", VID_NEDOSMOTR = "nedosmotr", VID_BEDA = "beda", NEDOSTAYOT_ZHALOVANYE = "жалованье";
+export const METKA_V_OBKHOD = "в обход", VID_RABOTA = "rabota", VID_NEDOSMOTR = "nedosmotr", VID_BEDA = "beda", NEDOSTAYOT_ZHALOVANYE = "жалованье";
 const mestoName = (id: DeckPlace): string => DECK_PLACES.find((p) => p.id === id)!.name;
 const derevnyaName = (d: Derevnya): string => (d === "nizhnyaya" ? "нижняя деревня" : "верхняя деревня");
 const etoDerevnya = (id: string): id is Derevnya => (DEREVNI as string[]).includes(id);
@@ -152,7 +152,7 @@ export function rabotaZhetona(m: Marka, vid: string, name: string, zheton: numbe
 // Работа в сезоне: названные поры; без них — любой месяц вне страды.
 const vSezone = (def: WorkDef, pora: Pora): boolean => (def.sezon.length ? (def.sezon as string[]).includes(pora) : !STRADA.includes(pora));
 export const estMaster = (m: Marka, master: string): boolean => (master === "жрец" ? estZhrets(m) : zdes(m).some((p) => p.sluzhba === master));
-// Первая работа очереди каждого места берёт руки: деревни — её свободные, замка — челядь. Освещённое место работает быстрее; ведущий без огонька — медленнее.
+// Работа очереди каждого места берёт руки: деревни — её свободные, замка — челядь. Освещённое место работает быстрее; ведущий без огонька — медленнее.
 // Серебро за работу уходит разом, когда она начата; нет серебра, рук, мастера или не сезон — работа стоит, и причина пишется раз.
 export function stykRabot(m: Marka): Ref[] {
   const out: Ref[] = [], M = B.marka, pora = poraSeychas(m), seychas = schyotKogda(m.vremya);
@@ -173,35 +173,39 @@ export function stykRabot(m: Marka): Ref[] {
     if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
     out.push(n);
   }
+  // На месте идёт одна работа разом. Первая работа очереди её не держит (И37г1е): стоит — не сезон, нет мастера, серебра или рук, — руки берёт следующая,
+  // что может идти. Причина «стоит» пишется у каждой, что ждёт впереди идущей, — раз, пока причина та же.
   for (const mesto of PLACE_DEFS.map((p) => p.id)) {
-    const r = m.mesta[mesto].raboty[0];
-    if (!r) continue;
-    const def = workDef(r.id), stoit = (prichina: string) => { if (r.stoit !== prichina) { r.stoit = prichina; out.push(zapisRaboty(mesto, r, `работа стоит: ${def.name} (${mestoName(mesto)}) — ${prichina}`)); } };
-    if (!vSezone(def, pora)) { stoit("не сезон"); continue; }
-    if (def.tsena.master && !estMaster(m, def.tsena.master)) { stoit(`нет мастера: ${def.tsena.master}`); continue; }
-    const ruk = Math.min(M.rabotaRukDo, r.derevnya ? rukiDerevni(m, r.derevnya).svobodnykh : rukiZamka(m));
-    if (ruk <= 0) { stoit("нет рук"); continue; }
-    let trata = 0;
-    if (def.tsena.serebro && !r.oplacheno) {
-      const rng = new Rng(`${m.semya}/работа/${r.id}/${r.velel}/серебро`);
-      trata = def.tsena.serebro <= -2 ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo);
-      if (poDokladu(m, "serebro") < trata) { stoit("нет серебра"); continue; }
-      m.khozyaystvo.serebro -= trata; r.oplacheno = true;
-    }
-    delete r.stoit;
-    const kto = vedushchiy(m, mesto, r.derevnya), khod = ruk * (osveshcheno(m, mesto) ? M.rabotaOsveshcheno : 1) * (pocherk(m, kto, mesto).kak === "bez_ogonka" ? M.rabotaBez : 1);
-    r.ruk = ruk; r.sdelano = round1(r.sdelano + khod);
-    if (!r.nachata) {
-      r.nachata = true;
-      const n = zapisRaboty(mesto, r, `работа начата: ${def.name} (${mestoName(mesto)}) — рук ${ruk}`);
-      if (trata) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 26, text: `серебро: на работу ${trata} мон.` });
-      sledMesta(m, mesto, def.sled?.nachata ?? `${def.name}: работа начата`, n);
-      out.push(n);
-    }
-    if (r.sdelano >= r.nado) {
-      const n = zapisRaboty(mesto, r, `работа сделана: ${def.name} (${mestoName(mesto)})`, ["сделана"]);
-      m.zhurnal.at(-1)!.izmenilos.push(...rabotaSdelana(m, mesto, r, n));
-      out.push(n);
+    for (const r of [...m.mesta[mesto].raboty]) {
+      const def = workDef(r.id), stoit = (prichina: string) => { if (r.stoit !== prichina) { r.stoit = prichina; out.push(zapisRaboty(mesto, r, `работа стоит: ${def.name} (${mestoName(mesto)}) — ${prichina}`)); } };
+      if (!vSezone(def, pora)) { stoit("не сезон"); continue; }
+      if (def.tsena.master && !estMaster(m, def.tsena.master)) { stoit(`нет мастера: ${def.tsena.master}`); continue; }
+      const ruk = Math.min(M.rabotaRukDo, r.derevnya ? rukiDerevni(m, r.derevnya).svobodnykh : rukiZamka(m));
+      if (ruk <= 0) { stoit("нет рук"); continue; }
+      let trata = 0;
+      if (def.tsena.serebro && !r.oplacheno) {
+        const rng = new Rng(`${m.semya}/работа/${r.id}/${r.velel}/серебро`);
+        trata = def.tsena.serebro <= -2 ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo);
+        if (poDokladu(m, "serebro") < trata) { stoit("нет серебра"); continue; }
+        m.khozyaystvo.serebro -= trata; r.oplacheno = true;
+      }
+      delete r.stoit;
+      const kto = vedushchiy(m, mesto, r.derevnya), khod = ruk * (osveshcheno(m, mesto) ? M.rabotaOsveshcheno : 1) * (pocherk(m, kto, mesto).kak === "bez_ogonka" ? M.rabotaBez : 1);
+      r.ruk = ruk; r.sdelano = round1(r.sdelano + khod);
+      if (!r.nachata) {
+        r.nachata = true;
+        // «в обход» — работа пошла, пока стоявшая в очереди раньше ждёт своего
+        const n = zapisRaboty(mesto, r, `работа начата: ${def.name} (${mestoName(mesto)}) — рук ${ruk}`, m.mesta[mesto].raboty[0] !== r ? [METKA_V_OBKHOD] : []);
+        if (trata) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 26, text: `серебро: на работу ${trata} мон.` });
+        sledMesta(m, mesto, def.sled?.nachata ?? `${def.name}: работа начата`, n);
+        out.push(n);
+      }
+      if (r.sdelano >= r.nado) {
+        const n = zapisRaboty(mesto, r, `работа сделана: ${def.name} (${mestoName(mesto)})`, ["сделана"]);
+        m.zhurnal.at(-1)!.izmenilos.push(...rabotaSdelana(m, mesto, r, n));
+        out.push(n);
+      }
+      break;
     }
   }
   return out;

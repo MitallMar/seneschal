@@ -194,7 +194,7 @@ export const WORKS: WorkDef[] = [
   },
   {
     id: "plotina", name: "плотина", mesto: "melnitsa", dayot: { stupen: 1 },
-    tsena: { ruki: "sredne", les: true, serebro: -1 }, sezon: ["mezhen"], sezonNote: "по малой воде",
+    tsena: { ruki: "sredne", les: true, serebro: -1 }, sezon: ["mezhen", "torg"], sezonNote: "по малой воде, летней и осенней",
   },
   {
     id: "zhernov", name: "жернов", mesto: "melnitsa", dayot: { stupen: 1 },
