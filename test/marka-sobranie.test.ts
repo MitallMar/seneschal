@@ -10,7 +10,7 @@ import { VOICE_FRAMES, VOICE_TOPICS, voiceTopic } from "../src/data/marka/voices
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, cherezMesyatsev, paraKey, seat, type Marka, type PersonId, type Ref, type Zheton } from "../src/sim/marka/state";
-import { zapis, zapisat } from "../src/sim/marka/journal";
+import { byloRanshe, zapis, zapisat } from "../src/sim/marka/journal";
 import { datChertu, gotovyatVSovet, portretOf, razvernut } from "../src/sim/marka/people";
 import { primenit, zapomnit } from "../src/sim/marka/outcome";
 import { platyozh, primerit, prognoz } from "../src/sim/marka/dokhod";
@@ -466,8 +466,12 @@ test("обмен со встречным: размер — по доверию; 
 });
 
 // ---------- жрец союза (И37г1з; sily.md, 16) ----------
-test("жрец союза: просят у соседей обменом, встречное — жетон соседям; ездит, пока доверие не ниже порога; рассорились — перестал, запись и след", () => {
-  const m = startMarka("ледоход"), v = obmenVopros(m, "sosedi")!, khram = () => vekhi(m).find((x) => x.id === "храм и жрец")!.text;
+test("жрец союза: просят у соседей обменом, когда они ладят; встречное — жетон соседям; ездит, пока доверие не ниже порога; упало — перестал, запись и след", () => {
+  // на старте соседи терпят — жреца не дают, автомат за ним не едет (И37г1и); дают, когда ладят
+  const m = startMarka("ледоход");
+  assert.deepEqual([B.marka.zhretsSoyuzaDoverie, m.storony.sosedi, obmenVopros(m, "sosedi")!.zhrets, poedetZaZhretsom(m)], [2, "terpyat", undefined, false]);
+  m.storony.sosedi = "ladyat";
+  const v = obmenVopros(m, "sosedi")!, khram = () => vekhi(m).find((x) => x.id === "храм и жрец")!.text;
   assert.ok(v.zhrets && ["lyudi_na_gat", "podmoga_sosedu", "zakryt_glaza"].includes(v.zhrets.vstrechnoe));
   assert.deepEqual([obmenVopros(m, "nizhnyaya")!.zhrets, estZhrets(m), m.storony.khram], [undefined, false, null]);
   // жреца нет — автомат ставит «К соседям» в план и просит жреца
@@ -476,36 +480,38 @@ test("жрец союза: просят у соседей обменом, вст
   assert.deepEqual(sovetAvtomata().obmen(m, shag(m), v), { chto: "zhrets" });
   // сговорились: жрец ездит — «есть жрец» засчитано, храм — сторона, встречное лежит на дорожке, след — в часовне
   const zhetonov = m.zhetony.length, n = obmenyat(m, v, { chto: "zhrets" })!, z = m.zhetony.at(-1)!;
-  assert.equal(zapis(m, n).text, "обмен: соседи (терпят) — жрец союза ездит к нам");
+  assert.equal(zapis(m, n).text, "обмен: соседи (ладят) — жрец союза ездит к нам");
   assert.deepEqual([estZhrets(m), m.storony.khram, m.sosedi.zhretsEzdit, m.zhetony.length, z.vid, z.komu, z.srok.pora], [true, "terpyat", { s: n }, zhetonov + 1, v.zhrets!.vstrechnoe, { storona: "sosedi" }, "mezhen"]);
   assert.ok(zapis(m, n).metki.includes(METKA_ZHRETS_SOYUZA) && m.sledy.some((x) => x.zapis === n && x.text === "жрец в часовне по праздникам" && x.nositel.mesto === "chasovnya"));
   assert.match(khram(), /ездит жрец союза$/);
   // пока ездит — второй раз не просят и в план не ставят; доверие держится — ездит дальше
   assert.deepEqual([obmenVopros(m, "sosedi")!.zhrets, poedetZaZhretsom(m), zhretsPerestal(m)], [undefined, false, null]);
-  // рассорились — перестал: запись на виду с причиной, удар по испытанию, храм снова не сторона
-  m.storony.sosedi = "kosyatsya";
+  // доверие упало ниже порога — перестал: запись на виду с причиной, удар по испытанию, храм снова не сторона
+  m.storony.sosedi = "terpyat";
   const p = zapis(m, zhretsPerestal(m)!);
-  assert.deepEqual([p.text, p.metki, p.izZa, p.vidimost, p.gde], ["жрец союза перестал ездить: соседи — «косятся»", [METKA_ZHRETS_SOYUZA, "удар по испытанию"], [n], "na_vidu", "chasovnya"]);
+  assert.deepEqual([p.text, p.metki, p.izZa, p.vidimost, p.gde], ["жрец союза перестал ездить: соседи — «терпят»", [METKA_ZHRETS_SOYUZA, "удар по испытанию"], [n], "na_vidu", "chasovnya"]);
   assert.deepEqual([estZhrets(m), m.storony.khram, m.sosedi.zhretsEzdit, zhretsPerestal(m)], [false, null, undefined, null]);
   assert.ok(m.sledy.some((x) => x.zapis === p.n && /жрец союза больше не ездит/.test(x.text)));
   assert.match(khram(), /без жреца$/);
-  // косятся — не дают; порог — ручка: при «ладят» у терпящих соседей жреца не просят
-  assert.equal(obmenVopros(m, "sosedi"), null);
-  m.storony.sosedi = "terpyat";
-  assert.ok(obmenVopros(m, "sosedi")!.zhrets);
-  B.marka.zhretsSoyuzaDoverie = 2;
+  // терпят — жреца не дают и за встречное; порог — ручка: при «терпят» дают
   assert.deepEqual([obmenVopros(m, "sosedi")!.zhrets, obmenyat(m, obmenVopros(m, "sosedi")!, { chto: "zhrets" })], [undefined, null]);
   // без встречного — за авторитет, жетона нет
   B.marka.zhretsSoyuzaDoverie = 1;
+  assert.ok(obmenVopros(m, "sosedi")!.zhrets);
   const avt = m.avtoritet, bylo = m.zhetony.length;
   obmenyat(m, obmenVopros(m, "sosedi")!, { chto: "zhrets", bezVstrechnogo: true });
   assert.deepEqual([estZhrets(m), m.zhetony.length, m.avtoritet], [true, bylo, avt - B.marka.obmenBezTerpyat]);
 });
 test("жрец союза в месяце: файл выборов просит «жрец» в деле «К соседям»; в деле не у соседей — в заметки", () => {
   const v = razobratVybory(["месяц 1", "план: К соседям | Дома в замке | Дома в замке", "обмен 1: жрец"].join("\n"));
-  const m = startMarka("мерка-2"), k = provestiMesyats(m, poFaylu(v, avtomat("мерка-2")));
-  assert.deepEqual([v.oshibki, estZhrets(m), !!m.sosedi.zhretsEzdit], [[], true, true]);
-  assert.match(mesyatsTekstom(m, k, "igrok"), /обмен: соседи \(терпят\) — жрец союза ездит к нам/);
+  const m = startMarka("мерка-2");
+  m.storony.sosedi = "ladyat";
+  const k = provestiMesyats(m, poFaylu(v, avtomat("мерка-2")));
+  assert.deepEqual([v.oshibki, !!byloRanshe(m, { vid: "obmen", metka: METKA_ZHRETS_SOYUZA }).length], [[], true]);
+  assert.match(mesyatsTekstom(m, k, "igrok"), /обмен: соседи \(ладят\) — жрец союза ездит к нам/);
+  // соседи терпят — не дают: в заметки
+  const m3 = startMarka("мерка-2"), k3 = provestiMesyats(m3, poFaylu(v, avtomat("мерка-2")));
+  assert.ok(!estZhrets(m3) && k3.zametki.some((x) => /жреца союза просят у соседей/.test(x)), k3.zametki.join(" | "));
   // в деле не у соседей жреца не просят — в заметки
   const v2 = razobratVybory(["месяц 1", "план: Объезд деревни: нижняя | Дома в замке | Дома в замке", "обмен 1: жрец"].join("\n"));
   const m2 = startMarka("мерка-2"), k2 = provestiMesyats(m2, poFaylu(v2, avtomat("мерка-2")));

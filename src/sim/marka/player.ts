@@ -13,7 +13,7 @@ import { STRADA } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
-import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
+import { DEKAD, chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
 import { DOBRO_K_TORGU, poDokladu, poraSeychas, slovoDerevni, srokZhetona, tsena, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
@@ -205,11 +205,23 @@ function rabotaMesta(m: Marka, id: DeckPlace, nizhe: boolean): WorkDef | undefin
   }
   return undefined;
 }
+// Срок вех — приговор по санному пути последнего года испытания (sily.md, 14.8; ответ автора на вопрос И37г1з, 3): веха должна встать до первого месяца
+// санного пути; что встало позже, в испытание не идёт.
+export const MESYATS_PRIGOVORA = GOD.indexOf("sanny_put") + 1;
+// Успеет ли работа к приговору, если начать её с этого месяца последнего года: декад её сезона до приговора хватит на то, что осталось сделать, —
+// при полных руках (marka.rabotaRukDo). Сезон — названные поры работы; без них — месяцы вне страды. ostalos — человеко-декад; не названо — по верху размера работы.
+const RUKI_DO = { malo: "rukiMaloDo", sredne: "rukiSredneDo", mnogo: "rukiMnogoDo" } as const;
+export function uspeetKPrigovoru(def: WorkDef, sMesyatsa: number, ostalos = B.marka[RUKI_DO[def.tsena.ruki]]): boolean {
+  const vSezone = (p: Pora): boolean => (def.sezon.length ? (def.sezon as string[]).includes(p) : !STRADA.includes(p));
+  const mesyatsev = GOD.filter((p, i) => i + 1 >= sMesyatsa && i + 1 < MESYATS_PRIGOVORA && vSezone(p)).length;
+  return mesyatsev * DEKAD * B.marka.rabotaRukDo >= ostalos;
+}
 // Кошель — последний резерв (ответ автора на вопрос И37г1ж, 2): автомат бережёт его к подати. На веху из своего — только в последний год испытания
-// (marka.ispytanieLet), когда пришёл сезон работы: ждать казну дальше — не успеть к сроку. Сезон — названные поры работы; без них — месяцы вне страды.
-export function vekhaNeZhdyot(m: Marka, def: WorkDef): boolean {
-  const pervyy = GOD.findIndex((p) => (def.sezon.length ? (def.sezon as string[]).includes(p) : !STRADA.includes(p))) + 1;
-  return m.vremya.god >= B.marka.ispytanieLet && m.vremya.mesyats >= pervyy;
+// (marka.ispytanieLet) и с последнего срока, с которого работа ещё успевает к приговору: сейчас успеет, а со следующего месяца — уже нет.
+// Не успевает и сейчас — кошель на неё не тратит. ostalos — сколько работе осталось, если она уже в очереди.
+export function vekhaNeZhdyot(m: Marka, def: WorkDef, ostalos?: number): boolean {
+  const mes = m.vremya.mesyats;
+  return m.vremya.god === B.marka.ispytanieLet && uspeetKPrigovoru(def, mes, ostalos) && !uspeetKPrigovoru(def, mes + 1, ostalos);
 }
 // Три рода работ, по старшинству. Вехи испытания — острог (лес, потом стена) и храм: по смете, из казны, пока уплата сходится и с этой тратой; чего казне
 // не хватает, Сенешаль доплачивает из кошеля — только когда веха больше не ждёт (vekhaNeZhdyot); не хватает и кошеля — веха ждёт; храм — при жреце. Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа
@@ -225,7 +237,7 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
     const zhdyot = vekha ? m.mesta[id].raboty.find((r) => !r.oplacheno && (r.smeta ?? 0) > (r.izSvoego ?? 0)) : undefined;
     if (zhdyot) {
       const ostatok = zhdyot.smeta! - (zhdyot.izSvoego ?? 0), svoyo = ostatok - kaznaNaVekhu(m, ostatok);
-      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id))) out.push({ id: zhdyot.id, ves: 2, izSvoego: svoyo });
+      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id), zhdyot.nado - zhdyot.sdelano)) out.push({ id: zhdyot.id, ves: 2, izSvoego: svoyo });
       continue;
     }
     const def = rabotaMesta(m, id, nizhe);
