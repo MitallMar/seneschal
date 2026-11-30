@@ -9,6 +9,7 @@ import type { Gira, SlovoVarianta } from "./weigh";
 import type { Doklad } from "./doklad";
 import type { Predvestie } from "./znanie";
 import type { OtvetNaVopros, Replika } from "./sobranie";
+import type { OtvetORukakh } from "./velit";
 import type { SporItog } from "./spor";
 import type { KhronikaKhozyaystva } from "./khozyaystvo";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
@@ -29,7 +30,8 @@ export interface KhronikaOtrezka {
   kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; sborshchik: string[]; tikho: boolean; sledy: number[]; doshlo: number[];
 }
 // sledy и pogasli — следы стыка декады: что легло от нитей и болтунов и что погасло невзятым.
-export interface KhronikaDekady { dekada: number; plan: PlanDela; otrezki: KhronikaOtrezka[]; styk: Ref[]; sledy: number[]; pogasli: number[] }
+// osmotr — что Сенешаль велел на месте в деле «Осмотр работ» (И37г1д)
+export interface KhronikaDekady { dekada: number; plan: PlanDela; otrezki: KhronikaOtrezka[]; styk: Ref[]; sledy: number[]; pogasli: number[]; osmotr?: Ref }
 // Знание месяца (И37б): что замечено на собрании; доклады; строка своих ушей в конце месяца; новые и подросшие догадки; раскрытое; что нового о людях;
 // чьё пристрастие вскрылось; что помечено «проверить»; счёт предвестия; сколько следов ждёт у своих людей.
 export interface KhronikaZnaniya {
@@ -39,7 +41,7 @@ export interface KhronikaZnaniya {
 // Собрание совета (И37в): слово советников; споры, что решены при всех; споры, где участники сошлись сами; вопросы права; правка рамки.
 // obyavleno — сколько раз участники сошлись сами и объявили итог: согласие — в soshlis, перерешённое — в spory с ответом «перерешил» (И37в2).
 // byl — собрание было: Сенешаль не в отлучке; zhdut — споров в очереди, что на это собрание не поместились.
-export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number }
+export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number; ruki?: OtvetORukakh[]; raboty?: Ref }
 // vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
 // mesta — что случилось с местами в конце месяца: недосмотр, беда погоды, ведущий сам поставил работу; khozyaystvo — запись прихода и расхода (И37г1).
 export interface KhronikaMesyatsa {

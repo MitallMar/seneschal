@@ -8,7 +8,7 @@ import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/de
 import { GOD, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/tokens";
-import { MESTA_ISPYTANIYA } from "../../data/marka/places";
+import { MESTA_ISPYTANIYA, PLACE_STEPS, WORKS } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
@@ -22,7 +22,9 @@ import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
-import { ostatokUplaty, platyozh, podatnyy, prognoz } from "./dokhod";
+import { ostatokUplaty, platyozh, pocherk, podatnyy, prognoz, vedushchiy } from "./dokhod";
+import { estMaster } from "./mesta";
+import { nelzyaVelet, type OtvetRuk, type Veleno, type VoprosRuk } from "./velit";
 import { myodPut } from "./khozyaystvo";
 import { slovoVarianta } from "./weigh";
 import type { Zheton } from "./state";
@@ -56,6 +58,10 @@ export interface Igrok {
   voprosPrava?(m: Marka, shag: Shag, v: VoprosPrava): OtvetPrava;
   // рамка: наказы, надзор, милость, права и просьбы о сроке жетонов — после слова советников и споров
   ramka?(m: Marka, shag: Shag, v: RamkaVopros): RamkaOtvet;
+  // вопрос о руках (И37г1д): ведущий просит людей на работу, а наряд стоит «всё ко мне» — дать или отказать
+  voprosRuk?(m: Marka, shag: Shag, v: VoprosRuk): OtvetRuk;
+  // дело «Осмотр работ»: какие работы велеть на месте
+  osmotr?(m: Marka, shag: Shag, v: { mesta: DeckPlace[] }): Veleno[];
   // должник не вернул долг: простить или взыскать
   dolzhnik?(m: Marka, shag: Shag, z: Zheton): "prostit" | "vzyskat";
   // советник ослушался, и это вскрылось: что с ним делать
@@ -65,13 +71,14 @@ export interface Igrok {
 }
 // Что игрок видит, когда правит рамку: что сказали советники и о сроке каких жетонов можно просить.
 export interface RamkaVopros { repliki: Replika[]; mozhnoSdvinut: Zheton[] }
-export type SovetIgroka = Required<Pick<Igrok, "spor" | "soshlis" | "voprosPrava" | "ramka" | "dolzhnik" | "oslushnik" | "obmen">>;
+export type SovetIgroka = Required<Pick<Igrok, "spor" | "soshlis" | "voprosPrava" | "ramka" | "dolzhnik" | "oslushnik" | "obmen" | "voprosRuk" | "osmotr">>;
 // Решения собрания: что игрок назвал сам — его, где молчит — Сенешаль-автомат.
 export const sovetIgroka = (igrok: Partial<SovetIgroka>): SovetIgroka => {
   const a = sovetAvtomata();
   return {
     spor: igrok.spor ?? a.spor, soshlis: igrok.soshlis ?? a.soshlis, voprosPrava: igrok.voprosPrava ?? a.voprosPrava, ramka: igrok.ramka ?? a.ramka,
     dolzhnik: igrok.dolzhnik ?? a.dolzhnik, oslushnik: igrok.oslushnik ?? a.oslushnik, obmen: igrok.obmen ?? a.obmen,
+    voprosRuk: igrok.voprosRuk ?? a.voprosRuk, osmotr: igrok.osmotr ?? a.osmotr,
   };
 };
 
@@ -155,6 +162,24 @@ export function gubitZheton(v: CardVariant): boolean {
   return gubit(v.outcome) || (v.outcome.otlozhen ?? []).some((d) => gubit(d.pole) || (d.vetvi ?? []).some((b) => gubit(b.pole)));
 }
 
+// ---------- Сенешаль-автомат велит работу (И37г1д) ----------
+// Велит, когда место ниже «исправно», а ведущий работу не поставит: ведущего нет, он без огонька, или работа ему не по руке — просит серебра или мастера.
+// Работу, что ведущий поставит или о которой спросит сам, не трогает. Бережёт серебро: пока уплата не сходится, работу за серебро не велит. Мастера нет — не велит:
+// работа простоит. Одна работа за раз — сперва места испытания. mesta — только эти места: дело «Осмотр работ».
+export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
+  const nizhe = (id: DeckPlace): boolean => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno");
+  const out: (Veleno & { ves: number })[] = [];
+  for (const id of (Object.keys(m.mesta) as DeckPlace[]).filter((x) => nizhe(x) && (!mesta || mesta.includes(x)))) {
+    const def = WORKS.find((w) => w.mesto === id && (w.dayot.stupen || w.dayot.derzhit)), kto = vedushchiy(m, id);
+    if (!def || nelzyaVelet(m, { id: def.id })) continue;
+    if (def.tsena.master && !estMaster(m, def.tsena.master)) continue;
+    if (def.tsena.serebro && uplataNeSkhoditsya(m)) continue;
+    const sam = !!kto && !def.tsena.serebro && !def.tsena.master && pocherk(m, kto, id).kak !== "bez_ogonka";
+    if (!sam) out.push({ id: def.id, ves: MESTA_ISPYTANIYA.includes(id) ? 1 : 0 });
+  }
+  return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map((x) => ({ id: x.id }));
+}
+
 // ---------- Сенешаль-автомат на собрании (И37в) ----------
 // Спор: берёт сторону того, чей вариант ему больше по душе, — с той же гирей «дело идёт»; третий путь — если он заметно лучше обоих; если спорящие
 // для него равны — отдаёт спор совету. Вопрос права: по душе — «делай», против души — «не делай», всё равно — «покажи прежде». Рамка: один наказ в месяц
@@ -190,8 +215,13 @@ export function sovetAvtomata(): SovetIgroka {
       if (pryachet && smotrit && m.ramka.nadzor.length < B.marka.nadzorDo) out.nadzor = [{ kto: smotrit, za: pryachet }];
       const sdvinut = v.mozhnoSdvinut.filter((z) => z.sostoyanie === "ugroza" && z.slovo === "maloe" && mesyatsevDoSroka(m, z) === 0).map((z) => z.id);
       if (sdvinut.length) out.sdvinut = sdvinut;
+      const raboty = rabotyAvtomata(m);
+      if (raboty.length) out.raboty = raboty;
       return out;
     },
+    // людей даёт, если работа не стоит серебра, пока уплата не сходится
+    voprosRuk: (m, _shag, v) => (v.rabota.tsena.serebro && uplataNeSkhoditsya(m) ? "ne_dam" : "day"),
+    osmotr: (m, _shag, v) => rabotyAvtomata(m, v.mesta),
     dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
     obmen(m, _shag, v) {

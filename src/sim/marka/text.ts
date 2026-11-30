@@ -145,7 +145,7 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
     const golos = r.vstavka ? `вставка пристрастия «${biasName(r.vstavka)}»` : r.ramka ? `рамка полюса ${r.ramka.pole}, ${r.ramka.gde === "zachin" ? "зачин" : "концовка"}${r.ramka.priskazka ? " — любимая присказка" : ""}` : "без рамки";
     out.push(`        [тема «${tema.name}»; позиция — ${poz}${poKartochke}; ${golos}${r.dveStroki ? "; две строки" : ""}${r.bezStrok ? "; строк к теме нет — названа тема" : ""}; анонс: ${tema.anons.map((c) => `«${cardById(c).name}»`).join(", ") || "—"}]`);
   }
-  const del = s.spory.length + s.voprosy.length;
+  const del = s.spory.length + s.voprosy.length + (s.ruki?.length ?? 0);
   if (del || s.soshlis.length) out.push(`  Споры и вопросы — ${del}:`);
   let i = 0;
   for (const x of s.spory) {
@@ -163,6 +163,7 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
     if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, x.zapis), "       "));
   }
   for (const v of s.voprosy) { out.push(`    ${++i}. ${sBolshoy(zapis(m, v.zapis).text ?? "")}`, ...peremeny(m, v.zapis, "         ")); if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, v.zapis), "       ")); }
+  for (const v of s.ruki ?? []) { out.push(`    ${++i}. ${sBolshoy(zapis(m, v.zapis).text ?? "")}`, ...peremeny(m, v.zapis, "         ")); if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, v.zapis), "       ")); }
   for (const r of s.soshlis) {
     const z = zapis(m, r.zapis);
     out.push(`    «${r.ev.card.name}»: ${z.text ?? ITOGI[r.itog]}${z.vybor && z.vidimost !== "na_stole" ? ` — «${z.vybor.variant}»` : ""}`);
@@ -174,6 +175,7 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
     out.push(`  ${sBolshoy(zapis(m, s.ramka).text ?? "")}`, ...peremeny(m, s.ramka, "    ").filter((x) => !/наказ|надзор|милость|право «|жетон/.test(x)));
     if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, s.ramka), "    "));
   }
+  if (s.raboty) { out.push(`  ${sBolshoy(zapis(m, s.raboty).text ?? "")}`); if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, s.raboty), "    ")); }
   if (s.zhdut) out.push(`  Споров ждёт следующего собрания — ${s.zhdut}.`);
   return out;
 }
@@ -242,7 +244,9 @@ function khozyaystvoDizayneru(m: Marka): string[] {
   };
   const mesta = (Object.keys(m.mesta) as DeckPlace[]).filter((id) => neVPoryadke(m.mesta[id])).map(mestoText);
   out.push(`  места: ${mesta.join("; ") || "все исправны"}`);
-  const raboty = (Object.keys(m.mesta) as DeckPlace[]).flatMap((id) => m.mesta[id].raboty.map((r) => `${workDef(r.id).name} (${mestoName(id)}) — ${chislo(r.sdelano)} из ${r.nado}${r.stoit ? `, стоит: ${r.stoit}` : r.ruk ? `, рук ${r.ruk}` : ""}`));
+  const rabotaText = (id: DeckPlace, r: Marka["mesta"][DeckPlace]["raboty"][number]): string =>
+    `${workDef(r.id).name} (${mestoName(id)}) — ${chislo(r.sdelano)} из ${r.nado}${r.stoit ? `, стоит: ${r.stoit}` : r.ruk ? `, рук ${r.ruk}` : ""}${r.seneschal ? "; Сенешаль велел" : ""}`;
+  const raboty = (Object.keys(m.mesta) as DeckPlace[]).flatMap((id) => m.mesta[id].raboty.map((r) => rabotaText(id, r)));
   out.push(`  очередь работ: ${raboty.join("; ") || "пусто"}`);
   out.push(`  руки: ${DEREVNI.map((d) => { const r = rukiDerevni(m, d); return `${d === "nizhnyaya" ? "нижняя" : "верхняя"} — свободных ${r.svobodnykh} из ${r.vsego}`; }).join("; ")}; челядь замка — ${rukiZamka(m)}`
     + `${m.rukiZanyaty?.length ? `; заняты: ${m.rukiZanyaty.map((r) => `${r.chto} — ${r.skolko}`).join(", ")}` : ""}`);
@@ -350,6 +354,7 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
   if (naSobranii.length) out.push("  На собрании замечено:", ...naSobranii);
   for (const d of k.dekady) {
     out.push("", `ДЕКАДА ${d.dekada} — «${deloName(d.plan.delo)}»: ${d.otrezki[0].gde.map((g) => mestoName(g)).join(", ") || "марка"}${d.plan.sNim?.length ? `; с ним ${d.plan.sNim.map((id) => chelovek(m, id).imya).join(", ")}` : ""}`);
+    if (d.osmotr) { out.push(`  ${sBolshoy(zapis(m, d.osmotr).text ?? "")}`, ...peremeny(m, d.osmotr, "    ")); if (vid === "dizayner") out.push(...zapisDizaynera(m, zapis(m, d.osmotr), "    ")); }
     for (const o of d.otrezki) out.push(...otrezok(m, o, vid));
     const styk = d.styk.map((n) => zapis(m, n));
     if (vid === "dizayner") { out.push("  Стык декады:"); if (!styk.length) out.push("    без событий"); for (const z of styk) out.push(...zapisDizaynera(m, z, "    ")); }

@@ -38,7 +38,7 @@ export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k,
 // velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
 // nado — сколько человеко-декад работа стоит (И37г1): тянется раз, когда работа встаёт в очередь. ruk — сколько рук на ней в эту декаду; oplacheno — серебро
 // за работу уже ушло; stoit — почему работа стоит: не сезон, нет рук, нет серебра, нет мастера. kto — кто поставил, если не Сенешаль: ведущий сам (40.3).
-export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true }
+export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true; seneschal?: true }
 // Руки, занятые до срока (поле исхода «руки»; svyazi.md, 40.4): чьи — деревни, служилых или челяди замка, сколько и до какого момента.
 export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
 // Что место даёт, просит и чем ему грозит беда — в данных места (PLACE_DEFS). nedostayot — что место просило в свой сезон и не получило;
@@ -104,6 +104,9 @@ export interface Ramka {
   koMne?: { card: string; s: Ref }[];
   // по каким родам дел рамка уже ответила (И37в4): ответом на вопрос права — этому советнику; правкой права — всем. Поле появляется с первым ответом.
   otvetila?: { pravo: PravoId; kto?: PersonId; s: Ref }[];
+  // вопрос о руках (И37г1д): ведущий хотел работу, а наряд людей стоит «всё ко мне» — спросит на собрании; otkazanoRuk — отказ и до какого срока он держится
+  prosyatRuk?: { kto: PersonId; rabota: string; pravo: PravoId }[];
+  otkazanoRuk?: { rabota: string; do: Kogda }[];
 }
 
 // ---------- 13. свои уши: свой человек Сенешаля и где он служит (svyazi.md, 27) ----------

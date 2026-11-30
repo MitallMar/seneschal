@@ -13,6 +13,8 @@ import { sovetIgroka, type Igrok, type PlanOtvet, type SovetIgroka } from "./pla
 import { NAKAZY, PRAVA, PRAVO_STEPS } from "../../data/marka/ramka";
 import { OTVETY_PRAVA, type OtvetPrava } from "./sobranie";
 import type { RamkaOtvet } from "./ramka";
+import { WORKS } from "../../data/marka/places";
+import type { Veleno } from "./velit";
 
 // Выбор на шаге: какой эпизод взять («-» — никакой), какой вариант (номер с единицы или начало текста), каким подходом. stroka — номер строки файла.
 export interface VyborShaga { epizod?: string; variant?: string; podkhod?: string; stroka: number }
@@ -22,18 +24,21 @@ export interface VyborShaga { epizod?: string; variant?: string; podkhod?: strin
 // ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто = за кем» («- = за кем» — снять), «к столу: кто», «от стола: кто»,
 // «права: право = ступень», «сдвинуть: жетон»; dolzhnik — «должник: простить | взыскать»; oslushnik — «ослушник: простить | выговор | право»;
 // obmen — «обмен D: сено | хлеб | -», после точки с запятой — «без встречного».
+// Работы по слову Сенешаля (И37г1д): в рамке — «работа: новые борти» (у работы деревни — «работа: тын у деревни = верхняя»); osmotr — «осмотр D: работа, работа»:
+// что велеть на месте в деле «Осмотр работ»; ruki — «руки: работа = дай | не дам»: ответ на вопрос о руках.
 export interface StrokaVybora { klyuch: string; chto: string; stroka: number }
 export interface VyboryMesyatsa {
   plan?: { text: string; stroka: number }; sNim: Record<number, string[]>; zaGlavnogo?: string; shagi: Record<string, VyborShaga[]>; stol: VyborShaga[];
   proverit?: { kto: string[]; stroka: number };
   spory: VyborShaga[]; soshlis?: VyborShaga[]; prava: VyborShaga[]; ramka: StrokaVybora[]; dolzhnik?: StrokaVybora; oslushnik?: StrokaVybora; obmen: Record<number, StrokaVybora>;
+  osmotr?: Record<number, StrokaVybora>; ruki?: VyborShaga[];
 }
 export interface Vybory { mesyatsy: Record<number, VyboryMesyatsa>; oshibki: string[] }
 
 const norm = (s: string): string => s.toLowerCase().replace(/ё/g, "е").replace(/[«»"“”.,!?]/g, "").replace(/\s+/g, " ").trim();
 const pokhozhe = (a: string, b: string): boolean => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x) || x.includes(y)); };
 
-const RAMKA_KLYUCHI = ["наказ", "надзор", "к столу", "от стола", "права", "сдвинуть"];
+const RAMKA_KLYUCHI = ["наказ", "надзор", "к столу", "от стола", "права", "сдвинуть", "работа"];
 // Разобрать файл. Строки собрания и рамки (И37в) — у VyboryMesyatsa. Остальные строки: «месяц N»; «план: дело | дело | дело» (у дела после двоеточия — место: «Объезд деревни: верхняя»); «с собой D: кто, кто»;
 // «за главного: кто»; «D.O: Название карточки = вариант; подход: слово» или «D.O: -»; «стол: Название карточки = вариант»; «проверить: кто, кто» («-» — никого). # — заметка.
 export function razobratVybory(text: string): Vybory {
@@ -51,7 +56,7 @@ export function razobratVybory(text: string): Vybory {
       const podkhod = dop.map((x) => /^подход\s*:\s*(.+)$/i.exec(x)?.[1]).find((x) => !!x);
       return { ...(epizod ? { epizod } : {}), ...(variant ? { variant } : {}), ...(podkhod ? { podkhod } : {}), stroka };
     };
-    const sSoboy = /^с собой\s+(\d)$/.exec(k), poShagu = /^(\d)\.(\d)$/.exec(klyuch.trim()), obmen = /^обмен\s+(\d)$/.exec(k);
+    const sSoboy = /^с собой\s+(\d)$/.exec(k), poShagu = /^(\d)\.(\d)$/.exec(klyuch.trim()), obmen = /^обмен\s+(\d)$/.exec(k), osmotr = /^осмотр\s+(\d)$/.exec(k);
     if (k === "план") tek.plan = { text: chto, stroka };
     else if (sSoboy) tek.sNim[Number(sSoboy[1])] = chto.split(",").map((x) => x.trim()).filter(Boolean);
     else if (k === "за главного") tek.zaGlavnogo = chto;
@@ -64,6 +69,8 @@ export function razobratVybory(text: string): Vybory {
     else if (k === "должник") tek.dolzhnik = { klyuch: k, chto, stroka };
     else if (k === "ослушник") tek.oslushnik = { klyuch: k, chto, stroka };
     else if (obmen) tek.obmen[Number(obmen[1])] = { klyuch: k, chto, stroka };
+    else if (osmotr) (tek.osmotr ??= {})[Number(osmotr[1])] = { klyuch: k, chto, stroka };
+    else if (k === "руки") (tek.ruki ??= []).push(shag());
     else if (poShagu) (tek.shagi[`${poShagu[1]}.${poShagu[2]}`] ??= []).push(shag());
     else out.oshibki.push(`строка ${stroka}: не понял «${line}»`);
   }
@@ -77,7 +84,16 @@ function ktoPoSlovu(m: Marka, slovo: string): PersonId | undefined {
   return (poDolzhnosti ?? lyudi.find((p) => norm(p.imya) === norm(slovo) || norm(p.polnoe) === norm(slovo)) ?? lyudi.find((p) => !!p.sluzhba && pokhozhe(p.sluzhba, slovo)))?.id;
 }
 // Место дела словом: деревня объезда или схода — «верхняя», «нижняя».
-const MESTA_SLOVA: Record<string, DeckPlace> = { "верхняя": "verkhnyaya", "нижняя": "nizhnyaya", "замок": "zamok", "кромка": "kromka", "покосы": "pokosy", "корчма": "korchma", "часовня": "chasovnya" };
+const MESTA_SLOVA: Record<string, DeckPlace> = {
+  "верхняя": "verkhnyaya", "нижняя": "nizhnyaya", "замок": "zamok", "кромка": "kromka", "покосы": "pokosy", "корчма": "korchma", "часовня": "chasovnya",
+  "борти": "borti", "мельница": "melnitsa", "перевоз": "perevoz", "делянка": "delyanka", "пашня": "pashnya",
+};
+// Работа по слову файла: название из списка работ; после «=» — деревня работы деревни.
+function rabotaPoSlovu(slovo: string): Veleno | undefined {
+  const [imya, gde] = slovo.split("=").map((x) => x.trim()), def = WORKS.find((w) => norm(w.name) === norm(imya)) ?? WORKS.find((w) => pokhozhe(w.name, imya));
+  const derevnya = gde ? MESTA_SLOVA[norm(gde).split(" ")[0]] : undefined;
+  return def ? { id: def.id, ...(derevnya === "nizhnyaya" || derevnya === "verkhnyaya" ? { derevnya } : {}) } : undefined;
+}
 
 // Вариант по слову файла: номер или название. Название узнаётся в любой форме: слово должности бывает по роду человека на роли — «Велеть ключнице…» (И39в);
 // прежнее название варианта, переписанного без рода, — тот же вариант (И39г). −1 — такого варианта у карточки нет.
@@ -192,12 +208,32 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
         } else if (x.klyuch === "права") {
           const id = PRAVA.find((p) => pokhozhe(p.name, levo))?.id, stupen = PRAVO_STEPS.find((p) => pokhozhe(p.name, pravo ?? ""))?.id;
           if (id && stupen) out.prava = { ...out.prava, [id]: stupen }; else neSrabotalo(x.stroka, `права «${levo}» или ступени «${pravo}» в словаре нет`);
+        } else if (x.klyuch === "работа") {
+          const r = rabotaPoSlovu(x.chto);
+          if (r) (out.raboty ??= []).push(r); else neSrabotalo(x.stroka, `работы «${x.chto}» в списке работ нет`);
         } else {
           const zhetony = x.chto.split(",").map((y) => vopros.mozhnoSdvinut.find((z) => pokhozhe(z.chto, y.trim()))?.id).filter((y): y is number => y !== undefined);
           if (zhetony.length) out.sdvinut = [...(out.sdvinut ?? []), ...zhetony]; else neSrabotalo(x.stroka, `жетона «${x.chto}» среди тех, о сроке которых можно просить, нет`);
         }
       }
       return out;
+    },
+    // «руки: работа = дай | не дам»
+    voprosRuk(m, shag, vopros) {
+      const zadano = v.mesyatsy[shag.nMesyatsa]?.ruki?.find((x) => !!x.epizod && pokhozhe(vopros.rabota.name, x.epizod)), slovo = norm(zadano?.variant ?? "");
+      const otvet = slovo.startsWith("не") ? "ne_dam" as const : slovo.startsWith("да") ? "day" as const : undefined;
+      if (zadano && !otvet) neSrabotalo(zadano.stroka, `на вопрос о руках нет ответа «${zadano.variant}»`);
+      return otvet ?? sovet.voprosRuk(m, shag, vopros);
+    },
+    // «осмотр D: работа, работа» — что велеть на месте; файл молчит — автомат
+    osmotr(m, shag, vopros) {
+      const zadano = v.mesyatsy[shag.nMesyatsa]?.osmotr?.[shag.dekada];
+      if (!zadano) return sovet.osmotr(m, shag, vopros);
+      return zadano.chto.split(",").map((x) => x.trim()).filter((x) => !!x && x !== "-").flatMap((x) => {
+        const r = rabotaPoSlovu(x);
+        if (!r) neSrabotalo(zadano.stroka, `работы «${x}» в списке работ нет`);
+        return r ? [r] : [];
+      });
     },
     dolzhnik(m, shag, z) {
       const zadano = v.mesyatsy[shag.nMesyatsa]?.dolzhnik, slovo = norm(zadano?.chto ?? "");
