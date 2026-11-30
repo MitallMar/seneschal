@@ -8,7 +8,8 @@ import { DEAL_DEFS, DELO_DOMA, dealDef, type DealDef } from "../../data/marka/de
 import { GOD, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/tokens";
-import { MESTA_ISPYTANIYA, PLACE_STEPS, WORKS } from "../../data/marka/places";
+import { MESTA_ISPYTANIYA, PLACE_STEPS, WORKS, workDef, type WorkDef } from "../../data/marka/places";
+import { STRADA } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
@@ -31,7 +32,7 @@ import type { Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
 import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
 import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
-import type { ObmenOtvet, ObmenVopros } from "./obmen";
+import { obmenVopros, type ObmenOtvet, type ObmenVopros } from "./obmen";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
 export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true }
@@ -194,8 +195,24 @@ export function rukKhvatitNaPashnyu(m: Marka): boolean {
   const sev = { god: m.vremya.god + 1, mesyats: GOD.indexOf("sev") + 1 };
   return m.mesta.pashnya.stupen === "krepko" || DEREVNI.every((d) => rukiDerevni(m, d, sev).svobodnykh > B.marka.pashnyaKrepkoRuk);
 }
-// Три рода работ, по старшинству. Вехи испытания — острог и храм: по смете; чего казне не хватает, чтобы уплата сходилась, Сенешаль доплачивает из кошеля;
-// не хватает и кошеля — веха ждёт; храм — при жреце. Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа
+// Работа, что поднимет место: первая из списка, которую можно велеть. Она ждёт того, что должно стоять на месте прежде (стена острога — леса), —
+// велят ту работу, что это даёт: веха идёт в две работы (И37г1з).
+function rabotaMesta(m: Marka, id: DeckPlace, nizhe: boolean): WorkDef | undefined {
+  for (const w of WORKS.filter((x) => x.mesto === id && (x.dayot.stupen || (nizhe && x.dayot.derzhit)))) {
+    if (!nelzyaVelet(m, { id: w.id })) return w;
+    const prezhde = w.nuzhno && !m.mesta[id].novoe.includes(w.nuzhno) ? WORKS.find((x) => x.mesto === id && x.dayot.novoe === w.nuzhno) : undefined;
+    if (prezhde && !nelzyaVelet(m, { id: prezhde.id })) return prezhde;
+  }
+  return undefined;
+}
+// Кошель — последний резерв (ответ автора на вопрос И37г1ж, 2): автомат бережёт его к подати. На веху из своего — только в последний год испытания
+// (marka.ispytanieLet), когда пришёл сезон работы: ждать казну дальше — не успеть к сроку. Сезон — названные поры работы; без них — месяцы вне страды.
+export function vekhaNeZhdyot(m: Marka, def: WorkDef): boolean {
+  const pervyy = GOD.findIndex((p) => (def.sezon.length ? (def.sezon as string[]).includes(p) : !STRADA.includes(p))) + 1;
+  return m.vremya.god >= B.marka.ispytanieLet && m.vremya.mesyats >= pervyy;
+}
+// Три рода работ, по старшинству. Вехи испытания — острог (лес, потом стена) и храм: по смете, из казны, пока уплата сходится и с этой тратой; чего казне
+// не хватает, Сенешаль доплачивает из кошеля — только когда веха больше не ждёт (vekhaNeZhdyot); не хватает и кошеля — веха ждёт; храм — при жреце. Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа
 // просит серебра или мастера; велит, если уплата сходится и с её сметой. Устройство — прочие места «исправно → крепко»: когда подать за год уплачена и есть
 // излишек сверх урока будущего года; расчистку пашни — ещё и когда рук страды хватит. Мастера нет — не велит. Одна работа за раз. mesta — «Осмотр работ».
 export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
@@ -204,13 +221,21 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
   for (const id of (Object.keys(m.mesta) as DeckPlace[]).filter((x) => !mesta || mesta.includes(x))) {
     const nizhe = stupen(id) < ISPRAVNO, vekha = MESTA_ISPYTANIYA.includes(id), kto = vedushchiy(m, id);
     // выше «исправно» место поднимает только работа на ступень; починка годится и та, что держит место
-    const def = WORKS.find((w) => w.mesto === id && (w.dayot.stupen || (nizhe && w.dayot.derzhit)) && !nelzyaVelet(m, { id: w.id }));
+    // веха уже велена, а казна её смету не тянет: когда ждать больше нельзя, Сенешаль доплачивает из своего работе в очереди (И37г1з)
+    const zhdyot = vekha ? m.mesta[id].raboty.find((r) => !r.oplacheno && (r.smeta ?? 0) > (r.izSvoego ?? 0)) : undefined;
+    if (zhdyot) {
+      const ostatok = zhdyot.smeta! - (zhdyot.izSvoego ?? 0), svoyo = ostatok - kaznaNaVekhu(m, ostatok);
+      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id))) out.push({ id: zhdyot.id, ves: 2, izSvoego: svoyo });
+      continue;
+    }
+    const def = rabotaMesta(m, id, nizhe);
     if (!def || stupen(id) >= PLACE_STEPS.length - 1 || (!nizhe && !vekha && !uplachena)) continue;
     if (def.tsena.master && !estMaster(m, def.tsena.master)) continue;
     const tsena_ = smeta(m, def.id);
     if (vekha) {
       const svoyo = tsena_ - kaznaNaVekhu(m, tsena_);
-      if (svoyo <= m.koshel) out.push({ id: def.id, ves: 2, ...(svoyo > 0 ? { izSvoego: svoyo } : {}) });
+      if (svoyo <= 0) out.push({ id: def.id, ves: 2 });
+      else if (vekhaNeZhdyot(m, def) && svoyo <= m.koshel) out.push({ id: def.id, ves: 2, izSvoego: svoyo });
       continue;
     }
     if (nizhe) {
@@ -228,6 +253,10 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
 // для него равны — отдаёт спор совету. Вопрос права: по душе — «делай», против души — «не делай», всё равно — «покажи прежде». Рамка: один наказ в месяц
 // советнику, что сказал о беде, пока авторитета хватает; надзор — за тем, чьё «прячет» вскрылось; просит о сроке малого слова, что под угрозой в этом месяце.
 // Должника прощает или взыскивает по натуре; ослушника — тоже. В обмене просит то, чего не хватает, и встречное принимает: авторитет дороже.
+// Жреца союза просит у соседей, когда жреца нет (И37г1з): ставит «К соседям» в план и просит обменом, встречное принимает.
+const dolgStorone = (m: Marka, storona: string): boolean =>
+  m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"));
+export const poedetZaZhretsom = (m: Marka): boolean => !!obmenVopros(m, "sosedi")?.zhrets && !dolgStorone(m, "sosedi");
 export function sovetAvtomata(): SovetIgroka {
   const zhyostok = (m: Marka): boolean => { const s = razvernut(m, m.seneschal.kto).signs; return isNotable(Math.max(0, s.zhestkost)) || isNotable(Math.max(0, s.poryadok)); };
   return {
@@ -269,7 +298,8 @@ export function sovetAvtomata(): SovetIgroka {
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
     obmen(m, _shag, v) {
       // пока прежний долг этой стороне лежит на дорожке, второй раз не просит
-      if (m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === v.storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"))) return null;
+      if (dolgStorone(m, v.storona)) return null;
+      if (v.zhrets) return { chto: "zhrets" };
       const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
       // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
       if (!(nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat"))) return null;
@@ -305,6 +335,8 @@ export function avtomat(semya: string): Igrok {
       }
       // что Сенешаль взял на себя исходами карточек — в ближайшую свободную декаду
       for (const x of v.dolzhen) if (svobodny.length && dostupny.some((d) => d.id === x.delo)) postavit(svobodny[0], x.delo, x.mesto);
+      // жреца нет — к соседям: просить, чтобы жрец союза ездил к нам (И37г1з)
+      if (svobodny.length && poedetZaZhretsom(m) && !dela.some((x) => x.delo === "k_sosedyam") && dostupny.some((d) => d.id === "k_sosedyam")) postavit(svobodny[0], "k_sosedyam");
       // остальное — туда, где есть что решать; одно дело дважды в месяц не берётся, кроме «дома в замке»; туда, где он в этом месяце уже будет, едет неохотно
       const tamUzheBudet = (d: DealDef): boolean => {
         const mesta = gdeDelo(m, { delo: d.id, ...(d.derevnya ? { mesto: derevnyaObezda(m) } : {}) }).mesta;

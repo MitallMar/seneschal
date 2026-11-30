@@ -30,9 +30,9 @@ import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
 import {
-  avtomat, izlishek, kaznaNaVekhu, myodMimoPodati, rabotyAvtomata, rukKhvatitNaPashnyu, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy,
+  avtomat, izlishek, kaznaNaVekhu, myodMimoPodati, rabotyAvtomata, rukKhvatitNaPashnyu, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy, vekhaNeZhdyot,
 } from "../src/sim/marka/player";
-import { METKA_IZ_SVOEGO, METKA_VELEL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
+import { METKA_IZ_SVOEGO, METKA_VELEL, VID_DOPLATIL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
 import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
@@ -480,7 +480,7 @@ test("очередь работ: работа встаёт в очередь м�
   rabotaSdelana(m, "zamok", postavitRabotu(m, "pochinka_tyna_zamka", { velel: s }).r, s);
   assert.equal(m.mesta.zamok.stupen, "ispravno");
   // работа замка идёт руками челяди
-  assert.equal(postavitRabotu(m, "ostrog", { velel: s }).r.derevnya, undefined);
+  assert.equal(postavitRabotu(m, "pochinka_tyna_zamka", { velel: s }).r.derevnya, undefined);
 });
 
 test("исход «работа»: сделана — место получает своё, если исход не назвал этого сам; наполовину и не сделана — в очередь; жетон со сроком ставит работу", () => {
@@ -677,7 +677,7 @@ test("вопрос о руках: наряд стоит «всё ко мне» �
   assert.deepEqual(voprosyRuk(m), []);
 });
 
-test("автомат велит работу: веху — по смете, недостачу казны доплачивает кошель; починку — если уплата сходится и с её сметой; устройство — из излишка", () => {
+test("автомат велит работу: веху — по смете, из казны, а из кошеля — когда веха больше не ждёт; починку — если уплата сходится и с её сметой; устройство — из излишка", () => {
   const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, bortnik = vedushchiy(m, "borti")!, podat = zheton(m, "podat");
   const bogato = (): void => { kh.serebro = 5000; }, bedno = (): void => { kh.serebro = 0; };
   m.mesta.chasovnya.stupen = "krepko"; m.mesta.zamok.stupen = "krepko"; kh.spryatano = []; m.koshel = 0;
@@ -701,17 +701,36 @@ test("автомат велит работу: веху — по смете, не
   kh.serebro = nado + plotina;
   assert.deepEqual([uplataSTratoy(m, plotina), uplataSTratoy(m, plotina + 1), rabotyAvtomata(m)], [true, false, [{ id: "plotina" }]]);
   assert.equal(kh.serebro, nado + plotina, "примерка траты казну не трогает");
-  // веха испытания: казна даёт, сколько может, чтобы уплата сходилась; остальное — из кошеля; не хватает и кошеля — веха ждёт
+  // веха испытания — острог — в две работы (И37г1з): сперва лес, он серебра не просит; стену велят, когда лес вывезен
   m.mesta.zamok.stupen = "ispravno"; m.mesta.melnitsa.stupen = "ispravno"; m.mesta.borti.stupen = "ispravno";
-  const nado2 = platyozhNado(m);
-  kh.serebro = nado2 + 5;
+  assert.deepEqual(rabotyAvtomata(m), [{ id: "les_na_ostrog" }]);
+  m.mesta.zamok.novoe.push("лес на острог");
+  // казна даёт, сколько может, чтобы уплата сходилась; кошель — последний резерв: до последнего года испытания веха ждёт казну
+  const nado2 = platyozhNado(m), mezhen = GOD.indexOf("mezhen") + 1;
+  kh.serebro = nado2 + 5; m.koshel = ostrog - 5;
   assert.equal(kaznaNaVekhu(m, ostrog), 5);
+  assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), rabotyAvtomata(m)], [false, []], "год не последний");
+  // последний год, а сезон стены ещё не пришёл — ждёт; пришла межень — доплачивает из своего; не хватает и кошеля — веха ждёт
+  M.ispytanieLet = m.vremya.god;
+  assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), vekhaNeZhdyot(m, workDef("chasovnya_v_khram")), rabotyAvtomata(m)], [false, true, []], "стена — с межени; храму сезон — любой месяц вне страды");
+  vMesyats(m, mezhen);
+  kh.serebro = platyozhNado(m) + 5;
+  assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), kaznaNaVekhu(m, ostrog)], [true, 5]);
   m.koshel = ostrog - 6;
   assert.deepEqual(rabotyAvtomata(m), [], "кошеля не хватает");
   m.koshel = ostrog - 5;
   assert.deepEqual(rabotyAvtomata(m), [{ id: "ostrog", izSvoego: ostrog - 5 }]);
   bogato();
   assert.deepEqual([kaznaNaVekhu(m, ostrog), rabotyAvtomata(m)], [ostrog, [{ id: "ostrog" }]]);
+  // стена велена из казны, а казна опустела: когда ждать нельзя, автомат доплачивает работе в очереди
+  veletRaboty(m, [{ id: "ostrog" }], "sobranie", []);
+  kh.serebro = platyozhNado(m) + 5; m.koshel = ostrog;
+  assert.deepEqual(rabotyAvtomata(m), [{ id: "ostrog", izSvoego: ostrog - 5 }]);
+  const doplata = zapis(m, veletRaboty(m, rabotyAvtomata(m), "sobranie", [])!);
+  assert.deepEqual([doplata.chto, m.koshel, m.mesta.zamok.raboty[0].izSvoego, m.mesta.zamok.raboty.length], [{ rod: "bez_kartochki", vid: VID_DOPLATIL }, 5, ostrog - 5, 1]);
+  assert.equal(doplata.text, `Сенешаль доплатил из своего на работу «острог — ступень замка»: ${ostrog - 5} мон.`);
+  assert.deepEqual(rabotyAvtomata(m), [], "доплачено — больше не просит");
+  m.mesta.zamok.raboty = []; m.mesta.zamok.novoe = []; vMesyats(m, 1); M.ispytanieLet = 3; bogato();
   // храм — при жреце; прочее «→ крепко» ждёт подати
   m.mesta.zamok.stupen = "krepko"; m.mesta.chasovnya.stupen = "ispravno"; m.storony.khram = null; m.sovet = m.sovet.filter((x) => x.post !== "zhrets");
   assert.deepEqual(rabotyAvtomata(m), []);
@@ -737,12 +756,16 @@ test("автомат велит работу: веху — по смете, не
   assert.deepEqual([rukKhvatitNaPashnyu(m), rabotyAvtomata(m)], [true, [{ id: "raschistka_pashni" }]]);
   // на собрании автомат велит в ответе рамки
   podat.sostoyanie = "lezhit"; m.mesta.zamok.stupen = "ispravno";
-  assert.deepEqual(sovetAvtomata().ramka(m, { nMesyatsa: 1, ...m.vremya }, { repliki: [], mozhnoSdvinut: [] }).raboty, [{ id: "ostrog" }]);
+  assert.deepEqual(sovetAvtomata().ramka(m, { nMesyatsa: 1, ...m.vremya }, { repliki: [], mozhnoSdvinut: [] }).raboty, [{ id: "les_na_ostrog" }]);
 });
 
 test("веха из своего: кошель платит при велении, казна — остаток сметы; не веха и сверх сметы — в заметки; новые борти — только починка", () => {
   const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, zametki: string[] = [], tsena_ = smeta(m, "ostrog");
   m.koshel = 100; kh.serebro = 200; kh.spryatano = []; vMesyats(m, 7);
+  // стену без леса не велят: причина — в заметки
+  assert.equal(veletRaboty(m, [{ id: "ostrog", izSvoego: 20 }], "sobranie", zametki), null);
+  assert.match(zametki.splice(0).join(" | "), /работе «острог — ступень замка» прежде нужно: лес на острог/);
+  m.mesta.zamok.novoe.push("лес на острог");
   const n = veletRaboty(m, [{ id: "ostrog", izSvoego: 20 }, { id: "plotina", izSvoego: 5 }], "sobranie", zametki)!, z = zapis(m, n), r = m.mesta.zamok.raboty[0];
   assert.deepEqual([m.koshel, r.smeta, r.izSvoego, m.mesta.melnitsa.raboty[0].izSvoego, z.metki.includes(METKA_IZ_SVOEGO)], [80, tsena_, 20, undefined, true]);
   assert.ok(z.izmenilos.some((x) => x.text === `работа «острог — ступень замка» — в очереди места «замок»: Сенешаль велел; смета — ${tsena_} мон.`), z.izmenilos.map((x) => x.text).join(" | "));
@@ -751,6 +774,13 @@ test("веха из своего: кошель платит при велени�
   // работа начата — казна платит смету за вычетом доплаченного
   stykRabot(m);
   assert.deepEqual([r.oplacheno, kh.serebro], [true, 200 - (tsena_ - 20) - smeta(m, "plotina")]);
+  // стена идёт руками деревень и челяди — поровну, не больше marka.rabotaRukDo; эти руки у деревень заняты
+  assert.deepEqual([r.derevnya, r.ruk, Object.keys(r.rukPo!).sort()], [undefined, M.rabotaRukDo, ["chelyad", "nizhnyaya", "verkhnyaya"]]);
+  assert.ok(Object.values(r.rukPo!).every((x) => x === M.rabotaRukDo / 3), JSON.stringify(r.rukPo));
+  // сделана — ступень замку, лес ушёл в стену
+  r.sdelano = r.nado;
+  stykRabot(m);
+  assert.deepEqual([m.mesta.zamok.stupen, m.mesta.zamok.novoe, m.mesta.zamok.raboty], ["krepko", [], []]);
   // новые борти исправным бортям не велят; место ждало пчёл, а уже исправно — выше не поднимается
   assert.match(nelzyaVelet(m, { id: "novye_borti" })!, /работа «новые борти» — только починка: место «.+» исправно/);
   const b = rovno(startMarka("ледоход"));

@@ -154,8 +154,14 @@ export interface WorkDef {
   zheton?: string;
   note?: string;
   sled?: { nachata: string; sdelana: string };   // след «место», когда работа начата и сделана (40.3); без него — название работы
+  // nuzhno — что должно стоять на месте прежде: работа встаёт в очередь, только когда оно есть, и забирает его, когда сделана (стена острога — вывезенный лес; И37г1з)
+  nuzhno?: string;
+  // ruki — чьими руками, если не по месту: деревень, челяди замка; руки берутся у всех названных поровну
+  ruki?: WorkSource[];
 }
-// Работы первого акта — семнадцать (40.1; две — по ответам автора на вопросы И35, последняя — «новые борти», ответ автора на вопрос И37г1в, 1). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
+export type WorkSource = "nizhnyaya" | "verkhnyaya" | "chelyad";
+// Работы первого акта — восемнадцать (40.1; две — по ответам автора на вопросы И35, «новые борти» — ответ автора на вопрос И37г1в, 1; острог — две работы:
+// «лес на острог» и стена, ответ автора на вопрос И37г1ж, 1). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
 export const WORKS: WorkDef[] = [
   {
     id: "tyn_derevni", name: "тын у деревни", mesto: "verkhnyaya", dayot: { ukrytie: "derevnya" },
@@ -173,8 +179,15 @@ export const WORKS: WorkDef[] = [
     tsena: { ruki: "malo", les: true }, sezon: [], kartochki: ["podmoga_po_ognyam"],
   },
   {
+    id: "les_na_ostrog", name: "лес на острог", mesto: "zamok", dayot: { novoe: "лес на острог" },
+    tsena: { ruki: "sredne", chyi: "руки деревень" }, sezon: ["sanny_put"], sezonNote: "рубят и вывозят по санному пути", ruki: ["nizhnyaya", "verkhnyaya"],
+    note: "первая из двух работ острога: без вывезенного леса стену не ставят", sled: { nachata: "мужики валят лес на острог", sdelana: "лес на острог вывезен: брёвна у замка" },
+  },
+  {
     id: "ostrog", name: "острог — ступень замка", mesto: "zamok", dayot: { stupen: 1, ukrytie: "zamok" },
-    tsena: { ruki: "mnogo", les: true, serebro: -2 }, sezon: ["mezhen", "torg", "sanny_put"], note: "острог — условие испытания",
+    tsena: { ruki: "mnogo", les: true, serebro: -2, chyi: "руки деревень и челяди" }, sezon: ["mezhen", "torg"], sezonNote: "стена — в межень и торг",
+    nuzhno: "лес на острог", ruki: ["nizhnyaya", "verkhnyaya", "chelyad"], note: "острог — условие испытания; вторая из двух работ: стена",
+    sled: { nachata: "у замка ставят стену острога", sdelana: "острог стоит" },
   },
   {
     id: "dom_zhretsu", name: "дом жрецу при часовне", mesto: "chasovnya", dayot: { novoe: "дом жреца" },

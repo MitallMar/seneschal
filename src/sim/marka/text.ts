@@ -244,8 +244,11 @@ function khozyaystvoDizayneru(m: Marka): string[] {
   };
   const mesta = (Object.keys(m.mesta) as DeckPlace[]).filter((id) => neVPoryadke(m.mesta[id])).map(mestoText);
   out.push(`  места: ${mesta.join("; ") || "все исправны"}`);
+  // у работы в несколько рук — чьи они: «нижняя 2, верхняя 2, челядь 2»
+  const CHYI: Record<string, string> = { nizhnyaya: "нижняя", verkhnyaya: "верхняя", chelyad: "челядь" };
+  const rukiChyi = (r: Marka["mesta"][DeckPlace]["raboty"][number]): string => (r.rukPo ? ` (${Object.entries(r.rukPo).map(([k, n]) => `${CHYI[k]} ${n}`).join(", ")})` : "");
   const rabotaText = (id: DeckPlace, r: Marka["mesta"][DeckPlace]["raboty"][number]): string =>
-    `${workDef(r.id).name} (${mestoName(id)}) — ${chislo(r.sdelano)} из ${r.nado}${r.stoit ? `, стоит: ${r.stoit}` : r.ruk ? `, рук ${r.ruk}` : ""}${r.seneschal ? "; Сенешаль велел" : ""}${r.smeta ? `; смета ${r.smeta} мон.${r.izSvoego ? `, из своего ${r.izSvoego}` : ""}` : ""}`;
+    `${workDef(r.id).name} (${mestoName(id)}) — ${chislo(r.sdelano)} из ${r.nado}${r.stoit ? `, стоит: ${r.stoit}` : r.ruk ? `, рук ${r.ruk}${rukiChyi(r)}` : ""}${r.seneschal ? "; Сенешаль велел" : ""}${r.smeta ? `; смета ${r.smeta} мон.${r.izSvoego ? `, из своего ${r.izSvoego}` : ""}` : ""}`;
   const raboty = (Object.keys(m.mesta) as DeckPlace[]).flatMap((id) => m.mesta[id].raboty.map((r) => rabotaText(id, r)));
   out.push(`  очередь работ: ${raboty.join("; ") || "пусто"}`);
   out.push(`  руки: ${DEREVNI.map((d) => { const r = rukiDerevni(m, d); return `${d === "nizhnyaya" ? "нижняя" : "верхняя"} — свободных ${r.svobodnykh} из ${r.vsego}`; }).join("; ")}; челядь замка — ${rukiZamka(m)}`

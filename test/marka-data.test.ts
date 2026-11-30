@@ -72,8 +72,13 @@ test("места: у каждого из 14 мест — кто ведёт, чт
   assert.deepEqual(Object.keys(PLACE_THREATS).filter((t) => !PLACE_DEFS.some((p) => p.ugroza.includes(t as never))), []);
 });
 
-test("работы: семнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
-  assert.equal(WORKS.length, 17);
+test("работы: восемнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
+  assert.equal(WORKS.length, 18);
+  // острог — две работы руками деревень (И37г1з): лес по санному пути, без серебра; стена — в межень и торг, ждёт леса; ступень замку даёт стена
+  const les = workDef("les_na_ostrog"), stena = workDef("ostrog");
+  assert.deepEqual([les.mesto, les.sezon, les.tsena.serebro, les.dayot, les.ruki], ["zamok", ["sanny_put"], undefined, { novoe: "лес на острог" }, ["nizhnyaya", "verkhnyaya"]]);
+  assert.deepEqual([stena.sezon, stena.nuzhno, stena.dayot.stupen, stena.ruki], [["mezhen", "torg"], "лес на острог", 1, ["nizhnyaya", "verkhnyaya", "chelyad"]]);
+  for (const w of WORKS.filter((x) => x.nuzhno)) assert.ok(WORKS.some((x) => x.mesto === w.mesto && x.dayot.novoe === w.nuzhno), `${w.id}: что нужно прежде, даёт работа того же места`);
   // ступень, что приходит позже, — только у работы на ступень: новые борти ждут пчёл (И37г1г)
   assert.deepEqual(WORKS.filter((w) => w.dayot.stupenK).map((w) => [w.id, w.mesto, w.dayot.stupen, w.dayot.stupenK, w.sezon]), [["novye_borti", "borti", 1, "mezhen", ["ledokhod", "sev", "mezhen"]]]);
   assert.equal(new Set(ids(WORKS)).size, WORKS.length);
