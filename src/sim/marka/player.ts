@@ -11,6 +11,7 @@ import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/
 import { MESTA_ISPYTANIYA } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
+import { round2 } from "../util";
 import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
 import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
@@ -21,7 +22,8 @@ import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
-import { prognoz } from "./dokhod";
+import { ostatokUplaty, platyozh, podatnyy, prognoz } from "./dokhod";
+import { myodPut } from "./khozyaystvo";
 import { slovoVarianta } from "./weigh";
 import type { Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
@@ -130,7 +132,21 @@ const giraUznat = (v: CardVariant): number => (v.outcome.znanie ? B.marka.avtoma
 // Гиря «бережёт серебро» (ответ автора на вопрос И37г1, 1): автомат — человек слова; пока жетон уплаты не сходится — «впритык» или «под угрозой», —
 // вариант с тратой серебра из казны ему не по душе. Вклад в подать тратой не считается. Вес — ручка marka.avtomatBerezhyot.
 export const uplataNeSkhoditsya = (m: Marka): boolean => m.zhetony.some((z) => zhetonLezhit(z) && z.zakryt.includes("uplata") && (z.sostoyanie === "ugroza" || !!z.vprityk));
-const giraSerebra = (m: Marka, v: CardVariant): number => ((v.outcome.serebro ?? 0) < 0 && !v.outcome.podat && uplataNeSkhoditsya(m) ? -B.marka.avtomatBerezhyot : 0);
+// Мёд мимо подати (54; И37г1в): вариант уводит мёд от срока — выручка вернётся позже (54.2, 54.4), мёд уйдёт в рост раньше подати (54.3) или дешевле, чем его
+// берут в уплату (54.1). Бережливому это та же трата. Мера — дыра в подати: на сколько монет после варианта к сроку не хватит больше, чем не хватало, —
+// в долях малой недоимки (marka.malayaNedoimka урока): дыра с малую недоимку — полная гиря «бережёт серебро», глубже — тяжелее. Подать сходится и так — гири нет.
+export function myodMimoPodati(m: Marka, v: CardVariant): number {
+  const kak = v.outcome.myod, z = m.zhetony.find((x) => podatnyy(x) && zhetonLezhit(x));
+  if (!z || !kak) return 0;
+  const srok = srokZhetona(z), put = myodPut(m, kak), k = put.pozzhe, bylo = prognoz(m, srok), stalo = { ...bylo }, nado = ostatokUplaty(m, z);
+  const uspeet = !!k && (k.god < srok.god || (k.god === srok.god && (k.mesyats < srok.mesyats || (k.mesyats === srok.mesyats && k.dekada !== undefined))));
+  stalo.myod = Math.max(0, bylo.myod - put.pudov);
+  stalo.serebro += put.srazu + (k && uspeet ? k.monet : 0);
+  const dyra = Math.max(0, nado - platyozh(m, z, stalo)) - Math.max(0, nado - platyozh(m, z, bylo)), mera = (z.nado?.monet ?? 0) * B.marka.malayaNedoimka;
+  return dyra <= 0 ? 0 : mera > 0 ? round2(dyra / mera) : 1;
+}
+const giraSerebra = (m: Marka, v: CardVariant): number =>
+  -B.marka.avtomatBerezhyot * (((v.outcome.serebro ?? 0) < 0 && !v.outcome.podat && uplataNeSkhoditsya(m) ? 1 : 0) + myodMimoPodati(m, v));
 const giraDela = (m: Marka, v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v) + giraSerebra(m, v);
 // Вариант губит жетон испытания: сорван или под угрозой — сразу, отложенным исходом или одной из его ветвей; коня к смотру не стало.
 export function gubitZheton(v: CardVariant): boolean {

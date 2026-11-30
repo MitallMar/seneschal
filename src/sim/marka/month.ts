@@ -51,7 +51,7 @@ import type { Pora } from "../../data/marka/calendar";
 import { START } from "../../data/marka/start";
 import { stykMira } from "./mir";
 import { mestaVKontse, stykRabot } from "./mesta";
-import { khozyaystvoMesyatsa, sveritZapasy, zapasKlyuchnikaText } from "./khozyaystvo";
+import { khozyaystvoMesyatsa, sveritZapasy, vyruchkaVernulas, zapasKlyuchnikaText } from "./khozyaystvo";
 import { kalendarnyeZhetony } from "./zhetony";
 
 const deloName = (id: DealId): string => DEALS.find((d) => d.id === id)!.name;
@@ -272,6 +272,8 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
   out.push(...proveritOtlozhennoe(m, ryad(m, "отложенное"), (card, s, roli) => pozvat(m, card, s, roli)));
   // работы (40.3): первая работа очереди каждого места берёт руки; сделана — место получает своё. Раньше жетонов: «тын к лету» примерит новое укрытие
   out.push(...stykRabot(m));
+  // выручка в пути, что возвращается среди месяца (54.4): союз вернулся из Ваделы. Раньше жетонов: рост и долги примерят уже новое серебро
+  out.push(...vyruchkaVernulas(m));
   // жетоны (32.3): примерка — «под угрозой» с причиной; вышел срок — закрыт или сорван; сорвано чужое слово — простить или взыскать, решает Сенешаль
   const zhetony = stykZhetonov(m, ryad(m, "жетоны")), shag: Shag = { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya };
   out.push(...zhetony.zapisi);
