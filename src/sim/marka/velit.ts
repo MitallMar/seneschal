@@ -8,12 +8,12 @@ import { MESTA_ISPYTANIYA, PLACE_STEPS, WORKS, workDef, type WorkDef } from "../
 import { round1 } from "../util";
 import { pravoDef, type PravoDef } from "../../data/marka/ramka";
 import { BALANCE as B } from "../balance";
-import { chelovek, cherezMesyatsev, schyotKogda, zhiv, type Marka, type PersonId, type Ref } from "./state";
+import { chelovek, cherezMesyatsev, schyotKogda, zhiv, type Marka, type PersonId, type Rabota, type Ref } from "./state";
 import { zapisat } from "./journal";
 import { mestoRaboty, postavitRabotu, vOcheredi } from "./mesta";
 
 const mestoName = (id: DeckPlace): string => DECK_PLACES.find((p) => p.id === id)!.name;
-export const VID_VELEL = "velel_rabotu", VID_VOPROS_RUK = "vopros_ruk", METKA_VELEL = "Сенешаль велел", METKA_IZ_SVOEGO = "из своего";
+export const VID_VELEL = "velel_rabotu", VID_DOPLATIL = "doplatil_rabotu", VID_VOPROS_RUK = "vopros_ruk", METKA_VELEL = "Сенешаль велел", METKA_IZ_SVOEGO = "из своего";
 // Что велено: работа из списка; у работы деревни — в какой.
 // izSvoego — сколько Сенешаль доплачивает из кошеля: на веху испытания, когда казне не хватает (И37г1ж).
 export interface Veleno { id: string; derevnya?: Derevnya; izSvoego?: number }
@@ -24,6 +24,9 @@ export function nelzyaVelet(m: Marka, x: Veleno): string | null {
   if (!def) return `работы «${x.id}» в списке работ нет`;
   const mesto = mestoRaboty(def, x.derevnya), st = m.mesta[mesto];
   if (vOcheredi(m, def.id, mesto)) return `работа «${def.name}» уже в очереди места «${mestoName(mesto)}»`;
+  // работа ждёт того, что должно стоять на месте прежде: стена острога — вывезенного леса (И37г1з)
+  if (def.nuzhno && !st.novoe.includes(def.nuzhno)) return `работе «${def.name}» прежде нужно: ${def.nuzhno}`;
+  if (def.dayot.novoe && st.novoe.includes(def.dayot.novoe) && WORKS.some((w) => w.mesto === def.mesto && w.nuzhno === def.dayot.novoe)) return `работа «${def.name}» сделана: ${def.dayot.novoe} ждёт своей работы`;
   if (st.zhdyot?.rabota === def.id) return `работа «${def.name}» сделана: место «${mestoName(mesto)}» ждёт своего срока`;
   if (def.dayot.stupen && !def.dayot.ukrytie && !def.dayot.novoe && st.stupen === PLACE_STEPS.at(-1)!.id) return `место «${mestoName(mesto)}» выше не поднять`;
   // только починка: исправному месту такую работу не велят (новые борти — srez.md, 35, ответ 3)
@@ -31,14 +34,34 @@ export function nelzyaVelet(m: Marka, x: Veleno): string | null {
   if (def.dayot.tolkoPochinka && ispravno) return `работа «${def.name}» — только починка: место «${mestoName(mesto)}» исправно`;
   return null;
 }
+// Доплата из своего работе, что уже в очереди (И37г1з): веха велена, а казна её смету не тянет — Сенешаль доплачивает из кошеля, пока серебро за работу не ушло.
+// Не больше остатка сметы и кошеля. null — доплачивать нечего или некуда.
+const zhdyotDoplaty = (m: Marka, x: Veleno): Rabota | undefined => {
+  const def = WORKS.find((w) => w.id === x.id), est = def && (x.izSvoego ?? 0) > 0 ? vOcheredi(m, def.id, mestoRaboty(def, x.derevnya)) : undefined;
+  return est && MESTA_ISPYTANIYA.includes(est.mesto) && !est.r.oplacheno && (est.r.smeta ?? 0) > (est.r.izSvoego ?? 0) ? est.r : undefined;
+};
+function doplatit(m: Marka, x: Veleno, r: Rabota, gde: "sobranie" | "osmotr"): Ref | null {
+  const def = workDef(x.id), svoyo = Math.min(x.izSvoego ?? 0, (r.smeta ?? 0) - (r.izSvoego ?? 0), m.koshel);
+  if (svoyo <= 0) return null;
+  m.koshel = round1(m.koshel - svoyo); r.izSvoego = (r.izSvoego ?? 0) + svoyo;
+  return zapisat(m, {
+    chto: { rod: "bez_kartochki", vid: VID_DOPLATIL }, reshal: { kto: "igrok" }, vidimost: "na_vidu", gde: gde === "sobranie" ? "zamok" : mestoRaboty(def, x.derevnya),
+    metki: ["работа", METKA_IZ_SVOEGO, def.id], izZa: r.velel > 1 ? [r.velel] : [], text: `Сенешаль доплатил из своего на работу «${def.name}»: ${svoyo} мон.`,
+    izmenilos: [{ stroka: 32, text: `кошель Сенешаля: из своего ${svoyo} мон. на «${def.name}»; осталось ${String(m.koshel).replace(".", ",")}` }],
+  });
+}
 // Сенешаль велит работы — одной записью на виду. gde — где сказано: на собрании или на месте, в «Осмотре работ». Что не вышло — в заметки. null — ничего не велено.
 export function veletRaboty(m: Marka, spisok: Veleno[], gde: "sobranie" | "osmotr", zametki: string[]): Ref | null {
+  // работа уже в очереди, а названа с доплатой — это доплата из своего, а не второе веление
+  let doplata: Ref | null = null;
+  for (const x of spisok) { const r = zhdyotDoplaty(m, x); if (r) doplata = doplatit(m, x, r, gde) ?? doplata; }
+  spisok = spisok.filter((x) => !(vOcheredi(m, x.id) && (x.izSvoego ?? 0) > 0 && MESTA_ISPYTANIYA.includes(vOcheredi(m, x.id)!.mesto)));
   const godnye = spisok.filter((x, i) => {
     const pochemu = spisok.findIndex((y) => y.id === x.id && y.derevnya === x.derevnya) < i ? "названа дважды" : nelzyaVelet(m, x);
     if (pochemu) zametki.push(`работы по слову Сенешаля: ${pochemu}`);
     return !pochemu;
   });
-  if (!godnye.length) return null;
+  if (!godnye.length) return doplata;
   const n = zapisat(m, {
     chto: { rod: "bez_kartochki", vid: VID_VELEL }, reshal: { kto: "igrok" }, vidimost: "na_vidu", ...(gde === "sobranie" ? { gde: "zamok" as const } : {}),
     metki: ["работа", METKA_VELEL, ...godnye.map((x) => x.id)],

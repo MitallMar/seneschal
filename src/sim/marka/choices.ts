@@ -23,7 +23,7 @@ export interface VyborShaga { epizod?: string; variant?: string; podkhod?: strin
 // Собрание и рамка (И37в): spory — «спор: Карточка = за кого | третий: вариант | сами | отложить»; prava — «право: Карточка = делай | не делай | покажи | сам»;
 // ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто = за кем» («- = за кем» — снять), «к столу: кто», «от стола: кто»,
 // «права: право = ступень», «сдвинуть: жетон»; dolzhnik — «должник: простить | взыскать»; oslushnik — «ослушник: простить | выговор | право»;
-// obmen — «обмен D: сено | хлеб | -», после точки с запятой — «без встречного».
+// obmen — «обмен D: сено | хлеб | жрец | -», после точки с запятой — «без встречного»; «жрец» — жрец союза, в деле «К соседям» (И37г1з).
 // Работы по слову Сенешаля (И37г1д): в рамке — «работа: новые борти» (у работы деревни — «работа: тын у деревни = верхняя»; доплата из кошеля на веху — «работа: острог; из своего 20»); osmotr — «осмотр D: работа, работа»:
 // что велеть на месте в деле «Осмотр работ»; ruki — «руки: работа = дай | не дам»: ответ на вопрос о руках.
 export interface StrokaVybora { klyuch: string; chto: string; stroka: number }
@@ -249,8 +249,8 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
       if (!zadano) return sovet.obmen(m, shag, vopros);
       const [chto, dop] = zadano.chto.split(";").map((x) => norm(x));
       if (chto === "-" || !chto) return null;
-      const dobro = chto.startsWith("сен") ? "seno" : chto.startsWith("хлеб") ? "khleb" : undefined;
-      if (!dobro) { neSrabotalo(zadano.stroka, `просить можно сена или хлеба, а не «${chto}»`); return sovet.obmen(m, shag, vopros); }
+      const dobro = chto.startsWith("сен") ? "seno" : chto.startsWith("хлеб") ? "khleb" : chto.startsWith("жре") ? "zhrets" : undefined;
+      if (!dobro) { neSrabotalo(zadano.stroka, `просить можно сена, хлеба или жреца союза, а не «${chto}»`); return sovet.obmen(m, shag, vopros); }
       return { chto: dobro, ...(dop?.startsWith("без встречного") ? { bezVstrechnogo: true } : {}) };
     },
     variant(m, shag, ev, otsenki) {

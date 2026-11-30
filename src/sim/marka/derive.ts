@@ -65,7 +65,9 @@ export function rukiZanyato(m: Marka, chyi: Derevnya | "sluzhilye" | "chelyad", 
   const kogda = naMesyats ? schyotKogda({ ...naMesyats, dekada: 1, otrezok: 1 }) : schyotKogda(m.vremya);
   const poIskhodam = (m.rukiZanyaty ?? []).filter((r) => r.chyi === chyi && schyotKogda(r.do) > kogda).reduce((a, r) => a + r.skolko, 0);
   // работы считаются только сейчас: вперёд очередь работ не загадывает
-  const naRabotakh = naMesyats ? 0 : Object.values(m.mesta).flatMap((x) => x.raboty).filter((r) => (r.derevnya ?? "chelyad") === chyi).reduce((a, r) => a + (r.ruk ?? 0), 0);
+  // у работы в несколько рук — деревень и челяди — счёт свой у каждого (И37г1з)
+  const ruk = (r: Marka["mesta"]["zamok"]["raboty"][number]): number => (r.rukPo ? (chyi === "sluzhilye" ? 0 : r.rukPo[chyi] ?? 0) : (r.derevnya ?? "chelyad") === chyi ? r.ruk ?? 0 : 0);
+  const naRabotakh = naMesyats ? 0 : Object.values(m.mesta).flatMap((x) => x.raboty).reduce((a, r) => a + ruk(r), 0);
   return poIskhodam + naRabotakh;
 }
 // Руки деревни: работники её дворов за вычетом своих полей — в страду свободных почти нет (svyazi.md, 40.4). Слово — номер в STATE_WORDS.ruki.
@@ -158,13 +160,14 @@ function vekhaZhetona(m: Marka, vid: Zheton["vid"], name: string, kSroku: string
   if (z.vprityk && z.sostoyanie !== "ugroza") return { text: `${name} впритык: ${z.prichina ?? "не хватает"}`, vypolneno: false };
   return { text: z.sostoyanie === "ugroza" ? `${name} под угрозой: ${z.prichina ?? "не хватает"}` : `${name} — ${kSroku}`, vypolneno: false };
 }
-export const estZhrets = (m: Marka): boolean => !!m.sovet.find((s) => s.post === "zhrets")?.kto || m.storony.khram !== null;
+// Жрец есть: свой — на должности, или жрец союза, пока ездит к нам (sily.md, 16; И37г1з); храм-сторона жива, пока жрец есть.
+export const estZhrets = (m: Marka): boolean => !!m.sovet.find((s) => s.post === "zhrets")?.kto || !!m.sosedi.zhretsEzdit || m.storony.khram !== null;
 export function vekhi(m: Marka): { id: Vekha; text: string; vypolneno: boolean }[] {
   const dvorov = zhilyeDvory(m).length, zamok = m.mesta.zamok.stupen, chasovnya = m.mesta.chasovnya.stupen, zhrets = estZhrets(m);
   return [
     { id: "дворы", text: `дворов ${dvorov} из ${B.marka.dvoryTsel}`, vypolneno: dvorov >= B.marka.dvoryTsel },
     { id: "острог", text: zamok === "krepko" ? "острог стоит" : `острога нет: замок — ${stupenName(zamok)}`, vypolneno: zamok === "krepko" },
-    { id: "храм и жрец", text: `часовня — ${stupenName(chasovnya)}${zhrets ? "" : ", без жреца"}`, vypolneno: chasovnya === "krepko" && zhrets },
+    { id: "храм и жрец", text: `часовня — ${stupenName(chasovnya)}${zhrets ? (m.sosedi.zhretsEzdit ? ", ездит жрец союза" : "") : ", без жреца"}`, vypolneno: chasovnya === "krepko" && zhrets },
     { id: "смотр", ...vekhaZhetona(m, "lyudi_k_smotru", "смотр", "впереди") },
     { id: "подать", ...vekhaZhetona(m, "podat", "подать", "к торгу") },
   ];

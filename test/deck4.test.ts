@@ -445,7 +445,8 @@ test("И39г: строки движка в тексте месяца — по р
   for (const semya of ["ледоход", "мерка-3", "мерка-7"]) {
     const m = startMarka(semya), khr = provestiMesyatsy(m, avtomat(semya), 2);
     const text = khr.map((k) => `${mesyatsTekstom(m, k, "igrok")}\n${mesyatsTekstom(m, k, "dizayner")}`).join("\n");
-    assert.ok(!/(решал|решил|продавил|выбрал) (ключница|десятница|ловчая|староста верхней)/.test(text), semya);
+    // «староста верхней» — слово без рода: на месте старосты за два месяца может оказаться и мужчина, поэтому здесь — только слова женского рода
+    assert.ok(!/(решал|решил|продавил|выбрал) (ключница|десятница|ловчая)/.test(text), semya);
     assert.ok(!/решала (десятник|ловчий|писарь|староста нижней) /.test(text), semya);
     zhenskikh += (text.match(/решала (ключница|староста верхней)/g) ?? []).length;
   }

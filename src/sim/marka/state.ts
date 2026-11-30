@@ -38,10 +38,11 @@ export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k,
 // velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
 // nado — сколько человеко-декад работа стоит (И37г1): тянется раз, когда работа встаёт в очередь. ruk — сколько рук на ней в эту декаду; oplacheno — серебро
 // за работу уже ушло; stoit — почему работа стоит: не сезон, нет рук, нет серебра, нет мастера. kto — кто поставил, если не Сенешаль: ведущий сам (40.3).
+// rukPo — чьи это руки, когда работу делают не одни: деревни и челядь (острог; И37г1з).
 // smeta — цена работы в серебре, известная до веления (И37г1ж): тянется раз и не меняется; izSvoego — сколько из неё Сенешаль уже доплатил из кошеля — на веху испытания.
 export interface Rabota {
   id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true;
-  seneschal?: true; smeta?: number; izSvoego?: number;
+  seneschal?: true; smeta?: number; izSvoego?: number; rukPo?: Partial<Record<Derevnya | "chelyad", number>>;
 }
 // Руки, занятые до срока (поле исхода «руки»; svyazi.md, 40.4): чьи — деревни, служилых или челяди замка, сколько и до какого момента.
 export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
@@ -128,7 +129,8 @@ export interface SilaState {
 }
 // Соседи по Талице — сторона: люди лора и что у соседей сейчас (беда, пустые хутора, съезд, спор, просьба).
 export type SosedChto = "beda" | "pustye_khutora" | "sezd" | "spor" | "prosba";
-export interface Sosedi { lyudi: Record<string, PersonId>; dela: { chto: SosedChto; marka?: string; text?: string; do?: Kogda; s?: Ref }[] }
+// zhretsEzdit — жрец союза ездит к нам (sily.md, 16; И37г1з): запись журнала, где об этом сговорились; поле есть, пока он ездит.
+export interface Sosedi { lyudi: Record<string, PersonId>; dela: { chto: SosedChto; marka?: string; text?: string; do?: Kogda; s?: Ref }[]; zhretsEzdit?: { s: Ref } }
 
 // ---------- 16. лихо: ступень, рука Сенешаля, скрытый запас при твёрдой руке, гнёзда, лица ----------
 export type Ruka = "volnitsa" | "tikho" | "strogost" | "tvyordaya";
