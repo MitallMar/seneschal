@@ -5,7 +5,7 @@ import type { DeckPlace } from "../../data/deck";
 import { DECK_PLACES } from "../../data/deck";
 import { GOD, STRADA, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
-import { BLIZHNYAYA_DEREVNYA, MESTA_ISPYTANIYA, PLACE_DEFS, PLACE_STEPS, WORKS, workDef, type PlaceNeed, type WorkDef, type WorkHands } from "../../data/marka/places";
+import { BLIZHNYAYA_DEREVNYA, MESTA_ISPYTANIYA, PLACE_DEFS, PLACE_STEPS, WORKS, placeDef, workDef, type PlaceNeed, type WorkDef, type WorkHands } from "../../data/marka/places";
 import { BEDY_POGODY } from "../../data/marka/potoki";
 import { RABOTA_SLOVA, RUKI_DO, RUKI_KTO, type RukiSkolko } from "../../data/marka/iskhody";
 import type { PravoId } from "../../data/marka/ramka";
@@ -63,6 +63,7 @@ export function zanyatRuki(m: Marka, o: { kto: string; do?: string }, derevnya: 
   return { stroka: 4, text: `${slovami}: рук — ${skolko}${uKogo}` };
 }
 
+const PORA_K: Record<Pora, string> = { ledokhod: "к ледоходу", sev: "к севу", mezhen: "к меженю", zhatva: "к жатве", torg: "к торгу", sanny_put: "к санному пути", zima: "к зиме" };
 // ---------- очередь работ (40.3) ----------
 const RUKI_RABOT: Record<WorkHands, ["rukiMaloOt" | "rukiSredneOt" | "rukiMnogoOt", "rukiMaloDo" | "rukiSredneDo" | "rukiMnogoDo"]> = {
   malo: ["rukiMaloOt", "rukiMaloDo"], sredne: ["rukiSredneOt", "rukiSredneDo"], mnogo: ["rukiMnogoOt", "rukiMnogoDo"],
@@ -114,7 +115,13 @@ export function rabotaSdelana(m: Marka, mesto: DeckPlace, r: Rabota, s: Ref, bez
   if (def.dayot.novoeMesto && !x.novoe.includes(def.dayot.novoeMesto)) x.novoe.push(def.dayot.novoeMesto);
   // работа, что держит место (починка тына, лодка и канат), возвращает его к «исправно»: выше она не поднимает
   const nizheIspravno = PLACE_STEPS.findIndex((p) => p.id === x.stupen) < PLACE_STEPS.findIndex((p) => p.id === "ispravno");
-  if ((def.dayot.stupen || (def.dayot.derzhit && nizheIspravno)) && !bez.stupen) { const t = sdvinutStupen(m, mesto, 1, s); if (t) out.push({ stroka: 3, text: t }); }
+  if (def.dayot.stupenK && !bez.stupen) {
+    // ступень придёт позже — к началу поры через marka.rabotaPrizhivyotsyaLet лет: пчёлы сядут не сразу
+    const mesyats = GOD.indexOf(def.dayot.stupenK) + 1, god = Math.max(m.vremya.god + B.marka.rabotaPrizhivyotsyaLet, m.vremya.god + (mesyats > m.vremya.mesyats ? 0 : 1));
+    const k: Kogda = { god, mesyats, dekada: 1, otrezok: 1 };
+    x.zhdyot = { rabota: def.id, kogda: k, s };
+    out.push({ stroka: 3, text: `место «${mestoName(mesto)}» поднимется позже — ${PORA_K[def.dayot.stupenK]}, год ${k.god}` });
+  } else if ((def.dayot.stupen || (def.dayot.derzhit && nizheIspravno)) && !bez.stupen) { const t = sdvinutStupen(m, mesto, 1, s); if (t) out.push({ stroka: 3, text: t }); }
   const derevnya = r.derevnya ?? (etoDerevnya(mesto) ? mesto : undefined), ukrytie = derevnya && def.dayot.ukrytie && def.dayot.ukrytie !== "zamok" && !bez.ukrytie ? ukrytieRabotoy(m, def, derevnya) : null;
   if (derevnya && ukrytie) { m.kromka.ukrytie[derevnya] = ukrytie; out.push({ stroka: 17, text: `укрытие, ${derevnyaName(derevnya)}: ${UKRYTIE_SLOVA[ukrytie]}` }); }
   sledMesta(m, mesto, def.sled?.sdelana ?? `${def.name}: работа сделана`, s);
@@ -154,6 +161,18 @@ export function stykRabot(m: Marka): Ref[] {
     chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: mesto, izZa: r.velel > 1 ? [r.velel] : [], metki: ["работа", r.id, ...metki],
   });
   for (const x of Object.values(m.mesta)) for (const r of x.raboty) delete r.ruk;
+  // ступень, что ждала своего срока: пчёлы сели — борти поднимаются
+  for (const mesto of PLACE_DEFS.map((p) => p.id)) {
+    const zh = m.mesta[mesto].zhdyot;
+    if (!zh || schyotKogda(zh.kogda) > seychas) continue;
+    delete m.mesta[mesto].zhdyot;
+    const def = workDef(zh.rabota), n = zapisat(m, {
+      chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text: `${def.name} (${mestoName(mesto)}): прижилось`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: mesto,
+      izZa: zh.s > 1 ? [zh.s] : [], metki: ["работа", zh.rabota, "прижилось"],
+    }), t = sdvinutStupen(m, mesto, 1, n);
+    if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
+    out.push(n);
+  }
   for (const mesto of PLACE_DEFS.map((p) => p.id)) {
     const r = m.mesta[mesto].raboty[0];
     if (!r) continue;
@@ -258,19 +277,21 @@ function bedaPogody(m: Marka, rng: Rng): Ref[] {
   return [];
 }
 // Ведущий сам ставит работу в своём праве (40.3, путь 2; шаг 34 бумажного месяца — ловчий сам взял двоих на ямы): когда место не в порядке, работа не стоит
-// серебра, сезон её и руки есть. Без огонька не ставит; право «всё ко мне» — не его дело. Ямы на кромке — когда зверь у кромки, а ям нет.
+// серебра, сезон её и руки есть. Мастер при своём месте ставит вернее — своя ручка шанса. Без огонька не ставит; право «всё ко мне» — не его дело. Ямы на кромке — когда зверь у кромки, а ям нет.
 function vedushchiySam(m: Marka, rng: Rng): Ref[] {
   const out: Ref[] = [], pora = poraSeychas(m), nizhe = (id: DeckPlace): boolean => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno");
   const kandidaty: { def: WorkDef; kto?: PersonId; pravo: PravoId }[] = [];
   if (m.kromka.natisk >= 1 && !m.mesta.kromka.novoe.includes("ямы")) kandidaty.push({ def: workDef("yamy_na_tropakh"), kto: seat(m, "lovchiy")?.kto ?? vedushchiy(m, "kromka"), pravo: "kromka" });
   for (const id of Object.keys(m.mesta) as DeckPlace[]) {
-    const def = nizhe(id) ? WORKS.find((w) => w.mesto === id && (w.dayot.stupen || w.dayot.derzhit) && !w.tsena.serebro && !w.tsena.master) : undefined;
+    const def = nizhe(id) && !m.mesta[id].zhdyot ? WORKS.find((w) => w.mesto === id && (w.dayot.stupen || w.dayot.derzhit) && !w.tsena.serebro && !w.tsena.master) : undefined;
     if (def) kandidaty.push({ def, kto: vedushchiy(m, id), pravo: id === "kromka" ? "kromka" : "naryad" });
   }
   for (const k of kandidaty) {
     const mesto = k.def.mesto, derevnya = chyiRuki(m, mesto), ruk = derevnya ? rukiDerevni(m, derevnya).svobodnykh : rukiZamka(m);
     if (!k.kto || vOcheredi(m, k.def.id, mesto) || m.ramka.prava[k.pravo] === "vsyo" || !vSezone(k.def, pora) || ruk <= 0) continue;
-    if (pocherk(m, k.kto, mesto).kak === "bez_ogonka" || !rng.fork(`сам/${k.def.id}`).chance(B.marka.vedushchiySam)) continue;
+    // мастер при месте, что кормит его самого, не ждёт: бортник берётся за новые борти, как только пришла пора (И37г1г)
+    const shans = placeDef(mesto).vedyot.some((v) => !!v.master) ? B.marka.masterSam : B.marka.vedushchiySam;
+    if (pocherk(m, k.kto, mesto).kak === "bez_ogonka" || !rng.fork(`сам/${k.def.id}`).chance(shans)) continue;
     const n = zapisat(m, {
       chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text: `${ktoSlovo(m, k.kto)} сам ставит работу: ${k.def.name} (${mestoName(mesto)})`, kto: { "ведущий": [k.kto] },
       reshal: { kto: "chelovek", id: k.kto }, vidimost: "skryto", gde: mesto, metki: ["работа", k.def.id, "сам"],

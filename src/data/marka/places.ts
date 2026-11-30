@@ -2,6 +2,7 @@
 // Место — строка описи состояния 3: ступень, кто ведёт, что даёт и просит по сезонам, угроза. Работа — то, что поднимает место.
 // Нового ядра ещё нет: здесь только данные. Числа (сколько рук, сколько монет) — ручками в src/sim/balance.ts, раздел marka.
 import type { CardWhen, C3Post, DeckPlace, PlaceShare } from "../deck";
+import type { Pora } from "./calendar";
 
 // ---------- ступень места (39.1, 39.3) ----------
 export type PlaceStep = "brosheno" | "zapushcheno" | "ispravno" | "krepko";
@@ -131,7 +132,8 @@ export const placeDef = (id: DeckPlace): PlaceDef => {
 // ---------- работы (40.1–40.2) ----------
 // Что даёт работа: ступень места вверх, укрытие деревни вверх, новое на месте (вышка, сруб, выселок) или новое место.
 // derzhit — работа не поднимает место, а держит его на ступени: снимает угрозу или даёт то, что место просит (починка тына, лодка и канат).
-export interface WorkGain { stupen?: 1; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string; derzhit?: string }
+// stupenK — ступень приходит не сразу, а к началу этой поры через marka.rabotaPrizhivyotsyaLet лет: новые борти ждут, пока сядут пчёлы (И37г1г).
+export interface WorkGain { stupen?: 1; stupenK?: Pora; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string; derzhit?: string }
 // Цена. ruki — сколько рук, словом: числа человеко-декад — ручки marka.rukiMalo* и далее (40.2); les — нужен лес;
 // serebro — «трата» (−1) или «большая трата» (−2), как в исходах карточек; master — без какого мастера не сделать (слот словаря ролей или словами).
 export type WorkHands = "malo" | "sredne" | "mnogo";
@@ -152,7 +154,7 @@ export interface WorkDef {
   note?: string;
   sled?: { nachata: string; sdelana: string };   // след «место», когда работа начата и сделана (40.3); без него — название работы
 }
-// Работы первого акта — шестнадцать (40.1; две последние — по ответам автора на вопросы И35). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
+// Работы первого акта — семнадцать (40.1; две — по ответам автора на вопросы И35, последняя — «новые борти», ответ автора на вопрос И37г1в, 1). Цена — по таблице шагов 40.2; где работа не шаг ступени, размер рук — прикидка разметки.
 export const WORKS: WorkDef[] = [
   {
     id: "tyn_derevni", name: "тын у деревни", mesto: "verkhnyaya", dayot: { ukrytie: "derevnya" },
@@ -222,6 +224,11 @@ export const WORKS: WorkDef[] = [
   {
     id: "lodka_i_kanat", name: "лодка и канат перевозу", mesto: "perevoz", dayot: { derzhit: "то, что перевоз просит: лодка и канат" },
     tsena: { ruki: "malo", les: true, serebro: -1, master: "перевозчик" }, sezon: [], kartochki: ["lodku_perevozchiku"],
+  },
+  {
+    id: "novye_borti", name: "новые борти", mesto: "borti", dayot: { stupen: 1, stupenK: "mezhen" },
+    tsena: { ruki: "sredne", chyi: "бортник и деревня" }, sezon: ["ledokhod", "sev", "mezhen"], sezonNote: "от весны до межени, пока рой ищет дупло",
+    note: "ступень — когда пчёлы сядут: к меженю следующего года", sled: { nachata: "бортник долбит новые борти", sdelana: "новые борти стоят: ждут пчёл" },
   },
 ];
 export const workDef = (id: string): WorkDef => {
