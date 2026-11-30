@@ -29,7 +29,9 @@ import { otmetit, stykZhetonov } from "../src/sim/marka/zhetony";
 import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
-import { avtomat, myodMimoPodati, uplataNeSkhoditsya } from "../src/sim/marka/player";
+import { avtomat, myodMimoPodati, rabotyAvtomata, sovetAvtomata, uplataNeSkhoditsya } from "../src/sim/marka/player";
+import { METKA_VELEL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
+import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
@@ -612,6 +614,104 @@ test("новые борти (И37г1г): порубленные борти ве�
   const c = rovno(startMarka("ледоход"));
   c.kromka.natisk = 0; c.mesta.borti.stupen = "zapushcheno"; M.vedushchiySam = 1; M.masterSam = 0;
   assert.deepEqual(mestaVKontse(c, new Rng("м")), []);
+});
+
+// ---------- работы по слову Сенешаля (И37г1д) ----------
+test("Сенешаль велит работу: любая работа из списка встаёт в очередь места с пометой; что поставить нельзя — в заметки", () => {
+  const m = rovno(startMarka("ледоход")), zametki: string[] = [];
+  m.mesta.borti.stupen = "zapushcheno";
+  const n = veletRaboty(m, [{ id: "novye_borti" }, { id: "tyn_derevni", derevnya: "verkhnyaya" }, { id: "novye_borti" }, { id: "net_takoy" }], "sobranie", zametki)!, z = zapis(m, n);
+  assert.deepEqual([z.chto, z.reshal, z.vidimost, z.gde, z.metki], [{ rod: "bez_kartochki", vid: VID_VELEL }, { kto: "igrok" }, "na_vidu", "zamok", ["работа", METKA_VELEL, "novye_borti", "tyn_derevni"]]);
+  assert.match(z.text!, /^Сенешаль велел на собрании: новые борти \(.+\); тын у деревни \(.+\)$/);
+  assert.deepEqual([m.mesta.borti.raboty.map((r) => [r.id, r.seneschal, r.velel]), m.mesta.verkhnyaya.raboty.map((r) => [r.id, r.seneschal, r.derevnya])],
+    [[["novye_borti", true, n]], [["tyn_derevni", true, "verkhnyaya"]]]);
+  assert.deepEqual(zametki, ["работы по слову Сенешаля: названа дважды", "работы по слову Сенешаля: работы «net_takoy» в списке работ нет"]);
+  // второй раз ту же работу не ставят; место ждёт её плода или выше не поднять — тоже
+  assert.equal(veletRaboty(m, [{ id: "novye_borti" }], "osmotr", zametki), null);
+  assert.match(zametki.at(-1)!, /работа «новые борти» уже в очереди места/);
+  rabotaSdelana(m, "borti", m.mesta.borti.raboty[0], n);
+  assert.match(nelzyaVelet(m, { id: "novye_borti" })!, /сделана: место «.+» ждёт своего срока/);
+  m.mesta.melnitsa.stupen = "krepko";
+  assert.match(nelzyaVelet(m, { id: "plotina" })!, /выше не поднять/);
+  // на месте, в «Осмотре работ», — та же запись, место — то, где работа
+  m.mesta.perevoz.stupen = "zapushcheno";
+  const osmotr = zapis(m, veletRaboty(m, [{ id: "lodka_i_kanat" }], "osmotr", zametki)!);
+  assert.deepEqual([osmotr.gde, /^Сенешаль велел на месте: лодка и канат перевозу/.test(osmotr.text!)], ["perevoz", true]);
+});
+
+test("вопрос о руках: наряд стоит «всё ко мне» — ведущий не молчит, а спрашивает на собрании; «дай» ставит работу, отказ держится год", () => {
+  const m = rovno(startMarka("ледоход")), bortnik = vedushchiy(m, "borti")!;
+  M.vedushchiySam = 0; M.bedaShans = 0; m.kromka.natisk = 0; m.mesta.borti.stupen = "zapushcheno"; m.ramka.prava.naryad = "vsyo";
+  assert.deepEqual([mestaVKontse(m, new Rng("м")), m.mesta.borti.raboty, m.ramka.prosyatRuk], [[], [], [{ kto: bortnik, rabota: "novye_borti", pravo: "naryad" }]]);
+  mestaVKontse(m, new Rng("м"));
+  assert.equal(m.ramka.prosyatRuk!.length, 1, "о той же работе дважды не просит");
+  const voprosy = voprosyRuk(m);
+  assert.deepEqual([voprosy.map((v) => [v.kto, v.rabota.id, v.mesto, v.pravo.id]), m.ramka.prosyatRuk], [[[bortnik, "novye_borti", "borti", "naryad"]], undefined]);
+  // автомат людей даёт: работа серебра не просит
+  assert.equal(sovetAvtomata().voprosRuk(m, { nMesyatsa: 1, ...m.vremya }, voprosy[0]), "day");
+  const otkaz = otvetitORukakh(m, voprosy[0], "ne_dam"), zo = zapis(m, otkaz.zapis);
+  assert.match(zo.text!, /^вопрос права: \S+ просит людей на работу «новые борти» \(.+\) — право «наряд мужиков на работы» стоит «всё ко мне»\. Сенешаль: не дам$/);
+  assert.deepEqual([zo.metki, zo.vidimost, m.mesta.borti.raboty, m.ramka.otkazanoRuk!.map((x) => x.rabota)], [["вопрос права", "руки", "novye_borti"], "na_vidu", [], ["novye_borti"]]);
+  // отказ держится marka.otkazRukMesyatsev месяцев: раньше он не спросит
+  mestaVKontse(m, new Rng("м"));
+  assert.equal(m.ramka.prosyatRuk, undefined);
+  m.vremya = cherezMesyatsev(m.vremya, M.otkazRukMesyatsev);
+  mestaVKontse(m, new Rng("м"));
+  const snova = voprosyRuk(m);
+  assert.equal(snova.length, 1);
+  const dal = zapis(m, otvetitORukakh(m, snova[0], "day").zapis);
+  assert.deepEqual([dal.metki, m.mesta.borti.raboty.map((r) => [r.id, r.seneschal, r.kto])], [["вопрос права", "руки", "novye_borti", METKA_VELEL], [["novye_borti", true, bortnik]]]);
+  assert.ok(dal.izmenilos.some((x) => /Сенешаль дал людей/.test(x.text)));
+  // работа уже в очереди — спрашивать не о чем
+  m.ramka.prosyatRuk = [{ kto: bortnik, rabota: "novye_borti", pravo: "naryad" }];
+  assert.deepEqual(voprosyRuk(m), []);
+});
+
+test("автомат велит работу, когда место ниже «исправно», а ведущий её не поставит; бережёт серебро; сперва места испытания", () => {
+  const m = rovno(startMarka("ледоход")), bortnik = vedushchiy(m, "borti")!;
+  m.mesta.chasovnya.stupen = "ispravno";
+  for (const z of m.zhetony) { z.sostoyanie = "lezhit"; delete z.vprityk; }
+  assert.deepEqual(rabotyAvtomata(m), [], "всё исправно — велеть нечего");
+  // борти порублены, бортник в силе — поставит сам: автомат не вмешивается; слёг — без огонька: велит Сенешаль
+  m.mesta.borti.stupen = "zapushcheno";
+  assert.deepEqual(rabotyAvtomata(m), []);
+  chelovek(m, bortnik).slyogDo = cherezMesyatsev(m.vremya, 2);
+  assert.deepEqual(rabotyAvtomata(m), [{ id: "novye_borti" }]);
+  // работа за серебро ведущему не по руке — велит Сенешаль, но не когда уплата не сходится
+  delete chelovek(m, bortnik).slyogDo; m.mesta.melnitsa.stupen = "zapushcheno";
+  assert.deepEqual(rabotyAvtomata(m), [{ id: "plotina" }]);
+  zheton(m, "podat").vprityk = true;
+  assert.equal(uplataNeSkhoditsya(m), true);
+  assert.deepEqual(rabotyAvtomata(m), []);
+  // одна работа за раз, сперва место испытания; только названные места — в «Осмотре работ»
+  delete zheton(m, "podat").vprityk; m.mesta.zamok.stupen = "zapushcheno";
+  assert.deepEqual([rabotyAvtomata(m), rabotyAvtomata(m, ["melnitsa"]), rabotyAvtomata(m, ["pashnya"])], [[{ id: "ostrog" }], [{ id: "plotina" }], []]);
+  // на собрании автомат велит её в ответе рамки
+  assert.deepEqual(sovetAvtomata().ramka(m, { nMesyatsa: 1, ...m.vremya }, { repliki: [], mozhnoSdvinut: [] }).raboty, [{ id: "ostrog" }]);
+});
+
+test("работы в файле выборов: «работа:» на собрании, «осмотр D:» в деле «Осмотр работ» — и при пустой очереди, «руки:» — ответ на вопрос о руках", () => {
+  const fayl = "месяц 1\nплан: - | Осмотр работ: мельница | -\nработа: тын у деревни = верхняя\nосмотр 2: плотина\nруки: новые борти = не дам\n";
+  const v = razobratVybory(fayl), mes = v.mesyatsy[1];
+  assert.deepEqual([v.oshibki, mes.ramka.map((x) => [x.klyuch, x.chto]), mes.osmotr![2].chto, mes.ruki!.map((x) => [x.epizod, x.variant])],
+    [[], [["работа", "тын у деревни = верхняя"]], "плотина", [["новые борти", "не дам"]]]);
+  const m = startMarka("ледоход"), bortnik = vedushchiy(m, "borti")!;
+  m.ramka.prosyatRuk = [{ kto: bortnik, rabota: "novye_borti", pravo: "naryad" }]; m.mesta.borti.stupen = "zapushcheno";
+  const ig = poFaylu(v, avtomat("ледоход")), k = provestiMesyats(m, ig);
+  // собрание: отказ в руках и веление — своими записями; тын встал в очередь верхней деревни
+  assert.deepEqual([k.sobranie.ruki!.map((x) => [x.v.rabota.id, x.otvet]), zapis(m, k.sobranie.raboty!).text], [[["novye_borti", "ne_dam"]], "Сенешаль велел на собрании: тын у деревни (верхняя деревня у опушки)"]);
+  assert.ok(byloRanshe(m, { vid: VID_VOPROS_RUK }).length === 1 && m.ramka.otkazanoRuk!.length === 1);
+  // «Осмотр работ» с названным местом ставится и при пустой очереди; на месте велена плотина
+  const dek = k.dekady[1];
+  assert.deepEqual([dek.plan.delo, dek.plan.mesto, zapis(m, dek.osmotr!).text, zapis(m, dek.osmotr!).gde], ["osmotr_rabot", "melnitsa", "Сенешаль велел на месте: плотина (мельница у залома)", "melnitsa"]);
+  assert.ok([...m.mesta.melnitsa.raboty, ...byloRanshe(m, { metka: "plotina" })].length >= 1);
+  const text = mesyatsTekstom(m, k, "igrok");
+  for (const frag of ["Сенешаль: не дам", "Сенешаль велел на собрании: тын у деревни", "Сенешаль велел на месте: плотина"]) assert.ok(text.includes(frag), frag);
+  assert.ok(mesyatsTekstom(m, k, "dizayner").includes("Сенешаль велел"));
+  // работа не на месте дела — в заметки, не в очередь
+  const m2 = startMarka("ледоход"), ig2 = poFaylu(razobratVybory("месяц 1\nплан: Осмотр работ: мельница\nосмотр 1: новые борти, нет такой\n"), avtomat("ледоход")), k2 = provestiMesyats(m2, ig2);
+  assert.deepEqual([k2.dekady[0].osmotr, m2.mesta.borti.raboty], [undefined, []]);
+  assert.ok(k2.zametki.some((t) => /не на месте дела/.test(t)) && k2.zametki.some((t) => /работы «нет такой» в списке работ нет/.test(t)), k2.zametki.join(" | "));
 });
 
 // ---------- запас по правде и по докладу ----------

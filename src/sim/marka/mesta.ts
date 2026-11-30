@@ -69,7 +69,7 @@ const RUKI_RABOT: Record<WorkHands, ["rukiMaloOt" | "rukiSredneOt" | "rukiMnogoO
   malo: ["rukiMaloOt", "rukiMaloDo"], sredne: ["rukiSredneOt", "rukiSredneDo"], mnogo: ["rukiMnogoOt", "rukiMnogoDo"],
 };
 // Где работа стоит: у работы деревни — в той деревне, для которой её поставили.
-const mestoRaboty = (def: WorkDef, derevnya?: Derevnya): DeckPlace => (etoDerevnya(def.mesto) && derevnya ? derevnya : def.mesto);
+export const mestoRaboty = (def: WorkDef, derevnya?: Derevnya): DeckPlace => (etoDerevnya(def.mesto) && derevnya ? derevnya : def.mesto);
 // Чьими руками: замок — челядью (без деревни); деревня — своими; остальные места — руками деревни ведущего или ближней деревни.
 function chyiRuki(m: Marka, mesto: DeckPlace, derevnya?: Derevnya): Derevnya | undefined {
   if (derevnya) return derevnya;
@@ -151,7 +151,7 @@ export function rabotaZhetona(m: Marka, vid: string, name: string, zheton: numbe
 // ---------- стык декад: ход работ ----------
 // Работа в сезоне: названные поры; без них — любой месяц вне страды.
 const vSezone = (def: WorkDef, pora: Pora): boolean => (def.sezon.length ? (def.sezon as string[]).includes(pora) : !STRADA.includes(pora));
-const estMaster = (m: Marka, master: string): boolean => (master === "жрец" ? estZhrets(m) : zdes(m).some((p) => p.sluzhba === master));
+export const estMaster = (m: Marka, master: string): boolean => (master === "жрец" ? estZhrets(m) : zdes(m).some((p) => p.sluzhba === master));
 // Первая работа очереди каждого места берёт руки: деревни — её свободные, замка — челядь. Освещённое место работает быстрее; ведущий без огонька — медленнее.
 // Серебро за работу уходит разом, когда она начата; нет серебра, рук, мастера или не сезон — работа стоит, и причина пишется раз.
 export function stykRabot(m: Marka): Ref[] {
@@ -277,7 +277,7 @@ function bedaPogody(m: Marka, rng: Rng): Ref[] {
   return [];
 }
 // Ведущий сам ставит работу в своём праве (40.3, путь 2; шаг 34 бумажного месяца — ловчий сам взял двоих на ямы): когда место не в порядке, работа не стоит
-// серебра, сезон её и руки есть. Мастер при своём месте ставит вернее — своя ручка шанса. Без огонька не ставит; право «всё ко мне» — не его дело. Ямы на кромке — когда зверь у кромки, а ям нет.
+// серебра, сезон её и руки есть. Мастер при своём месте ставит вернее — своя ручка шанса. Без огонька не ставит; право «всё ко мне» — спросит людей на собрании. Ямы на кромке — когда зверь у кромки, а ям нет.
 function vedushchiySam(m: Marka, rng: Rng): Ref[] {
   const out: Ref[] = [], pora = poraSeychas(m), nizhe = (id: DeckPlace): boolean => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno");
   const kandidaty: { def: WorkDef; kto?: PersonId; pravo: PravoId }[] = [];
@@ -288,10 +288,16 @@ function vedushchiySam(m: Marka, rng: Rng): Ref[] {
   }
   for (const k of kandidaty) {
     const mesto = k.def.mesto, derevnya = chyiRuki(m, mesto), ruk = derevnya ? rukiDerevni(m, derevnya).svobodnykh : rukiZamka(m);
-    if (!k.kto || vOcheredi(m, k.def.id, mesto) || m.ramka.prava[k.pravo] === "vsyo" || !vSezone(k.def, pora) || ruk <= 0) continue;
+    if (!k.kto || vOcheredi(m, k.def.id, mesto) || !vSezone(k.def, pora) || ruk <= 0) continue;
     // мастер при месте, что кормит его самого, не ждёт: бортник берётся за новые борти, как только пришла пора (И37г1г)
     const shans = placeDef(mesto).vedyot.some((v) => !!v.master) ? B.marka.masterSam : B.marka.vedushchiySam;
     if (pocherk(m, k.kto, mesto).kak === "bez_ogonka" || !rng.fork(`сам/${k.def.id}`).chance(shans)) continue;
+    // люди — не в его праве: наряд стоит «всё ко мне». Он не молчит — спросит на собрании (И37г1д); после отказа ждёт, пока отказ держится
+    if (m.ramka.prava[k.pravo] === "vsyo") {
+      const otkazano = m.ramka.otkazanoRuk?.some((x) => x.rabota === k.def.id && schyotKogda(x.do) > schyotKogda(m.vremya));
+      if (!otkazano && !m.ramka.prosyatRuk?.some((x) => x.rabota === k.def.id)) (m.ramka.prosyatRuk ??= []).push({ kto: k.kto, rabota: k.def.id, pravo: k.pravo });
+      continue;
+    }
     const n = zapisat(m, {
       chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text: `${ktoSlovo(m, k.kto)} сам ставит работу: ${k.def.name} (${mestoName(mesto)})`, kto: { "ведущий": [k.kto] },
       reshal: { kto: "chelovek", id: k.kto }, vidimost: "skryto", gde: mesto, metki: ["работа", k.def.id, "сам"],

@@ -50,10 +50,14 @@ import type { PersonId } from "./state";
 import type { Pora } from "../../data/marka/calendar";
 import { START } from "../../data/marka/start";
 import { stykMira } from "./mir";
-import { mestaVKontse, stykRabot } from "./mesta";
+import { mestaVKontse, mestoRaboty, stykRabot } from "./mesta";
+import { WORKS } from "../../data/marka/places";
+import { otvetitORukakh, veletRaboty, voprosyRuk, type Veleno } from "./velit";
 import { khozyaystvoMesyatsa, sveritZapasy, vyruchkaVernulas, zapasKlyuchnikaText } from "./khozyaystvo";
 import { kalendarnyeZhetony } from "./zhetony";
 
+// Работа — на одном из мест дела: у работы деревни — в названной деревне.
+const naMeste = (x: Veleno, mesta: DeckPlace[]): boolean => { const w = WORKS.find((y) => y.id === x.id); return !w || mesta.includes(mestoRaboty(w, x.derevnya)); };
 const deloName = (id: DealId): string => DEALS.find((d) => d.id === id)!.name;
 // Какой по счёту месяц партии: первый — месяц старта.
 export const nomerMesyatsa = (k: Kogda): number => (k.god - 1) * MESYATSEV + k.mesyats;
@@ -133,8 +137,14 @@ function sovet(m: Marka, igrok: Igrok, schyot: { n: number }): KhronikaSobraniya
     const card = cardById(r.card!), v = { kto: r.kto, card, variant: r.variant!, pravo: pravoDef(r.pravo!), otsenki: otsenit(m, sen, card, { card }), ...(r.povod ? { povod: r.povod } : {}) };
     out.voprosy.push(otvetitNaVopros(m, v, sv.voprosPrava(m, shag, v))); byudzhet--;
   }
-  const n = pravitRamku(m, sv.ramka(m, shag, { repliki: out.repliki, mozhnoSdvinut: mozhnoProsit(m) }), pomnit(m), igrok.zametki);
+  // вопрос о руках (И37г1д): ведущий хотел работу, а наряд людей стоит «всё ко мне»
+  const ruki = voprosyRuk(m).map((v) => otvetitORukakh(m, v, sv.voprosRuk(m, shag, v)));
+  if (ruki.length) out.ruki = ruki;
+  const ramka = sv.ramka(m, shag, { repliki: out.repliki, mozhnoSdvinut: mozhnoProsit(m) }), n = pravitRamku(m, ramka, pomnit(m), igrok.zametki);
   if (n) out.ramka = n;
+  // работы по слову Сенешаля — после рамки, своей записью
+  const raboty = veletRaboty(m, ramka.raboty ?? [], "sobranie", igrok.zametki);
+  if (raboty) out.raboty = raboty;
   out.zhdut = m.stol.filter((d) => d.naSobranie).length;
   return out;
 }
@@ -149,7 +159,8 @@ function planMesyatsa(m: Marka, igrok: Igrok): KhronikaMesyatsa["plan"] {
   if (dekady.length) {
     const otvet = igrok.plan(m, { nMesyatsa: nomerMesyatsa(m.vremya), dolzhen, dekady });
     for (const d of dekady) {
-      const x = otvet.dela.find((y) => y.dekada === d), delo = x && dostupny.includes(x.delo) ? x.delo : DELO_DOMA;
+      // «Осмотр работ» с названным местом ставится и при пустой очереди: Сенешаль едет велеть работу (И37г1д)
+      const x = otvet.dela.find((y) => y.dekada === d), delo = x && (dostupny.includes(x.delo) || (!!dealDef(x.delo).raboty && !!x.mesto)) ? x.delo : DELO_DOMA;
       if (x && delo !== x.delo) igrok.zametki.push(`план, декада ${d}: дело «${deloName(x.delo)}» в этом месяце не ставится — Сенешаль дома`);
       dela.push({ dekada: d, delo, ...(x?.mesto && delo === x.delo ? { mesto: x.mesto } : {}), ...(x?.sNim?.length ? { sNim: x.sNim.filter((id) => zhiv(chelovek(m, id)) && id !== s.kto) } : {}) });
     }
@@ -384,6 +395,13 @@ export function provestiMesyats(m: Marka, igrok: Igrok): KhronikaMesyatsa {
     m.vremya = { ...m.vremya, dekada: d, otrezok: 1 };
     const bylo = schyotSledov(m), plan = khr.plan.dela.find((p) => p.dekada === d)!, gde = nachatDekadu(m, plan);
     const dek: KhronikaDekady = { dekada: d, plan, otrezki: [], styk: [], sledy: [], pogasli: [] };
+    // «Осмотр работ»: на месте Сенешаль велит работы из списка этого места
+    if (plan.delo === "osmotr_rabot" && !m.seneschal.poezdka) {
+      const nazvano = sovetIgroka(igrok).osmotr(m, { nMesyatsa: nomerMesyatsa(m.vremya), ...m.vremya }, { mesta: gde.mesta });
+      for (const x of nazvano.filter((y) => !naMeste(y, gde.mesta))) igrok.zametki.push(`осмотр работ, декада ${d}: работа «${x.id}» — не на месте дела`);
+      const velel = veletRaboty(m, nazvano.filter((x) => naMeste(x, gde.mesta)), "osmotr", igrok.zametki);
+      if (velel) dek.osmotr = velel;
+    }
     for (let o = 1; o <= OTREZKOV; o++) {
       m.vremya = { ...m.vremya, otrezok: o };
       dek.otrezki.push(otrezok(m, igrok, gde, schyot, o === 1, o === 1 ? bylo : schyotSledov(m), khr.znanie, plan));

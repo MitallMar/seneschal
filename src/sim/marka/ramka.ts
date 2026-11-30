@@ -26,13 +26,15 @@ const STUPENI: PravoStep[] = ["sam", "krupnoe", "vsyo"];
 export const METKA_OSLUSHALSYA = "ослушался", METKA_PROTIV_NAKAZA = "против наказа", METKA_VSKRYTO = "вскрыто";
 
 // ---------- правка рамки на собрании (22.1, пункт 3) ----------
-// nakazy: nakaz null — снять. nadzor: za без kto — снять надзор. kStolu и otStola — милость. prava — новая ступень права. sdvinut — жетоны: просьба о сроке (32.3).
+// raboty — работы, что Сенешаль велит на собрании. nakazy: nakaz null — снять. nadzor: za без kto — снять надзор. kStolu и otStola — милость. prava — новая ступень права. sdvinut — жетоны: просьба о сроке (32.3).
 export interface RamkaOtvet {
   nakazy?: { komu: PersonId; nakaz: NakazId | null }[];
   nadzor?: { kto?: PersonId; za: PersonId }[];
   kStolu?: PersonId[]; otStola?: PersonId[];
   prava?: Partial<Record<PravoId, PravoStep>>;
   sdvinut?: number[];
+  // работы по слову Сенешаля (И37г1д): их ставит velit.ts после правки рамки — своей записью
+  raboty?: { id: string; derevnya?: "nizhnyaya" | "verkhnyaya" }[];
 }
 const pustoy = (o: RamkaOtvet): boolean => !o.nakazy?.length && !o.nadzor?.length && !o.kStolu?.length && !o.otStola?.length && !Object.keys(o.prava ?? {}).length && !o.sdvinut?.length;
 // Хозяева права — кому его правка по душе или в обиду: должности права; у старосты — оба; «каждый в своей сфере» — весь совет.
