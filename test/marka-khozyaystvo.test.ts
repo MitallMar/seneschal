@@ -21,7 +21,7 @@ import {
   naZhalovanye, ostatokUplaty, otdacha, platyozh, pocherk, potokIdyot, prikhodMesyatsa, primerit, prognoz, raskhodMesyatsa, vedushchiy, zapasSeychas,
 } from "../src/sim/marka/dokhod";
 import { MESYATS_NOVI, pogodaSeychas, reshitUrozhay, stykMira } from "../src/sim/marka/mir";
-import { METKA_V_OBKHOD, NEDOSTAYOT_ZHALOVANYE, mestaVKontse, postavitRabotu, rabotaIskhoda, rabotaSdelana, stykRabot, vOcheredi } from "../src/sim/marka/mesta";
+import { METKA_V_OBKHOD, NEDOSTAYOT_ZHALOVANYE, mestaVKontse, postavitRabotu, smeta, rabotaIskhoda, rabotaSdelana, stykRabot, vOcheredi } from "../src/sim/marka/mesta";
 import {
   METKA_GOLOD, VID_KHOZYAYSTVO, VID_VYRUCHKA, dokladKlyuchnika, khozyaystvoMesyatsa, kogdaVernyotsya, sveritZapasy, vyruchkaVernulas, zapasPoKlyuchniku,
 } from "../src/sim/marka/khozyaystvo";
@@ -29,8 +29,10 @@ import { otmetit, stykZhetonov } from "../src/sim/marka/zhetony";
 import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
-import { avtomat, myodMimoPodati, rabotyAvtomata, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy } from "../src/sim/marka/player";
-import { METKA_VELEL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
+import {
+  avtomat, izlishek, kaznaNaVekhu, myodMimoPodati, rabotyAvtomata, rukKhvatitNaPashnyu, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy,
+} from "../src/sim/marka/player";
+import { METKA_IZ_SVOEGO, METKA_VELEL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
 import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
@@ -675,44 +677,102 @@ test("вопрос о руках: наряд стоит «всё ко мне» �
   assert.deepEqual(voprosyRuk(m), []);
 });
 
-test("автомат велит работу: вехи испытания — как только уплата сходится и с этой тратой; починку — когда ведущий не поставит; «→ крепко» — после подати", () => {
+test("автомат велит работу: веху — по смете, недостачу казны доплачивает кошель; починку — если уплата сходится и с её сметой; устройство — из излишка", () => {
   const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, bortnik = vedushchiy(m, "borti")!, podat = zheton(m, "podat");
-  const bogato = (): void => { kh.serebro = 2000; }, bedno = (): void => { kh.serebro = 0; };
-  m.mesta.chasovnya.stupen = "krepko"; m.mesta.zamok.stupen = "krepko"; kh.spryatano = [];
+  const bogato = (): void => { kh.serebro = 5000; }, bedno = (): void => { kh.serebro = 0; };
+  m.mesta.chasovnya.stupen = "krepko"; m.mesta.zamok.stupen = "krepko"; kh.spryatano = []; m.koshel = 0;
+  // смета известна до веления, в границах «траты» и «большой траты», и не меняется; работа без серебра — ноль
+  const plotina = smeta(m, "plotina"), ostrog = smeta(m, "ostrog");
+  assert.ok(plotina >= M.trataOt && plotina <= M.trataDo && ostrog >= M.bolshayaTrataOt && ostrog <= M.bolshayaTrataDo);
+  assert.deepEqual([smeta(m, "plotina"), smeta(m, "ostrog"), smeta(m, "novye_borti")], [plotina, ostrog, 0]);
   // казна пуста: работу за серебро не велит; что серебра не просит и ведущий поставит сам — не трогает
   bedno();
-  assert.deepEqual([uplataSTratoy(m, -1), uplataSTratoy(m, undefined), rabotyAvtomata(m)], [false, true, []]);
+  assert.deepEqual([uplataSTratoy(m, plotina), uplataSTratoy(m, 0), rabotyAvtomata(m)], [false, true, []]);
   m.mesta.borti.stupen = "zapushcheno";
   assert.deepEqual(rabotyAvtomata(m), [], "бортник в силе — поставит сам");
   chelovek(m, bortnik).slyogDo = cherezMesyatsev(m.vremya, 2);
   assert.deepEqual(rabotyAvtomata(m), [{ id: "novye_borti" }], "слёг — без огонька: велит Сенешаль");
   delete chelovek(m, bortnik).slyogDo;
-  // починка за серебро: велит, когда уплата сходится и с этой тратой
+  // починка за серебро: велит, когда уплата сходится и с её сметой — по смете, а не по верху
   m.mesta.melnitsa.stupen = "zapushcheno";
   assert.deepEqual(rabotyAvtomata(m), []);
-  bogato();
-  assert.deepEqual([uplataSTratoy(m, -2), rabotyAvtomata(m)], [true, [{ id: "plotina" }]]);
-  assert.equal(kh.serebro, 2000, "примерка траты казну не трогает");
-  // трата, после которой подать не сойдётся, — нет: считается по верху «большой траты»
   kh.myod = kh.vosk = kh.shkury = kh.lesnoe = 0; m.kromka.dolgKazny = 0;
-  kh.serebro = platyozhNado(m) + M.bolshayaTrataDo - 1;
-  assert.deepEqual([uplataSTratoy(m, -2), uplataSTratoy(m, -1)], [false, true]);
-  // вехи испытания — первыми: острог при замке «исправно», храм — при жреце
-  bogato(); m.mesta.zamok.stupen = "ispravno";
-  assert.deepEqual([rabotyAvtomata(m), rabotyAvtomata(m, ["melnitsa"]), rabotyAvtomata(m, ["pashnya"])], [[{ id: "ostrog" }], [{ id: "plotina" }], []]);
-  m.mesta.zamok.stupen = "krepko"; m.mesta.melnitsa.stupen = "ispravno"; m.mesta.borti.stupen = "ispravno"; m.mesta.chasovnya.stupen = "ispravno";
-  m.storony.khram = null; m.sovet = m.sovet.filter((x) => x.post !== "zhrets");
-  assert.deepEqual(rabotyAvtomata(m), [], "жреца нет — храм не велит; прочее «→ крепко» ждёт подати");
-  // подать за год уплачена — устройство: место «исправно → крепко»; недоимка в книгу — не «уплачена»
+  const nado = platyozhNado(m);
+  kh.serebro = nado + plotina;
+  assert.deepEqual([uplataSTratoy(m, plotina), uplataSTratoy(m, plotina + 1), rabotyAvtomata(m)], [true, false, [{ id: "plotina" }]]);
+  assert.equal(kh.serebro, nado + plotina, "примерка траты казну не трогает");
+  // веха испытания: казна даёт, сколько может, чтобы уплата сходилась; остальное — из кошеля; не хватает и кошеля — веха ждёт
+  m.mesta.zamok.stupen = "ispravno"; m.mesta.melnitsa.stupen = "ispravno"; m.mesta.borti.stupen = "ispravno";
+  const nado2 = platyozhNado(m);
+  kh.serebro = nado2 + 5;
+  assert.equal(kaznaNaVekhu(m, ostrog), 5);
+  m.koshel = ostrog - 6;
+  assert.deepEqual(rabotyAvtomata(m), [], "кошеля не хватает");
+  m.koshel = ostrog - 5;
+  assert.deepEqual(rabotyAvtomata(m), [{ id: "ostrog", izSvoego: ostrog - 5 }]);
+  bogato();
+  assert.deepEqual([kaznaNaVekhu(m, ostrog), rabotyAvtomata(m)], [ostrog, [{ id: "ostrog" }]]);
+  // храм — при жреце; прочее «→ крепко» ждёт подати
+  m.mesta.zamok.stupen = "krepko"; m.mesta.chasovnya.stupen = "ispravno"; m.storony.khram = null; m.sovet = m.sovet.filter((x) => x.post !== "zhrets");
+  assert.deepEqual(rabotyAvtomata(m), []);
+  // подать уплачена сполна — устройство, но только из излишка: серебра хватит и на смету, и на урок будущего года
   podat.sostoyanie = "zakryt";
+  assert.equal(izlishek(m, plotina), true);
   const ustroystvo = rabotyAvtomata(m);
   assert.equal(ustroystvo.length, 1);
-  assert.ok(WORKS.find((w) => w.id === ustroystvo[0].id)!.dayot.stupen && m.mesta[WORKS.find((w) => w.id === ustroystvo[0].id)!.mesto].stupen === "ispravno");
-  podat.nedoimka = 10;
-  assert.deepEqual(rabotyAvtomata(m), []);
-  // на собрании автомат велит её в ответе рамки; людей на вопрос о руках даёт
-  delete podat.nedoimka; podat.sostoyanie = "lezhit"; m.mesta.zamok.stupen = "ispravno";
+  assert.ok(workDef(ustroystvo[0].id).dayot.stupen && !workDef(ustroystvo[0].id).dayot.tolkoPochinka && m.mesta[workDef(ustroystvo[0].id).mesto].stupen === "ispravno");
+  const urok = kh.urok;
+  kh.urok = 100000;
+  assert.deepEqual([izlishek(m, plotina), izlishek(m, 0), rabotyAvtomata(m)], [false, false, []], "серебро есть, а урок будущего года не сходится — излишка нет");
+  kh.urok = urok; kh.serebro = plotina - 1;
+  assert.equal(izlishek(m, plotina), false, "на саму трату серебра в казне нет");
+  bogato(); podat.nedoimka = 10;
+  assert.deepEqual(rabotyAvtomata(m), [], "недоимка в книгу — подать не уплачена");
+  // расчистку пашни автомат велит, только если рук страды хватит и на новую просьбу
+  delete podat.nedoimka; m.mesta.melnitsa.stupen = "krepko";
+  const svobodno = Math.min(...(["nizhnyaya", "verkhnyaya"] as const).map((d) => rukiDerevni(m, d, { god: 2, mesyats: 2 }).svobodnykh));
+  M.pashnyaKrepkoRuk = svobodno;
+  assert.deepEqual([rukKhvatitNaPashnyu(m), rabotyAvtomata(m)], [false, []]);
+  M.pashnyaKrepkoRuk = svobodno - 1;
+  assert.deepEqual([rukKhvatitNaPashnyu(m), rabotyAvtomata(m)], [true, [{ id: "raschistka_pashni" }]]);
+  // на собрании автомат велит в ответе рамки
+  podat.sostoyanie = "lezhit"; m.mesta.zamok.stupen = "ispravno";
   assert.deepEqual(sovetAvtomata().ramka(m, { nMesyatsa: 1, ...m.vremya }, { repliki: [], mozhnoSdvinut: [] }).raboty, [{ id: "ostrog" }]);
+});
+
+test("веха из своего: кошель платит при велении, казна — остаток сметы; не веха и сверх сметы — в заметки; новые борти — только починка", () => {
+  const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, zametki: string[] = [], tsena_ = smeta(m, "ostrog");
+  m.koshel = 100; kh.serebro = 200; kh.spryatano = []; vMesyats(m, 7);
+  const n = veletRaboty(m, [{ id: "ostrog", izSvoego: 20 }, { id: "plotina", izSvoego: 5 }], "sobranie", zametki)!, z = zapis(m, n), r = m.mesta.zamok.raboty[0];
+  assert.deepEqual([m.koshel, r.smeta, r.izSvoego, m.mesta.melnitsa.raboty[0].izSvoego, z.metki.includes(METKA_IZ_SVOEGO)], [80, tsena_, 20, undefined, true]);
+  assert.ok(z.izmenilos.some((x) => x.text === `работа «острог — ступень замка» — в очереди места «замок»: Сенешаль велел; смета — ${tsena_} мон.`), z.izmenilos.map((x) => x.text).join(" | "));
+  assert.ok(z.izmenilos.some((x) => x.stroka === 32 && x.text === "кошель Сенешаля: из своего 20 мон. на «острог — ступень замка»; осталось 80"));
+  assert.match(zametki.join(" | "), /из своего на «плотина» — 0 мон\.: доплата — только на вехи испытания/);
+  // работа начата — казна платит смету за вычетом доплаченного
+  stykRabot(m);
+  assert.deepEqual([r.oplacheno, kh.serebro], [true, 200 - (tsena_ - 20) - smeta(m, "plotina")]);
+  // новые борти исправным бортям не велят; место ждало пчёл, а уже исправно — выше не поднимается
+  assert.match(nelzyaVelet(m, { id: "novye_borti" })!, /работа «новые борти» — только починка: место «.+» исправно/);
+  const b = rovno(startMarka("ледоход"));
+  b.mesta.borti.zhdyot = { rabota: "novye_borti", kogda: { ...b.vremya }, s: 1 };
+  stykRabot(b);
+  assert.deepEqual([b.mesta.borti.stupen, b.mesta.borti.zhdyot], ["ispravno", undefined]);
+});
+
+test("крепкая пашня просит больше рук в сев и жатву: свободных меньше; занять людей — недосмотр", () => {
+  const m = rovno(startMarka("ледоход"));
+  vMesyats(m, 2);
+  const bylo = rukiDerevni(m, "nizhnyaya").svobodnykh;
+  m.mesta.pashnya.stupen = "krepko";
+  assert.equal(rukiDerevni(m, "nizhnyaya").svobodnykh, Math.max(0, bylo - M.pashnyaKrepkoRuk));
+  vMesyats(m, 3);
+  assert.equal(rukiDerevni(m, "nizhnyaya").svobodnykh, rukiDerevni(rovno(startMarka("ледоход")), "nizhnyaya", { god: 1, mesyats: 3 }).svobodnykh, "в межень пашня рук не просит");
+  // просьба больше, чем свободных рук, — пашня не получила своего
+  vMesyats(m, 2); M.pashnyaKrepkoRuk = bylo + 1; M.vedushchiySam = 0; M.masterSam = 0; M.bedaShans = 0; M.nedosmotrVniz = 1;
+  assert.equal(rukiDerevni(m, "nizhnyaya").nekhvatka, 1);
+  const zapisi = mestaVKontse(m, new Rng("м")).map((n) => zapis(m, n).text);
+  assert.ok(zapisi.some((t) => /пашня.*не получило, что просит, — руки в сев и жатву/.test(t!)), zapisi.join(" | "));
+  assert.equal(m.mesta.pashnya.stupen, "ispravno", "сев — пора в один месяц: к её концу недосмотр опустил пашню");
 });
 
 test("очередь не стоит: первая работа места ждёт сезона — руки берёт следующая, что может идти; на месте одна работа разом", () => {
