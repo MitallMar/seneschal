@@ -38,7 +38,11 @@ export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k,
 // velel — запись журнала, где работу поставили; sdelano — сколько человеко-декад уже вложено; zheton — жетон, который ставит её со сроком.
 // nado — сколько человеко-декад работа стоит (И37г1): тянется раз, когда работа встаёт в очередь. ruk — сколько рук на ней в эту декаду; oplacheno — серебро
 // за работу уже ушло; stoit — почему работа стоит: не сезон, нет рук, нет серебра, нет мастера. kto — кто поставил, если не Сенешаль: ведущий сам (40.3).
-export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true; seneschal?: true }
+// smeta — цена работы в серебре, известная до веления (И37г1ж): тянется раз и не меняется; izSvoego — сколько из неё Сенешаль уже доплатил из кошеля — на веху испытания.
+export interface Rabota {
+  id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true;
+  seneschal?: true; smeta?: number; izSvoego?: number;
+}
 // Руки, занятые до срока (поле исхода «руки»; svyazi.md, 40.4): чьи — деревни, служилых или челяди замка, сколько и до какого момента.
 export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
 // Что место даёт, просит и чем ему грозит беда — в данных места (PLACE_DEFS). nedostayot — что место просило в свой сезон и не получило;

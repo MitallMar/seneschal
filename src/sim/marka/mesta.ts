@@ -16,7 +16,7 @@ import { clamp, round1 } from "../util";
 import {
   DEKAD, OTREZKOV, chelovek, cherezDekad, cherezMesyatsev, schyotKogda, seat, seatOf, zdes, type Kogda, type Marka, type PersonId, type Rabota, type Ref, type Ukrytie,
 } from "./state";
-import { zapisat } from "./journal";
+import { byloRanshe, zapisat } from "./journal";
 import { estZhrets, poDokladu, poraSeychas, rukiDerevni, rukiZamka } from "./derive";
 import { osveshcheno, pocherk, vedushchiy } from "./dokhod";
 import { prismotr } from "./ask";
@@ -85,6 +85,14 @@ export const vOcheredi = (m: Marka, id: string, mesto?: DeckPlace): { mesto: Dec
   }
   return undefined;
 };
+// Смета (И37г1ж): цена работы в серебре известна до веления — тянется по семени партии, работе и тому, в который раз её делают; потом не меняется.
+// «Трата» или «большая трата» — в их границах. Работа серебра не просит — ноль.
+export function smeta(m: Marka, id: string): number {
+  const def = workDef(id), M = B.marka;
+  if (!def.tsena.serebro) return 0;
+  const raz = byloRanshe(m, { metka: "сделана" }).filter((z) => z.metki.includes(id)).length, rng = new Rng(`${m.semya}/работа/${id}/смета/${raz}`);
+  return def.tsena.serebro <= -2 ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo);
+}
 // Поставить работу в очередь места. Сколько она стоит рук, тянется раз — по семени партии, работе и записи, где её велели. dolya — какая часть уже сделана.
 // Та же работа на том же месте второй раз не встаёт: возвращается прежняя.
 export function postavitRabotu(m: Marka, id: string, kak: { velel: Ref; derevnya?: Derevnya; zheton?: number; kto?: PersonId; dolya?: number }): { mesto: DeckPlace; r: Rabota; novaya: boolean } {
@@ -93,7 +101,8 @@ export function postavitRabotu(m: Marka, id: string, kak: { velel: Ref; derevnya
   const [ot, do_] = RUKI_RABOT[def.tsena.ruki], nado = new Rng(`${m.semya}/работа/${id}/${kak.velel}`).int(B.marka[ot], Math.max(B.marka[ot], B.marka[do_]));
   const derevnya = chyiRuki(m, mesto, kak.derevnya);
   const r: Rabota = {
-    id, velel: kak.velel, sdelano: kak.dolya ? round1(nado * kak.dolya) : 0, nado, ...(derevnya ? { derevnya } : {}), ...(kak.zheton ? { zheton: kak.zheton } : {}), ...(kak.kto ? { kto: kak.kto } : {}),
+    id, velel: kak.velel, sdelano: kak.dolya ? round1(nado * kak.dolya) : 0, nado, ...(def.tsena.serebro ? { smeta: smeta(m, id) } : {}), ...(derevnya ? { derevnya } : {}),
+    ...(kak.zheton ? { zheton: kak.zheton } : {}), ...(kak.kto ? { kto: kak.kto } : {}),
   };
   m.mesta[mesto].raboty.push(r);
   return { mesto, r, novaya: true };
@@ -169,7 +178,8 @@ export function stykRabot(m: Marka): Ref[] {
     const def = workDef(zh.rabota), n = zapisat(m, {
       chto: { rod: "bez_kartochki", vid: VID_RABOTA }, text: `${def.name} (${mestoName(mesto)}): прижилось`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: mesto,
       izZa: zh.s > 1 ? [zh.s] : [], metki: ["работа", zh.rabota, "прижилось"],
-    }), t = sdvinutStupen(m, mesto, 1, n);
+    }), vyshe = !!def.dayot.tolkoPochinka && PLACE_STEPS.findIndex((p) => p.id === m.mesta[mesto].stupen) >= PLACE_STEPS.findIndex((p) => p.id === "ispravno");
+    const t = vyshe ? null : sdvinutStupen(m, mesto, 1, n);
     if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
     out.push(n);
   }
@@ -184,8 +194,8 @@ export function stykRabot(m: Marka): Ref[] {
       if (ruk <= 0) { stoit("нет рук"); continue; }
       let trata = 0;
       if (def.tsena.serebro && !r.oplacheno) {
-        const rng = new Rng(`${m.semya}/работа/${r.id}/${r.velel}/серебро`);
-        trata = def.tsena.serebro <= -2 ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo);
+        // по смете; что Сенешаль доплатил из своего на веху, казна не платит
+        trata = Math.max(0, (r.smeta ?? smeta(m, r.id)) - (r.izSvoego ?? 0));
         if (poDokladu(m, "serebro") < trata) { stoit("нет серебра"); continue; }
         m.khozyaystvo.serebro -= trata; r.oplacheno = true;
       }

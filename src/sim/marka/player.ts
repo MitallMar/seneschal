@@ -13,7 +13,7 @@ import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
 import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
-import { poDokladu, poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
+import { DOBRO_K_TORGU, poDokladu, poraSeychas, slovoDerevni, srokZhetona, tsena, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
 import { NAKAZY, type NakazId } from "../../data/marka/ramka";
@@ -23,7 +23,7 @@ import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
 import { ostatokUplaty, platyozh, pocherk, podatnyy, primerit, prognoz, vedushchiy } from "./dokhod";
-import { estMaster } from "./mesta";
+import { estMaster, smeta } from "./mesta";
 import { nelzyaVelet, type OtvetRuk, type Veleno, type VoprosRuk } from "./velit";
 import { myodPut } from "./khozyaystvo";
 import { slovoVarianta } from "./weigh";
@@ -163,22 +163,41 @@ export function gubitZheton(v: CardVariant): boolean {
 }
 
 // ---------- Сенешаль-автомат велит работу (И37г1д, И37г1е) ----------
-// Сойдётся ли уплата и с этой тратой: серебро на работу есть, и все жетоны уплаты по прогнозу сходятся без него. Трата считается по верху: «трата» или «большая».
-export function uplataSTratoy(m: Marka, serebro: -1 | -2 | undefined): boolean {
-  if (!serebro) return true;
-  const kh = m.khozyaystvo, trata = serebro <= -2 ? B.marka.bolshayaTrataDo : B.marka.trataDo, bylo = kh.serebro;
-  if (poDokladu(m, "serebro") < trata) return false;
-  kh.serebro = bylo - trata;
-  const skhoditsya = m.zhetony.filter((z) => zhetonLezhit(z) && z.zakryt.includes("uplata") && !z.poKartochke).every((z) => primerit(m, z)?.khvatit !== false);
+// Сойдётся ли уплата без стольких монет: серебро в казне есть, и все жетоны уплаты по прогнозу сходятся без него.
+function skhoditsyaBez(m: Marka, monet: number): boolean {
+  const kh = m.khozyaystvo, bylo = kh.serebro;
+  if (poDokladu(m, "serebro") < monet) return false;
+  kh.serebro = bylo - monet;
+  const da = m.zhetony.filter((z) => zhetonLezhit(z) && z.zakryt.includes("uplata") && !z.poKartochke).every((z) => primerit(m, z)?.khvatit !== false);
   kh.serebro = bylo;
-  return skhoditsya;
+  return da;
+}
+// «Уплата сходится и с этой тратой» — по смете работы (И37г1ж): работа серебра не просит — сходится.
+export const uplataSTratoy = (m: Marka, trata: number): boolean => trata <= 0 || skhoditsyaBez(m, trata);
+// Сколько из сметы вехи может дать казна, чтобы уплата ещё сходилась: остальное Сенешаль доплатит из своего.
+export function kaznaNaVekhu(m: Marka, trata: number): number {
+  let da = -1, net = Math.floor(trata) + 1;
+  while (net - da > 1) { const k = Math.floor((da + net) / 2); if (skhoditsyaBez(m, k)) da = k; else net = k; }
+  return Math.max(0, da);
 }
 // Подать этого года уплачена сполна: жетон закрыт без недоимки в книгу.
 const podatUplachena = (m: Marka): boolean => m.zhetony.some((z) => podatnyy(z) && z.srok.god === m.vremya.god && z.sostoyanie === "zakryt" && !z.nedoimka);
-// Три рода работ, по старшинству. Вехи испытания — острог и храм: велит, как только казна позволяет — уплата сходится и с этой тратой; храм — при жреце.
-// Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа просит серебра или мастера; работу, что ведущий поставит
-// или о которой спросит сам, автомат не трогает. Устройство — прочие места «исправно → крепко»: только когда подать за год уплачена. Бережёт серебро во всех трёх:
-// работу за серебро велит, если уплата сходится и с этой тратой. Мастера нет — не велит: работа простоит. Одна работа за раз. mesta — только эти места: «Осмотр работ».
+// Излишек (ответ автора на вопрос И37г1е, 2): серебра хватит и на трату, и на подать будущего года — как если бы её жетон уже лежал. Прогноз — к торгу
+// следующего года; надо — урок с недоимкой в книге и рост заимодавцу; добро идёт в счёт по цене уплаты.
+export function izlishek(m: Marka, trata: number): boolean {
+  const kh = m.khozyaystvo, srok = { god: m.vremya.god + 1, mesyats: GOD.lastIndexOf("torg") + 1 }, pr = prognoz(m, srok);
+  const dobro = DOBRO_K_TORGU.reduce((a, chto) => a + pr[chto] * tsena(chto) * B.marka.podatDobromDolya, 0);
+  return poDokladu(m, "serebro") >= trata && Math.floor(pr.serebro - trata + dobro) >= kh.urok + (kh.nedoimka ?? 0) + kh.rost;
+}
+// Руки страды под крепкую пашню: у каждой деревни в сев останется свободная рука и сверх новой просьбы — иначе первая же занятая рука роняет пашню недосмотром.
+export function rukKhvatitNaPashnyu(m: Marka): boolean {
+  const sev = { god: m.vremya.god + 1, mesyats: GOD.indexOf("sev") + 1 };
+  return m.mesta.pashnya.stupen === "krepko" || DEREVNI.every((d) => rukiDerevni(m, d, sev).svobodnykh > B.marka.pashnyaKrepkoRuk);
+}
+// Три рода работ, по старшинству. Вехи испытания — острог и храм: по смете; чего казне не хватает, чтобы уплата сходилась, Сенешаль доплачивает из кошеля;
+// не хватает и кошеля — веха ждёт; храм — при жреце. Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа
+// просит серебра или мастера; велит, если уплата сходится и с её сметой. Устройство — прочие места «исправно → крепко»: когда подать за год уплачена и есть
+// излишек сверх урока будущего года; расчистку пашни — ещё и когда рук страды хватит. Мастера нет — не велит. Одна работа за раз. mesta — «Осмотр работ».
 export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
   const stupen = (id: DeckPlace): number => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen), ISPRAVNO = PLACE_STEPS.findIndex((s) => s.id === "ispravno");
   const out: (Veleno & { ves: number })[] = [], uplachena = podatUplachena(m);
@@ -188,11 +207,20 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
     const def = WORKS.find((w) => w.mesto === id && (w.dayot.stupen || (nizhe && w.dayot.derzhit)) && !nelzyaVelet(m, { id: w.id }));
     if (!def || stupen(id) >= PLACE_STEPS.length - 1 || (!nizhe && !vekha && !uplachena)) continue;
     if (def.tsena.master && !estMaster(m, def.tsena.master)) continue;
-    if (!uplataSTratoy(m, def.tsena.serebro)) continue;
-    const sam = nizhe && !!kto && !def.tsena.serebro && !def.tsena.master && pocherk(m, kto, id).kak !== "bez_ogonka";
-    if (!sam) out.push({ id: def.id, ves: vekha ? 2 : nizhe ? 1 : 0 });
+    const tsena_ = smeta(m, def.id);
+    if (vekha) {
+      const svoyo = tsena_ - kaznaNaVekhu(m, tsena_);
+      if (svoyo <= m.koshel) out.push({ id: def.id, ves: 2, ...(svoyo > 0 ? { izSvoego: svoyo } : {}) });
+      continue;
+    }
+    if (nizhe) {
+      const sam = !!kto && !def.tsena.serebro && !def.tsena.master && pocherk(m, kto, id).kak !== "bez_ogonka";
+      if (!sam && uplataSTratoy(m, tsena_)) out.push({ id: def.id, ves: 1 });
+      continue;
+    }
+    if (izlishek(m, tsena_) && (id !== "pashnya" || rukKhvatitNaPashnyu(m))) out.push({ id: def.id, ves: 0 });
   }
-  return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map((x) => ({ id: x.id }));
+  return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map(({ ves: _ves, ...x }) => x);
 }
 
 // ---------- Сенешаль-автомат на собрании (И37в) ----------
@@ -235,7 +263,7 @@ export function sovetAvtomata(): SovetIgroka {
       return out;
     },
     // людей даёт, если уплата сходится и с тратой на эту работу
-    voprosRuk: (m, _shag, v) => (uplataSTratoy(m, v.rabota.tsena.serebro) ? "day" : "ne_dam"),
+    voprosRuk: (m, _shag, v) => (uplataSTratoy(m, smeta(m, v.rabota.id)) ? "day" : "ne_dam"),
     osmotr: (m, _shag, v) => rabotyAvtomata(m, v.mesta),
     dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),

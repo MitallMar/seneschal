@@ -24,7 +24,7 @@ export interface VyborShaga { epizod?: string; variant?: string; podkhod?: strin
 // ramka — строки рамки: «наказ: кто = наказ» («-» — снять), «надзор: кто = за кем» («- = за кем» — снять), «к столу: кто», «от стола: кто»,
 // «права: право = ступень», «сдвинуть: жетон»; dolzhnik — «должник: простить | взыскать»; oslushnik — «ослушник: простить | выговор | право»;
 // obmen — «обмен D: сено | хлеб | -», после точки с запятой — «без встречного».
-// Работы по слову Сенешаля (И37г1д): в рамке — «работа: новые борти» (у работы деревни — «работа: тын у деревни = верхняя»); osmotr — «осмотр D: работа, работа»:
+// Работы по слову Сенешаля (И37г1д): в рамке — «работа: новые борти» (у работы деревни — «работа: тын у деревни = верхняя»; доплата из кошеля на веху — «работа: острог; из своего 20»); osmotr — «осмотр D: работа, работа»:
 // что велеть на месте в деле «Осмотр работ»; ruki — «руки: работа = дай | не дам»: ответ на вопрос о руках.
 export interface StrokaVybora { klyuch: string; chto: string; stroka: number }
 export interface VyboryMesyatsa {
@@ -88,11 +88,12 @@ const MESTA_SLOVA: Record<string, DeckPlace> = {
   "верхняя": "verkhnyaya", "нижняя": "nizhnyaya", "замок": "zamok", "кромка": "kromka", "покосы": "pokosy", "корчма": "korchma", "часовня": "chasovnya",
   "борти": "borti", "мельница": "melnitsa", "перевоз": "perevoz", "делянка": "delyanka", "пашня": "pashnya",
 };
-// Работа по слову файла: название из списка работ; после «=» — деревня работы деревни.
-function rabotaPoSlovu(slovo: string): Veleno | undefined {
+// Работа по слову файла: название из списка работ; после «=» — деревня работы деревни; после точки с запятой — «из своего N»: доплата из кошеля на веху.
+function rabotaPoSlovu(stroka: string): Veleno | undefined {
+  const [slovo, dop] = stroka.split(";").map((x) => x.trim()), svoyo = Number(/^из своего\s+(\d+)/i.exec(dop ?? "")?.[1] ?? 0);
   const [imya, gde] = slovo.split("=").map((x) => x.trim()), def = WORKS.find((w) => norm(w.name) === norm(imya)) ?? WORKS.find((w) => pokhozhe(w.name, imya));
   const derevnya = gde ? MESTA_SLOVA[norm(gde).split(" ")[0]] : undefined;
-  return def ? { id: def.id, ...(derevnya === "nizhnyaya" || derevnya === "verkhnyaya" ? { derevnya } : {}) } : undefined;
+  return def ? { id: def.id, ...(derevnya === "nizhnyaya" || derevnya === "verkhnyaya" ? { derevnya } : {}), ...(svoyo > 0 ? { izSvoego: svoyo } : {}) } : undefined;
 }
 
 // Вариант по слову файла: номер или название. Название узнаётся в любой форме: слово должности бывает по роду человека на роли — «Велеть ключнице…» (И39в);

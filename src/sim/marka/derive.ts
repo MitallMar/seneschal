@@ -73,7 +73,9 @@ export function rukiZanyato(m: Marka, chyi: Derevnya | "sluzhilye" | "chelyad", 
 // naMesyats — прогноз на месяц вперёд: доля свободных — по его поре, заняты — те, кого не отпустят к тому времени.
 export function rukiDerevni(m: Marka, derevnya: Derevnya, naMesyats?: { god: number; mesyats: number }): { vsego: number; svobodnykh: number; slovo: number; nekhvatka: number } {
   const vsego = zhilyeDvory(m, derevnya).reduce((s, d) => s + rukiDvora(m, d), 0), pora = naMesyats ? GOD[naMesyats.mesyats - 1] : poraSeychas(m);
-  const bylo = Math.round(vsego * (STRADA.includes(pora) ? B.marka.rukiVStradu : B.marka.rukiVneStrady)), zanyato = rukiZanyato(m, derevnya, naMesyats);
+  // крепкая пашня просит больше рук в сев и жатву (И37г1ж): земли больше — больше пахать и жать; эти руки заняты своим полем
+  const pashnya = m.mesta.pashnya.stupen === "krepko" && (pora === "sev" || pora === "zhatva") ? B.marka.pashnyaKrepkoRuk : 0;
+  const bylo = Math.round(vsego * (STRADA.includes(pora) ? B.marka.rukiVStradu : B.marka.rukiVneStrady)), zanyato = rukiZanyato(m, derevnya, naMesyats) + pashnya;
   const svobodnykh = Math.max(0, bylo - zanyato);
   return { vsego, svobodnykh, slovo: svobodnykh >= B.marka.rukiEst ? 0 : svobodnykh >= B.marka.rukiVprityk ? 1 : 2, nekhvatka: Math.max(0, zanyato - bylo) };
 }

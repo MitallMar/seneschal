@@ -133,7 +133,8 @@ export const placeDef = (id: DeckPlace): PlaceDef => {
 // Что даёт работа: ступень места вверх, укрытие деревни вверх, новое на месте (вышка, сруб, выселок) или новое место.
 // derzhit — работа не поднимает место, а держит его на ступени: снимает угрозу или даёт то, что место просит (починка тына, лодка и канат).
 // stupenK — ступень приходит не сразу, а к началу этой поры через marka.rabotaPrizhivyotsyaLet лет: новые борти ждут, пока сядут пчёлы (И37г1г).
-export interface WorkGain { stupen?: 1; stupenK?: Pora; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string; derzhit?: string }
+// tolkoPochinka — работа поднимает место только до «исправно», не выше: новые борти (И37г1ж).
+export interface WorkGain { stupen?: 1; stupenK?: Pora; tolkoPochinka?: true; ukrytie?: "derevnya" | "nizhnyaya" | "verkhnyaya" | "zamok"; novoe?: string; novoeMesto?: string; derzhit?: string }
 // Цена. ruki — сколько рук, словом: числа человеко-декад — ручки marka.rukiMalo* и далее (40.2); les — нужен лес;
 // serebro — «трата» (−1) или «большая трата» (−2), как в исходах карточек; master — без какого мастера не сделать (слот словаря ролей или словами).
 export type WorkHands = "malo" | "sredne" | "mnogo";
@@ -226,7 +227,7 @@ export const WORKS: WorkDef[] = [
     tsena: { ruki: "malo", les: true, serebro: -1, master: "перевозчик" }, sezon: [], kartochki: ["lodku_perevozchiku"],
   },
   {
-    id: "novye_borti", name: "новые борти", mesto: "borti", dayot: { stupen: 1, stupenK: "mezhen" },
+    id: "novye_borti", name: "новые борти", mesto: "borti", dayot: { stupen: 1, stupenK: "mezhen", tolkoPochinka: true },
     tsena: { ruki: "sredne", chyi: "бортник и деревня" }, sezon: ["ledokhod", "sev", "mezhen"], sezonNote: "от весны до межени, пока рой ищет дупло",
     note: "ступень — когда пчёлы сядут: к меженю следующего года", sled: { nachata: "бортник долбит новые борти", sdelana: "новые борти стоят: ждут пчёл" },
   },
