@@ -148,6 +148,7 @@ export interface Zheton {
   // vprityk — прогноз уплаты не сходится, но до срока ещё далеко: жетон лежит с пометой «впритык», причина — в prichina (И37г1а);
   // nedoimka — подать закрыта с малой недоимкой: столько монет записано в книгу и перешло в урок следующего года.
   vprityk?: true; nedoimka?: number;
+  dolgVKnige?: number;   // в уроке этого года лежит недоимка прошлого: вторая подряд — уже срыв (И37г1б)
 }
 
 // ---------- 19. ведомость авторитета: каждая прибавка и трата — строкой, с причиной и записью журнала ----------
@@ -246,6 +247,8 @@ export interface PodatVklad { chto: string; monet: number; s: Ref }
 export interface Khozyaystvo {
   khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number;
   koniKSmotru?: KonKSmotru[]; podatVklad?: PodatVklad[]; podatZerno?: Ref;
+  // rostVklad — вклад в рост заимодавцу: мёд по его цене (54); vPuti — выручка в пути: мёд уехал в Ваделу с обозом, серебро придёт в свой месяц (И37г1б)
+  rostVklad?: PodatVklad[]; vPuti?: { chto: string; monet: number; god: number; mesyats: number; s: Ref }[];
   nedoimka?: number;   // недоимка в книге палаты — с прибавкой: ляжет в урок подати следующего года (И37г1а)
 }
 

@@ -315,7 +315,7 @@ test("исходы: у каждого варианта — поле, отлож�
   }
   const n = (f: (o: CardOutcome) => unknown) => V.filter((x) => f(x.o)).length;
   // 194 варианта были без полей (svyazi.md, 10.2); теперь размечен каждый
-  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 43]);
+  assert.deepEqual([n((o) => o.otlozhen), V.reduce((s, x) => s + (x.o.otlozhen?.length ?? 0), 0), n((o) => o.faktura)], [105, 105, 42]);
   // 31 вариант, где были вопросы автору, — тремя полями: знание, слава марки, человек (И33а)
   assert.deepEqual([n((o) => o.znanie), n((o) => o.slava), n((o) => o.chelovek)], [17, 9, 5]);
   // три новых поля рода «переводится в поля»: ступень места и укрытие деревни; руки заняты до срока; работа сделана или нет
@@ -331,7 +331,8 @@ test("исходы: у каждого варианта — поле, отлож�
   assert.deepEqual(out(103, 2).otlozhen![0].esli, [u.bylo("uznali")]);
   assert.equal(out(103, 2).otlozhen![0].pole!.zhetonHod!.chto, "sorvan");
   // «закрыт» у жетона (И33а): долг отдан мёдом — слово сдержано
-  assert.deepEqual(out(54, 3).zhetonHod, { zheton: "долг к торгу", chto: "zakryt" });
+  // 54.3 — мёд заимодавцу в рост: вклад в жетон роста полем «мёд на торгу», а не слово «закрыт» (И37г1б)
+  assert.deepEqual([out(54, 3).zhetonHod, out(54, 3).myod], [undefined, "rost"]);
   // развилка «по случаю» и «по натуре» — тоже записью с условием
   assert.deepEqual(out(13, 2).otlozhen![0].esli, [u.mir("sluchay")]);
   assert.deepEqual(out(78, 3).otlozhen![0].esli, [u.chelovek("priznak", { rol: "хозяин нити", text: "по натуре" })]);
