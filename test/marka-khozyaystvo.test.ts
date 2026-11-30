@@ -30,7 +30,7 @@ import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
 import {
-  avtomat, izlishek, kaznaNaVekhu, myodMimoPodati, rabotyAvtomata, rukKhvatitNaPashnyu, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy, vekhaNeZhdyot,
+  avtomat, izlishek, kaznaNaVekhu, myodMimoPodati, rabotyAvtomata, rukKhvatitNaPashnyu, sovetAvtomata, uplataNeSkhoditsya, uplataSTratoy, uspeetKPrigovoru, vekhaNeZhdyot, MESYATS_PRIGOVORA,
 } from "../src/sim/marka/player";
 import { METKA_IZ_SVOEGO, METKA_VELEL, VID_DOPLATIL, VID_VELEL, VID_VOPROS_RUK, nelzyaVelet, otvetitORukakh, veletRaboty, voprosyRuk } from "../src/sim/marka/velit";
 import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
@@ -706,13 +706,21 @@ test("автомат велит работу: веху — по смете, из
   assert.deepEqual(rabotyAvtomata(m), [{ id: "les_na_ostrog" }]);
   m.mesta.zamok.novoe.push("лес на острог");
   // казна даёт, сколько может, чтобы уплата сходилась; кошель — последний резерв: до последнего года испытания веха ждёт казну
-  const nado2 = platyozhNado(m), mezhen = GOD.indexOf("mezhen") + 1;
+  const nado2 = platyozhNado(m), mezhen = GOD.lastIndexOf("mezhen") + 1;
   kh.serebro = nado2 + 5; m.koshel = ostrog - 5;
   assert.equal(kaznaNaVekhu(m, ostrog), 5);
   assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), rabotyAvtomata(m)], [false, []], "год не последний");
-  // последний год, а сезон стены ещё не пришёл — ждёт; пришла межень — доплачивает из своего; не хватает и кошеля — веха ждёт
+  // срок вех — приговор по санному пути последнего года (И37г1и): из кошеля — с последнего месяца, с которого работа ещё успевает.
+  // Храму до приговора остаются ледоход и торг, за один торг он не встанет — ледоход; стене — межень и торг: второй месяц межени
   M.ispytanieLet = m.vremya.god;
-  assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), vekhaNeZhdyot(m, workDef("chasovnya_v_khram")), rabotyAvtomata(m)], [false, true, []], "стена — с межени; храму сезон — любой месяц вне страды");
+  const stena = workDef("ostrog"), khram = workDef("chasovnya_v_khram");
+  assert.deepEqual([MESYATS_PRIGOVORA, uspeetKPrigovoru(khram, 1), uspeetKPrigovoru(khram, 2), uspeetKPrigovoru(stena, mezhen), uspeetKPrigovoru(stena, mezhen + 1)], [8, true, false, true, false]);
+  assert.deepEqual([vekhaNeZhdyot(m, stena), vekhaNeZhdyot(m, khram), rabotyAvtomata(m)], [false, true, []], "стена ещё ждёт казну");
+  vMesyats(m, mezhen - 1);
+  assert.equal(vekhaNeZhdyot(m, stena), false, "с первого месяца межени стена ещё успеет и через месяц");
+  // к приговору уже не успеть — кошель на веху не тратят; работе в очереди считают то, что ей осталось
+  vMesyats(m, GOD.indexOf("torg") + 1);
+  assert.deepEqual([vekhaNeZhdyot(m, stena), vekhaNeZhdyot(m, stena, M.rabotaRukDo * 3), vekhaNeZhdyot(m, khram)], [false, true, false]);
   vMesyats(m, mezhen);
   kh.serebro = platyozhNado(m) + 5;
   assert.deepEqual([vekhaNeZhdyot(m, workDef("ostrog")), kaznaNaVekhu(m, ostrog)], [true, 5]);

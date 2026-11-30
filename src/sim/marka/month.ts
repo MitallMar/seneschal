@@ -246,7 +246,7 @@ function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }
   if (obmen && prosit) {
     const n = obmenyat(m, obmen, prosit);
     if (n) khr.stroki.push(n);
-    else igrok.zametki.push(prosit.chto === "zhrets" && !obmen.zhrets ? "обмен: жреца союза просят у соседей, пока жреца нет и соседи не косятся" : "обмен без встречного: авторитета нет — сторона не дала");
+    else igrok.zametki.push(prosit.chto === "zhrets" && !obmen.zhrets ? "обмен: жреца союза просят у соседей, когда жреца нет, а доверие соседей не ниже порога" : "обмен без встречного: авторитета нет — сторона не дала");
   }
   // 2. окно: от нуля до трёх эпизодов; больше трёх — три с самой высокой ставкой, остальное идёт как невыбранное (6.3)
   const okno = sbor.sobytiya.filter((ev) => vOkno(ev, gde)).sort((a, b) => stavka(b) - stavka(a) || b.ves.v - a.ves.v || a.n - b.n).slice(0, B.marka.oknoDo);
