@@ -43,8 +43,10 @@ export interface Rabota { id: string; velel: Ref; derevnya?: Derevnya; sdelano: 
 export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
 // Что место даёт, просит и чем ему грозит беда — в данных места (PLACE_DEFS). nedostayot — что место просило в свой сезон и не получило;
 // novoe — что на месте поставлено работами: вышка, дом жреца, гостиный двор.
+// zhdyot — работа сделана, а ступень придёт позже: новые борти ждут пчёл (И37г1г). Пока ждёт, ту же работу не ставят.
 export interface Mesto {
   stupen: PlaceStep; vedut: PersonId[]; dolya: PlaceShare; raboty: Rabota[]; osveshchenoDo?: Kogda; gnezdo?: true; novoe: string[]; nedostayot: string[];
+  zhdyot?: { rabota: string; kogda: Kogda; s: Ref };
 }
 
 // ---------- 4. дворы: деревня, глава, кто в доме, достаток, льгота, ссуда и долги ----------

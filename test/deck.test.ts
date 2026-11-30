@@ -143,11 +143,11 @@ test("кто: каждый слот завязки, вариантов, исхо
   assert.deepEqual(cardById("meshki_s_melnitsy").who.map((r) => [r.slot, r.trait]), [["мельник", undefined], ["меченый", undefined], ["помощник ключника", "nechist_na_ruku"], ["ключник", undefined]]);
 });
 
-test("варианты: у карточки три-четыре, в первой пачке 124, во второй 348; у каждого — метка из словаря и непустой исход", () => {
+test("варианты: у карточки три-четыре, в первой пачке 124, во второй 349; у каждого — метка из словаря и непустой исход", () => {
   assert.equal(new Set(LIKE_WORDS.map((w) => w.word)).size, LIKE_WORDS.length);
   for (const w of LIKE_WORDS) assert.ok(w.says && w.likes.length >= 1 && w.likes.every((k) => LIKES.includes(k)), `слово «${w.word}»`);
   const total = (list: DeckCard[]) => list.reduce((n, c) => n + c.variants.length, 0);
-  assert.deepEqual([total(FIRST), total(SECOND)], [124, 348]);
+  assert.deepEqual([total(FIRST), total(SECOND)], [124, 349]);   // 54.5 «Отказать скупщику» — пятый вариант (И37г1г)
   // без вариантов — скрытые ходы, «Ловушка с долей» (её открытая сторона — карточка 48 «Доля») и четыре опоры
   assert.deepEqual(nums(DECK.filter((c) => c.variants.length === 0)), [98, 99, 107, 108, 109, 110, 111, 112, 113, 114, 115, 117, 119, 120, 121, 122]);
   // вариантов без метки в колоде нет: «Съездить самому» в «Двух докладах» — по душе любопытным (ответ автора 28.11.2026)
@@ -156,8 +156,8 @@ test("варианты: у карточки три-четыре, в первой
   for (const c of DECK) {
     if (noVariants(c)) { assert.equal(c.variants.length, 0, `${c.id}: варианты у половины карточки`); continue; }
     // в третьей пачке бывает три варианта и один раз пять — у 144 «Просит»
-    assert.ok(c.variants.length >= 3 && c.variants.length <= (c.n > 143 ? 5 : 4), `${c.id}: вариантов ${c.variants.length}`);
-    if (c.n > 40 && c.n <= 143) assert.equal(c.variants.length, 4, `${c.id}: во второй пачке вариантов четыре`);
+    assert.ok(c.variants.length >= 3 && c.variants.length <= (c.n > 143 || c.id === "myod_po_svoey_tsene" ? 5 : 4), `${c.id}: вариантов ${c.variants.length}`);
+    if (c.n > 40 && c.n <= 143) assert.equal(c.variants.length, c.id === "myod_po_svoey_tsene" ? 5 : 4, `${c.id}: во второй пачке вариантов четыре, у 54 — пять`);
     for (const v of c.variants) {
       assert.ok(v.text && /^[А-ЯЁ«]/.test(v.text), `${c.id}: вариант без текста`);
       assert.ok(v.likes.length >= 1 && v.likes.every((k) => LIKES.includes(k)), `${c.id}: «${v.text}» — метки ${v.likes.join(", ") || "нет"}`);
@@ -237,7 +237,7 @@ test("исходы второй пачки: шкалы сил словом, до
   assert.deepEqual(withOut((o) => o.zheton), ["10.1", "53.4", "73.1", "136.1"]);
   // три из девяти — из исходов словами (И33): 57.2 и 57.4 «к смотру опоздали», 103.4 «недоимка»
   // 54 «Мёд по своей цене» — полями «мёд на торгу» (И37г1б)
-  assert.deepEqual(withOut((o) => o.myod), ["54.1", "54.2", "54.3", "54.4"]);
+  assert.deepEqual(withOut((o) => o.myod), ["54.1", "54.2", "54.3", "54.4", "54.5"]);
   assert.deepEqual(withOut((o) => o.zhetonHod), ["57.2", "57.4", "70.4", "96.4", "101.1", "103.3", "103.4"]);
   // три карточки подати — по правилу коня (И37г1): вариант кладёт вклад в уплату, а не слово «цел» о жетоне
   assert.deepEqual(withOut((o) => o.podat), ["66.3", "79.3", "101.2"]);

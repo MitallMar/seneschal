@@ -572,6 +572,48 @@ test("беда погоды: угроза места срабатывает по
   assert.deepEqual(mestaVKontse(c, new Rng("м")), []);
 });
 
+test("новые борти (И37г1г): порубленные борти ведущий поднимает сам — от весны до межени; ступень приходит, когда сядут пчёлы, — к меженю следующего года", () => {
+  const m = rovno(startMarka("ледоход")), bortnik = vedushchiy(m, "borti")!;
+  M.vedushchiySam = 1; M.bedaShans = 0; m.kromka.natisk = 0;
+  assert.deepEqual(mestaVKontse(m, new Rng("м")), [], "борти исправны — ставить нечего");
+  m.mesta.borti.stupen = "zapushcheno";
+  const sam = mestaVKontse(m, new Rng("м")).map((n) => zapis(m, n));
+  assert.deepEqual(sam.map((z) => [z.reshal, z.gde, z.metki]), [[{ kto: "chelovek", id: bortnik }, "borti", ["работа", "novye_borti", "сам"]]]);
+  const r = m.mesta.borti.raboty[0];
+  assert.deepEqual([r.id, r.kto, r.derevnya, r.nado >= M.rukiSredneOt && r.nado <= M.rukiSredneDo], ["novye_borti", bortnik, "verkhnyaya", true]);
+  // руки деревни делают работу за несколько декад; сделана — ступень не двигается: место ждёт пчёл
+  let sdelana: string[] = [];
+  for (let i = 0; i < 12 && m.mesta.borti.raboty.length; i++) sdelana = stykRabot(m).flatMap((n) => zapis(m, n).izmenilos.map((x) => x.text));
+  assert.ok(sdelana.some((t) => /^место «.+» поднимется позже — к меженю, год 2$/.test(t)), sdelana.join(" | "));
+  assert.deepEqual([m.mesta.borti.stupen, m.mesta.borti.raboty, m.mesta.borti.zhdyot?.rabota, m.mesta.borti.zhdyot?.kogda], ["zapushcheno", [], "novye_borti", { god: 2, mesyats: 3, dekada: 1, otrezok: 1 }]);
+  // пока место ждёт, ту же работу второй раз не ставят; отдача — прежняя, вполовину
+  assert.deepEqual(mestaVKontse(m, new Rng("м")), []);
+  assert.equal(potok(m, 3, "myod"), M.myodMesyats * M.otdachaZapushcheno);
+  // срок не пришёл — ничего; первый стык декады межени следующего года — пчёлы сели: борти исправны
+  m.vremya = { god: 2, mesyats: 2, dekada: 3, otrezok: 1 };
+  assert.deepEqual([stykRabot(m), m.mesta.borti.stupen], [[], "zapushcheno"]);
+  m.vremya = { god: 2, mesyats: 3, dekada: 1, otrezok: 1 };
+  const seli = stykRabot(m).map((n) => zapis(m, n));
+  assert.deepEqual(seli.map((z) => [z.vidimost, z.gde, z.metki, z.izmenilos.length]), [["na_vidu", "borti", ["работа", "novye_borti", "прижилось"], 1]]);
+  assert.match(seli[0].text!, /^новые борти \(.+\): прижилось$/);
+  assert.deepEqual([m.mesta.borti.stupen, m.mesta.borti.zhdyot, potok(m, 3, "myod")], ["ispravno", undefined, M.myodMesyats]);
+  // не сезон — бортник работу не ставит; ручка срока действует сразу: ноль лет — к ближайшему меженю
+  const b = rovno(startMarka("ледоход"));
+  b.kromka.natisk = 0; b.mesta.borti.stupen = "zapushcheno"; vMesyats(b, 7);
+  assert.deepEqual(mestaVKontse(b, new Rng("м")).map((n) => zapis(b, n).metki).filter((x) => x.includes("novye_borti")), []);
+  M.rabotaPrizhivyotsyaLet = 0; vMesyats(b, 1);
+  rabotaSdelana(b, "borti", postavitRabotu(b, "novye_borti", { velel: 1 }).r, 1);
+  assert.deepEqual(b.mesta.borti.zhdyot?.kogda, { god: 1, mesyats: 3, dekada: 1, otrezok: 1 });
+  // сделана уже в межень — срок считается от первого её месяца: через год, а не через год и месяц
+  M.rabotaPrizhivyotsyaLet = 1; vMesyats(b, 4);
+  rabotaSdelana(b, "borti", postavitRabotu(b, "novye_borti", { velel: 1 }).r, 1);
+  assert.deepEqual(b.mesta.borti.zhdyot?.kogda, { god: 2, mesyats: 3, dekada: 1, otrezok: 1 });
+  // мастер при своём месте ставит работу по своей ручке шанса, а не по общей
+  const c = rovno(startMarka("ледоход"));
+  c.kromka.natisk = 0; c.mesta.borti.stupen = "zapushcheno"; M.vedushchiySam = 1; M.masterSam = 0;
+  assert.deepEqual(mestaVKontse(c, new Rng("м")), []);
+});
+
 // ---------- запас по правде и по докладу ----------
 test("доклад ключника: правда минус спрятанное, с пристрастием; «Книги и счёт» показывают закрома по книге — и пристрастие узнаётся", () => {
   const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, klyuchnik = seat(m, "klyuchnik")!.kto!;
@@ -733,7 +775,7 @@ test("почерк ведущего читает желания: «место» 
 
 test("54 «Мёд по своей цене» — полями: скупщик, Вадела с обозом, заимодавцу в рост, с соседями", () => {
   const card = cardById("myod_po_svoey_tsene"), novaya = (): Marka => { const m = rovno(startMarka("ледоход")); vMesyats(m, 7); m.khozyaystvo.myod = 30; m.khozyaystvo.serebro = 100; return m; };
-  assert.deepEqual(card.variants.map((v) => [v.outcome.myod, v.outcome.zhetonHod]), [["skupshchik", undefined], ["vadela", undefined], ["rost", undefined], ["sosedi", undefined]]);
+  assert.deepEqual(card.variants.map((v) => [v.outcome.myod, v.outcome.zhetonHod]), [["skupshchik", undefined], ["vadela", undefined], ["rost", undefined], ["sosedi", undefined], ["zhdyot", undefined]]);
   // 54.1: скупщик берёт дома по своей цене — серебро сразу
   const a = novaya();
   assert.match(pole(a, card.variants[0].outcome)[0], /^мёд — 30 пуд\. продан скупщику по его цене: 60,3 мон\.$/);
@@ -774,6 +816,11 @@ test("54 «Мёд по своей цене» — полями: скупщик, �
   assert.deepEqual(prishlo.map((x) => [x.chto, x.text, x.vidimost, x.izmenilos.map((y) => y.text)]),
     [[{ rod: "bez_kartochki", vid: VID_VYRUCHKA }, `союз вернулся из Ваделы: серебро за мёд — ${dolya} мон.`, "na_vidu", [`приход: мёд в Ваделу с соседями — 30 пуд. — ${dolya} мон.`]]]);
   assert.deepEqual([d.khozyaystvo.serebro, d.khozyaystvo.vPuti, vyruchkaVernulas(d)], [100 + dolya, undefined, []]);
+  // 54.5: отказать скупщику — мёд ждёт сборщицу: закрома и казна целы, выручки в пути нет; к сроку мёд уйдёт в подать по цене уплаты (ответ автора на вопрос И37г1в, 2)
+  const e = novaya(), podatE = zheton(e, "podat"), byloE = platyozh(e, podatE, prognoz(e, { god: 1, mesyats: 7 }));
+  assert.deepEqual([card.variants[4].text, card.variants[4].words], ["Отказать скупщику — мёд ждёт сборщицу", ["прямота"]]);
+  assert.equal(pole(e, card.variants[4].outcome)[0], "мёд — 30 пуд. остаётся в закромах: к сроку уйдёт в подать по цене уплаты");
+  assert.deepEqual([e.khozyaystvo.myod, e.khozyaystvo.serebro, e.khozyaystvo.vPuti, platyozh(e, podatE, prognoz(e, { god: 1, mesyats: 7 }))], [30, 100, undefined, byloE]);
   // мёда нет — продавать нечего
   d.khozyaystvo.myod = 0;
   assert.equal(pole(d, { myod: "skupshchik" })[0], "мёда к торгу нет: продавать нечего");
@@ -787,19 +834,20 @@ test("автомат не увозит мёд мимо подати: мера г
   kh.serebro = M.urok - 80;
   const vUplatu = 40 * tsena("myod") * M.podatDobromDolya, vRost = Math.ceil(M.rost / (tsena("myod") * M.torgSkupshchik)) * tsena("myod") * M.podatDobromDolya;
   assert.equal(platyozh(m, podat, prognoz(m, { god: 1, mesyats: 7 })), M.urok - 80 + vUplatu);
-  assert.deepEqual(dyry(), [0, 80 / mera, Math.round((vRost - (vUplatu - 80)) / mera * 100) / 100, 80 / mera]);
+  assert.deepEqual(dyry(), [0, 80 / mera, Math.round((vRost - (vUplatu - 80)) / mera * 100) / 100, 80 / mera, 0]);
   // подать сходится и без мёда — гири нет ни у одного пути
   kh.serebro = M.urok + 10;
-  assert.deepEqual(dyry(), [0, 0, 0, 0]);
+  assert.deepEqual(dyry(), [0, 0, 0, 0, 0]);
   // не сходится и с мёдом: считается только то, на сколько вариант углубил дыру, — скупщик даёт меньше, чем мёд стоит в уплате
   kh.serebro = M.urok - 200;
   const skupshchik = Math.round((Math.floor(kh.serebro + vUplatu) - Math.floor(kh.serebro + 40 * tsena("myod") * M.torgSkupshchik)) / mera * 100) / 100;
   assert.ok(skupshchik > 0 && skupshchik < 0.5);
-  assert.deepEqual(dyry(), [skupshchik, vUplatu / mera, Math.round(vRost / mera * 100) / 100, vUplatu / mera]);
+  // отказать скупщику — мёд остаётся к подати: дыры нет никогда
+  assert.deepEqual(dyry(), [skupshchik, vUplatu / mera, Math.round(vRost / mera * 100) / 100, vUplatu / mera, 0]);
   // срок подати позже, чем вернётся выручка, — она успеет: дыры нет
   kh.serebro = M.urok - 80; podat.srok = { god: 1, pora: "sanny_put" };
   assert.deepEqual([dyry()[1], dyry()[3]], [0, 0]);
   // подати на дорожке нет — мерить нечем
   podat.sostoyanie = "zakryt";
-  assert.deepEqual(dyry(), [0, 0, 0, 0]);
+  assert.deepEqual(dyry(), [0, 0, 0, 0, 0]);
 });

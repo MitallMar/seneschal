@@ -72,8 +72,10 @@ test("места: у каждого из 14 мест — кто ведёт, чт
   assert.deepEqual(Object.keys(PLACE_THREATS).filter((t) => !PLACE_DEFS.some((p) => p.ugroza.includes(t as never))), []);
 });
 
-test("работы: шестнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
-  assert.equal(WORKS.length, 16);
+test("работы: семнадцать работ первого акта — место, что даёт, цена словами, сезон; карточки и жетоны — существующие", () => {
+  assert.equal(WORKS.length, 17);
+  // ступень, что приходит позже, — только у работы на ступень: новые борти ждут пчёл (И37г1г)
+  assert.deepEqual(WORKS.filter((w) => w.dayot.stupenK).map((w) => [w.id, w.mesto, w.dayot.stupen, w.dayot.stupenK, w.sezon]), [["novye_borti", "borti", 1, "mezhen", ["ledokhod", "sev", "mezhen"]]]);
   assert.equal(new Set(ids(WORKS)).size, WORKS.length);
   for (const w of WORKS) {
     assert.ok(/^[a-z_]+$/.test(w.id) && w.name && workDef(w.id) === w, w.id);

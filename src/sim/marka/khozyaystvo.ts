@@ -201,14 +201,15 @@ export function vkladVPodat(m: Marka, o: { chto: "myod" | "svoyo" | "zerno" }, p
 // Четыре пути полями, по правилу коня. Скупщик берёт дома по своей цене — серебро сразу. В Ваделу с обозом — полная цена, но мёд уезжает сейчас, а серебро
 // придёт в первый месяц санного пути: к сроку подати его нет, и прогноз сам ставит жетон под угрозу. Заимодавцу в рост — по его цене, той же, что у скупщика:
 // вклад в жетон роста, к сроку он закроется сам. С соседями — полная цена за вычетом их доли; серебро — через месяц, когда союз вернётся из Ваделы:
-// позже срока подати, раньше своего обоза (ответ автора на вопрос И37г1б, 2). Сразу платит только скупщик.
+// позже срока подати, раньше своего обоза (ответ автора на вопрос И37г1б, 2). Сразу платит только скупщик. Пятый путь — отказать скупщику: мёд ждёт сборщицу
+// (ответ автора на вопрос И37г1в, 2).
 // Счёт пути без перемен в описи: сколько пудов уйдёт, сколько серебра придёт сразу, сколько — позже и когда, сколько ляжет в счёт роста. По нему продаёт
 // myodNaTorgu и примеряет Сенешаль-автомат: сойдётся ли подать после варианта (myodMimoPodati в player.ts).
-export type MyodKak = "skupshchik" | "vadela" | "rost" | "sosedi";
+export type MyodKak = "skupshchik" | "vadela" | "rost" | "sosedi" | "zhdyot";
 export interface MyodPut { pudov: number; srazu: number; pozzhe?: { monet: number; god: number; mesyats: number; dekada?: number }; vRost?: number }
 export function myodPut(m: Marka, kak: MyodKak): MyodPut {
   const M = B.marka, pudov = Math.floor(m.khozyaystvo.myod), polnaya = tsena("myod");
-  if (pudov <= 0) return { pudov: 0, srazu: 0 };
+  if (pudov <= 0 || kak === "zhdyot") return { pudov: 0, srazu: 0 };
   if (kak === "rost") {
     const z = m.zhetony.filter((x) => x.vid === "rost_zaimodavtsu" && zhetonLezhit(x)).at(-1), egoTsena = polnaya * M.torgSkupshchik;
     if (!z || egoTsena <= 0) return { pudov: 0, srazu: 0 };
@@ -221,6 +222,8 @@ export function myodPut(m: Marka, kak: MyodKak): MyodPut {
 export function myodNaTorgu(m: Marka, kak: MyodKak, s: Ref): Peremena[] {
   const kh = m.khozyaystvo, put = myodPut(m, kak), pudov = put.pudov;
   if (Math.floor(kh.myod) <= 0) return [{ stroka: 26, text: "мёда к торгу нет: продавать нечего" }];
+  // отказать скупщику (54.5): мёд остаётся в закромах и к сроку уйдёт сборщице по цене уплаты
+  if (kak === "zhdyot") return [{ stroka: 26, text: `мёд — ${Math.floor(kh.myod)} пуд. остаётся в закромах: к сроку уйдёт в подать по цене уплаты` }];
   if (kak === "rost") {
     const z = m.zhetony.filter((x) => x.vid === "rost_zaimodavtsu" && zhetonLezhit(x)).at(-1);
     if (!z || tsena("myod") * B.marka.torgSkupshchik <= 0) return [{ stroka: 18, text: "рост заимодавцу: жетона на дорожке нет — отдавать не за что" }];

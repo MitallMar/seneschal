@@ -219,6 +219,7 @@ function khozyaystvoText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
   return out;
 }
 // Хозяйство и места сейчас — для взгляда дизайнера: запас по правде, что спрятано, платёж подати к сроку, места не в порядке, очередь работ, руки.
+const zhdyotText = (zh: Marka["mesta"][DeckPlace]["zhdyot"]): string => (zh ? `, ждёт: ${workDef(zh.rabota).name} — месяц ${zh.kogda.mesyats} года ${zh.kogda.god}` : "");
 function khozyaystvoDizayneru(m: Marka): string[] {
   const kh = m.khozyaystvo, mery: [Zapas, string][] = [["khleb", "хлеба"], ["seno", "сена"], ["serebro", "серебра"], ["myod", "мёда"], ["vosk", "воска"], ["shkury", "шкур"], ["lesnoe", "лесного добра"]];
   const chislo = (v: number): string => String(Math.round(v * 10) / 10).replace(".", ",");
@@ -234,8 +235,12 @@ function khozyaystvoDizayneru(m: Marka): string[] {
     if (podatnyy(z)) out.push(`  «${z.chto}»: к сроку платёж ${platyozh(m, z, prognoz(m, srokZhetona(z)))} мон. из ${ostatokUplaty(m, z)}${vklady}${kh.podatZerno ? "; зерно на подать смолото" : ""}`);
     else if (p) out.push(`  «${z.chto}»: ${p.khvatit ? "к сроку хватит" : p.prichina}`);
   }
-  const mesta = (Object.keys(m.mesta) as DeckPlace[]).filter((id) => m.mesta[id].stupen !== "ispravno" || m.mesta[id].nedostayot.length || m.mesta[id].novoe.length)
-    .map((id) => `${mestoName(id)} — ${PLACE_STEPS.find((s) => s.id === m.mesta[id].stupen)!.name}${m.mesta[id].nedostayot.length ? `, не получило: ${m.mesta[id].nedostayot.join(", ")}` : ""}${m.mesta[id].novoe.length ? `, есть: ${m.mesta[id].novoe.join(", ")}` : ""}`);
+  const neVPoryadke = (x: Marka["mesta"][DeckPlace]): boolean => x.stupen !== "ispravno" || x.nedostayot.length > 0 || x.novoe.length > 0 || !!x.zhdyot;
+  const mestoText = (id: DeckPlace): string => {
+    const x = m.mesta[id], nePoluchilo = x.nedostayot.length ? `, не получило: ${x.nedostayot.join(", ")}` : "", est = x.novoe.length ? `, есть: ${x.novoe.join(", ")}` : "";
+    return `${mestoName(id)} — ${PLACE_STEPS.find((s) => s.id === x.stupen)!.name}${nePoluchilo}${est}${zhdyotText(x.zhdyot)}`;
+  };
+  const mesta = (Object.keys(m.mesta) as DeckPlace[]).filter((id) => neVPoryadke(m.mesta[id])).map(mestoText);
   out.push(`  места: ${mesta.join("; ") || "все исправны"}`);
   const raboty = (Object.keys(m.mesta) as DeckPlace[]).flatMap((id) => m.mesta[id].raboty.map((r) => `${workDef(r.id).name} (${mestoName(id)}) — ${chislo(r.sdelano)} из ${r.nado}${r.stoit ? `, стоит: ${r.stoit}` : r.ruk ? `, рук ${r.ruk}` : ""}`));
   out.push(`  очередь работ: ${raboty.join("; ") || "пусто"}`);
