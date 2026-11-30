@@ -22,12 +22,14 @@ import {
 } from "../src/sim/marka/dokhod";
 import { MESYATS_NOVI, pogodaSeychas, reshitUrozhay, stykMira } from "../src/sim/marka/mir";
 import { NEDOSTAYOT_ZHALOVANYE, mestaVKontse, postavitRabotu, rabotaIskhoda, rabotaSdelana, stykRabot, vOcheredi } from "../src/sim/marka/mesta";
-import { METKA_GOLOD, VID_KHOZYAYSTVO, dokladKlyuchnika, khozyaystvoMesyatsa, sveritZapasy, zapasPoKlyuchniku } from "../src/sim/marka/khozyaystvo";
+import {
+  METKA_GOLOD, VID_KHOZYAYSTVO, VID_VYRUCHKA, dokladKlyuchnika, khozyaystvoMesyatsa, kogdaVernyotsya, sveritZapasy, vyruchkaVernulas, zapasPoKlyuchniku,
+} from "../src/sim/marka/khozyaystvo";
 import { otmetit, stykZhetonov } from "../src/sim/marka/zhetony";
 import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
-import { avtomat, uplataNeSkhoditsya } from "../src/sim/marka/player";
+import { avtomat, myodMimoPodati, uplataNeSkhoditsya } from "../src/sim/marka/player";
 import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
@@ -755,11 +757,49 @@ test("54 «Мёд по своей цене» — полями: скупщик, �
   for (const x of c.zhetony) if (x !== rost) x.sostoyanie = "zakryt";
   assert.match(zapis(c, stykZhetonov(c, new Rng("т")).zapisi[0]).izmenilos[0].text, /жетон «рост заимодавцу» закрыт в срок: отдано в счёт — мёд заимодавцу по его цене — \d+ пуд\.: \d+ мон\./);
   assert.deepEqual([rost.sostoyanie, c.khozyaystvo.serebro, c.khozyaystvo.rostVklad], ["zakryt", 100, undefined]);
-  // 54.4: с соседями — полная цена за вычетом их доли, серебро сразу; доверие соседей растёт
-  const d = novaya();
-  assert.ok(pole(d, card.variants[3].outcome).some((t) => t === `мёд — 30 пуд. ушёл в Ваделу с соседями, доля — им: ${90 * (1 - M.myodSosedyamDolya)} мон.`));
-  assert.deepEqual([d.khozyaystvo.myod, d.khozyaystvo.serebro], [0, 100 + 90 * (1 - M.myodSosedyamDolya)]);
+  // 54.4: с соседями — полная цена за вычетом их доли; серебро — через месяц, когда союз вернётся из Ваделы: позже срока подати, раньше своего обоза
+  const d = novaya(), podatD = zheton(d, "podat"), byloD = platyozh(d, podatD, prognoz(d, { god: 1, mesyats: 7 })), dolya = 90 * (1 - M.myodSosedyamDolya);
+  d.vremya.dekada = 2;
+  assert.ok(pole(d, card.variants[3].outcome).some((t) => t === `мёд — 30 пуд. ушёл в Ваделу с соседями, доля — им: ${dolya} мон. придут через месяц, когда союз вернётся, — позже срока подати`));
+  assert.deepEqual([d.khozyaystvo.myod, d.khozyaystvo.serebro, d.khozyaystvo.vPuti!.map((x) => [x.monet, x.god, x.mesyats, x.dekada])], [0, 100, [[dolya, 1, 8, 2]]]);
+  assert.deepEqual([kogdaVernyotsya(d, "sosedi"), kogdaVernyotsya(d, "vadela")], [{ god: 1, mesyats: 8, dekada: 2 }, { god: 1, mesyats: 8 }]);
+  // к сроку подати нет ни мёда, ни серебра; в прогнозе месяца, когда союз вернётся, выручка уже есть
+  assert.equal(platyozh(d, podatD, prognoz(d, { god: 1, mesyats: 7 })), byloD - Math.floor(90 * M.podatDobromDolya));
+  assert.ok(prognoz(d, { god: 1, mesyats: 8 }).serebro >= 100 + dolya - 5, "в прогнозе следующего месяца выручка уже есть");
+  // серебро ложится на стыке той же декады следующего месяца — записью на виду, раньше записи хозяйства: запись конца месяца его не трогает
+  vMesyats(d, 8, 1);
+  assert.deepEqual(vyruchkaVernulas(d), []);
+  d.vremya.dekada = 2;
+  const prishlo = vyruchkaVernulas(d).map((n) => zapis(d, n));
+  assert.deepEqual(prishlo.map((x) => [x.chto, x.text, x.vidimost, x.izmenilos.map((y) => y.text)]),
+    [[{ rod: "bez_kartochki", vid: VID_VYRUCHKA }, `союз вернулся из Ваделы: серебро за мёд — ${dolya} мон.`, "na_vidu", [`приход: мёд в Ваделу с соседями — 30 пуд. — ${dolya} мон.`]]]);
+  assert.deepEqual([d.khozyaystvo.serebro, d.khozyaystvo.vPuti, vyruchkaVernulas(d)], [100 + dolya, undefined, []]);
   // мёда нет — продавать нечего
   d.khozyaystvo.myod = 0;
-  assert.deepEqual(pole(d, { myod: "skupshchik" }), ["мёда к торгу нет: продавать нечего"]);
+  assert.equal(pole(d, { myod: "skupshchik" })[0], "мёда к торгу нет: продавать нечего");
+});
+
+test("автомат не увозит мёд мимо подати: мера гири «бережёт серебро» — дыра в подати в долях малой недоимки", () => {
+  const card = cardById("myod_po_svoey_tsene"), m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, podat = zheton(m, "podat"), mera = M.urok * M.malayaNedoimka;
+  const dyry = (): number[] => card.variants.map((v) => myodMimoPodati(m, v));
+  vMesyats(m, 7); kh.myod = 40; kh.vosk = kh.shkury = kh.lesnoe = 0; kh.spryatano = []; m.kromka.dolgKazny = 0;
+  // подать сходится только с мёдом: 40 пуд. в уплату — 90 мон. Скупщик даёт почти то же серебром — дыры нет; в рост уходит половина мёда; обоз и соседи увозят весь
+  kh.serebro = M.urok - 80;
+  const vUplatu = 40 * tsena("myod") * M.podatDobromDolya, vRost = Math.ceil(M.rost / (tsena("myod") * M.torgSkupshchik)) * tsena("myod") * M.podatDobromDolya;
+  assert.equal(platyozh(m, podat, prognoz(m, { god: 1, mesyats: 7 })), M.urok - 80 + vUplatu);
+  assert.deepEqual(dyry(), [0, 80 / mera, Math.round((vRost - (vUplatu - 80)) / mera * 100) / 100, 80 / mera]);
+  // подать сходится и без мёда — гири нет ни у одного пути
+  kh.serebro = M.urok + 10;
+  assert.deepEqual(dyry(), [0, 0, 0, 0]);
+  // не сходится и с мёдом: считается только то, на сколько вариант углубил дыру, — скупщик даёт меньше, чем мёд стоит в уплате
+  kh.serebro = M.urok - 200;
+  const skupshchik = Math.round((Math.floor(kh.serebro + vUplatu) - Math.floor(kh.serebro + 40 * tsena("myod") * M.torgSkupshchik)) / mera * 100) / 100;
+  assert.ok(skupshchik > 0 && skupshchik < 0.5);
+  assert.deepEqual(dyry(), [skupshchik, vUplatu / mera, Math.round(vRost / mera * 100) / 100, vUplatu / mera]);
+  // срок подати позже, чем вернётся выручка, — она успеет: дыры нет
+  kh.serebro = M.urok - 80; podat.srok = { god: 1, pora: "sanny_put" };
+  assert.deepEqual([dyry()[1], dyry()[3]], [0, 0]);
+  // подати на дорожке нет — мерить нечем
+  podat.sostoyanie = "zakryt";
+  assert.deepEqual(dyry(), [0, 0, 0, 0]);
 });

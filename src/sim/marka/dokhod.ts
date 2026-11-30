@@ -129,10 +129,12 @@ export function prognoz(m: Marka, srok: { god: number; mesyats: number }): Recor
   while (god < srok.god || (god === srok.god && mesyats < srok.mesyats)) {
     for (const x of prikhodMesyatsa(m, mesyats, true)) z[x.chto] += x.v;
     for (const x of raskhodMesyatsa(m, mesyats)) z[x.chto] = Math.max(0, z[x.chto] - x.v);
-    // выручка в пути — мёд, что уехал в Ваделу с обозом: придёт серебром в свой месяц
+    // выручка в пути — мёд, что уехал в Ваделу с обозом или с соседями: придёт серебром в свой месяц
     for (const x of m.khozyaystvo.vPuti ?? []) if (x.god === god && x.mesyats === mesyats) z.serebro += x.monet;
     if (++mesyats > MESYATSEV) { mesyats = 1; god++; }
   }
+  // выручка, что вернётся среди месяца срока — на стыке декады, раньше жетонов (54.4): к сроку она уже в казне
+  for (const x of m.khozyaystvo.vPuti ?? []) if (x.dekada !== undefined && x.god === srok.god && x.mesyats === srok.mesyats) z.serebro += x.monet;
   return z;
 }
 

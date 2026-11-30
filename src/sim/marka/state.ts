@@ -247,8 +247,9 @@ export interface PodatVklad { chto: string; monet: number; s: Ref }
 export interface Khozyaystvo {
   khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number;
   koniKSmotru?: KonKSmotru[]; podatVklad?: PodatVklad[]; podatZerno?: Ref;
-  // rostVklad — вклад в рост заимодавцу: мёд по его цене (54); vPuti — выручка в пути: мёд уехал в Ваделу с обозом, серебро придёт в свой месяц (И37г1б)
-  rostVklad?: PodatVklad[]; vPuti?: { chto: string; monet: number; god: number; mesyats: number; s: Ref }[];
+  // rostVklad — вклад в рост заимодавцу: мёд по его цене (54); vPuti — выручка в пути: мёд уехал в Ваделу с обозом, серебро придёт в свой месяц (И37г1б).
+  // dekada — выручка придёт среди месяца, на стыке этой декады: союз соседей вернулся из Ваделы (54.4; И37г1в); без неё — записью хозяйства в конце месяца
+  rostVklad?: PodatVklad[]; vPuti?: { chto: string; monet: number; god: number; mesyats: number; dekada?: number; s: Ref }[];
   nedoimka?: number;   // недоимка в книге палаты — с прибавкой: ляжет в урок подати следующего года (И37г1а)
 }
 

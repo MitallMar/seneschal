@@ -225,6 +225,7 @@ function khozyaystvoDizayneru(m: Marka): string[] {
   const out = ["", "ХОЗЯЙСТВО И МЕСТА", `  по правде: ${mery.map(([chto, slovo]) => `${slovo} — ${chislo(kh[chto])}`).join("; ")}`];
   const spryatano = kh.spryatano.filter((s) => s.skolko > 0 || s.khudoe).map((s) => `${ktoSlovo(m, s.kem)} — ${mery.find(([chto]) => chto === s.chto)![1]} ${chislo(s.skolko)}${s.khudoe ? " (недостача)" : ""}`);
   out.push(`  спрятано: ${spryatano.join("; ") || "ничего"}; ключник называет запас: ${biasName(pristrastieKlyuchnika(m))}`);
+  if (kh.vPuti?.length) out.push(`  выручка в пути: ${kh.vPuti.map((x) => `${x.chto} — ${chislo(x.monet)} мон., придут в месяц ${x.mesyats} года ${x.god}${x.dekada ? `, на стыке декады ${x.dekada}` : ""}`).join("; ")}`);
   const urozhay = m.mir.urozhay ? (m.mir.urozhay === "dobryy" ? "урожай добрый" : "недород") : m.vremya.mesyats > MESYATS_NOVI ? "урожай обычный" : `урожай не решён, счёт погоды ${m.mir.schyotUrozhaya ?? 0}`;
   out.push(`  год: ${urozhay}${m.mir.pokos ? `; покос ${m.mir.pokos > 0 ? "в вёдро" : "в дожди"}` : ""}`);
   // подать — числом: что будет к сроку из серебра и добра; остальная уплата — как её видит примерка: рост платят после подати
