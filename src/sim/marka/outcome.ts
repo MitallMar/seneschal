@@ -312,7 +312,10 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   // серебро — казна владения: ею распоряжаются Сенешаль, совет и помощники; у остальных трата — из своего двора
   if (o.serebro) out.push(izKazny(m, ctx) ? serebro(m, o.serebro, ctx.rng) : { stroka: 4, text: o.serebro > 0 ? "прибыток — своему двору" : "трата — из своего двора" });
   // вклад в подать: серебро, что вариант потратил, мёд сборщице вперёд или смолотое зерно — в опись; жетон подати примеряется сразу (правило коня)
-  if (o.podat) out.push(...vkladVPodat(m, o.podat, Math.max(0, serebroBylo - m.khozyaystvo.serebro), s), ...primeritSeychas(m, "podat"));
+  // «из своего» — кошель Сенешаля, а не казна владения: сколько в нём есть, столько и уходит
+  const izKoshelya = o.koshel ? Math.min(m.koshel, o.koshel <= -2 ? ctx.rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : ctx.rng.int(M.trataOt, M.trataDo)) : 0;
+  if (o.koshel) { m.koshel = round1(m.koshel - izKoshelya); out.push({ stroka: 32, text: izKoshelya > 0 ? `кошель Сенешаля: из своего ${monet(izKoshelya)}; осталось ${monet(m.koshel)}` : "кошель Сенешаля пуст: платить из своего нечем" }); }
+  if (o.podat) out.push(...vkladVPodat(m, o.podat, Math.max(0, serebroBylo - m.khozyaystvo.serebro) + izKoshelya, s), ...primeritSeychas(m, "podat"));
   if (o.khleb) out.push(zapas(m, "khleb", o.khleb, ctx, s));
   if (o.seno) out.push(zapas(m, "seno", o.seno, ctx, s));
   if (o.dvory) out.push(...dvory(m, o.dvory, ctx, s));

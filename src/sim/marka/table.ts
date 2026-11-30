@@ -13,7 +13,8 @@ import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { PLACE_STEPS, PLACE_THREATS, placeDef, workDef, type PlaceStep } from "../../data/marka/places";
 import { EAR_POSTS } from "../../data/marka/ramka";
 import { SIDES, TRUST_STEPS, type SideId } from "../../data/marka/sides";
-import { TOKEN_STATES, TOKEN_WORDS, tokenDef } from "../../data/marka/tokens";
+import { TOKEN_WORDS, tokenDef } from "../../data/marka/tokens";
+import { sostoyanieSlovo } from "./derive";
 import { BALANCE as B } from "../balance";
 import { chelovek, poraOf, schyotKogda, seatOf, type Marka, type PersonId, type Zheton } from "./state";
 import { dorozhka, naLgote, poDokladu, postSlovo, rukiText, slavaVidno, slovoDerevniText, vekhi, zapasText, zhiloy, type Vekha } from "./derive";
@@ -48,7 +49,7 @@ const trust = (id: string | null): string | null => (id ? TRUST_STEPS.find((t) =
 // Кому жетон — словами списка жетонов («воеводе», «заимодавцу»); жетон человеку — его именем.
 const komuSlovo = (m: Marka, z: Zheton): string => ("chelovek" in z.komu ? chelovek(m, z.komu.chelovek).polnoe : tokenDef(z.vid).komuText);
 const zhetonStola = (m: Marka, z: Zheton): ZhetonStola => ({
-  stroka: 18, id: z.id, chto: z.chto, komu: komuSlovo(m, z), slovo: TOKEN_WORDS[z.slovo], sostoyanie: TOKEN_STATES[z.sostoyanie],
+  stroka: 18, id: z.id, chto: z.chto, komu: komuSlovo(m, z), slovo: TOKEN_WORDS[z.slovo], sostoyanie: sostoyanieSlovo(z),
   ...(z.prichina ? { prichina: z.prichina } : {}), ...(z.srok.dekada ? { dekada: z.srok.dekada } : {}),
 });
 function derevnyaStola(m: Marka, d: Derevnya): DerevnyaStola {

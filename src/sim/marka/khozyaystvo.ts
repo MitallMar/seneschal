@@ -54,17 +54,21 @@ export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
   // жалованье — просьба замка (39.2): не выплачено — замок не получил своего
   const zamok = m.mesta.zamok, bezZhalovanya = nekhvatilo.includes(NE_KHVATILO.zhalovanye);
   zamok.nedostayot = [...zamok.nedostayot.filter((x) => x !== NEDOSTAYOT_ZHALOVANYE), ...(bezZhalovanya ? [NEDOSTAYOT_ZHALOVANYE] : [])];
-  // осенний торг: подать и рост уже ушли на стыке декады; остаток добра продаётся за серебро по торговой цене
+  // осенний торг: подать и рост уже ушли на стыке декады; остаток добра продаётся дома по цене скупщика — ниже той, по какой добро берут в подать;
+  // полная торговая цена — только когда Сенешаль в этом месяце сам везёт добро в Ваделу (ответ автора на вопрос И37г1, 4)
+  const vVadele = m.seneschal.delo === "v_vadelu" || m.seneschal.poezdka?.delo === "v_vadelu";
   if (pora === "torg" && mesyats === GOD.lastIndexOf(pora) + 1) {
     for (const chto of DOBRO_K_TORGU) {
-      const n = Math.floor(kh[chto] * B.marka.torgProdano), monet = round1(n * tsena(chto));
+      const n = Math.floor(kh[chto] * B.marka.torgProdano), monet = round1(n * tsena(chto) * (vVadele ? 1 : B.marka.torgSkupshchik));
       if (n <= 0) continue;
       kh[chto] = round1(kh[chto] - n); kh.serebro = round1(kh.serebro + monet);
-      prodano.push(`${POTOK_MERY[chto].name} — ${skolko(chto, n)} за ${chislo(monet)} мон.`);
+      prodano.push(`${POTOK_MERY[chto].name} — ${skolko(chto, n)} за ${chislo(monet)} мон.${vVadele ? " в Ваделе" : ""}`);
     }
   }
   for (const t of nekhvatilo) stroki.push({ stroka: 26, text: t });
   for (const t of prodano) stroki.push({ stroka: 26, text: `продано на торгу: ${t}` });
+  // кошель Сенешаля — малая прибавка в месяц: его собственное, не казна
+  if (B.marka.koshelMesyats > 0) { m.koshel = round1(m.koshel + B.marka.koshelMesyats); stroki.push({ stroka: 32, text: `кошель Сенешаля: +${chislo(B.marka.koshelMesyats)} мон.; стало ${chislo(m.koshel)}` }); }
   utochnitSpryatannoe(m);
   const itog = (list: StrokaKhozyaystva[]): string => list.map((x) => `${x.name} ${skolko(x.chto, x.v)}`).join(", ") || "ничего";
   const zapis = zapisat(m, {

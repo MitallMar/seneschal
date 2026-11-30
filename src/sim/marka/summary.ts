@@ -10,7 +10,7 @@ import { CHELYAD, DEREVNI, DEREVNYA_NAMES, type Derevnya } from "../../data/mark
 import { PLACE_STEPS, PLACE_THREATS, placeDef } from "../../data/marka/places";
 import { EAR_POSTS, PRAVA, PRAVO_STEPS } from "../../data/marka/ramka";
 import { SIDES, TRUST_STEPS, sideWants } from "../../data/marka/sides";
-import { TOKEN_STATES } from "../../data/marka/tokens";
+import { sostoyanieSlovo } from "./derive";
 import { VOICE_REASONS, VOICE_TOPICS } from "../../data/marka/voices";
 import { BALANCE as B } from "../balance";
 import { originById } from "../natura";
@@ -105,7 +105,7 @@ function ushi(m: Marka): string[] {
 }
 function dorozhkaText(m: Marka): string[] {
   const out = dorozhka(m).filter((x) => x.kalendar.length || x.zhetony.length).map((x) => {
-    const zh = x.zhetony.map((z) => `${z.chto}${z.srok.dekada ? ` (декада ${z.srok.dekada})` : ""} — ${TOKEN_STATES[z.sostoyanie]}${z.prichina ? `: ${z.prichina}` : ""}`);
+    const zh = x.zhetony.map((z) => `${z.chto}${z.srok.dekada ? ` (декада ${z.srok.dekada})` : ""} — ${sostoyanieSlovo(z)}${z.prichina ? `: ${z.prichina}` : ""}`);
     return `  год ${x.god}, месяц ${x.mesyats}, ${CARD_WHEN[x.pora]}: ${x.kalendar.join(", ") || "—"}${zh.length ? `; жетоны: ${zh.join("; ")}` : ""}`;
   });
   return [...out, `  вехи испытания: ${vekhi(m).map((v) => v.text).join("; ")}`];

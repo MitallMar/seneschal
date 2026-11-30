@@ -37,7 +37,8 @@ export const slovoZhetona = (z: Zheton, sderzhano: boolean): number => {
 // Подати — сперва вклады, что уже легли в опись (мёд сборщице вперёд, серебро Сенешаля), и зачёт долга казны по головным (43.4); остаток — серебром,
 // а чего не хватило — добром по цене, по которой его берут в уплату, ниже торговой: мёд, воск, шкуры, лесное добро; подати — ещё и зерном, если его смололи
 // к сроку (66). Сено и хлеб долга — возами и пудами. Возвращает, что отдано, словами. Платит тем же, чем примерка считала «хватит» (platyozh в dokhod.ts).
-function uplatit(m: Marka, z: Zheton): { text: string; nedoimka: number } {
+interface Otdano { text: string; nedoimka: number }
+function uplatit(m: Marka, z: Zheton): Otdano {
   const kh = m.khozyaystvo, n = z.nado ?? {}, out: string[] = [], dolya = B.marka.podatDobromDolya;
   let ostalos = n.monet ?? 0;
   if (n.monet) {
@@ -83,12 +84,18 @@ export function konKSmotru(m: Marka, o: { chto: string; v: 1 | -1; nasovsem?: tr
 export function primeritSeychas(m: Marka, vid: Zheton["vid"]): Peremena[] {
   const z = m.zhetony.find((x) => x.vid === vid && zhetonLezhit(x)), p = z && !z.poKartochke ? primerit(m, z) : null;
   if (!z || !p) return [];
-  if (!p.khvatit && (z.sostoyanie !== "ugroza" || z.prichina !== p.prichina)) {
-    z.sostoyanie = "ugroza"; z.prichina = p.prichina;
-    return [{ stroka: 18, text: `жетон «${z.chto}» — под угрозой: ${p.prichina ?? "не хватает"}` }];
-  }
-  if (p.khvatit && z.sostoyanie === "ugroza") { z.sostoyanie = z.sdvigali ? "sdvinut" : "lezhit"; delete z.prichina; return [{ stroka: 18, text: `жетон «${z.chto}» — цел: хватает` }]; }
-  return [];
+  const stalo = otmetit(z, p);
+  return stalo ? [{ stroka: 18, text: stalo === "tsel" ? `жетон «${z.chto}» — цел: хватает` : `жетон «${z.chto}» — ${stalo === "vprityk" ? "впритык" : "под угрозой"}: ${p.prichina ?? "не хватает"}` }] : [];
+}
+// Пометить жетон по примерке: не сходится — «под угрозой» или, пока до срока уплаты далеко, «впритык» (жетон лежит, причина при нём); сошлось — цел.
+// Возвращает, чем жетон стал, если помета или причина изменились: «tsel», «vprityk», «ugroza»; novaya — помета другая, а не только причина.
+export function otmetit(z: Zheton, p: { khvatit: boolean; prichina?: string; vprityk?: true }): "tsel" | "vprityk" | "ugroza" | null {
+  const bylo = z.sostoyanie === "ugroza" ? "ugroza" : z.vprityk ? "vprityk" : "tsel", stalo = p.khvatit ? "tsel" : p.vprityk ? "vprityk" : "ugroza";
+  if (bylo === stalo && (stalo === "tsel" || z.prichina === p.prichina)) return null;
+  z.sostoyanie = stalo === "ugroza" ? "ugroza" : z.sdvigali ? "sdvinut" : "lezhit";
+  if (stalo === "vprityk") z.vprityk = true; else delete z.vprityk;
+  if (stalo === "tsel") delete z.prichina; else z.prichina = p.prichina;
+  return stalo;
 }
 // Конец смотра: кони, взятые на время, возвращаются — мерин пашет, заёмный идёт к соседу; купленный остаётся.
 function konetsSmotra(m: Marka, z: Zheton): Peremena[] {
@@ -104,7 +111,7 @@ function konetsSmotra(m: Marka, z: Zheton): Peremena[] {
 // Закрыт: слово сдержано. dosrochno — раньше месяца срока: ещё и сверху (33.1). Сторона, которой слово дано, — доверие вверх; слава «слово держит».
 export function zakrytZheton(m: Marka, z: Zheton, s: Ref, kak: { dosrochno?: boolean; platit?: boolean } = {}): Peremena[] {
   const otdano = kak.platit ? uplatit(m, z).text : "", storona = storonaOf(z), out: Peremena[] = [];
-  z.sostoyanie = "zakryt"; delete z.prichina;
+  z.sostoyanie = "zakryt"; delete z.prichina; delete z.vprityk;
   konetsPodati(m, z);
   out.push({ stroka: 18, text: `жетон «${z.chto}» закрыт${kak.dosrochno ? " досрочно" : " в срок"}${otdano ? `: отдано ${otdano}` : ""}` }, ...konetsSmotra(m, z));
   if (z.slovo === "chuzhoe") return out;
@@ -116,9 +123,9 @@ export function zakrytZheton(m: Marka, z: Zheton, s: Ref, kak: { dosrochno?: boo
 }
 // Сорван: срок вышел, условие не сошлось. Цена — по жетону: доверие стороны, расположение силы, недоимка в книгу; авторитет — по слову.
 // platit — срок уплаты вышел, а на всё не хватило (И37г1): что есть, уходит в счёт — серебро и добро, — а недоимкой пишется остаток.
-export function sorvatZheton(m: Marka, z: Zheton, s: Ref, kak: { platit?: boolean } = {}): Peremena[] {
-  // о жетоне сказала карточка — он сорван её словом, а не нехваткой: платить вдогонку нечего
-  const otdano = kak.platit && !z.poKartochke ? uplatit(m, z) : undefined, skolko = otdano ? otdano.nedoimka : z.nado?.monet;
+export function sorvatZheton(m: Marka, z: Zheton, s: Ref, kak: { otdano?: Otdano } = {}): Peremena[] {
+  const otdano = kak.otdano, skolko = otdano ? otdano.nedoimka : z.nado?.monet;
+  delete z.vprityk;
   const out: Peremena[] = [{ stroka: 18, text: `жетон «${z.chto}» сорван${z.prichina ? `: ${z.prichina}` : ""} — ${z.sryv.text}` }], sila = silaOf(z);
   if (otdano?.text) out.push({ stroka: 26, text: `в счёт ушло: ${otdano.text}${otdano.nedoimka ? ` — не хватило ${otdano.nedoimka} мон.` : ""}` });
   z.sostoyanie = "sorvan";
@@ -133,6 +140,23 @@ export function sorvatZheton(m: Marka, z: Zheton, s: Ref, kak: { platit?: boolea
   if (sila && z.sryv.raspolozhenie) out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", z.sryv.raspolozhenie) });
   if (sila && z.sryv.nedoimka) { m.sily[sila].dolgi.push({ chto: `недоимка: ${z.chto}`, ...(skolko ? { monet: skolko } : {}), s }); out.push({ stroka: 15, text: `недоимка записана в книгу${skolko ? ` — ${skolko} мон.` : ""}` }); }
   out.push({ stroka: 31, text: slavaHod(m, "slovo", -1) });
+  return out;
+}
+// Малая недоимка подати (ответ автора на вопрос И37г1, 3): всё, что было, ушло в счёт, а не хватило немного — до marka.malayaNedoimka урока. Это не срыв:
+// недоимка пишется в книгу палаты и с прибавкой переходит в урок следующего года; расположение палаты — на шаг вниз, авторитет — на marka.avtNedoimka.
+// Жетон закрыт с пометой недоимки; доверие и слава «слово держит» не двигаются — слово сдержано не до конца.
+export const malaya = (z: Zheton, nedoimka: number): boolean => podatnyy(z) && nedoimka > 0 && nedoimka <= (z.nado?.monet ?? 0) * B.marka.malayaNedoimka;
+export function nedoimkaVKnigu(m: Marka, z: Zheton, s: Ref, otdano: Otdano): Peremena[] {
+  const sila = silaOf(z), dolg = Math.ceil(otdano.nedoimka * (1 + B.marka.nedoimkaPribavka));
+  z.sostoyanie = "zakryt"; z.nedoimka = otdano.nedoimka; delete z.prichina; delete z.vprityk;
+  konetsPodati(m, z);
+  m.khozyaystvo.nedoimka = (m.khozyaystvo.nedoimka ?? 0) + dolg;
+  const out: Peremena[] = [
+    { stroka: 18, text: `жетон «${z.chto}» — недоимка в книгу: отдано ${otdano.text}; не хватило ${otdano.nedoimka} мон.` },
+    { stroka: 26, text: `недоимка ${otdano.nedoimka} мон. записана в книгу палаты: в урок следующего года — ${dolg} мон.` },
+    avtoritetHod(m, -B.marka.avtNedoimka, `недоимка в книгу — «${z.chto}»`, s),
+  ];
+  if (sila) { m.sily[sila].dolgi.push({ chto: `недоимка в книгу: ${z.chto}`, monet: dolg, s }); out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", -1) }); }
   return out;
 }
 // Сдвинуть (32.3): один раз, до срока, просьбой к тому, кому должен. Подать палате так не сдвигают — только отсрочкой у сборщицы; чужое слово сдвигает не Сенешаль.
@@ -166,17 +190,21 @@ export function stykZhetonov(m: Marka, rng: Rng): { zapisi: Ref[]; dolzhniki: Zh
     if (srokVyshel(m, z)) {
       const chuzhoe = z.slovo === "chuzhoe", soshlos = chuzhoe ? dolzhnikZakroet(m, z, rng) : p ? p.khvatit : true;
       if (p && !p.khvatit && p.prichina) z.prichina = p.prichina;
-      const udar = !soshlos && ZHETONY_ISPYTANIYA.includes(z.vid) ? [UDAR_ZHETONA] : [];
-      const n = zapis(z, soshlos ? `срок вышел: жетон «${z.chto}» закрыт` : `срок вышел: жетон «${z.chto}» сорван`, udar);
-      const platit = !chuzhoe && z.zakryt.includes("uplata");
-      m.zhurnal.at(-1)!.izmenilos.push(...(soshlos ? zakrytZheton(m, z, n, { platit }) : sorvatZheton(m, z, n, { platit })));
+      // срок уплаты вышел, а на всё не хватило: что есть, уходит в счёт. О жетоне сказала карточка — он сорван её словом, а не нехваткой: платить вдогонку нечего
+      const platit = !chuzhoe && z.zakryt.includes("uplata"), otdano = !soshlos && platit && !z.poKartochke ? uplatit(m, z) : undefined, vKnigu = !!otdano && malaya(z, otdano.nedoimka);
+      const udar = !soshlos && !vKnigu && ZHETONY_ISPYTANIYA.includes(z.vid) ? [UDAR_ZHETONA] : [];
+      const n = zapis(z, soshlos ? `срок вышел: жетон «${z.chto}» закрыт` : vKnigu ? `срок вышел: жетон «${z.chto}» — недоимка в книгу` : `срок вышел: жетон «${z.chto}» сорван`, udar);
+      m.zhurnal.at(-1)!.izmenilos.push(...(soshlos ? zakrytZheton(m, z, n, { platit }) : vKnigu ? nedoimkaVKnigu(m, z, n, otdano!) : sorvatZheton(m, z, n, { otdano })));
       if (chuzhoe && !soshlos) dolzhniki.push(z);
       zapisi.push(n);
-    } else if (p && !p.khvatit && (z.sostoyanie !== "ugroza" || z.prichina !== p.prichina)) {
-      const novaya = z.sostoyanie !== "ugroza";
-      z.sostoyanie = "ugroza"; z.prichina = p.prichina;
-      if (novaya) { const n = zapis(z, `жетон «${z.chto}» под угрозой: ${p.prichina ?? "не хватает"}`); m.zhurnal.at(-1)!.izmenilos.push({ stroka: 18, text: `жетон «${z.chto}» — под угрозой: ${p.prichina ?? "не хватает"}` }); zapisi.push(n); }
-    } else if (p?.khvatit && z.sostoyanie === "ugroza") { z.sostoyanie = z.sdvigali ? "sdvinut" : "lezhit"; delete z.prichina; }
+    } else if (p) {
+      // запись — когда помета новая: стал «впритык» или «под угрозой»; сменилась только причина — без записи
+      const bylo = z.sostoyanie === "ugroza" ? "ugroza" : z.vprityk ? "vprityk" : "tsel", stalo = otmetit(z, p);
+      if (stalo && stalo !== "tsel" && stalo !== bylo) {
+        const slovo = stalo === "vprityk" ? "впритык" : "под угрозой", n = zapis(z, `жетон «${z.chto}» ${slovo}: ${p.prichina ?? "не хватает"}`);
+        m.zhurnal.at(-1)!.izmenilos.push({ stroka: 18, text: `жетон «${z.chto}» — ${slovo}: ${p.prichina ?? "не хватает"}` }); zapisi.push(n);
+      }
+    }
   }
   return { zapisi, dolzhniki };
 }
@@ -202,7 +230,9 @@ export const estCemPlatit = (m: Marka): number => Math.round(poDokladu(m, "sereb
 export function kalendarnyeZhetony(m: Marka, vidy: { vid: TokenId; pora: Pora }[], otkuda: Ref): Zheton[] {
   const nado = (vid: TokenId): Record<string, number> | undefined => {
     if (vid === "lyudi_k_smotru") { const s = smotr(m); return { lyudey: s.nadoLyudey, konnykh: s.nadoKonnykh }; }
-    return vid === "podat" ? { monet: m.khozyaystvo.urok } : vid === "rost_zaimodavtsu" ? { monet: m.khozyaystvo.rost } : undefined;
+    // недоимка прошлого года в книге палаты — с прибавкой в урок этого года (И37г1а)
+    if (vid === "podat") { const dolg = m.khozyaystvo.nedoimka ?? 0; delete m.khozyaystvo.nedoimka; return { monet: m.khozyaystvo.urok + dolg }; }
+    return vid === "rost_zaimodavtsu" ? { monet: m.khozyaystvo.rost } : undefined;
   };
   const out: Zheton[] = [];
   for (const x of vidy) {
@@ -217,6 +247,6 @@ export function kalendarnyeZhetony(m: Marka, vidy: { vid: TokenId; pora: Pora }[
     m.zhetony.push(z); out.push(z);
   }
   // первая примерка: хватит ли к сроку (32.3)
-  for (const z of out) { const p = primerit(m, z); if (p && !p.khvatit) { z.sostoyanie = "ugroza"; z.prichina = p.prichina; } }
+  for (const z of out) { const p = primerit(m, z); if (p) otmetit(z, p); }
   return out;
 }
