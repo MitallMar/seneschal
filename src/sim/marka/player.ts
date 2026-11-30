@@ -13,7 +13,7 @@ import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
 import { chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
-import { poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
+import { poDokladu, poraSeychas, slovoDerevni, srokZhetona, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
 import { NAKAZY, type NakazId } from "../../data/marka/ramka";
@@ -22,7 +22,7 @@ import { VOICE_NAKAZ } from "../../data/marka/voices";
 import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
-import { ostatokUplaty, platyozh, pocherk, podatnyy, prognoz, vedushchiy } from "./dokhod";
+import { ostatokUplaty, platyozh, pocherk, podatnyy, primerit, prognoz, vedushchiy } from "./dokhod";
 import { estMaster } from "./mesta";
 import { nelzyaVelet, type OtvetRuk, type Veleno, type VoprosRuk } from "./velit";
 import { myodPut } from "./khozyaystvo";
@@ -162,20 +162,35 @@ export function gubitZheton(v: CardVariant): boolean {
   return gubit(v.outcome) || (v.outcome.otlozhen ?? []).some((d) => gubit(d.pole) || (d.vetvi ?? []).some((b) => gubit(b.pole)));
 }
 
-// ---------- Сенешаль-автомат велит работу (И37г1д) ----------
-// Велит, когда место ниже «исправно», а ведущий работу не поставит: ведущего нет, он без огонька, или работа ему не по руке — просит серебра или мастера.
-// Работу, что ведущий поставит или о которой спросит сам, не трогает. Бережёт серебро: пока уплата не сходится, работу за серебро не велит. Мастера нет — не велит:
-// работа простоит. Одна работа за раз — сперва места испытания. mesta — только эти места: дело «Осмотр работ».
+// ---------- Сенешаль-автомат велит работу (И37г1д, И37г1е) ----------
+// Сойдётся ли уплата и с этой тратой: серебро на работу есть, и все жетоны уплаты по прогнозу сходятся без него. Трата считается по верху: «трата» или «большая».
+export function uplataSTratoy(m: Marka, serebro: -1 | -2 | undefined): boolean {
+  if (!serebro) return true;
+  const kh = m.khozyaystvo, trata = serebro <= -2 ? B.marka.bolshayaTrataDo : B.marka.trataDo, bylo = kh.serebro;
+  if (poDokladu(m, "serebro") < trata) return false;
+  kh.serebro = bylo - trata;
+  const skhoditsya = m.zhetony.filter((z) => zhetonLezhit(z) && z.zakryt.includes("uplata") && !z.poKartochke).every((z) => primerit(m, z)?.khvatit !== false);
+  kh.serebro = bylo;
+  return skhoditsya;
+}
+// Подать этого года уплачена сполна: жетон закрыт без недоимки в книгу.
+const podatUplachena = (m: Marka): boolean => m.zhetony.some((z) => podatnyy(z) && z.srok.god === m.vremya.god && z.sostoyanie === "zakryt" && !z.nedoimka);
+// Три рода работ, по старшинству. Вехи испытания — острог и храм: велит, как только казна позволяет — уплата сходится и с этой тратой; храм — при жреце.
+// Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа просит серебра или мастера; работу, что ведущий поставит
+// или о которой спросит сам, автомат не трогает. Устройство — прочие места «исправно → крепко»: только когда подать за год уплачена. Бережёт серебро во всех трёх:
+// работу за серебро велит, если уплата сходится и с этой тратой. Мастера нет — не велит: работа простоит. Одна работа за раз. mesta — только эти места: «Осмотр работ».
 export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
-  const nizhe = (id: DeckPlace): boolean => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno");
-  const out: (Veleno & { ves: number })[] = [];
-  for (const id of (Object.keys(m.mesta) as DeckPlace[]).filter((x) => nizhe(x) && (!mesta || mesta.includes(x)))) {
-    const def = WORKS.find((w) => w.mesto === id && (w.dayot.stupen || w.dayot.derzhit)), kto = vedushchiy(m, id);
-    if (!def || nelzyaVelet(m, { id: def.id })) continue;
+  const stupen = (id: DeckPlace): number => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen), ISPRAVNO = PLACE_STEPS.findIndex((s) => s.id === "ispravno");
+  const out: (Veleno & { ves: number })[] = [], uplachena = podatUplachena(m);
+  for (const id of (Object.keys(m.mesta) as DeckPlace[]).filter((x) => !mesta || mesta.includes(x))) {
+    const nizhe = stupen(id) < ISPRAVNO, vekha = MESTA_ISPYTANIYA.includes(id), kto = vedushchiy(m, id);
+    // выше «исправно» место поднимает только работа на ступень; починка годится и та, что держит место
+    const def = WORKS.find((w) => w.mesto === id && (w.dayot.stupen || (nizhe && w.dayot.derzhit)) && !nelzyaVelet(m, { id: w.id }));
+    if (!def || stupen(id) >= PLACE_STEPS.length - 1 || (!nizhe && !vekha && !uplachena)) continue;
     if (def.tsena.master && !estMaster(m, def.tsena.master)) continue;
-    if (def.tsena.serebro && uplataNeSkhoditsya(m)) continue;
-    const sam = !!kto && !def.tsena.serebro && !def.tsena.master && pocherk(m, kto, id).kak !== "bez_ogonka";
-    if (!sam) out.push({ id: def.id, ves: MESTA_ISPYTANIYA.includes(id) ? 1 : 0 });
+    if (!uplataSTratoy(m, def.tsena.serebro)) continue;
+    const sam = nizhe && !!kto && !def.tsena.serebro && !def.tsena.master && pocherk(m, kto, id).kak !== "bez_ogonka";
+    if (!sam) out.push({ id: def.id, ves: vekha ? 2 : nizhe ? 1 : 0 });
   }
   return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map((x) => ({ id: x.id }));
 }
@@ -219,8 +234,8 @@ export function sovetAvtomata(): SovetIgroka {
       if (raboty.length) out.raboty = raboty;
       return out;
     },
-    // людей даёт, если работа не стоит серебра, пока уплата не сходится
-    voprosRuk: (m, _shag, v) => (v.rabota.tsena.serebro && uplataNeSkhoditsya(m) ? "ne_dam" : "day"),
+    // людей даёт, если уплата сходится и с тратой на эту работу
+    voprosRuk: (m, _shag, v) => (uplataSTratoy(m, v.rabota.tsena.serebro) ? "day" : "ne_dam"),
     osmotr: (m, _shag, v) => rabotyAvtomata(m, v.mesta),
     dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
