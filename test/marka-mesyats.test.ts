@@ -8,7 +8,7 @@ import { BALANCE as B, resetBalance } from "../src/sim/balance";
 import { DECK, cardById, cardDecider } from "../src/data/deck";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
-import { chelovek, schyotKogda, seat, type Marka, type PersonId } from "../src/sim/marka/state";
+import { OPIS, chelovek, schyotKogda, seat, type Marka, type PersonId } from "../src/sim/marka/state";
 import { zapis } from "../src/sim/marka/journal";
 import { zapasSlovo } from "../src/sim/marka/derive";
 import { postavit, povtorSChelovekom, slotyKartochki, sovetnikSfery } from "../src/sim/marka/cast";
@@ -307,7 +307,7 @@ test("журнал месяца: каждое событие — запись с
     for (const z of m.zhurnal) {
       for (const r of z.izZa) assert.ok(r >= 1 && r < z.n, `${semya}: запись ${z.n} ссылается вперёд`);
       for (const id of Object.values(z.kto).flat()) assert.ok(m.lyudi[id], `${semya}: запись ${z.n} — человека ${id} нет`);
-      for (const x of z.izmenilos) assert.ok(x.stroka >= 1 && x.stroka <= 31 && x.text.length > 0, `${semya}: запись ${z.n} — строка описи ${x.stroka}`);
+      for (const x of z.izmenilos) assert.ok(x.stroka >= 1 && x.stroka <= OPIS.length && x.text.length > 0, `${semya}: запись ${z.n} — строка описи ${x.stroka}`);
       if (z.chto.rod === "kartochka" && z.vybor && z.reshal.kto !== "nikto") {
         const card = cardById(z.chto.card);
         assert.ok(card.variants.length > 0 && z.vybor.giri.length <= 3, `${semya}: запись ${z.n}`);

@@ -4,7 +4,7 @@
 // Текст собирается из хроники месяца и журнала причин; состояния он не меняет. Знание (И37б): игрок видит, что замечено, доклады и свои записи — без ссылок
 // на журнал; дизайнер — где след лёг и почему не лёг, что доклад исказил, какая догадка стоит на навете, счёт предвестия. Реплики собрания придут с И37в.
 import { DEALS, cardById } from "../../data/deck";
-import { TOKEN_STATES } from "../../data/marka/tokens";
+import { sostoyanieSlovo } from "./derive";
 import { chelovek, type Marka, type Zapis } from "./state";
 import { zapis } from "./journal";
 import { poDokladu, poKnige, rukiDerevni, rukiZamka, slavaVidno, slovoDerevniText, srokZhetona, vekhi, zhilyeDvory, zhetonLezhit } from "./derive";
@@ -56,7 +56,7 @@ function zapisDizaynera(m: Marka, z: Zapis, otstup: string): string[] {
 }
 // Что вышло — для игрока: исход словами карточки и то, что он видит сам: жетон, слово, тягота, двор.
 // строки 13 и 23 — свои уши и записи Сенешаля: что он узнал своим решением (И37б)
-const VIDNO_IGROKU = [4, 13, 18, 19, 23, 25, 31];
+const VIDNO_IGROKU = [4, 13, 18, 19, 23, 25, 31, 32];
 function chtoVyshlo(m: Marka, r: Razygrano): string[] {
   const z = zapis(m, r.zapis), variant = r.ev.card.variants.find((v) => sTekstom(m, v.text, r.ev.roli) === z.vybor?.variant);
   const out = variant?.outcome.text ? [sTekstom(m, variant.outcome.text, r.ev.roli)] : [];
@@ -249,8 +249,8 @@ function itog(m: Marka): string[] {
   return [
     `  Дворов — ${zhilyeDvory(m).length}: нижняя деревня — «${slovoDerevniText(m, "nizhnyaya")}», верхняя — «${slovoDerevniText(m, "verkhnyaya")}».`,
     `  Хлеб — «${zapasKlyuchnikaText(m, "khleb")}», сено — «${zapasKlyuchnikaText(m, "seno")}»; серебра — ${Math.round(poDokladu(m, "serebro"))} мон., из них в книге — ${Math.round(poKnige(m, "serebro"))}; урок подати — ${kh.urok}.`,
-    `  Авторитет — ${m.avtoritet}; тягота — ${m.seneschal.tyagota}.`,
-    `  Жетоны на дорожке: ${zhetony.length ? zhetony.map((z) => `«${z.chto}» — ${poraSlovo(z.srok.pora)}, год ${z.srok.god}, ${TOKEN_STATES[z.sostoyanie]}`).join("; ") : "нет"}.`,
+    `  Авторитет — ${m.avtoritet}; тягота — ${m.seneschal.tyagota}; кошель Сенешаля — ${Math.round(m.koshel)} мон.`,
+    `  Жетоны на дорожке: ${zhetony.length ? zhetony.map((z) => `«${z.chto}» — ${poraSlovo(z.srok.pora)}, год ${z.srok.god}, ${sostoyanieSlovo(z)}`).join("; ") : "нет"}.`,
     `  Вехи испытания: ${vekhi(m).map((v) => v.text).join("; ")}.`,
     ...(slava.length ? [`  О марке говорят: ${slava.join("; ")}.`] : []),
   ];

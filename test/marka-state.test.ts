@@ -7,9 +7,9 @@ import { OPIS, pustayaMarka, poraOf, schyotKogda, type Marka } from "../src/sim/
 import { bylo, byloRanshe, naVidu, obOdnom, poslednyaya, sledstviya, tsepochka, zaMesyats, zapisat, zapis } from "../src/sim/marka/journal";
 import * as derive from "../src/sim/marka/derive";
 
-test("опись: 31 строка, у каждой — поле хранилища или вывод из состояния", () => {
+test("опись: 32 строки, у каждой — поле хранилища или вывод из состояния", () => {
   const m = pustayaMarka("опись");
-  assert.deepEqual(OPIS.map((r) => r.n), Array.from({ length: 31 }, (_, i) => i + 1));
+  assert.deepEqual(OPIS.map((r) => r.n), Array.from({ length: 32 }, (_, i) => i + 1));
   for (const r of OPIS) {
     assert.ok(r.pole.length || r.vyvoditsya, `строка ${r.n} «${r.name}»: негде лежать`);
     for (const pole of r.pole) assert.ok(pole in m, `строка ${r.n}: поля ${pole} в хранилище нет`);

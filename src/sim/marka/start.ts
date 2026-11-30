@@ -48,11 +48,16 @@ function stsenariy(m: Marka): void {
 }
 
 // ---------- Сенешаль, совет, люди сил и лора ----------
+const KOSHEL: Record<string, "koshelSluzhilyRod" | "koshelVtoroySyn" | "koshelKhramovyVyuchenik" | "koshelIzVadely"> = {
+  sluzhily_rod: "koshelSluzhilyRod", vtoroy_syn: "koshelVtoroySyn", khramovy_vyuchenik: "koshelKhramovyVyuchenik", iz_vadely: "koshelIzVadely",
+};
 function seneshal(g: Gen): void {
   const p = novyy(g, { vozrast: START.seneschal.vozrast, gde: "zamok", origin: SENESCHAL_ORIGIN.ids[0], krug: "blizhnie", vKrugu: true });
   g.m.seneschal.kto = p.id;
   // откуда он — одно из четырёх, по генератору натуры Сенешаля; на людях он зовётся тем же
   p.origin = razvernut(g.m, p.id).origin;
+  // кошель — его собственные сбережения, по происхождению (srez.md, 29, ответ автора 8)
+  g.m.koshel = KOSHEL[p.origin] ? B.marka[KOSHEL[p.origin]] : 0;
 }
 function sovet(g: Gen): void {
   const m = g.m, rng = g.r("совет");

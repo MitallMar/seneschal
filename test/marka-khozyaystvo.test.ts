@@ -16,18 +16,19 @@ import { startMarka } from "../src/sim/marka/start";
 import { chelovek, cherezMesyatsev, seat, type Marka, type Zheton } from "../src/sim/marka/state";
 import { byloRanshe, zapis, zapisat } from "../src/sim/marka/journal";
 import { primenit } from "../src/sim/marka/outcome";
-import { poDokladu, poKnige, rukiDerevni, rukiZamka, tsena, zhetonLezhit } from "../src/sim/marka/derive";
+import { poDokladu, poKnige, rukiDerevni, rukiZamka, sostoyanieSlovo, tsena, zhetonLezhit } from "../src/sim/marka/derive";
 import {
   naZhalovanye, ostatokUplaty, otdacha, platyozh, pocherk, potokIdyot, prikhodMesyatsa, primerit, prognoz, raskhodMesyatsa, vedushchiy, zapasSeychas,
 } from "../src/sim/marka/dokhod";
 import { MESYATS_NOVI, pogodaSeychas, reshitUrozhay, stykMira } from "../src/sim/marka/mir";
 import { NEDOSTAYOT_ZHALOVANYE, mestaVKontse, postavitRabotu, rabotaIskhoda, rabotaSdelana, stykRabot, vOcheredi } from "../src/sim/marka/mesta";
 import { METKA_GOLOD, VID_KHOZYAYSTVO, dokladKlyuchnika, khozyaystvoMesyatsa, sveritZapasy, zapasPoKlyuchniku } from "../src/sim/marka/khozyaystvo";
-import { stykZhetonov } from "../src/sim/marka/zhetony";
+import { otmetit, stykZhetonov } from "../src/sim/marka/zhetony";
 import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
 import { datChertu, portretOf } from "../src/sim/marka/people";
 import { sprosit } from "../src/sim/marka/ask";
-import { avtomat } from "../src/sim/marka/player";
+import { avtomat, uplataNeSkhoditsya } from "../src/sim/marka/player";
+import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
 import { nachalo } from "./_marka";
@@ -41,8 +42,10 @@ const pole = (m: Marka, o: OutcomeFields, derevnya?: "nizhnyaya" | "verkhnyaya")
 };
 const vMesyats = (m: Marka, mesyats: number, dekada = 1): void => { m.vremya = { god: m.vremya.god, mesyats, dekada, otrezok: 1 }; };
 // Ровная марка: все ведут «как велено», места получили своё — число потока зависит только от ручки и дворов.
+// Натура ведущих снята: почерк читает из неё порядок и желания; кому она понадобится, развернётся заново той же — по зерну человека.
 const rovno = (m: Marka): Marka => {
-  for (const p of Object.values(m.lyudi)) { if (p.vernost !== undefined) p.vernost = M.vernostStart; if (p.natura) p.natura.signs.poryadok = 0; }
+  const vedut = new Set([...Object.values(m.mesta).flatMap((x) => x.vedut), ...m.sovet.map((s) => s.kto)]);
+  for (const p of Object.values(m.lyudi)) { if (p.vernost !== undefined) p.vernost = M.vernostStart; if (vedut.has(p.id)) delete p.natura; }
   m.pamyat = [];
   for (const x of Object.values(m.mesta)) { x.nedostayot = []; delete x.osveshchenoDo; }
   return m;
@@ -189,9 +192,16 @@ test("осенний торг: добро, что осталось после п
   vMesyats(m, 7, 3);
   kh.myod = 10; kh.vosk = 2; kh.shkury = 8; kh.lesnoe = 3; kh.serebro = 100;
   const prikhod = prikhodMesyatsa(m, 7).filter((x) => x.chto === "serebro").reduce((a, x) => a + x.v, 0), raskhod = raskhodMesyatsa(m, 7).find((x) => x.chto === "serebro")!.v;
-  const khr = khozyaystvoMesyatsa(m), vyruchka = 10 * tsena("myod") + 2 * tsena("vosk") + 8 * tsena("shkury") + 3 * tsena("lesnoe");
+  // дома добро берёт скупщик — по двум третям торговой цены: дешевле, чем его берут в подать (ответ автора на вопрос И37г1, 4)
+  const tseny = [10 * tsena("myod"), 2 * tsena("vosk"), 8 * tsena("shkury"), 3 * tsena("lesnoe")], r1 = (x: number): number => Math.round(x * 10) / 10;
+  const khr = khozyaystvoMesyatsa(m), vyruchka = tseny.reduce((a, x) => a + r1(x * M.torgSkupshchik), 0);
+  assert.ok(M.torgSkupshchik < M.podatDobromDolya);
   assert.equal(khr.prodano.length, 4);
-  assert.match(khr.prodano[0], /^мёд — 10 пуд\. за 30 мон\.$/);
+  assert.equal(khr.prodano[0], `мёд — 10 пуд. за ${String(r1(30 * M.torgSkupshchik)).replace(".", ",")} мон.`);
+  // Сенешаль сам везёт добро в Ваделу — полная торговая цена
+  const v = rovno(startMarka("ледоход"));
+  vMesyats(v, 7, 3); v.khozyaystvo.myod = 10; v.khozyaystvo.vosk = v.khozyaystvo.shkury = v.khozyaystvo.lesnoe = 0; v.seneschal.poezdka = { delo: "v_vadelu", ostalos: 3 };
+  assert.deepEqual(khozyaystvoMesyatsa(v).prodano, ["мёд — 10 пуд. за 30 мон. в Ваделе"]);
   assert.deepEqual([kh.myod, kh.vosk, kh.shkury, kh.lesnoe], [0, 0, 0, 0]);
   assert.equal(kh.serebro, Math.round((100 + prikhod - raskhod + vyruchka) * 10) / 10);
   // вне торга добро лежит
@@ -229,14 +239,22 @@ test("примерка уплаты и рук — по прогнозу к ср�
   // платёж — серебро и добро по цене, по которой его берут в уплату
   assert.equal(est, Math.floor(pr.serebro + (pr.myod * tsena("myod") + pr.vosk * tsena("vosk") + pr.shkury * tsena("shkury") + pr.lesnoe * tsena("lesnoe")) * M.podatDobromDolya));
   // урок выше прогноза — под угрозой с причиной «к сроку»; ниже — сходится
+  // до срока больше трёх месяцев — это «впритык»; за три месяца до срока — «под угрозой» (ответ автора на вопрос И37г1, 2)
   kh.urok = podat.nado!.monet = est + 10;
+  assert.deepEqual(primerit(m, podat), { khvatit: false, prichina: `к сроку серебра и добра ${est} мон. из ${est + 10}`, vprityk: true });
+  assert.deepEqual([otmetit(podat, primerit(m, podat)!), podat.sostoyanie, podat.vprityk, sostoyanieSlovo(podat)], ["vprityk", "lezhit", true, "впритык"]);
+  M.ugrozaUplatyMesyatsev = 6;
   assert.deepEqual(primerit(m, podat), { khvatit: false, prichina: `к сроку серебра и добра ${est} мон. из ${est + 10}` });
+  assert.deepEqual([otmetit(podat, primerit(m, podat)!), podat.sostoyanie, podat.vprityk, sostoyanieSlovo(podat)], ["ugroza", "ugroza", undefined, "под угрозой"]);
+  M.ugrozaUplatyMesyatsev = 3;
+  assert.deepEqual([otmetit(podat, primerit(m, podat)!), podat.sostoyanie, podat.vprityk], ["vprityk", "lezhit", true]);
   podat.nado!.monet = est - 50;
   assert.deepEqual(primerit(m, podat), { khvatit: true });
   // рост платят после подати: что останется
-  assert.deepEqual(primerit(m, rost), M.rost <= 50 ? { khvatit: true } : { khvatit: false, prichina: `к сроку серебра и добра 50 мон. из ${M.rost}` });
+  assert.deepEqual([primerit(m, podat) && otmetit(podat, primerit(m, podat)!), podat.vprityk, podat.prichina], ["tsel", undefined, undefined]);
+  assert.deepEqual(primerit(m, rost), M.rost <= 50 ? { khvatit: true } : { khvatit: false, prichina: `к сроку серебра и добра 50 мон. из ${M.rost}`, vprityk: true });
   podat.nado!.monet = est - 10;
-  assert.deepEqual(primerit(m, rost), { khvatit: false, prichina: `к сроку серебра и добра 10 мон. из ${M.rost}` });
+  assert.deepEqual(primerit(m, rost), { khvatit: false, prichina: `к сроку серебра и добра 10 мон. из ${M.rost}`, vprityk: true });
   // вопрос к состоянию «нужда перед податью» — та же примерка, когда срок близко
   const nuzhda = { rod: "khozyaystvo", chto: "nuzhda_pered_podatyu" } as const;
   assert.equal(sprosit(m, nuzhda), false, "в ледоход срок подати далеко");
@@ -249,10 +267,11 @@ test("примерка уплаты и рук — по прогнозу к ср�
   dolg.nado = { seno: 20 };
   assert.deepEqual(primerit(m, dolg), { khvatit: true });
   m.mesta.pokosy.stupen = "brosheno";
-  assert.deepEqual(primerit(m, dolg), { khvatit: false, prichina: "к сроку сена 0 воз. из 20" });
+  assert.deepEqual(primerit(m, dolg), { khvatit: false, prichina: "к сроку сена 0 воз. из 20", vprityk: true });
   // руки на покос соседу — по страде: в межень свободных мало; заняты до торга — ещё меньше
   pole(m, { zheton: "подмога соседу на покосе" });
   const podmoga = zheton(m, "podmoga_sosedu"), vMezhen = Math.max(rukiDerevni(m, "nizhnyaya", { god: 1, mesyats: 4 }).svobodnykh, rukiDerevni(m, "verkhnyaya", { god: 1, mesyats: 4 }).svobodnykh);
+  // руки — не уплата: у них «впритык» нет
   assert.deepEqual(primerit(m, podmoga), vMezhen >= M.zhetonRuk ? { khvatit: true } : { khvatit: false, prichina: `к сроку свободных рук ${vMezhen} из ${M.zhetonRuk}` });
   M.zhetonRuk = vMezhen;
   assert.deepEqual(primerit(m, podmoga), { khvatit: true });
@@ -308,10 +327,13 @@ test("три карточки подати — по правилу коня: в�
   pole(b, { podat: { chto: "myod" } });
   assert.deepEqual([kb.myod, kb.podatVklad!.map((v) => v.monet), ostatokUplaty(b, zheton(b, "podat"))], [0, [Math.floor(10 * eyoTsena)], 500 - Math.floor(10 * eyoTsena)]);
   assert.match(pole(b, { podat: { chto: "myod" } }).join(" | "), /мёда нет — вклада нет/);
-  // 79 «Доплатить подать из своего»: серебро, что вариант потратил, идёт в счёт подати
+  // 79 «Доплатить подать из своего»: платит кошель Сенешаля, а не казна; что ушло из кошеля — в счёт подати (ответ автора на вопрос И37г1, 8)
   const c = rovno(startMarka("ледоход")), kc = c.khozyaystvo, bylo = kc.serebro;
-  const svoyo = pole(c, cardById("ne_khvataet_k_podati").variants[2].outcome), potracheno = bylo - kc.serebro;
+  c.koshel = 100;
+  const svoyo = pole(c, cardById("ne_khvataet_k_podati").variants[2].outcome), potracheno = 100 - c.koshel;
+  assert.equal(kc.serebro, bylo, "казна цела");
   assert.ok(potracheno >= M.bolshayaTrataOt && potracheno <= M.bolshayaTrataDo);
+  assert.match(svoyo[0], /^кошель Сенешаля: из своего \d+ мон\.; осталось \d+ мон\.$/);
   assert.deepEqual([kc.podatVklad!.map((v) => [v.chto, v.monet]), ostatokUplaty(c, zheton(c, "podat"))], [[["серебро Сенешаля", potracheno]], 500 - potracheno]);
   assert.match(svoyo.join(" | "), /в счёт подати: серебро Сенешаля — \d+ мон\.; остаток урока — \d+ мон\./);
   // 66 «Сначала зерно на подать»: без этого хлеб в подать не берут; смолото к сроку — излишек сверх зимы идёт в уплату
@@ -612,4 +634,82 @@ test("часы месяца: погода и вести — в заставке;
   assert.ok(!igroku.includes("ХОЗЯЙСТВО И МЕСТА") && !/зап\. \d+/.test(igroku));
   assert.match(dizayneru, /\nХОЗЯЙСТВО И МЕСТА\n {2}по правде: хлеба — /);
   assert.match(dizayneru, /\[khozyaystvo\]/);
+});
+
+// ---------- ответы автора на вопросы И37г1 (И37г1а; srez.md, 29) ----------
+test("малая недоимка подати — в книгу, а не срыв: долг с прибавкой переходит в урок следующего года; авторитет −1, расположение палаты вниз", () => {
+  const novaya = (serebro: number): Marka => {
+    const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo;
+    vMesyats(m, 7, 3);
+    for (const z of m.zhetony) if (z.vid !== "podat") z.sostoyanie = "zakryt";
+    kh.serebro = serebro; kh.myod = kh.vosk = kh.shkury = kh.lesnoe = 0;
+    return m;
+  };
+  // не хватило сорока монет из пятисот — меньше десятой доли урока
+  const a = novaya(460), podat = zheton(a, "podat"), avt = a.avtoritet, slava = a.slava.slovo, raspolozhenie = a.sily.svetlost.shkaly.raspolozhenie;
+  const z = zapis(a, stykZhetonov(a, new Rng("т")).zapisi[0]), text = z.izmenilos.map((x) => x.text).join(" | "), dolg = Math.ceil(40 * (1 + M.nedoimkaPribavka));
+  assert.equal(z.text, "срок вышел: жетон «подать» — недоимка в книгу");
+  assert.match(text, /жетон «подать» — недоимка в книгу: отдано серебром 460 мон\.; не хватило 40 мон\./);
+  assert.match(text, new RegExp(`в урок следующего года — ${dolg} мон\\.`));
+  assert.deepEqual([podat.sostoyanie, podat.nedoimka, sostoyanieSlovo(podat), a.khozyaystvo.serebro, a.khozyaystvo.nedoimka], ["zakryt", 40, "недоимка в книгу", 0, dolg]);
+  assert.deepEqual([a.avtoritet, a.slava.slovo, a.sily.svetlost.dolgi.at(-1)!.monet, z.metki.includes("удар по испытанию")], [avt - M.avtNedoimka, slava, dolg, false]);
+  assert.notEqual(a.sily.svetlost.shkaly.raspolozhenie, raspolozhenie);
+  // новый год: недоимка с прибавкой — в уроке подати
+  for (let mes = 8; mes <= 12; mes++) { a.vremya = { god: 1, mesyats: mes, dekada: 1, otrezok: 1 }; provestiMesyats(a, avtomat("ледоход")); }
+  assert.deepEqual([a.vremya.god, zheton(a, "podat").srok.god, zheton(a, "podat").nado!.monet, a.khozyaystvo.nedoimka], [2, 2, 500 + dolg, undefined]);
+  // больше десятой доли — настоящий срыв, как раньше
+  const b = novaya(440), avtB = b.avtoritet;
+  const sryv = zapis(b, stykZhetonov(b, new Rng("т")).zapisi[0]);
+  assert.deepEqual([sryv.text, zheton(b, "podat").sostoyanie, b.avtoritet, b.khozyaystvo.nedoimka, sryv.metki.includes("удар по испытанию")],
+    ["срок вышел: жетон «подать» сорван", "sorvan", avtB - M.avtSryvBolshoe, undefined, true]);
+  // доля — ручка
+  M.malayaNedoimka = 0.2;
+  const c = novaya(440);
+  assert.equal(zapis(c, stykZhetonov(c, new Rng("т")).zapisi[0]).text, "срок вышел: жетон «подать» — недоимка в книгу");
+});
+
+test("кошель Сенешаля — строка описи 32: сбережения на старте по происхождению, малая прибавка в месяц; автомат бережёт серебро, пока уплата не сходится", () => {
+  const poProiskhozhdeniyu: Record<string, number> = { sluzhily_rod: M.koshelSluzhilyRod, vtoroy_syn: M.koshelVtoroySyn, khramovy_vyuchenik: M.koshelKhramovyVyuchenik, iz_vadely: M.koshelIzVadely };
+  for (const semya of ["ледоход", "замок", "лес", "герцог"]) { const m = nachalo(semya); assert.equal(m.koshel, poProiskhozhdeniyu[chelovek(m, m.seneschal.kto).origin], semya); }
+  const m = rovno(startMarka("ледоход")), bylo = m.koshel, serebro = m.khozyaystvo.serebro;
+  vMesyats(m, 2, 3);
+  const z = zapis(m, khozyaystvoMesyatsa(m).zapis);
+  assert.equal(m.koshel, bylo + M.koshelMesyats);
+  assert.ok(z.izmenilos.some((x) => x.stroka === 32 && x.text.startsWith("кошель Сенешаля: +")));
+  // кошель пуст — «из своего» платить нечем: казна не тратится, вклада нет
+  m.koshel = 0;
+  const pusto = pole(m, { koshel: -2, podat: { chto: "svoyo" } });
+  assert.deepEqual([pusto[0], m.khozyaystvo.serebro >= serebro, m.khozyaystvo.podatVklad], ["кошель Сенешаля пуст: платить из своего нечем", true, undefined]);
+  // гиря «бережёт серебро»: пока жетон уплаты «впритык» или «под угрозой», вариант с тратой серебра автомату не по душе
+  const a = startMarka("ледоход"), podat = zheton(a, "podat"), igrok = avtomat("ледоход"), shag = { nMesyatsa: 1, god: 1, mesyats: 1, dekada: 1, otrezok: 1 };
+  const card = { ...cardById("kon_k_smotru"), variants: [
+    { text: "Купить", words: [], likes: [], outcome: { text: "", serebro: -1 as const } }, { text: "Обойтись", words: [], likes: [], outcome: { text: "", faktura: true as const } },
+  ] };
+  const ev = { n: 1, card, roli: {}, reshayut: [], stol: true, neZhdyot: false, izZa: [], ves: { v: 1, pochemu: [] } };
+  // купить ему чуть по душе; «обойтись» ничего не меняет — у автомата это гиря «дело идёт» против
+  const POKUPKA = 0.3, otsenki = card.variants.map((variant, i) => ({ i, variant, tyaga: i === 0 ? POKUPKA : 0, bezSluchaya: i === 0 ? POKUPKA : 0, giri: [] }));
+  M.avtomatSluchay = 0;
+  podat.sostoyanie = "lezhit"; delete podat.vprityk;
+  for (const x of a.zhetony) if (x !== podat) x.sostoyanie = "zakryt";
+  assert.deepEqual([uplataNeSkhoditsya(a), igrok.variant(a, shag, ev, otsenki).i], [false, 0], "уплата сходится — тратит, как по душе");
+  podat.vprityk = true;
+  const berezhyot = igrok.variant(a, shag, ev, otsenki);
+  assert.deepEqual([uplataNeSkhoditsya(a), berezhyot.i, berezhyot.gira], [true, 1, { chto: "бережёт серебро", v: M.avtomatBerezhyot - M.avtomatDeloIdyot }]);
+  M.avtomatBerezhyot = 0;
+  assert.equal(igrok.variant(a, shag, ev, otsenki).i, 0);
+});
+
+test("почерк ведущего читает желания: «место» — довод за, «покой» — против, «деньги» — за, когда место кормит его самого", () => {
+  const m = startMarka("ледоход"), sNaturoy = Object.values(m.lyudi).filter((p) => p.natura && !p.net);
+  const khochet = (chto: "mesto" | "pokoy" | "dengi") => sNaturoy.find((p) => strengthWord(portretOf(m, p.id).wants[chto]).includes("сильнее"));
+  for (const [chto, slovo] of [["mesto", "хочет места"], ["pokoy", "хочет покоя"]] as const) {
+    const p = khochet(chto);
+    assert.ok(p, `в марке нет человека с сильным желанием «${chto}»`);
+    assert.ok(pocherk(m, p.id, "pashnya").dovody.includes(slovo), slovo);
+  }
+  // «деньги» — довод только при месте, что кормит ведущего: мельница, перевоз, корчма, борти; у пашни и замка — нет
+  const zhadnyy = khochet("dengi");
+  assert.ok(zhadnyy);
+  assert.deepEqual(["melnitsa", "korchma", "pashnya", "zamok"].map((mesto) => pocherk(m, zhadnyy.id, mesto as "melnitsa").dovody.includes("место кормит его самого")), [true, true, false, false]);
+  assert.equal(pocherk(m, zhadnyy.id).dovody.includes("место кормит его самого"), false);
 });

@@ -6,7 +6,9 @@ import { GOD, STOYLO } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { POTOKI, POTOK_MERY, RASKHODY, type Potok, type RaskhodId } from "../../data/marka/potoki";
 import { BALANCE as B } from "../balance";
-import { isNotable } from "../portrait";
+import { isNotable, portrait, strengthWord } from "../portrait";
+import type { Want } from "../../data/types";
+import { placeDef } from "../../data/marka/places";
 import { round1 } from "../util";
 import { MESYATSEV, chelovek, schyotKogda, seat, zdes, zhiv, type Marka, type PersonId, type Zapas, type Zheton } from "./state";
 import {
@@ -15,10 +17,12 @@ import {
 
 // ---------- почерк ведущего (39.3) ----------
 // С огоньком, как велено или без огонька: доводы «за» и «против» считаются по одному. За — верность крепка, порядок в натуре, место освещено делом Сенешаля;
-// против — верность слаба, помнит обиду на Сенешаля, порядка не любит, слёг. Ведущего нет — без огонька. У кого натура ещё не развёрнута, судят по верности и месту.
+// против — верность слаба, помнит обиду на Сенешаля, порядка не любит, слёг; желания: «место» и «деньги» при месте, что кормит, — за, «покой» — против. Ведущего нет — без огонька. У кого натура ещё не развёрнута, судят по верности и месту.
 export type Pocherk = "s_ogonkom" | "kak_veleno" | "bez_ogonka";
 export const POCHERK_SLOVA: Record<Pocherk, string> = { s_ogonkom: "с огоньком", kak_veleno: "как велено", bez_ogonka: "без огонька" };
 export const osveshcheno = (m: Marka, mesto: DeckPlace): boolean => { const do_ = m.mesta[mesto].osveshchenoDo; return !!do_ && schyotKogda(do_) >= schyotKogda(m.vremya); };
+// Место кормит ведущего — мастер при месте живёт с его доли и сбора: мельник, перевозчик, корчмарь, бортник.
+const kormit = (mesto: DeckPlace): boolean => placeDef(mesto).vedyot.some((v) => !!v.master);
 export function pocherk(m: Marka, kto: PersonId | undefined, mesto?: DeckPlace): { kak: Pocherk; dovody: string[] } {
   if (!kto || !zhiv(chelovek(m, kto))) return { kak: "bez_ogonka", dovody: ["ведущего нет"] };
   const p = chelovek(m, kto), M = B.marka, za: string[] = [], protiv: string[] = [], vernost = p.vernost ?? M.vernostStart, poryadok = p.natura?.signs.poryadok ?? 0;
@@ -28,6 +32,11 @@ export function pocherk(m: Marka, kto: PersonId | undefined, mesto?: DeckPlace):
   if (isNotable(Math.max(0, -poryadok))) protiv.push("порядка не любит");
   if (mesto && osveshcheno(m, mesto)) za.push("Сенешаль был на месте");
   if (m.pamyat.some((x) => x.u === kto && x.kto === m.seneschal.kto && x.znak === "obida")) protiv.push("помнит обиду");
+  // желания (ответ автора на вопрос И37г1, 10): «место» — хочет, чтобы заметили; «покой» — без огонька; «деньги» — когда место кормит его самого
+  const khochet = (chto: Want): boolean => !!p.natura && strengthWord(portrait(p.natura).wants[chto]).includes("сильнее");
+  if (khochet("mesto")) za.push("хочет места");
+  if (khochet("pokoy")) protiv.push("хочет покоя");
+  if (mesto && khochet("dengi") && kormit(mesto)) za.push("место кормит его самого");
   if (p.slyogDo) protiv.push("слёг");
   const schyot = za.length - protiv.length;
   return { kak: schyot >= M.pocherkZa ? "s_ogonkom" : -schyot >= M.pocherkProtiv ? "bez_ogonka" : "kak_veleno", dovody: [...za, ...protiv] };
@@ -145,9 +154,11 @@ export function platyozh(m: Marka, z: Zheton, zapas: Record<Zapas, number>): num
 // Состояние — примеряется как есть: люди к смотру, жрец, укрытие деревни, гость на месте. Уплата и руки — по прогнозу к сроку (И37г1; srez.md, 27, ответ 2):
 // запас и свободные руки, какими они будут к месяцу срока, если ничего не менять. Воздержание сходится, пока его не нарушил исход карточки.
 // Чужое слово Сенешалю не примеряется: его закрывает или срывает должник (32.4).
-export function primerit(m: Marka, z: Zheton): { khvatit: boolean; prichina?: string } | null {
+// vprityk — уплата не сходится, а до срока больше marka.ugrozaUplatyMesyatsev месяцев: это ещё не угроза, а «впритык» (И37г1а).
+export function primerit(m: Marka, z: Zheton): { khvatit: boolean; prichina?: string; vprityk?: true } | null {
   if (z.slovo === "chuzhoe") return null;
   const net = (prichina: string) => ({ khvatit: false, prichina }), da = { khvatit: true };
+  const neSkhoditsya = (prichina: string) => ({ ...net(prichina), ...(mesyatsevDoSroka(m, z) > B.marka.ugrozaUplatyMesyatsev ? { vprityk: true as const } : {}) });
   // о жетоне сказала карточка: её слово сильнее примерки по состоянию
   if (z.poKartochke) return z.poKartochke === "tsel" ? da : net(z.prichina ?? "под угрозой");
   if (z.vid === "lyudi_k_smotru") {
@@ -169,9 +180,9 @@ export function primerit(m: Marka, z: Zheton): { khvatit: boolean; prichina?: st
     // рост платят после подати: что останется от серебра и добра, когда урок уйдёт палате
     const podat = podatnyy(z) ? [] : m.zhetony.filter((x) => podatnyy(x) && zhetonLezhit(x) && mesyatsevDoSroka(m, x) <= mesyatsevDoSroka(m, z));
     const est = platyozh(m, z, pr) - podat.reduce((a, x) => a + ostatokUplaty(m, x), 0), nado = ostatokUplaty(m, z);
-    if (n.monet && est < nado) return net(`${kSroku}серебра и добра ${Math.max(0, est)} мон. из ${nado}`);
-    if (n.seno && pr.seno < n.seno) return net(`${kSroku}сена ${Math.round(pr.seno)} воз. из ${n.seno}`);
-    if (n.khleb && pr.khleb < n.khleb) return net(`${kSroku}хлеба ${Math.round(pr.khleb)} пуд. из ${n.khleb}`);
+    if (n.monet && est < nado) return neSkhoditsya(`${kSroku}серебра и добра ${Math.max(0, est)} мон. из ${nado}`);
+    if (n.seno && pr.seno < n.seno) return neSkhoditsya(`${kSroku}сена ${Math.round(pr.seno)} воз. из ${n.seno}`);
+    if (n.khleb && pr.khleb < n.khleb) return neSkhoditsya(`${kSroku}хлеба ${Math.round(pr.khleb)} пуд. из ${n.khleb}`);
     return n.monet || n.seno || n.khleb ? da : null;
   }
   if (z.zakryt.includes("ruki")) {

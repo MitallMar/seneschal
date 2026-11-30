@@ -19,7 +19,7 @@ import {
 } from "./state";
 import { zapisat } from "./journal";
 import { portretOf } from "./people";
-import { dorozhka, poraSeychas, slovoDerevniText } from "./derive";
+import { dorozhka, poraSeychas, slovoDerevniText, sostoyanieSlovo } from "./derive";
 import { podnyalos, poraSlovo, proveritOtlozhennoe } from "./outcome";
 import { pozvat, sozrevaet, uchest, uTseli, type GdeSeneshal } from "./collect";
 import { delaMesyatsa, gdeDelo, type Igrok, type Shag } from "./player";
@@ -73,7 +73,7 @@ function stykMesyatsev(m: Marka): Ref[] {
   // мир (4.1, пункт 2): погода месяца и вести — свой ряд случая, ряд стыка он не сдвигает
   const mir = stykMira(m, ryad(m, "мир"));
   const n = zapisat(m, { chto: { rod: "bez_kartochki", vid: "styk_mesyatsev" }, reshal: { kto: "nikto" }, vidimost: "na_vidu" }), z = m.zhurnal.at(-1)!;
-  const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((x) => `жетон «${x.chto}»${x.sostoyanie === "ugroza" ? ` — под угрозой: ${x.prichina ?? "не хватает"}` : ""}`)];
+  const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((x) => `жетон «${x.chto}»${x.sostoyanie === "ugroza" || x.vprityk ? ` — ${sostoyanieSlovo(x)}: ${x.prichina ?? "не хватает"}` : ""}`)];
   z.text = `${poraSlovo(poraSeychas(m))}, год ${m.vremya.god}, месяц ${m.vremya.mesyats}: на дорожке — ${naDorozhke.length ? naDorozhke.join("; ") : "ничего"}`;
   z.izmenilos = [
     { stroka: 1, text: `На дорожке года: ${naDorozhke.length ? naDorozhke.join("; ") : "в этом месяце ничего"}.` },

@@ -145,6 +145,9 @@ export interface Zheton {
   id: number; vid: TokenId; chto: string; komu: TokenTo | { chelovek: PersonId }; polozhil: "kalendar" | "sila" | "igrok" | "chuzhoe"; slovo: TokenWord;
   srok: { god: number; pora: Pora; dekada?: number; kak?: SrokKak }; zakryt: TokenRod[]; nado?: Record<string, number>; sryv: TokenFail;
   sostoyanie: TokenState; prichina?: string; otkuda: Ref; sdvigali?: true; dolzhnik?: PersonId; poKartochke?: "tsel" | "ugroza";
+  // vprityk — прогноз уплаты не сходится, но до срока ещё далеко: жетон лежит с пометой «впритык», причина — в prichina (И37г1а);
+  // nedoimka — подать закрыта с малой недоимкой: столько монет записано в книгу и перешло в урок следующего года.
+  vprityk?: true; nedoimka?: number;
 }
 
 // ---------- 19. ведомость авторитета: каждая прибавка и трата — строкой, с причиной и записью журнала ----------
@@ -243,6 +246,7 @@ export interface PodatVklad { chto: string; monet: number; s: Ref }
 export interface Khozyaystvo {
   khleb: number; seno: number; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number; spryatano: Spryatano[]; urok: number; rost: number;
   koniKSmotru?: KonKSmotru[]; podatVklad?: PodatVklad[]; podatZerno?: Ref;
+  nedoimka?: number;   // недоимка в книге палаты — с прибавкой: ляжет в урок подати следующего года (И37г1а)
 }
 
 // ---------- 27. мир: погода, беды года, вести, указы, проезжие, дни, когда люди в сборе ----------
@@ -316,9 +320,10 @@ export interface Marka {
   ritm: Ritm;                                   // 29
   gosti: Gost[];                                // 30
   slava: Record<FameId, number>;                // 31: −2 «худо» … +2 «добро»
+  koshel: number;                               // 32: кошель Сенешаля — его собственные сбережения, монет: из него платят «из своего» (И37г1а)
   schyot: { lyudi: number; dvory: number; zhetony: number; sledy: number; dela: number; dogadki: number; otlozheno: number }; // выданные номера
 }
-// Строки описи (svyazi.md, 3): номер, имя и где строка лежит — поле хранилища или «выводится».
+// Строки описи (svyazi.md, 3; строка 32 — ответ автора на вопрос И37г1, 8): номер, имя и где строка лежит — поле хранилища или «выводится».
 export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?: string }[] = [
   { n: 1, name: "время", pole: ["vremya"] }, { n: 2, name: "случай", pole: ["semya", "lyudi"] }, { n: 3, name: "места", pole: ["mesta"] },
   { n: 4, name: "дворы", pole: ["dvory"] }, { n: 5, name: "слово деревни", pole: [], vyvoditsya: "slovoDerevni" },
@@ -331,6 +336,7 @@ export const OPIS: { n: number; name: string; pole: (keyof Marka)[]; vyvoditsya?
   { n: 23, name: "записи Сенешаля", pole: ["zapisi"] }, { n: 24, name: "тайны Сенешаля", pole: ["tayny"] }, { n: 25, name: "Сенешаль", pole: ["seneschal"] },
   { n: 26, name: "хозяйство", pole: ["khozyaystvo"] }, { n: 27, name: "мир", pole: ["mir"] }, { n: 28, name: "очередь стола", pole: ["stol"] },
   { n: 29, name: "счётчик ритма", pole: ["ritm"] }, { n: 30, name: "гости", pole: ["gosti"] }, { n: 31, name: "слава марки", pole: ["slava"] },
+  { n: 32, name: "кошель Сенешаля", pole: ["koshel"] },
 ];
 
 const START_VREMYA: Kogda = { god: 1, mesyats: 1, dekada: 1, otrezok: 1 };
@@ -353,7 +359,7 @@ export function pustayaMarka(semya: string): Marka {
     ritm: {
       vypadalo: {}, temy: {}, shagal: {}, glavnye: {}, mesyats: { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 }, tikhikh: 0, zhdut: [],
     },
-    gosti: [], slava: Object.fromEntries(FAME.map((f) => [f.id, 0])) as Record<FameId, number>,
+    gosti: [], slava: Object.fromEntries(FAME.map((f) => [f.id, 0])) as Record<FameId, number>, koshel: 0,
     schyot: { lyudi: 0, dvory: 0, zhetony: 0, sledy: 0, dela: 0, dogadki: 0, otlozheno: 0 },
   };
 }

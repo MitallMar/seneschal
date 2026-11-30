@@ -127,7 +127,11 @@ export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
 }
 // Гиря «узнать» (И37б): игрок хочет знать — за вариант, после которого Сенешаль что-то узнаёт: выслушать своего человека, расспросить, проверить. Вес — ручка marka.avtomatUznat.
 const giraUznat = (v: CardVariant): number => (v.outcome.znanie ? B.marka.avtomatUznat : 0);
-const giraDela = (v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v);
+// Гиря «бережёт серебро» (ответ автора на вопрос И37г1, 1): автомат — человек слова; пока жетон уплаты не сходится — «впритык» или «под угрозой», —
+// вариант с тратой серебра из казны ему не по душе. Вклад в подать тратой не считается. Вес — ручка marka.avtomatBerezhyot.
+export const uplataNeSkhoditsya = (m: Marka): boolean => m.zhetony.some((z) => zhetonLezhit(z) && z.zakryt.includes("uplata") && (z.sostoyanie === "ugroza" || !!z.vprityk));
+const giraSerebra = (m: Marka, v: CardVariant): number => ((v.outcome.serebro ?? 0) < 0 && !v.outcome.podat && uplataNeSkhoditsya(m) ? -B.marka.avtomatBerezhyot : 0);
+const giraDela = (m: Marka, v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v) + giraSerebra(m, v);
 // Вариант губит жетон испытания: сорван или под угрозой — сразу, отложенным исходом или одной из его ветвей; коня к смотру не стало.
 export function gubitZheton(v: CardVariant): boolean {
   const gubit = (o: Omit<CardVariant["outcome"], "text"> | null | undefined): boolean =>
@@ -144,7 +148,7 @@ export function sovetAvtomata(): SovetIgroka {
   const zhyostok = (m: Marka): boolean => { const s = razvernut(m, m.seneschal.kto).signs; return isNotable(Math.max(0, s.zhestkost)) || isNotable(Math.max(0, s.poryadok)); };
   return {
     spor(m, _shag, s, otsenki) {
-      const tsena = (i: number): number => otsenki[i].tyaga + giraDela(otsenki[i].variant), storony = s.storony.map((x) => ({ x, v: tsena(x.o.i) })).sort((a, b) => b.v - a.v);
+      const tsena = (i: number): number => otsenki[i].tyaga + giraDela(m, otsenki[i].variant), storony = s.storony.map((x) => ({ x, v: tsena(x.o.i) })).sort((a, b) => b.v - a.v);
       const drugie = otsenki.map((o) => o.i).filter((i) => !s.storony.some((x) => x.o.i === i)).map((i) => ({ i, v: tsena(i) })).sort((a, b) => b.v - a.v)[0];
       if (drugie && drugie.v - storony[0].v >= B.marka.avtomatTretiyPut) return { kak: "tretiy", i: drugie.i };
       if (storony[0].v - storony.at(-1)!.v < B.marka.avtomatSporVsyoRavno) return { kak: "sami" };
@@ -152,13 +156,13 @@ export function sovetAvtomata(): SovetIgroka {
     },
     // сошлись сами: перерешает, если решение заметно против его души или губит жетон испытания, — когда есть чем платить и есть вариант лучше
     soshlis(m, _shag, s, otsenki) {
-      const i0 = s.storony[0].o.i, tsena = (i: number): number => otsenki[i].tyaga + giraDela(otsenki[i].variant), gubit = gubitZheton(otsenki[i0].variant);
+      const i0 = s.storony[0].o.i, tsena = (i: number): number => otsenki[i].tyaga + giraDela(m, otsenki[i].variant), gubit = gubitZheton(otsenki[i0].variant);
       const drugie = otsenki.filter((o) => o.i !== i0 && !gubitZheton(o.variant)).map((o) => ({ i: o.i, v: tsena(o.i), poDushe: o.tyaga })).sort((a, b) => b.v - a.v)[0];
       const protivDushi = slovoVarianta(otsenki[i0].tyaga) !== "po_dushe" && !!drugie && drugie.poDushe - otsenki[i0].tyaga >= B.marka.avtomatPereshit;
       return drugie && m.avtoritet >= B.marka.avtProtivSoveta && (gubit || protivDushi) ? { kak: "pereshit", i: drugie.i } : { kak: "soglasen" };
     },
-    voprosPrava(_m, _shag, v) {
-      const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + giraDela(v.card.variants[v.variant]));
+    voprosPrava(m, _shag, v) {
+      const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + giraDela(m, v.card.variants[v.variant]));
       return slovo === "po_dushe" ? "delay" : slovo === "vsyo_ravno" ? "pokazhi" : "ne_delay";
     },
     ramka(m, _shag, v) {
@@ -231,18 +235,20 @@ export function avtomat(semya: string): Igrok {
     epizod(m, shag, epizody) {
       if (!epizody.length) return null;
       const rng = ryad(shag, "эпизод");
-      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(o.variant))) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
+      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(m, o.variant))) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
       return vesa.indexOf(Math.max(...vesa));
     },
     variant(m, shag, ev, otsenki) {
       const rng = ryad(shag, `вариант/${ev.card.id}`);
-      const vesa = otsenki.map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).map((x) => ({ ...x, v: x.poNature + giraDela(x.o.variant) }));
+      const vesa = otsenki.map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) }));
       const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
       // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
-      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(poNature.variant));
+      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(m, poNature.variant));
       // гиря зовётся по тому, что в ней тяжелее: «узнать» или «дело идёт»
       const uznat = giraUznat(luchshiy.variant) - (poNature === luchshiy ? 0 : giraUznat(poNature.variant));
-      const gira = delo ? { gira: { chto: Math.abs(uznat) > Math.abs(delo - uznat) ? "узнать" : "дело идёт", v: delo } } : {};
+      const serebro = giraSerebra(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraSerebra(m, poNature.variant)), idyot = delo - uznat - serebro;
+      const imya = Math.abs(serebro) > Math.max(Math.abs(uznat), Math.abs(idyot)) ? "бережёт серебро" : Math.abs(uznat) > Math.abs(idyot) ? "узнать" : "дело идёт";
+      const gira = delo ? { gira: { chto: imya, v: delo } } : {};
       if (!sobesednik) return { i: luchshiy.i, ...gira };
       // подход — из тех, что он знает об этом человеке; не знает — вслепую из общего списка
       const izvestny = izvestnyePodkhody(m, sobesednik);

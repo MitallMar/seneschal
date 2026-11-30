@@ -250,7 +250,8 @@ test("исходы второй пачки: шкалы сил словом, до
   assert.deepEqual(cardById("podvody_sena_ostrozhku").variants[3].outcome.zhetonHod, { zheton: "подводы сена острожку", chto: "sorvan" });
   // серебро второй пачки — словами «трата», «большая трата», «приход»
   const serebro = (k: number) => SECOND.reduce((s, c) => s + c.variants.filter((v) => v.outcome.serebro === k).length, 0);
-  assert.deepEqual([serebro(-1), serebro(-2), serebro(1)], [28, 6, 5]);
+  // 79 «Доплатить подать из своего» платит из кошеля Сенешаля, а не из казны (И37г1а)
+  assert.deepEqual([serebro(-1), serebro(-2), serebro(1)], [28, 5, 5]);
   assert.deepEqual(withOut((o) => (o.dvory && o.dvory > 0 ? o.dvory : undefined)).filter((x) => +x.split(".")[0] > 40), ["47.1", "88.1", "88.2", "88.4", "138.1", "142.2"]);
   assert.deepEqual(withOut((o) => o.trait).filter((x) => +x.split(".")[0] > 40), ["91.1", "93.2"]);
 });

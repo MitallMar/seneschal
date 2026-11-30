@@ -7,6 +7,7 @@ import { STATE_WORDS } from "../../data/conditions";
 import { GOD, KALENDAR, NOV, STOYLO, STRADA, srokMesyats, type Pora } from "../../data/marka/calendar";
 import type { Derevnya } from "../../data/marka/people";
 import { FAME } from "../../data/marka/sides";
+import { TOKEN_STATES } from "../../data/marka/tokens";
 import { PLACE_STEPS } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
 import {
@@ -37,6 +38,8 @@ export function srokZhetona(z: Zheton): { god: number; mesyats: number } {
 // Через сколько месяцев срок жетона: ноль — в этом месяце, меньше нуля — срок прошёл.
 export const mesyatsevDoSroka = (m: Marka, z: Zheton): number => { const s = srokZhetona(z); return (s.god - m.vremya.god) * MESYATSEV + s.mesyats - m.vremya.mesyats; };
 export const zhetonLezhit = (z: Zheton): boolean => z.sostoyanie === "lezhit" || z.sostoyanie === "ugroza" || z.sostoyanie === "sdvinut";
+// Состояние жетона словом: лежащий с пометой «впритык» — так и зовётся; закрытый с малой недоимкой — «недоимка в книгу» (И37г1а).
+export const sostoyanieSlovo = (z: Zheton): string => (z.nedoimka ? "недоимка в книгу" : z.vprityk && z.sostoyanie !== "ugroza" ? "впритык" : TOKEN_STATES[z.sostoyanie]);
 // Срок близко: в этом месяце или в следующем, а жетон ещё лежит.
 export const srokBlizko = (m: Marka, z: Zheton): boolean => zhetonLezhit(z) && mesyatsevDoSroka(m, z) <= 1;
 
@@ -148,8 +151,9 @@ function zhetonGoda(m: Marka, vid: Zheton["vid"]): Zheton | undefined {
 function vekhaZhetona(m: Marka, vid: Zheton["vid"], name: string, kSroku: string): { text: string; vypolneno: boolean } {
   const z = zhetonGoda(m, vid);
   if (!z) return { text: `${name} — жетона нет`, vypolneno: false };
-  if (z.sostoyanie === "zakryt") return { text: `${name} — закрыт`, vypolneno: true };
+  if (z.sostoyanie === "zakryt") return { text: z.nedoimka ? `${name} — недоимка в книгу: ${z.nedoimka} мон.` : `${name} — закрыт`, vypolneno: true };
   if (z.sostoyanie === "sorvan") return { text: `${name} — сорван`, vypolneno: false };
+  if (z.vprityk && z.sostoyanie !== "ugroza") return { text: `${name} впритык: ${z.prichina ?? "не хватает"}`, vypolneno: false };
   return { text: z.sostoyanie === "ugroza" ? `${name} под угрозой: ${z.prichina ?? "не хватает"}` : `${name} — ${kSroku}`, vypolneno: false };
 }
 export const estZhrets = (m: Marka): boolean => !!m.sovet.find((s) => s.post === "zhrets")?.kto || m.storony.khram !== null;
