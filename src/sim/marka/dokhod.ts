@@ -39,7 +39,8 @@ export function pocherk(m: Marka, kto: PersonId | undefined, mesto?: DeckPlace):
   if (mesto && khochet("dengi") && kormit(mesto)) za.push("место кормит его самого");
   if (p.slyogDo) protiv.push("слёг");
   const schyot = za.length - protiv.length;
-  return { kak: schyot >= M.pocherkZa ? "s_ogonkom" : -schyot >= M.pocherkProtiv ? "bez_ogonka" : "kak_veleno", dovody: [...za, ...protiv] };
+  // порог ровный: два довода сверх — в обе стороны; кто слёг — без огонька в любом случае (ответ автора на вопрос И37г1а, 1)
+  return { kak: p.slyogDo ? "bez_ogonka" : schyot >= M.pocherkZa ? "s_ogonkom" : -schyot >= M.pocherkProtiv ? "bez_ogonka" : "kak_veleno", dovody: [...za, ...protiv] };
 }
 // Кто ведёт место: у полей и угодий двух деревень — староста своей деревни; иначе первый живой из ведущих.
 export function vedushchiy(m: Marka, mesto: DeckPlace, derevnya?: Derevnya): PersonId | undefined {
@@ -128,6 +129,8 @@ export function prognoz(m: Marka, srok: { god: number; mesyats: number }): Recor
   while (god < srok.god || (god === srok.god && mesyats < srok.mesyats)) {
     for (const x of prikhodMesyatsa(m, mesyats, true)) z[x.chto] += x.v;
     for (const x of raskhodMesyatsa(m, mesyats)) z[x.chto] = Math.max(0, z[x.chto] - x.v);
+    // выручка в пути — мёд, что уехал в Ваделу с обозом: придёт серебром в свой месяц
+    for (const x of m.khozyaystvo.vPuti ?? []) if (x.god === god && x.mesyats === mesyats) z.serebro += x.monet;
     if (++mesyats > MESYATSEV) { mesyats = 1; god++; }
   }
   return z;
@@ -137,7 +140,10 @@ export function prognoz(m: Marka, srok: { god: number; mesyats: number }): Recor
 // Остаток подати: урок минус вклады, что уже легли в опись, и долг казны по головным — его зачитывают (43.4).
 export const vkladyVPodat = (m: Marka): number => (m.khozyaystvo.podatVklad ?? []).reduce((a, x) => a + x.monet, 0);
 export const podatnyy = (z: Zheton): boolean => z.vid === "podat" || z.vid === "otsrochka_podati";
-export const ostatokUplaty = (m: Marka, z: Zheton): number => Math.max(0, (z.nado?.monet ?? 0) - (podatnyy(z) ? vkladyVPodat(m) + m.kromka.dolgKazny : 0));
+// У роста заимодавцу — свой вклад: мёд, отданный в рост по его цене (54).
+export const vkladyVRost = (m: Marka): number => (m.khozyaystvo.rostVklad ?? []).reduce((a, x) => a + x.monet, 0);
+export const ostatokUplaty = (m: Marka, z: Zheton): number =>
+  Math.max(0, (z.nado?.monet ?? 0) - (podatnyy(z) ? vkladyVPodat(m) + m.kromka.dolgKazny : z.vid === "rost_zaimodavtsu" ? vkladyVRost(m) : 0));
 // Зерно в счёт подати — только если его смололи к сроку (66): излишек хлеба сверх зимы — сверх того, с чем запас до нови ещё зовётся «хватит»,
 // считая от месяца срока.
 export const zernoVPodat = (m: Marka, zapas: Record<Zapas, number>, mesyats: number): number =>

@@ -42,6 +42,7 @@ function uplatit(m: Marka, z: Zheton): Otdano {
   const kh = m.khozyaystvo, n = z.nado ?? {}, out: string[] = [], dolya = B.marka.podatDobromDolya;
   let ostalos = n.monet ?? 0;
   if (n.monet) {
+    if (z.vid === "rost_zaimodavtsu") { for (const v of kh.rostVklad ?? []) { ostalos -= v.monet; out.push(`в счёт — ${v.chto}: ${v.monet} мон.`); } delete kh.rostVklad; }
     if (podatnyy(z)) {
       for (const v of kh.podatVklad ?? []) { ostalos -= v.monet; out.push(`в счёт — ${v.chto}: ${v.monet} мон.`); }
       const zachyot = Math.min(m.kromka.dolgKazny, Math.max(0, ostalos));
@@ -145,7 +146,8 @@ export function sorvatZheton(m: Marka, z: Zheton, s: Ref, kak: { otdano?: Otdano
 // Малая недоимка подати (ответ автора на вопрос И37г1, 3): всё, что было, ушло в счёт, а не хватило немного — до marka.malayaNedoimka урока. Это не срыв:
 // недоимка пишется в книгу палаты и с прибавкой переходит в урок следующего года; расположение палаты — на шаг вниз, авторитет — на marka.avtNedoimka.
 // Жетон закрыт с пометой недоимки; доверие и слава «слово держит» не двигаются — слово сдержано не до конца.
-export const malaya = (z: Zheton, nedoimka: number): boolean => podatnyy(z) && nedoimka > 0 && nedoimka <= (z.nado?.monet ?? 0) * B.marka.malayaNedoimka;
+// Один раз палата терпит: если в уроке уже лежит недоимка прошлого года, новая — срыв, каким бы малым ни был остаток (ответ автора на вопрос И37г1а, 3).
+export const malaya = (z: Zheton, nedoimka: number): boolean => podatnyy(z) && !z.dolgVKnige && nedoimka > 0 && nedoimka <= (z.nado?.monet ?? 0) * B.marka.malayaNedoimka;
 export function nedoimkaVKnigu(m: Marka, z: Zheton, s: Ref, otdano: Otdano): Peremena[] {
   const sila = silaOf(z), dolg = Math.ceil(otdano.nedoimka * (1 + B.marka.nedoimkaPribavka));
   z.sostoyanie = "zakryt"; z.nedoimka = otdano.nedoimka; delete z.prichina; delete z.vprityk;
@@ -231,7 +233,7 @@ export function kalendarnyeZhetony(m: Marka, vidy: { vid: TokenId; pora: Pora }[
   const nado = (vid: TokenId): Record<string, number> | undefined => {
     if (vid === "lyudi_k_smotru") { const s = smotr(m); return { lyudey: s.nadoLyudey, konnykh: s.nadoKonnykh }; }
     // недоимка прошлого года в книге палаты — с прибавкой в урок этого года (И37г1а)
-    if (vid === "podat") { const dolg = m.khozyaystvo.nedoimka ?? 0; delete m.khozyaystvo.nedoimka; return { monet: m.khozyaystvo.urok + dolg }; }
+    if (vid === "podat") return { monet: m.khozyaystvo.urok + (m.khozyaystvo.nedoimka ?? 0) };
     return vid === "rost_zaimodavtsu" ? { monet: m.khozyaystvo.rost } : undefined;
   };
   const out: Zheton[] = [];
@@ -244,6 +246,7 @@ export function kalendarnyeZhetony(m: Marka, vidy: { vid: TokenId; pora: Pora }[
       id: ++m.schyot.zhetony, vid: x.vid, chto: def.name, komu: def.komu[0], polozhil: "kalendar", slovo: def.slovo, srok, zakryt: def.zakryt, sryv: def.sryv,
       sostoyanie: "lezhit", otkuda, ...(n ? { nado: n } : {}),
     };
+    if (x.vid === "podat" && m.khozyaystvo.nedoimka) { z.dolgVKnige = m.khozyaystvo.nedoimka; delete m.khozyaystvo.nedoimka; }
     m.zhetony.push(z); out.push(z);
   }
   // первая примерка: хватит ли к сроку (32.3)

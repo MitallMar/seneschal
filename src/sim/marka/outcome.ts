@@ -35,7 +35,7 @@ import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
 import { avtoritetHod } from "./avtoritet";
 import { konKSmotru, primeritSeychas, sorvatZheton, zakrytZheton } from "./zhetony";
 import { rabotaIskhoda, rabotaZhetona, zanyatRuki } from "./mesta";
-import { utochnitSpryatannoe, vkladVPodat } from "./khozyaystvo";
+import { myodNaTorgu, utochnitSpryatannoe, vkladVPodat } from "./khozyaystvo";
 
 // О ком и где исход: карточка, люди на ролях, место и деревня события, кто решал; khozyain — у кого нить и кому карточка даёт черту; podkhod — приём в разговоре (9.4).
 // sdelal — у отложенного исхода: кто решал тогда, когда исход отложили, — добро и обиду помнят ему, хотя сейчас не решает никто (И37б: 145, «Открыть при людях»).
@@ -315,6 +315,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   // «из своего» — кошель Сенешаля, а не казна владения: сколько в нём есть, столько и уходит
   const izKoshelya = o.koshel ? Math.min(m.koshel, o.koshel <= -2 ? ctx.rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : ctx.rng.int(M.trataOt, M.trataDo)) : 0;
   if (o.koshel) { m.koshel = round1(m.koshel - izKoshelya); out.push({ stroka: 32, text: izKoshelya > 0 ? `кошель Сенешаля: из своего ${monet(izKoshelya)}; осталось ${monet(m.koshel)}` : "кошель Сенешаля пуст: платить из своего нечем" }); }
+  if (o.myod) out.push(...myodNaTorgu(m, o.myod, s), ...primeritSeychas(m, "podat"), ...primeritSeychas(m, "rost_zaimodavtsu"));
   if (o.podat) out.push(...vkladVPodat(m, o.podat, Math.max(0, serebroBylo - m.khozyaystvo.serebro) + izKoshelya, s), ...primeritSeychas(m, "podat"));
   if (o.khleb) out.push(zapas(m, "khleb", o.khleb, ctx, s));
   if (o.seno) out.push(zapas(m, "seno", o.seno, ctx, s));

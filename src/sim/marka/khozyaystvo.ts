@@ -67,6 +67,9 @@ export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
   }
   for (const t of nekhvatilo) stroki.push({ stroka: 26, text: t });
   for (const t of prodano) stroki.push({ stroka: 26, text: `продано на торгу: ${t}` });
+  // выручка в пути пришла: мёд, что уехал в Ваделу с обозом
+  for (const x of kh.vPuti ?? []) if (x.god === m.vremya.god && x.mesyats === mesyats) { kh.serebro = round1(kh.serebro + x.monet); stroki.push({ stroka: 26, text: `приход: ${x.chto} — ${chislo(x.monet)} мон.` }); }
+  if (kh.vPuti) { kh.vPuti = kh.vPuti.filter((x) => !(x.god === m.vremya.god && x.mesyats === mesyats)); if (!kh.vPuti.length) delete kh.vPuti; }
   // кошель Сенешаля — малая прибавка в месяц: его собственное, не казна
   if (B.marka.koshelMesyats > 0) { m.koshel = round1(m.koshel + B.marka.koshelMesyats); stroki.push({ stroka: 32, text: `кошель Сенешаля: +${chislo(B.marka.koshelMesyats)} мон.; стало ${chislo(m.koshel)}` }); }
   utochnitSpryatannoe(m);
@@ -160,4 +163,33 @@ export function vkladVPodat(m: Marka, o: { chto: "myod" | "svoyo" | "zerno" }, p
   (kh.podatVklad ??= []).push({ chto, monet, s });
   utochnitSpryatannoe(m);
   return [{ stroka: 26, text: `в счёт подати: ${chto} — ${monet} мон.; остаток урока — ${ostatokUplaty(m, z)} мон.` }];
+}
+
+// ---------- мёд марки на торгу (54 «Мёд по своей цене»; ответ автора на вопрос И37г1а, 4) ----------
+// Четыре пути полями, по правилу коня. Скупщик берёт дома по своей цене — серебро сразу. В Ваделу с обозом — полная цена, но мёд уезжает сейчас, а серебро
+// придёт в первый месяц санного пути: к сроку подати его нет, и прогноз сам ставит жетон под угрозу. Заимодавцу в рост — по его цене, той же, что у скупщика:
+// вклад в жетон роста, к сроку он закроется сам. С соседями — полная цена за вычетом их доли, серебро сразу.
+export function myodNaTorgu(m: Marka, kak: "skupshchik" | "vadela" | "rost" | "sosedi", s: Ref): Peremena[] {
+  const kh = m.khozyaystvo, M = B.marka, pudov = Math.floor(kh.myod), polnaya = tsena("myod");
+  if (pudov <= 0) return [{ stroka: 26, text: "мёда к торгу нет: продавать нечего" }];
+  if (kak === "rost") {
+    const z = m.zhetony.filter((x) => x.vid === "rost_zaimodavtsu" && zhetonLezhit(x)).at(-1), egoTsena = polnaya * M.torgSkupshchik;
+    if (!z || egoTsena <= 0) return [{ stroka: 18, text: "рост заимодавцу: жетона на дорожке нет — отдавать не за что" }];
+    const nado = Math.min(pudov, Math.ceil(ostatokUplaty(m, z) / egoTsena)), monet = Math.min(ostatokUplaty(m, z), Math.floor(nado * egoTsena));
+    if (monet <= 0) return [{ stroka: 18, text: "рост заимодавцу уже покрыт" }];
+    kh.myod = round1(kh.myod - nado);
+    (kh.rostVklad ??= []).push({ chto: `мёд заимодавцу по его цене — ${nado} пуд.`, monet, s });
+    return [{ stroka: 26, text: `в счёт роста: мёд заимодавцу по его цене — ${nado} пуд. на ${monet} мон.; остаток — ${ostatokUplaty(m, z)} мон.` }];
+  }
+  kh.myod = round1(kh.myod - pudov);
+  if (kak === "vadela") {
+    let k = cherezMesyatsev({ ...m.vremya, dekada: 1, otrezok: 1 }, 1);
+    while (GOD[k.mesyats - 1] !== "sanny_put") k = cherezMesyatsev(k, 1);
+    const monet = round1(pudov * polnaya);
+    (kh.vPuti ??= []).push({ chto: `мёд в Ваделу с обозом — ${pudov} пуд.`, monet, god: k.god, mesyats: k.mesyats, s });
+    return [{ stroka: 26, text: `мёд — ${pudov} пуд. придержан и уедет в Ваделу с обозом: ${chislo(monet)} мон. придут по санному пути, позже срока подати` }];
+  }
+  const monet = round1(pudov * polnaya * (kak === "skupshchik" ? M.torgSkupshchik : 1 - M.myodSosedyamDolya));
+  kh.serebro = round1(kh.serebro + monet);
+  return [{ stroka: 26, text: `мёд — ${pudov} пуд. ${kak === "skupshchik" ? "продан скупщику по его цене" : "ушёл в Ваделу с соседями, доля — им"}: ${chislo(monet)} мон.` }];
 }
