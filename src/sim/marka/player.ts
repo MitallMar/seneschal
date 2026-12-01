@@ -13,7 +13,7 @@ import { STRADA } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
-import { DEKAD, chelovek, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
+import { DEKAD, chelovek, cherezMesyatsev, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
 import { DOBRO_K_TORGU, poDokladu, poraSeychas, slovoDerevni, srokZhetona, tsena, zhetonLezhit } from "./derive";
 import { izvestnyePodkhody, VSE_PODKHODY, type Gira, type Otsenka } from "./weigh";
 import { reshaetStol, type Sobytie } from "./events";
@@ -24,7 +24,9 @@ import { isNotable } from "../portrait";
 import { portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, rukiDerevni, zapasSlovo } from "./derive";
 import { ostatokUplaty, platyozh, pocherk, podatnyy, primerit, prognoz, vedushchiy } from "./dokhod";
-import { estMaster, smeta } from "./mesta";
+import { NEDOSTAYOT_ZHALOVANYE, RABOTA_TYN, estMaster, smeta, tynNuzhen } from "./mesta";
+import { DELO_SUDA, VID_RUKA, sudByl } from "./likho";
+import { bylo } from "./journal";
 import { nelzyaVelet, type OtvetRuk, type Veleno, type VoprosRuk } from "./velit";
 import { myodPut } from "./khozyaystvo";
 import { slovoVarianta } from "./weigh";
@@ -237,7 +239,7 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
     const zhdyot = vekha ? m.mesta[id].raboty.find((r) => !r.oplacheno && (r.smeta ?? 0) > (r.izSvoego ?? 0)) : undefined;
     if (zhdyot) {
       const ostatok = zhdyot.smeta! - (zhdyot.izSvoego ?? 0), svoyo = ostatok - kaznaNaVekhu(m, ostatok);
-      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id), zhdyot.nado - zhdyot.sdelano)) out.push({ id: zhdyot.id, ves: 2, izSvoego: svoyo });
+      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id), zhdyot.nado - zhdyot.sdelano)) out.push({ id: zhdyot.id, ves: 3, izSvoego: svoyo });
       continue;
     }
     const def = rabotaMesta(m, id, nizhe);
@@ -246,8 +248,8 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
     const tsena_ = smeta(m, def.id);
     if (vekha) {
       const svoyo = tsena_ - kaznaNaVekhu(m, tsena_);
-      if (svoyo <= 0) out.push({ id: def.id, ves: 2 });
-      else if (vekhaNeZhdyot(m, def) && svoyo <= m.koshel) out.push({ id: def.id, ves: 2, izSvoego: svoyo });
+      if (svoyo <= 0) out.push({ id: def.id, ves: 3 });
+      else if (vekhaNeZhdyot(m, def) && svoyo <= m.koshel) out.push({ id: def.id, ves: 3, izSvoego: svoyo });
       continue;
     }
     if (nizhe) {
@@ -256,6 +258,12 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
       continue;
     }
     if (izlishek(m, tsena_) && (id !== "pashnya" || rukKhvatitNaPashnyu(m))) out.push({ id: def.id, ves: 0 });
+  }
+  // укрытие деревни (43.2; И37г2): тын — деревне без укрытия или с подгнившим тыном; сразу за вехами, когда уплата сходится и с этой тратой.
+  // Ближняя к кромке деревня — первой.
+  for (const d of [...DEREVNI].reverse()) {
+    const x = { id: RABOTA_TYN, derevnya: d };
+    if ((!mesta || mesta.includes(d)) && tynNuzhen(m, d) && !nelzyaVelet(m, x) && uplataSTratoy(m, smeta(m, RABOTA_TYN))) { out.push({ ...x, ves: 2 }); break; }
   }
   return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map(({ ves: _ves, ...x }) => x);
 }
@@ -301,6 +309,14 @@ export function sovetAvtomata(): SovetIgroka {
       if (sdvinut.length) out.sdvinut = sdvinut;
       const raboty = rabotyAvtomata(m);
       if (raboty.length) out.raboty = raboty;
+      // рука (likho.md, 7; И37г2): жёсткий по натуре ставит строгость, когда лихо по его записям доросло; стихло — отпускает. Мягкий руки не меняет
+      // строгость стоит жалованья: стражу нечем платить — не ставит и отпускает
+      // и не дёргает руку: меняет её не чаще раза в marka.avtomatRukaMesyatsev месяцев
+      const likho = m.zapisi.likho.stupen, platit = !m.mesta.zamok.nedostayot.includes(NEDOSTAYOT_ZHALOVANYE);
+      const nedavno = bylo(m, { vid: VID_RUKA, posle: cherezMesyatsev({ ...m.vremya, dekada: 1, otrezok: 1 }, -B.marka.avtomatRukaMesyatsev) });
+      if (nedavno) return out;
+      if (zhyostok(m) && m.likho.ruka === "tikho" && likho >= B.marka.avtomatStrogostPri && platit) out.ruka = "strogost";
+      else if (m.likho.ruka === "strogost" && (likho === 0 || !platit)) out.ruka = "tikho";
       return out;
     },
     // людей даёт, если уплата сходится и с тратой на эту работу
@@ -347,6 +363,8 @@ export function avtomat(semya: string): Igrok {
       }
       // что Сенешаль взял на себя исходами карточек — в ближайшую свободную декаду
       for (const x of v.dolzhen) if (svobodny.length && dostupny.some((d) => d.id === x.delo)) postavit(svobodny[0], x.delo, x.mesto);
+      // лихо, по его записям, не тихо, а суда давно не было — «Суд и сход»: суд сбивает лихо (likho.md, 3; И37г2)
+      if (svobodny.length && m.zapisi.likho.stupen > 0 && !sudByl(m, B.marka.likhoSudMesyatsev) && dostupny.some((d) => d.id === DELO_SUDA)) postavit(svobodny[0], DELO_SUDA);
       // жреца нет — к соседям: просить, чтобы жрец союза ездил к нам (И37г1з)
       if (svobodny.length && poedetZaZhretsom(m) && !dela.some((x) => x.delo === "k_sosedyam") && dostupny.some((d) => d.id === "k_sosedyam")) postavit(svobodny[0], "k_sosedyam");
       // остальное — туда, где есть что решать; одно дело дважды в месяц не берётся, кроме «дома в замке»; туда, где он в этом месяце уже будет, едет неохотно

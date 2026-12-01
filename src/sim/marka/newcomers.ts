@@ -103,14 +103,15 @@ export function ubyl(m: Marka, id: PersonId, chto: "umer" | "ushyol"): void {
   if (p.suprug) delete chelovek(m, p.suprug).suprug;
   if (p.dvor) {
     const d = dvorById(m, p.dvor), doma = d.lyudi.map((x) => chelovek(m, x)).filter(zhiv);
-    if (d.glava === id) {
+    // двор снимается целиком (dvorUkhodit) — нового главу не ищут
+    if (d.glava === id && !d.pust) {
       const starshiy = doma.filter((x) => vozrast(m, x) >= B.marka.rabotnikOt).sort((a, b) => vozrast(m, b) - vozrast(m, a))[0];
-      if (starshiy) { d.glava = starshiy.id; starshiy.dom = "glava"; if (starshiy.krug === "ostalnye") starshiy.krug = "vidnye"; } else { d.pust = true; d.slovo = "ushyol"; }
+      if (starshiy) { d.glava = starshiy.id; starshiy.dom = "glava"; if (starshiy.krug === "ostalnye") starshiy.krug = "vidnye"; } else { d.pust = true; d.slovo = "ushyol"; delete d.sobiraetsyaS; }
     }
   }
 }
-// Двор уходит целиком: все его люди уходят, изба стоит пустой.
+// Двор уходит целиком: все его люди уходят, изба стоит пустой. ushyol — когда снялся: месяц после этого деревня зовётся «уходят», а соседям уйти легче (И37г2).
 export function dvorUkhodit(m: Marka, d: Dvor): void {
+  d.slovo = "ushyol"; d.pust = true; d.ushyol = { ...m.vremya }; delete d.sobiraetsyaS;
   for (const id of d.lyudi) if (!chelovek(m, id).net) ubyl(m, id, "ushyol");
-  d.slovo = "ushyol"; d.pust = true;
 }

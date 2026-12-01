@@ -980,7 +980,8 @@ test("знание в месяце: следы целы, записи ссыла
       const strokDoklada = k.znanie.doklady.flatMap((d) => d.stroki.map((x) => x.sled)).filter((id) => m.sledy.find((s) => s.id === id)!.istochnik === "doklad");
       assert.equal(k.byudzhet.doshlo, vZapisi.length - strokDoklada.length, `${semya}, месяц ${k.mesyats}`);
       const igrok = mesyatsTekstom(m, k, "igrok"), dizayner = mesyatsTekstom(m, k, "dizayner");
-      assert.equal(/зап\. \d|\[след \d|след \d+ ·|НА НАВЕТЕ|по правде|умолчано|предвестие/.test(igrok), false, `${semya}, месяц ${k.mesyats}: игрок видит скрытое`);
+      // «по правде» — помета правды у строки доклада и у закромов; слава «суд по правде» (svyazi.md, 42) — не она (И37г2)
+      assert.equal(/зап\. \d|\[след \d|след \d+ ·|НА НАВЕТЕ|по правде(?: —|:)|умолчано|предвестие/.test(igrok), false, `${semya}, месяц ${k.mesyats}: игрок видит скрытое`);
       assert.match(igrok, /Записи Сенешаля:\n {4}за месяц дошло следов — \d+/);
       assert.match(dizayner, /\nСЛЕДЫ\n {2}за месяц: легло у носителей — \d+; не легло — \d+[\s\S]*предвестие: ударов по испытанию и по Сенешалю — \d+/);
     }

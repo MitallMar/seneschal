@@ -46,7 +46,9 @@ test("часы месяца: стык месяцев → план → три д�
   const vidy = m.zhurnal.filter((z) => z.chto.rod === "bez_kartochki").map((z) => (z.chto.rod === "bez_kartochki" ? z.chto.vid : ""));
   // после стыка — собрание: слово советников, споры, рамка; потом план (22.1)
   assert.deepEqual([vidy[0], vidy[1], vidy.at(-1)], ["start", "styk_mesyatsev", "itog_mesyatsa"]);
-  assert.ok(vidy.indexOf("replika") === 2 && vidy.indexOf("plan") > vidy.lastIndexOf("replika", vidy.indexOf("plan")), "собрание — до плана");
+  // за стыком — скрытая запись лиха: давление пересчитало ступень (И37г2); потом собрание
+  assert.equal(vidy[2], "likho");
+  assert.ok(vidy.indexOf("replika") === 3 && vidy.indexOf("plan") > vidy.lastIndexOf("replika", vidy.indexOf("plan")), "собрание — до плана");
   assert.equal(zapis(m, k.plan.zapis).reshal.kto, "igrok");
   // план автомата: три дела; смотр по ледоходу — в декаду жетона, со старшим воспитанником; за главного — ключница
   assert.equal(k.plan.dela.length, 3);

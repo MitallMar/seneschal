@@ -17,11 +17,12 @@ import { TOKEN_WORDS, tokenDef } from "../../data/marka/tokens";
 import { sostoyanieSlovo } from "./derive";
 import { BALANCE as B } from "../balance";
 import { chelovek, poraOf, schyotKogda, seatOf, type Marka, type PersonId, type Zheton } from "./state";
-import { dorozhka, naLgote, poDokladu, postSlovo, rukiText, slavaVidno, slovoDerevniText, vekhi, zapasText, zhiloy, type Vekha } from "./derive";
+import { dorozhka, naLgote, poDokladu, postSlovo, pustyeIzby, rukiText, slavaVidno, slovoDerevniText, vekhi, zapasText, zhiloy, type Vekha } from "./derive";
 
 // Фишка в гнезде места: человек и чем он здесь — ведёт место, мастер, свой человек Сенешаля, сам Сенешаль, гость.
 export interface Fishka { stroka: number; kto: PersonId; imya: string; rol: string }
-export interface DerevnyaStola { stroka: number; dvorov: number; naLgote: number; pustykh: number; slovo: string; ukrytie: string; ruki: string; doverie: string | null }
+// uOkolitsy — сколько семей волны пришлых ждёт у околицы этой деревни (И37г2).
+export interface DerevnyaStola { stroka: number; dvorov: number; naLgote: number; pustykh: number; slovo: string; ukrytie: string; ruki: string; doverie: string | null; uOkolitsy: number }
 export interface MestoStola {
   stroka: 3; id: DeckPlace; name: string; stupen: PlaceStep; stupenSlovo: string; dolya: PlaceShare; ugroza: string[];
   raboty: { id: string; name: string; sdelano: number }[]; novoe: string[]; osveshcheno: boolean; gnezdoLikha: boolean;
@@ -37,7 +38,7 @@ export interface StolModel {
   storony: { stroka: 14; id: SideId; name: string; doverie: string | null }[];
   sily: { stroka: 23; sila: string; shkaly: { name: string; stupen: string }[] }[];
   khozyaystvo: { stroka: 26; khleb: string; seno: string; serebro: number; myod: number; vosk: number; shkury: number; lesnoe: number };
-  kromka: { stroka: 17; natisk: string };
+  kromka: { stroka: 17; natisk: string; dolgKazny: number };
   likho: { stroka: 23; stupen: string; gnyozda: DeckPlace[] };
   slava: { stroka: 31; frazy: string[] };
   ochered: { stroka: 28; id: number; card?: string; zhdyot: boolean }[];
@@ -55,8 +56,9 @@ const zhetonStola = (m: Marka, z: Zheton): ZhetonStola => ({
 function derevnyaStola(m: Marka, d: Derevnya): DerevnyaStola {
   const dvory = m.dvory.filter((x) => x.derevnya === d);
   return {
-    stroka: 4, dvorov: dvory.filter(zhiloy).length, naLgote: dvory.filter((x) => zhiloy(x) && naLgote(m, x)).length, pustykh: dvory.filter((x) => !zhiloy(x)).length,
-    slovo: slovoDerevniText(m, d), ukrytie: UKRYTIE[m.kromka.ukrytie[d]], ruki: rukiText(m, d), doverie: trust(m.storony[d]),
+    stroka: 4, dvorov: dvory.filter(zhiloy).length, naLgote: dvory.filter((x) => zhiloy(x) && naLgote(m, x)).length, pustykh: pustyeIzby(m, d).length,
+    slovo: slovoDerevniText(m, d), ukrytie: `${UKRYTIE[m.kromka.ukrytie[d]]}${m.kromka.tynGniyot?.includes(d) ? " (подгнил)" : ""}`, ruki: rukiText(m, d), doverie: trust(m.storony[d]),
+    uOkolitsy: m.gosti.filter((g) => g.rod === "volna" && g.gde === d).length,
   };
 }
 // Кто стоит фишкой в гнезде места: ведущие, свои люди Сенешаля по месту службы, гости и сам Сенешаль.
@@ -98,7 +100,7 @@ export function stolModel(m: Marka): StolModel {
       stroka: 26, khleb: zapasText(m, "khleb", true), seno: zapasText(m, "seno", true), serebro: poDokladu(m, "serebro"),
       myod: poDokladu(m, "myod"), vosk: poDokladu(m, "vosk"), shkury: poDokladu(m, "shkury"), lesnoe: poDokladu(m, "lesnoe"),
     },
-    kromka: { stroka: 17, natisk: STATE_WORDS.natisk[m.kromka.natisk] },
+    kromka: { stroka: 17, natisk: STATE_WORDS.natisk[m.kromka.natisk], dolgKazny: m.kromka.dolgKazny },
     likho: { stroka: 23, stupen: STATE_WORDS.likho[m.zapisi.likho.stupen], gnyozda: [...m.zapisi.likho.gnyozda] },
     slava: { stroka: 31, frazy: slavaVidno(m) },
     ochered: m.stol.map((d) => ({ stroka: 28, id: d.id, ...(d.card ? { card: d.card } : {}), zhdyot: d.zhdyot })),

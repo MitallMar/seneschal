@@ -36,6 +36,7 @@ import { avtoritetHod } from "./avtoritet";
 import { konKSmotru, primeritSeychas, sorvatZheton, zakrytZheton } from "./zhetony";
 import { rabotaIskhoda, rabotaZhetona, zanyatRuki } from "./mesta";
 import { myodNaTorgu, utochnitSpryatannoe, vkladVPodat } from "./khozyaystvo";
+import { dvinutLikho } from "./likho";
 
 // О ком и где исход: карточка, люди на ролях, место и деревня события, кто решал; khozyain — у кого нить и кому карточка даёт черту; podkhod — приём в разговоре (9.4).
 // sdelal — у отложенного исхода: кто решал тогда, когда исход отложили, — добро и обиду помнят ему, хотя сейчас не решает никто (И37б: 145, «Открыть при людях»).
@@ -326,9 +327,8 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   }
   out.push(...otnosheniya(m, o, ctx, s));
   if (o.likho) {
-    m.likho.ochki += o.likho;
-    if (Math.abs(m.likho.ochki) >= M.likhoPorog) { m.likho.stupen = clamp(m.likho.stupen + Math.sign(m.likho.ochki), 0, 3); m.likho.ochki = 0; }
-    out.push({ stroka: 16, text: `лихо ${o.likho > 0 ? "растёт" : "падает"}` });
+    const stalo = dvinutLikho(m, o.likho);
+    out.push({ stroka: 16, text: `лихо ${o.likho > 0 ? "растёт" : "падает"}${stalo ? ` — «${stalo}»` : ""}` });
   }
   if (o.nit) {
     const u = (o.nit.u ? ktoIz(m, o.nit.u, ctx)[0] : undefined) ?? ctx.glavnyy;

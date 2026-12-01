@@ -10,8 +10,11 @@ import { FAME } from "../../data/marka/sides";
 import { TOKEN_STATES } from "../../data/marka/tokens";
 import { PLACE_STEPS } from "../../data/marka/places";
 import { BALANCE as B } from "../balance";
+import type { GdeDvor } from "../../data/marka/davleniya";
+import { Rng } from "../rng";
 import {
-  MESYATSEV, chelovek, poraOf, schyotKogda, vozrast, zdes, zhiv, type Dvor, type Kogda, type Marka, type Person, type Seat, type Spryatano, type Zapas, type Zheton,
+  DEKAD, MESYATSEV, OTREZKOV, chelovek, poraOf, schyotKogda, vozrast, zdes, zhiv, type Dvor, type Kogda, type Marka, type Person, type Seat, type Spryatano, type Zapas,
+  type Zheton,
 } from "./state";
 
 // ---------- календарь ----------
@@ -51,11 +54,22 @@ export const rukiDvora = (m: Marka, d: Dvor): number => vDome(m, d).filter((p) =
 export const zhiloy = (d: Dvor): boolean => !d.pust && d.slovo !== "ushyol";
 export const zhilyeDvory = (m: Marka, derevnya?: Derevnya): Dvor[] => m.dvory.filter((d) => zhiloy(d) && (!derevnya || d.derevnya === derevnya));
 export const naLgote = (m: Marka, d: Dvor): boolean => d.lgotaDo !== undefined && d.lgotaDo > m.vremya.god;
-// Слово деревни — номер слова в STATE_WORDS.derevnya: сводка по её дворам (naselenie.md, 1.2). Уходят — хоть один двор ушёл в этом месяце.
+// Пустые избы (naselenie.md, 1.4): двор ушёл, изба осталась владетелю — пока её не занял новый двор.
+export const pustyeIzby = (m: Marka, derevnya?: Derevnya): Dvor[] => m.dvory.filter((d) => (d.pust || d.slovo === "ushyol") && !d.zanyal && (!derevnya || d.derevnya === derevnya));
+// Земля под новый двор (naselenie.md, 2.4): пока жилых дворов меньше, чем кормит земля двух деревень; дальше — выселок.
+export const estZemlya = (m: Marka): boolean => zhilyeDvory(m).length < B.marka.dvoryZemli;
+// Где двор стоит — у реки, на краю или в середине (И37г2): выводится из семени партии и двора, не хранится. У реки — только в нижней деревне, у брода.
+export function gdeStoit(m: Marka, d: Dvor): GdeDvor {
+  const r = new Rng(`${m.semya}/двор стоит/${d.id}`).next(), uReki = d.derevnya === "nizhnyaya" ? B.marka.dvorURekiDolya : 0;
+  return r < uReki ? "u_reki" : r < uReki + B.marka.dvorNaKrayuDolya ? "na_krayu" : "v_seredine";
+}
+// Двор снялся недавно: меньше месяца назад.
+const ushyolNedavno = (m: Marka, d: Dvor): boolean => !!d.ushyol && schyotKogda(m.vremya) - schyotKogda(d.ushyol) < DEKAD * OTREZKOV;
+// Слово деревни — номер слова в STATE_WORDS.derevnya: сводка по её дворам (naselenie.md, 1.2). Уходят — хоть один двор ушёл за последний месяц.
 export function slovoDerevni(m: Marka, derevnya: Derevnya): number {
-  const vse = m.dvory.filter((d) => d.derevnya === derevnya && !d.pust), n = Math.max(1, vse.length);
+  const svoi = m.dvory.filter((d) => d.derevnya === derevnya), vse = svoi.filter((d) => !d.pust), n = Math.max(1, vse.length);
   const dolya = (slova: Dvor["slovo"][]) => vse.filter((d) => slova.includes(d.slovo)).length / n;
-  if (vse.some((d) => d.slovo === "ushyol")) return 3;
+  if (vse.some((d) => d.slovo === "ushyol") || svoi.some((d) => ushyolNedavno(m, d))) return 3;
   if (dolya(["sobiraetsya"]) >= B.marka.derevnyaSobirayutsya) return 2;
   return dolya(["vorchit", "sobiraetsya"]) >= B.marka.derevnyaVorchat ? 1 : 0;
 }
@@ -77,7 +91,9 @@ export function rukiDerevni(m: Marka, derevnya: Derevnya, naMesyats?: { god: num
   const vsego = zhilyeDvory(m, derevnya).reduce((s, d) => s + rukiDvora(m, d), 0), pora = naMesyats ? GOD[naMesyats.mesyats - 1] : poraSeychas(m);
   // крепкая пашня просит больше рук в сев и жатву (И37г1ж): земли больше — больше пахать и жать; эти руки заняты своим полем
   const pashnya = m.mesta.pashnya.stupen === "krepko" && (pora === "sev" || pora === "zhatva") ? B.marka.pashnyaKrepkoRuk : 0;
-  const bylo = Math.round(vsego * (STRADA.includes(pora) ? B.marka.rukiVStradu : B.marka.rukiVneStrady)), zanyato = rukiZanyato(m, derevnya, naMesyats) + pashnya;
+  // твёрдая рука (likho.md, 7): руки деревни уходят в дозоры (И37г2)
+  const dozory = m.likho.ruka === "tvyordaya" ? B.marka.rukaTvyordayaRuk : 0;
+  const bylo = Math.round(vsego * (STRADA.includes(pora) ? B.marka.rukiVStradu : B.marka.rukiVneStrady)), zanyato = rukiZanyato(m, derevnya, naMesyats) + pashnya + dozory;
   const svobodnykh = Math.max(0, bylo - zanyato);
   return { vsego, svobodnykh, slovo: svobodnykh >= B.marka.rukiEst ? 0 : svobodnykh >= B.marka.rukiVprityk ? 1 : 2, nekhvatka: Math.max(0, zanyato - bylo) };
 }

@@ -102,7 +102,7 @@ test("всякое условие — из словаря: поводы карт
   assert.deepEqual(idle, ["chelovek.zhelanie", "likho.gnezdo"]);
   const third = new Set(THIRD.flatMap(cardConds).map((c) => `${c.rod}.${c.chto}`));
   for (const q of ["mesto.molva", "dvor.volna", "seneschal.zapis", "seneschal.ushi", "zheton.sorvan"]) assert.ok(third.has(q) && !deck.some((c) => `${c.rod}.${c.chto}` === q), q);
-  assert.equal(Object.values(COND_CHTO).reduce((n, m) => n + Object.keys(m).length, 0), 97); // 97-й — «в записях о роли навет» (И37б)
+  assert.equal(Object.values(COND_CHTO).reduce((n, m) => n + Object.keys(m).length, 0), 98); // 97-й — «в записях о роли навет» (И37б); 98-й — «есть земля под новый двор» (И37г2)
 });
 
 test("повод каждой карточки — условиями словаря; у события без повода — «время, место и роли» и то, что вынуто из завязки", () => {
@@ -624,7 +624,7 @@ test("третья пачка: срок или сезон назван у каж
   // срез «Один месяц» стоит на ледоходе: в него попадают все тринадцать карточек 150–162
   const vLedokhod = (c: DeckCard) => c.when === "ledokhod" || flatConds(c.usl).some((x) => x.chto === "mesyatsy" && x.mesyatsy!.includes("ledokhod"));
   assert.deepEqual(nums(THIRD.filter((c) => c.n >= 150 && !vLedokhod(c))), []);
-  assert.deepEqual([THIRD.reduce((s, c) => s + c.usl.length, 0), THIRD.reduce((s, c) => s + flatConds(c.usl).length, 0), THIRD.flatMap(cardConds).length], [45, 63, 85]); // 85-е — вес у 158 «Знамение»: реже, когда колокол стянут обручем (173)
+  assert.deepEqual([THIRD.reduce((s, c) => s + c.usl.length, 0), THIRD.reduce((s, c) => s + flatConds(c.usl).length, 0), THIRD.flatMap(cardConds).length], [45, 64, 86]); // 85-е — вес у 158 «Знамение»: реже, когда колокол стянут обручем (173); 86-е — «или земля» у 161 «У околицы» (И37г2)
   const card = (n: number) => FULL[n - 1];
   // 144 «Просит»: семь нитей на ступени просьбы — группой «или», и Сенешаль там, куда проситель дойдёт
   assert.deepEqual(card(144).usl.map((x) => ("ili" in x ? x.ili.map((y) => `${y.nit} «${y.step}»`) : `${x.rod}.${x.chto}`)), [

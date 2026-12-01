@@ -12,6 +12,7 @@ import type { OtvetNaVopros, Replika } from "./sobranie";
 import type { OtvetORukakh } from "./velit";
 import type { SporItog } from "./spor";
 import type { KhronikaKhozyaystva } from "./khozyaystvo";
+import type { KhronikaDvorov } from "./dvory";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
 import { postSlovo } from "./derive";
 
@@ -26,8 +27,10 @@ export type Itog = "igrok" | "sami" | "na_stol" | "ne_soshlis" | "mimo";
 export interface Razygrano { ev: Sobytie; itog: Itog; zapis: Ref; vOkne: boolean; vybran: boolean; slova?: { i: number; slovo: SlovoVarianta; tyaga: number }[]; podkhod?: Approach }
 // Отрезок: где Сенешаль и чем занят; что показало окно; что разыгралось; строки без выбора (ядро дела, отклик) — записями журнала; заметки сборщика.
 // sledy — следы, что на отрезке легли у носителей или не легли (номера в описи); doshlo — что дошло до Сенешаля (И37б).
+// davleniya — записи без карточки, что на отрезке положили давления (И37г2): набег с кромки, голова в книгу головных.
 export interface KhronikaOtrezka {
   kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; sborshchik: string[]; tikho: boolean; sledy: number[]; doshlo: number[];
+  davleniya: Ref[];
 }
 // sledy и pogasli — следы стыка декады: что легло от нитей и болтунов и что погасло невзятым.
 // osmotr — что Сенешаль велел на месте в деле «Осмотр работ» (И37г1д)
@@ -41,13 +44,19 @@ export interface KhronikaZnaniya {
 // Собрание совета (И37в): слово советников; споры, что решены при всех; споры, где участники сошлись сами; вопросы права; правка рамки.
 // obyavleno — сколько раз участники сошлись сами и объявили итог: согласие — в soshlis, перерешённое — в spory с ответом «перерешил» (И37в2).
 // byl — собрание было: Сенешаль не в отлучке; zhdut — споров в очереди, что на это собрание не поместились.
-export interface KhronikaSobraniya { byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number; ruki?: OtvetORukakh[]; raboty?: Ref }
+// ruka — Сенешаль сменил руку против лиха (И37г2).
+export interface KhronikaSobraniya {
+  byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number; ruki?: OtvetORukakh[]; raboty?: Ref;
+  ruka?: Ref;
+}
 // vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
 // mesta — что случилось с местами в конце месяца: недосмотр, беда погоды, ведущий сам поставил работу; khozyaystvo — запись прихода и расхода (И37г1).
 export interface KhronikaMesyatsa {
   god: number; mesyats: number; styk: Ref[]; plan: { zapis: Ref; dela: PlanDela[]; zaGlavnogo?: PersonId }; dekady: KhronikaDekady[];
   stol: Razygrano[]; zhdutStola: number; konets: Ref[]; byudzhet: Ritm["mesyats"]; tikhiy: boolean; zametki: string[]; znanie: KhronikaZnaniya;
   sobranie: KhronikaSobraniya; vKontse: Ref[]; avtoritetBylo: number; mesta: Ref[]; khozyaystvo?: KhronikaKhozyaystva;
+  // давления и дворы (И37г2): davleniya — скрытые записи стыка месяцев: лихо пересчитало ступень; dvory — что случилось с дворами в конце месяца
+  davleniya: Ref[]; dvory?: KhronikaDvorov;
 }
 
 // ---------- слова для текста и журнала ----------

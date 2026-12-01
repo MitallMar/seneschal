@@ -35,7 +35,7 @@ test("на каждый вопрос каждого рода есть ответ
     voprosov++;
   }
   assert.equal(COND_RODS.length, 19);
-  assert.equal(voprosov, 97); // 97-й — «в записях о роли навет» (И37б)
+  assert.equal(voprosov, 98); // 97-й — «в записях о роли навет» (И37б); 98-й — «есть земля под новый двор» (И37г2)
 });
 
 test("все условия колоды, нитей и тем собрания вычисляются на старте; «нет» переворачивает ответ", () => {
@@ -85,6 +85,8 @@ const PROBY: Proba[] = [
   }, () => ({ card: card(72).id })],
   ["dvor", () => u.dvor("sobiraetsya_uyti"), true, (m) => { for (const d of m.dvory) d.slovo = "derzhitsya"; }],
   ["dvor", () => u.dvor("pust", { n: 2 }), false, (m) => { m.dvory[5].pust = true; m.dvory[6].slovo = "ushyol"; }],
+  // земля под новый двор (И37г2): пока жилых дворов меньше, чем кормит земля двух деревень
+  ["dvor", () => u.dvor("zemlya"), true, (m) => { B.marka.dvoryZemli = m.dvory.length; }],
   ["derevnya", () => u.derevnya("slovo", { slovo: "ворчат" }), false, (m) => { for (const d of m.dvory.slice(0, 12)) d.slovo = "vorchit"; }, () => ({ derevnya: "nizhnyaya" })],
   ["khozyaystvo", () => u.khozyaystvo("khleb", { slovo: "хватит" }), false, (m) => { m.khozyaystvo.khleb *= 2; }],
   ["khozyaystvo", () => u.khozyaystvo("ruki", { slovo: "конные" }), false, (m) => { Object.values(m.lyudi).filter((p) => p.sluzhba === "служилый")[1].kon = true; }],

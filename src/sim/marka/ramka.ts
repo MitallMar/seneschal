@@ -9,7 +9,7 @@ import { NAKAZY, PRAVA, PRAVO_STEPS, pravoDef, type NakazId, type PravoId, type 
 import { pravoKartochki } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
 import { round1 } from "../util";
-import { chelovek, cherezMesyatsev, seatOf, zhiv, type Marka, type PersonId, type Ref, type Zapis, type Zheton } from "./state";
+import { chelovek, cherezMesyatsev, seatOf, zhiv, type Marka, type PersonId, type Ref, type Ruka, type Zapis, type Zheton } from "./state";
 import { zapis, zapisat } from "./journal";
 import { polyus, portretOf } from "./people";
 import { isNotable } from "../portrait";
@@ -35,6 +35,8 @@ export interface RamkaOtvet {
   sdvinut?: number[];
   // работы по слову Сенешаля (И37г1д): их ставит velit.ts после правки рамки — своей записью
   raboty?: { id: string; derevnya?: "nizhnyaya" | "verkhnyaya" }[];
+  // рука против лиха (И37г2; likho.md, 7): её меняет likho.ts после правки рамки — своей записью
+  ruka?: Ruka;
 }
 const pustoy = (o: RamkaOtvet): boolean => !o.nakazy?.length && !o.nadzor?.length && !o.kStolu?.length && !o.otStola?.length && !Object.keys(o.prava ?? {}).length && !o.sdvinut?.length;
 // Хозяева права — кому его правка по душе или в обиду: должности права; у старосты — оба; «каждый в своей сфере» — весь совет.

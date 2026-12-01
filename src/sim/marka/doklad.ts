@@ -21,6 +21,7 @@ import { protivNakaza } from "./weigh";
 import { dostavit, molchun, neTusklee, obshchitelen, sdvinutYasnost, zapisO } from "./sledy";
 import { ktoSlovo, poRodu } from "./events";
 import { dokladKlyuchnika } from "./khozyaystvo";
+import { VID_LIKHO, slovoDesyatnika } from "./likho";
 
 // Строка доклада: о какой записи, что сказано; pravda — как было на самом деле, если сказано иначе: её видит взгляд дизайнера.
 export interface StrokaDoklada { sled: number; zapis: Ref; text: string; pravda?: string }
@@ -207,6 +208,15 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
       const novyy = sled(kto, zapasy.zapis, { text: zapasy.text, doshyol: { ...m.vremya }, ...(zapasy.iskazhenie ? { iskazhenie: zapasy.iskazhenie, o: kto, ...chyo } : {}) });
       m.zapisi.sledy.push({ sled: novyy.id, otKogo: govorit, kogda: { ...m.vremya } });
       d.stroki.push({ sled: novyy.id, zapis: zapasy.zapis, text: zapasy.text, ...(zapasy.pravda ? { pravda: zapasy.pravda } : {}) });
+    }
+    // десятник — о порядке (likho.md, 6; И37г2): ступень лиха словом и с его пристрастием; говорит, когда слово новое. Строка сверх счёта пересказа — его служба
+    const poryadok = s.post === "desyatnik" ? slovoDesyatnika(m, bias) : null;
+    if (poryadok) {
+      const izZa = poslednyaya(m, { vid: VID_LIKHO })?.n ?? 1;
+      const chto = poryadok.stupen > m.likho.stupen ? "pribavil" as const : "poteryal" as const;
+      const novyy = sled(kto, izZa, { text: poryadok.text, doshyol: { ...m.vremya }, ...(poryadok.pravda ? { iskazhenie: { chto, detal: poryadok.pravda }, o: kto } : {}) });
+      m.zapisi.sledy.push({ sled: novyy.id, otKogo: govorit, kogda: { ...m.vremya } });
+      d.stroki.push({ sled: novyy.id, zapis: izZa, text: poryadok.text, ...(poryadok.pravda ? { pravda: poryadok.pravda } : {}) });
     }
     if (d.stroki.length || d.umolchal.length) doklady.push(d);
   }

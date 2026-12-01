@@ -5,7 +5,8 @@ import type { DealId, DeckPlace } from "../../data/deck";
 import { DEALS, PREZHNIE_NAZVANIYA } from "../../data/deck";
 import type { Approach } from "../../data/types";
 import { APPROACHES } from "../../data/portrait";
-import { seatOf, zdes, type Marka, type PersonId } from "./state";
+import { seatOf, zdes, type Marka, type PersonId, type Ruka } from "./state";
+import { RUKA_SLOVA } from "../../data/marka/davleniya";
 import { VSE_PODKHODY, izvestnyePodkhody } from "./weigh";
 import { postSlovo } from "./derive";
 import { formyTeksta, type Sobytie } from "./events";
@@ -38,7 +39,8 @@ export interface Vybory { mesyatsy: Record<number, VyboryMesyatsa>; oshibki: str
 const norm = (s: string): string => s.toLowerCase().replace(/ё/g, "е").replace(/[«»"“”.,!?]/g, "").replace(/\s+/g, " ").trim();
 const pokhozhe = (a: string, b: string): boolean => { const x = norm(a), y = norm(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x) || x.includes(y)); };
 
-const RAMKA_KLYUCHI = ["наказ", "надзор", "к столу", "от стола", "права", "сдвинуть", "работа"];
+// «рука: строгость» — рука против лиха (И37г2; likho.md, 7): вольница, тихо, строгость, твёрдая.
+const RAMKA_KLYUCHI = ["наказ", "надзор", "к столу", "от стола", "права", "сдвинуть", "работа", "рука"];
 // Разобрать файл. Строки собрания и рамки (И37в) — у VyboryMesyatsa. Остальные строки: «месяц N»; «план: дело | дело | дело» (у дела после двоеточия — место: «Объезд деревни: верхняя»); «с собой D: кто, кто»;
 // «за главного: кто»; «D.O: Название карточки = вариант; подход: слово» или «D.O: -»; «стол: Название карточки = вариант»; «проверить: кто, кто» («-» — никого). # — заметка.
 export function razobratVybory(text: string): Vybory {
@@ -212,6 +214,9 @@ export function poFaylu(v: Vybory, avtomat: Igrok): Igrok {
         } else if (x.klyuch === "работа") {
           const r = rabotaPoSlovu(x.chto);
           if (r) (out.raboty ??= []).push(r); else neSrabotalo(x.stroka, `работы «${x.chto}» в списке работ нет`);
+        } else if (x.klyuch === "рука") {
+          const ruka = (Object.entries(RUKA_SLOVA) as [Ruka, { name: string }][]).find(([, r]) => pokhozhe(r.name, x.chto))?.[0];
+          if (ruka) out.ruka = ruka; else neSrabotalo(x.stroka, `руки «${x.chto}» нет: вольница, тихо, строгость, твёрдая`);
         } else {
           const zhetony = x.chto.split(",").map((y) => vopros.mozhnoSdvinut.find((z) => pokhozhe(z.chto, y.trim()))?.id).filter((y): y is number => y !== undefined);
           if (zhetony.length) out.sdvinut = [...(out.sdvinut ?? []), ...zhetony]; else neSrabotalo(x.stroka, `жетона «${x.chto}» среди тех, о сроке которых можно просить, нет`);

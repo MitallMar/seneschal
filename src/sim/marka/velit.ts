@@ -10,7 +10,7 @@ import { pravoDef, type PravoDef } from "../../data/marka/ramka";
 import { BALANCE as B } from "../balance";
 import { chelovek, cherezMesyatsev, schyotKogda, zhiv, type Marka, type PersonId, type Rabota, type Ref } from "./state";
 import { zapisat } from "./journal";
-import { mestoRaboty, postavitRabotu, vOcheredi } from "./mesta";
+import { RABOTA_TYN, mestoRaboty, postavitRabotu, tynNuzhen, vOcheredi } from "./mesta";
 
 const mestoName = (id: DeckPlace): string => DECK_PLACES.find((p) => p.id === id)!.name;
 export const VID_VELEL = "velel_rabotu", VID_DOPLATIL = "doplatil_rabotu", VID_VOPROS_RUK = "vopros_ruk", METKA_VELEL = "Сенешаль велел", METKA_IZ_SVOEGO = "из своего";
@@ -32,6 +32,8 @@ export function nelzyaVelet(m: Marka, x: Veleno): string | null {
   // только починка: исправному месту такую работу не велят (новые борти — srez.md, 35, ответ 3)
   const ispravno = PLACE_STEPS.findIndex((p) => p.id === st.stupen) >= PLACE_STEPS.findIndex((p) => p.id === "ispravno");
   if (def.dayot.tolkoPochinka && ispravno) return `работа «${def.name}» — только починка: место «${mestoName(mesto)}» исправно`;
+  // тын у деревни, где он стоит и цел, второй раз не ставят (43.2; И37г2)
+  if (def.id === RABOTA_TYN && (mesto === "nizhnyaya" || mesto === "verkhnyaya") && !tynNuzhen(m, mesto)) return `работа «${def.name}»: тын у места «${mestoName(mesto)}» стоит и цел`;
   return null;
 }
 // Доплата из своего работе, что уже в очереди (И37г1з): веха велена, а казна её смету не тянет — Сенешаль доплачивает из кошеля, пока серебро за работу не ушло.
