@@ -136,7 +136,7 @@ function sdvinutZapas(m: Marka, chto: "khleb" | "seno", dir: 1 | -1, slovo: stri
   m.khozyaystvo[chto] = Math.max(0, bylo + dir * shag);
   return { stroka: 26, text: `${name}: «${slovo}» — ${dir > 0 ? "+" : "−"}${Math.abs(m.khozyaystvo[chto] - bylo)} ${mera}` };
 }
-function serebro(m: Marka, v: number, rng: Rng): Peremena {
+export function serebro(m: Marka, v: number, rng: Rng): Peremena {
   const M = B.marka, bolshaya = v <= -2;
   const n = bolshaya ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo), bylo = m.khozyaystvo.serebro;
   m.khozyaystvo.serebro = Math.max(0, bylo + (v > 0 ? n : -n));
@@ -206,7 +206,7 @@ export function dvinutNit(m: Marka, u: PersonId, o: { nit: ThreadId; step?: stri
   if (o.kak === "spit") { est.idyot = false; return `нить «${def.name}» у ${imya} спит`; }
   if (o.kak === "stoit") { est.dekad = 0; return `нить «${def.name}» у ${imya} стоит`; }
   est.stupen = o.kak === "vniz" ? Math.max(0, est.stupen - 1) : kuda >= 0 ? kuda : Math.min(poslednyaya, est.stupen + 1);
-  est.idyot = true; est.dekad = 0;
+  est.idyot = true; est.dekad = 0; est.shag = { ...m.vremya }; delete est.bezPovoda; delete est.uderzhali; delete est.kryuchok; delete est.prosil;
   return `нить «${def.name}» у ${imya}: «${def.steps[est.stupen].name}»`;
 }
 

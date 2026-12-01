@@ -173,7 +173,13 @@ export interface StrokaVedomosti { kogda: Kogda; v: number; chto: string; s?: Re
 
 // ---------- 20. нити: у человека — нить, ступень, идёт или спит, декад на ступени, кто держит, кто знает, откуда ----------
 export interface NitOtkuda { chto: "cherta" | "proiskhozhdenie" | "stsenariy" | "sobytie" | "likho" | "sila" | "nit"; id?: string; s?: Ref }
-export interface Nit { u: PersonId; nit: ThreadId; stupen: number; vetv?: string; idyot: boolean; dekad: number; derzhit?: PersonId; znayut: PersonId[]; otkuda: NitOtkuda }
+// Шаг нити (И37г3; niti.md, 1.3): shag — когда нить шагала в последний раз: на человека — одна ступень в месяц; bezPovoda — сколько декад подряд у ступени нет повода;
+// uderzhali — сколько раз подряд удержки перевесили; kryuchok — нить спит под крючком Сенешаля и сама не просыпается; prosil — сколько раз хозяин ходил
+// к Сенешалю с просьбой этой ступени (144). Поля появляются с первым шагом.
+export interface Nit {
+  u: PersonId; nit: ThreadId; stupen: number; vetv?: string; idyot: boolean; dekad: number; derzhit?: PersonId; znayut: PersonId[]; otkuda: NitOtkuda;
+  shag?: Kogda; bezPovoda?: number; uderzhali?: number; kryuchok?: true; prosil?: number;
+}
 
 // ---------- 21. журнал причин (svyazi.md, 5): запись на каждое событие ----------
 export type ZapisChto =

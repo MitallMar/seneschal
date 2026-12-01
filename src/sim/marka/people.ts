@@ -145,6 +145,12 @@ export function datChertu(m: Marka, id: PersonId, trait: string): BagTrait {
   if (!n.traits.includes(t)) { n.traits.push(t); n.signs = signsOf(n.nature, n.traits); n.star = businessStar(n.signs); }
   return t;
 }
+// Снять черту: развязка нити забирает её («Остепенился» — уходит «Чарка»). Признаки пересчитываются.
+export function snyatChertu(m: Marka, id: PersonId, trait: string): void {
+  const n = razvernut(m, id);
+  if (!n.traits.some((t) => t.id === trait)) return;
+  n.traits = n.traits.filter((t) => t.id !== trait); n.signs = signsOf(n.nature, n.traits); n.star = businessStar(n.signs);
+}
 // Весы человека сейчас: желания и удержки портрета с поправками весов, у которых срок не вышел (строка описи 8).
 export function vesy(m: Marka, id: PersonId): { wants: Record<Want, number>; holds: Record<Hold, number> } {
   const por = portretOf(m, id), wants = { ...por.wants }, holds = { ...por.holds };

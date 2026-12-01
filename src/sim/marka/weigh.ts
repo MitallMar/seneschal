@@ -46,7 +46,7 @@ export function uderzhka(m: Marka, id: PersonId, h: Hold, ctx: VesyCtx = {}): nu
   return h === "strakh" && podPrismotrom(m, id, ctx.mesto) ? v + B.marka.prismotrStrakh : v;
 }
 // Вклад метки «кому по душе» (9.1): полюс признака — признак ÷ 2,5 (делитель портрета, ручка natura.portrait.divisor); желание и удержка — их величина; «основа» — у Сенешаля его черта, у остальных — вполсилы от терпения и порядка.
-function vkladMetki(m: Marka, id: PersonId, like: CardLike, ctx: VesyCtx): Gira {
+export function vkladMetki(m: Marka, id: PersonId, like: CardLike, ctx: VesyCtx): Gira {
   const signs = razvernut(m, id).signs;
   if (like === "osnova") {
     if (id === m.seneschal.kto) return { chto: "основа", v: estCherta(chelovek(m, id), "krepkaya_osnova") ? 1 : 0 };
