@@ -473,7 +473,8 @@ test("очередь работ: работа встаёт в очередь м�
   const zapisi = stykRabot(m).map((n) => zapis(m, n));
   assert.deepEqual(zapisi.map((z) => z.text), ["работа начата: тын у деревни (верхняя деревня у опушки) — рук 6", "работа сделана: тын у деревни (верхняя деревня у опушки)"]);
   assert.ok(m.khozyaystvo.serebro <= 100 - M.trataOt && m.khozyaystvo.serebro >= 100 - M.trataDo, "серебро за работу ушло разом");
-  assert.deepEqual([m.kromka.ukrytie.verkhnyaya, zapisi[1].izmenilos.map((x) => x.stroka)], ["tyn_i_yamy", [3, 17]]);
+  // новый тын — ещё и слава «здесь от зверя прячут» (И37г2): строка 31
+  assert.deepEqual([m.kromka.ukrytie.verkhnyaya, zapisi[1].izmenilos.map((x) => x.stroka)], ["tyn_i_yamy", [3, 17, 31]]);
   // работа, что держит место, возвращает его к «исправно», а выше не поднимает
   m.mesta.zamok.stupen = "zapushcheno";
   assert.match(rabotaSdelana(m, "zamok", postavitRabotu(m, "pochinka_tyna_zamka", { velel: s }).r, s).map((x) => x.text).join(" | "), /место «замок» — исправно/);
@@ -681,6 +682,8 @@ test("автомат велит работу: веху — по смете, из
   const m = rovno(startMarka("ледоход")), kh = m.khozyaystvo, bortnik = vedushchiy(m, "borti")!, podat = zheton(m, "podat");
   const bogato = (): void => { kh.serebro = 5000; }, bedno = (): void => { kh.serebro = 0; };
   m.mesta.chasovnya.stupen = "krepko"; m.mesta.zamok.stupen = "krepko"; kh.spryatano = []; m.koshel = 0;
+  // тын у верхней стоит: укрытие деревни автомат велит раньше починки — это правило проверяет test/marka-davleniya.test.ts
+  m.kromka.ukrytie.verkhnyaya = "tyn";
   // смета известна до веления, в границах «траты» и «большой траты», и не меняется; работа без серебра — ноль
   const plotina = smeta(m, "plotina"), ostrog = smeta(m, "ostrog");
   assert.ok(plotina >= M.trataOt && plotina <= M.trataDo && ostrog >= M.bolshayaTrataOt && ostrog <= M.bolshayaTrataDo);

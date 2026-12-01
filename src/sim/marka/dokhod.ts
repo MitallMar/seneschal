@@ -9,12 +9,15 @@ import { BALANCE as B } from "../balance";
 import { isNotable, portrait, strengthWord } from "../portrait";
 import type { Want } from "../../data/types";
 import { placeDef } from "../../data/marka/places";
+import { LIKHO_POTOKI, RUKA_SLOVA } from "../../data/marka/davleniya";
+import { STATE_WORDS } from "../../data/conditions";
 import { round1 } from "../util";
 import { MESYATSEV, chelovek, schyotKogda, seat, zdes, zhiv, type Marka, type PersonId, type Zapas, type Zheton } from "./state";
 import {
   DOBRO_K_TORGU, edokiZamka, estZhrets, golovZamka, iz, mesyatsevDoSroka, naLgote, nuzhda, poDokladu, rukiDerevni, skolko, smotr, srokZhetona, tsena, zhetonLezhit, zhilyeDvory,
 } from "./derive";
 
+const LIKHIE_LYUDI = STATE_WORDS.likho.indexOf("лихие люди");
 // ---------- почерк ведущего (39.3) ----------
 // С огоньком, как велено или без огонька: доводы «за» и «против» считаются по одному. За — верность крепка, порядок в натуре, место освещено делом Сенешаля;
 // против — верность слаба, помнит обиду на Сенешаля, порядка не любит, слёг; желания: «место» и «деньги» при месте, что кормит, — за, «покой» — против. Ведущего нет — без огонька. У кого натура ещё не развёрнута, судят по верности и месту.
@@ -101,18 +104,25 @@ export function prikhodMesyatsa(m: Marka, mesyats: number, prognoz = false): Str
       v = baza * o.v;
       for (const s of o.pochemu) pochemu.add(s);
     }
-    out.push({ id: p.id, name: p.name, chto: p.chto, v: okruglit(p.chto, v * pogoda.v), pochemu: [...pochemu] });
+    // «лихие люди» — купцы объезжают марку: мыто и сбор тощают (likho.md, 8; И37г2)
+    const likhie = m.likho.stupen >= LIKHIE_LYUDI && LIKHO_POTOKI.includes(p.id);
+    if (likhie) pochemu.add("лихие люди: купцы объезжают");
+    out.push({ id: p.id, name: p.name, chto: p.chto, v: okruglit(p.chto, v * pogoda.v * (likhie ? B.marka.likhoTorg : 1)), pochemu: [...pochemu] });
   }
   return out.filter((x) => x.v > 0);
 }
 // Кто на жалованье владения: служилые и те, кого замок кормит серебром (ловчий — svyazi.md, 43.4).
 export const naZhalovanye = (m: Marka): number => zdes(m).filter((p) => p.sluzhba === "служилый" || p.zhalovanye).length;
+// Рука против лиха (likho.md, 7): при строгости и твёрдой руке стража дороже — жалованье множится (И37г2).
+export const strazhaDorozhe = (m: Marka): number => (m.likho.ruka === "strogost" ? B.marka.rukaStrogostStrazha : m.likho.ruka === "tvyordaya" ? B.marka.rukaTvyordayaStrazha : 1);
 // Расход месяца года: прокорм замка, сено в стойловый месяц, жалованье.
 export function raskhodMesyatsa(m: Marka, mesyats: number): StrokaKhozyaystva[] {
   const M = B.marka, skolko: Record<RaskhodId, number> = {
-    prokorm: edokiZamka(m).length * M.khlebNaEdoka, stoylo: STOYLO.includes(GOD[mesyats - 1]) ? golovZamka(m) * M.senoNaGolovu : 0, zhalovanye: naZhalovanye(m) * M.zhalovanyeMesyats,
+    prokorm: edokiZamka(m).length * M.khlebNaEdoka, stoylo: STOYLO.includes(GOD[mesyats - 1]) ? golovZamka(m) * M.senoNaGolovu : 0,
+    zhalovanye: naZhalovanye(m) * M.zhalovanyeMesyats * strazhaDorozhe(m),
   };
-  return RASKHODY.map((r) => ({ id: r.id, name: r.name, chto: r.chto, v: okruglit(r.chto, skolko[r.id]), pochemu: [] })).filter((x) => x.v > 0);
+  const pochemu = (id: RaskhodId): string[] => (id === "zhalovanye" && strazhaDorozhe(m) !== 1 ? [`рука — ${RUKA_SLOVA[m.likho.ruka].name}: стража дороже`] : []);
+  return RASKHODY.map((r) => ({ id: r.id, name: r.name, chto: r.chto, v: okruglit(r.chto, skolko[r.id]), pochemu: pochemu(r.id) })).filter((x) => x.v > 0);
 }
 export const strokaText = (x: StrokaKhozyaystva): string =>
   `${x.name} — ${String(x.v).replace(".", ",")} ${POTOK_MERY[x.chto].mera}${x.pochemu.length ? ` (${x.pochemu.join("; ")})` : ""}`;

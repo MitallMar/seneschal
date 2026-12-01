@@ -62,9 +62,12 @@ export type DvorSlovo = "derzhitsya" | "vorchit" | "sobiraetsya" | "ushyol";
 export const DVOR_SLOVA: DvorSlovo[] = ["derzhitsya", "vorchit", "sobiraetsya", "ushyol"];
 export interface Dolg { komu: PersonId; chto: string; monet: number }
 // Руки и рты считаются по людям дома. lgotaDo — год акта, в котором льгота кончается; prichiny — причины ухода (VOICE_REASONS); pust — изба стоит пустой.
+// Давления и дворы (И37г2): sobiraetsyaS — с какого момента двор собирается уйти: по нему считается срок до «Просит» и до ухода; ushyol — когда двор снялся:
+// месяц после этого деревня зовётся «уходят»; zanyal — пустую избу занял новый двор (naselenie.md, 1.4): в счёт пустых изб она больше не идёт.
+// Поля появляются с первым использованием.
 export interface Dvor {
   id: DvorId; derevnya: Derevnya; glava?: PersonId; lyudi: PersonId[]; dostatok: Dostatok; lgotaDo?: number; ssuda?: string[]; dolgi: Dolg[];
-  slovo: DvorSlovo; prichiny: string[]; nuzhdy: string[]; pust?: true;
+  slovo: DvorSlovo; prichiny: string[]; nuzhdy: string[]; pust?: true; sobiraetsyaS?: Kogda; ushyol?: Kogda; zanyal?: DvorId;
 }
 
 // ---------- 6–7. люди: у всех — зерно, возраст, двор, родство, происхождение, здоровье, круг; у развёрнутых — натура ----------
@@ -137,7 +140,8 @@ export type Ruka = "volnitsa" | "tikho" | "strogost" | "tvyordaya";
 export const RUKA_NAMES: Record<Ruka, string> = { volnitsa: "вольница", tikho: "тихо", strogost: "строгость", tvyordaya: "твёрдая рука" };
 // stupen — номер слова в STATE_WORDS.likho: тихо, шалят, воруют, лихие люди.
 // ochki — мелкий счёт под ступенью: исход карточки двигает его на шаг, а ступень — когда счёт дошёл до порога (ручка marka.likhoPorog).
-export interface Likho { stupen: number; ruka: Ruka; zapas: number; ochki: number; gnyozda: DeckPlace[]; litsa: { rol: HolderRole; kto: PersonId }[] }
+// bezPrismotra — сколько месяцев подряд место, где лихо может свить гнездо (корчма), стоит без присмотра (И37г2); поле появляется с первым таким месяцем.
+export interface Likho { stupen: number; ruka: Ruka; zapas: number; ochki: number; gnyozda: DeckPlace[]; litsa: { rol: HolderRole; kto: PersonId }[]; bezPrismotra?: number }
 
 // ---------- 17. кромка: натиск, укрытие каждой деревни, книга головных ----------
 export type Ukrytie = "net" | "tyn" | "tyn_i_yamy" | "ostrog";
@@ -145,7 +149,8 @@ export const UKRYTIYA: { id: Ukrytie; name: string }[] = [
   { id: "net", name: "нет" }, { id: "tyn", name: "тын" }, { id: "tyn_i_yamy", name: "тын и ямы" }, { id: "ostrog", name: "острог или храм-убежище" },
 ];
 // natisk — номер слова в STATE_WORDS.natisk. zver — зверь сдвинулся к деревне до срока (43.3). Головы пишутся записями журнала; здесь — долг казны по головным.
-export interface Kromka { natisk: number; ukrytie: Record<Derevnya, Ukrytie>; dolgKazny: number; zver: { derevnya: Derevnya; do: Kogda; s?: Ref }[] }
+// tynGniyot — у каких деревень тын подгнил (43.2; И37г2): без починки через год упадёт; поле появляется с первым подгнившим тыном.
+export interface Kromka { natisk: number; ukrytie: Record<Derevnya, Ukrytie>; dolgKazny: number; zver: { derevnya: Derevnya; do: Kogda; s?: Ref }[]; tynGniyot?: Derevnya[] }
 
 // ---------- 18. жетоны (svyazi.md, 32.1) ----------
 // komu — сторона, сила, гость, сам Сенешаль или человек. srok — год и пора календаря, где важно — декада; kak — срок по слову жетона:
@@ -201,7 +206,8 @@ export interface Zapis {
 // gde — у молвы: куда она уже дошла (13.5); nositel.mesto — где родилась. pereskaz — дошёл через второго своего человека: на шаг смутнее.
 // poTeme — меру беды в строке доклада назвало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно; iGlavnoe — в той же строке сработало и главное (И37б3).
 // pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
-export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad" | "khozyaystvo";
+// «davlenie» — след давления и дворов (И37г2): что слышно на ступени лиха, двор заговорил об уходе.
+export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad" | "khozyaystvo" | "davlenie";
 export interface Sled {
   id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
   kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
@@ -227,7 +233,8 @@ export interface Zapisi {
   lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true; poTeme?: BiasTheme[]; vstrechi?: number; zamknulsyaDo?: Kogda }>;
   mesta: Partial<Record<DeckPlace, Kogda>>;
   sily: Record<string, { stupen: string; kogda: Kogda }>;
-  likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda };
+  // doklad — что о лихе в последний раз сказал десятник (И37г2): то же слово он не повторяет; поле появляется с первым его словом
+  likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda; doklad?: number };
 }
 
 // ---------- 24. тайны Сенешаля: что это и кто знает; monet — сколько серебра умолчано ----------

@@ -20,7 +20,7 @@ import {
 } from "./state";
 import { bylo, byloRanshe, zapis, type Bylo } from "./journal";
 import { estCherta, polyus, portretOf, rodnya, rodstvo } from "./people";
-import { estZhrets, naLgote, poraSeychas, rukiDerevni, slovoDerevni, smotr, srokBlizko, vekhi, zapasSlovo, zhetonLezhit } from "./derive";
+import { estZemlya, estZhrets, naLgote, poraSeychas, pustyeIzby, rukiDerevni, slovoDerevni, smotr, srokBlizko, vekhi, zapasSlovo, zhetonLezhit } from "./derive";
 import { podatnyy, primerit } from "./dokhod";
 import { derevnyaOf, naRoli, type RoleCtx } from "./roles";
 import { molvaNa } from "./sledy";
@@ -196,12 +196,14 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
   },
   dvor: {
     sobiraetsya_uyti: (m, a, c) => dvoryOf(m, a, c).some((d) => d.slovo === "sobiraetsya"),
-    pust: (m, a) => m.dvory.filter((d) => d.pust || d.slovo === "ushyol").length >= (a.n ?? 1),
+    pust: (m, a) => pustyeIzby(m).length >= (a.n ?? 1),
+    zemlya: (m) => estZemlya(m),
     na_lgote: (m, a, c) => dvoryOf(m, a, c).some((d) => naLgote(m, d)),
     ushyol: (m, a, c) => dvoryOf(m, a, c).some((d) => d.slovo === "ushyol") || (oKom(m, a, c) ?? []).some((p) => p.net?.chto === "ushyol"),
     dolg: (m, a, c) => dvoryOf(m, a, c).some((d) => d.dolgi.length > 0 || !!d.ssuda),
     nuzhda: (m, a, c) => dvoryOf(m, a, c).some((d) => d.nuzhdy.length > 0),
-    volna: (m) => m.gosti.some((g) => g.rod === "volna"),
+    // у ворот стоят семьи; роль названа — она из волны: человек на роли ждёт у околицы (И37г2)
+    volna: (m, a, c) => { const lyudi = a.rol && c.roli?.[a.rol] ? c.roli[a.rol] : null; return m.gosti.some((g) => g.rod === "volna" && (!lyudi || lyudi.includes(g.kto))); },
   },
   derevnya: {
     slovo: (m, a, c) => derevniOf(a, c).some((d) => slovo(STATE_WORDS.derevnya, slovoDerevni(m, d), a, 1)),

@@ -1,6 +1,9 @@
 // Сводка старта текстом (задача И36): по описи первого дня — места и ступени, дворы и слова деревень, совет словами портрета, свои уши,
 // дорожка с жетонами, стороны, хозяйство словами. Это взгляд дизайнера: видно и скрытое — нити, ядра, тайна. Команда — npm run marka -- семя.
 // Сводка только читает состояние; люди, которых она называет подробно, развёрнуты генератором старта.
+import { ZASHCHITY } from "../../data/marka/davleniya";
+import { zashchity } from "./kromka";
+import { chashiLikha } from "./likho";
 import { CARD_WHEN, DECK_PLACES } from "../../data/deck";
 import { STATE_WORDS } from "../../data/conditions";
 import { FORCES, SENESCHAL_SECRETS } from "../../data/forces";
@@ -172,7 +175,11 @@ export function svodkaStarta(m: Marka, podrobno = false): string {
     ["ДОРОЖКА ГОДА", dorozhkaText(m)],
     ["СТОРОНЫ", [...storony(m), `  слава марки: ${slavaVidno(m).join("; ") || "о марке пока не говорят ни доброго, ни худого"}`]],
     ["СИЛЫ", sily(m)],
-    ["КРОМКА И ЛИХО", [`  натиск — «${STATE_WORDS.natisk[m.kromka.natisk]}»; лихо — «${STATE_WORDS.likho[m.likho.stupen]}», рука — ${ruka}; гнёзд ${m.likho.gnyozda.length}`]],
+    ["КРОМКА И ЛИХО", [
+      `  натиск — «${STATE_WORDS.natisk[m.kromka.natisk]}»; лихо — «${STATE_WORDS.likho[m.likho.stupen]}», рука — ${ruka}; гнёзд ${m.likho.gnyozda.length}`,
+      `  кромку держат: ${zashchity(m).filter((z) => z.est).map((z) => ZASHCHITY.find((x) => x.id === z.id)!.est).join(", ") || "ничего"}; долг казны по головным — ${m.kromka.dolgKazny} мон.`,
+      `  лихо сбивают: ${chashiLikha(m).sbivaet.map((x) => x.name).join(", ") || "ничего"}; растят: ${chashiLikha(m).rastit.map((x) => x.name).join(", ") || "ничего"}`,
+    ]],
     ["ХОЗЯЙСТВО", khozyaystvo(m)],
     ["ЛЮДИ", lyudiSchyot(m)],
     ["СКРЫТЫЙ СЛОЙ (взгляд дизайнера)", skrytoe(m)],

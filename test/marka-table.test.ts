@@ -22,8 +22,8 @@ test("модель стола: четырнадцать мест со ступе
   assert.deepEqual(mesto("melnitsa").gnyozda.map((f) => f.rol), ["мельник"]);
   assert.deepEqual(mesto("shakhta").gnyozda, []);
   for (const x of stol.mesta) for (const f of x.gnyozda) assert.ok(m.lyudi[f.kto] && !m.lyudi[f.kto].net && f.imya === m.lyudi[f.kto].polnoe, `${x.id}: фишка ${f.kto}`);
-  assert.deepEqual(mesto("nizhnyaya").derevnya, { stroka: 4, dvorov: 26, naLgote: 4, pustykh: 0, slovo: "держатся", ukrytie: "тын", ruki: "руки есть", doverie: "ладят" });
-  assert.deepEqual(mesto("verkhnyaya").derevnya, { stroka: 4, dvorov: 18, naLgote: 8, pustykh: 0, slovo: "ворчат", ukrytie: "нет", ruki: "руки есть", doverie: "терпят" });
+  assert.deepEqual(mesto("nizhnyaya").derevnya, { stroka: 4, dvorov: 26, naLgote: 4, pustykh: 0, slovo: "держатся", ukrytie: "тын", ruki: "руки есть", doverie: "ладят", uOkolitsy: 0 });
+  assert.deepEqual(mesto("verkhnyaya").derevnya, { stroka: 4, dvorov: 18, naLgote: 8, pustykh: 0, slovo: "ворчат", ukrytie: "нет", ruki: "руки есть", doverie: "терпят", uOkolitsy: 0 });
   assert.equal(mesto("pashnya").derevnya, undefined);
   assert.deepEqual(mesto("zamok").ugroza, ["огонь", "гнилой тын"]);
 });

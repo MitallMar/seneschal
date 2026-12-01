@@ -26,6 +26,8 @@ import { snyatPometki, udar, vstretil } from "./znanie";
 import { METKA_OSLUSHALSYA, koMne, oslushaetsya, pometitNarushenie, razresheno } from "./ramka";
 import { doverie, SIDE_NAMES } from "./storony";
 import type { Igrok, Shag } from "./player";
+import { posleOkolitsy } from "./dvory";
+import { golovaPoKartochke } from "./kromka";
 
 const mestoOf = (ev: Sobytie): DeckPlace | undefined => (ev.gde && !["stavka", "sosed", "doroga"].includes(ev.gde) ? (ev.gde as DeckPlace) : undefined);
 export const vesyCtx = (ev: Sobytie): VesyCtx => ({ mesto: mestoOf(ev), card: ev.card });
@@ -57,6 +59,9 @@ export function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal,
   z.izmenilos.push(...primenit(m, o, ctx, n), ...otlozhit(m, ev.card, variant, ctx, n));
   if (o.faktura && o.text) z.izmenilos.push({ stroka: 21, text: sTekstom(m, o.text, ev.roli) });
   dalshe(m, ev.card, ctx, n, zov(m));
+  // давления и дворы (И37г2): семья у околицы — что с нею стало; карточка кромки — голова в книгу головных
+  posleOkolitsy(m, ev, variant, n);
+  golovaPoKartochke(m, ev.card, variant, reshal.kto === "chelovek" ? reshal.id : undefined, mestoOf(ev), n, rng.fork("голова"));
   // удар по испытанию или по Сенешалю — мета записи: по ней считается предвестие (19.1)
   const bit = udar(o);
   if (bit) z.metki.push(bit);

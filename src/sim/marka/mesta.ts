@@ -26,8 +26,13 @@ import { sledMesta } from "./sledy";
 import { UDAR_PO_ISPYTANIYU } from "./znanie";
 import { pogodaSeychas } from "./mir";
 import { ktoSlovo } from "./events";
+import { slavaHod } from "./storony";
+import { SLAVA_POVODY } from "../../data/marka/davleniya";
 
 type Peremena = { stroka: number; text: string };
+export const RABOTA_TYN = "tyn_derevni";
+// Тын деревне нужен: укрытия нет или тын подгнил (43.2). Стоит и цел — работу не велят.
+export const tynNuzhen = (m: Marka, d: Derevnya): boolean => m.kromka.ukrytie[d] === "net" || !!m.kromka.tynGniyot?.includes(d);
 export const METKA_V_OBKHOD = "в обход", VID_RABOTA = "rabota", VID_NEDOSMOTR = "nedosmotr", VID_BEDA = "beda", NEDOSTAYOT_ZHALOVANYE = "жалованье";
 const mestoName = (id: DeckPlace): string => DECK_PLACES.find((p) => p.id === id)!.name;
 const derevnyaName = (d: Derevnya): string => (d === "nizhnyaya" ? "нижняя деревня" : "верхняя деревня");
@@ -138,6 +143,12 @@ export function rabotaSdelana(m: Marka, mesto: DeckPlace, r: Rabota, s: Ref, bez
   } else if ((def.dayot.stupen || (def.dayot.derzhit && nizheIspravno)) && !bez.stupen) { const t = sdvinutStupen(m, mesto, 1, s); if (t) out.push({ stroka: 3, text: t }); }
   const derevnya = r.derevnya ?? (etoDerevnya(mesto) ? mesto : undefined), ukrytie = derevnya && def.dayot.ukrytie && def.dayot.ukrytie !== "zamok" && !bez.ukrytie ? ukrytieRabotoy(m, def, derevnya) : null;
   if (derevnya && ukrytie) { m.kromka.ukrytie[derevnya] = ukrytie; out.push({ stroka: 17, text: `укрытие, ${derevnyaName(derevnya)}: ${UKRYTIE_SLOVA[ukrytie]}` }); }
+  // тын поставлен или починен (43.2; И37г2): подгнившим он больше не числится; новый тын — слава «здесь от зверя прячут» (42)
+  if (derevnya && def.id === RABOTA_TYN) {
+    const gnil = !!m.kromka.tynGniyot?.includes(derevnya);
+    if (gnil) { m.kromka.tynGniyot = m.kromka.tynGniyot!.filter((x) => x !== derevnya); if (!m.kromka.tynGniyot.length) delete m.kromka.tynGniyot; out.push({ stroka: 17, text: `тын у деревни починен: ${derevnyaName(derevnya)}` }); }
+    if (ukrytie) out.push({ stroka: 31, text: slavaHod(m, SLAVA_POVODY.tyn.storona, SLAVA_POVODY.tyn.v, SLAVA_POVODY.tyn.slovo) });
+  }
   sledMesta(m, mesto, def.sled?.sdelana ?? `${def.name}: работа сделана`, s);
   return [{ stroka: 3, text: `работа «${def.name}» сделана — ${mestoName(mesto)}` }, ...out];
 }

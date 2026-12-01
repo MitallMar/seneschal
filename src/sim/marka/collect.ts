@@ -7,6 +7,7 @@ import { flatConds, type Cond, type CondRod } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
 import { znakKartochki } from "../../data/marka/razmetka";
 import { izSledov } from "../../data/marka/znanie";
+import { VOLNA_KARTOCHKA } from "../../data/marka/davleniya";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
@@ -22,7 +23,8 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 // ---------- что сборщик знает о карточке без состояния ----------
 // Карточки, которые тянет сборщик: события, предание и весть; эпизод дела — только в своём деле (6.8). Ход силы и опора — не его источник.
 // «Свои уши» и «По следу» кладёт слой знания: след, лежащий у своего человека, и пометка «проверить» сами становятся эпизодом окна (И37б).
-const izKolody = (c: DeckCard): boolean => (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id);
+// «У околицы» кладёт слой дворов — по семье волны пришлых на эпизод (И37г2).
+const izKolody = (c: DeckCard): boolean => (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id) && c.id !== VOLNA_KARTOCHKA;
 // Спор на собрании совета (22.2): карточка-пересечение, чьё место — собрание. В декадах сборщик её не тянет: её собирает проход собрания (sobratSpory).
 export const naSobranii = (c: DeckCard): boolean => c.level === "peresechenie" && c.whereNote === "собрание совета";
 // Доброе — по знаку карточки (src/data/marka/razmetka.ts): завязка — радость, удача, помощь, свадьба, находка, гость с добром.
