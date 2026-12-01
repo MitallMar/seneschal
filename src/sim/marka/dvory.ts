@@ -21,7 +21,7 @@ import { placeWeight } from "../natura";
 import { clamp, mean, round1, round2 } from "../util";
 import {
   DEKAD, DOSTATOK_NAMES, MESYATSEV, OTREZKOV, chelovek, cherezMesyatsev, dvorById, helperOf, schyotKogda, seatOf, vozrast, zdes, zhiv, type Dostatok, type Dvor, type DvorSlovo,
-  type Gost, type Kogda, type Marka, type Person, type PersonId, type Ref,
+  type Gost, type Kogda, type Marka, type Nit, type Person, type PersonId, type Ref,
 } from "./state";
 import { bylo, byloRanshe, zapis, zapisat } from "./journal";
 import { vesy } from "./people";
@@ -112,12 +112,13 @@ export function slovoPoTyage(m: Marka, d: Dvor, v: number): DvorSlovo {
 // Двор успокоился — нить засыпает. Общий шаг нитей придёт с И37г3; нить главы двора ведёт слой дворов.
 function nitZaSlovom(m: Marka, d: Dvor, s: Ref): void {
   const glava = d.glava, n = nitUyti(m, glava);
-  if (!glava || privyazan(m, d)) return;
+  // нить, что уже на «Уходит» (отказ на просьбу, 144), слой дворов назад не тянет: развязку сыграет шаг нитей (И37г3)
+  if (!glava || privyazan(m, d) || (n && n.stupen > PROSIT)) return;
   if (d.slovo === "derzhitsya") { if (n?.idyot) { n.idyot = false; n.stupen = TESNO; n.dekad = 0; } return; }
   const prosit = d.slovo === "sobiraetsya" && !!d.sobiraetsyaS && mesyatsevS(m, d.sobiraetsyaS) >= B.marka.dvorPrositMesyatsev;
   const stupen = d.slovo === "vorchit" ? TESNO : prosit ? PROSIT : SOBIRAETSYA;
   if (!n) { m.niti.push({ u: glava, nit: NIT_UYTI, stupen, idyot: true, dekad: 0, znayut: [], otkuda: { chto: "sobytie", s } }); return; }
-  if (n.stupen !== stupen || !n.idyot) n.dekad = 0;
+  if (n.stupen !== stupen || !n.idyot) { n.dekad = 0; delete n.prosil; }
   n.stupen = stupen; n.idyot = true;
 }
 
@@ -223,6 +224,9 @@ export function dvoryVKontse(m: Marka, rng: Rng): KhronikaDvorov {
   z.izmenilos.push(...izm);
   return { naVidu, skryto: svodka };
 }
+// Нить «уйти» у главы жилого двора ведёт слой дворов — до ступени «Уходит»: её общий шаг нитей не шагает и не будит (И37г3).
+export const dvorVedyotNit = (m: Marka, n: Nit): boolean =>
+  n.nit === NIT_UYTI && n.stupen <= PROSIT && m.dvory.some((d) => d.glava === n.u && !d.pust && !privyazan(m, d));
 export const SLOVA_DVORA: Record<DvorSlovo, string> = { derzhitsya: "держится", vorchit: "ворчит", sobiraetsya: "собирается уйти", ushyol: "ушёл" };
 // Суд Сенешаля слышен (42): в месяц, когда он сам держал «Суд и сход», слава «суд по правде» растёт — не чаще раза в marka.likhoSudMesyatsev месяцев.
 function slavaSuda(m: Marka): Ref | null {

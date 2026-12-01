@@ -9,7 +9,9 @@
 // в конце месяца — нужды мест, недосмотр и беда, запись прихода и расхода, доклад ключника.
 // Жизнь марки, часть вторая (И37г2; svyazi.md, 42–43; likho.md; naselenie.md): на стыке месяцев — население (рождения и смерти фоном, волна пришлых) и давления:
 // натиск кромки и лихо пересчитывают ступень; на отрезке — набег с кромки и семья у околицы; в конце месяца — голова месяца, что нужда замка сделала с людьми,
-// дворы: причины, слова, кто ушёл. Чего ещё нет — нити и силы — следующие части И37г.
+// дворы: причины, слова, кто ушёл.
+// Жизнь марки, часть третья (И37г3; niti.md, 1.3; svyazi.md, 11.4): на стыке месяцев — дни, когда люди в сборе; на стыке декад — шаг нитей: сон и пробуждение,
+// карточка ступени или немая карточка, развязки. Чего ещё нет — силы: И37г4.
 import type { DealId, DeckPlace, Outside } from "../../data/deck";
 import { DEALS, cardById } from "../../data/deck";
 import { DELO_DOMA, dealDef } from "../../data/marka/deals";
@@ -61,6 +63,7 @@ import { kalendarnyeZhetony } from "./zhetony";
 import { kromkaVKontse, nabegi, stykKromki } from "./kromka";
 import { likhoSlovo, smenitRuku, stykLikha } from "./likho";
 import { dvoryVKontse, epizodyVolny, posledstviyaNuzhdy, stykNaseleniya } from "./dvory";
+import { stykDney, stykNitey } from "./niti";
 import { slavaVidno } from "./derive";
 
 // Работа — на одном из мест дела: у работы деревни — в названной деревне.
@@ -87,12 +90,15 @@ function stykMesyatsev(m: Marka): { styk: Ref[]; davleniya: Ref[] } {
   const n = zapisat(m, { chto: { rod: "bez_kartochki", vid: "styk_mesyatsev" }, reshal: { kto: "nikto" }, vidimost: "na_vidu" }), z = m.zhurnal.at(-1)!;
   // население и давления — свои ряды случая: ряд стыка и ряд мира они не сдвигают
   const naselenie = stykNaseleniya(m, ryad(m, "население")), kromka = stykKromki(m, ryad(m, "кромка"), n), likho = stykLikha(m, ryad(m, "лихо"));
+  // дни, когда люди в сборе (И37г3): праздник, свадьба, поминки — свой ряд случая
+  const dni = stykDney(m, ryad(m, "дни"));
   const poZapisyam = m.zapisi.likho.stupen, slava = slavaVidno(m);
   const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((x) => `жетон «${x.chto}»${x.sostoyanie === "ugroza" || x.vprityk ? ` — ${sostoyanieSlovo(x)}: ${x.prichina ?? "не хватает"}` : ""}`)];
   z.text = `${poraSlovo(poraSeychas(m))}, год ${m.vremya.god}, месяц ${m.vremya.mesyats}: на дорожке — ${naDorozhke.length ? naDorozhke.join("; ") : "ничего"}`;
   z.izmenilos = [
     { stroka: 1, text: `На дорожке года: ${naDorozhke.length ? naDorozhke.join("; ") : "в этом месяце ничего"}.` },
     ...mir,
+    ...dni,
     ...kromka,
     ...(poZapisyam > 0 ? [{ stroka: 16, text: `Лихо, по докладам: «${likhoSlovo(poZapisyam)}»${m.zapisi.likho.gnyozda.length ? "; гнездо — в корчме" : ""}.` }] : []),
     ...naselenie,
@@ -317,6 +323,8 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
   // жрец союза ездит, пока соседи не рассорились (sily.md, 16): после жетонов — сорванное слово соседям роняет доверие на этом же стыке
   const perestal = zhretsPerestal(m);
   if (perestal) out.push(perestal);
+  // нити (4.4; niti.md, 1.3): шаг скрытого слоя — кто проснулся, кто уснул, кто шагнул; карточка ступени разыгрывается сама. Раньше следов: ступень кладёт свой след
+  out.push(...stykNitey(m, ryad(m, "нити"), (ev) => reshitSamo(m, ev, false).zapis));
   // следы (4.4, пункт 2): нити кладут следы, знающие болтают, молва шагает, невзятое гаснет; тайны утекают, сведения доходят до сил, своего человека могут заметить
   const sledy = stykSledov(m);
   out.push(...stykUtechek(m, sledy.pogasli));

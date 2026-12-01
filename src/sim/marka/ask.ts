@@ -11,6 +11,7 @@ import { threadDef } from "../../data/threads";
 import { STRADA } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { EAR_POSTS, PRAVA } from "../../data/marka/ramka";
+import { SVADBA_MEZHDU } from "../../data/marka/niti";
 import { DECK_TOKENS } from "../../data/marka/tokens";
 import { BALANCE as B } from "../balance";
 import { isNotable, strengthWord } from "../portrait";
@@ -99,7 +100,14 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     // как часто: «раз в акт» — карточка ещё не выпадала; «каждый год» и «раз в год» — не выпадала в этом году
     chasto: (m, a, c) => !c.card || !bylo(m, { card: c.card, ...(a.slovo === "раз в акт" ? {} : { god: m.vremya.god }) }),
     strada: (m) => STRADA.includes(poraSeychas(m)),
-    prazdnik: (m, a) => fakt(m.mir.dni.filter((d) => d.chto !== "skhod" && d.kogda.mesyats === m.vremya.mesyats && d.kogda.god === m.vremya.god), a),
+    // праздник, свадьба, поминки этого месяца (И37г3). Слова условия — ключ: «свадьба между деревнями марки» находит только такую свадьбу; условие, что называет
+    // свадьбу или поминки, — только их; «праздник», «выпили» и условие без слов — любой день, когда люди в сборе
+    prazdnik: (m, a) => m.mir.dni.some((d) => {
+      const t = a.text ?? "", svadba = t.includes("свадьб"), pominki = t.includes("поминк");
+      if (d.chto === "skhod" || d.kogda.mesyats !== m.vremya.mesyats || d.kogda.god !== m.vremya.god) return false;
+      if (t === SVADBA_MEZHDU) return d.chto === "svadba" && d.text === SVADBA_MEZHDU;
+      return (!svadba && !pominki) || (svadba && d.chto === "svadba") || (pominki && d.chto === "pominki");
+    }),
   },
   mesto: {
     est: (m, a, c) => { const x = mestoOf(m, a, c); return !!x && m.mesta[x].stupen !== "brosheno"; },

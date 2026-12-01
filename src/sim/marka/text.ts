@@ -15,11 +15,11 @@ import type { DeckPlace } from "../../data/deck";
 import { DEREVNI } from "../../data/marka/people";
 import { PLACE_STEPS, workDef } from "../../data/marka/places";
 import type { Zapas } from "./state";
-import { poraSlovo } from "./outcome";
+import { nitName, poraSlovo } from "./outcome";
 import { SLOVA_VARIANTA, podkhodName } from "./weigh";
 import { giriText, ktoSlovo, mestoName, poRodu, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
 import { GOD } from "../../data/marka/calendar";
-import { CLARITY } from "../../data/threads";
+import { CLARITY, threadDef } from "../../data/threads";
 import { FORCES, SENESCHAL_SECRETS, SVED_PATHS } from "../../data/forces";
 import { ISKAZHENIYA, KANAL_SLOVA } from "../../data/marka/znanie";
 import type { Sled } from "./state";
@@ -41,6 +41,7 @@ import { gdeStoit, pustyeIzby } from "./derive";
 import { golovZaGod, shansNabega, tselNatiska, zashchity } from "./kromka";
 import { chashiLikha } from "./likho";
 import { tyagaUyti, zhdutUOkolits } from "./dvory";
+import { nitiDizayneru } from "./niti";
 import { sledPoNomeru } from "./znanie";
 
 export type Vid = "igrok" | "dizayner";
@@ -53,7 +54,8 @@ const chislo = (v: number): string => `${v > 0 ? "+" : "−"}${Math.abs(v).toFix
 const roliText = (m: Marka, roli: Record<string, string[]>): string => Object.values(roli).flat().map((id) => ktoSlovo(m, id)).join(", ");
 // Строка записи для взгляда дизайнера: что, где, кто, кто решал, что выбрал и гири, из-за чего, перемены по строкам описи.
 function zapisDizaynera(m: Marka, z: Zapis, otstup: string): string[] {
-  const chto = z.chto.rod === "kartochka" ? `№ ${z.chto.n} «${cardById(z.chto.card).name}»` : z.chto.rod === "bez_kartochki" ? `[${z.chto.vid}]` : z.chto.rod;
+  const nit = z.chto.rod === "nit" ? `нить «${nitName(z.chto.nit)}», «${threadDef(z.chto.nit).steps[z.chto.stupen]?.name ?? "?"}»` : z.chto.rod;
+  const chto = z.chto.rod === "kartochka" ? `№ ${z.chto.n} «${cardById(z.chto.card).name}»` : z.chto.rod === "bez_kartochki" ? `[${z.chto.vid}]` : nit;
   const vid = z.vidimost === "skryto" ? "скрыто" : z.vidimost === "na_stole" ? "на столе" : "на виду";
   const kto = z.reshal.kto === "igrok" ? m.seneschal.kto : z.reshal.kto === "chelovek" ? z.reshal.id : undefined;
   const resh = z.reshal.kto === "igrok" ? "Сенешаль" : z.reshal.kto === "chelovek" ? ktoSlovo(m, z.reshal.id) : "никто";
@@ -447,6 +449,7 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
     for (const n of k.konets) out.push(...zapisDizaynera(m, zapis(m, n), "  "));
     out.push(...khozyaystvoDizayneru(m));
     out.push(...davleniyaDizayneru(m, k));
+    out.push(...nitiDizayneru(m, k.god, k.mesyats));
     out.push(...ramkaDizayneru(m));
     out.push(...sledyDizayneru(m, k));
     if (k.zametki.length) { out.push("", "ЗАМЕТКИ"); for (const z of k.zametki) out.push(`  ${z}`); }

@@ -337,7 +337,7 @@ const vMarke = (m: Marka): boolean => m.seneschal.gde in m.mesta;
 export function kryuchok(m: Marka, o: PersonId): Peremena | null {
   const izvestnye = vZapisyakh(m).filter((s) => s.o === o && s.nit).map((s) => s.nit!.nit), n = nitiOf(m, o).find((x) => x.idyot && izvestnye.includes(x.nit)) ?? nitiOf(m, o).find((x) => x.idyot);
   if (!n) return null;
-  n.idyot = false;
+  n.idyot = false; n.kryuchok = true;
   if (!n.znayut.includes(m.seneschal.kto)) n.znayut.push(m.seneschal.kto);
   return { stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, o).imya} спит: крючок` };
 }

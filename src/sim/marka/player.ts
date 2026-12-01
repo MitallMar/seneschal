@@ -11,6 +11,7 @@ import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/
 import { MESTA_ISPYTANIYA, PLACE_STEPS, WORKS, workDef, type WorkDef } from "../../data/marka/places";
 import { STRADA } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
+import { PROSIT_KARTOCHKA, PROSIT_VARIANTY } from "../../data/marka/niti";
 import { Rng } from "../rng";
 import { round2 } from "../util";
 import { DEKAD, chelovek, cherezMesyatsev, seatOf, vozrast, zdes, zhiv, type Marka, type PersonId, type PlanDela } from "./state";
@@ -391,7 +392,11 @@ export function avtomat(semya: string): Igrok {
     },
     variant(m, shag, ev, otsenki) {
       const rng = ryad(shag, `вариант/${ev.card.id}`);
-      const vesa = otsenki.map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay })).map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) }));
+      // просителя, которого уже расспросил, второй раз не расспрашивает — отвечает (И37г3): иначе просьба истекает безразличием
+      const prositel = ev.card.id === PROSIT_KARTOCHKA ? ev.roli["проситель"]?.[0] : undefined, sprosit = PROSIT_VARIANTY.indexOf("sprosit");
+      const uzheSprosil = !!prositel && m.zhurnal.some((z) => z.chto.rod === "kartochka" && z.chto.card === PROSIT_KARTOCHKA && z.vybor?.i === sprosit && !!z.kto["проситель"]?.includes(prositel));
+      const vesa = otsenki.filter((o) => !(uzheSprosil && o.i === sprosit)).map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay }))
+        .map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) }));
       const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
       // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
       const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(m, poNature.variant));
