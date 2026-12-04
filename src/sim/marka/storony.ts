@@ -30,12 +30,30 @@ export function doverie(m: Marka, side: SideId, v: number, kak: { srazu?: boolea
 export const SIDE_NAMES: Record<SideId, string> = {
   nizhnyaya: "нижняя деревня", verkhnyaya: "верхняя деревня", sluzhilye: "служилые", lesnye: "лесные", zaimodavets: "заимодавец", sosedi: "соседи", khram: "храм", palata: "палата",
 };
-// Шкала силы словом: v — шагов «вверх» или «вниз». Ступени расположения записаны от лучшей к худшей: «вверх» — к началу списка; у остальных шкал — к концу.
-export function shkalaSily(m: Marka, sila: ForceId, scale: string, v: number): string {
-  const steps = FORCES.find((f) => f.id === sila)!.scales.find((x) => x.id === scale)!.steps.map((x) => x.name), cur = steps.indexOf(m.sily[sila].shkaly[scale]);
-  const j = clamp(cur + (scale === "raspolozhenie" ? -v : v), 0, steps.length - 1);
-  m.sily[sila].shkaly[scale] = steps[j];
-  return `шкала «${scale}» ${shagSlovo(v)}: «${steps[j]}»`;
+// Шкала силы словом (sily.md, 3.2): под словом лежит счёт поводов — ступень меняется, когда поводов в одну сторону набралось marka.silaPovodov.
+// v — сколько поводов «вверх» или «вниз». srazu — ступень двигается сразу, на v шагов: сорванный жетон, недоимка в книгу, вскрывшаяся ложь, слово приговора;
+// do_ — повод называет ступень. Ступени расположения записаны от лучшей к худшей: «вверх» — к началу списка; у остальных шкал — к концу.
+export const shkalaName = (sila: ForceId, scale: string): string => FORCES.find((f) => f.id === sila)!.scales.find((x) => x.id === scale)!.name;
+export function shkalaSily(m: Marka, sila: ForceId, scale: string, v: number, kak: { srazu?: boolean; do_?: string } = {}): string {
+  const st = m.sily[sila], steps = FORCES.find((f) => f.id === sila)!.scales.find((x) => x.id === scale)!.steps.map((x) => x.name), cur = steps.indexOf(st.shkaly[scale]);
+  const kray = steps.length - 1, znak = scale === "raspolozhenie" ? -1 : 1, name = shkalaName(sila, scale), poSlovu = kak.do_ ? steps.indexOf(kak.do_) : -1, porog = B.marka.silaPovodov;
+  let j = cur, schyot = 0;
+  if (poSlovu >= 0) j = poSlovu;
+  else if (kak.srazu) j = clamp(cur + znak * v, 0, kray);
+  else {
+    schyot = (st.schyot?.[scale] ?? 0) + v;
+    const dalshe = (): number => j + znak * Math.sign(schyot), mozhno = (): boolean => dalshe() >= 0 && dalshe() <= kray;
+    while (Math.abs(schyot) >= porog && mozhno()) { j = dalshe(); schyot -= Math.sign(schyot) * porog; }
+    // дальше края шкале идти некуда: счёт в эту сторону не копится
+    if (schyot && !mozhno()) schyot = 0;
+  }
+  (st.povod ??= {})[scale] = { ...m.vremya };
+  (st.schyot ??= {})[scale] = schyot;
+  st.shkaly[scale] = steps[j];
+  if (j !== cur) return `${name} ${shagSlovo(v)}: «${steps[j]}»`;
+  if (schyot) return `${name} ${shagSlovo(v)}: повод ${Math.abs(schyot)} из ${porog} до «${steps[clamp(j + znak * Math.sign(schyot), 0, kray)]}»`;
+  const uKraya = j + znak * Math.sign(v) < 0 || j + znak * Math.sign(v) > kray;
+  return `${name} ${shagSlovo(v)} — «${steps[j]}», ${uKraya ? "дальше некуда" : "счёт поводов сошёл на нет"}`;
 }
 // Слава марки: одна из четырёх сторон славы — на шаг, от −2 «худо» до +2 «добро».
 export const slavaSlovo = (id: FameId, dobrym: boolean): string => { const f = FAME.find((x) => x.id === id)!; return dobrym ? f.dobrym : f.khudym; };

@@ -193,7 +193,7 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     nakazan: (m, a, c) => zapisi(m, a, c, { metka: "наказан" }, false).length > 0,
     // о деле роли узнали: след о ней дошёл до Сенешаля, лежит молвой или жалобой — или запись с метой «узнали»
     uznali: (m, a, c) => {
-      const lyudi = oKom(m, a, c), vidno = (id?: PersonId) => m.sledy.some((s) => !s.pogas && (!id || s.o === id) && (!!s.doshyol || s.kanal === "molva" || s.kanal === "zhaloba"));
+      const lyudi = oKom(m, a, c), vidno = (id?: PersonId) => m.sledy.some((s) => !s.pogas && s.istochnik !== "reshenie" && (!id || s.o === id) && (!!s.doshyol || s.kanal === "molva" || s.kanal === "zhaloba"));
       return (lyudi ? lyudi.some((p) => vidno(p.id)) : vidno()) || zapisi(m, a, c, { metka: "узнали" }, false).length > 0;
     },
   },

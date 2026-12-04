@@ -11,7 +11,10 @@
 // натиск кромки и лихо пересчитывают ступень; на отрезке — набег с кромки и семья у околицы; в конце месяца — голова месяца, что нужда замка сделала с людьми,
 // дворы: причины, слова, кто ушёл.
 // Жизнь марки, часть третья (И37г3; niti.md, 1.3; svyazi.md, 11.4): на стыке месяцев — дни, когда люди в сборе; на стыке декад — шаг нитей: сон и пробуждение,
-// карточка ступени или немая карточка, развязки. Чего ещё нет — силы: И37г4.
+// карточка ступени или немая карточка, развязки.
+// Силы и молва о решениях (И37г4; sily.md, 6.1; svyazi.md, 4.1, пункт 6, и 18): на стыке месяцев каждая сила выбирает ход и его декаду; в первый отрезок своей
+// декады ход ложится — открытый событием в окно или на стол, скрытый разыгрывается сам; опоры — в свой срок; на стыке декад сведения доходят до сил, молва
+// о решениях Сенешаля — до деревень и ставки.
 import type { DealId, DeckPlace, Outside } from "../../data/deck";
 import { DEALS, cardById } from "../../data/deck";
 import { DELO_DOMA, dealDef } from "../../data/marka/deals";
@@ -65,6 +68,8 @@ import { likhoSlovo, smenitRuku, stykLikha } from "./likho";
 import { dvoryVKontse, epizodyVolny, posledstviyaNuzhdy, stykNaseleniya } from "./dvory";
 import { stykDney, stykNitey } from "./niti";
 import { slavaVidno } from "./derive";
+import { khodySil, stykSil, stykSilDekady } from "./sily";
+import { PROSIT_KARTOCHKA } from "../../data/marka/niti";
 
 // Работа — на одном из мест дела: у работы деревни — в названной деревне.
 const naMeste = (x: Veleno, mesta: DeckPlace[]): boolean => { const w = WORKS.find((y) => y.id === x.id); return !w || mesta.includes(mestoRaboty(w, x.derevnya)); };
@@ -79,7 +84,7 @@ const konetsMesyatsa = (k: Kogda): Kogda => ({ god: k.god, mesyats: k.mesyats, d
 // Мир — погода и вести (И37г1). Приход и расход прошедшего месяца записаны в его конце (khozyaystvoMesyatsa): здесь — слова запасов по докладу ключника.
 // Население и давления (И37г2; 4.1, пункты 4 и 5): рождения и смерти фоном, волна пришлых; натиск кромки и лихо пересчитывают ступень. Лихо — скрытая сила:
 // его запись скрыта (davleniya), в заставке — только то, что Сенешаль знает по докладам. Ходы сил придут с И37г4.
-function stykMesyatsev(m: Marka): { styk: Ref[]; davleniya: Ref[] } {
+function stykMesyatsev(m: Marka): { styk: Ref[]; davleniya: Ref[]; sily: Ref[] } {
   const rng = ryad(m, "стык"), r = m.ritm;
   r.mesyats = { skrytykh: 0, epizodov: 0, vybrano: 0, doshlo: 0, naStole: 0, vidimykh: 0, dobrykh: 0 };
   r.glavnye = {};
@@ -92,6 +97,8 @@ function stykMesyatsev(m: Marka): { styk: Ref[]; davleniya: Ref[] } {
   const naselenie = stykNaseleniya(m, ryad(m, "население")), kromka = stykKromki(m, ryad(m, "кромка"), n), likho = stykLikha(m, ryad(m, "лихо"));
   // дни, когда люди в сборе (И37г3): праздник, свадьба, поминки — свой ряд случая
   const dni = stykDney(m, ryad(m, "дни"));
+  // силы выбирают ход месяца и его декаду (sily.md, 6.1) — свой ряд случая; записи скрыты
+  const sily = stykSil(m, ryad(m, "силы"));
   const poZapisyam = m.zapisi.likho.stupen, slava = slavaVidno(m);
   const d = dorozhka(m)[0], naDorozhke = [...d.kalendar, ...d.zhetony.map((x) => `жетон «${x.chto}»${x.sostoyanie === "ugroza" || x.vprityk ? ` — ${sostoyanieSlovo(x)}: ${x.prichina ?? "не хватает"}` : ""}`)];
   z.text = `${poraSlovo(poraSeychas(m))}, год ${m.vremya.god}, месяц ${m.vremya.mesyats}: на дорожке — ${naDorozhke.length ? naDorozhke.join("; ") : "ничего"}`;
@@ -106,7 +113,7 @@ function stykMesyatsev(m: Marka): { styk: Ref[]; davleniya: Ref[] } {
     { stroka: 26, text: `Запасы: хлеб — «${zapasKlyuchnikaText(m, "khleb")}», сено — «${zapasKlyuchnikaText(m, "seno")}».` },
     ...(slava.length ? [{ stroka: 31, text: `О марке говорят: ${slava.join("; ")}.` }] : []),
   ];
-  return { styk: [n], davleniya: [likho] };
+  return { styk: [n], davleniya: [likho], sily };
 }
 
 // ---------- собрание совета (4.2; 22–24) ----------
@@ -263,6 +270,11 @@ function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }
   // семья волны пришлых подходит к околице — эпизод «У околицы» (И37г2): его кладёт слой дворов; набег с кромки — запись без карточки
   for (const ev of epizodyVolny(m, ryad(m, "волна"), gde, schyot)) { uchest(m, ev); sbor.sobytiya.push(ev); }
   khr.davleniya = nabegi(m, ryad(m, "набег"));
+  // ходы сил этой декады (И37г4): открытый ход — событие: в окно, если Сенешаль там, где его встречают, иначе — тому, на кого он оставил марку; опора — строкой
+  if (pervyyVDekade) {
+    const khody = khodySil(m, ryad(m, "ходы сил"), schyot);
+    sbor.sobytiya.push(...khody.sobytiya); khr.davleniya.push(...khody.skryto); khr.stroki.push(...khody.naVidu);
+  }
   // ядро дела — то, что дело даёт всегда (6.2, пункт 7): в первый отрезок декады
   const yadro = dealDef(gde.delo as DealId).yadro;
   if (pervyyVDekade && yadro) khr.stroki.push(zapisat(m, { chto: { rod: "bez_kartochki", vid: "yadro_dela" }, text: `ядро дела «${deloName(gde.delo as DealId)}»: ${yadro}`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: m.seneschal.gde, metki: [gde.delo] }));
@@ -328,6 +340,8 @@ function stykDekad(m: Marka, igrok: Igrok): { zapisi: Ref[]; sledy: number[]; po
   // следы (4.4, пункт 2): нити кладут следы, знающие болтают, молва шагает, невзятое гаснет; тайны утекают, сведения доходят до сил, своего человека могут заметить
   const sledy = stykSledov(m);
   out.push(...stykUtechek(m, sledy.pogasli));
+  // силы (И37г4): дошедшие сведения ложатся на шкалы, досрочный приговор, молва о решениях Сенешаля — деревням и силам
+  out.push(...stykSilDekady(m));
   m.pamyat = m.pamyat.filter((x) => {
     const p = chelovek(m, x.u), srok = p.natura ? portretOf(m, x.u).memory.srok : 0;
     return seychas < schyotKogda(cherezMesyatsev(x.kogda, Math.max(1, Math.round(B.marka.pamyatMesyatsev * (1 + B.marka.pamyatSrok * srok)))));
@@ -392,9 +406,14 @@ function konets(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, lyudiBylo: Map<st
       khr.vKontse.push(v.s);
       if (v.chto === "oslushalsya") khr.vKontse.push(reshitOslushnika(m, v, sovetIgroka(igrok).oslushnik(m, shag, v), pomnit(m)));
     }
+    // просьба человека, которого в марке больше нет, со стола уходит: двор снялся, пока она ждала (И37г4)
+    m.stol = m.stol.filter((d) => { const kto = d.card === PROSIT_KARTOCHKA ? zapis(m, d.zapis).kto["проситель"]?.[0] : undefined; return !kto || zhiv(chelovek(m, kto)); });
     // споры-пересечения ждут собрания; остальное — стол: до marka.stolDel дел, старые первыми
     const ochered = m.stol.filter((d) => !d.naSobranie).sort((a, b) => schyotKogda(a.polozheno) - schyotKogda(b.polozheno) || a.id - b.id).slice(0, B.marka.stolDel);
+    const doStola = m.zhurnal.length;
     for (const d of ochered) khr.stol.push(reshitDeloStola(m, d, igrok, shag));
+    // развязка нити, которой кончился ответ на просьбу за столом, — на виду: строкой в конце месяца
+    khr.vKontse.push(...m.zhurnal.slice(doStola).filter((z) => z.chto.rod === "nit" && z.vidimost === "na_vidu").map((z) => z.n));
   }
   // «оказался прав» (33.1): решил против совета, и вышло хорошо — авторитет возвращается
   for (const x of khr.sobranie.spory.filter((y) => y.protivSoveta && !y.bezVesa)) {

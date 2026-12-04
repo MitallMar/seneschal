@@ -219,17 +219,20 @@ export function razvyazat(m: Marka, n: Nit, rng: Rng, nazvana?: string, izZa?: R
 }
 
 // ---------- «Просит» (144): ответ Сенешаля двигает нить ----------
-function ispolnitProsbu(m: Marka, n: Nit, itog: ProsbaItog, rng: Rng, s: Ref): void {
-  if (itog.kak === "razvyazka") { razvyazat(m, n, rng, itog.name, s); return; }
-  if (itog.kak === "stoit") { n.dekad = 0; n.shag = { ...m.vremya }; zapis(m, s).izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} стоит` }); return; }
+// Возвращает запись развязки, если ответ закрыл нить: она на виду, и часы печатают её рядом с ответом.
+function ispolnitProsbu(m: Marka, n: Nit, itog: ProsbaItog, rng: Rng, s: Ref): Ref | undefined {
+  if (itog.kak === "razvyazka") return razvyazat(m, n, rng, itog.name, s);
+  if (itog.kak === "stoit") { n.dekad = 0; n.shag = { ...m.vremya }; zapis(m, s).izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} стоит` }); return undefined; }
   primenitShag(m, n, itog.kak, s);
+  return undefined;
 }
 // Что стало с нитью после «Просит»: зовётся сразу за исходом карточки, на ту же запись. «Дать» — цена по таблице и добрый ход нити; «дать с условием» — как «дать»,
 // а где «дать» закрывает нить, она засыпает до срока жетона; «отложить» — нить стоит; «отказать» — нить шагает к худому; «спросить» — нить не трогает.
 export function poslePrositelya(m: Marka, ev: Pick<Sobytie, "card" | "roli">, variant: number, s: Ref, rng: Rng): void {
   if (ev.card.id !== PROSIT_KARTOCHKA) return;
   const kto = ev.roli["проситель"]?.[0], n = kto ? m.niti.find((x) => x.u === kto && !!prosba(x)) : undefined, kak = PROSIT_VARIANTY[variant];
-  if (!n || !kak || kak === "sprosit") return;
+  // проситель, что ушёл из марки, пока просьба ждала стола, ответа не услышит
+  if (!n || !kak || kak === "sprosit" || !zhiv(chelovek(m, n.u))) return;
   const row = prosba(n)!, itog = PROSBY_ITOG[n.nit]!, z = zapis(m, s);
   z.metki.push(METKA_PROSBA, n.nit);
   z.izmenilos.push({ stroka: 20, text: `просьба: ${row.prosit}` });
@@ -362,8 +365,8 @@ export function stykNitey(m: Marka, rng: Rng, razygrat: Razygrat): Ref[] {
         chto: { rod: "nit", nit: n.nit, stupen: n.stupen }, text: `${chelovek(m, n.u).polnoe}: нить «${nitName(n.nit)}», «${stupenDef(n).name}» — ответа не дождался`, kto: { "хозяин": [n.u] },
         reshal: { kto: "nikto" }, vidimost: "skryto", metki: [METKA_SHAG, METKA_PROSBA, n.nit],
       });
-      ispolnitProsbu(m, n, PROSBY_ITOG[n.nit]!.otkaz, r, s);
-      out.push(s); continue;
+      const razvyazka = ispolnitProsbu(m, n, PROSBY_ITOG[n.nit]!.otkaz, r, s);
+      out.push(s, ...(razvyazka ? [razvyazka] : [])); continue;
     }
     const card = kartochkiStupeni(m, n)[0], poKartochke = card ? polozhitKartochku(m, n, card, r, 100 + shagov, razygrat) : null;
     out.push(poKartochke ?? shagnut(m, n, r));

@@ -29,6 +29,7 @@ import type { Igrok, Shag } from "./player";
 import { posleOkolitsy } from "./dvory";
 import { poslePrositelya } from "./niti";
 import { golovaPoKartochke } from "./kromka";
+import { molvaOReshenii, posleKhoda } from "./sily";
 
 const mestoOf = (ev: Sobytie): DeckPlace | undefined => (ev.gde && !["stavka", "sosed", "doroga"].includes(ev.gde) ? (ev.gde as DeckPlace) : undefined);
 export const vesyCtx = (ev: Sobytie): VesyCtx => ({ mesto: mestoOf(ev), card: ev.card });
@@ -38,10 +39,10 @@ const zov = (m: Marka) => (card: string, s: Ref, roli: Record<string, PersonId[]
 // Запись события: что, кто на ролях, где, кто решал, что выбрал и гири.
 export function zapisatSobytie(m: Marka, ev: Sobytie, reshal: Reshal, vidimost: Vidimost, vybor?: { o: Otsenka; neozhidanno?: boolean; neSoshlis?: boolean; dop?: Gira }, text?: string, izZa: Ref[] = []): Ref {
   // гири выбора: две-три главные и то, что кроме натуры двинуло выбор автомата
-  const giri = vybor ? [...glavnyeGiri(vybor.o), ...(vybor.dop ? [vybor.dop] : [])] : [];
+  const giri = vybor ? [...glavnyeGiri(vybor.o).slice(0, vybor.dop ? 2 : 3), ...(vybor.dop ? [vybor.dop] : [])] : [];
   return zapisat(m, {
     chto: { rod: "kartochka", card: ev.card.id, n: ev.card.n }, kto: ev.roli, reshal, vidimost, izZa: [...new Set([...ev.izZa, ...izZa])].slice(0, 3),
-    ...(ev.gde ? { gde: ev.gde } : {}), ...(text ? { text } : {}),
+    ...(ev.gde ? { gde: ev.gde } : {}), ...(text ? { text } : {}), ...(ev.slova ? { slova: ev.slova } : {}),
     ...(vybor ? {
       vybor: {
         variant: sTekstom(m, vybor.o.variant.text, ev.roli), i: vybor.o.i, giri,
@@ -65,6 +66,8 @@ export function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal,
   // «Просит» (144): ответ Сенешаля двигает нить просителя (И37г3)
   poslePrositelya(m, ev, variant, n, rng.fork("просьба"));
   golovaPoKartochke(m, ev.card, variant, reshal.kto === "chelovek" ? reshal.id : undefined, mestoOf(ev), n, rng.fork("голова"));
+  // ответ на открытый ход силы (И37г4): жетон указа, слово воеводы на смотре, что нашёл ревизор, пеня
+  posleKhoda(m, ev, variant, reshal, n);
   // удар по испытанию или по Сенешалю — мета записи: по ней считается предвестие (19.1)
   const bit = udar(o);
   if (bit) z.metki.push(bit);
@@ -73,7 +76,8 @@ export function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal,
     const kto = reshal.kto === "chelovek" ? reshal.id : undefined;
     sledyKartochki(m, ev, n, kto, ev.card.variants[variant].text);
     if (kto) { sledCherty(m, kto, n, ev.gde); pometitNarushenie(m, n, kto, ev.card.variants[variant], vesyCtx(ev)); }
-  }
+  } else molvaOReshenii(m, ev, variant, n);
+  // что Сенешаль решил сам, идёт молвой (И37г4; ответ автора на вопрос И37б, 3): её читают память деревни и силы
 }
 const vidno = (m: Marka, ev: Sobytie): void => { m.ritm.mesyats.vidimykh++; if (dobraya(ev.card)) m.ritm.mesyats.dobrykh++; };
 
@@ -247,7 +251,7 @@ export function sobytieIzOcheredi(m: Marka, d: DeloStola): Sobytie {
   const derevnya = z.gde === "nizhnyaya" || z.gde === "verkhnyaya" ? z.gde : Object.values(z.kto).flat().map((id) => seatOf(m, id)?.derevnya ?? helperOf(m, id)?.derevnya).find((x) => !!x);
   return {
     n: d.id, card, ...(z.gde ? { gde: z.gde } : {}), ...(derevnya ? { derevnya } : {}), roli: z.kto, ...(glavnyy ? { glavnyy } : {}), reshayut: [], stol: true, neZhdyot: !d.zhdyot,
-    izZa: [d.zapis], ves: { v: 1, pochemu: [] }, delo: d.id,
+    izZa: [d.zapis], ves: { v: 1, pochemu: [] }, delo: d.id, ...(z.slova ? { slova: z.slova } : {}),
   };
 }
 // Дело стола решает Сенешаль — в конце месяца.

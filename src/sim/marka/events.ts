@@ -21,6 +21,7 @@ import { postSlovo } from "./derive";
 export interface Sobytie {
   n: number; card: DeckCard; gde?: DeckPlace | Outside; derevnya?: Derevnya; roli: Record<string, PersonId[]>; glavnyy?: PersonId; reshayut: PersonId[];
   stol: boolean; neZhdyot: boolean; izZa: Ref[]; ves: { v: number; pochemu: string[] }; pozvana?: Ref; okno?: true; delo?: number;
+  slova?: Record<string, string>; // слоты текста карточки, что не роли: {вина} у 106 (И37г4)
 }
 // Что стало с событием на отрезке: решил игрок; решили сами; легло в очередь стола; участники не сошлись — на стол; прошло мимо — за пределами марки Сенешаль не взял.
 export type Itog = "igrok" | "sami" | "na_stol" | "ne_soshlis" | "mimo";
@@ -57,6 +58,8 @@ export interface KhronikaMesyatsa {
   sobranie: KhronikaSobraniya; vKontse: Ref[]; avtoritetBylo: number; mesta: Ref[]; khozyaystvo?: KhronikaKhozyaystva;
   // давления и дворы (И37г2): davleniya — скрытые записи стыка месяцев: лихо пересчитало ступень; dvory — что случилось с дворами в конце месяца
   davleniya: Ref[]; dvory?: KhronikaDvorov;
+  // силы (И37г4): скрытые записи стыка месяцев — какой ход выбрала каждая сила и почему
+  sily: Ref[];
 }
 
 // ---------- слова для текста и журнала ----------
@@ -99,6 +102,8 @@ export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]
   }
   return out + poRodu(text.slice(konets));
 }
+// Слоты текста, что не роли (И37г4): {вина} у 106 — слово из события; подставляется раньше имён.
+export const sSlovami = (text: string, slova?: Record<string, string>): string => (slova ? text.replace(/\{([^}]+)\}/g, (x, slot: string) => slova[slot] ?? x) : text);
 // Название варианта во всех формах: как печатается сейчас, как записано в колоде, целиком в мужском и целиком в женском роде.
 export const formyTeksta = (m: Marka, text: string, roli: Record<string, PersonId[]>): string[] =>
   [...new Set([sTekstom(m, text, roli), text, sTekstom(m, text, roli, "m"), sTekstom(m, text, roli, "zh")])];

@@ -238,7 +238,9 @@ const KHOD_ZHETONA: Record<string, { sostoyanie: TokenState; text: string }> = {
   tsel: { sostoyanie: "lezhit", text: "цел" }, zakryt: { sostoyanie: "zakryt", text: "закрыт" },
 };
 function khodZhetona(m: Marka, o: NonNullable<CardOutcome["zhetonHod"]>, ctx: IskhodCtx, s: Ref): Peremena[] {
-  const vid = DECK_TOKENS[o.zheton], z = m.zhetony.filter((x) => zhetonLezhit(x) && (x.chto === o.zheton || (!!vid && x.vid === vid))).at(-1), kak = KHOD_ZHETONA[o.chto];
+  // жетон — тот, что зовётся как в карточке; нет такого — последний этого вида: указов на дорожке бывает несколько (И37г4)
+  const vid = DECK_TOKENS[o.zheton], lezhat = m.zhetony.filter(zhetonLezhit), kak = KHOD_ZHETONA[o.chto];
+  const z = lezhat.filter((x) => x.chto === o.zheton).at(-1) ?? lezhat.filter((x) => !!vid && x.vid === vid).at(-1);
   if (!z) return [{ stroka: 18, text: `жетон «${o.zheton}»: на дорожке его нет` }];
   // закрыт и сорван исходом карточки — то же слово Сенешаля: авторитет, доверие, слава (33.1); закрыт раньше месяца срока — досрочно
   if (o.chto === "zakryt") return zakrytZheton(m, z, s, { dosrochno: mesyatsevDoSroka(m, z) > 0 });
