@@ -36,6 +36,7 @@ import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
 import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
 import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
 import { obmenVopros, type ObmenOtvet, type ObmenVopros } from "./obmen";
+import { otvetNaKhod } from "./sily";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
 export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true }
@@ -159,6 +160,8 @@ export function myodMimoPodati(m: Marka, v: CardVariant): number {
 const giraSerebra = (m: Marka, v: CardVariant): number =>
   -B.marka.avtomatBerezhyot * (((v.outcome.serebro ?? 0) < 0 && !v.outcome.podat && uplataNeSkhoditsya(m) ? 1 : 0) + myodMimoPodati(m, v));
 const giraDela = (m: Marka, v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v) + giraSerebra(m, v);
+// Ответ на ход силы (И37г4): та же гиря «дело идёт» — за вариант, что закрывает жетон указа или с которым воевода примет смотр, против того, что жетон срывает.
+const giraKhoda = (m: Marka, ev: Sobytie, i: number): number => (ev.card.kind === "khod" ? B.marka.avtomatDeloIdyot * otvetNaKhod(m, ev.card, i) : 0);
 // Вариант губит жетон испытания: сорван или под угрозой — сразу, отложенным исходом или одной из его ветвей; коня к смотру не стало.
 export function gubitZheton(v: CardVariant): boolean {
   const gubit = (o: Omit<CardVariant["outcome"], "text"> | null | undefined): boolean =>
@@ -387,7 +390,9 @@ export function avtomat(semya: string): Igrok {
     epizod(m, shag, epizody) {
       if (!epizody.length) return null;
       const rng = ryad(shag, "эпизод");
-      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(m, o.variant))) + (e.ev.neZhdyot ? 1 : 0) + rng.gauss() * B.marka.avtomatSluchay);
+      // ход силы в окне он берёт охотнее: человек силы уедет с тем ответом, какой ему дадут без Сенешаля
+      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(m, o.variant) + giraKhoda(m, e.ev, o.i))) + (e.ev.neZhdyot || e.ev.card.kind === "khod" ? 1 : 0)
+        + rng.gauss() * B.marka.avtomatSluchay);
       return vesa.indexOf(Math.max(...vesa));
     },
     variant(m, shag, ev, otsenki) {
@@ -396,10 +401,11 @@ export function avtomat(semya: string): Igrok {
       const prositel = ev.card.id === PROSIT_KARTOCHKA ? ev.roli["проситель"]?.[0] : undefined, sprosit = PROSIT_VARIANTY.indexOf("sprosit");
       const uzheSprosil = !!prositel && m.zhurnal.some((z) => z.chto.rod === "kartochka" && z.chto.card === PROSIT_KARTOCHKA && z.vybor?.i === sprosit && !!z.kto["проситель"]?.includes(prositel));
       const vesa = otsenki.filter((o) => !(uzheSprosil && o.i === sprosit)).map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay }))
-        .map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) }));
+        .map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) + giraKhoda(m, ev, x.o.i) }));
       const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
       // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
-      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = giraDela(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraDela(m, poNature.variant));
+      const vsyaGira = (o: Otsenka): number => giraDela(m, o.variant) + giraKhoda(m, ev, o.i);
+      const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = vsyaGira(luchshiy) - (poNature === luchshiy ? 0 : vsyaGira(poNature));
       // гиря зовётся по тому, что в ней тяжелее: «узнать» или «дело идёт»
       const uznat = giraUznat(luchshiy.variant) - (poNature === luchshiy ? 0 : giraUznat(poNature.variant));
       const serebro = giraSerebra(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraSerebra(m, poNature.variant)), idyot = delo - uznat - serebro;

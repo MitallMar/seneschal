@@ -16,6 +16,8 @@ import { podatnyy, primerit, zernoVPodat } from "./dokhod";
 import { POTOK_MERY } from "../../data/marka/potoki";
 import { round1 } from "../util";
 import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
+import { FORCES } from "../../data/forces";
+import { SHKALY } from "../../data/marka/sily";
 import { smotr } from "./derive";
 import { utochnitSpryatannoe } from "./khozyaystvo";
 import { avtoritetHod } from "./avtoritet";
@@ -117,8 +119,13 @@ export function zakrytZheton(m: Marka, z: Zheton, s: Ref, kak: { dosrochno?: boo
   out.push({ stroka: 18, text: `жетон «${z.chto}» закрыт${kak.dosrochno ? " досрочно" : " в срок"}${otdano ? `: отдано ${otdano}` : ""}` }, ...konetsSmotra(m, z));
   if (z.slovo === "chuzhoe") return out;
   out.push(avtoritetHod(m, slovoZhetona(z, true) + (kak.dosrochno ? B.marka.avtDosrochno : 0), `слово сдержано — «${z.chto}»${kak.dosrochno ? ", досрочно" : ""}`, s));
-  const vverkh = storona ? doverie(m, storona, 1) : null;
+  const vverkh = storona ? doverie(m, storona, 1) : null, sila = silaOf(z);
   if (storona && vverkh) out.push({ stroka: 14, text: `${SIDE_NAMES[storona]}: ${vverkh}` });
+  // жетон силы закрыт в срок — её расположение вверх; досрочно — сильнее (sily.md, 3.2)
+  // большое слово двигает ступень сразу, малое — повод под ступенью: как у доверия сторон (svyazi.md, 35.2)
+  if (sila && FORCES.find((f) => f.id === sila)!.scales.some((x) => x.id === "raspolozhenie")) {
+    out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", kak.dosrochno ? 2 : 1, { srazu: z.slovo === "bolshoe" }) });
+  }
   out.push({ stroka: 31, text: slavaHod(m, "slovo", 1) });
   return out;
 }
@@ -138,9 +145,19 @@ export function sorvatZheton(m: Marka, z: Zheton, s: Ref, kak: { otdano?: Otdano
   // «на два» и срыв большого слова двигают ступень сразу, малое — шаг мелкого счёта (35.2)
   const upalo = tsena && komu ? doverie(m, komu, tsena.v, { srazu: tsena.v < -1 || z.slovo === "bolshoe" }) : null;
   if (komu && upalo) out.push({ stroka: 14, text: `${SIDE_NAMES[komu]}: ${upalo}` });
-  if (sila && z.sryv.raspolozhenie) out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", z.sryv.raspolozhenie) });
-  if (sila && z.sryv.nedoimka) { m.sily[sila].dolgi.push({ chto: `недоимка: ${z.chto}`, ...(skolko ? { monet: skolko } : {}), s }); out.push({ stroka: 15, text: `недоимка записана в книгу${skolko ? ` — ${skolko} мон.` : ""}` }); }
+  // сорван жетон палаты при расположении «на исходе» — досрочный приговор (sily.md, 14.8): его вынесет ход силы на этом же стыке
+  if (sila && z.sryv.raspolozhenie && naIskhode(m, sila)) m.sily[sila].dosrochno = s;
+  if (sila && z.sryv.raspolozhenie) out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", z.sryv.raspolozhenie, { srazu: z.sryv.raspolozhenie < -1 || z.slovo === "bolshoe" }) }, ...posleSryva(m, sila));
+  if (sila && z.sryv.nedoimka) { m.sily[sila].dolgi.push({ chto: `недоимка: ${z.chto}`, ...(skolko ? { monet: skolko } : {}), s, ...(podatnyy(z) ? { sryv: true as const } : {}) }); out.push({ stroka: 15, text: `недоимка записана в книгу${skolko ? ` — ${skolko} мон.` : ""}` }); }
   out.push({ stroka: 31, text: slavaHod(m, "slovo", -1) });
+  return out;
+}
+// Сорван жетон силы или недоимка легла в книгу (sily.md, 3.2 и 15.3): её своя шкала — повод вверх, «повод присмотреться»; сорван жетон палаты — вес Ратши
+// в палате растёт, а напор падает: Сенешаль слабеет сам — Ратше выгодно ждать.
+const naIskhode = (m: Marka, sila: ForceId): boolean => { const steps = FORCES.find((f) => f.id === sila)!.scales.find((x) => x.id === "raspolozhenie")?.steps; return !!steps && m.sily[sila].shkaly.raspolozhenie === steps.at(-1)!.name; };
+function posleSryva(m: Marka, sila: ForceId): Peremena[] {
+  const out: Peremena[] = [{ stroka: 15, text: shkalaSily(m, sila, SHKALY[sila].svoya, 1) }];
+  if (sila === "svetlost") out.push({ stroka: 15, text: `Ратша: ${shkalaSily(m, "ratsha", "ves", 1)}` }, { stroka: 15, text: `Ратша: ${shkalaSily(m, "ratsha", "napor", -1)}` });
   return out;
 }
 // Малая недоимка подати (ответ автора на вопрос И37г1, 3): всё, что было, ушло в счёт, а не хватило немного — до marka.malayaNedoimka урока. Это не срыв:
@@ -158,12 +175,13 @@ export function nedoimkaVKnigu(m: Marka, z: Zheton, s: Ref, otdano: Otdano): Per
     { stroka: 26, text: `недоимка ${otdano.nedoimka} мон. записана в книгу палаты: в урок следующего года — ${dolg} мон.` },
     avtoritetHod(m, -B.marka.avtNedoimka, `недоимка в книгу — «${z.chto}»`, s),
   ];
-  if (sila) { m.sily[sila].dolgi.push({ chto: `недоимка в книгу: ${z.chto}`, monet: dolg, s }); out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", -1) }); }
+  if (sila) { m.sily[sila].dolgi.push({ chto: `недоимка в книгу: ${z.chto}`, monet: dolg, s }); out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", -1, { srazu: true }) }, ...posleSryva(m, sila)); }
   return out;
 }
 // Сдвинуть (32.3): один раз, до срока, просьбой к тому, кому должен. Подать палате так не сдвигают — только отсрочкой у сборщицы; чужое слово сдвигает не Сенешаль.
+// Указ силы (И37г4) о сроке не просят: на него отвечают — исполнить или отказать — карточкой хода.
 export const mozhnoSdvinut = (m: Marka, z: Zheton): boolean =>
-  zhetonLezhit(z) && !z.sdvigali && z.slovo !== "chuzhoe" && !srokVyshel(m, z) && z.vid !== "podat" && z.vid !== "otsrochka_podati" && (!!storonaOf(z) || !!silaOf(z));
+  zhetonLezhit(z) && !z.sdvigali && z.slovo !== "chuzhoe" && !srokVyshel(m, z) && z.vid !== "podat" && z.vid !== "otsrochka_podati" && z.vid !== "ukaz" && (!!storonaOf(z) || !!silaOf(z));
 export function sdvinutZheton(m: Marka, z: Zheton): Peremena[] {
   const i = GOD.lastIndexOf(z.srok.pora), pora = GOD[(i + 1) % MESYATSEV], storona = storonaOf(z), sila = silaOf(z);
   z.srok = { god: z.srok.god + (i + 1 >= MESYATSEV ? 1 : 0), pora };
@@ -171,7 +189,7 @@ export function sdvinutZheton(m: Marka, z: Zheton): Peremena[] {
   const out: Peremena[] = [{ stroka: 18, text: `жетон «${z.chto}» сдвинут просьбой: новый срок — следующая пора` }];
   const upalo = storona ? doverie(m, storona, -1) : null;
   if (storona && upalo) out.push({ stroka: 14, text: `${SIDE_NAMES[storona]}: ${upalo}` });
-  if (sila) out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", -1) });
+  if (sila) out.push({ stroka: 15, text: shkalaSily(m, sila, "raspolozhenie", -1, { srazu: true }) });
   return out;
 }
 

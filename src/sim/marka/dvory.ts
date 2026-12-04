@@ -96,6 +96,9 @@ export function tyagaUyti(m: Marka, d: Dvor, prichiny: PrichinaDvora[] = prichin
   const dov = m.storony[d.derevnya];
   if (dov === "zaodno") giri.push({ chto: "деревня заодно", v: -M.dvorDoverie }); else if (dov === "kosyatsya") giri.push({ chto: "деревня косится", v: M.dvorDoverie });
   if (glava && m.pamyat.some((x) => x.u === glava.id && x.kto === m.seneschal.kto && x.znak === "dobro")) giri.push({ chto: "помнит добро", v: -M.dvorDobro });
+  // память деревни (И37г4): что деревня помнит о решениях Сенешаля — молва о них дошла: добро держит, обида гонит
+  const pam = Math.max(-M.pamyatDerevniDo, Math.min(M.pamyatDerevniDo, (m.pamyatDereven ?? []).filter((x) => x.derevnya === d.derevnya).reduce((a, x) => a + x.znak, 0)));
+  if (pam) giri.push({ chto: pam > 0 ? "деревня помнит добро Сенешаля" : "деревня помнит обиду", v: -M.dvorPamyatDerevni * pam });
   const ushli = Math.min(M.dvorMolvaDo, m.dvory.filter((x) => x.derevnya === d.derevnya && !!x.ushyol && mesyatsevS(m, x.ushyol) < M.dvorMolvaMesyatsev).length);
   if (ushli > 0) giri.push({ chto: "ушли соседи", v: M.dvorMolva * ushli });
   // двор сценария старта собирается уйти, пока его причина не снята: гиря добирает тягу до порога «собирается»
@@ -145,7 +148,8 @@ function ukhodChastyu(m: Marka, d: Dvor, p: Person, prichiny: PrichinaDvora[]): 
     metki: ["ушёл из двора", ...prichiny.map((x) => x.id)], izmenilos: [{ stroka: 4, text: `двор ${glava?.imya ?? d.id}: рук меньше — ${p.imya} ${p.zh ? "ушла" : "ушёл"}; двор стоит` }],
   });
   ubyl(m, p.id, "ushyol");
-  delete d.sobiraetsyaS;
+  // двор остался и по-прежнему собирается: срок до ухода пошёл заново
+  d.sobiraetsyaS = { ...m.vremya };
   return n;
 }
 // Слово держит: глава дал Сенешалю слово остаться до срока («Просит», «дать с условием») — пока жетон лежит, двор не уходит.

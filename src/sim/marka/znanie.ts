@@ -259,7 +259,7 @@ const zaSvoimi = (m: Marka, ukho: PersonId, za: PersonId): boolean => {
 function vestiSil(m: Marka): Peremena {
   const slova: string[] = [];
   for (const f of FORCES) for (const [scale, stupen] of Object.entries(m.sily[f.id].shkaly)) {
-    m.zapisi.sily[scale] = { stupen, kogda: { ...m.vremya } };
+    m.zapisi.sily[scale] = { stupen, kogda: { ...m.vremya }, otkuda: "молва ставки" };
     slova.push(`${f.scales.find((x) => x.id === scale)?.name ?? scale} — «${stupen}»`);
   }
   return { stroka: 23, text: `по последним вестям: ${slova.join("; ")}` };

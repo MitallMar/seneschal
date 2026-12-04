@@ -124,12 +124,27 @@ export interface Ukho { kto: PersonId; gde: EarPost; yasnost: "yasno" | "smutno"
 // ---------- 15. силы: шкалы словом, представители и агенты — люди, сведения, ход месяца ----------
 // Сведение силы о марке: та же ссылка на журнал, что и след. То, что сила знала на старте, — без пути, ясности и записи.
 // tayna — это тайна Сенешаля, что утекла (svyazi.md, 18); vPuti — сведение ещё в дороге: kogda — когда дойдёт, до того сила его не знает.
-export interface SvedenieSily { fakt: string; yasnost?: SvedClarity; otkuda?: SvedPath; kogda?: Kogda; lozh?: true; s?: Ref; tayna?: SecretId; vPuti?: true }
+// Силы в движке (И37г4): rod — что это за факт: из окна силы (FAKTY), молва о решении Сенешаля или тайна; znak — решение, как его видит деревня: к добру или к худу;
+// o — о ком; otKogo — сведение принесла другая сила: письмо Ратши в палату; doneseno — Ратша уже писал о нём; uchteno — сила уже взвесила дошедшее на своей шкале.
+export interface SvedenieSily {
+  fakt: string; yasnost?: SvedClarity; otkuda?: SvedPath; kogda?: Kogda; lozh?: true; s?: Ref; tayna?: SecretId; vPuti?: true;
+  rod?: string; znak?: 1 | -1; o?: PersonId; otKogo?: ForceId; doneseno?: true; uchteno?: true;
+}
+// schyot — счёт поводов под ступенью шкалы (sily.md, 3.2): ступень меняется, когда поводов в одну сторону набралось marka.silaPovodov; povod — когда шкалу
+// двигали в последний раз: без поводов сила остывает. khod — ход месяца: номер хода силы или опора и его декада; khody — что сыграно; vina у вскрывшегося —
+// за что палата взыщет (слот {вина} у 106); otvecheno — на недоимку сила уже ответила ходом; dosrochno — сорван жетон палаты при расположении «на исходе»:
+// запись, после которой выносят досрочный приговор; ukhod — у воеводы вышло трёхлетье (122). Новые поля появляются с первым использованием.
 export interface SilaState {
   shkaly: Record<string, string>; lyudi: Record<string, PersonId>; agenty: PersonId[]; svedeniya: SvedenieSily[];
-  khody: { n: number; kogda: Kogda; s: Ref }[]; khod?: { n: number; dekada: number };
-  vskrylos: { chto: string; s?: Ref }[]; dolgi: { chto: string; monet?: number; s?: Ref }[];
+  khody: { n: number; kogda: Kogda; s: Ref; opora?: string }[]; khod?: { n: number; dekada: number; opora?: string };
+  vskrylos: { chto: string; s?: Ref; vina?: string }[]; dolgi: { chto: string; monet?: number; s?: Ref; otvecheno?: true; sryv?: true }[];
+  schyot?: Record<string, number>; povod?: Record<string, Kogda>; dosrochno?: Ref;
 }
+// Приговор года (sily.md, 14.8): слово палаты по санному пути и запись журнала, где его читают у храма; досрочный — когда терпение палаты вышло.
+export interface Prigovor { god: number; slovo: string; s: Ref; dvorov: number }
+// Память деревни (И37г4; ответ автора на вопрос И37б, 3): что деревня помнит о решениях Сенешаля — молва о решении дошла до неё и легла добром или обидой.
+// Ложится гирей на весы глав дворов (dvory.ts); гаснет, как память поступка.
+export interface PamyatDerevni { derevnya: Derevnya; znak: 1 | -1; chto: string; s: Ref; kogda: Kogda }
 // Соседи по Талице — сторона: люди лора и что у соседей сейчас (беда, пустые хутора, съезд, спор, просьба).
 export type SosedChto = "beda" | "pustye_khutora" | "sezd" | "spor" | "prosba";
 // zhretsEzdit — жрец союза ездит к нам (sily.md, 16; И37г1з): запись журнала, где об этом сговорились; поле есть, пока он ездит.
@@ -201,6 +216,7 @@ export interface Zapis {
   n: Ref; kogda: Kogda; gde?: DeckPlace | Outside; chto: ZapisChto; text?: string; kto: Record<string, PersonId[]>; reshal: Reshal;
   vybor?: { variant: string; i?: number; giri: { chto: string; v: number }[]; neozhidanno?: true; neSoshlis?: true };
   izmenilos: { stroka: number; text: string }[]; izZa: Ref[]; vidimost: Vidimost; sledy: number[]; metki: string[];
+  slova?: Record<string, string>; // слоты текста карточки, что не роли: {вина} у 106 — за что указ (И37г4); поле появляется с первым таким словом
 }
 
 // ---------- 22. следы: ссылка на запись журнала, канал, ясность, текст, где лежит, срок, дошёл ли ----------
@@ -213,12 +229,15 @@ export interface Zapis {
 // poTeme — меру беды в строке доклада назвало пристрастие по теме, а не главное (И37б2): узнаётся оно отдельно; iGlavnoe — в той же строке сработало и главное (И37б3).
 // pogas — не взяли за срок или не лёг вовсе; pochemu — почему, для взгляда дизайнера; konets — когда погас. raskryt — причина раскрыта: искажение видно.
 // «davlenie» — след давления и дворов (И37г2): что слышно на ступени лиха, двор заговорил об уходе.
-export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad" | "khozyaystvo" | "davlenie";
+// «reshenie» — молва о решении самого Сенешаля (И37г4): он её не «замечает» — он это знает; читают её деревня и силы. reshenie — как решение видит деревня
+// (znak), суд ли это, и куда молва уже дошла (uchli); «sila» — след хода силы.
+export type SledIstochnik = "kartochka" | "nit" | "cherta" | "boltaet" | "mesto" | "znanie" | "doklad" | "khozyaystvo" | "davlenie" | "reshenie" | "sila";
 export interface Sled {
   id: number; zapis: Ref; kanal: Channel; yasnost: Clarity; text: string; nositel: { kto?: PersonId; mesto?: DeckPlace | Outside }; o?: PersonId;
   kogda: Kogda; do: Kogda; doshyol?: Kogda; iskazhenie?: { chto: "pribavil" | "poteryal" | "smenil_litso"; detal: string; nastoyashchiy?: PersonId }; pogas?: true;
   istochnik: SledIstochnik; nit?: { u: PersonId; nit: ThreadId }; cherta?: string; gde?: (DeckPlace | Outside)[]; pereskaz?: true;
   pochemu?: string; konets?: Kogda; raskryt?: true; poTeme?: BiasTheme; iGlavnoe?: true;
+  reshenie?: { znak: 1 | -1 | 0; sud?: true; uchli: string[] };
 }
 
 // ---------- 23. записи Сенешаля (svyazi.md, 14): что он знает ----------
@@ -238,7 +257,8 @@ export interface Zapisi {
   raskryto: Ref[];
   lyudi: Record<PersonId, { znakomstvo: Znakomstvo; otkryto: string[]; pristrastie?: true; poTeme?: BiasTheme[]; vstrechi?: number; zamknulsyaDo?: Kogda }>;
   mesta: Partial<Record<DeckPlace, Kogda>>;
-  sily: Record<string, { stupen: string; kogda: Kogda }>;
+  // otkuda — откуда слово шкалы: «по последним вестям» (sily.md, 3.4); поле появляется с первой вестью после старта
+  sily: Record<string, { stupen: string; kogda: Kogda; otkuda?: string }>;
   // doklad — что о лихе в последний раз сказал десятник (И37г2): то же слово он не повторяет; поле появляется с первым его словом
   likho: { stupen: number; gnyozda: DeckPlace[]; kogda: Kogda; doklad?: number };
 }
@@ -323,6 +343,7 @@ export interface Marka {
   popravki: Popravka[];                         // 8
   otnosheniya: Record<string, number>;          // 9: между развёрнутыми, −10…10; верность и близость к Сенешалю — у человека
   pamyat: Pamyat[];                             // 10
+  pamyatDereven?: PamyatDerevni[];              // 10: память деревни о решениях Сенешаля (И37г4); поле появляется с первой молвой, что дошла до деревни
   sovet: Seat[];                                // 11
   ramka: Ramka;                                 // 12
   ushi: Ukho[];                                 // 13
@@ -330,6 +351,7 @@ export interface Marka {
   doverieSchyot: Partial<Record<SideId, number>>; // 14: мелкий счёт под ступенью доверия — шаги исходов в одну сторону
   sily: Record<ForceId, SilaState>;             // 15
   sosedi: Sosedi;                               // 15: соседи — сторона
+  prigovory?: Prigovor[];                       // 15: приговоры года и досрочный (sily.md, 14.8); поле появляется с первым приговором
   likho: Likho;                                 // 16
   kromka: Kromka;                               // 17
   zhetony: Zheton[];                            // 18

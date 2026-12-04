@@ -86,7 +86,8 @@ export function uzelMolvy(m: Marka, mesto: MolvaMesto | undefined): MolvaUzel {
   return (poMasteru as MolvaUzel | undefined) ?? poVedushchemu ?? "verkhnyaya";
 }
 const gdeMolva = (s: Sled): MolvaMesto[] => s.gde ?? (s.nositel.mesto ? [s.nositel.mesto] : []);
-export const molvaNa = (m: Marka, mesto: MolvaMesto): Sled[] => m.sledy.filter((s) => s.kanal === "molva" && !s.pogas && !s.doshyol && gdeMolva(s).includes(mesto));
+// Молва о решении самого Сенешаля (И37г4) — не для него: он это знает. Её читают деревня и силы (sily.ts).
+export const molvaNa = (m: Marka, mesto: MolvaMesto): Sled[] => m.sledy.filter((s) => s.kanal === "molva" && !s.pogas && !s.doshyol && !s.reshenie && s.istochnik !== "reshenie" && gdeMolva(s).includes(mesto));
 
 // ---------- положить след (13.1–13.3) ----------
 // zapis — запись журнала, о которой след; o — о ком; mesto — где случилось; lyudi — кто был в деле: по ним ищут своего человека, советника сферы, просителя.
@@ -225,7 +226,7 @@ export function dostavit(m: Marka, sled: Sled, kak: { otKogo?: PersonId; sdvig?:
   }
   return sled;
 }
-const zhdut = (m: Marka, da: (s: Sled) => boolean): Sled[] => m.sledy.filter((s) => !s.pogas && !s.doshyol && da(s));
+const zhdut = (m: Marka, da: (s: Sled) => boolean): Sled[] => m.sledy.filter((s) => !s.pogas && !s.doshyol && s.istochnik !== "reshenie" && da(s));
 // Встреча: эпизод с человеком и собрание совета — «вид» несёт сам человек.
 export const vstrecha = (m: Marka, lyudi: PersonId[]): Sled[] => zhdut(m, (s) => s.kanal === "vid" && !!s.nositel.kto && lyudi.includes(s.nositel.kto)).map((s) => dostavit(m, s));
 // Осмотр: след на месте при деле на месте — ясно (13.1; 6.6: смутный след на месте при осмотре становится заметным).

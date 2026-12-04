@@ -396,8 +396,9 @@ test("ручки среза: дворы, авторитет, деньги ста
   assert.deepEqual([m.dvoryNizhnyaya + m.dvoryVerkhnyaya, m.avtoritetStart, m.avtoritetPotolok], [44, 10, 15]);
   const pairs = Object.keys(m).filter((k) => k.endsWith("Ot")).map((k) => [k, `${k.slice(0, -2)}Do`] as const);
   // 11 пар — данные среза (И35), ещё 11 — население и хозяйство старта (И36), три — движок месяца (И37а): события на отрезок, окно, возраст приезжего;
-  // две — знание (И37б): сведение в пути к Ратше и воеводе, сведение в пути к палате; две — волна пришлых (И37г2): семей у ворот и возраст главы
-  assert.equal(pairs.length, 29);
+  // две — знание (И37б): сведение в пути к Ратше и воеводе, сведение в пути к палате; две — волна пришлых (И37г2): семей у ворот и возраст главы;
+  // одна — силы (И37г4): письмо Ратши в палату в пути
+  assert.equal(pairs.length, 30);
   for (const [ot, d] of pairs) assert.ok((m as Record<string, number>)[ot] <= (m as Record<string, number>)[d], `${ot} ≤ ${d}`);
   // слова исхода: мелочь — до траты, трата — до большой траты; конь — большая трата, корова — трата
   assert.ok(m.melochDo <= m.trataOt && m.trataDo <= m.bolshayaTrataOt);

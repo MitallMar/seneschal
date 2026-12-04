@@ -437,7 +437,7 @@ test("уход двора (naselenie.md, 1.3–1.4): собирается — п
   k = dvoryVKontse(m, new Rng("дворы"));
   if (syn) {
     const chast = zapis(m, k.naVidu[0]);
-    assert.deepEqual([chast.chto.rod === "bez_kartochki" && chast.chto.vid, ostalsya.pust, ostalsya.sobiraetsyaS], [VID_DVOR_CHASTYU, undefined, undefined]);
+    assert.deepEqual([chast.chto.rod === "bez_kartochki" && chast.chto.vid, ostalsya.pust, ostalsya.sobiraetsyaS], [VID_DVOR_CHASTYU, undefined, m.vremya]);
     assert.ok(chast.kto["ушёл"].every((id) => chelovek(m, id).net?.chto === "ushyol"));
   } else assert.equal(zapis(m, k.naVidu[0]).chto.rod === "bez_kartochki" && (zapis(m, k.naVidu[0]).chto as { vid: string }).vid, VID_DVOR_USHYOL, "уйти частью некому — уходит двор");
   // причина снята — двор успокоился, нить заснула

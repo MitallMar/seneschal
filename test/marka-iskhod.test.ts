@@ -273,17 +273,22 @@ test("исход «отношения»: человеку — память по�
   assert.ok(chelovek(m, desyatnik).vernost! > do_);
 });
 
-test("исход: лихо копит шаги до порога; шкалы сил — на шаг (расположение «вверх» — к «довольна»); место, укрытие, слава, слово Сенешаля", () => {
+test("исход: лихо копит шаги до порога; шкалы сил — повод под ступенью (расположение «вверх» — к «довольна»); место, укрытие, слава, слово Сенешаля", () => {
   const m = startMarka("ледоход"), M = B.marka;
   for (let i = 0; i < M.likhoPorog - 1; i++) pole(m, { likho: 1 });
   assert.equal(m.likho.stupen, 0);
   pole(m, { likho: 1 });
   assert.deepEqual([m.likho.stupen, m.likho.ochki], [1, 0]);
   assert.deepEqual([m.sily.svetlost.shkaly.raspolozhenie, m.sily.svetlost.shkaly.podozrenie], ["ждёт", "присматривается"]);
-  pole(m, { shkala: [{ sila: "svetlost", scale: "raspolozhenie", v: 1 }, { sila: "svetlost", scale: "podozrenie", v: 1 }] });
+  // исход карточки — повод: ступень шкалы силы сдвигается, когда поводов в одну сторону набралось marka.silaPovodov (sily.md, 3.2; И37г4)
+  const shag = { shkala: [{ sila: "svetlost" as const, scale: "raspolozhenie" as const, v: 1 as const }, { sila: "svetlost" as const, scale: "podozrenie" as const, v: 1 as const }] };
+  for (let i = 0; i < M.silaPovodov - 1; i++) pole(m, shag);
+  assert.deepEqual([m.sily.svetlost.shkaly.raspolozhenie, m.sily.svetlost.shkaly.podozrenie], ["ждёт", "присматривается"], "повод ещё не ступень");
+  pole(m, shag);
   assert.deepEqual([m.sily.svetlost.shkaly.raspolozhenie, m.sily.svetlost.shkaly.podozrenie], ["довольна", "подозревает"]);
-  pole(m, { shkala: [{ sila: "svetlost", scale: "raspolozhenie", v: 1 }] });
+  for (let i = 0; i < M.silaPovodov; i++) pole(m, { shkala: [{ sila: "svetlost", scale: "raspolozhenie", v: 1 }] });
   assert.equal(m.sily.svetlost.shkaly.raspolozhenie, "довольна", "дальше края шкала не идёт");
+  assert.equal(m.sily.svetlost.schyot?.raspolozhenie ?? 0, 0, "у края счёт не копится");
   pole(m, { mesto: { mesto: "korchma", v: 1 }, ukrytie: { derevnya: "verkhnyaya", v: 1 }, slava: { v: -1, slovo: "здесь не принимают" }, slovo: -1 });
   assert.deepEqual([m.mesta.korchma.stupen, m.kromka.ukrytie.verkhnyaya, m.slava.prinimayut, m.avtoritet], ["krepko", "tyn", -1, M.avtoritetStart - 1]);
   // авторитет держит потолок
