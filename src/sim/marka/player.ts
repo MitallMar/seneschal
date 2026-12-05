@@ -35,7 +35,10 @@ import type { DeloStola, Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
 import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
 import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
-import { obmenVopros, type ObmenOtvet, type ObmenVopros } from "./obmen";
+import { obmenVopros, zhretsDerzhitsya, type ObmenOtvet, type ObmenVopros } from "./obmen";
+import { GROUP_SIDES } from "../../data/marka/iskhody";
+import { tokenDef } from "../../data/marka/tokens";
+import { estZhrets } from "./derive";
 import { otvetNaKhod } from "./sily";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
@@ -89,6 +92,15 @@ export const sovetIgroka = (igrok: Partial<SovetIgroka>): SovetIgroka => {
     voprosRuk: igrok.voprosRuk ?? a.voprosRuk, osmotr: igrok.osmotr ?? a.osmotr,
   };
 };
+
+// ---------- манеры Сенешаля-автомата (И38; ответ автора на вопрос И37а, 8) ----------
+// В прогонах автомат стоит на месте игрока в одной из трёх манер — как боты прототипа. «На испытание» — разумный игрок: к весам натуры — гири «дело идёт»,
+// «узнать», «бережёт серебро», «ладит с соседями», кошель на вехи; так автомат решает и без названной манеры. «По натуре» — как поступил бы сам Сенешаль:
+// одни весы натуры с малым случаем; своих людей слушает по натуре (ответ автора на вопрос И37б, 1), к соседям за жрецом не ездит, кошель на вехи не тратит —
+// веха для него обычное устройство. «Случайно» — выбор жребием: план, эпизод, вариант, спор; рамку не правит и работ не велит — точка отсчёта, а не игрок.
+export type Manera = "ispytanie" | "natura" | "sluchay";
+export const MANERY: { id: Manera; name: string }[] = [{ id: "ispytanie", name: "на испытание" }, { id: "natura", name: "по натуре" }, { id: "sluchay", name: "случайно" }];
+export const maneraName = (id: Manera): string => MANERY.find((x) => x.id === id)!.name;
 
 // ---------- места дела ----------
 // Угодья деревни: места, которые ведёт её староста или мастер, что в ней живёт (6.1: «одна деревня и её угодья»).
@@ -162,7 +174,41 @@ export function myodMimoPodati(m: Marka, v: CardVariant): number {
 }
 const giraSerebra = (m: Marka, v: CardVariant): number =>
   -B.marka.avtomatBerezhyot * (((v.outcome.serebro ?? 0) < 0 && !v.outcome.podat && uplataNeSkhoditsya(m) ? 1 : 0) + myodMimoPodati(m, v));
-const giraDela = (m: Marka, v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v) + giraSerebra(m, v);
+// Гиря «ладит с соседями» (И38; ответ автора на вопрос И37г1и, 1): пока жреца нет, а соседи не «ладят», без их доверия нет вехи «храм и жрец» — жреца союза
+// дают, когда соседи ладят. За вариант, что растит их доверие, и за жетон соседям, который по силам сдержать: закрытое слово растит доверие;
+// против варианта, что доверие роняет, и против жетона, который не сдержать, — сорванное слово роняет его на два. Вес — ручка marka.avtomatSosedi.
+export const laditSSosedyami = (m: Marka): boolean => !estZhrets(m) && !!m.storony.sosedi && !zhretsDerzhitsya(m);
+const kSosedyam = (kto: string): boolean => { const g = GROUP_SIDES[kto]; return Array.isArray(g) && g.includes("sosedi"); };
+// На сколько шагов вариант двигает доверие соседей: слово исхода «доверие» и отношение к соседям.
+export const doverieSosedey = (v: CardVariant): number =>
+  (v.outcome.doverie ?? 0) + (v.outcome.doverieDo ? 1 : 0) + (v.outcome.otnosheniya ?? []).filter((r) => kSosedyam(r.kto)).reduce((a, r) => a + r.v, 0);
+// Жетон, что вариант кладёт соседям: вид из списка жетонов.
+export function zhetonSosedyam(v: CardVariant): TokenId | undefined {
+  const vid = v.outcome.zheton ? (DECK_TOKENS[v.outcome.zheton] as TokenId | undefined) : undefined;
+  return vid && tokenDef(vid).komu.some((k) => "storona" in k && k.storona === "sosedi") ? vid : undefined;
+}
+// Свободные руки на покос — мера «встречное соседям по силам»: в межень у какой-то деревни найдутся руки на жетон.
+const rukNaPokos = (m: Marka): number => {
+  const pokos = { god: GOD.lastIndexOf("mezhen") + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1, mesyats: GOD.indexOf("mezhen") + 1 };
+  return Math.max(...DEREVNI.map((d) => rukiDerevni(m, d, pokos).svobodnykh));
+};
+// По силам ли сдержать жетон соседям: руки — свободные руки на покос будут; уплата — подать сходится; воздержание и обычай — всегда.
+export function zhetonPoSilam(m: Marka, vid: TokenId): boolean {
+  const zakryt = tokenDef(vid).zakryt;
+  return zakryt.includes("ruki") ? rukNaPokos(m) >= B.marka.zhetonRuk : !zakryt.includes("uplata") || !uplataNeSkhoditsya(m);
+}
+export function giraSosedey(m: Marka, v: CardVariant): number {
+  if (!laditSSosedyami(m)) return 0;
+  const zheton = zhetonSosedyam(v);
+  if (zheton && !zhetonPoSilam(m, zheton)) return -B.marka.avtomatSosedi;
+  return B.marka.avtomatSosedi * Math.sign(doverieSosedey(v) + (zheton ? 1 : 0));
+}
+const giraDela = (m: Marka, v: CardVariant): number => B.marka.avtomatDeloIdyot * deloIdyot(v) + giraUznat(v) + giraSerebra(m, v) + giraSosedey(m, v);
+// Гири манеры: «на испытание» — все; «по натуре» — ни одной: одни весы натуры.
+const giriManery = (manera: Manera) => ({
+  dela: (m: Marka, v: CardVariant): number => (manera === "ispytanie" ? giraDela(m, v) : 0),
+  khoda: (m: Marka, ev: Sobytie, i: number): number => (manera === "ispytanie" ? giraKhoda(m, ev, i) : 0),
+});
 // Ответ на ход силы (И37г4): та же гиря «дело идёт» — за вариант, что закрывает жетон указа или с которым воевода примет смотр, против того, что жетон срывает.
 const giraKhoda = (m: Marka, ev: Sobytie, i: number): number => (ev.card.kind === "khod" ? B.marka.avtomatDeloIdyot * otvetNaKhod(m, ev.card, i) : 0);
 // Вариант губит жетон испытания: сорван или под угрозой — сразу, отложенным исходом или одной из его ветвей; коня к смотру не стало.
@@ -232,11 +278,32 @@ export function vekhaNeZhdyot(m: Marka, def: WorkDef, ostalos?: number): boolean
   const mes = m.vremya.mesyats;
   return m.vremya.god === B.marka.ispytanieLet && uspeetKPrigovoru(def, mes, ostalos) && !uspeetKPrigovoru(def, mes + 1, ostalos);
 }
+// Веха, что к приговору уже не успеет (ответ автора на вопрос И37г1и, 3): испытание кончилось или с этого месяца работе не хватит сезона — она теряет
+// первенство вехи и идёт обычным устройством, по правилу излишка. ostalos — сколько работе осталось, если она уже в очереди.
+export const vekhaOpozdala = (m: Marka, def: WorkDef, ostalos?: number): boolean =>
+  m.vremya.god > B.marka.ispytanieLet || (m.vremya.god === B.marka.ispytanieLet && !uspeetKPrigovoru(def, m.vremya.mesyats, ostalos));
+// Кошель на две вехи (ответ автора на вопрос И37г1и, 2): первым беречь острог — он зависит только от рук и серебра. Сколько острогу ещё нужно из кошеля,
+// пока стена не встала: сметы его работ, что ещё не оплачены, — тех, что в очереди, и тех, что ещё не велены, — за вычетом того, что может дать казна.
+const MESTO_OSTROGA: DeckPlace = "zamok";
+export function koshelOstrogu(m: Marka): number {
+  const st = m.mesta[MESTO_OSTROGA];
+  if (st.stupen === "krepko") return 0;
+  const vOcheredi = st.raboty.filter((r) => !r.oplacheno && (r.smeta ?? 0) > (r.izSvoego ?? 0)).reduce((a, r) => a + r.smeta! - (r.izSvoego ?? 0), 0);
+  const neVeleny = WORKS.filter((w) => w.mesto === MESTO_OSTROGA && (w.dayot.stupen || (w.dayot.novoe && WORKS.some((x) => x.mesto === MESTO_OSTROGA && x.nuzhno === w.dayot.novoe)))
+    && !st.raboty.some((r) => r.id === w.id) && !(w.dayot.novoe && st.novoe.includes(w.dayot.novoe))).reduce((a, w) => a + smeta(m, w.id), 0);
+  const nado = vOcheredi + neVeleny;
+  return Math.max(0, nado - kaznaNaVekhu(m, nado));
+}
 // Три рода работ, по старшинству. Вехи испытания — острог (лес, потом стена) и храм: по смете, из казны, пока уплата сходится и с этой тратой; чего казне
 // не хватает, Сенешаль доплачивает из кошеля — только когда веха больше не ждёт (vekhaNeZhdyot); не хватает и кошеля — веха ждёт; храм — при жреце. Починка — место ниже «исправно», а ведущий работу не поставит: его нет, он без огонька, или работа
 // просит серебра или мастера; велит, если уплата сходится и с её сметой. Устройство — прочие места «исправно → крепко»: когда подать за год уплачена и есть
 // излишек сверх урока будущего года; расчистку пашни — ещё и когда рук страды хватит. Мастера нет — не велит. Одна работа за раз. mesta — «Осмотр работ».
-export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
+// Манеры (И38). «На испытание»: храм из кошеля — только если после него кошеля хватит острогу; веха, что к приговору не успеет, — обычное устройство.
+// «По натуре»: кошель на вехи не тратит, веха — обычное устройство с первого дня.
+export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[], manera: Manera = "ispytanie"): Veleno[] {
+  // из кошеля на эту веху: по натуре — нет; храму — когда после него хватит острогу
+  const izKoshelya = (id: DeckPlace, svoyo: number): boolean =>
+    manera === "ispytanie" && svoyo <= m.koshel && (id === MESTO_OSTROGA || m.koshel - svoyo >= koshelOstrogu(m));
   const stupen = (id: DeckPlace): number => PLACE_STEPS.findIndex((s) => s.id === m.mesta[id].stupen), ISPRAVNO = PLACE_STEPS.findIndex((s) => s.id === "ispravno");
   const out: (Veleno & { ves: number })[] = [], uplachena = podatUplachena(m);
   for (const id of (Object.keys(m.mesta) as DeckPlace[]).filter((x) => !mesta || mesta.includes(x))) {
@@ -246,17 +313,19 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
     const zhdyot = vekha ? m.mesta[id].raboty.find((r) => !r.oplacheno && (r.smeta ?? 0) > (r.izSvoego ?? 0)) : undefined;
     if (zhdyot) {
       const ostatok = zhdyot.smeta! - (zhdyot.izSvoego ?? 0), svoyo = ostatok - kaznaNaVekhu(m, ostatok);
-      if (svoyo > 0 && svoyo <= m.koshel && vekhaNeZhdyot(m, workDef(zhdyot.id), zhdyot.nado - zhdyot.sdelano)) out.push({ id: zhdyot.id, ves: 3, izSvoego: svoyo });
+      if (svoyo > 0 && izKoshelya(id, svoyo) && vekhaNeZhdyot(m, workDef(zhdyot.id), zhdyot.nado - zhdyot.sdelano)) out.push({ id: zhdyot.id, ves: 3, izSvoego: svoyo });
       continue;
     }
     const def = rabotaMesta(m, id, nizhe);
-    if (!def || stupen(id) >= PLACE_STEPS.length - 1 || (!nizhe && !vekha && !uplachena)) continue;
+    // веха в первенстве — пока успевает к приговору и пока автомат играет на испытание; иначе она — обычное устройство
+    const pervenstvo = vekha && manera === "ispytanie" && !!def && !vekhaOpozdala(m, def);
+    if (!def || stupen(id) >= PLACE_STEPS.length - 1 || (!nizhe && !pervenstvo && !uplachena)) continue;
     if (def.tsena.master && !estMaster(m, def.tsena.master)) continue;
     const tsena_ = smeta(m, def.id);
-    if (vekha) {
+    if (pervenstvo) {
       const svoyo = tsena_ - kaznaNaVekhu(m, tsena_);
       if (svoyo <= 0) out.push({ id: def.id, ves: 3 });
-      else if (vekhaNeZhdyot(m, def) && svoyo <= m.koshel) out.push({ id: def.id, ves: 3, izSvoego: svoyo });
+      else if (vekhaNeZhdyot(m, def) && izKoshelya(id, svoyo)) out.push({ id: def.id, ves: 3, izSvoego: svoyo });
       continue;
     }
     if (nizhe) {
@@ -284,11 +353,15 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[]): Veleno[] {
 const dolgStorone = (m: Marka, storona: string): boolean =>
   m.zhetony.some((z) => zhetonLezhit(z) && "storona" in z.komu && z.komu.storona === storona && (z.vid === "dolg_derevne" || z.vid === "podmoga_sosedu"));
 export const poedetZaZhretsom = (m: Marka): boolean => !!obmenVopros(m, "sosedi")?.zhrets && !dolgStorone(m, "sosedi");
-export function sovetAvtomata(): SovetIgroka {
+// Ладить с соседями — зачем ехать (И38): у соседей в эту пору есть что решать, или у них можно взять в долг под встречное, которое по силам сдержать.
+export const poedetLadit = (m: Marka): boolean =>
+  laditSSosedyami(m) && (stavkaDela(m, dealDef("k_sosedyam")) > 0 || (!!obmenVopros(m, "sosedi") && !dolgStorone(m, "sosedi") && rukNaPokos(m) >= B.marka.zhetonRuk));
+export function sovetAvtomata(manera: Manera = "ispytanie"): SovetIgroka {
+  const G = giriManery(manera), ispytanie = manera === "ispytanie";
   const zhyostok = (m: Marka): boolean => { const s = razvernut(m, m.seneschal.kto).signs; return isNotable(Math.max(0, s.zhestkost)) || isNotable(Math.max(0, s.poryadok)); };
   return {
     spor(m, _shag, s, otsenki) {
-      const tsena = (i: number): number => otsenki[i].tyaga + giraDela(m, otsenki[i].variant), storony = s.storony.map((x) => ({ x, v: tsena(x.o.i) })).sort((a, b) => b.v - a.v);
+      const tsena = (i: number): number => otsenki[i].tyaga + G.dela(m, otsenki[i].variant), storony = s.storony.map((x) => ({ x, v: tsena(x.o.i) })).sort((a, b) => b.v - a.v);
       const drugie = otsenki.map((o) => o.i).filter((i) => !s.storony.some((x) => x.o.i === i)).map((i) => ({ i, v: tsena(i) })).sort((a, b) => b.v - a.v)[0];
       if (drugie && drugie.v - storony[0].v >= B.marka.avtomatTretiyPut) return { kak: "tretiy", i: drugie.i };
       if (storony[0].v - storony.at(-1)!.v < B.marka.avtomatSporVsyoRavno) return { kak: "sami" };
@@ -296,13 +369,14 @@ export function sovetAvtomata(): SovetIgroka {
     },
     // сошлись сами: перерешает, если решение заметно против его души или губит жетон испытания, — когда есть чем платить и есть вариант лучше
     soshlis(m, _shag, s, otsenki) {
-      const i0 = s.storony[0].o.i, tsena = (i: number): number => otsenki[i].tyaga + giraDela(m, otsenki[i].variant), gubit = gubitZheton(otsenki[i0].variant);
-      const drugie = otsenki.filter((o) => o.i !== i0 && !gubitZheton(o.variant)).map((o) => ({ i: o.i, v: tsena(o.i), poDushe: o.tyaga })).sort((a, b) => b.v - a.v)[0];
+      // жетон испытания бережёт тот, кто играет на испытание; по натуре перерешает только то, что против души
+      const i0 = s.storony[0].o.i, tsena = (i: number): number => otsenki[i].tyaga + G.dela(m, otsenki[i].variant), gubit = ispytanie && gubitZheton(otsenki[i0].variant);
+      const drugie = otsenki.filter((o) => o.i !== i0 && !(ispytanie && gubitZheton(o.variant))).map((o) => ({ i: o.i, v: tsena(o.i), poDushe: o.tyaga })).sort((a, b) => b.v - a.v)[0];
       const protivDushi = slovoVarianta(otsenki[i0].tyaga) !== "po_dushe" && !!drugie && drugie.poDushe - otsenki[i0].tyaga >= B.marka.avtomatPereshit;
       return drugie && m.avtoritet >= B.marka.avtProtivSoveta && (gubit || protivDushi) ? { kak: "pereshit", i: drugie.i } : { kak: "soglasen" };
     },
     voprosPrava(m, _shag, v) {
-      const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + giraDela(m, v.card.variants[v.variant]));
+      const slovo = slovoVarianta(v.otsenki[v.variant].tyaga + G.dela(m, v.card.variants[v.variant]));
       return slovo === "po_dushe" ? "delay" : slovo === "vsyo_ravno" ? "pokazhi" : "ne_delay";
     },
     ramka(m, _shag, v) {
@@ -314,7 +388,7 @@ export function sovetAvtomata(): SovetIgroka {
       if (pryachet && smotrit && m.ramka.nadzor.length < B.marka.nadzorDo) out.nadzor = [{ kto: smotrit, za: pryachet }];
       const sdvinut = v.mozhnoSdvinut.filter((z) => z.sostoyanie === "ugroza" && z.slovo === "maloe" && mesyatsevDoSroka(m, z) === 0).map((z) => z.id);
       if (sdvinut.length) out.sdvinut = sdvinut;
-      const raboty = rabotyAvtomata(m);
+      const raboty = rabotyAvtomata(m, undefined, manera);
       if (raboty.length) out.raboty = raboty;
       // рука (likho.md, 7; И37г2): жёсткий по натуре ставит строгость, когда лихо по его записям доросло; стихло — отпускает. Мягкий руки не меняет
       // строгость стоит жалованья: стражу нечем платить — не ставит и отпускает
@@ -328,16 +402,19 @@ export function sovetAvtomata(): SovetIgroka {
     },
     // людей даёт, если уплата сходится и с тратой на эту работу
     voprosRuk: (m, _shag, v) => (uplataSTratoy(m, smeta(m, v.rabota.id)) ? "day" : "ne_dam"),
-    osmotr: (m, _shag, v) => rabotyAvtomata(m, v.mesta),
+    osmotr: (m, _shag, v) => rabotyAvtomata(m, v.mesta, manera),
     dolzhnik: (m) => (zhyostok(m) ? "vzyskat" : "prostit"),
     oslushnik: (m, _shag, v) => (m.zhurnal.some((z) => z.metki.includes("наказан") && Object.values(z.kto).flat().includes(v.kto)) ? "pravo" : zhyostok(m) || v.priLyudyakh ? "vygovor" : "prostit"),
     obmen(m, _shag, v) {
       // пока прежний долг этой стороне лежит на дорожке, второй раз не просит
       if (dolgStorone(m, v.storona)) return null;
-      if (v.zhrets) return { chto: "zhrets" };
+      // жреца союза просит тот, кто играет на испытание: по натуре за ним не ездят
+      if (v.zhrets && ispytanie) return { chto: "zhrets" };
       const nuzhno = (["seno", "khleb"] as const).map((chto) => ({ chto, slovo: zapasSlovo(m, chto, true) })).sort((a, b) => b.slovo - a.slovo)[0];
       // «не хватит» — просит у любой стороны, что даёт; «впритык» — только там, где встречное не больше взятого
-      if (!(nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat"))) return null;
+      // ладит с соседями (И38): берёт у них в долг и без нужды — под встречное, которое по силам сдержать: закрытое слово растит доверие
+      const radiDoveriya = ispytanie && v.storona === "sosedi" && laditSSosedyami(m) && rukNaPokos(m) >= B.marka.zhetonRuk;
+      if (!radiDoveriya && !(nuzhno.slovo >= STATE_WORDS.zapas.indexOf("не хватит") || (nuzhno.slovo > 0 && v.doverie !== "terpyat"))) return null;
       // «заодно» — без встречного, когда встречное не по силам (И37в3). Считается по прогнозу к сроку встречного жетона (И37г1; srez.md, 27, ответ 2):
       // деревне — к торгу: запаса с взятым и за вычетом возврата не хватит на зиму; соседям — к покосу в межень: свободных рук на жетон не будет
       const srok = (pora: Pora) => ({ god: GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1, mesyats: GOD.indexOf(pora) + 1 });
@@ -349,12 +426,15 @@ export function sovetAvtomata(): SovetIgroka {
   };
 }
 
-export function avtomat(semya: string): Igrok {
+// manera — как автомат решает (И38): «на испытание» — без названной манеры; «случайно» — свой игрок, sluchaynyy.
+export function avtomat(semya: string, manera: Manera = "ispytanie"): Igrok {
+  if (manera === "sluchay") return sluchaynyy(semya);
   const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/автомат/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}/${sloy}`);
+  const G = giriManery(manera), ispytanie = manera === "ispytanie";
   return {
-    name: "Сенешаль-автомат",
+    name: ispytanie ? "Сенешаль-автомат" : `Сенешаль-автомат, ${maneraName(manera)}`,
     zametki: [],
-    ...sovetAvtomata(),
+    ...sovetAvtomata(manera),
     plan(m, v) {
       const rng = new Rng(`${semya}/автомат/план/${v.nMesyatsa}`), dostupny = delaMesyatsa(m), dela: PlanOtvet["dela"] = [], svobodny = [...v.dekady];
       const postavit = (dekada: number, delo: DealId, mesto?: DeckPlace) => {
@@ -374,7 +454,9 @@ export function avtomat(semya: string): Igrok {
       // лихо, по его записям, не тихо, а суда давно не было — «Суд и сход»: суд сбивает лихо (likho.md, 3; И37г2)
       if (svobodny.length && m.zapisi.likho.stupen > 0 && !sudByl(m, B.marka.likhoSudMesyatsev) && dostupny.some((d) => d.id === DELO_SUDA)) postavit(svobodny[0], DELO_SUDA);
       // жреца нет — к соседям: просить, чтобы жрец союза ездил к нам (И37г1з)
-      if (svobodny.length && poedetZaZhretsom(m) && !dela.some((x) => x.delo === "k_sosedyam") && dostupny.some((d) => d.id === "k_sosedyam")) postavit(svobodny[0], "k_sosedyam");
+      // пока жреца нет и соседи не «ладят» — ладить с соседями (И38): ехать, когда у них есть что решать или можно взять жетон по силам
+      const kSosedyam_ = ispytanie && (poedetZaZhretsom(m) || poedetLadit(m));
+      if (svobodny.length && kSosedyam_ && !dela.some((x) => x.delo === "k_sosedyam") && dostupny.some((d) => d.id === "k_sosedyam")) postavit(svobodny[0], "k_sosedyam");
       // остальное — туда, где есть что решать; одно дело дважды в месяц не берётся, кроме «дома в замке»; туда, где он в этом месяце уже будет, едет неохотно
       const tamUzheBudet = (d: DealDef): boolean => {
         const mesta = gdeDelo(m, { delo: d.id, ...(d.derevnya ? { mesto: derevnyaObezda(m) } : {}) }).mesta;
@@ -395,7 +477,7 @@ export function avtomat(semya: string): Igrok {
       if (!epizody.length) return null;
       const rng = ryad(shag, "эпизод");
       // ход силы в окне он берёт охотнее: человек силы уедет с тем ответом, какой ему дадут без Сенешаля
-      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + giraDela(m, o.variant) + giraKhoda(m, e.ev, o.i))) + (e.ev.neZhdyot || e.ev.card.kind === "khod" ? 1 : 0)
+      const vesa = epizody.map((e) => Math.max(...e.otsenki.map((o) => o.tyaga + G.dela(m, o.variant) + G.khoda(m, e.ev, o.i))) + (e.ev.neZhdyot || e.ev.card.kind === "khod" ? 1 : 0)
         + rng.gauss() * B.marka.avtomatSluchay);
       return vesa.indexOf(Math.max(...vesa));
     },
@@ -405,20 +487,56 @@ export function avtomat(semya: string): Igrok {
       const prositel = ev.card.id === PROSIT_KARTOCHKA ? ev.roli["проситель"]?.[0] : undefined, sprosit = PROSIT_VARIANTY.indexOf("sprosit");
       const uzheSprosil = !!prositel && m.zhurnal.some((z) => z.chto.rod === "kartochka" && z.chto.card === PROSIT_KARTOCHKA && z.vybor?.i === sprosit && !!z.kto["проситель"]?.includes(prositel));
       const vesa = otsenki.filter((o) => !(uzheSprosil && o.i === sprosit)).map((o) => ({ o, poNature: o.tyaga + rng.gauss() * B.marka.avtomatSluchay }))
-        .map((x) => ({ ...x, v: x.poNature + giraDela(m, x.o.variant) + giraKhoda(m, ev, x.o.i) }));
+        .map((x) => ({ ...x, v: x.poNature + G.dela(m, x.o.variant) + G.khoda(m, ev, x.o.i) }));
       const luchshiy = vesa.reduce((a, b) => (b.v > a.v ? b : a)).o, poNature = vesa.reduce((a, b) => (b.poNature > a.poNature ? b : a)).o;
       // в журнал — на сколько гиря «дело идёт» перевесила то, что он выбрал бы по одной натуре
-      const vsyaGira = (o: Otsenka): number => giraDela(m, o.variant) + giraKhoda(m, ev, o.i);
+      const vsyaGira = (o: Otsenka): number => G.dela(m, o.variant) + G.khoda(m, ev, o.i);
       const slot = luchshiy.variant.razgovor, sobesednik = slot ? ev.roli[slot]?.[0] : undefined, delo = vsyaGira(luchshiy) - (poNature === luchshiy ? 0 : vsyaGira(poNature));
       // гиря зовётся по тому, что в ней тяжелее: «узнать» или «дело идёт»
-      const uznat = giraUznat(luchshiy.variant) - (poNature === luchshiy ? 0 : giraUznat(poNature.variant));
-      const serebro = giraSerebra(m, luchshiy.variant) - (poNature === luchshiy ? 0 : giraSerebra(m, poNature.variant)), idyot = delo - uznat - serebro;
-      const imya = Math.abs(serebro) > Math.max(Math.abs(uznat), Math.abs(idyot)) ? "бережёт серебро" : Math.abs(uznat) > Math.abs(idyot) ? "узнать" : "дело идёт";
+      const raznitsa = (g: (o: Otsenka) => number): number => (ispytanie ? g(luchshiy) - (poNature === luchshiy ? 0 : g(poNature)) : 0);
+      const uznat = raznitsa((o) => giraUznat(o.variant)), serebro = raznitsa((o) => giraSerebra(m, o.variant)), sosedi = raznitsa((o) => giraSosedey(m, o.variant));
+      const idyot = delo - uznat - serebro - sosedi, drugie = Math.max(Math.abs(uznat), Math.abs(idyot));
+      const imya = Math.abs(sosedi) > Math.max(drugie, Math.abs(serebro)) ? "ладит с соседями"
+        : Math.abs(serebro) > drugie ? "бережёт серебро" : Math.abs(uznat) > Math.abs(idyot) ? "узнать" : "дело идёт";
       const gira = delo ? { gira: { chto: imya, v: delo } } : {};
       if (!sobesednik) return { i: luchshiy.i, ...gira };
       // подход — из тех, что он знает об этом человеке; не знает — вслепую из общего списка
       const izvestny = izvestnyePodkhody(m, sobesednik);
       return { i: luchshiy.i, podkhod: izvestny.length ? izvestny[0] : rng.pick(VSE_PODKHODY), ...gira };
     },
+  };
+}
+
+// ---------- манера «случайно» (И38) ----------
+// Выбор жребием от семени: план — из дел месяца, эпизод окна — любой, вариант — любой, подход — любой; на собрании — сторона спора, третий путь или «сами»;
+// на вопрос права — любой из четырёх ответов. Рамку не правит, работ не велит, у сторон не просит: точка отсчёта для мерок, а не игрок.
+export function sluchaynyy(semya: string): Igrok {
+  const ryad = (shag: Shag, sloy: string) => new Rng(`${semya}/случайно/${shag.nMesyatsa}.${shag.dekada}.${shag.otrezok}${shag.stol ? ".стол" : ""}${shag.sobranie ? ".собрание" : ""}/${sloy}`);
+  return {
+    name: "Сенешаль-автомат, случайно",
+    zametki: [],
+    plan(m, v) {
+      const rng = new Rng(`${semya}/случайно/план/${v.nMesyatsa}`), dostupny = delaMesyatsa(m).filter((d) => d.polno && !d.dekad && (!d.raboty || mestaRabot(m).length > 0));
+      return { dela: v.dekady.map((dekada) => { const d = rng.pick(dostupny); return { dekada, delo: d.id, ...(d.derevnya || d.iliDerevnya ? { mesto: rng.pick([...DEREVNI]) } : {}) }; }) };
+    },
+    epizod: (_m, shag, epizody) => (epizody.length ? ryad(shag, "эпизод").int(0, epizody.length - 1) : null),
+    variant(_m, shag, ev, otsenki) {
+      const rng = ryad(shag, `вариант/${ev.card.id}/${ev.n}`), o = rng.pick(otsenki);
+      return { i: o.i, ...(o.variant.razgovor && ev.roli[o.variant.razgovor]?.length ? { podkhod: rng.pick(VSE_PODKHODY) } : {}) };
+    },
+    proverit: (_m, shag, mozhno) => (mozhno.length && ryad(shag, "проверить").chance(1 / 2) ? [ryad(shag, "проверить/кого").pick(mozhno).o] : []),
+    spor(_m, shag, s, otsenki) {
+      const rng = ryad(shag, `спор/${s.ev.card.id}`), tretiy = otsenki.map((o) => o.i).filter((i) => !s.storony.some((x) => x.o.i === i));
+      const kak = rng.pick(["rassudit", "rassudit", ...(tretiy.length ? ["tretiy"] : []), "sami"]);
+      return kak === "tretiy" ? { kak, i: rng.pick(tretiy) } : kak === "sami" ? { kak } : { kak: "rassudit", za: rng.pick(s.storony).kto };
+    },
+    soshlis: () => ({ kak: "soglasen" }),
+    voprosPrava: (_m, shag, v) => ryad(shag, `вопрос/${v.card.id}`).pick(["delay", "ne_delay", "pokazhi", "sam"] as const),
+    ramka: () => ({}),
+    voprosRuk: (_m, shag, v) => (ryad(shag, `руки/${v.rabota.id}`).chance(1 / 2) ? "day" : "ne_dam"),
+    osmotr: () => [],
+    dolzhnik: (_m, shag, z) => (ryad(shag, `должник/${z.id}`).chance(1 / 2) ? "vzyskat" : "prostit"),
+    oslushnik: (_m, shag, v) => ryad(shag, `ослушник/${v.kto}`).pick(["prostit", "vygovor", "pravo"] as const),
+    obmen: () => null,
   };
 }

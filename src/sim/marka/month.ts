@@ -31,7 +31,7 @@ import { zapisat } from "./journal";
 import { portretOf } from "./people";
 import { dorozhka, poraSeychas, slovoDerevniText, sostoyanieSlovo } from "./derive";
 import { podnyalos, poraSlovo, proveritOtlozhennoe } from "./outcome";
-import { neVypala, pozvat, sozrevaet, uchest, uTseli, type GdeSeneshal } from "./collect";
+import { neVypala, pozvat, sozrevaet, uchest, uTseli, vypadalaVMesyatse, type GdeSeneshal } from "./collect";
 import { bezNego, samNaMeste } from "../../data/marka/razmetka";
 import { delaMesyatsa, gdeDelo, type Igrok, type Shag } from "./player";
 import { naStol, otsenkiSeneshalya, reshitBezSeneshalya, reshitDeloStola, reshitIgrokom, reshitSamo, sobytieIzOcheredi } from "./resolve";
@@ -71,7 +71,7 @@ import { kromkaVKontse, nabegi, stykKromki } from "./kromka";
 import { likhoSlovo, smenitRuku, stykLikha } from "./likho";
 import { dvoryVKontse, epizodyVolny, posledstviyaNuzhdy, stykNaseleniya, zhdutOtveta } from "./dvory";
 import { VOLNA_KARTOCHKA, VOLNA_SLOT } from "../../data/marka/davleniya";
-import { epizodyPrositeley, priglasheniya, sorvanoUslovie, stykDney, stykNitey } from "./niti";
+import { epizodyPrositeley, priglasheniya, sorvanoUslovie, stykDney, stykNitey, zvanyeKartochki } from "./niti";
 import { slavaVidno } from "./derive";
 import { DELO_SMOTR, KARTOCHKA_SMOTRA, khodSmotra, khodySil, stykSil, stykSilDekady } from "./sily";
 import { PROSIT_KARTOCHKA } from "../../data/marka/niti";
@@ -294,6 +294,20 @@ function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }
   for (const ev of epizodSena(m, ryad(m, "сено"), schyot)) { uchest(m, ev); sbor.sobytiya.push(ev); }
   // служилым сена не досталось, а староста помнит десятнику обиду — следом за делом о сене идёт 63 «Сена служилым не дам» (И37ж)
   for (const ev of epizodSenaSluzhilym(m, ryad(m, "сено служилым"), schyot)) { uchest(m, ev); sbor.sobytiya.push(ev); }
+  // принятое приглашение держит место (ответ автора по И37ж, 1): Сенешаль зван и приехал — карточка события приходит в окно первой, и её не вытесняют;
+  // сборщик её в этот отрезок не вытянул — её кладут сюда: приглашение сильнее жребия
+  const obeshchano = new Set<Sobytie>();
+  for (const x of zvanyeKartochki(m, plan).filter((y) => gde.mesta.includes(y.mesto))) {
+    let ev = sbor.sobytiya.find((y) => y.card.id === x.card);
+    if (!ev && !vypadalaVMesyatse(m, x.card)) {
+      // хозяин события — на своей роли, сколько бы раз он в этом месяце ни был главным: мимо счёта главных ролей
+      const r = postavit(m, cardById(x.card), ryad(m, `зван/${x.card}`), schyot.n + 1, { mesta: [x.mesto], povtor: true, bezMesyatsev: true, bezRitma: true });
+      if ("net" in r) { khr.sborshchik.push(`Сенешаль зван, а «${cardById(x.card).name}» не встала: ${r.net}`); continue; }
+      ev = r.ev; ev.n = ++schyot.n; ev.ves = { v: 1, pochemu: ["Сенешаль зван и приехал: приглашение держит место"] };
+      uchest(m, ev); sbor.sobytiya.push(ev);
+    }
+    if (ev && vOkno(ev, gde)) obeshchano.add(ev);
+  }
   khr.davleniya = nabegi(m, ryad(m, "набег"));
   // ходы сил этой декады (И37г4): открытый ход — событие: в окно, если Сенешаль там, где его встречают, иначе — тому, на кого он оставил марку; опора — строкой
   if (pervyyVDekade) {
@@ -318,7 +332,8 @@ function otrezok(m: Marka, igrok: Igrok, gde: GdeSeneshal, schyot: { n: number }
   // 2. окно: от нуля до трёх эпизодов; больше трёх — три с самой высокой ставкой, остальное идёт как невыбранное (6.3)
   // воевода на смотре спрашивает самого Сенешаля: этот эпизод в окне первый, и его не выбирают — на него отвечают (ответ автора по сверке И37д, 3)
   const sprosili = (ev: Sobytie): boolean => ev.card.id === KARTOCHKA_SMOTRA && gde.delo === DELO_SMOTR;
-  const okno = sbor.sobytiya.filter((ev) => vOkno(ev, gde)).sort((a, b) => Number(sprosili(b)) - Number(sprosili(a)) || stavka(b) - stavka(a) || b.ves.v - a.ves.v || a.n - b.n)
+  const pervym = (ev: Sobytie): number => (sprosili(ev) ? 2 : obeshchano.has(ev) ? 1 : 0);
+  const okno = sbor.sobytiya.filter((ev) => vOkno(ev, gde)).sort((a, b) => pervym(b) - pervym(a) || stavka(b) - stavka(a) || b.ves.v - a.ves.v || a.n - b.n)
     .slice(0, B.marka.oknoDo);
   m.ritm.mesyats.epizodov += okno.length;
   // карточка, где Сенешаль сам слушает или сидит с людьми, в окно не поместилась — её не было: на стол она не ложится, случай придёт в другой раз (И37е, ошибка «д»)
