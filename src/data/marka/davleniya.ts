@@ -150,6 +150,8 @@ export const BEDA_DEREVNI: { ugroza: "razliv"; derevnya: "nizhnyaya"; gde: GdeDv
   { ugroza: "razliv", derevnya: "nizhnyaya", gde: "u_reki", slovo: "разлив: вода в избах у реки" },
 ];
 // Кто уходит из двора, когда двор уходит не целиком (naselenie.md, 1.3).
+// Недород и долг (И38а): что говорят в деревне о дворе, который должен, — и на что жалуется заимодавец. {долг} — что взято: дрова, соль, семена.
+export const DOLG_V_NEDOROD = "в долгу — {долг} под поруку: после недорода отдать нечем";
 export const UKHOD_CHASTYU = { syn: "ушёл к бывалым или на льготу к соседу", doch: "вышла замуж в другую марку" } as const;
 
 // ---------- волны пришлых (naselenie.md, 2.1; svyazi.md, 31) ----------

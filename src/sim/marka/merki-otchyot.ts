@@ -5,7 +5,8 @@ import { DECK_PLACES, OUTSIDE, cardById, type CardLevel } from "../../data/deck"
 import { GOD, PORA_SLOVA, type Pora } from "../../data/marka/calendar";
 import { TRUST_STEPS } from "../../data/marka/sides";
 import { TOKEN_STATES } from "../../data/marka/tokens";
-import { KARTOCHKI_MERKI, MESYATSEV_V_GODU, type GodMerki, type MerkaMesyatsa, type MerkaPartii, type PodatGoda } from "./merki";
+import { KARTOCHKI_MERKI, MESYATSEV_V_GODU, RODY_TRAT, type GodMerki, type MerkaMesyatsa, type MerkaPartii, type PodatGoda, type UdarMerki } from "./merki";
+import { KHRAM_NE_USPET, KHRAM_VSTAL } from "./player";
 
 export interface Nabor { name: string; partii: MerkaPartii[] }
 
@@ -125,15 +126,26 @@ export function razdelSetka(n: Nabor): string[] {
 
 // ---------- предвестие, вопросы права, ослушания ----------
 const UDAR_BEZ_KARTOCHKI: Record<string, string> = { otlozhennoe: "отложенный исход", dvor_ushyol: "двор ушёл", dvor_chastyu: "двор ушёл частью", nabeg: "набег" };
+const otkudaSlovo = (k: string): string => (k.startsWith("карточка ") ? imyaKartochki(k.slice(9)) : k.replace(/^без карточки: (.+)$/, (_, vid: string) => UDAR_BEZ_KARTOCHKI[vid] ?? `без карточки: ${vid}`));
+// Общая доля по счёту И38 — все удары разом, без родов: снимок прогона И38 на тридцати семенах, для строки «было — стало».
+const BYLO_I38: Record<string, string> = { "на испытание": "1 из 45 (2%)", "по натуре": "4 из 84 (5%)", "случайно": "6 из 98 (6%)" };
 export function razdelPredvestie(nabory: Nabor[]): string[] {
-  const out = zagolovok("Предвестие", "удар по испытанию и по Сенешалю почти всегда приходит после дошедшего следа причины — тогда правило не нужно (svyazi.md, 19.1)");
+  const out = zagolovok("Предвестие", "первая ступень лестницы (svyazi.md, 19.1): причина удара из рода «люди и место» кладёт след у носителя раньше удара; дойдёт ли он — дело игрока. «Счёт» предупреждает помета жетона, «случай» в долю не идёт");
   for (const n of nabory) {
-    const udarov = summa(vse(n).map((x) => x.udarov)), sPrichinoy = summa(vse(n).map((x) => x.sPrichinoy)), posle = summa(vse(n).map((x) => x.posleSleda));
-    const otkuda = new Map<string, number>();
-    for (const p of n.partii) for (const [k, v] of Object.entries(p.udary)) otkuda.set(k, (otkuda.get(k) ?? 0) + v);
-    const glavnye = [...otkuda].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k.startsWith("карточка ") ? imyaKartochki(k.slice(9)) : k.replace(/^без карточки: (.+)$/, (_, vid: string) => UDAR_BEZ_KARTOCHKI[vid] ?? `без карточки: ${vid}`)} — ${v}`).join("; ");
-    out.push(`${pole(n.name, 22)} ударов ${udarov} (${do1(udarov / Math.max(1, n.partii.length))} на партию); с причиной в журнале — ${dolya(sPrichinoy, udarov)}; после дошедшего следа причины — ${dolya(posle, udarov)}`);
-    out.push(`  откуда удары: ${glavnye || "—"}`);
+    const udary = n.partii.flatMap((p) => p.mesyatsy.flatMap((m) => m.udary)), roda = (rod: UdarMerki["rod"]): UdarMerki[] => udary.filter((x) => x.rod === rod);
+    const lyudi = roda("lyudi"), schyot = roda("schyot"), sluchay = roda("sluchay"), bezSleda = lyudi.filter((x) => !x.lyog);
+    const otkuda = (xs: UdarMerki[], f: (x: UdarMerki) => boolean = () => true): string =>
+      poSchyotu(xs.map((x) => x.otkuda)).slice(0, 8).map(([k, v]) => `${otkudaSlovo(k)} — ${xs.filter((x) => x.otkuda === k && f(x)).length} из ${v}`).join("; ") || "—";
+    out.push(`${n.name}: ударов ${udary.length} (${do1(udary.length / Math.max(1, n.partii.length))} на партию): люди и место — ${lyudi.length}, счёт — ${schyot.length}, случай — ${sluchay.length}`);
+    out.push(`  люди и место: след причины лёг у носителя раньше удара — ${dolya(lyudi.filter((x) => x.lyog).length, lyudi.length)}; дошёл до Сенешаля раньше удара — ${dolya(lyudi.filter((x) => x.doshyol).length, lyudi.length)}, из них человек сам приходил просить — ${lyudi.filter((x) => x.prosil).length}`);
+    out.push(`    без следа — ${bezSleda.length}: решил сам Сенешаль — ${bezSleda.filter((x) => x.sam).length}; причина стояла на виду — ${bezSleda.filter((x) => !x.sam && x.naVidu).length}; ни следа, ни вида — ${bezSleda.filter((x) => !x.sam && !x.naVidu).length}`);
+    out.push(`    по источникам, след лёг — из скольких: ${otkuda(lyudi, (x) => x.lyog)}`);
+    const sPometoy = schyot.filter((x) => x.pometa !== undefined), za = (ot: number, do_: number): number => sPometoy.filter((x) => x.pometa! >= ot && x.pometa! <= do_).length;
+    out.push(`  счёт: помета жетона «впритык» или «под угрозой» была на виду раньше удара — ${dolya(sPometoy.length, schyot.length)}; за три месяца и раньше — ${za(3, 999)}, за два — ${za(2, 2)}, за месяц — ${za(1, 1)}, только в месяц срока — ${za(0, 0)} (до него примерка сходилась)`);
+    out.push(`    по источникам, с пометой — из скольких: ${otkuda(schyot, (x) => x.pometa !== undefined)}`);
+    out.push(`  случай (в долю не идёт): ${sluchay.length}${sluchay.length ? ` — ${otkuda(sluchay)}` : ""}`);
+    const udarov = summa(vse(n).map((x) => x.udarov)), posle = summa(vse(n).map((x) => x.posleSleda));
+    out.push(`  прежняя общая доля — все удары разом, после дошедшего следа причины: было ${BYLO_I38[n.name] ?? "—"} (снимок И38), стало ${dolya(posle, udarov)}; с причиной в журнале — ${dolya(summa(vse(n).map((x) => x.sPrichinoy)), udarov)}`);
   }
   return out;
 }
@@ -168,6 +180,21 @@ export function razdelPodat(nabory: Nabor[]): string[] {
       const nedoimki = g.filter((x) => x.podat.nedoimka > 0).map((x) => x.podat.nedoimka), sryvy = g.filter((x) => x.podat.itog === "sorvana").map((x) => x.podat.neKhvatilo);
       out.push(`${pole(n.name, 22)} ${let_ > 1 ? `год ${god}: ` : ""}${stroka.join("; ")} (партий ${g.length})${nedoimki.length ? `; недоимка в книгу — ${ryad(nedoimki)} мон.` : ""}${sryvy.length ? `; при срыве не хватило ${ryad(sryvy)} мон.` : ""}; урок — ${sred(g.map((x) => x.podat.nado))} мон.`);
     }
+  }
+  return out;
+}
+
+// Куда ушло серебро за первый год и тронут ли кошель к сроку подати (И38а): только счёт, по строкам журнала.
+export function razdelSerebro(nabory: Nabor[]): string[] {
+  const out = zagolovok("Серебро за первый год: куда ушло, по родам трат, и кошель к сроку подати", "строка к разговору о транжире (srez.md, 45, ответ автора 4); на партию, в среднем, монет");
+  for (const n of nabory) {
+    const god = (p: MerkaPartii): MerkaMesyatsa[] => p.mesyatsy.filter((m) => m.n <= MESYATSEV_V_GODU), zaGod = (f: (m: MerkaMesyatsa) => number): string => sred(n.partii.map((p) => summa(god(p).map(f))));
+    const doSroka = (p: MerkaPartii): number => summa(god(p).filter((m) => m.n <= (p.podatMesyats ?? MESYATSEV_V_GODU)).map((m) => m.izKoshelya));
+    const tronut = n.partii.filter((p) => doSroka(p) > 0), srok = n.partii.map((p) => p.podatMesyats).filter((x): x is number => !!x);
+    out.push(`${n.name} (партий ${n.partii.length}): серебро казны на старте ${sred(n.partii.map((p) => p.serebroBylo))}, на конец года ${sred(n.partii.map((p) => god(p).at(-1)?.serebro ?? 0))}; приход серебром за год ${zaGod((m) => m.prikhod)}`);
+    out.push(`  ушло: ${RODY_TRAT.map((r) => `${r} — ${zaGod((m) => m.traty[r] ?? 0)}`).join("; ")}; не разнесено по строкам — ${zaGod((m) => m.neRazneseno)}`);
+    out.push(`  до срока подати (месяц ${mediana(srok)}): ${RODY_TRAT.filter((r) => !r.startsWith("уплата")).map((r) => `${r} — ${sred(n.partii.map((p) => summa(god(p).filter((m) => m.n < (p.podatMesyats ?? MESYATSEV_V_GODU)).map((m) => m.traty[r] ?? 0))))}`).join("; ")}`);
+    out.push(`  кошель Сенешаля: на старте ${sred(n.partii.map((p) => p.koshelBylo))}; к сроку подати тронут — в ${dolya(tronut.length, n.partii.length)} партий${tronut.length ? `, ушло из него ${ryad(tronut.map(doSroka))}` : ""}; за весь год из кошеля — ${zaGod((m) => m.izKoshelya)}`);
   }
   return out;
 }
@@ -245,6 +272,16 @@ export function razdelZnamenie(nabory: Nabor[]): string[] {
   for (const n of nabory) out.push(`${n.name}: ${resheniya(n.partii, "znamenie", 1, n.partii[0]?.mesyatsy.length ?? MESYATSEV_V_GODU)}`);
   return out;
 }
+// Тянет ли «покой» к варианту, после которого ничего не меняется, когда решает не Сенешаль (И38а): только счёт.
+export function razdelPokoy(nabory: Nabor[]): string[] {
+  const out = zagolovok("«Покой» и «ничего не делать», когда решает не Сенешаль", "строка в «Замечено» (srez.md, 45, ответ автора 1): править — нет, только доля; «ничего не делать» — вариант, после которого ничего не меняется, кроме чьей-то обиды");
+  for (const n of nabory) {
+    const s = (f: (p: MerkaPartii["pokoy"]) => number): number => summa(n.partii.map((p) => f(p.pokoy)));
+    out.push(`${pole(n.name, 22)} решений не Сенешаля ${s((x) => x.resheniy)}; выбрано «ничего не делать» — ${dolya(s((x) => x.nichego), s((x) => x.resheniy))}`);
+    out.push(`  среди вариантов был «покой — ничего не делать» — ${s((x) => x.sTikhim)} решений, он и выбран — ${dolya(s((x) => x.tikhiy), s((x) => x.sTikhim))}; был любой вариант с меткой «покой» — ${s((x) => x.sPokoem)}, он выбран — ${dolya(s((x) => x.pokoy), s((x) => x.sPokoem))}`);
+  }
+  return out;
+}
 export function razdelYamy(nabory: Nabor[]): string[] {
   const out = zagolovok("Ямы «после смотра»", "доля сделанных к концу месяца и что зверь делает с недоделанными (srez.md, 44, «Замечено», 4)");
   for (const n of nabory) {
@@ -291,6 +328,23 @@ export function razdelSPokosa(nabory: Nabor[]): string[] {
 }
 
 // ---------- манера «на испытание»: соседи, жрец, вехи, кошель ----------
+// Почему веха «храм и жрец» не встала к приговору последнего года испытания (И38а): по партиям — что стояло между маркой и вехой на конец каждого месяца
+// до приговора. Только счёт: «главное» — препятствие, что держалось дольше всех; «последнее» — в последний месяц, когда работа ещё успевала.
+function khram(n: Nabor): string[] {
+  const god = B.marka.ispytanieLet, sPrigovorom = n.partii.map((p) => ({ p, pr: p.prigovory.find((x) => x.god === god) })).filter((x) => !!x.pr);
+  if (!sPrigovorom.length) return [];
+  const neVstala = sPrigovorom.filter((x) => !x.pr!.vekhi["храм и жрец"]);
+  const doPrigovora = (x: (typeof sPrigovorom)[number]): string[] => x.p.mesyatsy.filter((m) => m.n < x.pr!.mesyats).map((m) => m.khram), zhivye = (xs: string[]): string[] => xs.filter((k) => k !== KHRAM_NE_USPET && k !== KHRAM_VSTAL);
+  const schyot = (xs: string[]): string => poSchyotu(xs).map(([k, v]) => `${k} — ${v}`).join("; ") || "—";
+  const glavnoe = neVstala.map((x) => poSchyotu(zhivye(doPrigovora(x)))[0]?.[0] ?? KHRAM_NE_USPET), poslednee = neVstala.map((x) => zhivye(doPrigovora(x)).at(-1) ?? KHRAM_NE_USPET);
+  return [
+    `  веха «храм и жрец» к приговору года ${god} не встала — в ${dolya(neVstala.length, sPrigovorom.length)} партий; почему — по концам месяцев до приговора:`,
+    `    месяцев по препятствиям, все эти партии: ${schyot(neVstala.flatMap(doPrigovora))}`,
+    `    главное препятствие партии (держалось дольше всех): ${schyot(glavnoe)}`,
+    `    последнее, пока работа ещё успевала: ${schyot(poslednee)}`,
+    `    ни одного месяца со жрецом до приговора — ${neVstala.filter((x) => doPrigovora(x).every((k) => k === "нет жреца")).length} партий; жрец был хоть месяц — ${neVstala.filter((x) => doPrigovora(x).some((k) => k !== "нет жреца")).length}`,
+  ];
+}
 export function razdelIspytanie(nabory: Nabor[]): string[] {
   const out = zagolovok("Цели манеры «на испытание»: соседи ладят, жрец ездит, вехи к приговору, кошель по годам", "ответы автора на вопросы И37г1и (srez.md, 38)");
   for (const n of nabory) {
@@ -309,6 +363,7 @@ export function razdelIspytanie(nabory: Nabor[]): string[] {
       const vekhi = Object.keys(pr[0].vekhi).map((v) => `${v} — ${dolya(pr.filter((x) => x.vekhi[v]).length, pr.length)}`).join("; ");
       out.push(`  приговор года ${god}: ${poSchyotu(pr.map((x) => `«${x.slovo}»`)).map(([v, c]) => `${v} — ${c}`).join(", ")}`, `    вехи при приговоре: ${vekhi}`);
     }
+    out.push(...khram(n));
     const srok = (B.marka.ispytanieLet - 1) * MESYATSEV_V_GODU + GOD.indexOf("sanny_put") + 1, ranshe = n.partii.filter((p) => p.koncheno && p.koncheno < srok).map((p) => p.koncheno!);
     if (let_ >= B.marka.ispytanieLet || ranshe.length) out.push(`  испытание кончилось раньше приговора третьего года (месяц ${srok}): ${dolya(ranshe.length, n.partii.length)}${ranshe.length ? `, месяц — ${ryad(ranshe)}` : ""}`);
   }

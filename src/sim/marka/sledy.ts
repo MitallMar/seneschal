@@ -322,6 +322,14 @@ function boltayut(m: Marka, n: Nit): Sled[] {
 export const sledMesta = (m: Marka, mesto: DeckPlace, text: string, zapisN: Ref): Sled =>
   polozhit(m, { zapis: zapisN, kanal: "mesto", yasnost: "gromko", text, istochnik: "mesto", mesto, naverno: true });
 
+// Запись, с которой нить человека заговорила о себе (И38а): причина дела, что из неё вырастет. Давление кладёт след о нити своей записью — двор заговорил
+// об уходе; нет такого следа — запись, что нить открыла. Нить из предыстории записи не имеет.
+export function zapisPoNiti(m: Marka, u: PersonId, nit: Nit["nit"]): Ref | undefined {
+  const sled = m.sledy.filter((s) => s.istochnik === "davlenie" && s.nit?.u === u && s.nit.nit === nit).at(-1);
+  const n = sled?.zapis ?? m.niti.find((x) => x.u === u && x.nit === nit)?.otkuda.s;
+  return n && n > 1 ? n : undefined;
+}
+
 // ---------- стык декад (4.4, пункт 2): нити кладут следы, знающие болтают, молва шагает, невзятое гаснет ----------
 // Навет: на кого молва вешает вину. Сперва — на другого из того же дела; нет такого — на видного из места, где молва родилась: чужого и меченого — охотнее.
 function kozyol(m: Marka, s: Sled, rng: Rng): PersonId | undefined {
