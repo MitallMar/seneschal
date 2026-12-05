@@ -41,6 +41,7 @@ import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
 import { stolModel } from "../src/sim/marka/table";
+import { khozyainPrava, naStol, pravoNichyo, sgnilo } from "../src/sim/marka/resolve";
 import { dolozhit } from "../src/sim/marka/doklad";
 import { nachalo } from "./_marka";
 
@@ -400,7 +401,10 @@ test("уход двора (naselenie.md, 1.3–1.4): собирается — п
   const m = startMarka("ледоход"), stsenariy = m.dvory.filter((x) => m.niti.some((n) => n.u === x.glava && n.nit === "uyti" && n.otkuda.chto === "stsenariy"));
   const nit = (d: Dvor) => m.niti.find((n) => n.u === d.glava && n.nit === "uyti")!;
   M.dvorChastyu = 0; M.dvorUkhodShans = 1;
-  // первый конец месяца: слова по весам, срок пошёл, нить главы — «Собирается»
+  // двор собрался — глава идёт просить сам (И37е): на старте нить двора сценария уже на «Просит»
+  for (const d of stsenariy) assert.deepEqual([d.slovo, nit(d).stupen, nit(d).idyot, privyazan(m, d)], ["sobiraetsya", 2, true, false]);
+  // ручка marka.dvorPrositMesyatsev: с нею глава сперва ждёт — первый конец месяца: слова по весам, срок пошёл, нить главы — «Собирается»
+  M.dvorPrositMesyatsev = 1;
   let k = dvoryVKontse(m, new Rng("дворы"));
   for (const d of stsenariy) assert.deepEqual([d.slovo, d.sobiraetsyaS, nit(d).stupen, nit(d).idyot], ["sobiraetsya", m.vremya, 1, true]);
   assert.deepEqual([k.naVidu, zapis(m, k.skryto!).vidimost], [[], "skryto"]);
@@ -537,6 +541,38 @@ test("приём у околицы: с ссудой — двор на льгот
   const k2 = dvoryVKontse(m2, new Rng("дворы"));
   assert.ok(k2.naVidu.some((n) => /волна схлынула: семей не дождалось ответа и ушло дальше — 4/.test(zapis(m2, n).text!)));
   assert.equal(zhdutUOkolits(m2).length, 0);
+});
+
+test("пришлые ждут срок (И37е, ошибка «г»): дело о приёме не срочное и ничьё — ждёт стола до конца волны, без Сенешаля его не решает никто; срок вышел — дело ушло нерешённым, семья — с волной", () => {
+  const m = startMarka("ледоход");
+  M.volnaOt = 2; M.volnaDo = 2; M.beglykhVGod = 0;
+  volnaPrishla(m, new Rng("волна"));
+  const [g] = zhdutUOkolits(m), gde = { mesta: ["zamok" as const], vne: [], delo: "doma_v_zamke" };
+  const [ev] = epizodyVolny(m, new Rng("эпизод"), gde, { n: 0 });
+  // у эпизода срок волны; «не ждёт» у него нет, права «приём пришлых» нет ни у кого
+  assert.deepEqual([ev.srokDo, ev.neZhdyot, pravoNichyo(m, ev.card), khozyainPrava(m, ev)], [g.do, false, true, undefined]);
+  m.ramka.zaGlavnogo = seat(m, "klyuchnik")!.kto!;
+  naStol(m, ev, "okno", "ждёт стола");
+  const d = m.stol.at(-1)!;
+  assert.deepEqual([d.zhdyot, d.do, d.nichyo, d.reshitBezNego], [true, g.do, true, undefined]);
+  // срок не вышел — лежит; вышел — никто за Сенешаля не решил: запись без решавшего, доверие деревни вниз
+  const pomnit = (): string => "";
+  assert.deepEqual(sgnilo(m, pomnit), []);
+  m.vremya = { ...g.do! };
+  const [n] = sgnilo(m, pomnit), z = zapis(m, n);
+  assert.deepEqual([z.reshal.kto, z.vybor, z.metki.includes("Сенешаль не принял"), m.stol.includes(d)], ["nikto", undefined, true, false]);
+  assert.match(z.text!, /срок вышел, а Сенешаль не решил/);
+  // семья не дождалась и ушла с волной
+  const k = dvoryVKontse(m, new Rng("дворы"));
+  assert.ok(k.naVidu.some((x) => /волна схлынула: семей не дождалось ответа и ушло дальше — 2/.test(zapis(m, x).text!)));
+  assert.deepEqual([zhdutUOkolits(m).length, chelovek(m, g.kto).net?.chto], [0, "ushyol"]);
+  // право дано старосте — дело уже не ничьё: решит хозяин права
+  const m2 = startMarka("ледоход");
+  volnaPrishla(m2, new Rng("волна"));
+  const [ev2] = epizodyVolny(m2, new Rng("эпизод"), gde, { n: 0 });
+  m2.ramka.prava.priyom = "krupnoe";
+  naStol(m2, ev2, "okno", "ждёт стола");
+  assert.deepEqual([pravoNichyo(m2, ev2.card), m2.stol.at(-1)!.nichyo, m2.stol.at(-1)!.reshitBezNego], [false, undefined, khozyainPrava(m2, ev2)!.kto]);
 });
 // Посадить главу семьи двором — тем же путём, что исход «двор +1».
 import { poselitDvor } from "../src/sim/marka/newcomers";

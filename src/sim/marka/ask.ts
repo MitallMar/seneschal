@@ -11,7 +11,7 @@ import { threadDef } from "../../data/threads";
 import { STRADA } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { EAR_POSTS, PRAVA } from "../../data/marka/ramka";
-import { SVADBA_MEZHDU } from "../../data/marka/niti";
+import { NA_SVADBE, SVADBA_MEZHDU } from "../../data/marka/niti";
 import { DECK_TOKENS } from "../../data/marka/tokens";
 import { BALANCE as B } from "../balance";
 import { isNotable, strengthWord } from "../portrait";
@@ -102,9 +102,10 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
     strada: (m) => STRADA.includes(poraSeychas(m)),
     // праздник, свадьба, поминки этого месяца (И37г3). Слова условия — ключ: «свадьба между деревнями марки» находит только такую свадьбу; условие, что называет
     // свадьбу или поминки, — только их; «праздник», «выпили» и условие без слов — любой день, когда люди в сборе
+    // день, назначенный на декаду (свадьба сценария — в третью), идёт только в неё: до того люди ещё не в сборе (И37е)
     prazdnik: (m, a) => m.mir.dni.some((d) => {
       const t = a.text ?? "", svadba = t.includes("свадьб"), pominki = t.includes("поминк");
-      if (d.chto === "skhod" || d.kogda.mesyats !== m.vremya.mesyats || d.kogda.god !== m.vremya.god) return false;
+      if (d.chto === "skhod" || d.kogda.mesyats !== m.vremya.mesyats || d.kogda.god !== m.vremya.god || (!!d.dekada && d.dekada !== m.vremya.dekada)) return false;
       if (t === SVADBA_MEZHDU) return d.chto === "svadba" && d.text === SVADBA_MEZHDU;
       return (!svadba && !pominki) || (svadba && d.chto === "svadba") || (pominki && d.chto === "pominki");
     }),
@@ -181,14 +182,21 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
   },
   bylo: {
     // выпадала карточка: её имя — ключ, слова условия не читаются; n — не меньше стольких раз
-    kartochka: (m, a, c) => !!(a.card ?? c.card) && zapisi(m, a, a.rol ? c : { ...c, kto: undefined }, { card: a.card ?? c.card }, false).length >= (a.n ?? 1),
+    // varianty — только записи, где выбран один из названных вариантов: «скупщик побывал, и писарь согласился наполовину»
+    kartochka: (m, a, c) => !!(a.card ?? c.card) && zapisi(m, a, a.rol ? c : { ...c, kto: undefined }, { card: a.card ?? c.card }, false)
+      .filter((z) => !a.varianty || (z.vybor?.i !== undefined && a.varianty.includes(z.vybor.i + 1))).length >= (a.n ?? 1),
     // поступок роли: запись, где она решала; роль не названа — запись с теми же словами, где решал человек
     postupok: (m, a, c) => {
       const lyudi = oKom(m, a, c);
       return zapisi(m, a, c, {}).some((z) => z.reshal.kto === "chelovek" && (lyudi ? lyudi.some((p) => z.reshal.kto === "chelovek" && p.id === z.reshal.id) : !!a.text));
     },
     // событие без карточки: беда, похороны, рождение, работа на месте; дело Сенешаля — запись с метой его имени
-    sobytie: (m, a, c) => (a.delo ? bylo(m, { metka: a.delo }) : zapisi(m, a, c, { rod: "bez_kartochki" }).some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid !== "start")),
+    // запись без людей — событие всей марки (колокол треснул в мороз): годится, о ком бы ни спрашивали (И37е)
+    sobytie: (m, a, c) => {
+      if (a.delo) return bylo(m, { metka: a.delo });
+      const obshchie = a.text ? byloRanshe(m, { rod: "bez_kartochki", metka: a.text }).filter((z) => !Object.values(z.kto).flat().length) : [];
+      return [...zapisi(m, a, c, { rod: "bez_kartochki" }), ...obshchie].some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid !== "start");
+    },
     ne_soshlis: (m, a, c) => (c.zapis ? !!zapis(m, c.zapis).vybor?.neSoshlis : !!c.card && bylo(m, { card: c.card, neSoshlis: true })),
     nakazan: (m, a, c) => zapisi(m, a, c, { metka: "наказан" }, false).length > 0,
     // о деле роли узнали: след о ней дошёл до Сенешаля, лежит молвой или жалобой — или запись с метой «узнали»
@@ -269,6 +277,11 @@ const ASK: { [R in CondRod]: Record<CondChto<R>, Otvet> } = {
       if (a.delo) return s.delo === a.delo;
       if (a.mesto) return a.mesto === "lyuboe" ? vMarke : a.mesto === "derevnya" ? s.mesta.some(vDerevne) : s.mesta.includes(a.mesto);
       if (a.slovo === "в марке") return vMarke;
+      // «на свадьбе»: день свадьбы идёт, и Сенешаль в деревне, где её играют; у свадьбы без места — в любой деревне
+      if (a.slovo === NA_SVADBE) {
+        return m.mir.dni.some((d) => d.chto === "svadba" && d.kogda.mesyats === m.vremya.mesyats && d.kogda.god === m.vremya.god && (!d.dekada || d.dekada === m.vremya.dekada)
+          && (d.gde ? s.mesta.includes(d.gde) : s.mesta.some(vDerevne)));
+      }
       return a.slovo === "на людях" ? s.mesta.some((x) => vDerevne(x) || x === "korchma") : !vMarke;
     },
     za_glavnogo: (m, a, c) => !(m.seneschal.gde in m.mesta) && khotOdin(m, a, c, (p) => m.ramka.zaGlavnogo === p.id, () => []),

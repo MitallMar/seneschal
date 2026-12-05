@@ -2,7 +2,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
-import { DECK } from "../src/data/deck";
+import { DECK, cardById } from "../src/data/deck";
 import { COND_CHTO, COND_RODS, flatConds, naNiti, shkala, u, type Cond, type CondRod, type Usl } from "../src/data/conditions";
 import { THREAD_DEFS } from "../src/data/threads";
 import { VOICE_TOPICS } from "../src/data/marka/voices";
@@ -10,6 +10,8 @@ import { startMarka } from "../src/sim/marka/start";
 import { chelovek, seat, type Marka } from "../src/sim/marka/state";
 import { lyuboe, povod, sprosit, type AskCtx } from "../src/sim/marka/ask";
 import { zapisat } from "../src/sim/marka/journal";
+import { postavit } from "../src/sim/marka/cast";
+import { Rng } from "../src/sim/rng";
 import { nachalo, SEMENA } from "./_marka";
 
 afterEach(() => resetBalance());
@@ -141,10 +143,31 @@ test("повод целиком: нужны все условия, группа 
   assert.deepEqual([povod(m, []), povod(m, [da]), povod(m, [da, net]), povod(m, [da, u.ili(net, da)]), lyuboe(m, [net, da]), lyuboe(m, [net])], [true, true, false, true, true, false]);
 });
 
-test("темы собрания на старте — как в бумажном месяце: хлеб, сено, конь к смотру, зверь, двор уходит, срок жетона", () => {
+test("поводы старта (И37е, ответ автора 2): колокол треснул в мороз — повод «Знамению»; «Ямы до смотра» — при «зверь у кромки» и селе без укрытия; «Ночь оттепели» — только при «зверь у сёл»", () => {
+  for (const semya of SEMENA) {
+    const m = nachalo(semya), starosta = seat(m, "starosta", "verkhnyaya")!.kto!;
+    // зима до начала партии — вторая запись журнала: событие всей марки, годится, о ком бы ни спрашивали
+    const z = m.zhurnal[1], kolokol = u.bylo("sobytie", { text: "колокол треснул в мороз" });
+    assert.deepEqual([z.chto.rod === "bez_kartochki" && z.chto.vid, z.gde, z.metki.includes("колокол треснул в мороз"), Object.keys(z.kto).length], ["zimoy", "chasovnya", true, 0], semya);
+    assert.deepEqual([sprosit(m, kolokol), sprosit(m, kolokol, { kto: starosta }), sprosit(m, u.bylo("sobytie", { text: "колокол перелили" }))], [true, true, false], semya);
+    const usl = (id: string) => cardById(id).usl, c = (id: string) => ({ card: id });
+    assert.equal(povod(m, usl("znamenie").filter((x) => "ili" in x || !x.rol), c("znamenie")), true, `${semya}: Знамение`);
+    assert.equal(povod(m, usl("yamy_do_smotra"), c("yamy_do_smotra")), true, `${semya}: Ямы до смотра`);
+    assert.equal(povod(m, usl("noch_ottepeli"), c("noch_ottepeli")), false, `${semya}: Ночь оттепели ждёт «зверь у сёл»`);
+    // у обеих деревень тын — следов у села нет: при «зверь у кромки» повода ямам нет, при «зверь у сёл» — есть
+    m.kromka.ukrytie.verkhnyaya = "tyn";
+    assert.equal(povod(m, usl("yamy_do_smotra"), c("yamy_do_smotra")), false, semya);
+    m.kromka.natisk = 2;
+    assert.equal(povod(m, usl("yamy_do_smotra"), c("yamy_do_smotra")), true, semya);
+    // у «Знамения» есть кому решать: староста — роль карточки, а не запасной слот
+    assert.ok(!("net" in postavit(nachalo(semya), cardById("znamenie"), new Rng("знамение"), 1)), `${semya}: Знамение ставится`);
+  }
+});
+
+test("темы собрания на старте — как в бумажном месяце: хлеб, сено, конь к смотру, зверь, двор уходит, срок жетона, знамение — колокол треснул в мороз", () => {
   for (const semya of SEMENA) {
     const m = nachalo(semya);
-    assert.deepEqual(VOICE_TOPICS.filter((t) => povod(m, t.porog)).map((t) => t.id), ["khleb_vprityk", "seno_konchaetsya", "konnykh_menshe", "zver_u_syol", "dvor_ukhodit", "srok_zhetona"], semya);
+    assert.deepEqual(VOICE_TOPICS.filter((t) => povod(m, t.porog)).map((t) => t.id), ["khleb_vprityk", "seno_konchaetsya", "konnykh_menshe", "zver_u_syol", "dvor_ukhodit", "srok_zhetona", "znamenie"], semya);
   }
   // 150 «Конь к смотру» созрела: жетон лежит, конных меньше нужного; 63 ждёт обиды — её ещё не было
   const m = nachalo("ледоход");

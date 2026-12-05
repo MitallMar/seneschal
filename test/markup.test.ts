@@ -624,7 +624,8 @@ test("третья пачка: срок или сезон назван у каж
   // срез «Один месяц» стоит на ледоходе: в него попадают все тринадцать карточек 150–162
   const vLedokhod = (c: DeckCard) => c.when === "ledokhod" || flatConds(c.usl).some((x) => x.chto === "mesyatsy" && x.mesyatsy!.includes("ledokhod"));
   assert.deepEqual(nums(THIRD.filter((c) => c.n >= 150 && !vLedokhod(c))), []);
-  assert.deepEqual([THIRD.reduce((s, c) => s + c.usl.length, 0), THIRD.reduce((s, c) => s + flatConds(c.usl).length, 0), THIRD.flatMap(cardConds).length], [45, 64, 86]); // 85-е — вес у 158 «Знамение»: реже, когда колокол стянут обручем (173); 86-е — «или земля» у 161 «У околицы» (И37г2)
+  assert.deepEqual([THIRD.reduce((s, c) => s + c.usl.length, 0), THIRD.reduce((s, c) => s + flatConds(c.usl).length, 0), THIRD.flatMap(cardConds).length], [46, 66, 88]); // 85-е — вес у 158 «Знамение»: реже, когда колокол стянут обручем (173); 86-е — «или земля» у 161 «У околицы» (И37г2);
+  // И37е: у 154 «Ряд на подпись» повод — скупщик побывал (одно условие вместо двух); у 151 «Ямы до смотра» — «зверь у кромки» и группа «или» о следах у села; у 158 — колокол в группе «или»
   const card = (n: number) => FULL[n - 1];
   // 144 «Просит»: семь нитей на ступени просьбы — группой «или», и Сенешаль там, куда проситель дойдёт
   assert.deepEqual(card(144).usl.map((x) => ("ili" in x ? x.ili.map((y) => `${y.nit} «${y.step}»`) : `${x.rod}.${x.chto}`)), [
@@ -633,7 +634,12 @@ test("третья пачка: срок или сезон назван у каж
   // условия повода и таблица просьб 144 называют одни и те же нити и ступени
   assert.deepEqual(flatConds(card(144).usl).filter((x) => x.nit).map((x) => [x.nit, x.step]), card(144).prosby!.map((p) => [p.nit, p.step]));
   assert.deepEqual(card(145).usl, [u.seneschal("zapis", { rol: "тот, о ком след", text: "Сенешаль вынес на стол догадку или ясный след из своих записей (svyazi.md, 14 и 16.3)" })]);
-  assert.deepEqual(card(151).usl.slice(1), [u.kromka("natisk", { slovo: "зверь у сёл", ot: true }), u.zheton("lezhit", { zheton: "люди к смотру" })]);
+  // 151 (И37е, ответ автора 2): повод опущен до «зверь у кромки» при свежих следах у села — у деревни нет укрытия; при «зверь у сёл» следы есть и так
+  assert.deepEqual(card(151).usl.slice(1), [
+    u.kromka("natisk", { slovo: "зверь у кромки", ot: true }),
+    u.ili(u.kromka("natisk", { slovo: "зверь у сёл", ot: true }), u.kromka("ukrytie", { net: true, text: "свежие следы у села: укрытие деревни — «нет»" })),
+    u.zheton("lezhit", { zheton: "люди к смотру" }),
+  ]);
   assert.deepEqual(card(152).usl[1], u.ili(u.khozyaystvo("khleb", { slovo: "впритык" }), u.khozyaystvo("khleb", { slovo: "не хватит" })));
   // 147 — ступень «Продавили» у того, кто идёт сам: прямой, гордый или вспыльчивый
   assert.deepEqual(flatConds(card(147).usl).filter((x) => x.pole).map((x) => x.pole), ["chestnost+", "gordost+", "terpenie-"]);

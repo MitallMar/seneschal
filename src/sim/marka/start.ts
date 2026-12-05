@@ -8,6 +8,7 @@ import { FORCES, NEIGHBORS } from "../../data/forces";
 import { threadDef } from "../../data/threads";
 import { SENESCHAL_ORIGIN } from "../../data/origins";
 import { GOD } from "../../data/marka/calendar";
+import { SVADBA_MEZHDU, VID_ZIMOY } from "../../data/marka/niti";
 import { PLACE_DEFS } from "../../data/marka/places";
 import { START } from "../../data/marka/start";
 import {
@@ -18,14 +19,16 @@ import { clamp } from "../util";
 import { cos, isSeneschal, originById } from "../natura";
 import { isNotable, portrait } from "../portrait";
 import {
-  chelovek, paraKey, pustayaMarka, seat, vozrast, vseLyudi, type Dvor, type Marka, type Nit, type NitOtkuda, type Person, type PersonId, type Znakomstvo,
+  chelovek, helperOf, paraKey, pustayaMarka, seat, vozrast, vseLyudi, type Dvor, type Marka, type Nit, type NitOtkuda, type Person, type PersonId, type Znakomstvo,
 } from "./state";
 import { zapisat } from "./journal";
 import { datChertu, estCherta, polyus, razvernut, rodstvo } from "./people";
 import { nuzhda, rukiDvora } from "./derive";
+import { nitiDvorovNaStarte, privyazan } from "./dvory";
 import { kalendarnyeZhetony } from "./zhetony";
 import { izRamki, monetka, novyy, novyyGen, vybrat, type Gen } from "./gen";
-import { razdatDolgi, razdatDostatok, sobratDvor, svyazatDvory } from "./start-dvory";
+import { razdatDolgi, razdatDostatok, semyaOrigin, sobratDvor, svyazatDvory } from "./start-dvory";
+import type { Rng } from "../rng";
 
 const homeOf = (post: C3Post, derevnya?: Derevnya): SeatHome => SOVET_HOMES.find((h) => h.post === post && h.derevnya === derevnya)!;
 
@@ -45,6 +48,13 @@ function stsenariy(m: Marka): void {
   const log = NEIGHBORS.marki.find((x) => x.text.includes("хутора брошены"));
   if (log) m.sosedi.dela.push({ chto: "pustye_khutora", marka: log.name, text: log.text });
   zapisat(m, { chto: { rod: "bez_kartochki", vid: "start" }, text: START.vremya.text, reshal: { kto: "nikto" }, vidimost: "na_vidu", izmenilos: [{ stroka: 1, text: START.vremya.text }] });
+  // зима до начала партии (ответ автора по сверке И37д, 2): что случилось и о чём марка помнит в первый день — запись с метками, по ним её находит словарь поводов
+  for (const x of START.zimoy) {
+    zapisat(m, {
+      chto: { rod: "bez_kartochki", vid: VID_ZIMOY }, text: `зимой: ${x.text}`, gde: x.gde, reshal: { kto: "nikto" }, vidimost: "na_vidu", metki: [...x.metki],
+      izmenilos: [{ stroka: 3, text: x.text }],
+    });
+  }
 }
 
 // ---------- Сенешаль, совет, люди сил и лора ----------
@@ -102,7 +112,9 @@ function dvory(g: Gen): void {
     // дворы набольших совета и мастеров при местах — первые
     for (const s of m.sovet) {
       const home = homeOf(s.post, s.derevnya);
-      if (home.dvor && home.gde === derevnya) osobye.push(sobratDvor(g, { derevnya, glava: chelovek(m, s.kto!), nuzhenRodich: home.pomoshchnik.kak === "rodich" }));
+      // сценарий: у отца жениха в доме есть взрослый неженатый сын
+      const zhenikh = START.svadba.otets.post === s.post && START.svadba.otets.derevnya === s.derevnya;
+      if (home.dvor && home.gde === derevnya) osobye.push(sobratDvor(g, { derevnya, glava: chelovek(m, s.kto!), nuzhenRodich: home.pomoshchnik.kak === "rodich", zhenikh }));
     }
     for (const master of MASTERA.filter((x) => x.derevnya === derevnya)) osobye.push(sobratDvor(g, { derevnya, master }));
     const prochikh = Math.max(0, vsego - osobye.length), lgota = rng.shuffle(Array.from({ length: prochikh }, (_, i) => i)).slice(0, Math.min(prochikh, lgotnykh));
@@ -184,6 +196,47 @@ function sluzhbaDereven(g: Gen): void {
   }
 }
 
+// ---------- сценарий: свадьба первого месяца (ответ автора по сверке И37д, 2) ----------
+// Сын советника берёт невесту из другой деревни: у жениха нить на ступени сценария, день свадьбы — в названную декаду, в деревне невесты.
+// Жених и невеста — из тех, кто есть: взрослые неженатые дети дворов. Двор отца собран с женихом; невесты на выданье в деревне нет — сценарий заводит дочь во дворе,
+// где родители годятся по годам, а состав остаётся в рамках.
+function svadbaStsenariya(g: Gen): void {
+  const m = g.m, S = START.svadba, L = DVOR_LET, rng = g.r("свадьба");
+  const otets = seat(m, S.otets.post, S.otets.derevnya)?.kto, dvorOttsa = m.dvory.find((d) => !!otets && d.glava === otets);
+  if (!dvorOttsa) return;
+  const naVydanye = (p: Person, zh: boolean): boolean => !p.net && !!p.zh === zh && p.dom === "ditya" && !p.suprug && vozrast(m, p) >= L.zhenaOt && vozrast(m, p) <= L.vzroslyeDetiDo;
+  // невеста уходит в дом мужа — занятых службой и местом свадьба не трогает; жених остаётся дома, ему служба не помеха
+  const svobodna = (p: Person): boolean => !p.sluzhba && !p.pri && !helperOf(m, p.id);
+  const lyudiDvora = (d: Dvor): Person[] => d.lyudi.map((id) => chelovek(m, id));
+  // до скольких лет в этом дворе может быть взрослый ребёнок: родители старше не меньше чем на marka.roditelStarshe
+  const roditeli = (d: Dvor): { otets?: PersonId; mat?: PersonId; do: number } => {
+    const glava = chelovek(m, d.glava!), suprug = glava.suprug ? chelovek(m, glava.suprug) : undefined, oba = [glava, ...(suprug ? [suprug] : [])];
+    const o = oba.find((x) => !x.zh)?.id, ma = oba.find((x) => !!x.zh)?.id;
+    return { ...(o ? { otets: o } : {}), ...(ma ? { mat: ma } : {}), do: Math.min(L.vzroslyeDetiDo, ...oba.map((x) => vozrast(m, x) - B.marka.roditelStarshe)) };
+  };
+  // двор после этого остаётся в рамках состава (48.4): едоков и работников не больше меры, вдовий двор — не трогается
+  const zavesti = (d: Dvor, zh: boolean, r: Rng): Person | undefined => {
+    const rod = roditeli(d), ruki = rukiDvora(m, d);
+    if (rod.do < L.zhenaOt || ruki < B.marka.dvorRabotnikovOt || ruki >= B.marka.dvorRabotnikovDo || d.lyudi.length >= B.marka.dvorEdokovDo) return undefined;
+    const p = novyy(g, {
+      vozrast: r.int(L.zhenaOt, rod.do), gde: d.derevnya, origin: semyaOrigin(chelovek(m, d.glava!).origin), zh, dvor: d.id, dom: "ditya", krug: "vidnye",
+      ...(rod.otets ? { otets: rod.otets } : {}), ...(rod.mat ? { mat: rod.mat } : {}),
+    });
+    d.lyudi.push(p.id);
+    return p;
+  };
+  // жених — взрослый неженатый сын (двор отца собран с ним: start-dvory.ts, zhenikh); из двух — тот, кто не в помощниках, потом старший
+  const synovya = lyudiDvora(dvorOttsa).filter((p) => naVydanye(p, false)).sort((a, b) => Number(!!helperOf(m, a.id)) - Number(!!helperOf(m, b.id)) || vozrast(m, b) - vozrast(m, a));
+  const zhenikh = synovya[0];
+  if (!zhenikh) return;
+  const dvoryNevesty = m.dvory.filter((d) => d.derevnya === S.nevestaIz && !!d.glava && !d.pust), nevesty = dvoryNevesty.flatMap(lyudiDvora).filter((p) => naVydanye(p, true) && svobodna(p));
+  const nevesta = nevesty.length ? rng.pick(nevesty) : rng.shuffle(dvoryNevesty.filter((d) => d.lgotaDo === undefined)).map((d) => zavesti(d, true, rng.fork("невеста"))).find((p) => !!p);
+  if (!nevesta) return;
+  m.niti = m.niti.filter((n) => !(n.u === zhenikh.id && n.nit === S.nit));
+  m.niti.push({ u: zhenikh.id, nit: S.nit, stupen: Math.max(0, stupenPoImeni(S.nit, S.step)), idyot: true, dekad: 0, znayut: [], otkuda: { chto: "stsenariy" } });
+  m.mir.dni.push({ chto: "svadba", kogda: { ...m.vremya, dekada: S.dekada }, gde: S.nevestaIz, text: SVADBA_MEZHDU, dekada: S.dekada, para: { zhenikh: zhenikh.id, nevesta: nevesta.id } });
+}
+
 // ---------- круги и знакомство на старте (15.1) ----------
 function krugiIZnakomstvo(m: Marka): void {
   const znaet = (p: Person, z: Znakomstvo) => { if (p.id !== m.seneschal.kto) m.zapisi.lyudi[p.id] = { znakomstvo: z, otkryto: [] }; };
@@ -199,7 +252,8 @@ function krugiIZnakomstvo(m: Marka): void {
   }
 }
 // Кого разворачивает старт: ближних, видных с местом или службой, глав дворов, людей сил и лора. Остальные ждут повода.
-const naDvizhke = (m: Marka, p: Person): boolean => !p.net && (p.krug === "blizhnie" || !!p.yadro || !!p.sluzhba || m.dvory.some((d) => d.glava === p.id));
+// Жених сценария — тоже: у него нить с первого дня.
+const naDvizhke = (m: Marka, p: Person): boolean => !p.net && (p.krug === "blizhnie" || !!p.yadro || !!p.sluzhba || m.dvory.some((d) => d.glava === p.id) || m.niti.some((n) => n.u === p.id));
 
 // ---------- первые нити (niti.md, 1.4) ----------
 const norm = (s: string) => s.toLowerCase().trim();
@@ -258,7 +312,8 @@ function pervyeNiti(g: Gen): void {
   // сценарий: два двора говорят об уходе — у глав нить на ступени сценария, идёт; причина — одна из названных (ответ автора на вопрос И36)
   const zanyaty = new Set<PersonId>([...m.sovet.map((s) => s.kto!), ...MASTERA.map((x) => m.mesta[x.mesto].vedut[0])]);
   for (const u of START.ukhodyat) {
-    const glavy = m.dvory.filter((d) => d.derevnya === u.derevnya && !zanyaty.has(d.glava!)).map((d) => ({ d, glava: chelovek(m, d.glava!) }));
+    // двор, что не уходит, — глава при месте или в помощниках у советника — об уходе не говорит (И37е)
+    const glavy = m.dvory.filter((d) => d.derevnya === u.derevnya && !zanyaty.has(d.glava!) && !privyazan(m, d)).map((d) => ({ d, glava: chelovek(m, d.glava!) }));
     const vdoviy = glavy.filter((x) => x.d.lgotaDo !== undefined && x.glava.zh && !x.glava.suprug && rukiDvora(m, x.d) < M.dvorRabotnikovOt);
     const vybor = u.dvor === "vdoviy_na_lgote" ? vdoviy[0] : rng.pick(glavy.filter((x) => !vdoviy.includes(x)));
     if (!vybor) continue;
@@ -365,6 +420,7 @@ export function startMarka(semya: string): Marka {
   dvory(g);
   zamok(g);
   sluzhbaDereven(g);
+  svadbaStsenariya(g);
   // корчмарь — лицо, через которое лихо может действовать: слот «кто держит» (likho.md, 4)
   const korchmar = vseLyudi(m).find((p) => p.sluzhba === "корчмарь");
   if (korchmar) m.likho.litsa.push({ rol: "korchmar", kto: korchmar.id });
@@ -376,5 +432,7 @@ export function startMarka(semya: string): Marka {
   zhetony(m);
   zapisiSeneshalya(m);
   slovaDvorov(m);
+  // двор, что собрался уйти, уже у ворот: нить главы встаёт на просьбу по правилу слоя дворов (ответ автора по сверке И37д, 1)
+  nitiDvorovNaStarte(m);
   return m;
 }

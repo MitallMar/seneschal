@@ -2,16 +2,17 @@
 // Отложенный исход — запись с условием и сроком (10.2): она ждёт в описи, а когда условие сошлось, кладёт событие. «Дальше» — карточка ждёт своего повода с весом
 // выше обычного, нить открывается или шагает (10.3). Слова исходов читаются по таблицам src/data/marka/iskhody.ts; числа — ручки раздела marka.
 import type { C3Post, CardBranch, CardDeferred, CardOutcome, DeckCard, DeckPlace, OutcomeFields, Outside } from "../../data/deck";
-import { C3_POSTS, DECK_PLACES, KON_ZANYATYY, cardById, roleWord } from "../../data/deck";
+import { C3_POSTS, DEALS, DECK_PLACES, KON_ZANYATYY, cardById, roleWord } from "../../data/deck";
 import type { Hold, PoleKey, ThreadId, Want } from "../../data/types";
 import { flatConds } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
 import { THREADS } from "../../data/portrait";
-import { GOD, srokIzSlov, type Pora } from "../../data/marka/calendar";
+import { GOD, PORA_SLOVA, srokIzSlov, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { PLACE_STEPS } from "../../data/marka/places";
 import type { SideId } from "../../data/marka/sides";
-import { DECK_TOKENS, tokenDef, type TokenState } from "../../data/marka/tokens";
+import { DECK_TOKENS, tokenDef, type TokenId, type TokenState } from "../../data/marka/tokens";
+import { SLOT_ZHETON } from "../../data/marka/davleniya";
 import { DEFER_TERMS, FAME_WORDS, GROUP_SIDES, STOCK_LATER, STOCK_WORDS } from "../../data/marka/iskhody";
 import { HEALTH_TRAITS } from "../../data/health";
 import { BALANCE as B } from "../balance";
@@ -19,12 +20,13 @@ import type { Rng } from "../rng";
 import { clamp, round1 } from "../util";
 import { isNotable } from "../portrait";
 import {
-  DOSTATOK_NAMES, MESYATSEV, UKRYTIYA, chelovek, cherezDekad, cherezMesyatsev, dvorById, helperOf, paraKey, schyotKogda, seatOf, zhiv, type Dostatok, type Kogda, type Marka, type Otlozheno,
+  DOSTATOK_NAMES, MESYATSEV, UKRYTIYA, chelovek, cherezDekad, cherezMesyatsev, dvorById, paraKey, schyotKogda, seatOf, type Dostatok, type Kogda, type Marka, type Otlozheno,
   type Person, type PersonId, type Ref, type Reshal, type Zapis, type Zheton,
 } from "./state";
 import { zapis, zapisat } from "./journal";
 import { datChertu, polyus, portretOf, razvernut } from "./people";
 import { mesyatsevDoSroka, nuzhda, zhetonLezhit } from "./derive";
+import { kandidatNaMesto } from "./roles";
 import { lyuboe, povod, type AskCtx } from "./ask";
 import { dvorUkhodit, genSeychas, poselitDvor, ubyl, zavesti } from "./newcomers";
 import { otsenit, type PodkhodItog } from "./weigh";
@@ -43,6 +45,7 @@ import { dvinutLikho } from "./likho";
 export interface IskhodCtx {
   card: DeckCard; roli: Record<string, PersonId[]>; gde?: DeckPlace | Outside; derevnya?: Derevnya; reshal: Reshal; glavnyy?: PersonId; rng: Rng;
   podkhod?: { kto: PersonId; itog: PodkhodItog }; sdelal?: PersonId;
+  slova?: Record<string, string>;   // слоты текста события, что не роли: по ним зовётся жетон просителя (И37е)
 }
 type Peremena = { stroka: number; text: string };
 const monet = (n: number): string => `${n} мон.`;
@@ -215,9 +218,12 @@ export function dvinutNit(m: Marka, u: PersonId, o: { nit: ThreadId; step?: stri
 function godSroka(m: Marka, pora: Pora): number {
   return GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1;
 }
-function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremena[] {
-  const vid = DECK_TOKENS[name];
-  if (!vid) return [{ stroka: 18, text: `жетон «${name}»: вида в списке жетонов нет` }];
+const ZHETON_PROSITELYA: TokenId = "dolg_seneshalyu";
+// vid — жетон кладёт не карточка, а слой дворов: вид назван прямо (слово Сенешаля уходящему двору, И37е). Жетон просителя (144) зовётся строкой его просьбы —
+// слотом {жетон} события: «долг вдовы — к торгу», «сруб под крышу до снега», — а не общим «условие просителю».
+export function polozhitZheton(m: Marka, imya: string, ctx: Pick<IskhodCtx, "derevnya" | "reshal" | "glavnyy" | "slova">, s: Ref, vid: TokenId | null | undefined = DECK_TOKENS[imya]): Peremena[] {
+  if (!vid) return [{ stroka: 18, text: `жетон «${imya}»: вида в списке жетонов нет` }];
+  const name = (vid === ZHETON_PROSITELYA ? ctx.slova?.[SLOT_ZHETON] : undefined) ?? imya;
   const def = tokenDef(vid), poSlovam = srokIzSlov(name), cherezSezon = GOD[(m.vremya.mesyats - 1 + 3) % MESYATSEV];
   const pora = poSlovam?.pora ?? (def.srok && def.srok !== "lyuboy" ? def.srok : cherezSezon), kak = poSlovam?.kak ?? def.srokKak;
   const komu = def.komu.find((k) => "storona" in k && k.storona === ctx.derevnya) ?? def.komu[0];
@@ -231,7 +237,6 @@ function polozhitZheton(m: Marka, name: string, ctx: IskhodCtx, s: Ref): Peremen
   const rabota = rabotaZhetona(m, vid, name, z.id, ctx.derevnya, s);
   return [{ stroka: 18, text: `жетон «${name}» лёг на дорожку: срок — ${poraSlovo(pora)}, год ${z.srok.god}` }, ...(rabota ? [rabota] : [])];
 }
-const PORA_SLOVA: Record<Pora, string> = { ledokhod: "ледоход", sev: "сев", mezhen: "межень", zhatva: "жатва", torg: "осенний торг", sanny_put: "санный путь", zima: "зима" };
 export const poraSlovo = (p: Pora): string => PORA_SLOVA[p];
 const KHOD_ZHETONA: Record<string, { sostoyanie: TokenState; text: string }> = {
   sorvan: { sostoyanie: "sorvan", text: "сорван" }, sdvinut: { sostoyanie: "sdvinut", text: "сдвинут" }, ugroza: { sostoyanie: "ugroza", text: "под угрозой" },
@@ -292,14 +297,8 @@ function chelovekPole(m: Marka, o: NonNullable<CardOutcome["chelovek"]>, ctx: Is
 function vtoroyPomoshchnik(m: Marka, o: NonNullable<CardOutcome["pomoshchnik"]>, ctx: IskhodCtx): Peremena {
   const sovetnik = zhivye(m, ktoIz(m, o.komu, ctx)).map((p) => p.id).find((id) => !!seatOf(m, id)) ?? ctx.glavnyy, mesto = sovetnik ? seatOf(m, sovetnik) : undefined;
   if (!mesto || !mesto.pomoshchniki.includes(null)) return { stroka: 11, text: "второй помощник: свободного места нет" };
-  const zanyat = (id: PersonId): boolean => !!seatOf(m, id) || !!helperOf(m, id) || id === m.seneschal.kto;
-  const vzroslyy = (p: Person): boolean => zhiv(p) && !zanyat(p.id) && m.vremya.god - p.rodilsya >= B.marka.rabotnikOt;
-  const starshiy = (list: Person[]): Person | undefined => list.filter(vzroslyy).sort((a, b) => a.rodilsya - b.rodilsya || a.id.localeCompare(b.id))[0];
-  const lyudi = Object.values(m.lyudi), khozyain = chelovek(m, mesto.kto!);
-  const starosty = m.sovet.filter((x) => x.post === "starosta" && x.kto).map((x) => x.kto!);
-  const kandidat = o.iz === "vospitannik" ? starshiy(lyudi.filter((p) => p.sluzhba === "воспитанник"))
-    : o.iz === "syn_starosty" ? starshiy(lyudi.filter((p) => !p.zh && !!p.otets && starosty.includes(p.otets)))
-      : starshiy(lyudi.filter((p) => p.id !== khozyain.id && !!khozyain.dvor && p.dvor === khozyain.dvor && p.dom !== "rabotnik"));
+  // тот же поиск, что ставит людей на роль «кандидаты» (roles.ts): на место встаёт тот, кого карточка показала
+  const khozyain = chelovek(m, mesto.kto!), kandidat = kandidatNaMesto(m, o.iz, khozyain.id);
   const p = kandidat ?? zavesti(genSeychas(m), { vozrast: B.marka.priezzhiyOt, gde: khozyain.gde, origin: khozyain.origin, krug: "vidnye" });
   mesto.pomoshchniki[mesto.pomoshchniki.indexOf(null)] = p.id;
   p.krug = "blizhnie";
@@ -340,7 +339,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     if (n && !o.nit.kak) sledStupeni(m, n, s);
   }
   if (o.trait) { const u = izDvora(m, ctx); if (u) out.push({ stroka: 7, text: `${chelovek(m, u).imya}: черта «${datChertu(m, u, o.trait).name}»` }); }
-  if (o.delo) { m.seneschal.plan.push({ dekada: 0, delo: o.delo, iz: s }); out.push({ stroka: 25, text: `дело Сенешаля в план: ${o.delo}` }); }
+  if (o.delo) { m.seneschal.plan.push({ dekada: 0, delo: o.delo, iz: s }); out.push({ stroka: 25, text: `дело Сенешаля в план: «${DEALS.find((d) => d.id === o.delo)?.name ?? o.delo}»` }); }
   if (o.zheton) out.push(...polozhitZheton(m, o.zheton, ctx, s));
   if (o.zhetonHod) out.push(...khodZhetona(m, o.zhetonHod, ctx, s));
   if (o.kon) out.push(...konKSmotru(m, o.kon, s));
@@ -474,9 +473,14 @@ function vybratVetv(m: Marka, o: Otlozheno, d: CardDeferred, rng: Rng): { vetv: 
   return { vetv: rng.pick(vetvi) };
 }
 // Проверить отложенные исходы: чьё условие сошлось и срок пришёл — кладёт событие без карточки; чей срок вышел — гаснет. Зовётся на стыке декад.
-export function proveritOtlozhennoe(m: Marka, rng: Rng, pozvat: (card: string, s: Ref, roli: Record<string, PersonId[]>) => void): Ref[] {
+// kakie — какие исходы смотреть: на стыке декад — все, кроме тех, что ждут смотра (naSmotre); их и дорогу к смотру проверяет сам смотр (sily.ts, khodSmotra).
+export const zhdyotSmotra = (o: Otlozheno): boolean => !o.zapas && !!cardById(o.card).variants[o.variant].outcome.otlozhen?.[o.i]?.naSmotre;
+type Pozvat = (card: string, s: Ref, roli: Record<string, PersonId[]>) => void;
+export function proveritOtlozhennoe(m: Marka, rng: Rng, pozvat: Pozvat, kakie: (o: Otlozheno) => boolean = (o) => !zhdyotSmotra(o)): Ref[] {
   const out: Ref[] = [], seychas = schyotKogda(m.vremya);
-  for (const o of [...m.otlozheno]) {
+  // жребий, что ждал смотра и не дождался: смотра в срок не было — гаснет
+  m.otlozheno = m.otlozheno.filter((o) => !zhdyotSmotra(o) || schyotKogda(o.do) > seychas || kakie(o));
+  for (const o of m.otlozheno.filter(kakie)) {
     if (schyotKogda(o.s_kogda) > seychas) continue;
     const d = opredelenie(o), card = cardById(o.card), mesto = o.gde && o.gde in m.mesta ? (o.gde as DeckPlace) : undefined;
     const ask: AskCtx = { card: o.card, zapis: o.s, roli: o.roli, mesto, sluchay: true, kto: o.glavnyy ?? (o.reshal && o.reshal !== m.seneschal.kto ? o.reshal : undefined) };

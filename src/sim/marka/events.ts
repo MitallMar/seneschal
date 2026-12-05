@@ -22,6 +22,7 @@ export interface Sobytie {
   n: number; card: DeckCard; gde?: DeckPlace | Outside; derevnya?: Derevnya; roli: Record<string, PersonId[]>; glavnyy?: PersonId; reshayut: PersonId[];
   stol: boolean; neZhdyot: boolean; izZa: Ref[]; ves: { v: number; pochemu: string[] }; pozvana?: Ref; okno?: true; delo?: number;
   slova?: Record<string, string>; // слоты текста карточки, что не роли: {вина} у 106 (И37г4)
+  srokDo?: Kogda; // у дела свой срок: семья у околицы ждёт до конца волны — на столе дело лежит до него (И37е)
 }
 // Что стало с событием на отрезке: решил игрок; решили сами; легло в очередь стола; участники не сошлись — на стол; прошло мимо — за пределами марки Сенешаль не взял.
 export type Itog = "igrok" | "sami" | "na_stol" | "ne_soshlis" | "mimo";
@@ -29,8 +30,9 @@ export interface Razygrano { ev: Sobytie; itog: Itog; zapis: Ref; vOkne: boolean
 // Отрезок: где Сенешаль и чем занят; что показало окно; что разыгралось; строки без выбора (ядро дела, отклик) — записями журнала; заметки сборщика.
 // sledy — следы, что на отрезке легли у носителей или не легли (номера в описи); doshlo — что дошло до Сенешаля (И37б).
 // davleniya — записи без карточки, что на отрезке положили давления (И37г2): набег с кромки, голова в книгу головных.
+// posle — строки, что случились после ответа Сенешаля в окне: смотр прошёл (И37е).
 export interface KhronikaOtrezka {
-  kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; sborshchik: string[]; tikho: boolean; sledy: number[]; doshlo: number[];
+  kogda: Kogda; gde: (DeckPlace | Outside)[]; delo: DealId; razygrano: Razygrano[]; stroki: Ref[]; posle?: Ref[]; sborshchik: string[]; tikho: boolean; sledy: number[]; doshlo: number[];
   davleniya: Ref[];
 }
 // sledy и pogasli — следы стыка декады: что легло от нитей и болтунов и что погасло невзятым.
@@ -49,6 +51,7 @@ export interface KhronikaZnaniya {
 export interface KhronikaSobraniya {
   byl: boolean; repliki: Replika[]; spory: SporItog[]; soshlis: Razygrano[]; obyavleno: number; voprosy: OtvetNaVopros[]; ramka?: Ref; zhdut: number; ruki?: OtvetORukakh[]; raboty?: Ref;
   ruka?: Ref;
+  zovut?: Razygrano[]; // приглашения, принесённые на собрание: 159 «Посаженный отец» от советника (И37е)
 }
 // vKontse — что решено в конце месяца сверх стола: вскрывшиеся ослушания, дела, пролежавшие дольше срока, «оказался прав».
 // mesta — что случилось с местами в конце месяца: недосмотр, беда погоды, ведущий сам поставил работу; khozyaystvo — запись прихода и расхода (И37г1).
@@ -103,6 +106,18 @@ export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]
   return out + poRodu(text.slice(konets));
 }
 // Слоты текста, что не роли (И37г4): {вина} у 106 — слово из события; подставляется раньше имён.
+// Текст для игрока (И37е): слова автора — ссылки на документы замысла, номера карточек, «на картинке», «по лору», пометы ясности — игроку не показывают.
+// В данных колоды и нитей они остаются: взгляд дизайнера и документы читают их как есть.
+const SLUZHEBNOE: [RegExp, string][] = [
+  [/\s*\((?:[^()]*?[a-z0-9-]+\.md[^()]*|зацепка[^()]*|заметно|смутно|ясно)\)/g, ""],
+  [/(^|[\s(—])\d{1,3}(?:\.\d+)? («)/g, "$1$2"],
+  [/,? видно на картинке|на картинке (?=видно)| на картинке/g, ""],
+];
+// «По лору» в начале фразы уходит вместе с заглавной буквой — она переходит следующему слову.
+export const igroku = (text: string): string =>
+  SLUZHEBNOE.reduce((t, [chto, na]) => t.replace(chto, na), text).replace(/([Пп])о лору,? (.)/g, (_, p: string, bukva: string) => (p === "П" ? bukva.toUpperCase() : bukva));
+// То же для текста исхода: в нём номер карточки или раздела стоит и голым, в скобках — «(88)», «(как у 100.2)», «(карточка 29)».
+export const iskhodIgroku = (text: string): string => igroku(text).replace(/\s*\((?:карточка |как у )?\d{1,3}(?:\.\d+)?\)/g, "");
 export const sSlovami = (text: string, slova?: Record<string, string>): string => (slova ? text.replace(/\{([^}]+)\}/g, (x, slot: string) => slova[slot] ?? x) : text);
 // Название варианта во всех формах: как печатается сейчас, как записано в колоде, целиком в мужском и целиком в женском роде.
 export const formyTeksta = (m: Marka, text: string, roli: Record<string, PersonId[]>): string[] =>

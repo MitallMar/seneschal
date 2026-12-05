@@ -18,7 +18,8 @@ export interface Gira { chto: string; v: number }
 // Оценка варианта: тяга со случаем и без, гири от тяжёлой к лёгкой, что держит.
 export interface Otsenka { i: number; variant: CardVariant; tyaga: number; bezSluchaya: number; giri: Gira[] }
 // Где и о чём выбор: место события — для присмотра и наказа «на кромке»; карточка — для наказов по ролям.
-export interface VesyCtx { mesto?: DeckPlace; card?: DeckCard }
+// roli — кто на ролях события: по ним видно вариант-разговор, где собеседник — сам решающий.
+export interface VesyCtx { mesto?: DeckPlace; card?: DeckCard; roli?: Record<string, PersonId[]> }
 
 const WANT_IDS = WANTS.map((w) => w.id as string), HOLD_IDS = HOLDS.map((h) => h.id as string);
 const wantName = (id: Want): string => WANTS.find((w) => w.id === id)!.name;
@@ -112,8 +113,11 @@ export function vybratPoVesam(m: Marka, id: PersonId, card: DeckCard, rng: Rng, 
     o.tyaga = round2(o.bezSluchaya + s);
     if (s) o.giri.push({ chto: "случай", v: s });
   }
-  const vybor = luchshiy(otsenki, (o) => o.tyaga);
-  return { otsenki, vybor, neozhidanno: vybor !== luchshiy(otsenki, (o) => o.bezSluchaya) };
+  // слова Сенешаля не его слова (И37е): вариант «только Сенешаль» и разговор с самим собой («Пообещать долю» писарю — писарем) советник не берёт
+  const neEgo = (o: Otsenka): boolean => id !== m.seneschal.kto && (!!o.variant.tolkoSeneshal || (!!o.variant.razgovor && !!ctx.roli?.[o.variant.razgovor]?.includes(id)));
+  const svoi = otsenki.filter((o) => !neEgo(o)), iz = svoi.length ? svoi : otsenki;
+  const vybor = luchshiy(iz, (o) => o.tyaga);
+  return { otsenki, vybor, neozhidanno: vybor !== luchshiy(iz, (o) => o.bezSluchaya) };
 }
 // Главные гири выбранного варианта — «что перевесило»: две-три самые тяжёлые.
 export const glavnyeGiri = (o: Otsenka, n = 3): Gira[] => [...o.giri].sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, n);

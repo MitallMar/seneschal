@@ -68,6 +68,8 @@ export interface Dolg { komu: PersonId; chto: string; monet: number }
 export interface Dvor {
   id: DvorId; derevnya: Derevnya; glava?: PersonId; lyudi: PersonId[]; dostatok: Dostatok; lgotaDo?: number; ssuda?: string[]; dolgi: Dolg[];
   slovo: DvorSlovo; prichiny: string[]; nuzhdy: string[]; pust?: true; sobiraetsyaS?: Kogda; ushyol?: Kogda; zanyal?: DvorId;
+  // snyato — причины ухода, что Сенешаль снял ответом на просьбу главы («Просит», 144): до срока двор их не считает (И37е). Поле появляется с первой снятой причиной.
+  snyato?: { id: string; do: Kogda }[];
 }
 
 // ---------- 6–7. люди: у всех — зерно, возраст, двор, родство, происхождение, здоровье, круг; у развёрнутых — натура ----------
@@ -180,6 +182,7 @@ export interface Zheton {
   // nedoimka — подать закрыта с малой недоимкой: столько монет записано в книгу и перешло в урок следующего года.
   vprityk?: true; nedoimka?: number;
   dolgVKnige?: number;   // в уроке этого года лежит недоимка прошлого: вторая подряд — уже срыв (И37г1б)
+  vozvrat?: { chto: "khleb" | "seno"; v: number };   // долг двора Сенешалю: что дано из запаса в долг — закрыт жетон, оно вернулось в закрома (И37е)
 }
 
 // ---------- 19. ведомость авторитета: каждая прибавка и трата — строкой, с причиной и записью журнала ----------
@@ -269,7 +272,8 @@ export interface Tayna { id: SecretId; znayut: PersonId[]; monet?: number; s?: R
 // ---------- 25. Сенешаль: человек с портретом; где он и чем занят; кто с ним; тягота; план месяца ----------
 // mesta — места владения, где Сенешаль в эту декаду: у объезда — деревня и её угодья; за пределами марки — пусто. gde — главное из них или место за пределами.
 // plan — три дела по декадам: дело, место (деревня объезда, место работ) и кто едет с ним. poezdka — дело дольше декады (в Ваделу — шесть): сколько декад осталось.
-export interface PlanDela { dekada: number; delo: DealId; mesto?: DeckPlace; sNim?: PersonId[]; iz?: Ref }
+// kDekade — дело, взятое на себя, назначено на декаду: свадьба, куда Сенешаль зван (И37е).
+export interface PlanDela { dekada: number; delo: DealId; mesto?: DeckPlace; sNim?: PersonId[]; iz?: Ref; kDekade?: number }
 export interface SeneschalState {
   kto: PersonId; gde: DeckPlace | Outside; mesta: DeckPlace[]; delo?: DealId; sNim: PersonId[]; tyagota: number; plan: PlanDela[]; poezdka?: { delo: DealId; ostalos: number };
 }
@@ -306,7 +310,8 @@ export type Sbor = "prazdnik" | "svadba" | "pominki" | "skhod";
 // peredyshkaDo — до какого месяца мир не шлёт худых вестей. Поля появляются с первой погодой и первой вестью.
 export interface Mir {
   pogoda: Fakt[]; bedy: Fakt[]; vesti: Fakt[]; ukazy: Fakt[]; proezzhie: (Fakt & { kto?: PersonId })[];
-  dni: (Fakt & { chto: Sbor; gde?: DeckPlace })[]; urozhay?: "dobryy" | "khudoy";
+  // dekada — день назначен на декаду месяца (свадьба сценария, И37е): до неё люди ещё не в сборе; para — чья свадьба: её сыграют в конце этой декады
+  dni: (Fakt & { chto: Sbor; gde?: DeckPlace; dekada?: number; para?: { zhenikh: PersonId; nevesta: PersonId } })[]; urozhay?: "dobryy" | "khudoy";
   schyotUrozhaya?: number; pokos?: 1 | -1; vestiByli?: Record<string, Kogda>; peredyshkaDo?: Kogda;
 }
 
@@ -316,6 +321,7 @@ export interface Mir {
 export interface DeloStola {
   id: number; otkuda: "okno" | "pravo" | "spor" | "vyshe" | "sled"; card?: string; zapis: Ref; polozheno: Kogda; zhdyot: boolean; do?: Kogda; reshitBezNego?: PersonId;
   prinyos?: PersonId; naSobranie?: true;
+  nichyo?: true; // права на дело нет ни у кого: срок выйдет — оно уйдёт нерешённым, за главного его не решают (И37е)
 }
 
 // ---------- 29. счётчик ритма: что и когда выпадало, кто давно не шагал, тихие месяцы ----------

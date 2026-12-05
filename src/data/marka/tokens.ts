@@ -114,7 +114,7 @@ export const TOKENS: TokenDef[] = [
     sryv: { text: "гость уходит обиженным, бывает к Ратше" }, slovo: "maloe",
   },
   {
-    id: "dolg_derevne", name: "долг деревне", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "деревне", kladyot: "Сенешаль занял семена или сено", kartochki: ["payok_chelyadi"],
+    id: "dolg_derevne", name: "долг деревне", komu: [{ storona: "nizhnyaya" }, { storona: "verkhnyaya" }], komuText: "деревне", kladyot: "Сенешаль занял семена или сено", kartochki: ["payok_chelyadi", "seno_do_travy"],
     srok: "torg", srokKak: "k", srokText: "к осени", zakryt: ["uplata"], zakrytText: "уплата",
     sryv: { text: "доверие вниз", doverie: { storona: "komu", v: -1 } }, slovo: "maloe",
   },

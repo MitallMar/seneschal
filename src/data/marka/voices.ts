@@ -3,7 +3,7 @@
 // Слоты строк — в фигурных скобках ({деревня}), род говорящего — парой в квадратных ([считал|считала]): движок берёт форму по полу говорящего.
 import type { Bias, PoleKey } from "../types";
 import type { C3Post } from "../deck";
-import { u, naNiti, type Usl } from "../conditions";
+import { u, type Usl } from "../conditions";
 
 // Позиция — как советник стоит к теме по своим весам (golosa.md, 1.3).
 export type VoicePos = "trevozhitsya" | "uspokaivaet" | "predlagaet" | "prosit";
@@ -135,7 +135,7 @@ export const VOICE_TOPICS: VoiceTopic[] = [
   {
     id: "dvor_ukhodit", name: "Двор собирается уйти",
     sfera: ["starosta"], sferaText: "староста деревни",
-    porog: [u.ili(naNiti(undefined, "uyti", "собирается"), u.derevnya("slovo", { slovo: "собираются уйти" }))],
+    porog: [u.ili(u.nit("na_stupeni", { nit: "uyti", step: "собирается", ot: true }), u.derevnya("slovo", { slovo: "собираются уйти" }))],
     porogText: "у главы двора нить «уйти» на ступени «собирается» или выше — слово деревни «собираются уйти» (`niti.md`, 4.4).",
     anons: ["prosit", "poselenets_ukhodit_do_sroka"], anonsText: "144 «Просит» — нить «уйти»; 9 «Поселенец уходит до срока».",
     stroki: {
@@ -212,8 +212,13 @@ export const VOICE_TOPICS: VoiceTopic[] = [
   {
     id: "torg_skupshchik", name: "Торг и скупщик",
     sfera: ["pisar", "klyuchnik"], sferaText: "писарь — ряды; ключник — добро к торгу",
-    porog: [u.vremya("mesyatsy", { mesyatsy: ["ledokhod", "sev", "mezhen", "zhatva", "torg"] }), u.mir("proezzhiy", { text: "скупщик едет или уже в марке" }), u.khozyaystvo("dobro")],
-    porogText: "сезон от ледохода до торга; скупщик едет или уже в марке; добро к торгу есть.",
+    // когда скупщика ждут или он уже был (ответ автора по сверке И37д, 4): едет, в марке — или 76 «Скупщик ночует у…» уже выпадала
+    porog: [
+      u.vremya("mesyatsy", { mesyatsy: ["ledokhod", "sev", "mezhen", "zhatva", "torg"] }),
+      u.ili(u.mir("proezzhiy", { text: "скупщик едет или уже в марке" }), u.bylo("kartochka", { card: "skupshchik_nochuet_u", text: "скупщик уже был" })),
+      u.khozyaystvo("dobro"),
+    ],
+    porogText: "сезон от ледохода до торга; скупщика ждут — едет или уже в марке — или он уже был; добро к торгу есть.",
     anons: ["skupshchik_nochuet_u", "ryad_na_podpis", "myod_po_svoey_tsene"], anonsText: "76 «Скупщик ночует у…»; 154 «Ряд на подпись»; 54 «Мёд по своей цене»; вопрос права «ряды» (`svyazi.md`, 24.3).",
     stroki: {
       trevozhitsya: [
@@ -238,8 +243,11 @@ export const VOICE_TOPICS: VoiceTopic[] = [
   {
     id: "znamenie", name: "Знамение",
     sfera: ["starosta"], sferaText: "староста при часовне; любой, у кого вера заметная или пристрастие «видит знамения»", lyuboy: "любой, у кого вера заметная или пристрастие «видит знамения»",
-    porog: [u.dolzhnost("zanyata", { net: true, text: "в марке нет жреца" }), u.ili(u.mir("pogoda", { text: "мороз" }), u.mir("beda"), u.khozyaystvo("urozhay", { text: "недород" }))],
-    porogText: "в марке нет жреца; мороз, беда или недород.",
+    porog: [
+      u.dolzhnost("zanyata", { net: true, text: "в марке нет жреца" }),
+      u.ili(u.mir("pogoda", { text: "мороз" }), u.mir("beda"), u.khozyaystvo("urozhay", { text: "недород" }), u.bylo("sobytie", { text: "колокол треснул в мороз" })),
+    ],
+    porogText: "в марке нет жреца; мороз, беда, недород — или колокол, что треснул в мороз.",
     anons: ["znamenie", "obeshchal_ot_imeni_seneshalya"], anonsText: "158 «Знамение»; 73 «Обещал от имени Сенешаля».",
     stroki: {
       trevozhitsya: [

@@ -29,7 +29,7 @@ import { khozyainPrava, reshitSamo } from "../src/sim/marka/resolve";
 
 afterEach(() => resetBalance());
 
-const FOURTH = DECK.filter((c) => c.n > 163);
+const FOURTH = DECK.filter((c) => c.n > 163 && c.n <= 177);
 const card = (n: number): DeckCard => DECK.find((c) => c.n === n)!;
 const out = (n: number, v: number) => card(n).variants[v - 1].outcome;
 const sovetnik = (m: Marka, post: Parameters<typeof seat>[1], derevnya?: "nizhnyaya" | "verkhnyaya"): PersonId => seat(m, post, derevnya)!.kto!;
@@ -358,7 +358,7 @@ test("И39б: вставка по роду человека на слоте — 
       assert.ok(x[2] !== x[3] && x[2].length > 0 && x[3].length > 0, `${c.n}: две разные формы`);
     }
   }
-  assert.deepEqual([vsego, vNazvaniyakh, kartochki.size], [161, 8, 62]);
+  assert.deepEqual([vsego, vNazvaniyakh, kartochki.size], [163, 8, 64]);   // И37е: 178 «Сена до травы не хватит» — «[ключник:Ключник|Ключница]»; 78 «Брат с пустой телегой» — «к [хозяин нити:нему|ней]»
 });
 
 test("И39б: 165.1 — ревность старосты не ложится, когда отметил он сам; когда решал Сенешаль — ложится", () => {

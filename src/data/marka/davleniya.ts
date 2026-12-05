@@ -6,6 +6,7 @@ import type { Channel, Hold, Want } from "../types";
 import type { DeckPlace } from "../deck";
 import type { Pora } from "./calendar";
 import type { FameId } from "./sides";
+import type { TokenId } from "./tokens";
 
 // ---------- кромка: натиск по поре (43.1) ----------
 // По лору (lore2, kraya/kromka.md) зверь давит сильнее всего по первому снегу и под весну; летом он сыт. kak — что пора делает с натиском:
@@ -113,6 +114,33 @@ export const PRICHINY_UKHODA: PrichinaDef[] = [
   { id: "slukh_o_zemle", chashi: ["novoe", "dengi"], chtoSnimet: "соседи не косятся" },
   { id: "obida", chashi: ["pochet"], chtoSnimet: "обида забыта или заглажена" },
 ];
+// ---------- просьба уходящего двора (ответ автора по сверке И37д, 1; srez.md, 42) ----------
+// Глава двора, что собирается уйти, приходит к Сенешалю сам, и его просьба — причина ухода, сказанная словами. Строки — по причинам, сверху вниз: что глава назовёт
+// первым — нужду двора, потом страх, потом обиду. prosit — слова завязки «Просит» (144); chto — коротко: журнал и взгляд дизайнера. dat — чем Сенешаль снимает
+// причину: seno и khleb — из запаса замка (мера — ручки marka.prosbaDvoraSeno и prosbaDvoraKhleb); lgota — льгота двора длится ещё год; slovo — слово Сенешаля:
+// жетон на дорожку, если он назван (тын к лету, ямы до снега — с работой в очереди места), или слово без жетона. zheton — строка жетона у «дать с условием»: одна,
+// по этой просьбе; «двора» у вдовьего двора читается «вдовы». srok — до конца какой поры причина снята. vStoylo — строка только для стойловых месяцев: сено нужно до травы.
+export interface ProsbaDvora { prichina: string; vStoylo?: true; prosit: string; chto: string; dat: "seno" | "khleb" | "lgota" | "slovo"; slovo?: { zheton: string; vid: TokenId }; zheton: string; srok: Pora }
+export const PROSBY_DVORA: ProsbaDvora[] = [
+  { prichina: "golod", vStoylo: true, prosit: "Просит сена в долг до осени: своё вышло, а без коровы двору не жить.", chto: "сено в долг до осени", dat: "seno", zheton: "долг двора — к торгу", srok: "torg" },
+  { prichina: "golod", prosit: "Просит хлеба в долг до нови: своего до жатвы не хватит.", chto: "хлеб в долг до нови", dat: "khleb", zheton: "долг двора — к торгу", srok: "torg" },
+  { prichina: "lgota_vyshla", prosit: "Просит льготы до осени: срок вышел, а платить двору нечем.", chto: "льгота до осени", dat: "lgota", zheton: "двор остаётся до нови", srok: "torg" },
+  {
+    prichina: "negde_spryatatsya", prosit: "Просит тына: спрятаться в деревне негде, и ждать зверя за гнилым частоколом двор не станет.", chto: "тын у деревни",
+    dat: "slovo", slovo: { zheton: "тын к лету", vid: "ukrytie_k_sroku" }, zheton: "двор остаётся до нови", srok: "zhatva",
+  },
+  {
+    prichina: "zver", prosit: "Просит ям у хлевов и облавы: зверь ходит под самыми стенами, скотину держать страшно.", chto: "ямы и облава на зверя",
+    dat: "slovo", slovo: { zheton: "ямы до снега", vid: "ukrytie_k_sroku" }, zheton: "двор остаётся до нови", srok: "zhatva",
+  },
+  { prichina: "tyazhyolaya_sluzhba", prosit: "Просит снять двор с работ до осени: рук в доме мало, свою полосу пахать некому.", chto: "снять двор с работ до осени", dat: "slovo", zheton: "двор остаётся до нови", srok: "torg" },
+  { prichina: "nepravyy_sud", prosit: "Просит рассудить по правде. Вора знает вся деревня, а управы на него нет.", chto: "суд по правде", dat: "slovo", zheton: "двор остаётся до нови", srok: "zhatva" },
+  { prichina: "obida", prosit: "Просит рассудить обиду: что сделано двору — не забыто.", chto: "загладить обиду", dat: "slovo", zheton: "двор остаётся до нови", srok: "zhatva" },
+  { prichina: "slukh_o_zemle", prosit: "Просит записать землю за двором: сосед сулит клин даром, а своя земля — на слове.", chto: "землю записать за двором", dat: "slovo", zheton: "двор остаётся до нови", srok: "zhatva" },
+];
+// Слоты текста карточки «Просит»: слова просьбы, строка жетона и — для слоя дворов — причина, что названа.
+export const SLOT_PROSBA = "просьба", SLOT_ZHETON = "жетон", SLOT_PRICHINA = "причина";
+
 // Где двор стоит: у реки его бьёт разлив, на краю — зверь (ответ автора на вопрос И37г1, 6). Доли — ручки marka.dvorURekiDolya и dvorNaKrayuDolya.
 export type GdeDvor = "u_reki" | "na_krayu" | "v_seredine";
 export const GDE_DVOR: Record<GdeDvor, string> = { u_reki: "у реки", na_krayu: "на краю", v_seredine: "в середине" };

@@ -17,6 +17,8 @@ export const KALENDAR: Record<Pora, string[]> = {
   zima: ["зверь", "огни", "сено до ледохода"],
 };
 // Страда — руки заняты своим полем (svyazi.md, 40.4): сев, покос, жатва.
+// Пора словом — как её пишут дорожка жетонов и журнал.
+export const PORA_SLOVA: Record<Pora, string> = { ledokhod: "ледоход", sev: "сев", mezhen: "межень", zhatva: "жатва", torg: "осенний торг", sanny_put: "санный путь", zima: "зима" };
 export const STRADA: Pora[] = ["sev", "mezhen", "zhatva"];
 // Скот в стойле и ест сено: от санного пути до травы. Трава — с сева; новь — хлеб нового урожая — с жатвы (svyazi.md, 44.1).
 export const STOYLO: Pora[] = ["sanny_put", "zima", "ledokhod"];

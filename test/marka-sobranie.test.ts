@@ -6,6 +6,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
 import { cardById, cardDecider, type OutcomeFields } from "../src/data/deck";
+import { flatConds } from "../src/data/conditions";
 import { VOICE_FRAMES, VOICE_TOPICS, voiceTopic } from "../src/data/marka/voices";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
@@ -17,8 +18,9 @@ import { platyozh, primerit, prognoz } from "../src/sim/marka/dokhod";
 import { avtoritetHod, potratit, vedomostMesyatsa } from "../src/sim/marka/avtoritet";
 import { estCemPlatit, mozhnoSdvinut, reshitDolzhnika, sdvinutZheton, srokVyshel, stykZhetonov } from "../src/sim/marka/zhetony";
 import { METKA_OSLUSHALSYA, pravitRamku, reshitOslushnika, vskrytNarusheniya } from "../src/sim/marka/ramka";
-import { otsenit } from "../src/sim/marka/weigh";
+import { otsenit, vybratPoVesam } from "../src/sim/marka/weigh";
 import { postavit } from "../src/sim/marka/cast";
+import { naRoli } from "../src/sim/marka/roles";
 import { naStol, reshitBezSeneshalya, reshitSamo, sgnilo } from "../src/sim/marka/resolve";
 import { dostavit, polozhit } from "../src/sim/marka/sledy";
 import { ktoOChyom, otvetitNaVopros, priskazkaOf, replika, slovoSovetnikov, voprosyPrava } from "../src/sim/marka/sobranie";
@@ -29,7 +31,7 @@ import { otsenkiSeneshalya } from "../src/sim/marka/resolve";
 import { PRAVO2, RAZMETKA } from "../src/data/marka/razmetka";
 import { PRAVA } from "../src/data/marka/ramka";
 import { estZhrets, smotr, vekhi } from "../src/sim/marka/derive";
-import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
+import { poFaylu, razobratVybory, variantPoSlovu } from "../src/sim/marka/choices";
 import { provestiMesyats, provestiMesyatsy } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
 
@@ -196,8 +198,32 @@ test("запрет и надзор в деле: «не делай» держит
   assert.equal(sled.nositel.kto, pisar);
 });
 
+// «Ряд на подпись» — только после скупщика (ответ автора по сверке И37д, 4): в 76 писарь согласился наполовину и несёт ряд Сенешалю.
+const skupshchikByl = (m: Marka): Ref => {
+  const c = cardById("skupshchik_nochuet_u"), pisar = seat(m, "pisar")!.kto!;
+  return zapisat(m, { chto: { rod: "kartochka", card: c.id, n: c.n }, kto: { "писарь": [pisar] }, reshal: { kto: "chelovek", id: pisar }, vidimost: "skryto", vybor: { variant: c.variants[1].text, i: 1, giri: [] } });
+};
+test("мёд (И37е): ряд на подпись — только после скупщика; ряд — дело крупное: при «крупное — ко мне» ждёт стола; слов Сенешаля писарь не говорит", () => {
+  const m = startMarka("ледоход"), pisar = sov(m, "pisar"), ryad = cardById("ryad_na_podpis");
+  assert.ok("net" in postavit(m, ryad, new Rng("ряд"), 1, { bezMesyatsev: true }), "скупщика не было — ряда нет");
+  skupshchikByl(m);
+  const r = postavit(m, ryad, new Rng("ряд"), 1, { bezMesyatsev: true });
+  assert.ok("ev" in r);
+  // право «сам» — писарь решает ряд сам, и не вариантом, который говорит Сенешаль: «Пообещать долю с разницы» — разговор с ним самим
+  B.marka.oslushaniePorog = 99;
+  const dolya = ryad.variants.findIndex((x) => x.tolkoSeneshal);
+  assert.equal(ryad.variants[dolya].text, "Пообещать долю с разницы");
+  for (let i = 0; i < 40; i++) assert.notEqual(vybratPoVesam(m, pisar, ryad, new Rng(`писарь/${i}`), { card: ryad, roli: r.ev.roli }, 5).vybor.i, dolya);
+  assert.equal(reshitSamo(m, { ...r.ev, n: 1 }, false).itog, "sami");
+  // «крупное — ко мне»: какой бы вариант писарь ни выбрал, ряд ложится на стол и ждёт Сенешаля
+  m.ramka.prava.ryady = "krupnoe";
+  const naStole = reshitSamo(m, { ...r.ev, n: 2 }, false);
+  assert.deepEqual([naStole.itog, m.stol.at(-1)!.card, m.stol.at(-1)!.zhdyot, m.stol.at(-1)!.prinyos], ["na_stol", "ryad_na_podpis", true, pisar]);
+});
+
 test("ослушание (25.1): желание перевесило «правило» — советник решает сам и прячет; вскрылось — запись, при людях — удар по слову; что с ним делать", () => {
   const m = startMarka("ледоход"), pisar = sov(m, "pisar");
+  skupshchikByl(m);
   const r = postavit(m, cardById("ryad_na_podpis"), new Rng("ryad_na_podpis"), 1, { bezMesyatsev: true });
   assert.ok("ev" in r, "ряд на подпись ложится");
   m.ramka.prava.ryady = "vsyo";
@@ -230,6 +256,7 @@ test("ослушание (25.1): желание перевесило «прав�
 // ---------- очередь стола (26) ----------
 test("очередь стола (26): дело ждёт срок; пролежало дольше — решается само, принёсший помнит «Сенешаль не принял»; спор-пересечение ждёт собрания", () => {
   const m = startMarka("ледоход"), pisar = sov(m, "pisar");
+  skupshchikByl(m);
   const r = postavit(m, cardById("ryad_na_podpis"), new Rng("ryad_na_podpis"), 1, { bezMesyatsev: true });
   assert.ok("ev" in r);
   naStol(m, r.ev, "pravo", "несёт на стол", undefined, [], pisar);
@@ -253,7 +280,7 @@ test("слово советников: у каждого одна реплика
   const m = startMarka("ледоход"), kto = ktoOChyom(m);
   // на старте ледохода созрели: конных меньше, срок жетона, зверь у сёл, хлеб впритык, сено кончается
   assert.deepEqual(kto.map((x) => [x.t.id, x.s.post]), [
-    ["konnykh_menshe", "desyatnik"], ["srok_zhetona", "pisar"], ["zver_u_syol", "lovchiy"], ["khleb_vprityk", "klyuchnik"], ["seno_konchaetsya", "starosta"],
+    ["konnykh_menshe", "desyatnik"], ["srok_zhetona", "pisar"], ["zver_u_syol", "lovchiy"], ["khleb_vprityk", "klyuchnik"], ["seno_konchaetsya", "starosta"], ["znamenie", "starosta"],
   ]);
   assert.equal(new Set(kto.map((x) => x.s.kto)).size, kto.length, "у советника одна реплика");
   for (const x of kto) assert.ok(VOICE_TOPICS.find((t) => t.id === x.t.id)!.sfera.includes(x.s.post));
@@ -412,7 +439,7 @@ test("спор: «пусть сговорятся сами» — ладят: д�
 // ---------- вопрос права (24.3) ----------
 test("вопрос права: делай — разрешение на это дело; не делай — запрет на вариант; покажи прежде — право «крупное — ко мне»; сам займусь — дело к Сенешалю", () => {
   const vopros = (m: Marka) => ({ kto: sov(m, "pisar"), card: cardById("ryad_na_podpis"), variant: 0, pravo: { id: "ryady" as const, name: "ряды и сделки" } as never, otsenki: [] });
-  const postav = (m: Marka) => { const r = postavit(m, cardById("ryad_na_podpis"), new Rng("ryad_na_podpis"), 1, { bezMesyatsev: true }); if (!("ev" in r)) throw new Error("не легла"); return r.ev; };
+  const postav = (m: Marka) => { skupshchikByl(m); const r = postavit(m, cardById("ryad_na_podpis"), new Rng("ryad_na_podpis"), 1, { bezMesyatsev: true }); if (!("ev" in r)) throw new Error("не легла"); return r.ev; };
   // делай: по праву «всё ко мне» он нёс бы на стол — а с позволения решает сам, один раз
   const a = startMarka("ледоход"), va = vopros(a), evA = postav(a);
   a.ramka.prava.ryady = "vsyo"; B.marka.oslushaniePorog = 99;
@@ -555,14 +582,30 @@ test("сошлись сами: итог объявлен — Сенешаль с
   const itog = pereshitSoshlis(m, s, 0, igrok(), shag(m)), z = zapis(m, itog.zapis);
   assert.deepEqual([itog.otvet, itog.protivSoveta, itog.bezVesa, m.avtoritet, z.vybor!.i, z.vidimost, z.metki.includes("против совета")], [{ kak: "pereshit", i: 0 }, true, false, avt - B.marka.avtProtivSoveta, 0, "na_vidu", true]);
   assert.match(z.text!, /сошлись на «Ехать с одним конным» — Сенешаль перерешил/);
-  // поправка сверху (И37в3): обида и «Продавили» — только гордым, честолюбивым и вспыльчивым; запись «Сенешаль перерешил при всех» зовёт 67, но не 147
+  // поправка сверху (И37в3): обида и «Продавили» — только гордым, честолюбивым и вспыльчивым. Для каждого участника это тоже «спор решён против него, при всех» (И37е):
+  // запись «Сенешаль перерешил при всех» несёт обе меты — по ней его находят и 67, и 147; решал в ней сам участник, соперника в ней нет
   const zapisi = m.zhurnal.filter((x) => x.chto.rod === "bez_kartochki" && x.chto.vid === "seneshal_pereshil");
-  assert.deepEqual([zapisi.length, zapisi.every((x) => x.metki.length === 1 && /спор решили против него/.test(x.metki[0])), m.zhurnal.some((x) => x.chto.rod === "bez_kartochki" && x.chto.vid === "spor_proigran")], [2, true, false]);
+  assert.deepEqual([zapisi.length, zapisi.every((x) => x.metki.length === 2 && /спор решён против советника/.test(x.metki[0]) && /спор решили против него/.test(x.metki[1]))], [2, true]);
+  assert.deepEqual([zapisi.map((x) => x.reshal), zapisi.some((x) => !!x.kto["соперник"]), m.zhurnal.some((x) => x.chto.rod === "bez_kartochki" && x.chto.vid === "spor_proigran")],
+    [[des, st].map((id) => ({ kto: "chelovek", id })), false, false]);
   assert.deepEqual([pamyat(m, des, "obida"), pamyat(m, st, "obida")], [des, st].map((id) => Number(itog.prodavleny.includes(id))));
   const mg = startMarka("ледоход"), sg = spor(mg, 3, 3), gordyy = sg.storony[0].kto;
   razvernut(mg, gordyy).signs.gordost = 4; razvernut(mg, sg.storony[1].kto).signs.gordost = 0; razvernut(mg, sg.storony[1].kto).signs.chestolyubie = 0; razvernut(mg, sg.storony[1].kto).signs.terpenie = 0;
   const ig = pereshitSoshlis(mg, sg, 0, igrok(), shag(mg));
   assert.deepEqual([ig.prodavleny, pamyat(mg, gordyy, "obida"), pamyat(mg, sg.storony[1].kto, "obida")], [[gordyy], 1, 0]);
+  // «Вечером после совета» (147) приходит к перерешённому гордому: роль «соперник» карточку не держит — участники были заодно, соперника нет
+  const vecher = postavit(mg, cardById("vecherom_posle_soveta"), new Rng("вечер"), 1, { mesta: ["zamok"], bezMesyatsev: true });
+  assert.ok("ev" in vecher, JSON.stringify(vecher));
+  assert.deepEqual([vecher.ev.roli["советник"], vecher.ev.roli["соперник"], vecher.ev.glavnyy], [[gordyy], undefined, gordyy]);
+  assert.equal(naRoli(mg, "соперник", { roli: { "советник": [gordyy] } }).length, 0);
+  // а проигравший рассуженный спор приходит с соперником — тем, кто спор выиграл
+  const mr = startMarka("ледоход"), sr = spor(mr, 0, 1), [pobedil, proigravshiy] = sr.storony.map((x) => x.kto);
+  razvernut(mr, proigravshiy).signs.gordost = 4;
+  reshitSpor(mr, sr, { kak: "rassudit", za: pobedil }, igrok(), shag(mr));
+  assert.deepEqual(naRoli(mr, "соперник", { roli: { "советник": [proigravshiy] } }), [pobedil]);
+  const vecher2 = postavit(mr, cardById("vecherom_posle_soveta"), new Rng("вечер"), 1, { mesta: ["zamok"], bezMesyatsev: true });
+  assert.ok("ev" in vecher2, JSON.stringify(vecher2));
+  assert.deepEqual([vecher2.ev.roli["советник"], vecher2.ev.roli["соперник"]], [[proigravshiy], [pobedil]]);
   // авторитета нет — слово без веса: продавлены оба
   const m2 = startMarka("ледоход"), s2 = spor(m2, 3, 3);
   m2.avtoritet = 0;
@@ -690,9 +733,14 @@ test("файл выборов (И37в): спор, наказ, надзор, к �
   assert.deepEqual([mes.spory.map((x) => [x.epizod, x.variant]), mes.ramka.map((x) => x.klyuch), mes.obmen[3].chto, v.oshibki.length], [
     [["Конь к смотру", "отложить"]], ["наказ", "надзор", "к столу", "права", "наказ"], "сено; без встречного", 1,
   ]);
-  const m = startMarka("мерка-2"), ig = poFaylu(v, avtomat("мерка-2")), k = provestiMesyats(m, ig), klyuch = sov(m, "klyuchnik"), pisar = sov(m, "pisar");
-  assert.deepEqual(m.ramka.nakazy.map((x) => [x.komu, x.nakaz]), [[klyuch, "berech_khleb"]]);
-  assert.deepEqual([m.ramka.nadzor.map((x) => [x.kto, x.za]), m.ramka.uStola, m.ramka.prava.ryady], [[[pisar, klyuch]], [sov(m, "lovchiy")], "krupnoe"]);
+  // кто на местах — до месяца: за месяц советник может уйти из марки, и рамка о нём снимается
+  const m = startMarka("мерка-2"), klyuch = sov(m, "klyuchnik"), pisar = sov(m, "pisar"), lovchiy = sov(m, "lovchiy"), ig = poFaylu(v, avtomat("мерка-2")), k = provestiMesyats(m, ig);
+  // строка рамки меняет только своё (И37е): наказ ключнице — из файла, остальную рамку автомат ставит как обычно — и свой наказ другому тоже
+  assert.deepEqual(m.ramka.nakazy.filter((x) => x.komu === klyuch).map((x) => x.nakaz), ["berech_khleb"]);
+  const bezFayla = startMarka("мерка-2"); provestiMesyats(bezFayla, avtomat("мерка-2"));
+  for (const x of bezFayla.ramka.nakazy.filter((y) => y.komu !== sov(bezFayla, "klyuchnik"))) assert.ok(m.ramka.nakazy.some((y) => y.komu === x.komu && y.nakaz === x.nakaz), "наказ автомата на месте");
+  const ramka = m.zhurnal.find((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === "ramka")!;
+  assert.deepEqual([ramka.kto["надзор"], m.ramka.uStola, m.ramka.prava.ryady], [[pisar, klyuch], [lovchiy], "krupnoe"]);
   assert.ok(k.zametki.some((x) => /человека «никто» в марке нет/.test(x)));
   // спор отложен — не решён на собрании и лежит в очереди стола до конца месяца
   const spory = k.sobranie.spory.filter((x) => x.spor.ev.card.id === "kon_k_smotru");
@@ -700,6 +748,37 @@ test("файл выборов (И37в): спор, наказ, надзор, к �
   // обмен без встречного в третьей декаде: жетона долга нет, авторитет потрачен
   assert.ok(m.zhurnal.some((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === "obmen" && z.kogda.dekada === 3));
   assert.ok(!m.zhetony.some((z) => z.vid === "dolg_derevne") && (m.vedomost ?? []).some((x) => x.chto.startsWith("просьба без встречного")));
+});
+
+test("файл выборов (И37е): строка-запас в окне, вариант в споре, кто бы его ни назвал, карточка — точным названием, вариант — целиком, «проверить» без цели", () => {
+  // вариант — целиком: «Дать» — не «Дать с условием»; начало названия годится, только если так начинается один вариант
+  const m0 = startMarka("ледоход"), prosit = { card: cardById("prosit")!, roli: {} };
+  assert.deepEqual(["Дать", "Дать с условием", "Отказ", "Нет такого"].map((x) => prosit.card.variants[variantPoSlovu(m0, prosit, x)]?.text), ["Дать", "Дать с условием", "Отказать", undefined]);
+  // строка-запас: карточки первой строки шага в окне нет — берётся вторая; «-» на своём месте — дальше ничего не брать
+  const okno = (imena: string[]) => imena.map((name) => ({ ev: { card: { name, variants: [] }, roli: {} }, otsenki: [] })) as unknown as Parameters<Igrok["epizod"]>[2];
+  const shag = { nMesyatsa: 1, dekada: 1, otrezok: 1 } as Parameters<Igrok["epizod"]>[1];
+  const ig = poFaylu(razobratVybory("месяц 1\n1.1: Смотр = 1\n1.1: Брат с пустой телегой = 2\n1.2: Смотр\n1.2: -\n1.3: Смотр\n"), avtomat("ледоход"));
+  assert.equal(ig.epizod(m0, shag, okno(["Конь к смотру", "Брат с пустой телегой", "Смотр по ледоходу"])), 1, "«Смотр» — не «Смотр по ледоходу» и не «Конь к смотру»; запасная строка взята");
+  assert.equal(ig.epizod(m0, { ...shag, otrezok: 2 }, okno(["Брат с пустой телегой"])), null, "«-» второй строкой: нет первой — никакой");
+  assert.equal(ig.zametki.length, 0);
+  ig.epizod(m0, { ...shag, otrezok: 3 }, okno(["Брат с пустой телегой"]));
+  assert.ok(ig.zametki.some((x) => /эпизода «Смотр» в окне нет \(в окне: «Брат с пустой телегой»\) — решил автомат/.test(x)), ig.zametki.join(" | "));
+  // стол: какие три дела взять, выбирает игрок — дела, названные строками «стол:», первыми и в порядке строк; остальные — за ними, как лежали (старые первыми)
+  const delo = (id: number, card: string) => ({ id, card, otkuda: "okno", zapis: 1, polozheno: m0.vremya, zhdyot: true }) as Parameters<NonNullable<Igrok["stol"]>>[2][number];
+  const zaStol = poFaylu(razobratVybory("месяц 1\nстол: Ряд на подпись = Подписать\nстол: Просит = Дать\n"), avtomat("ледоход"));
+  const lezhat = [delo(1, "brat_s_pustoy_telegoy"), delo(2, "prosit"), delo(3, "u_okolitsy"), delo(4, "ryad_na_podpis"), delo(5, "prosit")];
+  assert.deepEqual(zaStol.stol!(m0, { ...shag, stol: true }, lezhat).map((d) => d.id), [4, 2, 5, 1, 3]);
+  assert.equal(avtomat("ледоход").stol, undefined, "автомат берёт старые первыми — метода у него нет");
+  // «Ряд на подпись» — только после скупщика: писарь в 76 согласился — целиком или наполовину; отказал или сказал Сенешалю — ряда нет
+  assert.deepEqual(flatConds(cardById("ryad_na_podpis").usl).filter((c) => c.rod === "bylo").map((c) => [c.card, c.varianty]), [["skupshchik_nochuet_u", [1, 2]]]);
+  // спор: «этот вариант, кто бы его ни назвал» — назвал участник: рассудить за него; не назвал никто: третий путь
+  const spor = { ev: prosit, storony: [{ kto: "a", o: { i: 1 } }, { kto: "b", o: { i: 3 } }] } as unknown as Parameters<NonNullable<Igrok["spor"]>>[2];
+  const otvet = (stroka: string) => poFaylu(razobratVybory(`месяц 1\nспор: Просит = ${stroka}\n`), avtomat("ледоход")).spor!(m0, shag, spor, []);
+  assert.deepEqual([otvet("Дать с условием"), otvet("Дать"), otvet("третий: Отказать")], [{ kak: "rassudit", za: "a" }, { kak: "tretiy", i: 0 }, { kak: "rassudit", za: "b" }]);
+  // «проверить» без цели: пометки нет — и заметка не говорит «решил автомат»
+  const ig2 = poFaylu(razobratVybory("месяц 1\nпроверить: писарь\n"), avtomat("ледоход"));
+  assert.deepEqual(ig2.proverit(m0, shag, []), []);
+  assert.ok(ig2.zametki.length === 1 && /пометки нет$/.test(ig2.zametki[0]) && !/решил автомат/.test(ig2.zametki[0]), ig2.zametki.join(" | "));
 });
 
 test("мерка собрания: первый месяц на двадцати семенах печатается; под ориентиры ручки не подгоняются", (t) => {

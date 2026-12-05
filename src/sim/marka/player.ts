@@ -31,7 +31,7 @@ import { bylo } from "./journal";
 import { nelzyaVelet, type OtvetRuk, type Veleno, type VoprosRuk } from "./velit";
 import { myodPut } from "./khozyaystvo";
 import { slovoVarianta } from "./weigh";
-import type { Zheton } from "./state";
+import type { DeloStola, Zheton } from "./state";
 import type { SoshlisOtvet, Spor, SporOtvet } from "./spor";
 import type { Oslushniku, RamkaOtvet, Vskrylos } from "./ramka";
 import type { OtvetPrava, Replika, VoprosPrava } from "./sobranie";
@@ -39,7 +39,8 @@ import { obmenVopros, type ObmenOtvet, type ObmenVopros } from "./obmen";
 import { otvetNaKhod } from "./sily";
 
 // Шаг, на котором игрока спрашивают: nMesyatsa — какой по счёту месяц партии; stol — стол в конце месяца.
-export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true }
+// sobranie — шаг на собрании совета: приглашение, на которое Сенешаль отвечает при всех (И37е)
+export interface Shag { nMesyatsa: number; god: number; mesyats: number; dekada: number; otrezok: number; stol?: true; sobranie?: true }
 // План месяца: три дела по декадам, кто едет и кто за главного. dolzhen — дела, которые Сенешаль взял на себя исходами карточек.
 export interface PlanVopros { nMesyatsa: number; dolzhen: PlanDela[]; dekady: number[] }
 export interface PlanOtvet { dela: { dekada: number; delo: DealId; mesto?: DeckPlace; sNim?: PersonId[] }[]; zaGlavnogo?: PersonId }
@@ -50,6 +51,8 @@ export interface Igrok {
   epizod(m: Marka, shag: Shag, epizody: { ev: Sobytie; otsenki: Otsenka[] }[]): number | null;
   // какой вариант выбрать; у варианта-разговора — каким подходом; gira — что кроме натуры двинуло выбор: идёт в журнал
   variant(m: Marka, shag: Shag, ev: Sobytie, otsenki: Otsenka[]): { i: number; podkhod?: Approach; gira?: Gira };
+  // какие дела взять за стол и в каком порядке (И37е): из них решаются первые marka.stolDel; метода нет — старые первыми
+  stol?(m: Marka, shag: Shag, dela: DeloStola[]): DeloStola[];
   // кого пометить «проверить» в конце месяца (svyazi.md, 14 и 16.3): люди из того, что лежит в записях, — о ком догадка или ясный след
   proverit(m: Marka, shag: Shag, mozhno: { o: PersonId; pochemu: string }[]): PersonId[];
   // что из заданного игроком не сработало — для взгляда дизайнера
@@ -366,7 +369,8 @@ export function avtomat(semya: string): Igrok {
         if (dekada) postavit(dekada, d.id);
       }
       // что Сенешаль взял на себя исходами карточек — в ближайшую свободную декаду
-      for (const x of v.dolzhen) if (svobodny.length && dostupny.some((d) => d.id === x.delo)) postavit(svobodny[0], x.delo, x.mesto);
+      // дело, что ждут к своей декаде (зван на свадьбу в третью), — в неё, если она свободна
+      for (const x of v.dolzhen) if (svobodny.length && dostupny.some((d) => d.id === x.delo)) postavit(x.kDekade && svobodny.includes(x.kDekade) ? x.kDekade : svobodny[0], x.delo, x.mesto);
       // лихо, по его записям, не тихо, а суда давно не было — «Суд и сход»: суд сбивает лихо (likho.md, 3; И37г2)
       if (svobodny.length && m.zapisi.likho.stupen > 0 && !sudByl(m, B.marka.likhoSudMesyatsev) && dostupny.some((d) => d.id === DELO_SUDA)) postavit(svobodny[0], DELO_SUDA);
       // жреца нет — к соседям: просить, чтобы жрец союза ездил к нам (И37г1з)

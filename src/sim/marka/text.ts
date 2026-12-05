@@ -17,7 +17,7 @@ import { PLACE_STEPS, workDef } from "../../data/marka/places";
 import type { Zapas } from "./state";
 import { nitName, poraSlovo } from "./outcome";
 import { SLOVA_VARIANTA, podkhodName } from "./weigh";
-import { giriText, ktoSlovo, mestoName, poRodu, sSlovami, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
+import { giriText, igroku, iskhodIgroku, ktoSlovo, mestoName, poRodu, sSlovami, sTekstom, type KhronikaMesyatsa, type KhronikaOtrezka, type Razygrano } from "./events";
 import { GOD } from "../../data/marka/calendar";
 import { CLARITY, threadDef } from "../../data/threads";
 import { FORCES, SENESCHAL_SECRETS } from "../../data/forces";
@@ -71,9 +71,10 @@ function zapisDizaynera(m: Marka, z: Zapis, otstup: string): string[] {
 // Что вышло — для игрока: исход словами карточки и то, что он видит сам: жетон, слово, тягота, двор.
 // строки 13 и 23 — свои уши и записи Сенешаля: что он узнал своим решением (И37б)
 const VIDNO_IGROKU = [4, 13, 18, 19, 23, 25, 31, 32];
-function chtoVyshlo(m: Marka, r: Razygrano): string[] {
+function chtoVyshlo(m: Marka, r: Razygrano, vid: Vid): string[] {
   const z = zapis(m, r.zapis), variant = r.ev.card.variants.find((v) => sTekstom(m, v.text, r.ev.roli) === z.vybor?.variant);
-  const out = variant?.outcome.text ? [sTekstom(m, variant.outcome.text, r.ev.roli)] : [];
+  const text = variant?.outcome.text ? sTekstom(m, sSlovami(variant.outcome.text, r.ev.slova), r.ev.roli) : "";
+  const out = text ? [vid === "igrok" ? iskhodIgroku(text) : text] : [];
   return [...out, ...z.izmenilos.filter((x) => VIDNO_IGROKU.includes(x.stroka)).map((x) => x.text)];
 }
 
@@ -97,8 +98,11 @@ function sledDizayneru(m: Marka, s: Sled): string {
   const chto = `след ${s.id} · ${ISTOCHNIKI[s.istochnik]} · зап. ${s.zapis} · ${KANAL_SLOVA[s.kanal]}, ${CLARITY[s.yasnost]} · ${vKavychkakh(s.text)}`;
   return `${chto}${s.o ? ` · о ком — ${ktoSlovo(m, s.o)}` : ""}${gde ? ` · ${gde}` : ""} · ${sudba}${iskazhenie}`;
 }
-const zamecheno = (m: Marka, ids: number[], otstup: string, vid: Vid): string[] =>
-  ids.map((id) => sledPoNomeru(m, id)).filter((x) => x.istochnik !== "doklad").map((x) => `${otstup}${vid === "dizayner" ? `[след ${x.id}] ` : ""}${sledIgroku(m, x)}`);
+// У игрока два следа с одними словами об одном человеке — одна строка: «сруб у деревни» видно и по нити, и по карточке.
+const zamecheno = (m: Marka, ids: number[], otstup: string, vid: Vid): string[] => {
+  const stroki = ids.map((id) => sledPoNomeru(m, id)).filter((x) => x.istochnik !== "doklad").map((x) => `${otstup}${vid === "dizayner" ? `[след ${x.id}] ` : ""}${sledIgroku(m, x)}`);
+  return vid === "igrok" ? [...new Set(stroki.map(igroku))] : stroki;
+};
 
 // ---------- эпизод окна ----------
 function epizod(m: Marka, r: Razygrano, vid: Vid, n: number): string[] {
@@ -126,7 +130,8 @@ function otrezok(m: Marka, o: KhronikaOtrezka, vid: Vid): string[] {
     if (vzyat) {
       const z = zapis(m, vzyat.zapis), slovo = vzyat.slova?.find((s) => sTekstom(m, vzyat.ev.card.variants[s.i].text, vzyat.ev.roli) === z.vybor?.variant);
       out.push(`    Сенешаль берёт «${vzyat.ev.card.name}»: «${z.vybor?.variant}»${slovo ? ` — ${SLOVA_VARIANTA[slovo.slovo]}` : ""}${vzyat.podkhod ? `; подход — ${podkhodName(vzyat.podkhod)}` : ""}.`);
-      for (const t of chtoVyshlo(m, vzyat)) out.push(`      → ${t}`);
+      for (const t of chtoVyshlo(m, vzyat, vid)) out.push(`      → ${t}`);
+      for (const n of o.posle ?? []) out.push(`    ${zapis(m, n).text}`);
     } else out.push("    Сенешаль не берёт ничего.");
     if (neVzyato.length) out.push(`    Не взято: ${neVzyato.map((r) => `«${r.ev.card.name}» — ${r.itog === "na_stol" || r.itog === "ne_soshlis" ? "ляжет на стол" : r.itog === "mimo" ? "прошло мимо" : "решат без него"}`).join("; ")}.`);
   } else if (vid === "igrok") out.push("    Окно пустое.");
@@ -170,13 +175,19 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
   let i = 0;
   for (const x of s.spory) {
     const ev = x.spor.ev;
-    out.push(`    ${++i}. ${x.otvet.kak === "pereshit" ? "Сошлись сами" : "Спор"} «${ev.card.name}» — ${roliText(m, ev.roli)}`);
-    if (ev.card.intro) out.push(`       ${sTekstom(m, ev.card.intro, ev.roli)}`);
-    for (const st of x.spor.storony) out.push(`         ${ktoSlovo(m, st.kto)} — «${sTekstom(m, st.o.variant.text, ev.roli)}»: ${vid === "dizayner" ? giriText(st.giri) : st.giri.map((g) => g.chto).join(", ")}`);
+    // в шапке спора у игрока — те, кто говорит: стороны и голоса; человек на роли без слова (сосед в «Коне к смотру») в списке не стоит (И37е)
+    const sporyat = [...new Set([...x.spor.storony.map((st) => st.kto), ...x.spor.golosa.map((g) => g.kto)])].map((id) => ktoSlovo(m, id)).join(", ");
+    out.push(`    ${++i}. ${x.otvet.kak === "pereshit" ? "Сошлись сами" : "Спор"} «${ev.card.name}» — ${vid === "dizayner" ? roliText(m, ev.roli) : sporyat}`);
+    if (ev.card.intro) out.push(`       ${sTekstom(m, sSlovami(ev.card.intro, ev.slova), ev.roli)}`);
+    for (const st of x.spor.storony) {
+      // гирь нет — у игрока двоеточие после варианта не висит
+      const pochemu = vid === "dizayner" ? giriText(st.giri) : st.giri.map((g) => g.chto).join(", ");
+      out.push(`         ${ktoSlovo(m, st.kto)} — «${sTekstom(m, st.o.variant.text, ev.roli)}»${pochemu || vid === "dizayner" ? `: ${pochemu}` : ""}`);
+    }
     for (const g of x.spor.golosa) out.push(`         голос: ${ktoSlovo(m, g.kto)} — за то же, что ${ktoSlovo(m, g.za)}${g.gira ? `: ${g.gira.chto}` : ""}`);
     const schyot = x.otvet.kak === "rassudit" || x.otvet.kak === "tretiy" || x.otvet.kak === "pereshit" ? ` (голосов за — ${x.za}, против — ${x.protiv})` : "";
     out.push(`       Сенешаль: ${x.otvet.kak === "sami" ? `${SPOR_KAK.sami}` : x.text}${schyot}.`);
-    if (x.r) { const z = zapis(m, x.zapis); out.push(`         «${z.vybor?.variant}»`); for (const t of chtoVyshlo(m, x.r)) out.push(`         → ${t}`); }
+    if (x.r) { const z = zapis(m, x.zapis); out.push(`         «${z.vybor?.variant}»`); for (const t of chtoVyshlo(m, x.r, vid)) out.push(`         → ${t}`); }
     else if (x.otvet.kak === "sami") out.push("         → чем кончилось, скажет доклад");
     else out.push(`         → ${x.text}`);
     if (x.prodavleny.length && vid === "dizayner") out.push(`         продавлены: ${x.prodavleny.map((id) => ktoSlovo(m, id)).join(", ")}`);
@@ -187,8 +198,16 @@ function sobranieText(m: Marka, k: KhronikaMesyatsa, vid: Vid): string[] {
   for (const r of s.soshlis) {
     const z = zapis(m, r.zapis);
     out.push(`    «${r.ev.card.name}»: ${z.text ?? ITOGI[r.itog]}${z.vybor && z.vidimost !== "na_stole" ? ` — «${z.vybor.variant}»` : ""}`);
-    if (z.vidimost === "na_vidu" && z.vybor) for (const t of chtoVyshlo(m, r)) out.push(`         → ${t}`);
+    if (z.vidimost === "na_vidu" && z.vybor) for (const t of chtoVyshlo(m, r, vid)) out.push(`         → ${t}`);
     if (vid === "dizayner") out.push(...zapisDizaynera(m, z, "       "));
+  }
+  // приглашение, принесённое на собрание: завязка, варианты, ответ Сенешаля
+  for (const r of s.zovut ?? []) {
+    const z = zapis(m, r.zapis), slovo = r.slova?.find((x) => sTekstom(m, r.ev.card.variants[x.i].text, r.ev.roli) === z.vybor?.variant);
+    out.push("  Зовут:", ...epizod(m, r, vid, 1).map((x) => x.slice(2)));
+    out.push(`    Сенешаль: «${z.vybor?.variant}»${slovo ? ` — ${SLOVA_VARIANTA[slovo.slovo]}` : ""}.`);
+    for (const t of chtoVyshlo(m, r, vid)) out.push(`      → ${t}`);
+    if (vid === "dizayner") out.push(...zapisDizaynera(m, z, "    "));
   }
   if (s.ramka) {
     // что названо в самой строке рамки, вторым разом не печатается: остаются цена в авторитете и доверие
@@ -439,7 +458,7 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
       out.push(...epizod(m, r, vid, i + 1));
       const z = zapis(m, r.zapis), slovo = r.slova?.find((s) => sTekstom(m, r.ev.card.variants[s.i].text, r.ev.roli) === z.vybor?.variant);
       out.push(`      Сенешаль решает: «${z.vybor?.variant}»${slovo ? ` — ${SLOVA_VARIANTA[slovo.slovo]}` : ""}${r.podkhod ? `; подход — ${podkhodName(r.podkhod)}` : ""}.`);
-      for (const t of chtoVyshlo(m, r)) out.push(`        → ${t}`);
+      for (const t of chtoVyshlo(m, r, vid)) out.push(`        → ${t}`);
       if (vid === "dizayner") out.push(...zapisDizaynera(m, z, "      "));
     }
   } else out.push("  Стол пуст.");
@@ -460,5 +479,6 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
     out.push(...sledyDizayneru(m, k));
     if (k.zametki.length) { out.push("", "ЗАМЕТКИ"); for (const z of k.zametki) out.push(`  ${z}`); }
   }
-  return out.join("\n");
+  // слова автора — ссылки на документы, номера карточек, «на картинке» — в вид игрока не попадают (И37е)
+  return (vid === "igrok" ? out.map(igroku) : out).join("\n");
 }

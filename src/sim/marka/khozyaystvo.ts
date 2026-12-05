@@ -2,15 +2,19 @@
 // осенний торг, запас по правде и по докладу ключника, вклад в подать. Что место даёт и что будет к сроку, считает dokhod.ts; здесь запас меняется.
 // Правда лежит в журнале скрытой записью; игрок видит доклад ключника — правда минус спрятанное, с его пристрастием. Разницу показывает ведомость («Книги и счёт»).
 import type { Bias, BiasTheme } from "../../data/types";
-import { GOD } from "../../data/marka/calendar";
-import { POTOK_MERY } from "../../data/marka/potoki";
+import { cardById } from "../../data/deck";
+import { GOD, STOYLO } from "../../data/marka/calendar";
+import { POTOK_MERY, SENO_KARTOCHKA } from "../../data/marka/potoki";
 import { STATE_WORDS } from "../../data/conditions";
 import { BALANCE as B } from "../balance";
 import { portrait } from "../portrait";
 import { round1 } from "../util";
 import { chelovek, cherezMesyatsev, schyotKogda, seat, zhiv, type Marka, type PersonId, type Ref, type Sled, type Zapas } from "./state";
 import { poslednyaya, zapisat } from "./journal";
-import { DOBRO_K_TORGU, poDokladu, poraSeychas, slovoPoZapasu, tsena, zhetonLezhit } from "./derive";
+import { DOBRO_K_TORGU, nuzhda, poDokladu, poraSeychas, slovoPoZapasu, tsena, zhetonLezhit } from "./derive";
+import { postavit } from "./cast";
+import { ktoSlovo, type Sobytie } from "./events";
+import type { Rng } from "../rng";
 import { ostatokUplaty, podatnyy, prikhodMesyatsa, raskhodMesyatsa, strokaText, type StrokaKhozyaystva } from "./dokhod";
 import { MESYATS_NOVI, reshitUrozhay } from "./mir";
 import { NEDOSTAYOT_ZHALOVANYE } from "./mesta";
@@ -114,8 +118,21 @@ export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
   return { zapis, prikhod, raskhod, nekhvatilo, prodano };
 }
 
+// ---------- сена до травы не хватает — это приходит делом (И37е, ошибка «л») ----------
+// Пока скот в стойле: запаса по докладу меньше, чем кони и скот съедят до травы, — ключник несёт это Сенешалю: 178 «Сена до травы не хватит».
+// Раз в месяц — в тот отрезок, когда запаса стало мало; пока дело лежит на столе, второй раз не приходит. Сенешаль в замке — эпизод в окне; нет — решит хозяин права выдачи.
+export function epizodSena(m: Marka, rng: Rng, schyot: { n: number }): Sobytie[] {
+  const card = cardById(SENO_KARTOCHKA), byli = m.ritm.vypadalo[card.id] ?? [];
+  if (!STOYLO.includes(poraSeychas(m)) || poDokladu(m, "seno") >= nuzhda(m, "seno")) return [];
+  if (byli.some((x) => x.kogda.god === m.vremya.god && x.kogda.mesyats === m.vremya.mesyats) || m.stol.some((d) => d.card === card.id)) return [];
+  const r = postavit(m, card, rng, schyot.n + 1, { mesta: ["zamok"], bezRitma: true, povtor: true });
+  if ("net" in r) return [];
+  r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["сена до травы не хватает: ключник несёт это Сенешалю"] };
+  return [r.ev];
+}
+
 // ---------- запас по правде и по докладу (44.3) ----------
-const klyuchnikOf = (m: Marka): PersonId | undefined => { const kto = seat(m, "klyuchnik")?.kto; return kto && zhiv(chelovek(m, kto)) ? kto : undefined; };
+export const klyuchnikOf = (m: Marka): PersonId | undefined => { const kto = seat(m, "klyuchnik")?.kto; return kto && zhiv(chelovek(m, kto)) ? kto : undefined; };
 // Пристрастие ключника — как он называет запас: пристрастие по теме «про запасы и зиму», если оно есть, иначе главное (И37б3: в деле своей темы меру
 // называет оно). У кого натура не развёрнута, тот говорит как есть.
 export function pristrastieZapasov(m: Marka): { bias: Bias; poTeme: boolean } {
@@ -133,6 +150,14 @@ export function zapasPoKlyuchniku(m: Marka, chto: Zapas): number {
   if (bias === "priukrashivaet") return est * (1 + d);
   return bias === "pryachet" && (chto === "khleb" || chto === "seno") && slovoPoZapasu(m, chto, est) > 0 ? est * (1 + d) : est;
 }
+// Строка заставки о запасах: это слово ключника — так она и подписана (И37е); ключника нет — запас называют книги.
+export function zapasyZastavki(m: Marka): string {
+  const kto = klyuchnikOf(m), slova = `хлеб — «${zapasKlyuchnikaText(m, "khleb")}», сено — «${zapasKlyuchnikaText(m, "seno")}»`;
+  const slovo = kto ? ktoSlovo(m, kto) : "";
+  return kto ? `${slovo[0].toUpperCase()}${slovo.slice(1)} о запасах: ${slova}.` : `Запасы по книгам: ${slova}.`;
+}
+// Ключник о запасе говорит на собрании то же, что назвал в заставке: по его слову запаса «хватит» — тревогу о нём он не поднимает.
+export const klyuchnikTrevozhitsya = (m: Marka, chto: "khleb" | "seno"): boolean => slovoPoZapasu(m, chto, zapasPoKlyuchniku(m, chto)) > 0;
 export const zapasKlyuchnikaText = (m: Marka, chto: "khleb" | "seno"): string => STATE_WORDS.zapas[slovoPoZapasu(m, chto, zapasPoKlyuchniku(m, chto))];
 // Строка ключника в докладе конца месяца: запасы числом и словом. pravda — чем она расходится с закромами: это видит взгляд дизайнера.
 export interface DokladZapasov { kto: PersonId; zapis: Ref; text: string; pravda?: string; iskazhenie?: Sled["iskazhenie"]; poTeme?: BiasTheme }

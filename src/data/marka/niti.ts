@@ -51,8 +51,9 @@ export const RAZVYAZKI_SMERT: Partial<Record<ThreadId, string[]>> = { khvor: ["�
 // vverkh — шаг на следующую ступень; razvyazka — нить закрывается названной развязкой; spit — засыпает; stoit — стоит, срок на ступени начинается заново.
 // «Дать с условием» — как «дать», но там, где «дать» закрывает нить, она засыпает до срока жетона. Просьба, на которую за срок не ответили, — отказ: «отказ или безразличие».
 export type ProsbaItog = { kak: "vverkh" | "spit" | "stoit" } | { kak: "razvyazka"; name: string };
-export const PROSBY_ITOG: Partial<Record<ThreadId, { dat: ProsbaItog; otkaz: ProsbaItog }>> = {
-  uyti: { dat: { kak: "razvyazka", name: "Удержали" }, otkaz: { kak: "vverkh" } },
+// otlozhit — что делает отсрочка, если не «нить стоит»: уходящий ждать не станет — отсрочка толкает нить «уйти» дальше, как отказ (ответ автора по сверке И37д, 1).
+export const PROSBY_ITOG: Partial<Record<ThreadId, { dat: ProsbaItog; otkaz: ProsbaItog; otlozhit?: ProsbaItog }>> = {
+  uyti: { dat: { kak: "razvyazka", name: "Удержали" }, otkaz: { kak: "vverkh" }, otlozhit: { kak: "vverkh" } },
   dolg: { dat: { kak: "razvyazka", name: "Сенешаль выкупил" }, otkaz: { kak: "vverkh" } },
   nadel: { dat: { kak: "vverkh" }, otkaz: { kak: "razvyazka", name: "Отказали" } },
   svoe_delo: { dat: { kak: "vverkh" }, otkaz: { kak: "spit" } },
@@ -92,3 +93,7 @@ export const PRAZDNIKI: { pora: Pora; name: string; zhrets?: true }[] = [
 export const SBOR_SLOVA = { prazdnik: "праздник", svadba: "свадьба", pominki: "поминки", skhod: "сход" } as const;
 // Слова свадьбы между деревнями марки — ключ повода 160 «Чаша за союз».
 export const SVADBA_MEZHDU = "свадьба между деревнями марки";
+// Слово условия «Сенешаль на свадьбе» (160): день свадьбы идёт — её декада, если она назначена, — и Сенешаль в деревне, где её играют.
+export const NA_SVADBE = "на свадьбе";
+// Запись журнала о том, что случилось зимой до начала партии (сценарий старта, поле «зимой»): её метки — ключи поводов.
+export const VID_ZIMOY = "zimoy";

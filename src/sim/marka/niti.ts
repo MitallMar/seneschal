@@ -6,7 +6,7 @@
 // Дни, когда люди в сборе, — праздник, свадьба, поминки — кладутся на стыке месяцев. Нить «уйти» у главы двора ведёт слой дворов (dvory.ts). Числа — ручки раздела marka.
 import type { Cond } from "../../data/conditions";
 import { flatConds } from "../../data/conditions";
-import type { CardLike, DeckCard } from "../../data/deck";
+import type { CardLike, DeckCard, DeckPlace } from "../../data/deck";
 import { DECK, cardById } from "../../data/deck";
 import { STEP_RODS, threadDef, type Chasha, type ThreadEnding, type ThreadStep } from "../../data/threads";
 import { GOD } from "../../data/marka/calendar";
@@ -24,22 +24,27 @@ import {
 } from "./state";
 import { zapis, zapisat } from "./journal";
 import { datChertu, estCherta, razvernut, rodnya, snyatChertu, vesy } from "./people";
-import { estZhrets, poraSeychas } from "./derive";
+import { estZhrets, poraSeychas, postSlovo } from "./derive";
 import { lyuboe, type AskCtx } from "./ask";
 import { vkladMetki, type Gira, type VesyCtx } from "./weigh";
-import { dvinutNit, nitName, serebro, stupenNiti } from "./outcome";
+import { dvinutNit, nitName, polozhitZheton, serebro, stupenNiti } from "./outcome";
 import { dvorUkhodit, ubyl } from "./newcomers";
 import { vybrat } from "./gen";
 import { postavit, slotyKartochki } from "./cast";
-import { izKolody, naSobranii, uchest } from "./collect";
+import { izKolody, naSobranii, uchest, vypadalaVMesyatse } from "./collect";
 import type { Sobytie } from "./events";
 import { domOf, polozhit, sledStupeni } from "./sledy";
-import { dvorVedyotNit, privyazan } from "./dvory";
+import { dvorGlavy, dvorVedyotNit, privyazan, prosbaDvora, snyatPrichinu, strokaZhetonaDvora } from "./dvory";
+import type { GdeSeneshal } from "./collect";
+import { SLOT_PRICHINA, SLOT_PROSBA, SLOT_ZHETON } from "../../data/marka/davleniya";
 import { DEREVNYA_RODIT } from "./kromka";
 
 type Peremena = { stroka: number; text: string };
 export const METKA_SHAG = "шаг нити", METKA_RAZVYAZKA = "развязка", METKA_SON = "нить уснула", METKA_PROSNULAS = "нить проснулась", METKA_PROSBA = "просьба";
 export const VID_DEN = "den_sbora", VID_SVADBA = "svadba";
+const NIT_UYTI = "uyti" as const, NIT_SVADBA = "svadba" as const, RAZVYAZKA_SYGRALI = "Сыграли";
+const DEKADA_SLOVA = ["", "первая", "вторая", "третья"];
+const POSAZHENNYY_OTETS = "posazhennyy_otets";
 const stupenDef = (n: Nit): ThreadStep => threadDef(n.nit).steps[n.stupen];
 const poslednyaya = (n: Nit): number => threadDef(n.nit).steps.length - 1;
 const vMesyatse = (a: Kogda, b: Kogda): boolean => a.god === b.god && a.mesyats === b.mesyats;
@@ -129,7 +134,8 @@ function vstat(m: Marka, n: Nit, s: Ref): void {
   }
   const gromko = st.stol ? st.traces.find((t) => !t.gde && !t.zametka) : undefined, mesto = domOf(m, n.u);
   if (gromko) {
-    const text = `${p.polnoe}: ${kratko(st.text).toLowerCase()}`;
+    // у молвы есть содержание: что случилось — имя ступени — и о чём речь; о ком молва, строка следа называет сама (И37е)
+    const text = `${st.name.toLowerCase()}: ${kratko(st.text).toLowerCase()}`;
     polozhit(m, { zapis: s, kanal: "molva", yasnost: "gromko", text, istochnik: "nit", o: n.u, ...(mesto ? { mesto } : {}), lyudi: [n.u], nit: { u: n.u, nit: n.nit }, naverno: true });
   }
   sledStupeni(m, n, s);
@@ -228,19 +234,40 @@ function ispolnitProsbu(m: Marka, n: Nit, itog: ProsbaItog, rng: Rng, s: Ref): R
 }
 // Что стало с нитью после «Просит»: зовётся сразу за исходом карточки, на ту же запись. «Дать» — цена по таблице и добрый ход нити; «дать с условием» — как «дать»,
 // а где «дать» закрывает нить, она засыпает до срока жетона; «отложить» — нить стоит; «отказать» — нить шагает к худому; «спросить» — нить не трогает.
-export function poslePrositelya(m: Marka, ev: Pick<Sobytie, "card" | "roli">, variant: number, s: Ref, rng: Rng): void {
+// Глава двора на нити «уйти» (ответ автора по сверке И37д, 1): его просьба — причина ухода; «дать» снимает её до срока — тем, чего она стоит, а не серебром
+// и не авторитетом; отсрочка толкает нить дальше, как отказ.
+export function poslePrositelya(m: Marka, ev: Pick<Sobytie, "card" | "roli" | "slova">, variant: number, s: Ref, rng: Rng): void {
   if (ev.card.id !== PROSIT_KARTOCHKA) return;
   const kto = ev.roli["проситель"]?.[0], n = kto ? m.niti.find((x) => x.u === kto && !!prosba(x)) : undefined, kak = PROSIT_VARIANTY[variant];
   // проситель, что ушёл из марки, пока просьба ждала стола, ответа не услышит
   if (!n || !kak || kak === "sprosit" || !zhiv(chelovek(m, n.u))) return;
   const row = prosba(n)!, itog = PROSBY_ITOG[n.nit]!, z = zapis(m, s);
+  const dvor = n.nit === NIT_UYTI ? dvorGlavy(m, n.u) : undefined, pd = dvor ? prosbaDvora(m, dvor, ev.slova?.[SLOT_PRICHINA]) : undefined;
   z.metki.push(METKA_PROSBA, n.nit);
-  z.izmenilos.push({ stroka: 20, text: `просьба: ${row.prosit}` });
-  if (kak === "otlozhit") { n.dekad = 0; return; }
+  z.izmenilos.push({ stroka: 20, text: `просьба: ${pd?.chto ?? row.prosit}` });
+  if (kak === "otlozhit") { if (itog.otlozhit) ispolnitProsbu(m, n, itog.otlozhit, rng, s); else n.dekad = 0; return; }
   if (kak === "otkaz") { ispolnitProsbu(m, n, itog.otkaz, rng, s); return; }
-  if (kak === "dat" && row.pole?.serebro) z.izmenilos.push(serebro(m, row.pole.serebro, rng.fork("цена")));
-  if (kak === "uslovie" && itog.dat.kak === "razvyazka") { usnut(m, n, `дал слово: ${row.zheton}`, s); return; }
+  if (dvor && pd) {
+    const dano = snyatPrichinu(m, dvor, pd, s, kak === "uslovie", (zheton, vid, derevnya) => polozhitZheton(m, zheton, { derevnya, reshal: { kto: "igrok" } }, s, vid));
+    z.izmenilos.push(...dano.peremeny);
+    // дать было нечего — причина осталась: нить стоит, глава придёт снова
+    if (!dano.snyata) { n.dekad = 0; return; }
+  } else if (kak === "dat" && row.pole?.serebro) z.izmenilos.push(serebro(m, row.pole.serebro, rng.fork("цена")));
+  if (kak === "uslovie" && itog.dat.kak === "razvyazka") { usnut(m, n, `дал слово: ${ev.slova?.[SLOT_ZHETON] ?? row.zheton}`, s); return; }
   ispolnitProsbu(m, n, itog.dat, rng, s);
+}
+// Условие сорвано (144, «дать с условием»): должник не сдержал слова. У «уйти» это толкает нить дальше — на «Уходит», если двор к тому дню не успокоился
+// (ответ автора по сверке И37д, 1). Остальные нити просыпаются там, где уснули.
+export function sorvanoUslovie(m: Marka, dolzhnik: PersonId, s: Ref): void {
+  const n = m.niti.find((x) => x.u === dolzhnik && !x.idyot && !!PROSBY_ITOG[x.nit]), z = zapis(m, s);
+  if (!n || !zhiv(chelovek(m, dolzhnik))) return;
+  const dvor = n.nit === NIT_UYTI ? dvorGlavy(m, dolzhnik) : undefined;
+  if (n.nit === NIT_UYTI && dvor?.slovo !== "derzhitsya") {
+    n.idyot = true; n.dekad = 0; n.stupen = Math.max(n.stupen, stupenNiti(NIT_UYTI, "просит"));
+    primenitShag(m, n, "vverkh", s);
+    return;
+  }
+  if (n.nit !== NIT_UYTI) { n.idyot = true; n.dekad = 0; z.izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} проснулась: условие сорвано` }); }
 }
 
 // ---------- написанная ступень: карточка колоды с хозяином нити в главной роли ----------
@@ -251,7 +278,8 @@ export function kartochkiStupeni(m: Marka, n: Nit): DeckCard[] {
   return DECK.filter((c) => {
     const t = c.thread;
     if (!t || t.nit !== n.nit || !t.step || t.start || !step.startsWith(t.step.toLowerCase()) || (t.vetv && t.vetv !== n.vetv)) return false;
-    return izKolody(c) && c.variants.length > 0 && c.kind !== "epizod" && !c.outside && !naSobranii(c) && !(m.ritm.vypadalo[c.id] ?? []).some((x) => x.kto === n.u);
+    // одна карточка — не больше раза за месяц (И37е): выпала в этом месяце с другим — шаг нити её не кладёт
+    return izKolody(c) && c.variants.length > 0 && c.kind !== "epizod" && !c.outside && !naSobranii(c) && !vypadalaVMesyatse(m, c.id) && !(m.ritm.vypadalo[c.id] ?? []).some((x) => x.kto === n.u);
   });
 }
 // razygrat — как событие разыгрывается само (resolve.ts): его даёт тот, кто ведёт часы.
@@ -268,29 +296,57 @@ function polozhitKartochku(m: Marka, n: Nit, card: DeckCard, rng: Rng, nomer: nu
   return s;
 }
 
-// Проситель идёт к Сенешалю (svyazi.md, 6.2 и 11.4): нить стоит на ступени просьбы — карточка 144 ложится на стол, с хозяином нити просителем. За декаду — один,
-// кто ждёт дольше — первым; пока одна просьба лежит на столе, следующий проситель ждёт. С одной просьбой ходят дважды: второй раз — через месяц, если Сенешаль
-// отложил или только расспросил. Нить «уйти» у главы двора — тоже проситель. Сборщик 144 не тянет (collect.ts).
+// Проситель идёт к Сенешалю сам (svyazi.md, 6.2 и 11.4; ответ автора по сверке И37д, 1): нить стоит на ступени просьбы — в первый отрезок декады хозяин нити
+// приходит с карточкой 144. Сенешаль дома в замке или там, где проситель живёт, — «Просит» встаёт в окно; иначе ложится на стол: права на такое дело нет
+// ни у кого. За декаду — один, кто ждёт дольше — первым; пока одна просьба лежит на столе, следующий проситель ждёт. С одной просьбой ходят дважды: второй
+// раз — через месяц, если Сенешаль только расспросил или отложил. Нить «уйти» у главы двора — тоже проситель: его просьба — причина ухода. Сборщик 144 не тянет.
 const naStole = (m: Marka, u: PersonId): boolean => m.stol.some((d) => d.card === PROSIT_KARTOCHKA && !!zapis(m, d.zapis).kto["проситель"]?.includes(u));
-function prositeli(m: Marka, rng: Rng, razygrat: Razygrat): Ref[] {
+const DOMA: DeckPlace[] = ["zamok", ...DEREVNI];
+// Слова просьбы и строка жетона — слоты текста карточки: у главы двора — по причине ухода, у остальных — по нити.
+function slovaProsby(m: Marka, n: Nit): Record<string, string> {
+  const row = prosba(n)!, dvor = n.nit === NIT_UYTI ? dvorGlavy(m, n.u) : undefined, pd = dvor ? prosbaDvora(m, dvor) : undefined;
+  if (dvor && pd) return { [SLOT_PROSBA]: pd.prosit, [SLOT_ZHETON]: strokaZhetonaDvora(m, dvor, pd), [SLOT_PRICHINA]: pd.prichina };
+  return { [SLOT_PROSBA]: row.slovami, [SLOT_ZHETON]: row.zheton };
+}
+export function epizodyPrositeley(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: number }): Sobytie[] {
   const card = cardById(PROSIT_KARTOCHKA), seychas = schyotKogda(m.vremya), mesyats = DEKAD * OTREZKOV;
   const nedavno = (u: PersonId): boolean => (m.ritm.vypadalo[card.id] ?? []).some((x) => x.kto === u && seychas - schyotKogda(x.kogda) < mesyats);
   const mozhno = (n: Nit): boolean => (n.prosil ?? 0) === 0 || (n.prosil === 1 && !nedavno(n.u));
-  if (m.stol.some((d) => d.card === PROSIT_KARTOCHKA)) return [];
-  const zhdut = m.niti.filter((n) => n.idyot && zhiv(chelovek(m, n.u)) && !!prosba(n) && mozhno(n) && !naStole(m, n.u)).sort((a, b) => b.dekad - a.dekad);
+  if (m.vremya.otrezok !== 1 || m.stol.some((d) => d.card === PROSIT_KARTOCHKA)) return [];
+  // глава двора, что собрался уйти, идёт первым: дворы — счёт испытания
+  const dvorovyy = (n: Nit): number => Number(n.nit === NIT_UYTI && !!dvorGlavy(m, n.u));
+  const zhdut = m.niti.filter((n) => n.idyot && zhiv(chelovek(m, n.u)) && !!prosba(n) && mozhno(n) && !naStole(m, n.u)).sort((a, b) => dvorovyy(b) - dvorovyy(a) || b.dekad - a.dekad);
   for (const n of zhdut) {
-    const r = postavit(m, card, rng.fork(`просит/${n.u}`), 100, { roli: { "проситель": [n.u] }, povtor: true, bezMesyatsev: true, tolko: [n.u] });
+    // в окно — только дома у Сенешаля или дома у просителя: в другом месте марки проситель его не ищет
+    const dom = chelovek(m, n.u).gde as DeckPlace, mesta = DOMA.filter((x) => x === "zamok" || x === dom);
+    const r = postavit(m, card, rng.fork(`просит/${n.u}`), schyot.n + 1, { mesta, vne: gde.vne, roli: { "проситель": [n.u] }, povtor: true, bezMesyatsev: true, tolko: [n.u] });
     if ("net" in r) continue;
-    r.ev.ves = { v: 1, pochemu: ["нить на ступени просьбы: проситель идёт к Сенешалю"] };
+    r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["нить на ступени просьбы: проситель идёт к Сенешалю"] };
+    r.ev.slova = slovaProsby(m, n);
     n.prosil = (n.prosil ?? 0) + 1;
-    uchest(m, r.ev);
-    return [razygrat(r.ev)];
+    return [r.ev];
   }
   return [];
 }
 
 // ---------- сон и пробуждение (niti.md, 1.3) ----------
 const dniSeychas = (m: Marka) => m.mir.dni.filter((d) => vMesyatse(d.kogda, m.vremya));
+
+// ---------- приглашение на собрании (ответ автора по сверке И37д, 2) ----------
+// Свадьба назначена на этот месяц, а отец жениха сидит в совете: 159 «Посаженный отец» он приносит на собрание — зовёт Сенешаля при всех, и тот отвечает тут же.
+// Отец не советник — карточка придёт своим чередом, в деревне. den — день свадьбы: где и в какую декаду Сенешаля ждут.
+export function priglasheniya(m: Marka, rng: Rng, schyot: { n: number }): { ev: Sobytie; den: { gde?: DeckPlace; dekada?: number } }[] {
+  const card = cardById(POSAZHENNYY_OTETS), out: { ev: Sobytie; den: { gde?: DeckPlace; dekada?: number } }[] = [];
+  for (const d of dniSeychas(m).filter((x) => x.chto === "svadba" && !x.s && !!x.para)) {
+    const zhenikh = chelovek(m, d.para!.zhenikh), otets = zhenikh.otets, dom = derevnyaOf(m, zhenikh.id);
+    if (!zhiv(zhenikh) || !otets || !zhiv(chelovek(m, otets)) || !seatOf(m, otets) || !dom || (m.ritm.vypadalo[card.id] ?? []).some((x) => x.kto === zhenikh.id)) continue;
+    const r = postavit(m, card, rng.fork(`зовут/${zhenikh.id}`), schyot.n + 1, { mesta: [dom], roli: { "жених": [zhenikh.id], "отец": [otets] }, povtor: true, bezMesyatsev: true, tolko: [zhenikh.id] });
+    if ("net" in r) continue;
+    r.ev.n = ++schyot.n; r.ev.gde = "zamok"; r.ev.ves = { v: 1, pochemu: ["свадьба назначена, отец жениха — в совете: зовёт на собрании"] };
+    out.push({ ev: r.ev, den: { ...(d.gde ? { gde: d.gde } : {}), ...(d.dekada ? { dekada: d.dekada } : {}) } });
+  }
+  return out;
+}
 // Повод проснуться: слова строки «Просыпается» каталога, что движок умеет проверить, и общие поводы — нужда, держатель рядом, упала удержка, лихо поднялось.
 export function povodProsnutsya(m: Marka, n: Nit): PovodSna | null {
   const p = chelovek(m, n.u), pora = poraSeychas(m), wakes = threadDef(n.nit).wakes.toLowerCase(), d = p.dvor ? dvorById(m, p.dvor) : undefined;
@@ -313,7 +369,7 @@ export function povodProsnutsya(m: Marka, n: Nit): PovodSna | null {
 // ---------- стык декад: шаг скрытого слоя (svyazi.md, 4.4; niti.md, 1.3) ----------
 // Что случилось с нитями: записи — кто проснулся, кто уснул, кто шагнул и как, какие нити закрылись. Счёт декад на ступени идёт у всех нитей живых людей.
 export function stykNitey(m: Marka, rng: Rng, razygrat: Razygrat): Ref[] {
-  const M = B.marka, out: Ref[] = [], zhivye = m.niti.filter((n) => zhiv(chelovek(m, n.u)));
+  const M = B.marka, out: Ref[] = sygratNaznachennye(m, rng), zhivye = m.niti.filter((n) => zhiv(chelovek(m, n.u)));
   for (const n of zhivye) n.dekad++;
   // пробуждение: спящая, у которой есть повод; под крючком Сенешаля нить сама не просыпается; у человека идёт не больше меры;
   // пока стоит то, что её усыпило («стоп — нить засыпает»), она спит
@@ -328,11 +384,9 @@ export function stykNitey(m: Marka, rng: Rng, razygrat: Razygrat): Ref[] {
       kto: { "хозяин": [n.u] }, reshal: { kto: "nikto" }, vidimost: "skryto", metki: [METKA_PROSNULAS, n.nit], izmenilos: [{ stroka: 20, text }],
     }));
   }
-  // проситель идёт к Сенешалю: карточка 144 — на стол
-  out.push(...prositeli(m, rng.fork("просители"), razygrat));
   // кто готов шагнуть: выдержка на ступени; на человека — одна ступень в месяц; просьба ждёт ответа Сенешаля; жребий — выше при поводе, по чертам хозяина
   const gotovy: Nit[] = [];
-  for (const n of m.niti.filter((x) => x.idyot && zhiv(chelovek(m, x.u)) && !dvorVedyotNit(m, x))) {
+  for (const n of m.niti.filter((x) => x.idyot && zhiv(chelovek(m, x.u)) && !dvorVedyotNit(m, x) && !(x.nit === NIT_SVADBA && naznachena(m, x.u)))) {
     const st = stupenDef(n), last = n.stupen >= poslednyaya(n), p = chelovek(m, n.u), start = threadDef(n.nit).start;
     if (st.holder && n.derzhit && !zhiv(chelovek(m, n.derzhit))) { out.push(usnut(m, n, "держатель ушёл")); continue; }
     const estUsloviya = !!st.usl?.vverkh?.length, povod = last || !!prosba(n) || povodStupeni(m, n);
@@ -384,21 +438,43 @@ function para(m: Marka, d: Derevnya, rng: Rng): { zhenikh: Person; nevesta: Pers
   const nevesty = zhenikh ? zdes(m).filter((p) => svoboden(p) && !!p.zh && p.dvor !== zhenikh.dvor && p.otets !== zhenikh.otets) : [];
   return zhenikh && nevesty.length ? { zhenikh, nevesta: rng.pick(nevesty) } : undefined;
 }
-// Свадьба без карточки: невеста переходит во двор жениха; день свадьбы — в деревне жениха; жених и невеста из разных деревень — свадьба между деревнями марки.
-function tikhayaSvadba(m: Marka, d: Derevnya, rng: Rng): { zapis: Ref; text: string } | undefined {
-  const x = para(m, d, rng);
-  if (!x) return undefined;
-  const { zhenikh, nevesta } = x, otkuda = dvorById(m, nevesta.dvor!), kuda = dvorById(m, zhenikh.dvor!), mezhdu = nevesta.gde !== zhenikh.gde;
-  const text = `свадьба: ${zhenikh.polnoe} и ${nevesta.polnoe} — ${DEREVNYA_NAMES[d]}${mezhdu ? `, невеста из ${DEREVNYA_RODIT[otkuda.derevnya]}` : ""}`;
+// Сыграть свадьбу: невеста переходит во двор жениха, дворы теперь в свойстве; жених и невеста из разных деревень — свадьба между деревнями марки.
+function sygrat(m: Marka, zhenikh: Person, nevesta: Person, gde: Derevnya): { zapis: Ref; text: string; mezhdu: boolean } {
+  const otkuda = dvorById(m, nevesta.dvor!), kuda = dvorById(m, zhenikh.dvor!), mezhdu = nevesta.gde !== zhenikh.gde;
+  const text = `свадьба: ${zhenikh.polnoe} и ${nevesta.polnoe} — ${DEREVNYA_NAMES[gde]}${mezhdu ? `, невеста из ${DEREVNYA_RODIT[otkuda.derevnya]}` : ""}`;
   const zapisN = zapisat(m, {
-    chto: { rod: "bez_kartochki", vid: VID_SVADBA }, text, kto: { "жених": [zhenikh.id], "невеста": [nevesta.id] }, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: d,
+    chto: { rod: "bez_kartochki", vid: VID_SVADBA }, text, kto: { "жених": [zhenikh.id], "невеста": [nevesta.id] }, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde,
     metki: ["свадьба", ...(mezhdu ? [SVADBA_MEZHDU] : [])], izmenilos: [{ stroka: 6, text: `${nevesta.imya} перешла во двор ${zhenikh.imya}: дворы теперь в свойстве` }],
   });
   zhenikh.suprug = nevesta.id; nevesta.suprug = zhenikh.id;
   otkuda.lyudi = otkuda.lyudi.filter((id) => id !== nevesta.id); kuda.lyudi.push(nevesta.id);
   nevesta.dvor = kuda.id; nevesta.gde = zhenikh.gde; nevesta.dom = "rodich";
-  m.mir.dni.push({ chto: "svadba", kogda: { ...m.vremya }, gde: d, s: zapisN, ...(mezhdu ? { text: SVADBA_MEZHDU } : {}) });
-  return { zapis: zapisN, text };
+  return { zapis: zapisN, text, mezhdu };
+}
+// Свадьба без карточки: день свадьбы — в деревне жениха.
+function tikhayaSvadba(m: Marka, d: Derevnya, rng: Rng): { zapis: Ref; text: string } | undefined {
+  const x = para(m, d, rng);
+  if (!x) return undefined;
+  const r = sygrat(m, x.zhenikh, x.nevesta, d);
+  m.mir.dni.push({ chto: "svadba", kogda: { ...m.vremya }, gde: d, s: r.zapis, ...(r.mezhdu ? { text: SVADBA_MEZHDU } : {}) });
+  return { zapis: r.zapis, text: r.text };
+}
+// Назначенная свадьба (сценарий старта; И37е): день стоит в описи с декадой и парой. Пока день впереди, нить жениха ждёт на своей ступени.
+const naznachena = (m: Marka, u: PersonId) => dniSeychas(m).find((d) => d.chto === "svadba" && !d.s && d.para?.zhenikh === u);
+const derevnyaDnya = (gde?: DeckPlace): Derevnya | undefined => (gde === "nizhnyaya" || gde === "verkhnyaya" ? gde : undefined);
+// Стык декад: свадьбу, чья декада кончилась, сыграли — невеста в доме жениха, нить жениха закрыта «Сыграли». Кто из двоих не дожил или ушёл — свадьбы нет, день снят.
+function sygratNaznachennye(m: Marka, rng: Rng): Ref[] {
+  const out: Ref[] = [];
+  for (const d of dniSeychas(m).filter((x) => x.chto === "svadba" && !x.s && !!x.para && (x.dekada ?? DEKAD) <= m.vremya.dekada)) {
+    const zhenikh = chelovek(m, d.para!.zhenikh), nevesta = chelovek(m, d.para!.nevesta), gde = derevnyaDnya(d.gde) ?? derevnyaOf(m, zhenikh.id);
+    if (!zhiv(zhenikh) || !zhiv(nevesta) || !zhenikh.dvor || !nevesta.dvor || !gde) { m.mir.dni = m.mir.dni.filter((x) => x !== d); continue; }
+    const r = sygrat(m, zhenikh, nevesta, gde);
+    d.s = r.zapis;
+    out.push(r.zapis);
+    const n = m.niti.find((x) => x.u === zhenikh.id && x.nit === NIT_SVADBA);
+    if (n) out.push(razvyazat(m, n, rng.fork(`свадьба/${zhenikh.id}`), RAZVYAZKA_SYGRALI, r.zapis));
+  }
+  return out;
 }
 // Стык месяцев: дни месяца, когда люди в сборе. Праздник — по календарю; свадьба — у нити на «Сговоре» в свадебную пору и без карточки, жребием на деревню;
 // поминки — по тем, кто умер в прошлом месяце. Прошлые дни из описи уходят. Возвращает строку заставки.
@@ -410,8 +486,14 @@ export function stykDney(m: Marka, rng: Rng): Peremena[] {
     m.mir.dni.push({ chto: "prazdnik", kogda: { ...m.vremya }, text: p.name });
     slova.push(p.name);
   }
+  // назначенная свадьба (сценарий старта): в заставке — когда, где и кто
+  for (const d of m.mir.dni.filter((x) => x.chto === "svadba" && !x.s && !!x.para)) {
+    const zhenikh = chelovek(m, d.para!.zhenikh), nevesta = chelovek(m, d.para!.nevesta), mesto = zhenikh.otets ? seatOf(m, zhenikh.otets) : undefined, gde = derevnyaDnya(d.gde);
+    const otets = mesto ? `; отец жениха — ${postSlovo(m, mesto)} ${chelovek(m, zhenikh.otets!).imya}` : "";
+    slova.push(`свадьба — ${DEKADA_SLOVA[d.dekada ?? DEKAD]} декада${gde ? `, ${DEREVNYA_NAMES[gde]}` : ""}: жених — ${zhenikh.polnoe}, невеста — ${nevesta.polnoe}${otets}`);
+  }
   if (SVADBY_PORA.includes(pora)) {
-    for (const n of m.niti.filter((x) => x.nit === "svadba" && x.idyot && zhiv(chelovek(m, x.u)) && x.stupen === stupenNiti("svadba", "сговор"))) {
+    for (const n of m.niti.filter((x) => x.nit === NIT_SVADBA && x.idyot && zhiv(chelovek(m, x.u)) && x.stupen === stupenNiti(NIT_SVADBA, "сговор") && !naznachena(m, x.u))) {
       const d = derevnyaOf(m, n.u);
       m.mir.dni.push({ chto: "svadba", kogda: { ...m.vremya }, ...(d ? { gde: d } : {}) });
       slova.push(`свадьба — ${chelovek(m, n.u).polnoe} выдаёт своих`);

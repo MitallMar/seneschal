@@ -5,13 +5,14 @@ import type { DeckCard, DeckPlace, Outside } from "../../data/deck";
 import { DECK, cardById } from "../../data/deck";
 import { flatConds, type Cond, type CondRod } from "../../data/conditions";
 import { threadDef } from "../../data/threads";
-import { znakKartochki } from "../../data/marka/razmetka";
+import { samNaMeste, znakKartochki } from "../../data/marka/razmetka";
 import { izSledov } from "../../data/marka/znanie";
 import { VOLNA_KARTOCHKA } from "../../data/marka/davleniya";
 import { PROSIT_KARTOCHKA } from "../../data/marka/niti";
+import { SENO_KARTOCHKA } from "../../data/marka/potoki";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
-import { schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
+import { OTREZKOV, schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
 import { poraSeychas } from "./derive";
 import { sprosit } from "./ask";
 import { vybrat } from "./gen";
@@ -25,9 +26,10 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 // Карточки, которые тянет сборщик: события, предание и весть; эпизод дела — только в своём деле (6.8). Ход силы и опора — не его источник.
 // «Свои уши» и «По следу» кладёт слой знания: след, лежащий у своего человека, и пометка «проверить» сами становятся эпизодом окна (И37б).
 // «У околицы» кладёт слой дворов — по семье волны пришлых на эпизод (И37г2).
-// 161 «У околицы» кладёт слой дворов, 144 «Просит» — шаг нитей (И37г3): сборщик их не тянет.
+// 161 «У околицы» кладёт слой дворов, 144 «Просит» — шаг нитей (И37г3), 178 «Сена до травы не хватит» — слой хозяйства (И37е): сборщик их не тянет.
+const SLOI: string[] = [VOLNA_KARTOCHKA, PROSIT_KARTOCHKA, SENO_KARTOCHKA];
 export const izKolody = (c: DeckCard): boolean =>
-  (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id) && c.id !== VOLNA_KARTOCHKA && c.id !== PROSIT_KARTOCHKA;
+  (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id) && !SLOI.includes(c.id);
 // Спор на собрании совета (22.2): карточка-пересечение, чьё место — собрание. В декадах сборщик её не тянет: её собирает проход собрания (sobratSpory).
 export const naSobranii = (c: DeckCard): boolean => c.level === "peresechenie" && c.whereNote === "собрание совета";
 // Доброе — по знаку карточки (src/data/marka/razmetka.ts): завязка — радость, удача, помощь, свадьба, находка, гость с добром.
@@ -57,6 +59,7 @@ function poVremeni(m: Marka, c: DeckCard, pozvana: boolean): { da: boolean; vneS
 // Повтор (8.5): с другими людьми карточка — не раньше срока повтора. Карточка-ступень нити годового запрета не знает, когда её тянет нить: у кого-то в марке
 // нить идёт на ступени карточки, а сам он в этой карточке ещё не был, — тогда карточка ложится только с ним в главной роли. Карточка-ступень, что легла по поводу
 // первого дня и сама открыла нить (И39), — обычная: срок повтора действует, и открытая ею нить карточку снова не зовёт.
+export const vypadalaVMesyatse = (m: Marka, card: string): boolean => (m.ritm.vypadalo[card] ?? []).some((x) => x.kogda.god === m.vremya.god && x.kogda.mesyats === m.vremya.mesyats);
 const nedavno = (m: Marka, c: DeckCard): boolean => {
   const poslednee = m.ritm.vypadalo[c.id]?.at(-1);
   return !!poslednee && mesyatsevS(m, poslednee.kogda) < B.marka.povtorMesyatsev;
@@ -85,6 +88,10 @@ function kandidaty(m: Marka, gde: GdeSeneshal, sobranie = false): Kandidat[] {
     if (!izKolody(card) || !card.variants.length || naSobranii(card) !== sobranie) continue;
     if (card.kind === "epizod" && card.delo !== gde.delo) continue;
     if (card.outside && !gde.vne.includes(card.outside)) continue;
+    // конь хромает в дороге к смотру, а в последний отрезок Сенешаль уже перед воеводой: у одного смотра — один исход (ответ автора по сверке И37д, 3)
+    if (card.id === "kon_zakhromal" && gde.delo === "smotr_po_ledokhodu" && m.vremya.otrezok === OTREZKOV) continue;
+    // одна карточка — не больше раза за месяц, с кем бы ни была (И37е): нить, что тянет карточку в срок повтора, ждёт следующего месяца
+    if (vypadalaVMesyatse(m, card.id)) continue;
     const zov = m.ritm.zhdut.find((z) => z.card === card.id), vremya = poVremeni(m, card, !!zov);
     const tolko = nedavno(m, card) ? khozyaevaNiti(m, card) : undefined;
     if (!vremya.da || (tolko && !tolko.length) || !sluchayVypal(m, card)) continue;
@@ -129,8 +136,9 @@ export function sozrevaet(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: num
       const vybor = vybrat(rng, godnye, (x) => x.ves.v);
       if (!vybor) break;
       pool = pool.filter((k) => k !== vybor.k);
+      // карточка, где Сенешаль сам слушает или сидит с людьми, встаёт только там, где он (И37е)
       const r = postavit(m, vybor.k.card, rng, schyot.n + 1, {
-        ...kuda, ...(vybor.k.pozvana ? { roli: vybor.k.pozvana.roli, pozvana: vybor.k.pozvana.s } : {}), bezMesyatsev: vybor.k.vneSezona, ...(vybor.k.tolko ? { tolko: vybor.k.tolko } : {}),
+        ...kuda, ...(samNaMeste(vybor.k.card) ? { mesta: gde.mesta } : {}), ...(vybor.k.pozvana ? { roli: vybor.k.pozvana.roli, pozvana: vybor.k.pozvana.s } : {}), bezMesyatsev: vybor.k.vneSezona, ...(vybor.k.tolko ? { tolko: vybor.k.tolko } : {}),
       });
       if ("net" in r) { neSoshlos++; continue; }
       const ev = r.ev;
@@ -170,6 +178,12 @@ export function uchest(m: Marka, ev: Sobytie): void {
   r.temy[ev.card.theme] = kogda;
   if (ev.glavnyy) { r.shagal[ev.glavnyy] = kogda; r.glavnye[ev.glavnyy] = (r.glavnye[ev.glavnyy] ?? 0) + 1; }
   r.zhdut = r.zhdut.filter((z) => z.card !== ev.card.id);
+}
+// Карточка легла на отрезок, но её не было: Сенешаль сам в ней слушает или сидит с людьми, а в окно она не поместилась (И37е). Счёт выпадений её не помнит — случай придёт в другой раз.
+export function neVypala(m: Marka, ev: Sobytie): void {
+  const r = m.ritm, byli = r.vypadalo[ev.card.id];
+  if (byli?.length) { byli.pop(); if (!byli.length) delete r.vypadalo[ev.card.id]; }
+  if (ev.glavnyy && r.glavnye[ev.glavnyy]) { r.glavnye[ev.glavnyy]--; if (!r.glavnye[ev.glavnyy]) delete r.glavnye[ev.glavnyy]; }
 }
 // Строка «дальше» зовёт карточку: она ждёт своего повода, вес у неё выше обычного (10.3). Ход силы и опору зовёт только сила — их сборщик не ждёт.
 export function pozvat(m: Marka, card: string, s: Ref, roli: Record<string, PersonId[]>): void {

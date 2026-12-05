@@ -21,7 +21,7 @@ export interface PravoDef {
 export const PRAVA: PravoDef[] = [
   { id: "ryady", name: "ряды и сделки — мёд, добро, наём", chyo: ["pisar"], chyoText: "писарь", start: "sam", koMne: "ряд готовит писарь, подписывает Сенешаль", kartochki: ["ryad_na_podpis"] },
   { id: "otpiski", name: "отписки в палату и воеводе", chyo: ["pisar"], chyoText: "писарь", start: "sam", koMne: "отписку показывают до отправки" },
-  { id: "vydacha", name: "выдача из запаса — паёк, семена и сено в долг", chyo: ["klyuchnik"], chyoText: "ключник", start: "sam", koMne: "урезать паёк, дать семена — на стол", kartochki: ["payok_chelyadi"] },
+  { id: "vydacha", name: "выдача из запаса — паёк, семена и сено в долг", chyo: ["klyuchnik"], chyoText: "ключник", start: "sam", koMne: "урезать паёк, дать семена — на стол", kartochki: ["payok_chelyadi", "seno_do_travy"] },
   { id: "prodazha", name: "продажа запаса и добра", chyo: ["klyuchnik"], chyoText: "ключник", start: "krupnoe" },
   { id: "traty", name: "траты серебра", chyo: [], chyoText: "каждый в своей сфере", kazhdyy: true, start: "krupnoe" },
   { id: "naryad", name: "наряд мужиков на работы", chyo: ["starosta"], chyoText: "староста своей деревни", svoyaDerevnya: true, start: "sam" },

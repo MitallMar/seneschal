@@ -61,7 +61,7 @@ export function otdacha(m: Marka, mesto: DeckPlace, kto: PersonId | undefined): 
   if (STUPEN_SLOVA[x.stupen]) pochemu.push(STUPEN_SLOVA[x.stupen]);
   if (x.dolya === "popolam") { v *= M.otdachaPopolam; pochemu.push("пополам с соседом"); }
   if (p.kak !== "kak_veleno") { v *= p.kak === "s_ogonkom" ? M.pocherkOgonyok : M.pocherkBez; pochemu.push(`${kto ? chelovek(m, kto).imya : "ведущий"} — ${POCHERK_SLOVA[p.kak]}`); }
-  if (x.nedostayot.length) { v *= M.otdachaNedosmotr; pochemu.push(`не получило: ${x.nedostayot.join(", ")}`); }
+  if (x.nedostayot.length) { v *= M.otdachaNedosmotr; pochemu.push(`место просит: ${x.nedostayot.join(", ")}`); }
   return { v, pochemu };
 }
 

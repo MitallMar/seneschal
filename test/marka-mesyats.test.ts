@@ -6,6 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BALANCE as B, resetBalance } from "../src/sim/balance";
 import { DECK, cardById, cardDecider } from "../src/data/deck";
+import { THREAD_DEFS } from "../src/data/threads";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { OPIS, chelovek, schyotKogda, seat, type Marka, type PersonId } from "../src/sim/marka/state";
@@ -18,7 +19,7 @@ import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { naStol, reshitBezSeneshalya, reshitIgrokom, reshitSamo } from "../src/sim/marka/resolve";
 import { nomerMesyatsa, provestiMesyats, provestiMesyatsy } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
-import type { KhronikaMesyatsa, Sobytie } from "../src/sim/marka/events";
+import { igroku, iskhodIgroku, ktoSlovo, type KhronikaMesyatsa, type Sobytie } from "../src/sim/marka/events";
 import { digest, dump, nachalo } from "./_marka";
 
 afterEach(() => resetBalance());
@@ -45,10 +46,11 @@ test("часы месяца: стык месяцев → план → три д�
   // записи часов: стык месяцев, план, итог — на виду; старт — первая запись
   const vidy = m.zhurnal.filter((z) => z.chto.rod === "bez_kartochki").map((z) => (z.chto.rod === "bez_kartochki" ? z.chto.vid : ""));
   // после стыка — собрание: слово советников, споры, рамка; потом план (22.1)
-  assert.deepEqual([vidy[0], vidy[1], vidy.at(-1)], ["start", "styk_mesyatsev", "itog_mesyatsa"]);
+  // вторая запись старта — зима до начала партии: колокол треснул в мороз (И37е)
+  assert.deepEqual([vidy[0], vidy[1], vidy[2], vidy.at(-1)], ["start", "zimoy", "styk_mesyatsev", "itog_mesyatsa"]);
   // за стыком — скрытая запись лиха: давление пересчитало ступень (И37г2); силы выбрали ход месяца (И37г4): по ледоходу служилые в ставке; потом собрание
-  assert.deepEqual(vidy.slice(2, 6), ["likho", "sluzhilye_v_stavke", "vybor_khoda", "vybor_khoda"]);
-  assert.ok(vidy.indexOf("replika") === 6 && vidy.indexOf("plan") > vidy.lastIndexOf("replika", vidy.indexOf("plan")), "собрание — до плана");
+  assert.deepEqual(vidy.slice(3, 7), ["likho", "sluzhilye_v_stavke", "vybor_khoda", "vybor_khoda"]);
+  assert.ok(vidy.indexOf("replika") === 7 && vidy.indexOf("plan") > vidy.lastIndexOf("replika", vidy.indexOf("plan")), "собрание — до плана");
   assert.equal(zapis(m, k.plan.zapis).reshal.kto, "igrok");
   // план автомата: три дела; смотр по ледоходу — в декаду жетона, со старшим воспитанником; за главного — ключница
   assert.equal(k.plan.dela.length, 3);
@@ -82,6 +84,38 @@ test("одно семя и один файл выборов — один тек�
   assert.equal(/(?<!ра)скрыто|гири|сборщик/.test(igrok), false, "скрытый слой игроку не печатается");
   assert.match(dizayner, /взгляд дизайнера[\s\S]*сборщик: по времени и повторам прошло[\s\S]*гири:[\s\S]*СЧЁТЧИК РИТМА/);
   for (const chast of ["ЗАСТАВКА", "СОБРАНИЕ СОВЕТА", "ДЕКАДА 1", "ДЕКАДА 2", "ДЕКАДА 3", "КОНЕЦ МЕСЯЦА", "Вехи испытания"]) { assert.ok(igrok.includes(chast), chast); assert.ok(dizayner.includes(chast), chast); }
+});
+
+test("текст игрока (И37е): ссылки на документы, номера карточек и слова автора игроку не печатаются; у молвы есть содержание; запасы в заставке — слово ключника; в шапке спора — те, кто говорит", () => {
+  // правило чистки: что уходит из строки для игрока и что остаётся
+  assert.deepEqual([
+    "гость скамейки (naselenie.md, 4), жетон «место гостю»", "на ней 160 «Чаша за союз», 148 «Посидеть с людьми»", "сруб у деревни на картинке", "на картинке видно запустение",
+    "опрятно, видно на картинке", "без мыта, но по лору обозник так и утонул", "служилые нужны к смотру». По лору больше всего зверя по первому снегу", "новоселье, дым над новой избой (заставка, koncept-3.md, 4)", "умерли — Велена (80)", "жетон «долг вдовы — к торгу»",
+  ].map(igroku), [
+    "гость скамейки, жетон «место гостю»", "на ней «Чаша за союз», «Посидеть с людьми»", "сруб у деревни", "видно запустение",
+    "опрятно", "без мыта, но обозник так и утонул", "служилые нужны к смотру». Больше всего зверя по первому снегу", "новоселье, дым над новой избой", "умерли — Велена (80)", "жетон «долг вдовы — к торгу»",
+  ]);
+  assert.deepEqual(["личная просьба (88)", "обмана нет (как у 100.2). В записях", "ищут обход по льду (карточка 29)"].map(iskhodIgroku), ["личная просьба", "обмана нет. В записях", "ищут обход по льду"]);
+  // название варианта — кнопка игрока: ссылок в нём нет и в данных
+  for (const c of DECK) for (const v of c.variants) assert.equal(iskhodIgroku(v.text), v.text, `${c.n}: «${v.text}»`);
+  // у следа молвы есть содержание — о чём говорят: в колоде и в каталоге нитей
+  for (const c of DECK) for (const t of c.traces) if (t.gde.includes("molva")) assert.ok(!/^молва( гром\S+)?$/.test(t.text), `${c.n}: молва без содержания`);
+  for (const t of THREAD_DEFS) for (const s of t.steps) for (const x of s.traces) if (x.gde === "molva") assert.ok(x.text.split(/\s*\(/)[0].trim().length > 5, `${t.id}, «${s.name}»: молва без содержания`);
+  // месяц по файлу выборов сверки на двух семенах: слов автора в виде игрока нет
+  const fayl = readFileSync(fileURLToPath(new URL("../docs/design/sverka/vybory.txt", import.meta.url)), "utf8");
+  for (const semya of ["ледоход", "герцог"]) {
+    const { m, khr } = partiya(semya, 1, (sam) => poFaylu(razobratVybory(fayl), sam)), igrok = mesyatsTekstom(m, khr[0], "igrok"), k = khr[0];
+    assert.equal(/\.md\b|на картинке|не получило:|по лору|\d «|— «молва»|\(И\d/.test(igrok), false, `${semya}: слова автора в виде игрока`);
+    // запасы в заставке подписаны: это слово ключника; сказал «хватит» — на собрании о том же запасе не тревожится
+    const klyuchnik = sovetnik(m, "klyuchnik");
+    assert.match(igrok, new RegExp(`\\n  ${ktoSlovo(m, klyuchnik).replace(/^./, (x) => x.toUpperCase())} о запасах: хлеб — «(хватит|впритык|не хватит)», сено — «`), semya);
+    if (/о запасах: хлеб — «хватит»/.test(igrok)) assert.ok(!k.sobranie.repliki.some((r) => r.kto === klyuchnik && r.tema === "khleb_vprityk"), `${semya}: ключник назвал «хватит» и молчит о хлебе`);
+    // шапка спора: только стороны и голоса — сосед, что на роли без слова, в списке не стоит
+    for (const x of k.sobranie.spory) {
+      const shapka = igrok.split("\n").find((l) => l.includes(`«${x.spor.ev.card.name}» — `) && /^\s+\d+\. (Спор|Сошлись сами) /.test(l))!, govoryat = new Set([...x.spor.storony.map((st) => st.kto), ...x.spor.golosa.map((g) => g.kto)]);
+      for (const id of Object.values(x.spor.ev.roli).flat()) assert.equal(shapka.includes(ktoSlovo(m, id)), govoryat.has(id), `${semya}: ${ktoSlovo(m, id)} в шапке спора`);
+    }
+  }
 });
 
 test("отпечаток месяца: ход партий нового ядра не меняется незаметно (намеренно — UPDATE_SNAPSHOT=1 npm test)", () => {
@@ -138,6 +172,11 @@ test("сборщик, сито ролей (8.3): на каждый слот — 
   m.pamyat.push({ u: starosta, kto: desyatnik, chto: "мерин", znak: "obida", ves: 1, s: 1, kogda: { ...m.vremya } });
   m.zhurnal.push({ ...m.zhurnal[0], n: 2 });
   m.pamyat[0].s = 2;
+  // на старте сено «впритык» — до травы хватит (И37е, ошибка «л»): карточке этого мало
+  assert.equal(zapasSlovo(m, "seno", true), 1);
+  const rano = postavit(m, cardById("sena_sluzhilym_ne_dam"), new Rng("а"), 1, { mesta: ["nizhnyaya"] });
+  assert.ok("net" in rano && /повод/.test(rano.net));
+  m.khozyaystvo.seno = 0;
   assert.equal(zapasSlovo(m, "seno", true), 2);
   const ev = polozhit(m, "sena_sluzhilym_ne_dam", { mesta: ["nizhnyaya"] });
   assert.deepEqual([ev.roli["староста"], ev.roli["десятник"], ev.izZa, ev.derevnya], [[starosta], [desyatnik], [2], "nizhnyaya"]);
