@@ -403,7 +403,7 @@ test("развилки отложенных исходов: у каждой ве
       const at = `${id}, «${b.text}»`;
       assert.ok(b.text, at);
       // одно из: поля, ничего, карточка; вопрос — сам или рядом с полем
-      assert.equal([!!b.pole || !!b.vopros, !!b.nichego, !!b.card].filter(Boolean).length, 1, `${at}: поля, «ничего», карточка или вопрос`);
+      assert.equal([(!!b.pole && !b.card) || !!b.vopros, !!b.nichego, !!b.card].filter(Boolean).length, 1, `${at}: поля, «ничего», карточка или вопрос`);
       if (b.pole) assert.ok(Object.keys(b.pole).length >= 1, `${at}: пустые поля`);
       if (b.vopros) assert.ok(BRANCH_QUESTIONS[b.vopros], `${at}: вопрос`);
       if (b.card) assert.ok(DECK.some((x) => x.id === b.card) && b.card === d.card, `${at}: карточка ветви — та же, что у отложенного исхода`);
@@ -711,7 +711,7 @@ test("третья пачка: исходы полями, отложенные �
       const rod = fork(flatConds(d.esli));
       assert.equal(!!d.vetvi, !!rod, `${id}: ветви — у развилки и только у неё`);
       for (const b of d.vetvi ?? []) {
-        assert.equal([!!b.pole || !!b.vopros, !!b.nichego, !!b.card].filter(Boolean).length, 1, `${id}, «${b.text}»: поля, «ничего», карточка или вопрос`);
+        assert.equal([(!!b.pole && !b.card) || !!b.vopros, !!b.nichego, !!b.card].filter(Boolean).length, 1, `${id}, «${b.text}»: поля, «ничего», карточка или вопрос`);
         assert.equal(!!b.po?.length, rod === "natura", `${id}, «${b.text}»: «кому по душе» — у ветви по натуре`);
         for (const k of b.po ?? []) assert.ok(LIKES.includes(k), `${id}: метка ${k}`);
         if (b.vopros) assert.ok(BRANCH_QUESTIONS[b.vopros], `${id}: вопрос`);

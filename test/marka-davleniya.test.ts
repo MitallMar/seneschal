@@ -30,7 +30,7 @@ import {
 import { VID_LIKHO, VID_RUKA, chashiLikha, dvinutLikho, slovoDesyatnika, smenitRuku, stykLikha, sudByl } from "../src/sim/marka/likho";
 import {
   METKA_BEGLYE, VID_DVOR_CHASTYU, VID_DVOR_USHYOL, VID_VOLNA, dvoryVKontse, epizodyVolny, fonNaseleniya, posleOkolitsy, posledstviyaNuzhdy, prichinyDvora, privyazan, slovoPoTyage,
-  tyagaUyti, volnaPrishla, zhdutUOkolits,
+  tyagaUyti, volnaPrishla, zhdutOtveta, zhdutUOkolits,
 } from "../src/sim/marka/dvory";
 import { MESYATS_NOVI } from "../src/sim/marka/mir";
 import { NEDOSTAYOT_ZHALOVANYE, RABOTA_TYN, postavitRabotu, rabotaSdelana, tynNuzhen } from "../src/sim/marka/mesta";
@@ -481,13 +481,20 @@ test("волна пришлых (naselenie.md, 2.1): весной и осень�
   const m3 = startMarka("ледоход");
   m3.likho.stupen = LIKHO("лихие люди"); M.volnaLikhie = 0;
   assert.match(volnaPrishla(m3, new Rng("волна"))[0].text, /никто не пришёл/);
-  // эпизод: за декаду — marka.volnaZaDekadu семей; у каждой — один эпизод, с нею на роли
+  // эпизод (И37ж): одно дело «У околицы» на волну и деревню — в marka.volnaZaDekadu отрезков декады; на роли — первая семья деревни
   const gde = { mesta: ["zamok" as const], vne: [], delo: "doma_v_zamke" }, schyot = { n: 0 }, legli = [];
   for (let o = 1; o <= 3; o++) { m.vremya.otrezok = o; legli.push(...epizodyVolny(m, new Rng(`эпизод-${o}`), gde, schyot)); }
-  assert.equal(legli.length, M.volnaZaDekadu);
-  const ev = legli[0];
-  assert.deepEqual([ev.card.id, ev.roli[VOLNA_SLOT], ev.glavnyy, ev.gde, ev.stol], [VOLNA_KARTOCHKA, [zhdut[0].kto], zhdut[0].kto, zhdut[0].gde, true]);
-  assert.ok(chelovek(m, zhdut[0].kto).natura, "семья на роли — глава развёрнут");
+  assert.equal(legli.length, new Set(zhdut.map((g) => g.gde)).size);
+  const ev = legli[0], pervaya = zhdut.find((g) => g.gde === ev.gde)!;
+  assert.deepEqual([ev.card.id, ev.roli[VOLNA_SLOT], ev.glavnyy, ev.stol, ev.srokDo], [VOLNA_KARTOCHKA, [pervaya.kto], pervaya.kto, true, pervaya.do]);
+  assert.ok(chelovek(m, pervaya.kto).natura, "семья на роли — глава развёрнут");
+  // остальные семьи той же деревни ждут ответа внутри того же дела; дело лежит на столе — второго на ту же деревню нет
+  assert.deepEqual(zhdutOtveta(m, ev.gde as never).map((g) => g.kto), zhdut.filter((g) => g.gde === ev.gde).map((g) => g.kto));
+  naStol(m, ev, "okno", "ждёт");
+  m.vremya.dekada = 2;
+  const snova = [1, 2, 3].flatMap((o) => { m.vremya.otrezok = o; return epizodyVolny(m, new Rng(`снова-${o}`), gde, schyot); });
+  assert.ok(snova.every((x) => x.gde !== ev.gde));
+  m.vremya.dekada = 1;
   // сборщик сам 161 не тянет: её кладёт слой дворов
   assert.ok(DECK.some((c) => c.id === VOLNA_KARTOCHKA));
   // земли нет и пустых изб нет — принимать некуда: эпизод не ложится

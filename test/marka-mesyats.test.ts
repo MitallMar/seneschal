@@ -10,8 +10,7 @@ import { THREAD_DEFS } from "../src/data/threads";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { OPIS, chelovek, schyotKogda, seat, type Marka, type PersonId } from "../src/sim/marka/state";
-import { zapis } from "../src/sim/marka/journal";
-import { zapasSlovo } from "../src/sim/marka/derive";
+import { zapis, zapisat } from "../src/sim/marka/journal";
 import { postavit, povtorSChelovekom, slotyKartochki, sovetnikSfery } from "../src/sim/marka/cast";
 import { dobraya, pozvat, sozrevaet, uTseli, type GdeSeneshal } from "../src/sim/marka/collect";
 import { avtomat, delaMesyatsa, gdeDelo, ugodya, type Igrok } from "../src/sim/marka/player";
@@ -172,14 +171,19 @@ test("сборщик, сито ролей (8.3): на каждый слот — 
   m.pamyat.push({ u: starosta, kto: desyatnik, chto: "мерин", znak: "obida", ves: 1, s: 1, kogda: { ...m.vremya } });
   m.zhurnal.push({ ...m.zhurnal[0], n: 2 });
   m.pamyat[0].s = 2;
-  // на старте сено «впритык» — до травы хватит (И37е, ошибка «л»): карточке этого мало
-  assert.equal(zapasSlovo(m, "seno", true), 1);
+  // обиды мало (И37ж): 63 выходит следом за делом о сене (178), когда служилым сена не досталось, — без такого дела карточке не лечь
   const rano = postavit(m, cardById("sena_sluzhilym_ne_dam"), new Rng("а"), 1, { mesta: ["nizhnyaya"] });
   assert.ok("net" in rano && /повод/.test(rano.net));
-  m.khozyaystvo.seno = 0;
-  assert.equal(zapasSlovo(m, "seno", true), 2);
+  // «Купить у соседей» служилых не обделяет — тоже мало; «Занять у деревни», «Коней на выгон», «солома» — повод
+  const seno178 = cardById("seno_do_travy"), delo178 = (i: number) => zapisat(m, {
+    chto: { rod: "kartochka", card: seno178.id, n: seno178.n }, kto: {}, reshal: { kto: "igrok" }, vidimost: "na_vidu", vybor: { variant: seno178.variants[i].text, i, giri: [] },
+  });
+  delo178(0);
+  const kupili = postavit(m, cardById("sena_sluzhilym_ne_dam"), new Rng("а"), 1, { mesta: ["nizhnyaya"] });
+  assert.ok("net" in kupili && /повод/.test(kupili.net));
+  delo178(2);
   const ev = polozhit(m, "sena_sluzhilym_ne_dam", { mesta: ["nizhnyaya"] });
-  assert.deepEqual([ev.roli["староста"], ev.roli["десятник"], ev.izZa, ev.derevnya], [[starosta], [desyatnik], [2], "nizhnyaya"]);
+  assert.deepEqual([ev.roli["староста"], ev.roli["десятник"], ev.izZa.includes(2), ev.derevnya, ev.gde], [[starosta], [desyatnik], true, "nizhnyaya", "nizhnyaya"]);
   // жреца в марке нет — карточка с ролью «жрец» не ложится
   const zhrets = DECK.find((c) => slotyKartochki(c)[0]?.slot === "жрец" && c.kind === "sobytie" && !c.usl.length);
   if (zhrets) { const r = postavit(m, zhrets, new Rng("а"), 1); assert.ok("net" in r && r.net.includes("жрец")); }
@@ -314,12 +318,13 @@ test("стол и «не ждёт» (6.4, 6.5): дело стола решает
   // стол в конце месяца: не больше marka.stolDel дел, остальное ждёт
   B.marka.stolDel = 1;
   const m3 = startMarka("замок"), igrok3 = avtomat("замок");
-  // два дела ждут стола с начала месяца: Сенешаль берёт одно, старое первым
+  // два дела ждут стола с начала месяца: Сенешаль берёт одно — то, у которого срок ближе, а не старое (И37ж); без срока — старое первым
   const e3 = postavit(m3, cardById("kon_k_smotru"), new Rng("kon_k_smotru"), 1);
   assert.ok("ev" in e3);
   for (const n of [1, 2]) naStol(m3, { ...e3.ev, n, neZhdyot: false }, "okno", "ждёт");
-  const zhdalo = m3.stol.length, pervoe = m3.stol[0].zapis, khr = provestiMesyats(m3, igrok3);
-  assert.ok(zhdalo === 2 && khr.stol.length === 1 && khr.stol[0].ev.izZa.includes(pervoe));
+  m3.stol[1].do = { god: 1, mesyats: 1, dekada: 3, otrezok: 3 };
+  const zhdalo = m3.stol.length, sroChnoe = m3.stol[1].zapis, khr = provestiMesyats(m3, igrok3);
+  assert.ok(zhdalo === 2 && khr.stol.length === 1 && khr.stol[0].ev.izZa.includes(sroChnoe));
   assert.equal(khr.zhdutStola, m3.stol.length);
 });
 

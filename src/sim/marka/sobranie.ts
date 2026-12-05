@@ -188,7 +188,9 @@ export function replika(m: Marka, t: VoiceTopic, s: Seat, govorit: PersonId): Om
   const kto = s.kto!, rng = ryad(m, `реплика/${kto}/${t.id}`), por = portretOf(m, govorit), bias = por.voice.bias, signs = razvernut(m, govorit).signs, zh = !!chelovek(m, govorit).zh;
   const p = pozitsiya(m, t, s, govorit), znacheniya = sloty(m, t, s, govorit, bias === "sgushchaet" ? 1 : bias === "preumenshaet" ? -1 : 0);
   const stroka = (poz: VoicePos, tolko?: VoiceLine): string | undefined => {
-    const godnye = (tolko ? [tolko] : t.stroki[poz]).map((l) => podstavit(l.text, znacheniya)).filter((x): x is string => x !== null);
+    // строку «вели старосте» староста о себе не говорит (neSam): названная строка не его — берётся другая той же позиции
+    const svoya = (l: VoiceLine): boolean => !l.neSam?.includes(s.post);
+    const godnye = (tolko && svoya(tolko) ? [tolko] : t.stroki[poz].filter(svoya)).map((l) => podstavit(l.text, znacheniya)).filter((x): x is string => x !== null);
     return godnye.length ? rng.pick(godnye) : undefined;
   };
   const glavnaya = stroka(p.poz, p.stroka);

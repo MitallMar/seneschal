@@ -95,3 +95,5 @@ export const SKHOD_PORA: Pora = "torg";
 
 // Сена до травы не хватает — это приходит делом (И37е): карточку кладёт слой хозяйства, сборщик её не тянет.
 export const SENO_KARTOCHKA = "seno_do_travy";
+// Следом за ним — 63 «Сена служилым не дам» (ответ автора по И37е, 2): служилым сена не досталось — варианты 178 с единицы, — а у старосты обида на десятника.
+export const SENO_SLUZHILYM = "sena_sluzhilym_ne_dam", SENO_NE_SLUZHILYM = [2, 3, 4];

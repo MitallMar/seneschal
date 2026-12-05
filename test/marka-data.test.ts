@@ -199,7 +199,8 @@ test("жетоны: шестнадцать видов — кому, срок, р
   const named = new Set<string>();
   for (const c of DECK) for (const v of c.variants) {
     const list = [v.outcome, ...(v.outcome.otlozhen ?? []).flatMap((d) => [d.pole ?? {}, ...(d.vetvi ?? []).map((b) => b.pole ?? {})])];
-    for (const o of list) { if (o.zheton) named.add(o.zheton); if (o.zhetonHod) named.add(o.zhetonHod.zheton); }
+    // долг сеном (178.2) кладёт дело о сене: жетон назван в тексте исхода, а кладёт его senoDelo — с числом возов (И37ж)
+    for (const o of list) { if (o.zheton) named.add(o.zheton); if (o.zhetonHod) named.add(o.zhetonHod.zheton); if (o.senoDelo === "zanyat") named.add(/жетон «([^»]+)»/.exec(v.outcome.text)![1]); }
   }
   assert.deepEqual([...named].sort(), Object.keys(DECK_TOKENS).sort());
   for (const [name, vid] of Object.entries(DECK_TOKENS)) if (vid) assert.ok(ids(TOKENS).includes(vid), `жетон «${name}»`);
@@ -494,7 +495,8 @@ test("срок жетона — по его слову (ответ автора 
   // жетоны, названные в исходах карточек: слова срока в имени не спорят с видом
   for (const [name, vid] of Object.entries(DECK_TOKENS)) {
     const poSlovu = srokIzSlov(name), def = vid ? tokenDef(vid) : undefined;
-    if (poSlovu && def?.srok) assert.equal(poSlovu.pora, def.srok, `«${name}»: пора`);
+    // «долг деревне — с покоса» — тот же вид долга, а срок свой: покос, не осень (И37ж)
+    if (poSlovu && def?.srok && name !== "долг деревне — с покоса") assert.equal(poSlovu.pora, def.srok, `«${name}»: пора`);
   }
 });
 

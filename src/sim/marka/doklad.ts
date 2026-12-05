@@ -14,12 +14,12 @@ import { K_DOBRU, PRIMETY, TEMA_DELA, TYAZHEST, type Iskazhenie } from "../../da
 import { Rng } from "../rng";
 import { BALANCE as B } from "../balance";
 import { clamp } from "../util";
-import { chelovek, otnoshenie, schyotKogda, zhiv, type Kogda, type Marka, type PersonId, type Ref, type Seat, type Sled, type Zapis } from "./state";
+import { chelovek, otnoshenie, schyotKogda, seatOf, zhiv, type Kogda, type Marka, type PersonId, type Ref, type Seat, type Sled, type Zapis } from "./state";
 import { poslednyaya, zapis, zapisat } from "./journal";
 import { estCherta, portretOf, rodstvo } from "./people";
 import { protivNakaza } from "./weigh";
 import { dostavit, molchun, neTusklee, obshchitelen, sdvinutYasnost, zapisO } from "./sledy";
-import { ktoSlovo, poRodu } from "./events";
+import { imyaV, ktoSlovo, poRodu } from "./events";
 import { dokladKlyuchnika } from "./khozyaystvo";
 import { VID_LIKHO, slovoDesyatnika } from "./likho";
 
@@ -170,13 +170,24 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
     m.sledy.push(novyy);
     return novyy;
   };
+  // что стоит в докладе решавшего: его решения по тяжести, сколько строк у него в докладе
+  const tyazhestZ = (z: Zapis): number => ushcherb(variantOf(z)?.outcome ?? { text: "" }), uReshavshego = new Set<Ref>();
+  for (const s of m.sovet) {
+    if (!s.kto || !zhiv(chelovek(m, s.kto))) continue;
+    const kto = s.kto, govorit = chelovek(m, kto).slyogDo ? pomoshchniki(s).find((x) => zhiv(chelovek(m, x))) ?? kto : kto;
+    const ego = zapisi.filter((z) => z.reshal.kto === "chelovek" && z.reshal.id === kto && !oSebe(m, kto, z)).sort((a, b) => tyazhestZ(b) - tyazhestZ(a) || b.n - a.n);
+    for (const z of ego.slice(0, strokDoklada(m, govorit))) uReshavshego.add(z.n);
+  }
   for (const s of m.sovet) {
     if (!s.kto || !zhiv(chelovek(m, s.kto))) continue;
     const kto = s.kto, govorit = chelovek(m, kto).slyogDo ? pomoshchniki(s).find((x) => zhiv(chelovek(m, x))) ?? kto : kto, bias = portretOf(m, kto).voice.bias;
     const izvestnye = m.zapisi.lyudi[kto]?.poTeme ?? [], poTeme = poTemeOf(m, kto).map((x) => ({ bias: x.bias, tema: x.tema, izvestno: izvestnye.includes(x.tema) }));
     const d: Doklad = { kto, govorit, pristrastie: bias, izvestno: !!m.zapisi.lyudi[kto]?.pristrastie, poTeme, strokDo: strokDoklada(m, govorit), stroki: [], umolchal: [] };
     const sam = (z: Zapis): number => Number(z.reshal.kto === "chelovek" && z.reshal.id === kto), tyazhest = (z: Zapis): number => ushcherb(variantOf(z)?.outcome ?? { text: "" });
-    const svoi = zapisi.filter((z) => znaet(m, s, z) && !oSebe(m, kto, z)).sort((a, b) => tyazhest(b) - tyazhest(a) || sam(b) - sam(a) || b.n - a.n);
+    // дело стоит в докладе у того, кто его решал (И37ж): своё решение идёт первым, а чужое — решение другого советника — участник пересказывает,
+    // только если оно стоит и в докладе решавшего; не вошло у того по счёту строк — в чужой доклад оно не попадает.
+    const chuzhoe = (z: Zapis): boolean => z.reshal.kto === "chelovek" && z.reshal.id !== kto && !!seatOf(m, z.reshal.id) && !uReshavshego.has(z.n);
+    const svoi = zapisi.filter((z) => znaet(m, s, z) && !oSebe(m, kto, z) && !chuzhoe(z)).sort((a, b) => sam(b) - sam(a) || tyazhest(b) - tyazhest(a) || b.n - a.n);
     for (const z of svoi) {
       // счёт строк полон — остальное в доклад не вошло. Спрятанная строка места не занимает (И37б3): кто прячет, говорит о другом — о следующем по тяжести деле
       if (d.stroki.length >= d.strokDo) break;
@@ -199,7 +210,10 @@ export function dolozhit(m: Marka): { doklady: Doklad[]; zapis: Ref } {
       const pravda = sPristrastiem(m, s, bias, x);
       dostavit(m, x, { otKogo: govorit });
       const oKom = x.o && x.iskazhenie?.chto !== "poteryal" ? `${ktoSlovo(m, x.o)} — ` : "";
-      d.stroki.push({ sled: x.id, zapis: x.zapis, text: `${oKom}${x.text}${x.kanal === "vedomost" ? " (по книгам)" : ""}`, ...(pravda ? { pravda } : {}) });
+      // строка книги — фразой (И37ж): кто записал, о ком и что; обрывок «ловчий — у ключницы в книге «впритык» (по книгам)» игрок не читает
+      const imya = x.o && x.iskazhenie?.chto !== "poteryal" ? imyaV(m, x.o, "p") : "", oKomKniga = imya ? ` ${/^[АЕИОУЫЭ]/.test(imya) ? "об" : "о"} ${imya}` : "";
+      const text = x.kanal === "vedomost" ? `${poRodu(m, govorit, "записал", "записала")} в книгу${oKomKniga}: ${x.text}` : `${oKom}${x.text}`;
+      d.stroki.push({ sled: x.id, zapis: x.zapis, text, ...(pravda ? { pravda } : {}) });
     }
     // ключник — о запасах (44.3): правда минус спрятанное, с его пристрастием; строка сверх счёта пересказа — это его служба, а не дело месяца
     const zapasy = s.post === "klyuchnik" ? dokladKlyuchnika(m) : null;

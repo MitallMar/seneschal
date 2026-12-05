@@ -133,9 +133,9 @@ test("связность: люди и дворы", () => kazhdyy((m, semya) => {
     assert.ok(vozrast(m, p) >= 0 && vozrast(m, p) <= 110, `${at(p)}: возраст ${vozrast(m, p)}`);
   }
   assert.equal(new Set(vseLyudi(m).map((p) => p.zerno)).size, vseLyudi(m).length, "зерно у каждого своё");
-  // тёзок нет внутри одного места и поколения: полное имя различает
+  // тёзок нет среди живых людей одного места (И37ж): имя не повторяется, пока мешок не вычерпан
   const zovut = new Map<string, number>();
-  for (const p of zdes(m)) { const k = `${p.gde}|${Math.floor(vozrast(m, p) / M.pokolenieLet)}|${p.polnoe}`; zovut.set(k, (zovut.get(k) ?? 0) + 1); }
+  for (const p of zdes(m)) { const k = `${p.gde}|${p.imya}`; zovut.set(k, (zovut.get(k) ?? 0) + 1); }
   assert.deepEqual([...zovut].filter(([, n]) => n > 1), [], semya);
 }));
 

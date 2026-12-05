@@ -21,7 +21,7 @@ export const sameStart = (a: string, b: string): boolean => low(a).slice(0, 2) =
 export const sameEnd = (a: string, b: string): boolean => low(a).slice(-2) === low(b).slice(-2);
 // В совете и ближнем круге — не больше двух имён одного склада: с одним началом и с одним окончанием счёт отдельный.
 export const mouldOk = (names: string[]): boolean => names.every((n) => names.filter((x) => sameStart(x, n)).length <= 2 && names.filter((x) => sameEnd(x, n)).length <= 2);
-export const fitsCircle = (name: string, circle: string[] = []): boolean => circle.filter((c) => sameStart(c, name)).length < 2 && circle.filter((c) => sameEnd(c, name)).length < 2;
+export const fitsCircle = (name: string, circle: string[] = []): boolean => !circle.includes(name) && circle.filter((c) => sameStart(c, name)).length < 2 && circle.filter((c) => sameEnd(c, name)).length < 2;
 
 // «Радимов», «Любошев», «Ратшин»: чей сын. Пусто — от такого имени по отцу не зовут (внешние имена туллов, лесные).
 export function ofFather(name: string): string | null {
@@ -77,3 +77,27 @@ export function makeName(rng: Rng, book: NameBook, ask: NameAsk): Named {
   }
   throw new Error(`Мешок имён вычерпан: ${ask.group}, место «${ask.place ?? ""}», поколение ${ask.generation ?? 0}`);
 }
+
+// ---------- склонение имени (итог сверки И37е, ошибка «д»; задача И37ж) ----------
+// «У Ладана», «во двор Баласа», «к Орсии», «с Милошем», «о Ждане». Падежи: r — родительный, d — дательный, v — винительный, t — творительный, p — предложный.
+// Не склоняются имена на -о, -э, -у, -е, -и, -ы и женские имена на согласную. Склоняется только само имя: отчество и прозвище за ним остаются как есть.
+export type Padezh = "r" | "d" | "v" | "t" | "p";
+const SHIPYASHCHIE = /[жчшщц]$/, GKH = /[гкхжчшщ]$/;
+export function sklonit(imya: string, zh: boolean, padezh: Padezh): string {
+  const [name, ...rest] = imya.split(/(?=[ ,])/), khvost = rest.join(""), osn = name.slice(0, -1), kon = low(name.slice(-1));
+  const s = (x: string) => `${x}${khvost}`;
+  if (/[оэуеиы]$/.test(low(name))) return imya;
+  if (kon === "а") return s(osn + { r: GKH.test(osn) ? "и" : "ы", d: "е", v: "у", t: SHIPYASHCHIE.test(osn) ? "ей" : "ой", p: "е" }[padezh]);
+  if (kon === "я") { const iya = low(osn).endsWith("и"); return s(osn + { r: "и", d: iya ? "и" : "е", v: "ю", t: "ей", p: iya ? "и" : "е" }[padezh]); }
+  if (kon === "ь") return zh ? s(padezh === "v" ? name : padezh === "t" ? `${name}ю` : `${osn}и`) : s(osn + { r: "я", d: "ю", v: "я", t: "ем", p: "е" }[padezh]);
+  if (zh) return imya;
+  if (kon === "й") return s(osn + { r: "я", d: "ю", v: "я", t: "ем", p: low(osn).endsWith("и") ? "и" : "е" }[padezh]);
+  return s(name + { r: "а", d: "у", v: "а", t: SHIPYASHCHIE.test(name) ? "ем" : "ом", p: "е" }[padezh]);
+}
+// Падеж по слову перед именем: предлог или слово, что требует родительного («двор Баласа», «сын Ладана»). Двусмысленные предлоги — «за», «на», «в» — падежа не дают.
+const PADEZH_POSLE: [Padezh, string[]][] = [
+  ["r", ["у", "от", "для", "без", "из-за", "после", "до", "кроме", "около", "возле", "вместо", "против", "мимо", "двор", "двора", "двору", "двором", "дворе", "сын", "сына", "дочь", "жена", "вдова",
+    "брат", "сестра", "слово", "добро", "память", "изба", "конь", "мерин", "люди"]],
+  ["d", ["к", "ко"]], ["t", ["с", "со", "перед", "над"]], ["p", ["о", "об", "при"]], ["v", ["про", "через"]],
+];
+export const padezhPosle = (slovo: string): Padezh | undefined => PADEZH_POSLE.find(([, slova]) => slova.includes(low(slovo)))?.[0];

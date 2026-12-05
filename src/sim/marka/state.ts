@@ -43,6 +43,7 @@ export const cherezMesyatsev = (k: Kogda, n: number): Kogda => cherezOtrezkov(k,
 export interface Rabota {
   id: string; velel: Ref; derevnya?: Derevnya; sdelano: number; zheton?: number; nado: number; ruk?: number; oplacheno?: true; stoit?: string; kto?: PersonId; nachata?: true;
   seneschal?: true; smeta?: number; izSvoego?: number; rukPo?: Partial<Record<Derevnya | "chelyad", number>>;
+  posleSmotra?: true;   // работа ждёт смотра: пока жетон «люди к смотру» лежит, её не начинают (И37ж)
 }
 // Руки, занятые до срока (поле исхода «руки»; svyazi.md, 40.4): чьи — деревни, служилых или челяди замка, сколько и до какого момента.
 export interface RukiZanyaty { chyi: Derevnya | "sluzhilye" | "chelyad"; skolko: number; chto: string; do: Kogda; s: Ref }
@@ -299,6 +300,11 @@ export interface Khozyaystvo {
   // dekada — выручка придёт среди месяца, на стыке этой декады: союз соседей вернулся из Ваделы (54.4; И37г1в); без неё — записью хозяйства в конце месяца
   rostVklad?: PodatVklad[]; vPuti?: { chto: string; monet: number; god: number; mesyats: number; dekada?: number; s: Ref }[];
   nedoimka?: number;   // недоимка в книге палаты — с прибавкой: ляжет в урок подати следующего года (И37г1а)
+  // zapisano — за какой месяц приход и расход уже записаны: до конца этого месяца нужда считается со следующего (И37ж)
+  zapisano?: { god: number; mesyats: number };
+  // скот до травы (178; И37ж): vygon — коней выгнали до срока, сено ест одна скотина; soloma — кормят соломой и ветками; toshchiy — сена не хватило:
+  // скот дотянет тощим, в сев пахать тяжелее; padyozh — сена не было совсем. Держится до конца сева.
+  skot?: { vygon?: true; soloma?: true; toshchiy?: "toshchiy" | "padyozh" };
 }
 
 // ---------- 27. мир: погода, беды года, вести, указы, проезжие, дни, когда люди в сборе ----------

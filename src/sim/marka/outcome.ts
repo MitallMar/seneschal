@@ -25,12 +25,12 @@ import {
 } from "./state";
 import { zapis, zapisat } from "./journal";
 import { datChertu, polyus, portretOf, razvernut } from "./people";
-import { mesyatsevDoSroka, nuzhda, zhetonLezhit } from "./derive";
+import { mesyatsevDoSroka, nuzhda, nuzhdaSeychas, poDokladu, tsena, zhetonLezhit } from "./derive";
 import { kandidatNaMesto } from "./roles";
 import { lyuboe, povod, type AskCtx } from "./ask";
 import { dvorUkhodit, genSeychas, poselitDvor, ubyl, zavesti } from "./newcomers";
 import { otsenit, type PodkhodItog } from "./weigh";
-import { sTekstom } from "./events";
+import { imyaV, sTekstom } from "./events";
 import { sledMesta, sledStupeni } from "./sledy";
 import { kryuchok, udar, uznat } from "./znanie";
 import { SIDE_NAMES, doverie, shkalaSily, slavaHod } from "./storony";
@@ -70,10 +70,10 @@ const izDvora = (m: Marka, ctx: IskhodCtx): PersonId | undefined => {
 
 // ---------- память поступка и отношения (строки 9, 10, 14) ----------
 // Память: человек помнит, кто и что сделал. О Сенешале — двигает верность; о другом — отношения двоих.
-export function zapomnit(m: Marka, u: PersonId, kto: PersonId, znak: "dobro" | "obida", chto: string, s: Ref): string {
+export function zapomnit(m: Marka, u: PersonId, kto: PersonId, znak: "dobro" | "obida", chto: string, s: Ref, ves = 1): string {
   if (u === kto) return "";
-  const p = chelovek(m, u), v = znak === "dobro" ? 1 : -1;
-  m.pamyat.push({ u, kto, chto, znak, ves: 1, s, kogda: { ...m.vremya } });
+  const p = chelovek(m, u), v = (znak === "dobro" ? 1 : -1) * ves;
+  m.pamyat.push({ u, kto, chto, znak, ves, s, kogda: { ...m.vremya } });
   if (kto === m.seneschal.kto) {
     if (p.natura) {
       const mem = portretOf(m, u).memory, usil = Math.max(0, 1 + (znak === "dobro" ? mem.dobro : mem.obida) / 2);
@@ -139,6 +139,25 @@ function sdvinutZapas(m: Marka, chto: "khleb" | "seno", dir: 1 | -1, slovo: stri
   m.khozyaystvo[chto] = Math.max(0, bylo + dir * shag);
   return { stroka: 26, text: `${name}: «${slovo}» — ${dir > 0 ? "+" : "−"}${Math.abs(m.khozyaystvo[chto] - bylo)} ${mera}` };
 }
+// Дело о сене до травы (178; ответы автора по И37е): сколько не хватает — по докладу, до ближайшей травы.
+// Купить — у соседей и втридорога: перед травой сено дороже всего; на что серебра нет, то не куплено. Занять у деревни — столько же вернуть с покоса: жетон.
+// Коней на выгон — сено ест одна скотина. Солома и ветки — сена не прибавляется: чего не хватит в конце месяца, то скот недоест и дотянет до травы тощим.
+const ZHETON_SENA = "долг деревне — с покоса";
+function senoDoTravy(m: Marka, kak: NonNullable<CardOutcome["senoDelo"]>, ctx: IskhodCtx, s: Ref): Peremena[] {
+  const kh = m.khozyaystvo, M = B.marka, nado = Math.max(1, Math.ceil(nuzhdaSeychas(m, "seno") - poDokladu(m, "seno")));
+  if (kak === "kupit") {
+    const zaVoz = tsena("seno") * M.senoVtridoroga, n = Math.min(Math.max(M.senoKupitMin, nado), zaVoz > 0 ? Math.floor(kh.serebro / zaVoz) : nado), trata = round1(n * zaVoz);
+    kh.seno += n; kh.serebro = round1(kh.serebro - trata);
+    utochnitSpryatannoe(m);
+    return [{ stroka: 26, text: n > 0 ? `сено: куплено у соседей ${n} воз. за ${monet(trata)} — втридорога` : "сено: купить не на что — казна пуста" }];
+  }
+  if (kak === "zanyat") {
+    kh.seno += nado;
+    return [{ stroka: 26, text: `сено: занято у деревни — +${nado} воз.; вернуть с покоса` }, ...polozhitZheton(m, ZHETON_SENA, ctx, s, undefined, { seno: nado })];
+  }
+  kh.skot = { ...kh.skot, ...(kak === "vygon" ? { vygon: true as const } : { soloma: true as const }) };
+  return [{ stroka: 26, text: kak === "vygon" ? "кони на выгоне до срока: сено — одной скотине" : "скот на соломе и ветках: сена не прибавилось" }];
+}
 export function serebro(m: Marka, v: number, rng: Rng): Peremena {
   const M = B.marka, bolshaya = v <= -2;
   const n = bolshaya ? rng.int(M.bolshayaTrataOt, M.bolshayaTrataDo) : rng.int(M.trataOt, M.trataDo), bylo = m.khozyaystvo.serebro;
@@ -154,7 +173,7 @@ function spryatannoe(m: Marka, o: NonNullable<CardOutcome["spryatannoe"]>, ctx: 
   if (!kem) return { stroka: 26, text: "спрятанное: некому прятать" };
   const imya = chelovek(m, kem).imya;
   // открыть, пустить в паёк или продать можно только то, что спрятано
-  if (o.chto !== "rastyot" && o.chto !== "spisano" && !ego.some((x) => x.skolko > 0)) return { stroka: 26, text: `спрятанного у ${imya} нет: запас по докладу и по правде один` };
+  if (o.chto !== "rastyot" && o.chto !== "spisano" && !ego.some((x) => x.skolko > 0)) return { stroka: 26, text: `спрятанного у ${imyaV(m, kem, "r")} нет: запас по докладу и по правде один` };
   switch (o.chto) {
     case "rastyot": kh.spryatano.push({ chto: "khleb", skolko: Math.min(shag, kh.khleb), kem, s }); return { stroka: 26, text: `${imya} прячет хлеб «на чёрный день»: по докладу его меньше, чем по правде` };
     case "otkryto": return { stroka: 26, text: `спрятанное открыто: ${snyat()} пуд. хлеба вернулись в доклад` };
@@ -198,7 +217,7 @@ export function stupenNiti(nit: ThreadId, step: string): number {
 }
 // Открыть или двинуть нить у человека: ступень по имени; без имени — шаг вверх; «спит», «стоит», «вниз» — как сказано.
 export function dvinutNit(m: Marka, u: PersonId, o: { nit: ThreadId; step?: string; kak?: "spit" | "stoit" | "vniz" }, s: Ref): string {
-  const def = { name: nitName(o.nit), steps: threadDef(o.nit).steps }, imya = chelovek(m, u).imya, est = m.niti.find((n) => n.u === u && n.nit === o.nit), poslednyaya = def.steps.length - 1;
+  const def = { name: nitName(o.nit), steps: threadDef(o.nit).steps }, imya = imyaV(m, u, "r"), est = m.niti.find((n) => n.u === u && n.nit === o.nit), poslednyaya = def.steps.length - 1;
   const kuda = o.step ? stupenNiti(o.nit, o.step) : -1;
   if (!est) {
     if (o.kak) return `нить «${def.name}» у ${imya}: её нет — ${o.kak === "spit" ? "спать" : "стоять"} нечему`;
@@ -221,7 +240,9 @@ function godSroka(m: Marka, pora: Pora): number {
 const ZHETON_PROSITELYA: TokenId = "dolg_seneshalyu";
 // vid — жетон кладёт не карточка, а слой дворов: вид назван прямо (слово Сенешаля уходящему двору, И37е). Жетон просителя (144) зовётся строкой его просьбы —
 // слотом {жетон} события: «долг вдовы — к торгу», «сруб под крышу до снега», — а не общим «условие просителю».
-export function polozhitZheton(m: Marka, imya: string, ctx: Pick<IskhodCtx, "derevnya" | "reshal" | "glavnyy" | "slova">, s: Ref, vid: TokenId | null | undefined = DECK_TOKENS[imya]): Peremena[] {
+// nado — что вернуть к сроку: возы сена, занятые у деревни до покоса (178, И37ж).
+type KomuZheton = Pick<IskhodCtx, "derevnya" | "reshal" | "glavnyy" | "slova">;
+export function polozhitZheton(m: Marka, imya: string, ctx: KomuZheton, s: Ref, vid: TokenId | null | undefined = DECK_TOKENS[imya], nado?: Zheton["nado"]): Peremena[] {
   if (!vid) return [{ stroka: 18, text: `жетон «${imya}»: вида в списке жетонов нет` }];
   const name = (vid === ZHETON_PROSITELYA ? ctx.slova?.[SLOT_ZHETON] : undefined) ?? imya;
   const def = tokenDef(vid), poSlovam = srokIzSlov(name), cherezSezon = GOD[(m.vremya.mesyats - 1 + 3) % MESYATSEV];
@@ -230,7 +251,7 @@ export function polozhitZheton(m: Marka, imya: string, ctx: Pick<IskhodCtx, "der
   const z: Zheton = {
     id: ++m.schyot.zhetony, vid, chto: name, komu, polozhil: ctx.reshal.kto === "igrok" ? "igrok" : "chuzhoe", slovo: def.slovo,
     ...(def.slovo === "chuzhoe" && ctx.glavnyy ? { dolzhnik: ctx.glavnyy } : {}),
-    srok: { god: godSroka(m, pora), pora, ...(kak ? { kak } : {}) }, zakryt: def.zakryt, sryv: def.sryv, sostoyanie: "lezhit", otkuda: s,
+    srok: { god: godSroka(m, pora), pora, ...(kak ? { kak } : {}) }, zakryt: def.zakryt, sryv: def.sryv, sostoyanie: "lezhit", otkuda: s, ...(nado ? { nado } : {}),
   };
   m.zhetony.push(z);
   // жетон со сроком ставит работу в очередь места (40.3, путь 3): «тын к лету», «ямы до снега»
@@ -304,7 +325,7 @@ function vtoroyPomoshchnik(m: Marka, o: NonNullable<CardOutcome["pomoshchnik"]>,
   p.krug = "blizhnie";
   if (o.iz === "rodich") p.chey = khozyain.id;
   razvernut(m, p.id);
-  return { stroka: 11, text: `второй помощник: ${p.polnoe} — при ${khozyain.imya}${kandidat ? "" : " (пришёл в марку)"}` };
+  return { stroka: 11, text: `второй помощник: ${p.polnoe} — при ${imyaV(m, khozyain.id, "p")}${kandidat ? "" : " (пришёл в марку)"}` };
 }
 
 // ---------- применить поля исхода ----------
@@ -321,6 +342,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   if (o.podat) out.push(...vkladVPodat(m, o.podat, Math.max(0, serebroBylo - m.khozyaystvo.serebro) + izKoshelya, s), ...primeritSeychas(m, "podat"));
   if (o.khleb) out.push(zapas(m, "khleb", o.khleb, ctx, s));
   if (o.seno) out.push(zapas(m, "seno", o.seno, ctx, s));
+  if (o.senoDelo) out.push(...senoDoTravy(m, o.senoDelo, ctx, s));
   if (o.dvory) out.push(...dvory(m, o.dvory, ctx, s));
   if (o.slovo) {
     if (o.slovo === "zalog") out.push({ stroka: 19, text: "слово Сенешаля дано под залог" });
@@ -371,7 +393,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     // достаток на ступень: вниз — беда двора, вверх — добро дошло до двора; список идёт от крепкого к бедному
     // пал конь служилого: он пеший до покупки — конных к смотру меньше, и жетон примеряет это сам (И37в2)
     if (o.dostatok.peshiy && p?.kon) { delete p.kon; out.push({ stroka: 6, text: `${p.imya}: конь пал — ${p.zh ? "пешая" : "пеший"}` }, ...primeritSeychas(m, "lyudi_k_smotru")); }
-    if (p?.dvor) { const d = dvorById(m, p.dvor); d.dostatok = DOSTATKI[clamp(DOSTATKI.indexOf(d.dostatok) - o.dostatok.v, 0, DOSTATKI.length - 1)]; out.push({ stroka: 4, text: `двор ${p.imya}: достаток — ${DOSTATOK_NAMES[d.dostatok]}` }); }
+    if (p?.dvor) { const d = dvorById(m, p.dvor); d.dostatok = DOSTATKI[clamp(DOSTATKI.indexOf(d.dostatok) - o.dostatok.v, 0, DOSTATKI.length - 1)]; out.push({ stroka: 4, text: `двор ${imyaV(m, p.id, "r")}: достаток — ${DOSTATOK_NAMES[d.dostatok]}` }); }
   }
   if (o.dolya) { m.mesta[o.dolya.mesto].dolya = o.dolya.chto; out.push({ stroka: 3, text: `место «${o.dolya.mesto}»: ${o.dolya.chto === "svoyo" ? "целиком своё" : "пополам с соседом"}` }); }
   if (o.nabeg) {
@@ -394,7 +416,7 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
     const r = o.ramka;
     if (r.nadzor) {
       const kto = ktoIz(m, r.nadzor.kto, ctx)[0], za = ktoIz(m, r.nadzor.za, ctx)[0];
-      if (kto && za) { m.ramka.nadzor = [...m.ramka.nadzor.filter((x) => x.za !== za), { kto, za, s }].slice(-2); out.push({ stroka: 12, text: `надзор: ${chelovek(m, kto).imya} смотрит за ${chelovek(m, za).imya}` }); }
+      if (kto && za) { m.ramka.nadzor = [...m.ramka.nadzor.filter((x) => x.za !== za), { kto, za, s }].slice(-2); out.push({ stroka: 12, text: `надзор: ${chelovek(m, kto).imya} смотрит за ${imyaV(m, za, "t")}` }); }
     }
     // милость — позвать к своему столу (25.4): до двух человек; позванный помнит добро — верность крепче
     // стол — Сенешаля: без него дело решил хозяин права (И39а) — он отметил человека при людях от себя, и добро помнят ему

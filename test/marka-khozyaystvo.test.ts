@@ -17,7 +17,7 @@ import { startMarka } from "../src/sim/marka/start";
 import { chelovek, cherezMesyatsev, seat, type Marka, type Zheton } from "../src/sim/marka/state";
 import { byloRanshe, zapis, zapisat } from "../src/sim/marka/journal";
 import { primenit } from "../src/sim/marka/outcome";
-import { nuzhda, poDokladu, poKnige, rukiDerevni, rukiZamka, sostoyanieSlovo, tsena, zhetonLezhit } from "../src/sim/marka/derive";
+import { nuzhda, nuzhdaSeychas, poDokladu, poKnige, rukiDerevni, rukiZamka, sostoyanieSlovo, tsena, zhetonLezhit } from "../src/sim/marka/derive";
 import { izKolody, uchest } from "../src/sim/marka/collect";
 import { naStol } from "../src/sim/marka/resolve";
 import {
@@ -1128,13 +1128,44 @@ test("сено (И37е, ошибка «л»): на старте — «вприт
   const leto = startMarka("ледоход");
   leto.khozyaystvo.seno = 0; vMesyats(leto, MESYATS_NOVI);
   assert.deepEqual(epizodSena(leto, rng(), schyot), []);
-  // три первых пути дают сено — по шагу запаса; четвёртый — нет: дотянут ли, как выйдет
-  const shag = Math.max(1, Math.round(nuzhda(m, "seno") * M.zapasShag));
-  for (const [i, v] of card.variants.entries()) {
-    const d = startMarka("ледоход"), bylo = d.khozyaystvo.seno;
-    pole(d, v.outcome);
-    assert.equal(d.khozyaystvo.seno - bylo, i < 3 ? shag : 0, v.text);
+  // четыре пути (И37ж): купить у соседей втридорога, занять у деревни до покоса, коней на выгон, солома и ветки
+  const svezhaya = () => { const d = startMarka("ледоход"); d.khozyaystvo.seno = nuzhda(d, "seno") - 2; return d; };
+  const [kupit, zanyat, vygon, soloma] = card.variants.map((v) => v.outcome), round1 = (x: number): number => Math.round(x * 10) / 10;
+  assert.deepEqual(card.variants.map((v) => v.outcome.senoDelo), ["kupit", "zanyat", "vygon", "soloma"]);
+  // купить: недостающее, не меньше marka.senoKupitMin возов, по цене воза × marka.senoVtridoroga
+  const d1 = svezhaya(), bylo1 = { ...d1.khozyaystvo };
+  pole(d1, kupit);
+  assert.deepEqual([d1.khozyaystvo.seno - bylo1.seno, round1(bylo1.serebro - d1.khozyaystvo.serebro)], [Math.max(M.senoKupitMin, 2), round1(Math.max(M.senoKupitMin, 2) * tsena("seno") * M.senoVtridoroga)]);
+  // занять: сена — сколько не хватает; жетон «долг деревне — с покоса» со сроком в межень и числом возов к возврату
+  const d2 = svezhaya(), bylo2 = d2.khozyaystvo.seno;
+  pole(d2, zanyat, "nizhnyaya");
+  const dolg = d2.zhetony.find((z) => z.chto === "долг деревне — с покоса")!;
+  assert.deepEqual([d2.khozyaystvo.seno - bylo2, dolg.vid, dolg.nado, dolg.srok.pora], [2, "dolg_derevne", { seno: 2 }, "mezhen"]);
+  // выгон: кони сена до травы не едят — нужды меньше, слово о запасе спокойнее; солома: сена не прибавилось
+  const d3 = svezhaya(), nuzhno = nuzhdaSeychas(d3, "seno");
+  pole(d3, vygon);
+  assert.ok(d3.khozyaystvo.skot?.vygon && nuzhdaSeychas(d3, "seno") < nuzhno && d3.khozyaystvo.seno === nuzhda(svezhaya(), "seno") - 2);
+  const d4 = svezhaya();
+  pole(d4, soloma);
+  assert.deepEqual([d4.khozyaystvo.skot, d4.khozyaystvo.seno], [{ soloma: true }, nuzhda(svezhaya(), "seno") - 2]);
+  // сена не хватило — скот к траве тощий; сена нет совсем — падёж; в сев тощий скот снимает со счёта урожая, и запись о скоте стирается
+  const tosh = svezhaya();
+  tosh.khozyaystvo.seno = 1;
+  const kh1 = khozyaystvoMesyatsa(tosh);
+  assert.ok(tosh.khozyaystvo.skot?.toshchiy === "toshchiy" && zapis(tosh, kh1.zapis).izmenilos.some((x) => /сена не хватило/.test(x.text)));
+  const pad = svezhaya();
+  pad.khozyaystvo.seno = 0;
+  assert.ok(zapis(pad, khozyaystvoMesyatsa(pad).zapis).izmenilos.some((x) => /падёж/.test(x.text)) && pad.khozyaystvo.skot?.toshchiy === "padyozh");
+  for (const [d, mera] of [[tosh, M.toshchiySkotUrozhay], [pad, M.padyozhUrozhay]] as const) {
+    const bylo = d.mir.schyotUrozhaya ?? 0;
+    vMesyats(d, GOD.indexOf("sev") + 1);
+    khozyaystvoMesyatsa(d);
+    assert.deepEqual([bylo - (d.mir.schyotUrozhaya ?? 0), d.khozyaystvo.skot], [mera, undefined]);
   }
+  // расход месяца записан — нужда считается со следующего месяца: в последний стойловый месяц слово о сене уже не тревожит
+  const posle = startMarka("ледоход");
+  khozyaystvoMesyatsa(posle);
+  assert.ok(nuzhdaSeychas(posle, "seno") < nuzhda(posle, "seno"));
   // месяц автомата: сено никому не отдано — скот до травы дотянул, дела о сене не было
   const a = startMarka("ледоход");
   provestiMesyats(a, avtomat("ледоход"));

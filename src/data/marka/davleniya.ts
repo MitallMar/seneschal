@@ -140,6 +140,7 @@ export const PROSBY_DVORA: ProsbaDvora[] = [
 ];
 // Слоты текста карточки «Просит»: слова просьбы, строка жетона и — для слоя дворов — причина, что названа.
 export const SLOT_PROSBA = "просьба", SLOT_ZHETON = "жетон", SLOT_PRICHINA = "причина";
+export const SLOT_STARSHIY = "старший", SLOT_RYADOM = "рядом", SLOT_GDE = "где";
 
 // Где двор стоит: у реки его бьёт разлив, на краю — зверь (ответ автора на вопрос И37г1, 6). Доли — ручки marka.dvorURekiDolya и dvorNaKrayuDolya.
 export type GdeDvor = "u_reki" | "na_krayu" | "v_seredine";

@@ -40,11 +40,12 @@ export const SROK_SLOVA: Record<string, Pora> = {
   "смотру": "ledokhod", "ледоходу": "ledokhod", "ледохода": "ledokhod", "севу": "sev", "сева": "sev", "покосу": "mezhen", "покоса": "mezhen", "лету": "mezhen", "лета": "mezhen",
   "нови": "zhatva", "жатве": "zhatva", "жатвы": "zhatva", "торгу": "torg", "торга": "torg", "осени": "torg", "снега": "sanny_put", "снегу": "sanny_put", "зиме": "zima", "зимы": "zima",
 };
-// Срок из слов: предлог даёт «к» или «до», слово за ним — пору. Слов срока нет — null: срок у жетона назван полем или его нет.
+// Срок из слов: предлог даёт «к» или «до», слово за ним — пору; «с покоса» (И37ж) — когда пора прошла: её последний месяц.
+// Слов срока нет — null: срок у жетона назван полем или его нет.
 export function srokIzSlov(text: string): { pora: Pora; kak: SrokKak } | null {
-  for (const m of text.toLowerCase().matchAll(/(?:^|[\s«(])(к|до)\s+(?:первому\s+)?([а-яё]+)/g)) {
+  for (const m of text.toLowerCase().matchAll(/(?:^|[\s«(])(к|до|с)\s+(?:первому\s+)?([а-яё]+)/g)) {
     const pora = SROK_SLOVA[m[2]];
-    if (pora) return { pora, kak: m[1] === "к" ? "k" : "do" };
+    if (pora) return { pora, kak: m[1] === "к" ? "k" : m[1] === "до" ? "do" : "v" };
   }
   return null;
 }

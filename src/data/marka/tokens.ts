@@ -140,6 +140,7 @@ export const DECK_TOKENS: Record<string, TokenId | null> = {
   "люди на гать": "lyudi_na_gat",
   "общий дозор": "obshchiy_dozor",
   "долг деревне к осени": "dolg_derevne",
+  "долг деревне — с покоса": "dolg_derevne",
   "условие просителю": "dolg_seneshalyu",
   "долг к торгу": "rost_zaimodavtsu",
   "обещание деревням": "slovo_derevnyam",

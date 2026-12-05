@@ -106,11 +106,20 @@ export const rukiText = (m: Marka, derevnya: Derevnya): string => STATE_WORDS.ru
 
 // ---------- хозяйство замка ----------
 export const edokiZamka = (m: Marka): Person[] => zdes(m).filter((p) => p.gde === "zamok");
-export const golovZamka = (m: Marka): number => B.marka.koniZamka + B.marka.skotZamka + zdes(m).filter((p) => p.gde === "zamok" && p.kon).length;
+// Коней выгнали на выгон до срока (178, И37ж) — сено ест одна скотина.
+export const golovZamka = (m: Marka): number =>
+  B.marka.skotZamka + (m.khozyaystvo.skot?.vygon ? 0 : B.marka.koniZamka + zdes(m).filter((p) => p.gde === "zamok" && p.kon).length);
 export const raskhod = (m: Marka, chto: "khleb" | "seno"): number => (chto === "khleb" ? edokiZamka(m).length * B.marka.khlebNaEdoka : golovZamka(m) * B.marka.senoNaGolovu);
 // Сколько нужно до нови (хлеб) или до травы (сено): расход в месяц на число месяцев. mesyats — нужда, считая от этого месяца года (прогноз).
 export const nuzhda = (m: Marka, chto: "khleb" | "seno", mesyats = m.vremya.mesyats): number =>
   raskhod(m, chto) * (chto === "khleb" ? mesyatsevDoNovi(m, mesyats) : mesyatsevDoTravy(m, mesyats));
+// Нужда сейчас — до ближайшей травы и ближайшей нови (И37ж): расход этого месяца уже записан — считается со следующего; скот на траве — сена не нужно:
+// в пору выгона слово о сене не тревожит. По ней говорят слово о запасе и ключник несёт дело о сене.
+export function nuzhdaSeychas(m: Marka, chto: "khleb" | "seno"): number {
+  const z = m.khozyaystvo.zapisano, zapisano = !!z && z.god === m.vremya.god && z.mesyats === m.vremya.mesyats, mesyats = ((m.vremya.mesyats - 1 + (zapisano ? 1 : 0)) % MESYATSEV) + 1;
+  if (chto === "seno") return STOYLO.includes(GOD[mesyats - 1]) ? raskhod(m, chto) * mesyatsevDoTravy(m, mesyats) : 0;
+  return raskhod(m, chto) * mesyatsevDoNovi(m, mesyats);
+}
 const spryatano = (m: Marka, chto: Zapas, kto: (s: Spryatano) => boolean): number => m.khozyaystvo.spryatano.filter((s) => s.chto === chto && kto(s)).reduce((a, s) => a + s.skolko, 0);
 // Запас по докладу — правда минус то, что спрятали от Сенешаля; по книге — минус и то, о чём умолчал он сам.
 export const poDokladu = (m: Marka, chto: Zapas): number => m.khozyaystvo[chto] - spryatano(m, chto, (s) => s.kem !== m.seneschal.kto);
@@ -121,7 +130,7 @@ export function zapasSlovo(m: Marka, chto: "khleb" | "seno", dokladom = false): 
 }
 // То же слово для названного запаса: каким его назвал ключник (И37г1).
 export function slovoPoZapasu(m: Marka, chto: "khleb" | "seno", est: number): number {
-  const nado = nuzhda(m, chto), dolya = nado > 0 ? est / nado : Infinity;
+  const nado = nuzhdaSeychas(m, chto), dolya = nado > 0 ? est / nado : Infinity;
   return dolya >= B.marka.slovoKhvatit ? 0 : dolya >= B.marka.slovoVprityk ? 1 : 2;
 }
 export const zapasText = (m: Marka, chto: "khleb" | "seno", dokladom = false): string => STATE_WORDS.zapas[zapasSlovo(m, chto, dokladom)];

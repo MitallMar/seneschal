@@ -23,7 +23,7 @@ import { portretOf } from "./people";
 import { traitVis } from "../portrait";
 import { dostavit, neTusklee, polozhit, sdvinutYasnost, ukhoNaSluzhbe, uUkha, uslyshat, zapisO } from "./sledy";
 import { postavit } from "./cast";
-import { ktoSlovo, poRodu, sTekstom, type Sobytie } from "./events";
+import { imyaV, ktoSlovo, poRodu, sTekstom, type Sobytie } from "./events";
 import type { GdeSeneshal } from "./collect";
 import type { IskhodCtx } from "./outcome";
 
@@ -126,7 +126,7 @@ export function dogadatsya(m: Marka): Dogadka[] {
 // Догадка «за ним кто-то стоит»: ссылка раскрытой цепочки наружу — к силе, лицу лиха, чужой нити — открывается не целиком (16.2).
 function zaKemTo(m: Marka, o: PersonId, s: Ref, sled?: number): Dogadka | undefined {
   if (o === m.seneschal.kto || m.zapisi.dogadki.some((d) => d.o === o && d.zaKem)) return undefined;
-  const d: Dogadka = { id: ++m.schyot.dogadki, o, sledy: sled ? [sled] : [], text: `за ${ktoSlovo(m, o)} кто-то стоит`, kogda: { ...m.vremya }, stupen: 1, zaKem: s };
+  const d: Dogadka = { id: ++m.schyot.dogadki, o, sledy: sled ? [sled] : [], text: `за ${imyaV(m, o, "t")} кто-то стоит`, kogda: { ...m.vremya }, stupen: 1, zaKem: s };
   m.zapisi.dogadki.push(d);
   return d;
 }
@@ -305,7 +305,7 @@ export function uznat(m: Marka, z: CardKnow, ctx: IskhodCtx, s: Ref): Peremena[]
     const out: Peremena[] = [{ stroka: 23, text: sledy.length ? `${chelovek(m, ukho).imya} ${poRodu(m, ukho, "рассказал", "рассказала")}: следов — ${sledy.length}` : `${chelovek(m, ukho).imya}: сказать нечего` }];
     if (z.prismotr && u && za) {
       if (zaSvoimi(m, ukho, za)) out.push({ stroka: 13, text: `${chelovek(m, ukho).imya} за своими следить не ${poRodu(m, ukho, "стал", "стала")}: совесть не велит` });
-      else { u.smotrit = { za, do: cherezMesyatsev(m.vremya, M.prismotrMesyatsev), s }; out.push({ stroka: 13, text: `${chelovek(m, ukho).imya} присматривает за ${ktoSlovo(m, za)}` }); }
+      else { u.smotrit = { za, do: cherezMesyatsev(m.vremya, M.prismotrMesyatsev), s }; out.push({ stroka: 13, text: `${chelovek(m, ukho).imya} присматривает за ${imyaV(m, za, "t")}` }); }
     }
     return out;
   }
@@ -319,7 +319,7 @@ export function uznat(m: Marka, z: CardKnow, ctx: IskhodCtx, s: Ref): Peremena[]
     const sledy = vZapisyakh(m).filter((x) => x.o === o && !neTusklee(x.yasnost, "yasno"));
     for (const x of sledy) x.yasnost = sdvinutYasnost(x.yasnost, 2);
     zapis(m, s).metki.push("узнали");
-    return [{ stroka: 23, text: `следы о ${ktoSlovo(m, o)} стали ясными: ${sledy.length}; ${poRodu(m, o, "он", "она")} знает, что под подозрением` }];
+    return [{ stroka: 23, text: `следы о ${imyaV(m, o, "p")} стали ясными: ${sledy.length}; ${poRodu(m, o, "он", "она")} знает, что под подозрением` }];
   }
   if (!otkrylos()) return neOtkrylos();
   const svoy = z.kanal === "ushi" ? m.ushi.find((u) => ukhoNaSluzhbe(m, u))?.kto : undefined;
@@ -339,7 +339,7 @@ export function kryuchok(m: Marka, o: PersonId): Peremena | null {
   if (!n) return null;
   n.idyot = false; n.kryuchok = true;
   if (!n.znayut.includes(m.seneschal.kto)) n.znayut.push(m.seneschal.kto);
-  return { stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, o).imya} спит: крючок` };
+  return { stroka: 20, text: `нить «${nitName(n.nit)}» у ${imyaV(m, o, "r")} спит: крючок` };
 }
 
 // ---------- предвестие (19.1): только счёт ----------
