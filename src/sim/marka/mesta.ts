@@ -19,6 +19,7 @@ import {
   DEKAD, OTREZKOV, chelovek, cherezDekad, cherezMesyatsev, schyotKogda, seat, seatOf, zdes, type Kogda, type Marka, type PersonId, type Rabota, type Ref, type Ukrytie,
 } from "./state";
 import { byloRanshe, zapisat } from "./journal";
+import { VID_STYK } from "./cast";
 import { estZhrets, poDokladu, poraSeychas, rukiDerevni, rukiZamka, zhetonLezhit } from "./derive";
 import { osveshcheno, pocherk, vedushchiy } from "./dokhod";
 import { prismotr } from "./ask";
@@ -318,6 +319,8 @@ function bedaPogody(m: Marka, rng: Rng): Ref[] {
       const n = zapisat(m, {
         chto: { rod: "bez_kartochki", vid: VID_BEDA }, text: `беда: ${slovo} — ${mestoName(def.id)} (${pogoda!.text})`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: def.id,
         metki: ["беда", slovo, ...(MESTA_ISPYTANIYA.includes(def.id) ? [UDAR_PO_ISPYTANIYU] : [])],
+        // причина — погода месяца: она стоит в заставке (И38а)
+        izZa: byloRanshe(m, { vid: VID_STYK }).slice(-1).map((z) => z.n),
       }), t = sdvinutStupen(m, def.id, -1, n);
       if (t) m.zhurnal.at(-1)!.izmenilos.push({ stroka: 3, text: t });
       m.mir.bedy.push({ text: slovo, kogda: { ...m.vremya }, do: { ...cherezMesyatsev(m.vremya, M.vestMesyatsev), dekada: DEKAD, otrezok: OTREZKOV }, s: n });

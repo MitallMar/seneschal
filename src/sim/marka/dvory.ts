@@ -11,7 +11,7 @@ import { DEREVNI, DEREVNYA_NAMES, DVOR_LET, ORIGIN_SEMYI, SSUDA, type Derevnya }
 import { FAME_PRISHLYE } from "../../data/marka/sides";
 import { VOICE_REASONS } from "../../data/marka/voices";
 import {
-  BEDA_DEREVNI, FON_SLOVA, PRICHINY_UKHODA, PROSBY_DVORA, SLAVA_POVODY, UKHOD_CHASTYU, VOLNA_KARTOCHKA, VOLNA_ORIGINS, VOLNA_SLOT, VOLNY, type ProsbaDvora,
+  BEDA_DEREVNI, DOLG_V_NEDOROD, FON_SLOVA, PRICHINY_UKHODA, PROSBY_DVORA, SLAVA_POVODY, UKHOD_CHASTYU, VOLNA_KARTOCHKA, VOLNA_ORIGINS, VOLNA_SLOT, VOLNY, type ProsbaDvora,
 } from "../../data/marka/davleniya";
 import type { TokenId } from "../../data/marka/tokens";
 import { STATE_WORDS } from "../../data/conditions";
@@ -33,7 +33,7 @@ import { postavit } from "./cast";
 import type { GdeSeneshal } from "./collect";
 import { imyaV, type Sobytie } from "./events";
 import type { Gira } from "./weigh";
-import { polozhit, sledMesta } from "./sledy";
+import { polozhit, sledMesta, zapisPoNiti } from "./sledy";
 import { SIDE_NAMES, doverie, slavaHod } from "./storony";
 import { METKA_GOLOD, VID_KHOZYAYSTVO, type KhronikaKhozyaystva } from "./khozyaystvo";
 import { NEDOSTAYOT_ZHALOVANYE } from "./mesta";
@@ -182,12 +182,14 @@ export function nitiDvorovNaStarte(m: Marka): void {
 }
 
 // ---------- уход: целиком или частью (naselenie.md, 1.3–1.4) ----------
+// Из-за чего ушли (И38а): запись, с которой двор заговорил об уходе, — на ней лежит след «собирается уйти» (доклад старосты или молва деревни).
+const izZaUkhoda = (m: Marka, glava?: Person): Ref[] => { const n = glava ? zapisPoNiti(m, glava.id, NIT_UYTI) : undefined; return n ? [n] : []; };
 function ukhodTselikom(m: Marka, d: Dvor, prichiny: PrichinaDvora[]): Ref {
   const glava = d.glava ? chelovek(m, d.glava) : undefined, imya = glava?.polnoe ?? "двор", gde = DEREVNYA_NAMES[d.derevnya];
   const n = zapisat(m, {
     chto: { rod: "bez_kartochki", vid: VID_DVOR_USHYOL }, text: `двор ушёл: ${imya}, ${gde} — ${prichinyFrazoy(prichiny)}`, ...(glava ? { kto: { "глава": [glava.id] } } : {}),
     reshal: glava ? { kto: "chelovek", id: glava.id } : { kto: "nikto" }, vidimost: "na_vidu", gde: d.derevnya, metki: [METKA_DVOR_USHYOL, UDAR_PO_ISPYTANIYU, ...prichiny.map((p) => p.id)],
-    izmenilos: [{ stroka: 4, text: `двор ушёл: ${imya}, ${gde}; изба пуста — осталась владетелю` }],
+    izmenilos: [{ stroka: 4, text: `двор ушёл: ${imya}, ${gde}; изба пуста — осталась владетелю` }], izZa: izZaUkhoda(m, glava),
   });
   dvorUkhodit(m, d);
   sledMesta(m, d.derevnya, `пустой двор с заколоченной дверью: ${imya}`, n);
@@ -202,6 +204,7 @@ function ukhodChastyu(m: Marka, d: Dvor, p: Person, prichiny: PrichinaDvora[]): 
     chto: { rod: "bez_kartochki", vid: VID_DVOR_CHASTYU }, text: `двор ${glava ? imyaV(m, glava.id, "r") : ""} слабеет: ${p.imya} ${kak}; причина — ${prichinyFrazoy(prichiny)}`,
     kto: { "ушёл": [p.id], ...(glava ? { "глава": [glava.id] } : {}) }, reshal: glava ? { kto: "chelovek", id: glava.id } : { kto: "nikto" }, vidimost: "na_vidu", gde: d.derevnya,
     metki: ["ушёл из двора", ...prichiny.map((x) => x.id)], izmenilos: [{ stroka: 4, text: `двор ${glava ? imyaV(m, glava.id, "r") : d.id}: рук меньше — ${p.imya} ${p.zh ? "ушла" : "ушёл"}; двор стоит` }],
+    izZa: izZaUkhoda(m, glava),
   });
   ubyl(m, p.id, "ushyol");
   // двор остался и по-прежнему собирается: срок до ухода пошёл заново
@@ -220,10 +223,17 @@ function dostatokOtUrozhaya(m: Marka, rng: Rng): Ref | null {
   if (!dvory.length) return null;
   for (const d of dvory) d.dostatok = DOSTATKI[clamp(DOSTATKI.indexOf(d.dostatok) + (dobryy ? -1 : 1), 0, DOSTATKI.length - 1)];
   const imena = dvory.map((d) => `${d.glava ? chelovek(m, d.glava).imya : d.id} — ${DOSTATOK_NAMES[d.dostatok]}`).join(", ");
-  return zapisat(m, {
+  const n = zapisat(m, {
     chto: { rod: "bez_kartochki", vid: VID_DOSTATOK }, text: dobryy ? `добрый урожай: дворов поднялось — ${dvory.length}` : `недород: дворов обеднело — ${dvory.length}`, reshal: { kto: "nikto" },
     vidimost: "na_vidu", metki: ["достаток", dobryy ? "добрый урожай" : "недород"], izmenilos: [{ stroka: 4, text: `достаток дворов: ${imena}` }],
   });
+  // недород и долг (И38а): двору, что должен, отдавать теперь нечем — в деревне об этом говорят, а заимодавец жалуется. След ждёт у носителя: его ещё надо взять
+  if (!dobryy) for (const d of zhilyeDvory(m).filter((x) => x.dolgi.length > 0 && !!x.glava)) {
+    const dolg = d.dolgi[0], glava = chelovek(m, d.glava!);
+    polozhit(m, { zapis: n, yasnost: "zametno", text: `${glava.polnoe} ${DOLG_V_NEDOROD.replace("{долг}", dolg.chto)}`, istochnik: "davlenie",
+      o: glava.id, mesto: d.derevnya, lyudi: [glava.id, dolg.komu], nositel: dolg.komu }, ["molva", "zhaloba"]);
+  }
+  return n;
 }
 // Беда погоды бьёт деревню по дворам (ответ автора на вопрос И37г1, 6): разлив — дворы у реки; ступени деревня не теряет.
 function bedaDvorov(m: Marka, rng: Rng): Ref[] {

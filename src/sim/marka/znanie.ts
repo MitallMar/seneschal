@@ -9,13 +9,14 @@ import { threadDef } from "../../data/threads";
 import { THREADS } from "../../data/portrait";
 import { FORCES } from "../../data/forces";
 import { CHELYAD } from "../../data/marka/people";
+import { PROSIT_KARTOCHKA } from "../../data/marka/niti";
 import { MESTA_ISPYTANIYA } from "../../data/marka/places";
 import { DECK_TOKENS, ZHETONY_ISPYTANIYA, type TokenId } from "../../data/marka/tokens";
-import { KARTOCHKI_SLEDA, type MolvaMesto } from "../../data/marka/znanie";
+import { KARTOCHKI_SLEDA, UDAR_SCHYOT, UDAR_SLUCHAY, type MolvaMesto } from "../../data/marka/znanie";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import {
-  ZNAKOMSTVA, chelovek, cherezMesyatsev, nitiOf, schyotKogda, seatOf, zhiv, znakomstvo, type Dogadka, type Marka, type Nit, type PersonId, type Ref, type Sled,
+  MESYATSEV, ZNAKOMSTVA, chelovek, cherezMesyatsev, nitiOf, schyotKogda, seatOf, zhiv, znakomstvo, type Dogadka, type Marka, type Nit, type PersonId, type Ref, type Sled,
   type Zapis, type Znakomstvo,
 } from "./state";
 import { tsepochka, zaMesyats, zapis, zapisat } from "./journal";
@@ -351,15 +352,54 @@ export function udar(o: OutcomeFields): string | undefined {
   if ((o.dvory ?? 0) < 0 || zheton === "sorvan" || zheton === "ugroza" || mesto < 0 || (o.kon?.v ?? 0) < 0) return UDAR_PO_ISPYTANIYU;
   return o.slovo === -1 || o.shkala?.some((x) => (x.scale === "podozrenie" && x.v > 0) || (x.scale === "raspolozhenie" && x.v < 0)) ? UDAR_PO_SENESHALYU : undefined;
 }
+// Род удара (И38а; ответ автора по И38, 2). «Случай» — жребий без причины в людях: карточка из списка UDAR_SLUCHAY или её отложенный исход; предвестие ему
+// не нужно. «Счёт» — удар записью жетона: срок вышел, а на уплату или к смотру не хватило; его предупреждение — помета жетона «впритык» или «под угрозой»,
+// что была на виду раньше. «Люди и место» — всё прочее: здесь причина должна оставить след у носителя заранее.
+export type RodUdara = "sluchay" | "schyot" | "lyudi";
+export const RODY_UDARA: { id: RodUdara; name: string }[] = [{ id: "lyudi", name: "люди и место" }, { id: "schyot", name: "счёт" }, { id: "sluchay", name: "случай" }];
+const VID_UKHOD = "dvor_ushyol", NIT_UKHODA: ThreadId = "uyti";
+const kartochkaZapisi = (z: Zapis): string | undefined => (z.chto.rod === "kartochka" ? z.chto.card : undefined);
+function rodUdara(m: Marka, z: Zapis, tsep: Zapis[]): RodUdara {
+  if ((z.chto.rod === "bez_kartochki" && z.chto.vid === "zheton") || UDAR_SCHYOT[kartochkaZapisi(z) ?? ""]) return "schyot";
+  const card = kartochkaZapisi(z) ?? (z.chto.rod === "bez_kartochki" && z.chto.vid === "otlozhennoe" ? tsep.map(kartochkaZapisi).find((x) => !!x) : undefined);
+  return card && UDAR_SLUCHAY.includes(card) ? "sluchay" : "lyudi";
+}
+// Помета жетона, что была на виду раньше удара: «впритык» или «под угрозой» — своей записью жетона или строкой исхода карточки. Возвращает первую такую запись.
+const POMETY = [" впритык", " под угрозой", " — впритык", " — под угрозой"];
+function pometaZhetona(m: Marka, z: Zapis): Zapis | undefined {
+  const chto = UDAR_SCHYOT[kartochkaZapisi(z) ?? ""] ?? z.metki[1], oNyom = (t?: string): boolean => !!t && POMETY.some((p) => t.includes(`жетон «${chto}»${p}`));
+  return m.zhurnal.find((x) => x.n < z.n && schyotKogda(x.kogda) < schyotKogda(z.kogda) && x.vidimost === "na_vidu" && (oNyom(x.text) || x.izmenilos.some((y) => oNyom(y.text))));
+}
 // Какая доля ударов месяца пришла после хотя бы одного дошедшего следа причины: следа записи из цепочки «из-за чего» или нити человека из дела.
-export interface Predvestie { udarov: number; sPrichinoy: number; posleSleda: number; stroki: { zapis: Ref; chto: string; prichin: number; sled?: number }[] }
+// У каждого удара — род; lyog — след причины лёг у носителя раньше удара (дошёл ли — другой вопрос); sled — дошёл до Сенешаля раньше удара;
+// sam — удар есть решение самого Сенешаля: карточка была перед ним. У «счёта» — pometa: помета жетона была на виду раньше, и за сколько месяцев до удара.
+// Молва о решении Сенешаля следом причины не считается: ему её не доставляют.
+// prosil — с тем же делом человек сам приходил к Сенешалю («Просит»): предупреждён в лицо, следа не нужно.
+// naVidu — причина сама была на виду раньше удара: запись цепочки, видная всем, — погода и натиск в заставке месяца, недород, беда.
+export interface StrokaPredvestiya { zapis: Ref; chto: string; rod: RodUdara; prichin: number; lyog?: number; sled?: number; sam?: true; prosil?: true; naVidu?: true; pometa?: { zaMesyatsev: number } }
+export interface Predvestie { udarov: number; sPrichinoy: number; posleSleda: number; stroki: StrokaPredvestiya[] }
 export function predvestie(m: Marka, god: number, mesyats: number): Predvestie {
-  const stroki = zaMesyats(m, god, mesyats).filter((z) => z.metki.includes(UDAR_PO_ISPYTANIYU) || z.metki.includes(UDAR_PO_SENESHALYU)).map((z) => {
-    const prichiny = tsepochka(m, z.n).filter((x) => x.n !== z.n && x.n > 1).map((x) => x.n), lyudi = Object.values(z.kto).flat();
+  const stroki = zaMesyats(m, god, mesyats).filter((z) => z.metki.includes(UDAR_PO_ISPYTANIYU) || z.metki.includes(UDAR_PO_SENESHALYU)).map((z): StrokaPredvestiya => {
+    const tsep = tsepochka(m, z.n).filter((x) => x.n !== z.n && x.n > 1), prichiny = tsep.map((x) => x.n), lyudi = Object.values(z.kto).flat(), rod = rodUdara(m, z, tsep);
     // причина без записи журнала — нить из предыстории: карточка удара — её ступень
-    const nit = z.chto.rod === "kartochka" ? cardById(z.chto.card).thread?.nit : undefined, sNityu = !!nit && m.niti.some((n) => lyudi.includes(n.u) && n.nit === nit);
-    const sled = m.sledy.find((s) => !!s.doshyol && schyotKogda(s.doshyol) < schyotKogda(z.kogda) && (prichiny.includes(s.zapis) || (!!s.nit && lyudi.includes(s.nit.u) && s.nit.nit === nit)));
-    return { zapis: z.n, chto: z.metki.includes(UDAR_PO_ISPYTANIYU) ? UDAR_PO_ISPYTANIYU : UDAR_PO_SENESHALYU, prichin: prichiny.length + (sNityu ? 1 : 0), ...(sled ? { sled: sled.id } : {}) };
+    // двор ушёл без карточки — развязка нити «уйти» его главы
+    const nit = z.chto.rod === "kartochka" ? cardById(z.chto.card).thread?.nit : z.chto.rod === "bez_kartochki" && z.chto.vid === VID_UKHOD ? NIT_UKHODA : undefined, sNityu = !!nit && m.niti.some((n) => lyudi.includes(n.u) && n.nit === nit);
+    // след о нити человека лежит на общей записи слоя (сводка дворов месяца — «собирается уйти»): он о причине, только если нить — человека из дела
+    const oZapisi = (s: Sled): boolean => prichiny.includes(s.zapis) && (!s.nit || !lyudi.length || lyudi.includes(s.nit.u));
+    const oPrichine = (s: Sled): boolean => s.istochnik !== "reshenie" && schyotKogda(s.kogda) < schyotKogda(z.kogda) && (oZapisi(s) || (!!s.nit && lyudi.includes(s.nit.u) && s.nit.nit === nit));
+    const lyog = m.sledy.find((s) => oPrichine(s) && (!!s.nositel.kto || !!s.nositel.mesto));
+    const sled = m.sledy.find((s) => !!s.doshyol && schyotKogda(s.doshyol) < schyotKogda(z.kogda) && (oZapisi(s) || (!!s.nit && lyudi.includes(s.nit.u) && s.nit.nit === nit)));
+    // с тем же человек сам приходил к Сенешалю: «Просит» была перед ним раньше удара
+    const prosil = !!nit && m.zhurnal.some((x) => x.n < z.n && kartochkaZapisi(x) === PROSIT_KARTOCHKA && x.reshal.kto === "igrok" && !!x.kto["проситель"]?.some((id) => m.niti.some((n) => n.u === id && n.nit === nit && lyudi.includes(id))));
+    const sam = z.reshal.kto === "igrok" || (z.chto.rod === "bez_kartochki" && z.chto.vid === "otlozhennoe" && z.izZa.length > 0 && zapis(m, z.izZa[0]).reshal.kto === "igrok");
+    const pometa = rod === "schyot" ? pometaZhetona(m, z) : undefined;
+    // заставку месяца читают раньше, чем месяц идёт: она «раньше» и для первого отрезка
+    const naVidu = tsep.some((x) => x.vidimost === "na_vidu" && (schyotKogda(x.kogda) < schyotKogda(z.kogda) || (x.chto.rod === "bez_kartochki" && x.chto.vid === "styk_mesyatsev")));
+    return {
+      zapis: z.n, chto: z.metki.includes(UDAR_PO_ISPYTANIYU) ? UDAR_PO_ISPYTANIYU : UDAR_PO_SENESHALYU, rod, prichin: prichiny.length + (sNityu ? 1 : 0),
+      ...(lyog ? { lyog: lyog.id } : {}), ...(sled ? { sled: sled.id } : {}), ...(sam ? { sam: true as const } : {}), ...(prosil ? { prosil: true as const } : {}), ...(naVidu ? { naVidu: true as const } : {}),
+      ...(pometa ? { pometa: { zaMesyatsev: (z.kogda.god - pometa.kogda.god) * MESYATSEV + z.kogda.mesyats - pometa.kogda.mesyats } } : {}),
+    };
   });
-  return { udarov: stroki.length, sPrichinoy: stroki.filter((x) => x.prichin > 0).length, posleSleda: stroki.filter((x) => x.sled !== undefined).length, stroki };
+  return { udarov: stroki.length, sPrichinoy: stroki.filter((x) => x.prichin > 0).length, posleSleda: stroki.filter((x) => x.sled !== undefined || x.prosil).length, stroki };
 }

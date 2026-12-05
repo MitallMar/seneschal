@@ -141,11 +141,15 @@ const starshiyVospitannik = (m: Marka): PersonId | undefined =>
 // Гиря «дело идёт» (ответ автора на вопрос И37а, 8): автомат стоит на месте игрока, а игрок обычно играет на испытание. К весам натуры прибавляется вторая гиря:
 // за вариант, чей исход двигает веху испытания — двор садится, жетон испытания цел или закрыт, замок или часовня крепнут; против варианта, после которого веха падает
 // или ничего не меняется, кроме чьей-то обиды («отказать», «отложить», «уйти спать»). Вариант, который дело решает, а вех не трогает, гири не получает. Вес гири — ручка marka.avtomatDeloIdyot.
-export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
+// Ничего не меняется: исход пуст, в нём одна обида или одно «придёт снова» — отложенный исход без перемен: «отказать», «отложить», «уйти спать».
+export function nichegoNeMenyaetsya(v: CardVariant): boolean {
   const o = v.outcome, polya = Object.keys(o).filter((k) => k !== "text" && k !== "faktura");
-  // ничего не меняется: исход пуст, в нём одна обида или одно «придёт снова» — отложенный исход без перемен: «отказать», «отложить», «уйти спать»
   const pustoe = (k: string): boolean => (k === "otnosheniya" && o.otnosheniya!.every((r) => r.v < 0)) || (k === "otlozhen" && o.otlozhen!.every((d) => !d.pole && !d.vetvi && !d.card));
-  if (polya.every(pustoe)) return -1;
+  return polya.every(pustoe);
+}
+export function deloIdyot(v: CardVariant): 1 | 0 | -1 {
+  const o = v.outcome;
+  if (nichegoNeMenyaetsya(v)) return -1;
   const zheton = o.zhetonHod && ZHETONY_ISPYTANIYA.includes(DECK_TOKENS[o.zhetonHod.zheton] as TokenId) ? o.zhetonHod.chto : undefined;
   const mesto = (o.mesto && MESTA_ISPYTANIYA.includes(o.mesto.mesto) ? o.mesto.v : 0) + (o.ukrytie?.derevnya === "zamok" ? o.ukrytie.v : 0);
   // конь к смотру — недостающее жетону испытания: есть — веха вперёд, не стало — назад (И37в2)
@@ -342,6 +346,25 @@ export function rabotyAvtomata(m: Marka, mesta?: DeckPlace[], manera: Manera = "
     if ((!mesta || mesta.includes(d)) && tynNuzhen(m, d) && !nelzyaVelet(m, x) && uplataSTratoy(m, smeta(m, RABOTA_TYN))) { out.push({ ...x, ves: 2 }); break; }
   }
   return out.sort((a, b) => b.ves - a.ves).slice(0, 1).map(({ ves: _ves, ...x }) => x);
+}
+
+// Что стоит между маркой и вехой «храм и жрец» сегодня — мерка прогона (И38а): то же, на что смотрит rabotyAvtomata у часовни, словом. Движок её не читает.
+export const KHRAM_VSTAL = "веха стоит", KHRAM_NE_USPET = "к приговору уже не успеть";
+const MESTO_KHRAMA: DeckPlace = "chasovnya", STOIT_SLOVA: Record<string, string> = { "нет серебра": "работа велена: казне не хватило серебра", "нет рук": "работа велена: не хватило рук", "не сезон": "работа велена: не сезон" };
+export function prepyatstvieKhrama(m: Marka): string {
+  const st = m.mesta[MESTO_KHRAMA], krepko = st.stupen === PLACE_STEPS.at(-1)!.id;
+  if (krepko && estZhrets(m)) return KHRAM_VSTAL;
+  if (!estZhrets(m)) return "нет жреца";
+  const r = st.raboty[0];
+  if (r) return r.stoit ? (STOIT_SLOVA[r.stoit] ?? `работа велена: ${r.stoit}`) : r.nachata ? "работа идёт" : "работа велена: стоит в очереди";
+  const def = rabotaMesta(m, MESTO_KHRAMA, PLACE_STEPS.findIndex((s) => s.id === st.stupen) < PLACE_STEPS.findIndex((s) => s.id === "ispravno"));
+  if (!def) return "велеть нечего";
+  if (vekhaOpozdala(m, def)) return KHRAM_NE_USPET;
+  const svoyo = smeta(m, def.id) - kaznaNaVekhu(m, smeta(m, def.id));
+  if (svoyo <= 0) return "казна тянет — велена другая работа";
+  if (!vekhaNeZhdyot(m, def)) return "казна смету не тянет: кошель ждёт последнего срока";
+  if (svoyo > m.koshel) return "не хватило серебра: ни казны, ни кошеля";
+  return m.koshel - svoyo < koshelOstrogu(m) ? "не хватило серебра: кошель — острогу" : "кошель тянет — велена другая работа";
 }
 
 // ---------- Сенешаль-автомат на собрании (И37в) ----------

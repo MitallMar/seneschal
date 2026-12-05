@@ -462,7 +462,6 @@ function znanieVKontse(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, shag: Shag
     for (const cherta of z.otkryto.slice(Number(otkryto))) zn.lyudi.push(`${ktoSlovo(m, id)} — открылось: «${cherta}»`);
   }
   zn.raskryto = m.zhurnal.filter((z) => z.kogda.god === khr.god && z.kogda.mesyats === khr.mesyats && z.chto.rod === "bez_kartochki" && z.chto.vid === "raskrytie").map((z) => z.n);
-  zn.predvestie = predvestie(m, khr.god, khr.mesyats);
   zn.uUshey = m.ushi.reduce((n, u) => n + uUkha(m, u.kto).length, 0);
 }
 function konets(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, lyudiBylo: Map<string, string>, schyot: { n: number }): void {
@@ -516,6 +515,8 @@ function konets(m: Marka, igrok: Igrok, khr: KhronikaMesyatsa, lyudiBylo: Map<st
   khr.vKontse.push(...sgnilo(m, pomnitSeneshalyu(m)));
   // дворы (4.5, пункт 5): причины и слова, кто собирался и ушёл, достаток, волна; после стола — решения месяца уже лежат на весах глав
   khr.dvory = dvoryVKontse(m, ryad(m, "дворы"));
+  // предвестие считается последним: удар конца месяца — двор ушёл — тоже удар (И38а)
+  khr.znanie.predvestie = predvestie(m, khr.god, khr.mesyats);
   khr.zhdutStola = m.stol.length;
   const b = m.ritm.mesyats;
   const text = `итог месяца: скрытых событий ${b.skrytykh}, эпизодов в окне ${b.epizodov}, выбрано ${b.vybrano}, следов дошло ${b.doshlo}, дел легло на стол ${b.naStole}, ждут стола ${m.stol.length}`;

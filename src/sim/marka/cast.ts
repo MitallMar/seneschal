@@ -11,7 +11,8 @@ import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { strengthWord } from "../portrait";
 import { chelovek, nitiOf, paraKey, poraOf, schyotKogda, seatOf, helperOf, zhiv, type Marka, type Person, type PersonId, type Ref } from "./state";
-import { poslednyaya } from "./journal";
+import { byloRanshe, poslednyaya } from "./journal";
+import { zapisPoNiti } from "./sledy";
 import { estCherta, razvernut, rodstvo, vesy } from "./people";
 import { naRoli, type RoleCtx } from "./roles";
 import { povod, type AskCtx } from "./ask";
@@ -61,6 +62,10 @@ const mesyatsevS = (m: Marka, k?: { god: number; mesyats: number; dekada: number
   (k ? Math.floor((schyotKogda(m.vremya) - schyotKogda(k)) / 9) : B.marka.vesDavnoMesyatsev);
 
 // Из-за чего событие (svyazi.md, 5): записи, без которых повод бы не сошёлся, — память обиды или добра между ролями, прежняя карточка, запись, где открыта нить.
+// Запись заставки месяца и слово, которым в ней назван рост натиска кромки (kromka.ts): по ним событие находит причину своего повода.
+export const VID_STYK = "styk_mesyatsev", NATISK_RASTYOT = "натиск растёт";
+// Глава двора, где живёт человек: о нём след «собирается уйти».
+const glavaDvora = (m: Marka, id: PersonId): PersonId | undefined => { const d = chelovek(m, id).dvor; return d ? m.dvory.find((x) => x.id === d)?.glava : undefined; };
 function prichiny(m: Marka, card: DeckCard, roli: Record<string, PersonId[]>, pozvana?: Ref): Ref[] {
   const out: Ref[] = pozvana ? [pozvana] : [];
   for (const c of flatConds(card.usl)) {
@@ -72,6 +77,15 @@ function prichiny(m: Marka, card: DeckCard, roli: Record<string, PersonId[]>, po
     }
     if (c.rod === "bylo" && c.chto === "kartochka" && c.card) { const z = poslednyaya(m, { card: c.card }); if (z) out.push(z.n); }
     if (c.rod === "nit") for (const n of m.niti) if (lyudi.includes(n.u) && (!c.nit || n.nit === c.nit) && n.otkuda.s) out.push(n.otkuda.s);
+    // повод с записью в журнале — причина дела (И38а): двор собирается уйти — запись, с которой он заговорил об уходе; погода — заставка месяца;
+    // натиск кромки — заставка, где он вырос, и запись свежих следов у села; «после худого лета» — запись недорода
+    if (c.rod === "dvor" && c.chto === "sobiraetsya_uyti") for (const id of lyudi) { const g = glavaDvora(m, id), n = g ? zapisPoNiti(m, g, "uyti") : undefined; if (n) out.push(n); }
+    if (c.rod === "mir" && c.chto === "pogoda") { const z = poslednyaya(m, { vid: VID_STYK }); if (z) out.push(z.n); }
+    if (c.rod === "kromka" && !c.net) {
+      const vyros = m.zhurnal.filter((z) => z.chto.rod === "bez_kartochki" && z.chto.vid === VID_STYK && z.izmenilos.some((x) => x.text.includes(NATISK_RASTYOT))).at(-1);
+      out.push(...m.kromka.zver.map((x) => x.s).filter((x): x is Ref => !!x), ...(vyros ? [vyros.n] : []));
+    }
+    if (c.rod === "khozyaystvo" && c.chto === "urozhay" && c.slovo === "худой") { const n = byloRanshe(m, { vid: "dostatok", metka: "недород" }).at(-1)?.n; if (n) out.push(n); }
   }
   return [...new Set(out)].filter((r) => r > 1).slice(0, 3);
 }

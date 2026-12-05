@@ -13,6 +13,7 @@ import { GOD } from "../../data/marka/calendar";
 import { DEREVNI, DEREVNYA_NAMES, coreDef, type Derevnya } from "../../data/marka/people";
 import { tokenDef } from "../../data/marka/tokens";
 import { GROUP_SIDES } from "../../data/marka/iskhody";
+import { VEST_O_KHODE } from "../../data/marka/znanie";
 import {
   BEZ_MOLVY, BEZ_POVTORA, FAKTY, GDE_KHOD, GLAVNYY_KHOD, KALENDARNYE, MOLVA_RESHENIE, NEMYE, OPORY, OTVET_NA_NEDOIMKU, PRIGOVOR, PRIGOVOR_KHUDOE, RESHENIE_SUDA,
   SCHYOT_DVOROV, SEREDINA, SHKALY, SILA_V_ZAPISYAKH, SLOT_VINA, SOSED_V_GOSTYAKH_S, TRYOKHLETYE, UKAZ_NE_ISPOLNEN, UKAZY, VINA_PO_UMOLCHANIYU, VINY, ZNANIE_KHODA, faktDef,
@@ -195,10 +196,17 @@ export function stykSil(m: Marka, rng: Rng): Ref[] {
     const zabota = f.agenda.zabota.find((z) => z.when === poraSeychas(m))?.text ?? f.agenda.zabota.find((z) => z.when === "lyuboy")?.text ?? "своя";
     const chto = opory.length ? `опора — ${opory.map((o) => `«${cardById(o.card).name}»`).join(", ")}` : vybor ? `«${vybor.mv.name}», декада ${st.khod!.dekada}` : "ждёт";
     const ves = kand.map((k) => `«${k.mv.name}» ×${String(round2(k.v)).replace(".", ",")}${k.pochemu.length ? ` (${k.pochemu.join(", ")})` : ""}`).join("; ");
-    out.push(zapisat(m, {
+    const s = zapisat(m, {
       chto: { rod: "bez_kartochki", vid: VID_VYBOR }, text: `${f.name}: ход месяца — ${chto}`, reshal: { kto: "nikto" }, vidimost: "skryto", metki: [METKA_KHOD, f.id],
       izmenilos: [...peremeny, { stroka: 15, text: `забота поры: ${zabota}; из чего выбирала: ${ves || "ходить нечем"}` }],
-    }));
+    });
+    out.push(s);
+    // вести о ходе (И38а; svyazi.md, 13.1 и 19.1): открытый ход — указ или гонец — выбран сейчас, а ляжет в свою декаду. В ставке о нём говорят раньше:
+    // молва оттуда идёт в замок шагом в декаду, с обычным шансом лечь. Скрытый ход вестей не даёт: его следы — после дела.
+    if (vybor && st.khod) {
+      st.khod.s = s;
+      if (cardById(vybor.mv.id).variants.length > 0) polozhit(m, { zapis: s, kanal: "molva", yasnost: "zametno", text: VEST_O_KHODE.replace("{ход}", vybor.mv.name), istochnik: "sila", mesto: "stavka" });
+    }
   }
   return out;
 }
@@ -350,7 +358,8 @@ function ukaz(m: Marka, card: DeckCard, s: Ref): Peremena[] {
 export interface KhodyDekady { sobytiya: Sobytie[]; skryto: Ref[]; naVidu: Ref[] }
 // Положить ход силы: люди на роли и повод — как у всякой карточки; запись хода — скрытая. Открытый ход отдаёт событие часам: окно или стол;
 // скрытый разыгрывается здесь же. Не сложился — люди не нашлись или повод ушёл: сила в этом месяце ждёт.
-function polozhitKhod(m: Marka, sila: ForceId, mv: ForceMove, rng: Rng, schyot: { n: number }, out: KhodyDekady): void {
+// vybor — запись стыка месяца, где сила выбрала этот ход: на неё ложатся вести о ходе (И38а).
+function polozhitKhod(m: Marka, sila: ForceId, mv: ForceMove, rng: Rng, schyot: { n: number }, out: KhodyDekady, vybor?: Ref): void {
   const f = silaDef(sila), st = m.sily[sila], card = cardById(mv.id), gde = GDE_KHOD[mv.id], def = NEMYE[mv.id];
   // повод о марке сила сверила сама: постановке — условия о ролях
   const r = povodMarki(m, card) ? postavit(m, { ...card, usl: card.usl.filter(oRoli) }, rng.fork("постановка"), schyot.n + 1, { roli: roliKhoda(m, mv), povtor: true }) : { net: "повод ушёл" };
@@ -365,7 +374,7 @@ function polozhitKhod(m: Marka, sila: ForceId, mv: ForceMove, rng: Rng, schyot: 
   if (def?.reshaet && !ev.roli[def.reshaet] && mv.id !== "priezzhiy_igrok") { const k = naRoli(m, def.reshaet, {}).filter((id) => zhiv(chelovek(m, id))); if (k.length) ev.roli[def.reshaet] = [rng.fork("кто").pick(k)]; }
   const n = zapisat(m, {
     chto: { rod: "khod", sila, n: mv.n }, text: `${f.name}: «${mv.name}» — ${sTekstom(m, card.chtoDelaet ?? mv.text, ev.roli)}`, kto: ev.roli, reshal: { kto: "nikto" }, vidimost: "skryto",
-    ...(gde ? { gde } : {}), metki: [METKA_KHOD, sila, mv.id], izZa: ev.izZa,
+    ...(gde ? { gde } : {}), metki: [METKA_KHOD, sila, mv.id], izZa: [...ev.izZa, ...(vybor ? [vybor] : [])],
   }), z = zapis(m, n);
   st.khody.push({ n: mv.n, kogda: { ...m.vremya }, s: n });
   m.ritm.mesyats.skrytykh++;
@@ -434,7 +443,7 @@ export function khodySil(m: Marka, rng: Rng, schyot: { n: number }): KhodyDekady
     const st = m.sily[f.id], kh = st.khod;
     if (!kh || kh.dekada !== m.vremya.dekada) continue;
     delete st.khod;
-    polozhitKhod(m, f.id, f.moves.find((x) => x.n === kh.n)!, rng.fork(f.id), schyot, out);
+    polozhitKhod(m, f.id, f.moves.find((x) => x.n === kh.n)!, rng.fork(f.id), schyot, out, kh.s);
   }
   return out;
 }

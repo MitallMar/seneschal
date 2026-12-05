@@ -139,7 +139,7 @@ export interface SvedenieSily {
 // запись, после которой выносят досрочный приговор; ukhod — у воеводы вышло трёхлетье (122). Новые поля появляются с первым использованием.
 export interface SilaState {
   shkaly: Record<string, string>; lyudi: Record<string, PersonId>; agenty: PersonId[]; svedeniya: SvedenieSily[];
-  khody: { n: number; kogda: Kogda; s: Ref; opora?: string }[]; khod?: { n: number; dekada: number; opora?: string };
+  khody: { n: number; kogda: Kogda; s: Ref; opora?: string }[]; khod?: { n: number; dekada: number; opora?: string; s?: Ref };
   vskrylos: { chto: string; s?: Ref; vina?: string }[]; dolgi: { chto: string; monet?: number; s?: Ref; otvecheno?: true; sryv?: true }[];
   schyot?: Record<string, number>; povod?: Record<string, Kogda>; dosrochno?: Ref;
 }

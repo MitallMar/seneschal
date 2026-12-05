@@ -43,7 +43,7 @@ import { golovZaGod, shansNabega, tselNatiska, zashchity } from "./kromka";
 import { chashiLikha } from "./likho";
 import { tyagaUyti, zhdutUOkolits } from "./dvory";
 import { nitiDizayneru } from "./niti";
-import { sledPoNomeru } from "./znanie";
+import { RODY_UDARA, sledPoNomeru } from "./znanie";
 import { silyDizayneru, silyVZapisyakh } from "./sily";
 
 export type Vid = "igrok" | "dizayner";
@@ -434,7 +434,12 @@ function sledyDizayneru(m: Marka, k: KhronikaMesyatsa): string[] {
     `  дошло до Сенешаля — ${k.byudzhet.doshlo}; строк докладов сверх того — ${zn.doklady.reduce((n, d) => n + d.stroki.length, 0)}; погасло невзятыми — ${pogasli.length}; у своих людей ждёт — ${zn.uUshey}`,
     `  предвестие: ударов по испытанию и по Сенешалю — ${p.udarov}; с причиной в журнале — ${p.sPrichinoy}; после дошедшего следа причины — ${p.posleSleda}`,
   ];
-  for (const x of p.stroki) out.push(`    зап. ${x.zapis} · ${x.chto} · причин — ${x.prichin}${x.sled ? ` · до удара дошёл след ${x.sled}` : " · следа причины не было"}`);
+  for (const x of p.stroki) {
+    const rod = RODY_UDARA.find((r) => r.id === x.rod)!.name, sam = x.sam ? " · решил сам Сенешаль" : "", naVidu = x.naVidu ? " · причина была на виду" : "";
+    const sled = x.sled ? ` · до удара дошёл след ${x.sled}` : x.prosil ? " · с тем же приходили просить к Сенешалю" : x.lyog ? ` · след ${x.lyog} лёг у носителя, до Сенешаля не дошёл` : " · следа причины не было";
+    const pometa = x.rod === "schyot" ? (x.pometa ? ` · помета жетона была на виду за ${x.pometa.zaMesyatsev} мес.` : " · пометы жетона не было") : "";
+    out.push(`    зап. ${x.zapis} · ${x.chto} · род — ${rod} · причин — ${x.prichin}${x.rod === "schyot" ? pometa : sled}${naVidu}${sam}`);
+  }
   for (const d of k.dekady) {
     if (!d.sledy.length && !d.pogasli.length) continue;
     out.push(`  стык декады ${d.dekada}:`);

@@ -10,6 +10,14 @@ import type { SvedClarity, SvedPath } from "../forces";
 export const KARTOCHKI_SLEDA = { ushi: "svoi_ushi", poSledu: "po_sledu" } as const;
 export const izSledov = (card: string): boolean => (Object.values(KARTOCHKI_SLEDA) as string[]).includes(card);
 
+// Удары рода «случай» (И38а; ответ автора по И38, 2): карточки, где беду тянет жребий без причины в людях, — предвестие им не нужно. Мерка предвестия считает их
+// отдельной строкой — вместе с их отложенными исходами.
+export const UDAR_SLUCHAY: string[] = ["kon_zakhromal"];
+// Удары рода «счёт», что приходят карточкой срока, а не записью жетона: карточка → жетон, который она срывает по счёту. Смотр считает людей и коней.
+export const UDAR_SCHYOT: Record<string, string> = { smotr_po_ledokhodu: "люди к смотру" };
+// Вести о ходе силы (И38а): сила выбрала открытый ход — указ или гонец — на стыке месяца, а ляжет он в свою декаду. В ставке об этом говорят раньше.
+export const VEST_O_KHODE = "в ставке говорят: в марку собирают гонца — «{ход}»";
+
 // Ясность по порядку: шаг вверх и вниз считается по этому списку. Громкий след не тускнеет и шагом вверх не получается: громко — когда дело само на виду.
 export const YASNOSTI: Clarity[] = ["smutno", "zametno", "yasno", "gromko"];
 // Как канал назван в записях Сенешаля: «через что дошло».

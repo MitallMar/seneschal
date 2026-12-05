@@ -14,8 +14,8 @@ import { BALANCE as B } from "../src/sim/balance";
 import { maneraName, type Manera } from "../src/sim/marka/player";
 import { provestiPartiyu, type MerkaPartii } from "../src/sim/marka/merki";
 import {
-  razdelByudzhet, razdelDobroe, razdelDvory, razdelGlavnye, razdelIspytanie, razdelOslushaniya, razdelPodat, razdelPovtory, razdelPredvestie, razdelPristrastie,
-  razdelSetka, razdelSoloma, razdelSPokosa, razdelStol, razdelUshi, razdelVoprosy, razdelYamy, razdelZhetony, razdelZnamenie, type Nabor,
+  razdelByudzhet, razdelDobroe, razdelDvory, razdelGlavnye, razdelIspytanie, razdelOslushaniya, razdelPodat, razdelPokoy, razdelPovtory, razdelPredvestie, razdelPristrastie,
+  razdelSerebro, razdelSetka, razdelSoloma, razdelSPokosa, razdelStol, razdelUshi, razdelVoprosy, razdelYamy, razdelZhetony, razdelZnamenie, type Nabor,
 } from "../src/sim/marka/merki-otchyot";
 
 type Ruchki = Record<string, number>;
@@ -92,17 +92,17 @@ const razvyortka = [...POROGI.filter((p) => est(`porog-${p}`)).map((porog) => ({
   .sort((a, b) => a.porog - b.porog);
 
 const stroki: string[] = [
-  "ПРОГОН И МЕРКИ НОВОГО ЯДРА (И38)",
+  "ПРОГОН И МЕРКИ НОВОГО ЯДРА (И38, И38а)",
   `Годовой прогон: ${semyan} семян («прогон-1» … «прогон-${semyan}») по двенадцать месяцев, за игрока — Сенешаль-автомат в трёх манерах: ${manery.map((n) => n.name).join(", ")}.`,
   ...(bystro ? [] : [
     `Расклады ручек на тех же семенах, манера «${maneraName("ispytanie")}»: транжира — marka.avtomatBerezhyot = 0; свои уши другим способом — marka.ushiStroka = ${B.marka.ushiStroka ? 0 : 1}; порог ослушания — ${POROGI.join(", ")}.`,
     `Длинный прогон: ${semyanLet} семян по ${GOD * let_} месяцев, манеры «${maneraName("ispytanie")}» и «${maneraName("natura")}».`,
   ]),
-  "Ручки стоят как в src/sim/balance.ts; под ориентиры ничего не подогнано. Числа — рядом с ориентиром замысла; выводы — docs/design/srez.md, раздел 45.",
+  "Ручки стоят как в src/sim/balance.ts; под ориентиры ничего не подогнано. Числа — рядом с ориентиром замысла; выводы — docs/design/srez.md, разделы 45 и 46.",
   ...razdelByudzhet(manery), ...razdelDobroe(manery), ...razdelGlavnye(manery), ...razdelPovtory([...manery, ...dlinnye]), ...razdelSetka(manery[0]), ...razdelPredvestie(manery),
-  ...razdelPodat([berezhlivyy, ...tranzhira, manery[1], manery[2], ...dlinnye]), ...razdelVoprosy(manery), ...razdelOslushaniya(manery, bystro ? [] : razvyortka),
+  ...razdelPodat([berezhlivyy, ...tranzhira, manery[1], manery[2], ...dlinnye]), ...razdelSerebro([berezhlivyy, ...tranzhira]), ...razdelVoprosy(manery), ...razdelOslushaniya(manery, bystro ? [] : razvyortka),
   ...razdelPristrastie(manery), ...razdelUshi(ushi), ...razdelZhetony([...manery, ...dlinnye]), ...razdelStol(manery), ...razdelDvory([...manery, ...dlinnye]),
-  ...razdelYamy(manery), ...razdelSoloma([...manery, ...dlinnye]), ...razdelSPokosa([...manery, ...dlinnye]), ...razdelZnamenie(manery),
+  ...razdelYamy(manery), ...razdelSoloma([...manery, ...dlinnye]), ...razdelSPokosa([...manery, ...dlinnye]), ...razdelZnamenie(manery), ...razdelPokoy(manery),
   ...razdelIspytanie(dlinnye.length ? dlinnye : manery),
 ];
 const text = stroki.join("\n");
