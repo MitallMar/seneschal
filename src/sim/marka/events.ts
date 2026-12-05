@@ -123,9 +123,41 @@ const SLUZHEBNOE: [RegExp, string][] = [
   [/(^|[\s(—])\d{1,3}(?:\.\d+)? («)/g, "$1$2"],
   [/,? видно на картинке|на картинке (?=видно)| на картинке/g, ""],
 ];
+// «Нить» — слово движка: до игрока оно не доходит (ответ автора по И37ж, 3; задача И38). Оборот без имени нити переводится словом игрока по смыслу —
+// таблица NIT_SLOVAMI: «нить засыпает» — «на том и затихло». Остальное — с именем нити или её ступени — правилом не выходит: из строки игрока уходит
+// кусок о нити, от запятой или тире перед ним до следующей запятой; хвост «ступень …» и «на «…»» уходит с ним. Что так режется в колоде, — списком
+// к добору (koloda.md, 24): там нужен текст автора. В данных колоды и нитей слово остаётся: взгляд дизайнера читает его как есть.
+const NIT = /(?<![а-яёА-ЯЁ])нит(?:ью|ями|ям|ях|ей|ь|и)(?![а-яёА-ЯЁ])(?![^{}]*\})/i;
+const NIT_SLOVAMI: [RegExp, string][] = [
+  [/ и нить засыпает/g, ", на том и затихло"],
+  [/(?:(?:его|её) )?нить засыпает/g, "на том и затихло"],
+  [/нить(?: писаря)? спит, пока/g, "дело ждёт, пока"],
+  [/нить(?: писаря)? спит/g, "на том и затихло"],
+  [/нить стоит(?! на «)/g, "всё остаётся как было"],
+  [/нить идёт дальше/g, "дело идёт дальше"],
+  [/нить идёт к доброй развязке/g, "дело идёт к добру"],
+  [/нить назад(?![,а-яё])/g, "всё по-старому"],
+];
+const PERED_NITYU = [", ", " — ", ": "], KHVOST_NITI = /^(?:ступень |на «)/;
+function kusokBezNiti(kusok: string): string {
+  for (let krug = 0; krug < 4 && NIT.test(kusok); krug++) {
+    const gde = NIT.exec(kusok)!.index, pered = PERED_NITYU.map((r) => ({ r, i: kusok.lastIndexOf(r, gde) })).filter((x) => x.i >= 0).sort((a, b) => b.i - a.i)[0];
+    const posle = kusok.indexOf(", ", gde), khvost = posle >= 0 ? kusok.slice(posle + 2) : "", nachalo = pered ? kusok.slice(0, pered.i) : "";
+    const dalshe = KHVOST_NITI.test(khvost) ? "" : khvost;
+    kusok = nachalo && dalshe ? `${nachalo}${pered!.r === ": " ? ": " : pered!.r}${dalshe}` : nachalo || dalshe;
+  }
+  return kusok;
+}
+export function bezNiti(text: string): string {
+  if (!NIT.test(text)) return text;
+  const slovami = NIT_SLOVAMI.reduce((t, [chto, na]) => t.replace(chto, na), text);
+  if (!NIT.test(slovami)) return slovami;
+  const otstup = /^\s*(?:→ )?/.exec(slovami)![0];
+  return otstup + slovami.slice(otstup.length).split("; ").map(kusokBezNiti).filter((x) => x.trim()).join("; ");
+}
 // «По лору» в начале фразы уходит вместе с заглавной буквой — она переходит следующему слову.
 export const igroku = (text: string): string =>
-  SLUZHEBNOE.reduce((t, [chto, na]) => t.replace(chto, na), text).replace(/([Пп])о лору,? (.)/g, (_, p: string, bukva: string) => (p === "П" ? bukva.toUpperCase() : bukva));
+  bezNiti(SLUZHEBNOE.reduce((t, [chto, na]) => t.replace(chto, na), text).replace(/([Пп])о лору,? (.)/g, (_, p: string, bukva: string) => (p === "П" ? bukva.toUpperCase() : bukva)));
 // То же для текста исхода: в нём номер карточки или раздела стоит и голым, в скобках — «(88)», «(как у 100.2)», «(карточка 29)».
 export const iskhodIgroku = (text: string): string => igroku(text).replace(/\s*\((?:карточка |как у )?\d{1,3}(?:\.\d+)?\)/g, "");
 export const sSlovami = (text: string, slova?: Record<string, string>): string => (slova ? text.replace(/\{([^}]+)\}/g, (x, slot: string) => slova[slot] ?? x) : text);

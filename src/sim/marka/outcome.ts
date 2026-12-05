@@ -355,10 +355,12 @@ export function primenit(m: Marka, o: OutcomeFields, ctx: IskhodCtx, s: Ref): Pe
   }
   if (o.nit) {
     const u = (o.nit.u ? ktoIz(m, o.nit.u, ctx)[0] : undefined) ?? ctx.glavnyy;
-    out.push({ stroka: 20, text: u ? dvinutNit(m, u, o.nit, s) : `нить «${nitName(o.nit.nit)}»: не у кого` });
+    // не тот подход — нить встаёт на названную ступень, а не засыпает (147.1; ответ автора по И37ж, 3)
+    const khod = o.nit.neTot && ctx.podkhod?.itog === "ne_deystvuet" ? { nit: o.nit.nit, step: o.nit.neTot } : o.nit;
+    out.push({ stroka: 20, text: u ? dvinutNit(m, u, khod, s) : `нить «${nitName(o.nit.nit)}»: не у кого` });
     // нить встала на ступень — ступень кладёт свой след (13.6, источник 2); спящая не кладёт
     const n = u ? m.niti.find((x) => x.u === u && x.nit === o.nit!.nit) : undefined;
-    if (n && !o.nit.kak) sledStupeni(m, n, s);
+    if (n && !khod.kak) sledStupeni(m, n, s);
   }
   if (o.trait) { const u = izDvora(m, ctx); if (u) out.push({ stroka: 7, text: `${chelovek(m, u).imya}: черта «${datChertu(m, u, o.trait).name}»` }); }
   if (o.delo) { m.seneschal.plan.push({ dekada: 0, delo: o.delo, iz: s }); out.push({ stroka: 25, text: `дело Сенешаля в план: «${DEALS.find((d) => d.id === o.delo)?.name ?? o.delo}»` }); }

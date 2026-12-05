@@ -19,7 +19,7 @@ import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { clamp, mean, round2 } from "../util";
 import {
-  DEKAD, OTREZKOV, chelovek, cherezMesyatsev, dvorById, helperOf, schyotKogda, seat, seatOf, vozrast, vseLyudi, zdes, zhiv, type Kogda, type Marka, type Nit, type Person,
+  DEKAD, OTREZKOV, chelovek, cherezMesyatsev, dvorById, helperOf, schyotKogda, seat, seatOf, vozrast, vseLyudi, zdes, zhiv, type Kogda, type Marka, type Nit, type Person, type PlanDela,
   type PersonId, type Ref,
 } from "./state";
 import { zapis, zapisat } from "./journal";
@@ -350,6 +350,14 @@ export function priglasheniya(m: Marka, rng: Rng, schyot: { n: number }): { ev: 
     out.push({ ev: r.ev, den: { ...(d.gde ? { gde: d.gde } : {}), ...(d.dekada ? { dekada: d.dekada } : {}) } });
   }
   return out;
+}
+// Принятое приглашение — обещание и цель поездки (ответ автора по И37ж, 1): дело декады встало в план из приглашения, на которое Сенешаль согласился, —
+// карточки события, куда он зван, держат место в окне. Сейчас это свадьба: 159 «Посаженный отец» зовёт на 160 «Чаша за союз».
+const ZVAN_NA: Record<string, string[]> = { [POSAZHENNYY_OTETS]: ["chasha_za_soyuz"] };
+// mesto — где событие идёт в эту декаду: деревня назначенной свадьбы; дня в эту декаду нет — Сенешаля сейчас никуда не ждут.
+export function zvanyeKartochki(m: Marka, plan: PlanDela): { card: string; mesto: DeckPlace }[] {
+  const z = plan.iz ? zapis(m, plan.iz) : undefined, den = dniSeychas(m).find((d) => d.chto === "svadba" && !d.s && !!d.para && !!d.gde && (d.dekada ?? m.vremya.dekada) === m.vremya.dekada);
+  return z?.chto.rod === "kartochka" && den ? (ZVAN_NA[z.chto.card] ?? []).map((card) => ({ card, mesto: den.gde! })) : [];
 }
 // Повод проснуться: слова строки «Просыпается» каталога, что движок умеет проверить, и общие поводы — нужда, держатель рядом, упала удержка, лихо поднялось.
 export function povodProsnutsya(m: Marka, n: Nit): PovodSna | null {

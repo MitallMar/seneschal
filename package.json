@@ -18,6 +18,7 @@
     "economy": "tsx tools/economy.ts",
     "marka": "tsx tools/marka.ts",
     "mesyats": "tsx tools/mesyats.ts",
+    "progon": "tsx tools/progon.ts",
     "bots": "tsx tools/bots.ts",
     "seek": "tsx tools/seek.ts",
     "balance": "tsx tools/bots.ts --brief"

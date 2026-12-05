@@ -80,7 +80,9 @@ function chtoVyshlo(m: Marka, r: Razygrano, vid: Vid): string[] {
   const stroka = vetvi ? vetvi.vsegda ?? (itog === "rabotaet" ? vetvi.da : itog === "ne_deystvuet" ? vetvi.net : vetvi.obychno) ?? "" : variant?.outcome.text ?? "";
   const text = stroka ? sTekstom(m, sSlovami(stroka, r.ev.slova), r.ev.roli) : "";
   const kakPodkhod = vetvi && itog && !vetvi.vsegda ? [`подход ${itog === "rabotaet" ? "сработал" : itog === "ne_deystvuet" ? "не действует" : "прошёл как обычно"}`] : [];
-  const out = [...kakPodkhod, ...(text ? [vid === "igrok" ? iskhodIgroku(text) : text] : [])];
+  // у игрока от строки может не остаться ничего: весь исход — о нити (И38)
+  const chitaet = vid === "igrok" ? iskhodIgroku(text) : text;
+  const out = [...kakPodkhod, ...(chitaet ? [chitaet] : [])];
   return [...out, ...z.izmenilos.filter((x) => VIDNO_IGROKU.includes(x.stroka)).map((x) => x.text)];
 }
 
@@ -501,5 +503,6 @@ export function mesyatsTekstom(m: Marka, k: KhronikaMesyatsa, vid: Vid): string 
     if (k.zametki.length) { out.push("", "ЗАМЕТКИ"); for (const z of k.zametki) out.push(`  ${z}`); }
   }
   // слова автора — ссылки на документы, номера карточек, «на картинке» — в вид игрока не попадают (И37е)
-  return (vid === "igrok" ? out.map(igroku) : out).join("\n");
+  // строка, от которой у игрока не осталось ничего, не печатается; пустые строки-разделители стоят как стояли
+  return (vid === "igrok" ? out.map((x) => ({ x, t: igroku(x) })).filter(({ x, t }) => !x.trim() || !!t.trim()).map(({ t }) => t) : out).join("\n");
 }
