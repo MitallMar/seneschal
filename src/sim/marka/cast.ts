@@ -6,10 +6,11 @@ import { cardDecider, godenPoPolu, roleWord } from "../../data/deck";
 import { flatConds, type Cond, type Usl } from "../../data/conditions";
 import { DEREVNI, type Derevnya } from "../../data/marka/people";
 import { neZhdyot } from "../../data/marka/razmetka";
+import type { Pora } from "../../data/marka/calendar";
 import { BALANCE as B } from "../balance";
 import type { Rng } from "../rng";
 import { strengthWord } from "../portrait";
-import { chelovek, nitiOf, paraKey, schyotKogda, seatOf, helperOf, zhiv, type Marka, type Person, type PersonId, type Ref } from "./state";
+import { chelovek, nitiOf, paraKey, poraOf, schyotKogda, seatOf, helperOf, zhiv, type Marka, type Person, type PersonId, type Ref } from "./state";
 import { poslednyaya } from "./journal";
 import { estCherta, razvernut, rodstvo, vesy } from "./people";
 import { naRoli, type RoleCtx } from "./roles";
@@ -96,6 +97,8 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       const proverit = usl.filter((x) => { const r = roliStroki(x); return (r.includes(slot) || (glavnaya && !r.length)) && r.every((s) => s === slot || !!roli[s]); });
       const goden = (p: Person): boolean => {
         if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoPolu(slot, p.zh) || (w.pol && (w.pol === "zh") !== !!p.zh) || !godenPoRoli(m, p, w)) return false;
+        // тёзки в одном деле не сходятся (И37ж): два Баласа в одной завязке игрок не различит; званого по имени правило не трогает
+        if (!gde.roli?.[slot]?.includes(p.id) && postavleny.some((id) => chelovek(m, id).imya === p.imya)) return false;
         if (glavnaya && !gde.bezRitma && (m.ritm.glavnye[p.id] ?? 0) >= B.marka.glavnykhVMesyats) return false;
         if (glavnaya && !gde.povtor && povtorSChelovekom(m, card, p.id)) return false;
         roli[slot] = [p.id];
@@ -170,15 +173,26 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
     // «любое место»: дело стола приходит туда, где Сенешаль, если он в марке (6.2: проситель идёт к нему); остальное случается там, где живёт тот, о ком карточка
     const kSeneshalyu = d.kto === "seneschal" && m.seneschal.gde in m.mesta && (!gde.mesta || gde.mesta.includes(m.seneschal.gde as DeckPlace)) ? (m.seneschal.gde as DeckPlace) : undefined;
     const gdeSobytie = card.outside ?? mesto ?? kSeneshalyu ?? (oKom ? domChelovek(chelovek(m, oKom)) : undefined);
+    const slova = slovaMesta(card, gdeSobytie, poraOf(m.vremya));
     return {
       ev: {
-        n, card, ...(gdeSobytie ? { gde: gdeSobytie } : {}), ...(derevnya ? { derevnya } : {}), roli, ...(oKom ? { glavnyy: oKom } : {}), reshayut,
+        n, card, ...(gdeSobytie ? { gde: gdeSobytie } : {}), ...(derevnya ? { derevnya } : {}), roli, ...(oKom ? { glavnyy: oKom } : {}), reshayut, ...(slova ? { slova } : {}),
         stol: d.kto === "seneschal", neZhdyot: !!neZhdyot(card), izZa: prichiny(m, card, roli, gde.pozvana), ves: { v: 1, pochemu: [] },
         ...(gde.pozvana ? { pozvana: gde.pozvana } : {}),
       },
     };
   }
   return { net: prichina };
+}
+// Слово завязки по месту события (И37ж): вилку «у ворот, на дороге, у старосты» игрок не видит — движок берёт одно, по месту, где Сенешаля застало дело.
+// Так же слово о сроке — по поре года: «до ледохода» зимой, «до травы» в ледоход.
+export function slovaMesta(card: DeckCard, gde: string | undefined, pora: Pora): Record<string, string> | undefined {
+  if (!card.poMestu?.length && !card.poPore?.length) return undefined;
+  const derevnya = gde === "nizhnyaya" || gde === "verkhnyaya";
+  return Object.fromEntries([
+    ...(card.poMestu ?? []).map((x) => [x.slot, (gde === "zamok" ? x.zamok : derevnya ? x.derevnya : gde === "korchma" ? x.korchma : undefined) ?? x.inache]),
+    ...(card.poPore ?? []).map((x) => [x.slot, x.pory[pora] ?? x.inache]),
+  ]);
 }
 // Должность, о которой карточка: первая из поставленных ролей, что сидит в совете, — по ней ищется «помощник».
 function postKartochki(m: Marka, roli: Record<string, PersonId[]>) {

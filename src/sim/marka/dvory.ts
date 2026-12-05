@@ -31,7 +31,7 @@ import { genSeychas, poselitDvor, ubyl, zavesti, dvorUkhodit } from "./newcomers
 import { monetka, vybrat } from "./gen";
 import { postavit } from "./cast";
 import type { GdeSeneshal } from "./collect";
-import type { Sobytie } from "./events";
+import { imyaV, type Sobytie } from "./events";
 import type { Gira } from "./weigh";
 import { polozhit, sledMesta } from "./sledy";
 import { SIDE_NAMES, doverie, slavaHod } from "./storony";
@@ -199,9 +199,9 @@ const mozhetUyti = (m: Marka, d: Dvor): Person[] => d.lyudi.map((id) => chelovek
 function ukhodChastyu(m: Marka, d: Dvor, p: Person, prichiny: PrichinaDvora[]): Ref {
   const glava = d.glava ? chelovek(m, d.glava) : undefined, kak = p.zh ? UKHOD_CHASTYU.doch : UKHOD_CHASTYU.syn;
   const n = zapisat(m, {
-    chto: { rod: "bez_kartochki", vid: VID_DVOR_CHASTYU }, text: `двор ${glava?.polnoe ?? ""} слабеет: ${p.imya} ${kak}; причина — ${prichinyFrazoy(prichiny)}`,
+    chto: { rod: "bez_kartochki", vid: VID_DVOR_CHASTYU }, text: `двор ${glava ? imyaV(m, glava.id, "r") : ""} слабеет: ${p.imya} ${kak}; причина — ${prichinyFrazoy(prichiny)}`,
     kto: { "ушёл": [p.id], ...(glava ? { "глава": [glava.id] } : {}) }, reshal: glava ? { kto: "chelovek", id: glava.id } : { kto: "nikto" }, vidimost: "na_vidu", gde: d.derevnya,
-    metki: ["ушёл из двора", ...prichiny.map((x) => x.id)], izmenilos: [{ stroka: 4, text: `двор ${glava?.imya ?? d.id}: рук меньше — ${p.imya} ${p.zh ? "ушла" : "ушёл"}; двор стоит` }],
+    metki: ["ушёл из двора", ...prichiny.map((x) => x.id)], izmenilos: [{ stroka: 4, text: `двор ${glava ? imyaV(m, glava.id, "r") : d.id}: рук меньше — ${p.imya} ${p.zh ? "ушла" : "ушёл"}; двор стоит` }],
   });
   ubyl(m, p.id, "ushyol");
   // двор остался и по-прежнему собирается: срок до ухода пошёл заново
@@ -236,7 +236,7 @@ function bedaDvorov(m: Marka, rng: Rng): Ref[] {
       chto: { rod: "bez_kartochki", vid: VID_BEDA_DVOROV }, text: `беда: ${b.slovo} — ${DEREVNYA_NAMES[b.derevnya]} (${pogoda.text})`, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde: b.derevnya,
       kto: { "двор": dvory.map((d) => d.glava).filter((x): x is PersonId => !!x) }, metki: ["беда", b.ugroza],
     });
-    for (const d of dvory) { const t = obednel(d), imya = d.glava ? chelovek(m, d.glava).imya : d.id; zapis(m, n).izmenilos.push({ stroka: 4, text: t ? `двор ${imya}: достаток — ${t}` : `двор ${imya}: беднее некуда` }); }
+    for (const d of dvory) { const t = obednel(d), imya = d.glava ? imyaV(m, d.glava, "r") : d.id; zapis(m, n).izmenilos.push({ stroka: 4, text: t ? `двор ${imya}: достаток — ${t}` : `двор ${imya}: беднее некуда` }); }
     sledMesta(m, b.derevnya, b.slovo, n);
     out.push(n);
   }
@@ -326,19 +326,27 @@ export function volnaPrishla(m: Marka, rng: Rng): Peremena[] {
   }
   return [{ stroka: 30, text: `У околиц — ${v.name}: семей ${skolko} (${[...schyot].map(([slovo, n]) => `${slovo} — ${n}`).join(", ")}); ждут ${v.zhdut}.` }];
 }
-// Отрезок: семья подходит к околице — эпизод «У околицы» с нею на роли (naselenie.md, 2.1: приём — эпизод с выбором, а не счётчик). По одной семье за раз;
-// у каждой — один эпизод. Карточку кладёт слой дворов, а не сборщик: срока повтора у неё нет. rng — ряд постановки: люди на остальные роли.
+// Семьи волны, что ждут у околицы этой деревни и ответа ещё не получили: о них дело «У околицы» ещё не говорило.
+export const zhdutOtveta = (m: Marka, derevnya: Gost["gde"]): Gost[] => zhdutUOkolits(m).filter((g) => g.gde === derevnya && !bylo(m, { card: VOLNA_KARTOCHKA, kto: g.kto }));
+// Отрезок: волна подходит к околице — одно дело «У околицы» на волну и деревню (ответ автора по И37е, 3): на роли — первая семья, ответ по каждой
+// следующей — внутри того же дела, следом за первой (semiVolny в month.ts). Дело на волну в деревне одно: пока оно лежит на столе, нового нет.
+// Карточку кладёт слой дворов, а не сборщик: срока повтора у неё нет. rng — ряд постановки: люди на остальные роли.
 export function epizodyVolny(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: number }): Sobytie[] {
-  const zhdut = zhdutUOkolits(m).filter((g) => !bylo(m, { card: VOLNA_KARTOCHKA, kto: g.kto }));
-  // за декаду к околице подходит marka.volnaZaDekadu семей — в отрезки, что выпали жребием декады: волна больше — кто-то не дождётся
+  // за декаду дело о волне приходит в marka.volnaZaDekadu отрезков, что выпали жребием декады
   const otrezki = new Rng(`${m.semya}/волна/${m.vremya.god}.${m.vremya.mesyats}.${m.vremya.dekada}`).shuffle(Array.from({ length: OTREZKOV }, (_, i) => i + 1)).slice(0, B.marka.volnaZaDekadu);
-  if (!zhdut.length || !otrezki.includes(m.vremya.otrezok)) return [];
-  const g = zhdut[0], r = postavit(m, cardById(VOLNA_KARTOCHKA), rng, schyot.n + 1, { mesta: [g.gde], vne: gde.vne, roli: { [VOLNA_SLOT]: [g.kto] }, povtor: true });
-  if ("net" in r) return [];
-  r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["волна пришлых: семья у околицы"] };
-  // семья ждёт до конца своей волны: Сенешаль не взял в окне — дело лежит на столе до этого срока (И37е)
-  if (g.do) r.ev.srokDo = { ...g.do };
-  return [r.ev];
+  if (!otrezki.includes(m.vremya.otrezok)) return [];
+  const out: Sobytie[] = [];
+  for (const derevnya of DEREVNI) {
+    const zhdut = zhdutOtveta(m, derevnya);
+    if (!zhdut.length || m.stol.some((d) => d.card === VOLNA_KARTOCHKA && zapis(m, d.zapis).gde === derevnya)) continue;
+    const g = zhdut[0], r = postavit(m, cardById(VOLNA_KARTOCHKA), rng.fork(derevnya), schyot.n + 1, { mesta: [g.gde], vne: gde.vne, roli: { [VOLNA_SLOT]: [g.kto] }, povtor: true });
+    if ("net" in r) continue;
+    r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: [`волна пришлых: у околицы семей — ${zhdut.length}`] };
+    // семьи ждут до конца своей волны: Сенешаль не взял в окне — дело лежит на столе до этого срока (И37е)
+    if (g.do) r.ev.srokDo = { ...g.do };
+    out.push(r.ev);
+  }
+  return out;
 }
 // Что стало с семьёй после «У околицы»: сел двором — ссуда по ряду, пустая изба занята, право на беглых, слава; отказали — семья уходит дальше;
 // «на пробу до осени» — живут в деревне без двора до конца торга. Зовётся сразу за исходом карточки, на ту же запись.
@@ -425,7 +433,7 @@ export function fonNaseleniya(m: Marka, rng: Rng): Peremena[] {
       const ditya = zavesti(g, { vozrast: 0, gde: d.derevnya, origin, zh: doch, dvor: d.id, dom: "ditya", otets: muzh.id, mat: p.id });
       ditya.rodilsya = m.vremya.god;
       d.lyudi.push(ditya.id);
-      rodilis.push(`у ${muzh.imya} — ${doch ? FON_SLOVA.doch : FON_SLOVA.syn} ${ditya.imya}`);
+      rodilis.push(`у ${imyaV(m, muzh.id, "r")} — ${doch ? FON_SLOVA.doch : FON_SLOVA.syn} ${ditya.imya}`);
     }
   }
   if (!rodilis.length && !umerli.length) return [];

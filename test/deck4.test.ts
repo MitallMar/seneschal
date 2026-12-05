@@ -17,7 +17,7 @@ import { zapis, zapisat } from "../src/sim/marka/journal";
 import { estCherta, rodstvo } from "../src/sim/marka/people";
 import { postavit } from "../src/sim/marka/cast";
 import { primenit } from "../src/sim/marka/outcome";
-import { VSTAVKA_PO_RODU, formyTeksta, sTekstom } from "../src/sim/marka/events";
+import { VSTAVKA_PO_RODU, formyTeksta, imyaV, sTekstom } from "../src/sim/marka/events";
 import { postSlovo } from "../src/sim/marka/derive";
 import { avtomat } from "../src/sim/marka/player";
 import { provestiMesyatsy } from "../src/sim/marka/month";
@@ -163,7 +163,7 @@ test("слоты-приезжие четвёртой пачки: «лесной�
 
 test("исходы четвёртой пачки в состоянии: достаток двора вверх и вниз; милость — к столу, не больше двух, верность вверх; добро и обида между двумя людьми карточки", () => {
   const m = startMarka("ледоход"), dvor = m.dvory.find((d) => d.dostatok === "seredniy" && d.glava)!, glava = dvor.glava!;
-  assert.deepEqual(pole(m, { dostatok: { kto: "отец", v: 1 } }, { "отец": [glava] }), [`4: двор ${chelovek(m, glava).imya}: достаток — крепкий`]);
+  assert.deepEqual(pole(m, { dostatok: { kto: "отец", v: 1 } }, { "отец": [glava] }), [`4: двор ${imyaV(m, glava, "r")}: достаток — крепкий`]);
   assert.equal(dvorById(m, dvor.id).dostatok, "krepkiy");
   pole(m, { dostatok: { kto: "отец", v: 1 } }, { "отец": [glava] });
   assert.equal(dvor.dostatok, "krepkiy", "выше крепкого некуда");
@@ -358,7 +358,7 @@ test("И39б: вставка по роду человека на слоте — 
       assert.ok(x[2] !== x[3] && x[2].length > 0 && x[3].length > 0, `${c.n}: две разные формы`);
     }
   }
-  assert.deepEqual([vsego, vNazvaniyakh, kartochki.size], [163, 8, 64]);   // И37е: 178 «Сена до травы не хватит» — «[ключник:Ключник|Ключница]»; 78 «Брат с пустой телегой» — «к [хозяин нити:нему|ней]»
+  assert.deepEqual([vsego, vNazvaniyakh, kartochki.size], [162, 8, 64]);   // И37ж: у 144 строка о свидетеле ушла в слово по месту   // И37е: 178 «Сена до травы не хватит» — «[ключник:Ключник|Ключница]»; 78 «Брат с пустой телегой» — «к [хозяин нити:нему|ней]»
 });
 
 test("И39б: 165.1 — ревность старосты не ложится, когда отметил он сам; когда решал Сенешаль — ложится", () => {
@@ -431,7 +431,7 @@ test("И39в: слово должности — по роду человека �
 test("И39г: 80.1 и 94.2 — без рода; файл выборов узнаёт вариант и по прежнему названию", () => {
   assert.deepEqual([card(80).variants[0].text, card(94).variants[1].text], ["Выкупить у держателя", "Позвать в замок и расспросить о деле"]);
   // прежние названия: карточка и вариант есть, прежнее название отличается от нынешнего
-  assert.equal(PREZHNIE_NAZVANIYA.length, 19);
+  assert.equal(PREZHNIE_NAZVANIYA.length, 20);   // И37ж: 178.1 «Купить пару возов»
   for (const x of PREZHNIE_NAZVANIYA) assert.ok(card(x.n).variants[x.v - 1] && card(x.n).variants[x.v - 1].text !== x.bylo, `${x.n}.${x.v}`);
   // файл выборов: прежнее название, нынешнее и номер — один и тот же вариант; чужое слово — никакой
   const m = startMarka("ледоход"), ev = { card: card(173), roli: {} };

@@ -30,7 +30,7 @@ export function mestaVDome(m: Marka, p: Person): HouseRole[] {
 }
 // ---------- кого прочат на место помощника (69 «Второй помощник»; svyazi.md, 28; И37е) ----------
 // Три рода кандидата — по вариантам карточки; в каждом — старший из свободных взрослых. Воспитанник Сенешаля: из воспитанников, а нет такого — сирота замка из челяди;
-// родич — из двора советника; парень из деревни — сын старосты, а нет такого — гость скамейки, что ждёт места. Занятый местом в совете или при советнике не годится.
+// родич — из двора советника, мужчина: карточка зовёт его племянником (И37ж); парень из деревни — сын старосты, а нет такого — гость скамейки, что ждёт места. Занятый местом в совете или при советнике не годится.
 export type KandidatRod = "vospitannik" | "rodich" | "syn_starosty";
 export const KANDIDAT_RODY: KandidatRod[] = ["vospitannik", "rodich", "syn_starosty"];
 export function kandidatNaMesto(m: Marka, rod: KandidatRod, sovetnik?: PersonId): Person | undefined {
@@ -43,7 +43,7 @@ export function kandidatNaMesto(m: Marka, rod: KandidatRod, sovetnik?: PersonId)
   }
   if (rod === "rodich") {
     const khozyain = sovetnik ? chelovek(m, sovetnik) : undefined;
-    return khozyain?.dvor ? starshiy(lyudi.filter((p) => p.id !== khozyain.id && p.dvor === khozyain.dvor && p.dom !== "rabotnik")) : undefined;
+    return khozyain?.dvor ? starshiy(lyudi.filter((p) => !p.zh && p.id !== khozyain.id && p.dvor === khozyain.dvor && p.dom !== "rabotnik")) : undefined;
   }
   const starosty = m.sovet.filter((x) => x.post === "starosta" && x.kto).map((x) => x.kto!);
   return starshiy(lyudi.filter((p) => !p.zh && !!p.otets && starosty.includes(p.otets))) ?? starshiy(m.gosti.filter((g) => g.chego === MESTA_GOSTYA).map((g) => chelovek(m, g.kto)).filter((p) => !p.net));

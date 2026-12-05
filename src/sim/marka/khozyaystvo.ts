@@ -4,14 +4,16 @@
 import type { Bias, BiasTheme } from "../../data/types";
 import { cardById } from "../../data/deck";
 import { GOD, STOYLO } from "../../data/marka/calendar";
-import { POTOK_MERY, SENO_KARTOCHKA } from "../../data/marka/potoki";
+import { POTOK_MERY, SENO_KARTOCHKA, SENO_NE_SLUZHILYM, SENO_SLUZHILYM } from "../../data/marka/potoki";
 import { STATE_WORDS } from "../../data/conditions";
+import { DEREVNI, type Derevnya } from "../../data/marka/people";
+import { TRUST_STEPS } from "../../data/marka/sides";
 import { BALANCE as B } from "../balance";
 import { portrait } from "../portrait";
 import { round1 } from "../util";
 import { chelovek, cherezMesyatsev, schyotKogda, seat, zhiv, type Marka, type PersonId, type Ref, type Sled, type Zapas } from "./state";
 import { poslednyaya, zapisat } from "./journal";
-import { DOBRO_K_TORGU, nuzhda, poDokladu, poraSeychas, slovoPoZapasu, tsena, zhetonLezhit } from "./derive";
+import { DOBRO_K_TORGU, nuzhdaSeychas, poDokladu, poraSeychas, slovoPoZapasu, tsena, zhetonLezhit } from "./derive";
 import { postavit } from "./cast";
 import { ktoSlovo, type Sobytie } from "./events";
 import type { Rng } from "../rng";
@@ -70,8 +72,9 @@ export function vyruchkaVernulas(m: Marka): Ref[] {
 // Что случилось с запасом за месяц: приход и расход строками; чего не хватило; что продано на торгу.
 export interface KhronikaKhozyaystva { zapis: Ref; prikhod: StrokaKhozyaystva[]; raskhod: StrokaKhozyaystva[]; nekhvatilo: string[]; prodano: string[] }
 const NE_KHVATILO: Record<string, string> = {
-  prokorm: "хлеба не хватило: замок недоедает", stoylo: "сена не хватило: кони и скот голодают", zhalovanye: "жалованье не выплачено: серебра нет",
+  prokorm: "хлеба не хватило: замок недоедает", stoylo: "сена не хватило: скот дотянет до травы тощим", zhalovanye: "жалованье не выплачено: серебра нет",
 };
+const SENA_NET = "сена нет совсем: падёж в замке", SENA_MALO_SOLOMA = "сена не хватило: скот на соломе и ветках — к траве тощий, молока мало";
 // Конец месяца: урожай года решается к жатве; потоки мест ложатся в запас; замок ест, кормит скот и платит жалованье; на торгу продаётся добро, что осталось
 // после подати и роста. Запись — одна, скрытая: это правда. Расходится доклад с правдой — у писаря ложится след «ведомость».
 export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
@@ -84,8 +87,24 @@ export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
     const otdano = Math.min(kh[x.chto], x.v);
     kh[x.chto] = round1(kh[x.chto] - otdano);
     stroki.push({ stroka: 26, text: `расход: ${strokaText(x)}${otdano < x.v ? ` — хватило на ${skolko(x.chto, otdano)}` : ""}` });
-    if (otdano < x.v) nekhvatilo.push(NE_KHVATILO[x.id]);
+    if (otdano < x.v && x.id !== "stoylo") nekhvatilo.push(NE_KHVATILO[x.id]);
+    // сена не хватило (ответ автора по И37е, 1): скот дотянет до травы тощим — на соломе и ветках; падёж — только когда сена нет совсем
+    if (otdano < x.v && x.id === "stoylo") {
+      const padyozh = otdano <= 0;
+      kh.skot = { ...kh.skot, toshchiy: padyozh || kh.skot?.toshchiy === "padyozh" ? "padyozh" : "toshchiy" };
+      nekhvatilo.push(padyozh ? SENA_NET : kh.skot.soloma ? SENA_MALO_SOLOMA : NE_KHVATILO.stoylo);
+    }
   }
+  // тощий скот бьёт по севу — по образцу пашни без рук: счёт урожая вниз; скот на траве — выгон до срока, солома и худоба позади
+  if (kh.skot && !STOYLO.includes(pora)) {
+    const M = B.marka, vniz = kh.skot.toshchiy === "padyozh" ? M.padyozhUrozhay : kh.skot.toshchiy ? M.toshchiySkotUrozhay : 0;
+    if (pora === "sev" && vniz > 0) {
+      m.mir.schyotUrozhaya = (m.mir.schyotUrozhaya ?? 0) - vniz;
+      stroki.push({ stroka: 27, text: kh.skot.toshchiy === "padyozh" ? "после падежа пахать не на чем: сев тяжёлый — нови будет меньше" : "скот к севу тощий: пахали тяжело — нови будет меньше" });
+    }
+    delete kh.skot;
+  }
+  kh.zapisano = { god: m.vremya.god, mesyats };
   // жалованье — просьба замка (39.2): не выплачено — замок не получил своего
   const zamok = m.mesta.zamok, bezZhalovanya = nekhvatilo.includes(NE_KHVATILO.zhalovanye);
   zamok.nedostayot = [...zamok.nedostayot.filter((x) => x !== NEDOSTAYOT_ZHALOVANYE), ...(bezZhalovanya ? [NEDOSTAYOT_ZHALOVANYE] : [])];
@@ -123,11 +142,30 @@ export function khozyaystvoMesyatsa(m: Marka): KhronikaKhozyaystva {
 // Раз в месяц — в тот отрезок, когда запаса стало мало; пока дело лежит на столе, второй раз не приходит. Сенешаль в замке — эпизод в окне; нет — решит хозяин права выдачи.
 export function epizodSena(m: Marka, rng: Rng, schyot: { n: number }): Sobytie[] {
   const card = cardById(SENO_KARTOCHKA), byli = m.ritm.vypadalo[card.id] ?? [];
-  if (!STOYLO.includes(poraSeychas(m)) || poDokladu(m, "seno") >= nuzhda(m, "seno")) return [];
+  if (!STOYLO.includes(poraSeychas(m)) || poDokladu(m, "seno") >= nuzhdaSeychas(m, "seno")) return [];
   if (byli.some((x) => x.kogda.god === m.vremya.god && x.kogda.mesyats === m.vremya.mesyats) || m.stol.some((d) => d.card === card.id)) return [];
   const r = postavit(m, card, rng, schyot.n + 1, { mesta: ["zamok"], bezRitma: true, povtor: true });
   if ("net" in r) return [];
   r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["сена до травы не хватает: ключник несёт это Сенешалю"] };
+  // «занять у деревни» — у той, чьё доверие выше: ей и жетон, и её доверие вниз (И37ж)
+  const stupen = (d: Derevnya): number => TRUST_STEPS.findIndex((x) => x.id === m.storony[d]);
+  r.ev.derevnya ??= [...DEREVNI].sort((a, b) => stupen(b) - stupen(a))[0];
+  return [r.ev];
+}
+
+// Следом за делом о сене (ответ автора по И37е, 2): служилым сена не досталось — замок занял у деревни, выгнал коней до срока или кормит соломой, —
+// десятник идёт просить сена у деревни, а староста, что помнит ему обиду, отказывает: 63 «Сена служилым не дам». Место — деревня обиженного старосты.
+// Нет обиды — нет и карточки. Один раз на каждое решённое дело о сене; месяц года не читается: дело о сене бывает и зимой.
+export function epizodSenaSluzhilym(m: Marka, rng: Rng, schyot: { n: number }): Sobytie[] {
+  const card = cardById(SENO_SLUZHILYM), desyatnik = seat(m, "desyatnik")?.kto;
+  const delo = m.zhurnal.filter((z) => z.chto.rod === "kartochka" && z.chto.card === SENO_KARTOCHKA && z.vidimost !== "na_stole" && z.vybor?.i !== undefined).at(-1);
+  if (!delo || !desyatnik || !SENO_NE_SLUZHILYM.includes((delo.vybor?.i ?? -1) + 1)) return [];
+  if ((m.ritm.vypadalo[card.id] ?? []).some((x) => schyotKogda(x.kogda) >= schyotKogda(delo.kogda)) || m.stol.some((d) => d.card === card.id)) return [];
+  const obizhen = m.sovet.find((s) => s.post === "starosta" && !!s.kto && !!s.derevnya && m.pamyat.some((x) => x.u === s.kto && x.kto === desyatnik && x.znak === "obida"));
+  if (!obizhen) return [];
+  const r = postavit(m, card, rng, schyot.n + 1, { mesta: [obizhen.derevnya!], roli: { "староста": [obizhen.kto!], "десятник": [desyatnik] }, bezMesyatsev: true, bezRitma: true, povtor: true });
+  if ("net" in r) return [];
+  r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["служилым сена не досталось, а староста помнит десятнику обиду"] };
   return [r.ev];
 }
 
@@ -154,7 +192,10 @@ export function zapasPoKlyuchniku(m: Marka, chto: Zapas): number {
 export function zapasyZastavki(m: Marka): string {
   const kto = klyuchnikOf(m), slova = `хлеб — «${zapasKlyuchnikaText(m, "khleb")}», сено — «${zapasKlyuchnikaText(m, "seno")}»`;
   const slovo = kto ? ktoSlovo(m, kto) : "";
-  return kto ? `${slovo[0].toUpperCase()}${slovo.slice(1)} о запасах: ${slova}.` : `Запасы по книгам: ${slova}.`;
+  // пристрастие ключника по запасам уже раскрыто в записях Сенешаля — у слова помета (И37ж): слово то же, а читать его надо с поправкой
+  const pz = pristrastieZapasov(m), zap = kto ? m.zapisi.lyudi[kto] : undefined;
+  const raskryto = pz.bias !== "bez" && (pz.poTeme ? !!zap?.poTeme?.includes(TEMA_ZAPASOV) : !!zap?.pristrastie);
+  return kto ? `${slovo[0].toUpperCase()}${slovo.slice(1)} о запасах${raskryto ? " (по записям — с пристрастием)" : ""}: ${slova}.` : `Запасы по книгам: ${slova}.`;
 }
 // Ключник о запасе говорит на собрании то же, что назвал в заставке: по его слову запаса «хватит» — тревогу о нём он не поднимает.
 export const klyuchnikTrevozhitsya = (m: Marka, chto: "khleb" | "seno"): boolean => slovoPoZapasu(m, chto, zapasPoKlyuchniku(m, chto)) > 0;

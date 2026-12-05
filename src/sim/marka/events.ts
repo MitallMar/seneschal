@@ -14,6 +14,7 @@ import type { SporItog } from "./spor";
 import type { KhronikaKhozyaystva } from "./khozyaystvo";
 import type { KhronikaDvorov } from "./dvory";
 import { chelovek, seatOf, type Kogda, type Marka, type Person, type PersonId, type PlanDela, type Ref, type Ritm } from "./state";
+import { padezhPosle, sklonit, type Padezh } from "../names";
 import { postSlovo } from "./derive";
 
 // kto решает: слоты карточки — люди на них; «стол» — Сенешаль; glavnyy — главная роль: о ком карточка, если повод роль не назвал.
@@ -26,7 +27,10 @@ export interface Sobytie {
 }
 // Что стало с событием на отрезке: решил игрок; решили сами; легло в очередь стола; участники не сошлись — на стол; прошло мимо — за пределами марки Сенешаль не взял.
 export type Itog = "igrok" | "sami" | "na_stol" | "ne_soshlis" | "mimo";
-export interface Razygrano { ev: Sobytie; itog: Itog; zapis: Ref; vOkne: boolean; vybran: boolean; slova?: { i: number; slovo: SlovoVarianta; tyaga: number }[]; podkhod?: Approach }
+// semi — остальные семьи волны у той же околицы: дело «У околицы» одно на волну и деревню, ответ по каждой семье — внутри него (И37ж).
+export interface Razygrano {
+  ev: Sobytie; itog: Itog; zapis: Ref; vOkne: boolean; vybran: boolean; slova?: { i: number; slovo: SlovoVarianta; tyaga: number }[]; podkhod?: Approach; semi?: Razygrano[];
+}
 // Отрезок: где Сенешаль и чем занят; что показало окно; что разыгралось; строки без выбора (ядро дела, отклик) — записями журнала; заметки сборщика.
 // sledy — следы, что на отрезке легли у носителей или не легли (номера в описи); doshlo — что дошло до Сенешаля (И37б).
 // davleniya — записи без карточки, что на отрезке положили давления (И37г2): набег с кромки, голова в книгу головных.
@@ -76,6 +80,8 @@ export function ktoSlovo(m: Marka, id: PersonId): string {
   if (p.sluzhba && (p.sluzhba.includes(p.imya) || p.sluzhba === p.polnoe)) return p.sluzhba;
   return p.sluzhba ? `${p.sluzhba} ${p.polnoe}` : p.polnoe;
 }
+// Имя в падеже — для строк движка: «у Ладана», «во двор Баласа», «за Майреном» (И37ж). Должность перед именем в косвенном падеже не пишется: склоняется только имя.
+export const imyaV = (m: Marka, id: PersonId, padezh: Padezh): string => { const p = chelovek(m, id); return sklonit(p.imya, !!p.zh, padezh); };
 // Завязка и варианты со слотами: «{староста}» → имя человека на роли; слот без человека остаётся словом.
 // Вставка по роду человека на слоте (И39б): «[ребёнок:сын|дочь]» — первая форма у мужчины и когда на слоте никого нет, вторая — у женщины.
 export const VSTAVKA_PO_RODU = /\[([^\]:|]+):([^\]|]*)\|([^\]]*)\]/g;
@@ -100,7 +106,11 @@ export function sTekstom(m: Marka, text: string, roli: Record<string, PersonId[]
     out += poRodu(text.slice(konets, x.index));
     if (x[1] !== undefined) out += x[1];
     else if (x[2] !== undefined) out += (zhenshchina(x[2]) ? x[4] : x[3]).replace(/\{([^}]+)\}/g, (_, slot: string) => imya(slot));
-    else out += imya(x[5]);
+    else {
+      // имя склоняется по слову перед слотом: «У {советник}» → «У Ладана» (И37ж)
+      const pered = /([А-Яа-яёЁ-]+) $/.exec(text.slice(0, x.index))?.[1], padezh = pered ? padezhPosle(pered) : undefined;
+      out += padezh && roli[x[5]]?.length ? roli[x[5]].map((id) => imyaV(m, id, padezh)).join(" и ") : imya(x[5]);
+    }
     konets = x.index + x[0].length;
   }
   return out + poRodu(text.slice(konets));

@@ -575,16 +575,16 @@ test("пристрастие узнаётся (17): доклад разошёл�
 });
 
 // ---------- 4а. ответы автора на вопросы И37б (И37б2; srez.md, 22) ----------
-test("доклад скуп (И37б2): две строки о самом тяжёлом, при равной тяжести своё решение первым; общительному — на строку больше, молчуну — на строку меньше, не меньше одной", () => {
+test("доклад скуп (И37б2, И37ж): две строки — сначала свои решения, по тяжести, потом чужие; общительному — на строку больше, молчуну — на строку меньше, не меньше одной", () => {
   const { m, kto, drugoy } = sPristrastiem("bez"), obshchitelnost = (v: number): number => { chelovek(m, kto).natura!.signs.obshchitelnost = v; return strokDoklada(m, kto); };
   resetBalance(); navernyaka();
   assert.deepEqual([B.marka.dokladStrokDo, strokDoklada(m, kto)], [2, 2]);
   const meloch = reshil(m, ubytok(), kto), chuzhayaBeda = reshil(m, beda(), drugoy, [drugoy, kto]), svoyaBeda = reshil(m, beda(), kto), eshchyo = reshil(m, ubytok(), drugoy, [drugoy, kto]);
   const d = dokladOf(m, kto)!;
-  // по тяжести: обе беды; своя — первой; убытки по счёту строк не вошли
-  assert.deepEqual([d.strokDo, d.stroki.map((x) => x.zapis), d.umolchal], [2, [svoyaBeda, chuzhayaBeda], []]);
+  // дело стоит в докладе у того, кто его решал (И37ж): свои решения — первыми, по тяжести; чужая беда по счёту строк не вошла
+  assert.deepEqual([d.strokDo, d.stroki.map((x) => x.zapis), d.umolchal], [2, [svoyaBeda, meloch], []]);
   // что не вошло — не «умолчал»: следа о нём нет вовсе, Сенешалю оно неизвестно
-  for (const z of [meloch, eshchyo]) assert.ok(!m.sledy.some((s) => s.zapis === z && s.nositel.kto === kto), "о не вошедшем по счёту строк следа нет");
+  for (const z of [chuzhayaBeda, eshchyo]) assert.ok(!m.sledy.some((s) => s.zapis === z && s.nositel.kto === kto), "о не вошедшем по счёту строк следа нет");
   // общительный и молчун — те же признаки, что у невзятого следа: заметная общительность и заметная замкнутость
   assert.deepEqual([obshchitelnost(3), obshchitelnost(-3), obshchitelnost(0)], [3, 1, 2]);
   B.marka.dokladStrokDo = 1;
@@ -796,7 +796,7 @@ test("следы, что советник унёс в доклад (13.5): ка�
   const oSebe = sled(m, { kanal: "vedomost", o: pisar, text: "правленая строка" });
   const d = dolozhit(m).doklady;
   assert.deepEqual(d.find((x) => x.kto === klyuch)!.stroki.map((x) => x.sled), [vDoklad.id]);
-  assert.deepEqual(d.find((x) => x.kto === pisar)!.stroki.map((x) => [x.sled, /по книгам/.test(x.text)]), [[kniga.id, true]]);
+  assert.deepEqual(d.find((x) => x.kto === pisar)!.stroki.map((x) => [x.sled, /^записал[а]? в книгу о .+: недостача$/.test(x.text)]), [[kniga.id, true]]);
   assert.deepEqual([!!vDoklad.doshyol, !!kniga.doshyol, oSebe.doshyol, m.zapisi.sledy.find((x) => x.sled === kniga.id)!.otKogo], [true, true, undefined, pisar]);
   // след из доклада — след: в счёт дошедших идёт; а точная ведомость берёт и то, что писарь не показал
   assert.equal(m.ritm.mesyats.doshlo, 2);

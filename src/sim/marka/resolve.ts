@@ -7,7 +7,7 @@ import { cardById } from "../../data/deck";
 import { flatConds } from "../../data/conditions";
 import type { C3Post } from "../../data/deck";
 import { krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
-import { RAZMETKA, bezNego, pravoKartochki, samNaMeste } from "../../data/marka/razmetka";
+import { RAZMETKA, ZHDAL, bezNego, pravoKartochki, samNaMeste } from "../../data/marka/razmetka";
 import { KARTOCHKI_SLEDA } from "../../data/marka/znanie";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -16,7 +16,7 @@ import { chelovek, cherezMesyatsev, helperOf, schyotKogda, seatOf, zhiv, type De
 import { zapis, zapisat } from "./journal";
 import { razvernut } from "./people";
 import { lyuboe } from "./ask";
-import { dalshe, otlozhit, primenit, type IskhodCtx } from "./outcome";
+import { dalshe, otlozhit, primenit, zapomnit, type IskhodCtx } from "./outcome";
 import { glavnyeGiri, otsenit, podkhodItog, podkhodName, slovoVarianta, tyagotaZa, vybratPoVesam, type Gira, type Otsenka, type VesyCtx } from "./weigh";
 import { sovetnikSfery } from "./cast";
 import { dobraya, pozvat } from "./collect";
@@ -97,7 +97,7 @@ export function reshitIgrokom(m: Marka, ev: Sobytie, igrok: Igrok, shag: Shag, v
   m.seneschal.tyagota = round1(Math.max(0, tyagotaBylo + tyagota));
   if (m.seneschal.tyagota !== tyagotaBylo) z.izmenilos.push({ stroka: 25, text: `тягота ${tyagota > 0 ? "растёт" : "отпускает"}: ${m.seneschal.tyagota}` });
   if (podkhod && sobesednik && itog) {
-    z.izmenilos.push({ stroka: 9, text: `подход «${podkhodName(podkhod)}» к ${chelovek(m, sobesednik).imya}: ${itog === "rabotaet" ? "сработал" : itog === "ne_deystvuet" ? "не действует — обида" : "как обычно"}` });
+    z.izmenilos.push({ stroka: 9, text: `${chelovek(m, sobesednik).imya} — подход «${podkhodName(podkhod)}»: ${itog === "rabotaet" ? "сработал" : itog === "ne_deystvuet" ? "не действует — обида" : "как обычно"}` });
     // удачный подход держит человека: удержки растут (9.4)
     if (itog === "rabotaet") m.popravki.push({ u: sobesednik, chto: "vernost", v: 1, prichina: `подход: ${ev.card.name}`, s: n, do: cherezMesyatsev(m.vremya, B.marka.podkhodMesyatsev) });
   }
@@ -276,7 +276,11 @@ export function reshitDeloStola(m: Marka, d: DeloStola, igrok: Igrok, shag: Shag
   const ev = sobytieIzOcheredi(m, d);
   m.stol = m.stol.filter((x) => x !== d);
   vidno(m, ev);
-  return reshitIgrokom(m, ev, igrok, shag, false);
+  const r = reshitIgrokom(m, ev, igrok, shag, false);
+  // человек ждал Сенешаля со своим разговором (147, И37ж): дело дождалось его на столе — малая память «ждал»
+  const zhdal = RAZMETKA[ev.card.id]?.zhdal, kto = zhdal ? ev.roli[zhdal]?.[0] : undefined;
+  if (kto && B.marka.pamyatZhdal > 0) zapis(m, r.zapis).izmenilos.push({ stroka: 10, text: `${zapomnit(m, kto, m.seneschal.kto, "obida", ZHDAL, r.zapis, B.marka.pamyatZhdal)}: ${poRodu(m, kto, "ждал", "ждала")} разговора` });
+  return r;
 }
 // Дело, которое не ждёт (6.4), на стыке декад решает советник сферы, а в отлучке Сенешаля — кто за главного: по своим весам.
 export function reshitBezSeneshalya(m: Marka, d: DeloStola): Ref | null {

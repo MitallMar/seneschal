@@ -5,6 +5,7 @@
 // «Сами» — по мыслям спора прототипа (src/sim/council/council.ts): сошлись, договорились, продавил, соперники — по отношениям и силе в споре.
 import { cardDecider } from "../../data/deck";
 import { SPOR_MANERY } from "../../data/marka/voices";
+import { slovoPriVsekh } from "../../data/marka/razmetka";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { round2 } from "../util";
@@ -73,6 +74,22 @@ export function sobratSpor(m: Marka, ev: Sobytie, delo?: DeloStola): Spor | null
     return { kto: id, za: zaKogo.s.kto, ...(gira ? { gira } : {}) };
   });
   return { ev, storony, golosa, ...(delo ? { delo } : {}) };
+}
+// Обида от слова (ответ автора по И37е, 2): при всех названо взять чужое добро — в завязке карточки («у старосты мерин без дела стоит — его и возьмём»)
+// или вариантом, который участник назвал своим. Хозяин добра помнит это, чем бы спор ни кончился; сам назвал отдать — обиды нет.
+// Если такой вариант и исполнили, обиду кладёт сам исход — второй раз она не ложится. n — запись решения спора.
+export function obidaOtSlova(m: Marka, s: Spor, n: Ref): void {
+  const z = zapis(m, n), roli = s.ev.roli, slovo = slovoPriVsekh(s.ev.card), bylo = new Set<string>();
+  const beryot = (i: number): string | undefined => { const slot = s.ev.card.variants[i]?.chuzhoe; return slot ? roli[slot]?.[0] : undefined; };
+  const obida = (khozyain: PersonId | undefined, kto: PersonId | undefined, chto: string): void => {
+    if (!khozyain || !kto || khozyain === kto || khozyain === m.seneschal.kto || bylo.has(`${khozyain}|${kto}`)) return;
+    // хозяин сам согласен отдать; или вариант исполнили — обиду положил исход
+    if (s.storony.some((y) => y.kto === khozyain && beryot(y.o.i) === khozyain) || (z.vybor?.i !== undefined && beryot(z.vybor.i) === khozyain)) return;
+    bylo.add(`${khozyain}|${kto}`);
+    z.izmenilos.push({ stroka: 10, text: zapomnit(m, khozyain, kto, "obida", chto, n) });
+  };
+  if (slovo) obida(roli[slovo.chyo]?.[0], roli[slovo.govorit]?.[0], `при всех ${sTekstom(m, slovo.chto, roli)}`);
+  for (const x of s.storony) obida(beryot(x.o.i), x.kto, `при всех ${poRodu(m, x.kto, "хотел", "хотела")} взять его добро — «${sTekstom(m, x.o.variant.text, roli)}»`);
 }
 // Все ли хотят одного: тогда спора нет — сошлись.
 export const soshlis = (s: Spor): boolean => s.storony.every((x) => x.o.i === s.storony[0].o.i);

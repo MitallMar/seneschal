@@ -9,7 +9,7 @@ import { samNaMeste, znakKartochki } from "../../data/marka/razmetka";
 import { izSledov } from "../../data/marka/znanie";
 import { VOLNA_KARTOCHKA } from "../../data/marka/davleniya";
 import { PROSIT_KARTOCHKA } from "../../data/marka/niti";
-import { SENO_KARTOCHKA } from "../../data/marka/potoki";
+import { SENO_KARTOCHKA, SENO_SLUZHILYM } from "../../data/marka/potoki";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
 import { OTREZKOV, schyotKogda, type Kogda, type Marka, type PersonId, type Ref } from "./state";
@@ -27,7 +27,8 @@ export interface GdeSeneshal { mesta: DeckPlace[]; vne: Outside[]; delo: string 
 // «Свои уши» и «По следу» кладёт слой знания: след, лежащий у своего человека, и пометка «проверить» сами становятся эпизодом окна (И37б).
 // «У околицы» кладёт слой дворов — по семье волны пришлых на эпизод (И37г2).
 // 161 «У околицы» кладёт слой дворов, 144 «Просит» — шаг нитей (И37г3), 178 «Сена до травы не хватит» — слой хозяйства (И37е): сборщик их не тянет.
-const SLOI: string[] = [VOLNA_KARTOCHKA, PROSIT_KARTOCHKA, SENO_KARTOCHKA];
+// 63 «Сена служилым не дам» выходит следом за 178 — её тоже кладёт слой хозяйства (И37ж).
+const SLOI: string[] = [VOLNA_KARTOCHKA, PROSIT_KARTOCHKA, SENO_KARTOCHKA, SENO_SLUZHILYM];
 export const izKolody = (c: DeckCard): boolean =>
   (c.kind === "sobytie" || c.kind === "epizod" || c.kind === "predanie" || c.kind === "vest") && !izSledov(c.id) && !SLOI.includes(c.id);
 // Спор на собрании совета (22.2): карточка-пересечение, чьё место — собрание. В декадах сборщик её не тянет: её собирает проход собрания (sobratSpory).

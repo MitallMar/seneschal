@@ -32,11 +32,11 @@ import { dvorUkhodit, ubyl } from "./newcomers";
 import { vybrat } from "./gen";
 import { postavit, slotyKartochki } from "./cast";
 import { izKolody, naSobranii, uchest, vypadalaVMesyatse } from "./collect";
-import type { Sobytie } from "./events";
+import { imyaV, type Sobytie } from "./events";
 import { domOf, polozhit, sledStupeni } from "./sledy";
 import { dvorGlavy, dvorVedyotNit, privyazan, prosbaDvora, snyatPrichinu, strokaZhetonaDvora } from "./dvory";
 import type { GdeSeneshal } from "./collect";
-import { SLOT_PRICHINA, SLOT_PROSBA, SLOT_ZHETON } from "../../data/marka/davleniya";
+import { SLOT_GDE, SLOT_PRICHINA, SLOT_PROSBA, SLOT_RYADOM, SLOT_STARSHIY, SLOT_ZHETON } from "../../data/marka/davleniya";
 import { DEREVNYA_RODIT } from "./kromka";
 
 type Peremena = { stroka: number; text: string };
@@ -142,7 +142,7 @@ function vstat(m: Marka, n: Nit, s: Ref): void {
 }
 function usnut(m: Marka, n: Nit, pochemu: string, s?: Ref): Ref {
   n.idyot = false; delete n.bezPovoda; delete n.uderzhali;
-  const text = `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} спит: ${pochemu}`;
+  const text = `нить «${nitName(n.nit)}» у ${imyaV(m, n.u, "r")} спит: ${pochemu}`;
   if (s) { zapis(m, s).izmenilos.push({ stroka: 20, text }); return s; }
   return zapisat(m, {
     chto: { rod: "nit", nit: n.nit, stupen: n.stupen }, text: `${chelovek(m, n.u).polnoe}: нить «${nitName(n.nit)}» уснула на «${stupenDef(n).name}» — ${pochemu}`, kto: { "хозяин": [n.u] },
@@ -151,7 +151,7 @@ function usnut(m: Marka, n: Nit, pochemu: string, s?: Ref): Ref {
 }
 // Куда нить шагнула — в опись, на запись s. Удержки перевесили marka.nitUderzhali раз подряд — нить засыпает (1.3).
 export function primenitShag(m: Marka, n: Nit, kuda: Kuda, s: Ref): void {
-  const def = threadDef(n.nit), z = zapis(m, s), imya = chelovek(m, n.u).imya, name = nitName(n.nit);
+  const def = threadDef(n.nit), z = zapis(m, s), imya = imyaV(m, n.u, "r"), name = nitName(n.nit);
   n.shag = { ...m.vremya };
   if (kuda === "vverkh" || kuda === "vniz") {
     n.stupen = kuda === "vverkh" ? Math.min(def.steps.length - 1, n.stupen + 1) : Math.max(0, n.stupen - 1);
@@ -201,7 +201,7 @@ export function razvyazat(m: Marka, n: Nit, rng: Rng, nazvana?: string, izZa?: R
   const s = zapisat(m, {
     chto: { rod: "nit", nit: n.nit, stupen: n.stupen }, text: `${p.polnoe} — «${nitName(n.nit)}»: ${e.name.toLowerCase()}`, kto: { "хозяин": [n.u] }, reshal: { kto: "nikto" },
     vidimost: "na_vidu", ...(mesto ? { gde: mesto } : {}), izZa: [izZa, n.otkuda.s].filter((x): x is Ref => !!x && x > 1).slice(0, 2), metki: [METKA_RAZVYAZKA, n.nit, e.name],
-    izmenilos: [{ stroka: 20, text: `нить «${nitName(n.nit)}» у ${p.imya} закрыта: «${e.name}» — ${e.text}` }],
+    izmenilos: [{ stroka: 20, text: `нить «${nitName(n.nit)}» у ${imyaV(m, p.id, "r")} закрыта: «${e.name}» — ${e.text}` }],
   }), z = zapis(m, s);
   m.niti = m.niti.filter((x) => x !== n);
   for (const id of e.come ?? []) if (!estCherta(p, id)) z.izmenilos.push({ stroka: 7, text: `${p.imya}: черта «${datChertu(m, n.u, id).name}»` });
@@ -228,7 +228,7 @@ export function razvyazat(m: Marka, n: Nit, rng: Rng, nazvana?: string, izZa?: R
 // Возвращает запись развязки, если ответ закрыл нить: она на виду, и часы печатают её рядом с ответом.
 function ispolnitProsbu(m: Marka, n: Nit, itog: ProsbaItog, rng: Rng, s: Ref): Ref | undefined {
   if (itog.kak === "razvyazka") return razvyazat(m, n, rng, itog.name, s);
-  if (itog.kak === "stoit") { n.dekad = 0; n.shag = { ...m.vremya }; zapis(m, s).izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} стоит` }); return undefined; }
+  if (itog.kak === "stoit") { n.dekad = 0; n.shag = { ...m.vremya }; zapis(m, s).izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${imyaV(m, n.u, "r")} стоит` }); return undefined; }
   primenitShag(m, n, itog.kak, s);
   return undefined;
 }
@@ -267,7 +267,7 @@ export function sorvanoUslovie(m: Marka, dolzhnik: PersonId, s: Ref): void {
     primenitShag(m, n, "vverkh", s);
     return;
   }
-  if (n.nit !== NIT_UYTI) { n.idyot = true; n.dekad = 0; z.izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} проснулась: условие сорвано` }); }
+  if (n.nit !== NIT_UYTI) { n.idyot = true; n.dekad = 0; z.izmenilos.push({ stroka: 20, text: `нить «${nitName(n.nit)}» у ${imyaV(m, n.u, "r")} проснулась: условие сорвано` }); }
 }
 
 // ---------- написанная ступень: карточка колоды с хозяином нити в главной роли ----------
@@ -322,7 +322,11 @@ export function epizodyPrositeley(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: 
     const r = postavit(m, card, rng.fork(`просит/${n.u}`), schyot.n + 1, { mesta, vne: gde.vne, roli: { "проситель": [n.u] }, povtor: true, bezMesyatsev: true, tolko: [n.u] });
     if ("net" in r) continue;
     r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["нить на ступени просьбы: проситель идёт к Сенешалю"] };
-    r.ev.slova = slovaProsby(m, n);
+    // свидетель (И37ж): в деревне рядом стоит её староста, в замке и на дороге — никто; проситель сам староста — свидетеля тоже нет
+    const tam = r.ev.gde === "nizhnyaya" || r.ev.gde === "verkhnyaya" ? r.ev.gde : undefined;
+    const starosta = tam ? m.sovet.find((x) => x.post === "starosta" && x.derevnya === tam && !!x.kto && x.kto !== n.u && zhiv(chelovek(m, x.kto)))?.kto : undefined;
+    if (starosta) r.ev.roli[SLOT_STARSHIY] = [starosta]; else delete r.ev.roli[SLOT_STARSHIY];
+    r.ev.slova = { ...r.ev.slova, ...slovaProsby(m, n), ...(starosta ? {} : { [SLOT_RYADOM]: "", ...(tam ? { [SLOT_GDE]: "на улице" } : {}) }) };
     n.prosil = (n.prosil ?? 0) + 1;
     return [r.ev];
   }
@@ -378,7 +382,7 @@ export function stykNitey(m: Marka, rng: Rng, razygrat: Razygrat): Ref[] {
     if (/засыпает|спит/.test(st.stop ?? "") && soshlos(m, n, st.usl?.stop)) continue;
     if (!povod || idut(m, n.u) >= M.nitIdutDo || !rng.fork(`сон/${n.u}/${n.nit}`).chance(M.nitProsnyotsya)) continue;
     n.idyot = true; n.dekad = 0; delete n.bezPovoda; delete n.uderzhali;
-    const text = `нить «${nitName(n.nit)}» у ${chelovek(m, n.u).imya} проснулась: ${POVOD_SLOVA[povod]}`;
+    const text = `нить «${nitName(n.nit)}» у ${imyaV(m, n.u, "r")} проснулась: ${POVOD_SLOVA[povod]}`;
     out.push(zapisat(m, {
       chto: { rod: "nit", nit: n.nit, stupen: n.stupen }, text: `${chelovek(m, n.u).polnoe}: нить «${nitName(n.nit)}» проснулась на «${stupenDef(n).name}» — ${POVOD_SLOVA[povod]}`,
       kto: { "хозяин": [n.u] }, reshal: { kto: "nikto" }, vidimost: "skryto", metki: [METKA_PROSNULAS, n.nit], izmenilos: [{ stroka: 20, text }],
@@ -444,7 +448,7 @@ function sygrat(m: Marka, zhenikh: Person, nevesta: Person, gde: Derevnya): { za
   const text = `свадьба: ${zhenikh.polnoe} и ${nevesta.polnoe} — ${DEREVNYA_NAMES[gde]}${mezhdu ? `, невеста из ${DEREVNYA_RODIT[otkuda.derevnya]}` : ""}`;
   const zapisN = zapisat(m, {
     chto: { rod: "bez_kartochki", vid: VID_SVADBA }, text, kto: { "жених": [zhenikh.id], "невеста": [nevesta.id] }, reshal: { kto: "nikto" }, vidimost: "na_vidu", gde,
-    metki: ["свадьба", ...(mezhdu ? [SVADBA_MEZHDU] : [])], izmenilos: [{ stroka: 6, text: `${nevesta.imya} перешла во двор ${zhenikh.imya}: дворы теперь в свойстве` }],
+    metki: ["свадьба", ...(mezhdu ? [SVADBA_MEZHDU] : [])], izmenilos: [{ stroka: 6, text: `${nevesta.imya} перешла во двор ${imyaV(m, zhenikh.id, "r")}: дворы теперь в свойстве` }],
   });
   zhenikh.suprug = nevesta.id; nevesta.suprug = zhenikh.id;
   otkuda.lyudi = otkuda.lyudi.filter((id) => id !== nevesta.id); kuda.lyudi.push(nevesta.id);

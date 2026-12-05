@@ -15,7 +15,13 @@ export const NE_ZHDYOT: Record<NeZhdyot, string> = { beda: "беда", srok: "с
 // krupnoe — дело крупное само по себе, какой бы вариант ни выбрал советник: при праве «крупное — ко мне» оно ждёт Сенешаля на столе (И37е). Ряд на весь мёд — такое.
 // sam — Сенешаль в карточке сам на месте: слушает или сидит с людьми. Такая карточка встаёт только там, где Сенешаль, и на стол не ложится: не взял — прошло мимо (И37е).
 // bezNego — что вышло без него: вариант (номер с единицы), который случается сам, роль того, кто его делает, и слово для записи: чашу поднял староста.
-export interface CardMark { znak: CardZnak; pravo?: PravoId | null; neZhdyot?: NeZhdyot; krupnoe?: true; sam?: true; bezNego?: { variant: number; rol: string; text: string } }
+// slovo — в завязке роль при всех называет взять чужое добро (И37ж; ответ автора по И37е, 2): кто говорит и чьё добро — «у старосты мерин без дела стоит».
+export interface CardMark {
+  znak: CardZnak; pravo?: PravoId | null; neZhdyot?: NeZhdyot; krupnoe?: true; sam?: true; bezNego?: { variant: number; rol: string; text: string };
+  slovo?: { govorit: string; chyo: string; chto: string };
+  zhdal?: string; // слот того, кто ждёт Сенешаля с разговором: дело дождалось его на столе — малая память «ждал» (И37ж; мера — marka.pamyatZhdal)
+}
+export const ZHDAL = "ждал";
 export const RAZMETKA: Record<string, CardMark> = {
   mezha_do_sukhoy_beryozy: { znak: "durnoe", pravo: "pokosy" }, // 1 «Межа «до сухой берёзы»»
   kosyat_pod_ruku: { znak: "durnoe", pravo: "pokosy" }, // 2 «Косят «под руку»»
@@ -163,10 +169,11 @@ export const RAZMETKA: Record<string, CardMark> = {
   prosit: { znak: "smeshannoe", pravo: null }, // 144 «Просит»
   po_sledu: { znak: "smeshannoe", pravo: null }, // 145 «По следу»
   svoi_ushi: { znak: "smeshannoe", pravo: null }, // 146 «Свои уши»
-  vecherom_posle_soveta: { znak: "smeshannoe", pravo: null }, // 147 «Вечером после совета»
+  vecherom_posle_soveta: { znak: "smeshannoe", pravo: null, zhdal: "советник" }, // 147 «Вечером после совета»
   posidet_s_lyudmi: { znak: "dobroe", pravo: null, sam: true }, // 148 «Посидеть с людьми»
   obozniki_v_korchme: { znak: "smeshannoe", pravo: null, neZhdyot: "srok", sam: true }, // 149 «Обозники в корчме»
-  kon_k_smotru: { znak: "durnoe", pravo: null, neZhdyot: "srok" }, // 150 «Конь к смотру»
+  // 150 «Конь к смотру»: десятник в завязке при всех называет мерина старосты
+  kon_k_smotru: { znak: "durnoe", pravo: null, neZhdyot: "srok", slovo: { govorit: "десятник", chyo: "староста", chto: "[десятник:хотел|хотела] забрать мерина к смотру" } },
   yamy_do_smotra: { znak: "durnoe", pravo: null, neZhdyot: "srok" }, // 151 «Ямы до смотра»
   payok_chelyadi: { znak: "durnoe", pravo: "vydacha" }, // 152 «Паёк челяди»
   chyornyy_den: { znak: "durnoe" }, // 153 «Чёрный день»
@@ -228,3 +235,4 @@ export const pravoKartochki = (c: DeckCard): PravoId | null => mark(c).pravo ?? 
 export const neZhdyot = (c: DeckCard): NeZhdyot | undefined => mark(c).neZhdyot;
 export const samNaMeste = (c: DeckCard): boolean => !!mark(c).sam;
 export const bezNego = (c: DeckCard): CardMark["bezNego"] => mark(c).bezNego;
+export const slovoPriVsekh = (c: DeckCard): CardMark["slovo"] => mark(c).slovo;

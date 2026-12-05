@@ -19,7 +19,7 @@ import {
   DEKAD, OTREZKOV, chelovek, cherezDekad, cherezMesyatsev, schyotKogda, seat, seatOf, zdes, type Kogda, type Marka, type PersonId, type Rabota, type Ref, type Ukrytie,
 } from "./state";
 import { byloRanshe, zapisat } from "./journal";
-import { estZhrets, poDokladu, poraSeychas, rukiDerevni, rukiZamka } from "./derive";
+import { estZhrets, poDokladu, poraSeychas, rukiDerevni, rukiZamka, zhetonLezhit } from "./derive";
 import { osveshcheno, pocherk, vedushchiy } from "./dokhod";
 import { prismotr } from "./ask";
 import { sledMesta } from "./sledy";
@@ -154,7 +154,9 @@ export function rabotaSdelana(m: Marka, mesto: DeckPlace, r: Rabota, s: Ref, bez
 }
 // Поле исхода «работа»: слово исхода — работа из списка. Сделана — место получает своё; наполовину и не сделана — работа встаёт в очередь места и ждёт рук.
 // Слово не о работе места («дело сферы», «книги набело») остаётся строкой журнала. est — что исход карточки уже называет сам: ступень места, укрытие.
-export function rabotaIskhoda(m: Marka, o: { chto: string; sdelana: "da" | "net" | "napolovinu" }, derevnya: Derevnya | undefined, est: { stupen?: boolean; ukrytie?: boolean }, s: Ref): Peremena[] {
+// posle: "smotr" — работа ждёт смотра (И37ж): в очередь встаёт, а руки возьмёт, когда жетон «люди к смотру» уйдёт с дорожки; новое слово о той же работе ожидание снимает.
+type RabotaIskhoda = { chto: string; sdelana: "da" | "net" | "napolovinu"; posle?: "smotr" };
+export function rabotaIskhoda(m: Marka, o: RabotaIskhoda, derevnya: Derevnya | undefined, est: { stupen?: boolean; ukrytie?: boolean }, s: Ref): Peremena[] {
   const id = RABOTA_SLOVA[o.chto], slovo = o.sdelana === "da" ? "сделана" : o.sdelana === "net" ? "не сделана" : "наполовину";
   if (!id) return [{ stroka: 3, text: `работа «${o.chto}»: ${slovo}` }];
   const def = workDef(id), polovina = 1 / 2;
@@ -163,8 +165,12 @@ export function rabotaIskhoda(m: Marka, o: { chto: string; sdelana: "da" | "net"
     return rabotaSdelana(m, mesto, r, s, est);
   }
   const x = postavitRabotu(m, id, { velel: s, ...(derevnya ? { derevnya } : {}), ...(o.sdelana === "napolovinu" ? { dolya: polovina } : {}) });
-  return [{ stroka: 3, text: `работа «${def.name}»: ${slovo} — в очереди места «${mestoName(x.mesto)}», сделано ${String(x.r.sdelano).replace(".", ",")} из ${x.r.nado} человеко-декад` }];
+  if (o.posle === "smotr" && smotrVperedi(m)) x.r.posleSmotra = true; else delete x.r.posleSmotra;
+  const zhdyot = x.r.posleSmotra ? "; начнут после смотра" : "";
+  return [{ stroka: 3, text: `работа «${def.name}»: ${slovo} — в очереди места «${mestoName(x.mesto)}», сделано ${String(x.r.sdelano).replace(".", ",")} из ${x.r.nado} человеко-декад${zhdyot}` }];
 }
+// Смотр ещё впереди: жетон «люди к смотру» лежит на дорожке.
+const smotrVperedi = (m: Marka): boolean => m.zhetony.some((z) => z.vid === "lyudi_k_smotru" && zhetonLezhit(z));
 // Жетон со сроком ставит работу (40.3, путь 3): «тын к лету», «ямы до снега» — по имени жетона; вид жетона называет работа в списке работ.
 export function rabotaZhetona(m: Marka, vid: string, name: string, zheton: number, derevnya: Derevnya | undefined, s: Ref): Peremena | null {
   const raboty = WORKS.filter((w) => w.zheton === vid), def = raboty.find((w) => name.toLowerCase().includes(w.name.split(" ")[0])) ?? (raboty.length === 1 ? raboty[0] : undefined);
@@ -213,6 +219,8 @@ export function stykRabot(m: Marka): Ref[] {
   for (const mesto of PLACE_DEFS.map((p) => p.id)) {
     for (const r of [...m.mesta[mesto].raboty]) {
       const def = workDef(r.id), stoit = (prichina: string) => { if (r.stoit !== prichina) { r.stoit = prichina; out.push(zapisRaboty(mesto, r, `работа стоит: ${def.name} (${mestoName(mesto)}) — ${prichina}`)); } };
+      if (r.posleSmotra && smotrVperedi(m)) { stoit("ждёт смотра"); continue; }
+      delete r.posleSmotra;
       if (!vSezone(def, pora)) { stoit("не сезон"); continue; }
       if (def.tsena.master && !estMaster(m, def.tsena.master)) { stoit(`нет мастера: ${def.tsena.master}`); continue; }
       if (def.nuzhno && !m.mesta[mesto].novoe.includes(def.nuzhno)) { stoit(`нет: ${def.nuzhno}`); continue; }

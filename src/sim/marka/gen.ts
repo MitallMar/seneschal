@@ -34,7 +34,7 @@ export function novyy(g: Gen, a: NovyyChelovek): Person {
   const m = g.m, id = `ch${++m.schyot.lyudi}`, zerno = `${m.semya}/${id}`, rng = new Rng(`${zerno}/рождение`);
   const zh = !!a.zh, otets = a.otets ? m.lyudi[a.otets] : undefined, muzh = zh && a.suprug ? m.lyudi[a.suprug] : undefined;
   const named = a.imya ? { name: a.imya, full: a.imya } : makeName(rng, g.book, {
-    group: originById(a.origin).names[0] as NameGroup, female: zh, place: a.gde, generation: Math.floor(a.vozrast / B.marka.pokolenieLet),
+    group: originById(a.origin).names[0] as NameGroup, female: zh, place: a.gde,
     father: otets?.imya, husband: muzh?.imya, circle: a.vKrugu ? g.krug : undefined,
   });
   if (a.vKrugu) g.krug.push(named.name);

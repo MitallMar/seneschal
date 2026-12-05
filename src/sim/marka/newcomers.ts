@@ -12,12 +12,12 @@ import { novyy, type Gen, type NovyyChelovek } from "./gen";
 import { MESTA_GOSTYA, datChertu, razvernut } from "./people";
 import { sobratDvor } from "./start-dvory";
 
-// Генератор посреди партии: книга имён помнит всех, кто уже есть, — тёзок в одном месте и поколении не прибавится.
+// Генератор посреди партии: книга имён помнит всех живых — у живых людей одного места имя не повторяется, пока мешок не вычерпан (И37ж).
 // Возраст при заведении считается от первого года акта: novyy ставит год рождения так, будто идёт первый год.
 export function genSeychas(m: Marka): Gen {
   const book = newNameBook();
-  for (const p of vseLyudi(m)) {
-    const key = `${p.gde}|${Math.floor((1 - p.rodilsya) / B.marka.pokolenieLet)}`;
+  for (const p of vseLyudi(m).filter(zhiv)) {
+    const key = `${p.gde}|0`;
     if (!book.has(key)) book.set(key, { names: new Set(), full: new Set() });
     book.get(key)!.names.add(p.imya); book.get(key)!.full.add(p.polnoe);
   }

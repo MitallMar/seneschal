@@ -22,7 +22,7 @@ import { sledMesta } from "./sledy";
 import { slavaHod } from "./storony";
 import { ubyl } from "./newcomers";
 import { UDAR_PO_ISPYTANIYU } from "./znanie";
-import { ktoSlovo } from "./events";
+import { imyaV, ktoSlovo } from "./events";
 
 type Peremena = { stroka: number; text: string };
 export const VID_NABEG = "nabeg", VID_GOLOVA = "golova", VID_TYN = "tyn", VID_ZVER = "zver_byot", METKA_NABEG = "набег", METKA_SKOT = "скот порван";
@@ -159,7 +159,7 @@ function nabeg(m: Marka, d: Derevnya, rng: Rng): Ref[] {
   const dvory = rng.shuffle(zhilyeDvory(m, d)).sort((a, b) => Number(gdeStoit(m, b) === "na_krayu") - Number(gdeStoit(m, a) === "na_krayu")).slice(0, skolko);
   const n = zapisNabega("", ["беда", "зверь", METKA_SKOT], dvory.map((x) => x.glava).filter((x): x is PersonId => !!x)), z = zapis(m, n);
   z.text = `набег: ${ukr === "net" ? NABEG_SLOVA.bezTyna : NABEG_SLOVA.skot} — ${gde}${dvory.length ? `: ${dvory.map((x) => (x.glava ? chelovek(m, x.glava).polnoe : "двор")).join(", ")}` : ""}`;
-  for (const x of dvory) { const t = obednel(x), imya = x.glava ? chelovek(m, x.glava).imya : x.id; z.izmenilos.push({ stroka: 4, text: t ? `двор ${imya}: достаток — ${t}` : `двор ${imya}: скот порван — беднее некуда` }); }
+  for (const x of dvory) { const t = obednel(x), imya = x.glava ? imyaV(m, x.glava, "r") : x.id; z.izmenilos.push({ stroka: 4, text: t ? `двор ${imya}: достаток — ${t}` : `двор ${imya}: скот порван — беднее некуда` }); }
   // без укрытия зверь добирается и до людей: чаще рана, изредка смерть
   if (ukr === "net" && dvory.length && rng.chance(M.nabegChelovek)) {
     const vzroslyy = (p: Person): boolean => zhiv(p) && m.vremya.god - p.rodilsya >= M.rabotnikOt && !m.sovet.some((s) => s.kto === p.id);

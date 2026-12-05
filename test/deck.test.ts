@@ -460,8 +460,15 @@ test("третья пачка (И34): 19 карточек под срез «Од
   assert.deepEqual(THIRD.filter((c) => c.zametki).map((c) => [c.n, c.zametki!.length]), [[161, 1], [162, 1]]);
   assert.match(cardById("noch_ottepeli").zametki![0], /^Ямы вырыты — зверь в яме/);
   // слова карточек — дословно
-  assert.equal(cardById("prosit").intro, "{проситель} [проситель:дождался|дождалась] Сенешаля — у ворот, на дороге, у старосты — и не знает, куда деть руки. {просьба} {старший} стоит рядом и молчит: решать не [старший:ему|ей].");
-  assert.deepEqual(cardById("prosit").vstavki, ["просьба", "жетон"]);
+  assert.equal(cardById("prosit").intro, "{проситель} [проситель:дождался|дождалась] Сенешаля {где} и не знает, куда деть руки. {просьба}{рядом}");
+  assert.deepEqual(cardById("prosit").vstavki, ["просьба", "жетон", "где", "рядом"]);
+  // вилка «у ворот, на дороге, у старосты» — словом по месту (И37ж); свидетель — только в деревне
+  assert.deepEqual(cardById("prosit").poMestu, [
+    { slot: "где", zamok: "у ворот", derevnya: "у старосты", inache: "на дороге" },
+    { slot: "рядом", derevnya: " {старший} стоит рядом и молчит: решать не [старший:ему|ей].", inache: "" },
+  ]);
+  assert.deepEqual(cardById("posidet_s_lyudmi").poMestu, [{ slot: "где", korchma: "У бочки", derevnya: "У огня", inache: "У стола" }]);
+  for (const c of DECK) for (const x of [...(c.poMestu ?? []), ...(c.poPore ?? [])]) assert.ok(c.vstavki?.includes(x.slot) && c.intro?.includes(`{${x.slot}}`), `${c.n}: слот {${x.slot}} стоит в завязке`);
   assert.deepEqual(cardById("kon_zakhromal").variants.map((v) => v.text), ["Гнать дальше", "Оставить коня в острожке, служилого пешим", "Купить коня в ставке"]);
   assert.equal(cardById("svoi_ushi").ispolnenie, "Присматривает свой человек по натуре: совестливый за своими следить не станет, болтливый выдаст себя.");
   // жетоны, которые кладут варианты пачки

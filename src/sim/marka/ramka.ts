@@ -17,7 +17,7 @@ import { neTusklee } from "./sledy";
 import { avtoritetHod, potratit } from "./avtoritet";
 import { mozhnoSdvinut, sdvinutZheton } from "./zhetony";
 import { protivNakaza, uderzhka, type Otsenka, type VesyCtx } from "./weigh";
-import { ktoSlovo, poRodu } from "./events";
+import { imyaV, ktoSlovo, poRodu } from "./events";
 
 type Peremena = { stroka: number; text: string };
 type Pomnit = (u: PersonId, kto: PersonId, znak: "dobro" | "obida", chto: string, s: Ref) => string;
@@ -63,7 +63,7 @@ export function pravitRamku(m: Marka, o: RamkaOtvet, pomnit: Pomnit, zametki: st
   }
   for (const x of o.nadzor ?? []) {
     const byl = m.ramka.nadzor.find((y) => y.za === x.za);
-    if (!x.kto) { if (byl) { m.ramka.nadzor = m.ramka.nadzor.filter((y) => y !== byl); out.push({ stroka: 12, text: `надзор снят: за ${ktoSlovo(m, x.za)}` }); } continue; }
+    if (!x.kto) { if (byl) { m.ramka.nadzor = m.ramka.nadzor.filter((y) => y !== byl); out.push({ stroka: 12, text: `надзор снят: за ${imyaV(m, x.za, "t")}` }); } continue; }
     if (!sovetnik(x.kto) || !sovetnik(x.za) || x.kto === x.za) { zametki.push("рамка: надзор — смотрит и тот, за кем смотрят, оба из совета и не один человек"); continue; }
     if (byl?.kto === x.kto) continue;
     if (!byl && m.ramka.nadzor.length >= B.marka.nadzorDo) { zametki.push(`рамка: надзоров разом — не больше ${B.marka.nadzorDo}`); continue; }
