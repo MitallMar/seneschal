@@ -9,21 +9,24 @@ import { DECK, cardById, type OutcomeFields } from "../src/data/deck";
 import { flatConds } from "../src/data/conditions";
 import { GOD } from "../src/data/marka/calendar";
 import { PLACE_DEFS, PLACE_NEEDS, WORKS, workDef } from "../src/data/marka/places";
-import { BEDY_POGODY, DOBRO, POGODA, POTOKI, VESTI } from "../src/data/marka/potoki";
+import { BEDY_POGODY, DOBRO, POGODA, POTOKI, SENO_KARTOCHKA, VESTI } from "../src/data/marka/potoki";
+import { neZhdyot, pravoKartochki } from "../src/data/marka/razmetka";
 import { RABOTA_SLOVA, RUKI_DO, RUKI_KTO } from "../src/data/marka/iskhody";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
 import { chelovek, cherezMesyatsev, seat, type Marka, type Zheton } from "../src/sim/marka/state";
 import { byloRanshe, zapis, zapisat } from "../src/sim/marka/journal";
 import { primenit } from "../src/sim/marka/outcome";
-import { poDokladu, poKnige, rukiDerevni, rukiZamka, sostoyanieSlovo, tsena, zhetonLezhit } from "../src/sim/marka/derive";
+import { nuzhda, poDokladu, poKnige, rukiDerevni, rukiZamka, sostoyanieSlovo, tsena, zhetonLezhit } from "../src/sim/marka/derive";
+import { izKolody, uchest } from "../src/sim/marka/collect";
+import { naStol } from "../src/sim/marka/resolve";
 import {
   naZhalovanye, ostatokUplaty, otdacha, platyozh, pocherk, potokIdyot, prikhodMesyatsa, primerit, prognoz, raskhodMesyatsa, vedushchiy, zapasSeychas,
 } from "../src/sim/marka/dokhod";
 import { MESYATS_NOVI, pogodaSeychas, reshitUrozhay, stykMira } from "../src/sim/marka/mir";
 import { METKA_V_OBKHOD, NEDOSTAYOT_ZHALOVANYE, mestaVKontse, postavitRabotu, smeta, rabotaIskhoda, rabotaSdelana, stykRabot, vOcheredi } from "../src/sim/marka/mesta";
 import {
-  METKA_GOLOD, VID_KHOZYAYSTVO, VID_VYRUCHKA, dokladKlyuchnika, khozyaystvoMesyatsa, kogdaVernyotsya, sveritZapasy, vyruchkaVernulas, zapasPoKlyuchniku,
+  METKA_GOLOD, VID_KHOZYAYSTVO, VID_VYRUCHKA, dokladKlyuchnika, epizodSena, khozyaystvoMesyatsa, kogdaVernyotsya, sveritZapasy, vyruchkaVernulas, zapasPoKlyuchniku,
 } from "../src/sim/marka/khozyaystvo";
 import { otmetit, stykZhetonov } from "../src/sim/marka/zhetony";
 import { dolozhit, vskrytPristrastiya } from "../src/sim/marka/doklad";
@@ -37,7 +40,7 @@ import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { strengthWord } from "../src/sim/portrait";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
-import { nachalo } from "./_marka";
+import { SEMENA, nachalo } from "./_marka";
 
 afterEach(() => resetBalance());
 const M = B.marka;
@@ -146,7 +149,7 @@ test("приход: оброк — по дворам не на льготе и �
   m.mesta.melnitsa.stupen = "ispravno"; m.mesta.melnitsa.dolya = "popolam";
   assert.equal(potok(m, 5, "pomol"), 100 * M.otdachaPopolam);
   m.mesta.melnitsa.dolya = "svoyo"; m.mesta.melnitsa.nedostayot = ["плотина"];
-  assert.deepEqual([potok(m, 5, "pomol"), otdacha(m, "melnitsa", vedushchiy(m, "melnitsa")).pochemu], [100 * M.otdachaNedosmotr, ["не получило: плотина"]]);
+  assert.deepEqual([potok(m, 5, "pomol"), otdacha(m, "melnitsa", vedushchiy(m, "melnitsa")).pochemu], [100 * M.otdachaNedosmotr, ["место просит: плотина"]]);
   m.mesta.melnitsa.nedostayot = [];
   // почерк мельника: с огоньком и без огонька
   const melnik = vedushchiy(m, "melnitsa")!;
@@ -1096,4 +1099,59 @@ test("автомат не увозит мёд мимо подати: мера г
   // подати на дорожке нет — мерить нечем
   podat.sostoyanie = "zakryt";
   assert.deepEqual(dyry(), [0, 0, 0, 0, 0]);
+});
+
+test("сено (И37е, ошибка «л»): на старте — «впритык», но до травы хватает; стало меньше нужды — слой хозяйства кладёт дело «Сена до травы не хватит», раз в месяц и не поверх дела на столе", () => {
+  const card = cardById(SENO_KARTOCHKA), schyot = { n: 0 }, rng = () => new Rng("сено");
+  // сборщик карточку не тянет: её кладёт слой хозяйства; дело — о запасе, права выдачи, к концу месяца сено съедят — не ждёт
+  assert.deepEqual([card.n, card.name, izKolody(card), card.tags, pravoKartochki(card), neZhdyot(card)], [178, "Сена до травы не хватит", false, ["zapasy"], "vydacha", "srok"]);
+  for (const semya of SEMENA) {
+    const m = startMarka(semya);
+    assert.ok(poDokladu(m, "seno") >= nuzhda(m, "seno"), `${semya}: на старте сена до травы хватает`);
+    assert.deepEqual(epizodSena(m, rng(), schyot), [], `${semya}: дела нет, пока хватает`);
+  }
+  // вдове отдали воз — до травы уже не дотянуть: ключник ведёт Сенешаля к сеновалу
+  const m = startMarka("ледоход"), klyuchnik = seat(m, "klyuchnik")!.kto!;
+  m.khozyaystvo.seno = nuzhda(m, "seno") - M.prosbaDvoraSeno;
+  const [ev] = epizodSena(m, rng(), schyot);
+  assert.deepEqual([ev.card.id, ev.roli["ключник"], ev.gde, ev.n], [SENO_KARTOCHKA, [klyuchnik], "zamok", 1]);
+  // раз в месяц: дело учтено — второй раз не приходит; новый месяц — придёт снова
+  uchest(m, ev);
+  assert.deepEqual(epizodSena(m, rng(), schyot), []);
+  // лежит на столе — второе поверх не кладётся
+  const m2 = startMarka("ледоход");
+  m2.khozyaystvo.seno = 0;
+  const [ev2] = epizodSena(m2, rng(), schyot);
+  naStol(m2, ev2, "okno", "легло на стол");
+  assert.deepEqual(epizodSena(m2, rng(), schyot), []);
+  // скот на траве — сена не надо: дела нет и при пустом сеновале
+  const leto = startMarka("ледоход");
+  leto.khozyaystvo.seno = 0; vMesyats(leto, MESYATS_NOVI);
+  assert.deepEqual(epizodSena(leto, rng(), schyot), []);
+  // три первых пути дают сено — по шагу запаса; четвёртый — нет: дотянут ли, как выйдет
+  const shag = Math.max(1, Math.round(nuzhda(m, "seno") * M.zapasShag));
+  for (const [i, v] of card.variants.entries()) {
+    const d = startMarka("ледоход"), bylo = d.khozyaystvo.seno;
+    pole(d, v.outcome);
+    assert.equal(d.khozyaystvo.seno - bylo, i < 3 ? shag : 0, v.text);
+  }
+  // месяц автомата: сено никому не отдано — скот до травы дотянул, дела о сене не было
+  const a = startMarka("ледоход");
+  provestiMesyats(a, avtomat("ледоход"));
+  assert.ok(!a.zhurnal.some((z) => z.chto.rod === "kartochka" && z.chto.card === SENO_KARTOCHKA) && !a.zhurnal.some((z) => z.izmenilos?.some((x) => /сена не хватило/.test(x.text))));
+});
+
+test("сено (И37е): дело о сене кладётся мимо счёта главных ролей; сено отдали в последнем отрезке — дело приходит до расхода месяца, и ключник решает его сам", () => {
+  // ключник уже был в главной роли, сколько можно за месяц, — дело о сене всё равно ложится
+  const m = startMarka("герцог"), klyuchnik = seat(m, "klyuchnik")!.kto!;
+  m.ritm.glavnye[klyuchnik] = M.glavnykhVMesyats;
+  m.khozyaystvo.seno = nuzhda(m, "seno") - M.prosbaDvoraSeno;
+  assert.deepEqual(epizodSena(m, new Rng("сено"), { n: 0 }).map((ev) => ev.roli["ключник"]), [[klyuchnik]]);
+  // месяц по файлу: в последнем отрезке вдове отдают воз — до расхода ключник решает сам, и запись о деле в журнале есть
+  const fayl = ["месяц 1", "план: Дома в замке | Дома в замке | Дома в замке", "1.1: -", "1.2: -", "1.3: -", "2.1: -", "2.2: -", "2.3: -", "3.1: -", "3.2: -", "3.3: -"].join("\n");
+  const d = startMarka("ледоход"), igrok = poFaylu(razobratVybory(fayl), avtomat("ледоход"));
+  const sam = { ...igrok, zametki: igrok.zametki, epizod: (...a: Parameters<typeof igrok.epizod>) => { const [mm, shag] = a; if (shag.dekada === 3 && shag.otrezok === 3) mm.khozyaystvo.seno = 0; return igrok.epizod(...a); } };
+  provestiMesyats(d, sam);
+  const dela = d.zhurnal.filter((z) => z.chto.rod === "kartochka" && z.chto.card === SENO_KARTOCHKA);
+  assert.ok(dela.length >= 1 && dela.some((z) => z.reshal.kto === "chelovek" && !!z.vybor), "дело о сене решено без Сенешаля");
 });

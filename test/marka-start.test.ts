@@ -19,7 +19,8 @@ import {
 import { traitVis } from "../src/sim/portrait";
 import { growSeneschal } from "../src/sim/natura";
 import { NATURES } from "../src/data/natura";
-import { naLgote, rtyDvora, rukiDvora, slovoDerevniText, smotr, zapasText, zhilyeDvory } from "../src/sim/marka/derive";
+import { naLgote, nuzhda, rtyDvora, rukiDvora, slovoDerevniText, smotr, zapasText, zhilyeDvory } from "../src/sim/marka/derive";
+import { privyazan } from "../src/sim/marka/dvory";
 import { blizkayaKrov } from "../src/sim/marka/start-dvory";
 import { naRoli } from "../src/sim/marka/roles";
 import { zapis } from "../src/sim/marka/journal";
@@ -102,9 +103,11 @@ test("числа населения (48.4): челядь, служилые и к
   assert.equal(vseLyudi(m).length > 250 && vseLyudi(m).length < 340, true, `${semya}: людей ${vseLyudi(m).length}`);
 }));
 
-test("хозяйство на старте: хлеб «впритык», сено «не хватит», серебро и добро в монетах, тайна — умолчанный излишек", () => kazhdyy((m, semya) => {
+test("хозяйство на старте: хлеб «впритык», сено «впритык» — до травы хватает, серебро и добро в монетах, тайна — умолчанный излишек", () => kazhdyy((m, semya) => {
   const kh = m.khozyaystvo, umolchano = kh.spryatano.reduce((s, x) => s + x.skolko, 0);
-  assert.deepEqual([zapasText(m, "khleb"), zapasText(m, "seno")], ["впритык", "не хватит"], semya);
+  assert.deepEqual([zapasText(m, "khleb"), zapasText(m, "seno")], ["впритык", "впритык"], semya);
+  // сено «кончается», но до первой травы его хватает (И37е, ошибка «л»): запас — не меньше нужды
+  assert.ok(kh.seno >= nuzhda(m, "seno") && kh.seno <= Math.ceil(nuzhda(m, "seno") * M.senoStartDo), `${semya}: сена ${kh.seno} при нужде ${nuzhda(m, "seno")}`);
   assert.ok(kh.serebro - umolchano >= M.serebroOt && kh.serebro - umolchano <= M.serebroDo, `${semya}: казна`);
   assert.ok(umolchano >= 0 && umolchano <= M.spryatanoDo);
   assert.deepEqual([kh.urok, kh.rost], [M.urok, M.rost]);
@@ -299,14 +302,15 @@ test("круги на старте (ответ автора на вопрос И
   assert.deepEqual(blizhnie.map((p) => p.id).sort(), [...sostav].sort(), semya);
 }));
 
-test("сценарий (ответ автора на вопрос И36): два двора верхней говорят об уходе — нить «уйти» на «Собирается», один — вдовий двор на льготе", () => kazhdyy((m, semya) => {
+test("сценарий (ответ автора на вопрос И36): два двора верхней говорят об уходе — нить «уйти» идёт, глава уже просит (И37е); один — вдовий двор на льготе", () => kazhdyy((m, semya) => {
   const ukhodyat = m.dvory.filter((d) => d.slovo === "sobiraetsya");
   assert.deepEqual(ukhodyat.map((d) => d.derevnya), ["verkhnyaya", "verkhnyaya"], semya);
   const vdovikh = ukhodyat.filter((d) => naLgote(m, d) && chelovek(m, d.glava!).zh && !chelovek(m, d.glava!).suprug && rukiDvora(m, d) === 1);
   assert.equal(vdovikh.length, 1, `${semya}: один из двух — вдовий двор на льготе`);
   for (const d of ukhodyat) {
     const nit = m.niti.find((n) => n.u === d.glava && n.nit === "uyti")!;
-    assert.deepEqual([threadDef("uyti").steps[nit.stupen].name, nit.idyot, nit.otkuda.chto], ["Собирается", true, "stsenariy"], `${semya}, ${d.id}`);
+    // сценарий ставит нить на «Собирается», а двор, что собрался, идёт просить сам: к первому дню нить уже на «Просит» (ответ автора по сверке И37д, 1)
+    assert.deepEqual([threadDef("uyti").steps[nit.stupen].name, nit.idyot, nit.otkuda.chto, privyazan(m, d)], ["Просит", true, "stsenariy", false], `${semya}, ${d.id}`);
     assert.ok(START.ukhodyat[0].prichiny.includes(nit.otkuda.id!) && d.prichiny.includes(nit.otkuda.id!), `${semya}, ${d.id}: причина ${nit.otkuda.id}`);
     assert.equal(m.sovet.some((s) => s.kto === d.glava) || MASTERA.some((x) => x.slot === chelovek(m, d.glava!).sluzhba), false, `${semya}: уходит не набольший и не мастер`);
   }

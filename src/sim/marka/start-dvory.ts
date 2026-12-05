@@ -12,7 +12,8 @@ import { rukiDvora } from "./derive";
 import { izRamki, monetka, novyy, vybrat, type Gen } from "./gen";
 
 // Заказ на двор: деревня, льготный ли, готовый глава (набольший совета), мастер при месте, нужен ли в доме взрослый родич-мужчина — будущий помощник.
-export interface DvorSpec { derevnya: Derevnya; lgota?: boolean; glava?: Person; master?: MasterDef; nuzhenRodich?: boolean; vdoviy?: boolean }
+// zhenikh — сценарий старта: в доме есть взрослый неженатый сын — жених свадьбы первого месяца (ответ автора по сверке И37д, 2).
+export interface DvorSpec { derevnya: Derevnya; lgota?: boolean; glava?: Person; master?: MasterDef; nuzhenRodich?: boolean; vdoviy?: boolean; zhenikh?: boolean }
 
 // Набросок человека двора до того, как он заведён: ключи вместо номеров.
 interface Chlen { key: string; zh: boolean; age: number; dom: Dom; otets?: string; mat?: string; suprug?: string }
@@ -86,7 +87,9 @@ function plan(rng: Rng, s: DvorSpec, glavaZh: boolean, glavaAge: number): Chlen[
   return okRuk && list.length >= M.dvorEdokovOt && list.length <= M.dvorEdokovDo ? list : null;
 }
 
-const semyaOrigin = (o: string): string => ORIGIN_SEMYI[o] ?? o;
+export const semyaOrigin = (o: string): string => ORIGIN_SEMYI[o] ?? o;
+// Сколько раз перебирается состав двора ради жениха сценария — счёт попыток, не баланс.
+const ZHENIKH_POPYTOK = 150;
 // Откуда глава: льготный двор — пришлый (доли — как при приёме пришлых), остальные — здешние старожилы.
 const originGlavy = (rng: Rng, lgota: boolean): string => (lgota ? vybrat<OriginDef>(rng, ORIGINS, (o) => placeWeight(o, "priyom"))!.id : "starozhil");
 
@@ -102,6 +105,8 @@ export function sobratDvor(g: Gen, s: DvorSpec): Dvor {
     const r = rng.fork(`план/${i}`);
     const age = s.glava ? vozrast(m, s.glava) : izRamki(r, s.vdoviy ? L.vdova : s.lgota ? L.glavaNaLgote : L.glava);
     chleny = plan(r, s, glavaZh, age);
+    // жених сценария: состав перебирается, пока в доме не окажется взрослый неженатый сын; не выходит по годам главы — двор остаётся без него
+    if (chleny && s.zhenikh && i < ZHENIKH_POPYTOK && !chleny.some((c) => c.dom === "ditya" && !c.zh && !c.suprug && c.age >= L.zhenaOt && c.age <= L.vzroslyeDetiDo)) chleny = null;
     if (i > 200) throw new Error(`Двор ${id} не сошёлся с рамками состава`);
   }
   const origin = s.glava?.origin ?? originGlavy(rng.fork("откуда"), !!s.lgota), rodnya = semyaOrigin(origin);

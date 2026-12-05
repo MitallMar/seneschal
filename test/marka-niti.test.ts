@@ -10,8 +10,8 @@ import { u } from "../src/data/conditions";
 import { THREAD_DEFS, threadDef } from "../src/data/threads";
 import { GOD } from "../src/data/marka/calendar";
 import {
-  DRUGOY_CHASHI, DRUGOY_ROD, OBSHCHIE_POVODY, POVOD_SLOVA, PRAZDNIKI, PROSBY_ITOG, PROSIT_KARTOCHKA, PROSYPAETSYA, RAZVYAZKI_DOBRYE, RAZVYAZKI_SENESHALYA, RAZVYAZKI_SMERT,
-  RAZVYAZKI_UKHODIT, SVADBA_MEZHDU,
+  DRUGOY_CHASHI, DRUGOY_ROD, OBSHCHIE_POVODY, POVOD_SLOVA, PRAZDNIKI, PROSBY_ITOG, PROSIT_KARTOCHKA, PROSIT_VARIANTY, PROSYPAETSYA, RAZVYAZKI_DOBRYE, RAZVYAZKI_SENESHALYA,
+  RAZVYAZKI_SMERT, RAZVYAZKI_UKHODIT, SVADBA_MEZHDU,
 } from "../src/data/marka/niti";
 import type { ThreadId } from "../src/data/types";
 import { Rng } from "../src/sim/rng";
@@ -23,11 +23,15 @@ import { sprosit } from "../src/sim/marka/ask";
 import { ubyl } from "../src/sim/marka/newcomers";
 import type { Sobytie } from "../src/sim/marka/events";
 import {
-  METKA_PROSNULAS, METKA_RAZVYAZKA, METKA_SHAG, METKA_SON, kartochkiStupeni, nitiDizayneru, poslePrositelya, povodProsnutsya, povodStupeni, prosba, razvyazat, reshayushchiy,
-  stykDney, stykNitey,
+  METKA_PROSNULAS, METKA_RAZVYAZKA, METKA_SHAG, METKA_SON, epizodyPrositeley, kartochkiStupeni, nitiDizayneru, poslePrositelya, povodProsnutsya, povodStupeni, prosba, razvyazat,
+  reshayushchiy, sorvanoUslovie, stykDney, stykNitey,
 } from "../src/sim/marka/niti";
-import { dvorVedyotNit, privyazan } from "../src/sim/marka/dvory";
+import { dvorVedyotNit, dvoryVKontse, prichinyDvora, privyazan, prosbaDvora } from "../src/sim/marka/dvory";
+import { uchest, type GdeSeneshal } from "../src/sim/marka/collect";
+import { reshitIgrokom } from "../src/sim/marka/resolve";
+import { zakrytZheton } from "../src/sim/marka/zhetony";
 import { avtomat } from "../src/sim/marka/player";
+import { poFaylu, razobratVybory } from "../src/sim/marka/choices";
 import { provestiMesyats } from "../src/sim/marka/month";
 import { mesyatsTekstom } from "../src/sim/marka/text";
 import { nachalo } from "./_marka";
@@ -262,22 +266,30 @@ test("развязка (niti.md, 1.8): нить закрывается; черт
   assert.ok(dobrykh(10) > dobrykh(-10));
 });
 
-test("«Просит» (144): проситель кладёт карточку на стол; дать, отказать, дать с условием, отложить; не дождался ответа — это отказ", () => {
-  const m = chistaya(), kto = pisar(m), evs: Sobytie[] = [];
+test("«Просит» (144): проситель приходит сам в первый отрезок декады; дать, отказать, дать с условием, отложить; не дождался ответа — это отказ", () => {
+  const m = chistaya(), kto = pisar(m);
   const n = dat(m, kto, "uyti", "Просит");
   assert.ok(prosba(n));
-  // стык декады: 144 с просителем — на розыгрыш; нить ждёт ответа и сама не шагает
-  shag(m, "просит", evs);
-  assert.deepEqual([evs.map((e) => e.card.id), evs[0]?.roli["проситель"], n.prosil, n.stupen], [[PROSIT_KARTOCHKA], [kto], 1, stupen("uyti", "Просит")]);
-  // в тот же месяц второй раз не идёт
-  assert.equal(shag(m, "просит-2", evs).length, 0);
+  // первый отрезок декады: 144 с просителем — событием; Сенешаль дома в замке — оно там же; нить ждёт ответа и сама не шагает
+  const doma: GdeSeneshal = { mesta: ["zamok"], vne: [], delo: "doma" };
+  const evs = epizodyPrositeley(m, new Rng("просит"), doma, { n: 0 });
+  assert.deepEqual([evs.map((e) => e.card.id), evs[0]?.roli["проситель"], evs[0]?.gde, n.prosil, n.stupen], [[PROSIT_KARTOCHKA], [kto], "zamok", 1, stupen("uyti", "Просит")]);
+  // просьба названа словами, строка жетона одна — слотами текста карточки (И37е)
+  assert.deepEqual(evs[0].slova, { "просьба": "Просит расчёта и отпуска по-доброму — или чтобы сняли то, что гонит.", "жетон": "остаться до нови" });
+  uchest(m, evs[0]);
+  // шаг нитей на стыке декад просителя больше не кладёт; в тот же месяц второй раз он не идёт; не в первый отрезок — тоже
+  assert.equal(shag(m, "просит").length, 0);
+  assert.equal(epizodyPrositeley(m, new Rng("просит-2"), doma, { n: 1 }).length, 0);
+  const m3 = chistaya(), n3 = dat(m3, pisar(m3), "uyti", "Просит");
+  m3.vremya.otrezok = 2;
+  assert.deepEqual([epizodyPrositeley(m3, new Rng("просит"), doma, { n: 0 }).length, n3.prosil], [0, undefined]);
   // ответы: 0 — дать, 1 — дать с условием, 2 — отложить, 3 — отказать, 4 — спросить
   const otvet = (variant: number, nit: ThreadId = "uyti", st = "Просит") => {
     const mm = chistaya(), k = pisar(mm), nn = dat(mm, k, nit, st), s = zap(mm);
     poslePrositelya(mm, { card: cardById(PROSIT_KARTOCHKA), roli: { "проситель": [k] } }, variant, s, new Rng("ответ"));
     return { mm, k, nn, z: zapis(mm, s) };
   };
-  // «уйти»: дать — развязка «Удержали», приходит «Прикипел к месту»; отказать — на «Уходит»; с условием — засыпает; отложить — стоит; спросить — не трогает
+  // «уйти»: дать — развязка «Удержали», приходит «Прикипел к месту»; отказать — на «Уходит»; с условием — засыпает; спросить — не трогает
   const dal = otvet(0);
   assert.deepEqual([dal.mm.niti.includes(dal.nn), estCherta(chelovek(dal.mm, dal.k), "prikipel")], [false, true]);
   assert.ok(dal.mm.zhurnal.some((z) => z.metki[0] === METKA_RAZVYAZKA && z.metki[2] === "Удержали"));
@@ -285,8 +297,10 @@ test("«Просит» (144): проситель кладёт карточку �
   assert.equal(threadDef("uyti").steps[otkaz.nn.stupen].name, "Уходит");
   const uslovie = otvet(1);
   assert.deepEqual([uslovie.nn.idyot, uslovie.mm.niti.includes(uslovie.nn)], [false, true]);
-  const otlozhil = otvet(2), sprosil = otvet(4);
-  assert.deepEqual([otlozhil.nn.stupen, otlozhil.nn.idyot, sprosil.z.izmenilos.length], [stupen("uyti", "Просит"), true, 0]);
+  // отсрочка у «уйти» — тот же отказ: нить идёт дальше (ответ автора по сверке И37д, 1); у остальных нитей «отложить» — нить стоит
+  const otlozhil = otvet(2), sprosil = otvet(4), zhdyot = otvet(2, "svoe_delo", "Просит");
+  assert.deepEqual([threadDef("uyti").steps[otlozhil.nn.stupen].name, otlozhil.nn.idyot, sprosil.z.izmenilos.length], ["Уходит", true, 0]);
+  assert.deepEqual([threadDef("svoe_delo").steps[zhdyot.nn.stupen].name, zhdyot.nn.idyot], ["Просит", true]);
   // «своё дело»: дать — трата из казны и шаг на «Ставит»; отказать — нить засыпает
   const delo = otvet(0, "svoe_delo", "Просит");
   assert.equal(threadDef("svoe_delo").steps[delo.nn.stupen].name, "Ставит");
@@ -297,6 +311,60 @@ test("«Просит» (144): проситель кладёт карточку �
   const s2 = shag(m2)[0];
   assert.match(zapis(m2, s2).text!, /ответа не дождался/);
   assert.equal(threadDef("uyti").steps[n2.stupen].name, "Уходит");
+});
+
+test("уходящий двор просит сам (И37е): просьба — причина ухода словами; в окно — дома у Сенешаля или в деревне двора, иначе на стол; снятая причина держит двор", () => {
+  const m = startMarka("ледоход"), vdova = m.dvory.find((d) => m.niti.some((n) => n.u === d.glava && n.nit === "uyti" && n.otkuda.chto === "stsenariy") && d.dostatok === "bednyy")!;
+  const glava = vdova.glava!, nit = () => m.niti.find((n) => n.u === glava && n.nit === "uyti");
+  // двор собрался — нить главы на «Просит» с первого дня; просьба — первая по таблице причина двора: бедному двору в стойловый месяц — сено
+  assert.deepEqual([vdova.slovo, nit()!.stupen, prosbaDvora(m, vdova)?.prichina, prosbaDvora(m, vdova)?.dat], ["sobiraetsya", stupen("uyti", "Просит"), "golod", "seno"]);
+  // Сенешаль дома в замке — глава приходит в замок; глава двора идёт первым из просителей
+  const doma: GdeSeneshal = { mesta: ["zamok"], vne: [], delo: "doma" }, ev = epizodyPrositeley(m, new Rng("просит"), doma, { n: 0 })[0];
+  assert.deepEqual([ev.roli["проситель"], ev.gde, ev.slova?.["причина"], ev.slova?.["жетон"]], [[glava], "zamok", "golod", "долг вдовы — к торгу"]);
+  assert.match(ev.slova!["просьба"], /^Просит сена в долг до осени/);
+  // Сенешаль в нижней деревне — не дома и не в деревне двора: событие остаётся в деревне просителя, в окно не встаёт — ляжет на стол
+  const m2 = startMarka("ледоход"), vNizhney: GdeSeneshal = { mesta: ["nizhnyaya"], vne: [], delo: "obkhod" };
+  m2.seneschal.gde = "nizhnyaya";
+  const ev2 = epizodyPrositeley(m2, new Rng("просит"), vNizhney, { n: 0 })[0];
+  assert.deepEqual([ev2.gde, ev2.roli["проситель"]], ["verkhnyaya", [glava]]);
+  // в деревне двора — в окно этой деревни
+  const m3 = startMarka("ледоход");
+  m3.seneschal.gde = "verkhnyaya";
+  assert.equal(epizodyPrositeley(m3, new Rng("просит"), { mesta: ["verkhnyaya"], vne: [], delo: "obkhod" }, { n: 0 })[0].gde, "verkhnyaya");
+  // «дать с условием»: сено из закромов в долг, жетон зовётся строкой просьбы, причина снята до конца торга, нить спит под словом — двор больше не собирается
+  const seno = m.khozyaystvo.seno, i = PROSIT_VARIANTY.indexOf("uslovie");
+  const r = reshitIgrokom(m, ev, { ...avtomat("ледоход"), variant: () => ({ i }) }, { nMesyatsa: 1, ...m.vremya }, true), z = zapis(m, r.zapis);
+  const zh = m.zhetony.find((x) => x.otkuda === r.zapis)!;
+  assert.deepEqual([zh.chto, zh.vid, zh.dolzhnik, zh.srok.pora, zh.vozvrat], ["долг вдовы — к торгу", "dolg_seneshalyu", glava, "torg", { chto: "seno", v: M.prosbaDvoraSeno }]);
+  assert.deepEqual([m.khozyaystvo.seno, nit()!.idyot, vdova.snyato?.map((x) => x.id)], [seno - M.prosbaDvoraSeno, false, ["golod"]]);
+  assert.ok(z.izmenilos.some((x) => /причина ухода снята до конца поры «осенний торг» — /.test(x.text)));
+  assert.ok(!prichinyDvora(m, vdova).some((p) => p.id === "golod"));
+  // конец месяца: гиря сценария больше не держит двор на «собирается»; нить под словом слой дворов не будит
+  dvoryVKontse(m, new Rng("дворы"));
+  assert.deepEqual([vdova.slovo !== "sobiraetsya", nit()!.idyot], [true, false]);
+  // срок вышел, долг не вернули — условие сорвано: двор, что не успокоился, идёт на «Уходит»; долг вернули — сено в закромах
+  vdova.slovo = "vorchit";
+  sorvanoUslovie(m, glava, r.zapis);
+  assert.deepEqual([threadDef("uyti").steps[nit()!.stupen].name, nit()!.idyot], ["Уходит", true]);
+  const bylo = m.khozyaystvo.seno;
+  zakrytZheton(m, zh, r.zapis);
+  assert.equal(m.khozyaystvo.seno, bylo + M.prosbaDvoraSeno);
+  // «дать»: причина снята, нить закрыта — «Удержали»; «отложить» и «отказать» толкают нить на «Уходит»
+  for (const [kak, zhdem] of [["dat", undefined], ["otlozhit", "Уходит"], ["otkaz", "Уходит"]] as const) {
+    const mm = startMarka("ледоход"), e = epizodyPrositeley(mm, new Rng("просит"), doma, { n: 0 })[0], d = mm.dvory.find((x) => x.glava === glava)!;
+    reshitIgrokom(mm, e, { ...avtomat("ледоход"), variant: () => ({ i: PROSIT_VARIANTY.indexOf(kak) }) }, { nMesyatsa: 1, ...mm.vremya }, true);
+    const nn = mm.niti.find((x) => x.u === glava && x.nit === "uyti");
+    assert.deepEqual([nn ? threadDef("uyti").steps[nn.stupen].name : undefined, !!d.snyato?.length], [zhdem, kak === "dat"], kak);
+  }
+  // тына нет — просят тын: слово Сенешаля ложится жетоном «тын к лету», работа встаёт в очередь деревни
+  const m4 = startMarka("ледоход"), krepkiy = m4.dvory.find((d) => m4.niti.some((n) => n.u === d.glava && n.nit === "uyti" && n.otkuda.chto === "stsenariy") && d.dostatok !== "bednyy");
+  if (krepkiy) {
+    const pd = prosbaDvora(m4, krepkiy)!, s = zap(m4);
+    assert.deepEqual([pd.prichina, pd.slovo?.zheton], ["negde_spryatatsya", "тын к лету"]);
+    poslePrositelya(m4, { card: cardById(PROSIT_KARTOCHKA), roli: { "проситель": [krepkiy.glava!] }, slova: { "причина": pd.prichina } }, PROSIT_VARIANTY.indexOf("dat"), s, new Rng("ответ"));
+    assert.ok(m4.zhetony.some((x) => x.chto === "тын к лету" && x.vid === "ukrytie_k_sroku" && x.polozhil === "igrok"));
+    assert.ok(m4.mesta.verkhnyaya.raboty.some((x) => x.id === "tyn_derevni"));
+  }
 });
 
 test("написанная ступень: карточка колоды с хозяином нити в главной роли — шаг нити; эпизоды дел шаг не кладёт", () => {
@@ -318,6 +386,8 @@ test("написанная ступень: карточка колоды с хо
 test("дни, когда люди в сборе: праздник по календарю, праздник храма при жреце, свадьба без карточки, поминки; условие находит день по своим словам", () => {
   const m = startMarka("ледоход");
   M.svadbaTikhaya = 0;
+  // свадьба сценария здесь не нужна: её нить и день сняты
+  m.niti = m.niti.filter((n) => n.nit !== "svadba"); m.mir.dni = [];
   // гулянье по первому санному пути — каждый год; во второй месяц поры праздника нет
   vMesyats(m, mesyats("sanny_put"));
   const stroki = stykDney(m, new Rng("дни"));
@@ -339,6 +409,7 @@ test("дни, когда люди в сборе: праздник по кале�
   // свадьба без карточки: невеста переходит во двор жениха, оба в браке; день свадьбы — в описи; сход мира остаётся
   M.svadbaTikhaya = 1;
   const m2 = startMarka("ледоход");
+  m2.niti = m2.niti.filter((n) => n.nit !== "svadba"); m2.mir.dni = [];
   vMesyats(m2, mesyats("torg"));
   m2.mir.dni.push({ chto: "skhod", kogda: { ...m2.vremya } });
   const s2 = stykDney(m2, new Rng("свадьбы"));
@@ -373,6 +444,49 @@ test("дни, когда люди в сборе: праздник по кале�
   assert.equal(povodStupeni(m4, n4), false);
   stykDney(m4, new Rng("сговор"));
   assert.deepEqual([m4.mir.dni.filter((d) => d.chto === "svadba").map((d) => d.gde), povodStupeni(m4, n4)], [["nizhnyaya"], true]);
+});
+
+test("свадьба сценария (И37е, ответ автора 2): день назначен на третью декаду в деревне невесты; до того люди не в сборе; зовут на собрании; на стыке третьей декады — сыграли", () => {
+  for (const semya of ["ледоход", "герцог", "замок"]) {
+    const m = startMarka(semya), den = m.mir.dni.find((d) => d.chto === "svadba")!, starosta = seat(m, "starosta", "nizhnyaya")!.kto!;
+    const zhenikh = chelovek(m, den.para!.zhenikh), nevesta = chelovek(m, den.para!.nevesta), n = m.niti.find((x) => x.u === zhenikh.id && x.nit === "svadba")!;
+    // сын старосты нижней берёт невесту из верхней; у жениха нить на «Сговоре», идёт
+    assert.deepEqual([den.dekada, den.gde, den.text, zhenikh.otets, zhenikh.gde, nevesta.gde, !!zhenikh.suprug], [3, "verkhnyaya", SVADBA_MEZHDU, starosta, "nizhnyaya", "verkhnyaya", false], semya);
+    assert.deepEqual([n.stupen, n.idyot, n.otkuda.chto, !!zhenikh.natura], [stupen("svadba", "Сговор"), true, "stsenariy", true], semya);
+    // заставка называет день; до третьей декады свадьбы ещё нет — ни «праздника», ни «Сенешаль на свадьбе»
+    assert.match(stykDney(m, new Rng("дни"))[0].text, new RegExp(`свадьба — третья декада, верхняя деревня: жених — ${zhenikh.polnoe}, невеста — ${nevesta.polnoe}`));
+    const naSvadbe = u.seneschal("gde", { slovo: "на свадьбе" }), mezhdu = u.vremya("prazdnik", { text: SVADBA_MEZHDU });
+    m.seneschal.mesta = ["verkhnyaya"];
+    assert.deepEqual([sprosit(m, mezhdu), sprosit(m, naSvadbe), sprosit(m, u.vremya("prazdnik"))], [false, false, false], semya);
+    // стык первой декады: нить жениха ждёт дня — не шагает и не засыпает
+    M.nitVyderzhka = 0; M.nitShag = 1; M.nitShagPovod = 1;
+    shag(m, "стык");
+    assert.deepEqual([n.stupen, n.idyot, m.niti.includes(n)], [stupen("svadba", "Сговор"), true, true], semya);
+    // третья декада: свадьба идёт — там, где её играют
+    m.vremya = { ...m.vremya, dekada: 3, otrezok: 2 };
+    assert.deepEqual([sprosit(m, mezhdu), sprosit(m, naSvadbe)], [true, true], semya);
+    m.seneschal.mesta = ["nizhnyaya"];
+    assert.equal(sprosit(m, naSvadbe), false, "свадьбу играют в верхней");
+    // стык третьей декады: сыграли — невеста в доме жениха, нить закрыта «Сыграли», запись на виду с метой свадьбы между деревнями
+    const dvorZhenikha = zhenikh.dvor!, bylo = m.zhurnal.length;
+    shag(m, "стык");
+    const svadba = m.zhurnal.slice(bylo).find((z) => z.metki.includes(SVADBA_MEZHDU))!, razv = m.zhurnal.slice(bylo).find((z) => z.metki.includes(METKA_RAZVYAZKA) && z.metki.includes("svadba"))!;
+    assert.deepEqual([nevesta.dvor, nevesta.gde, nevesta.suprug, zhenikh.suprug, m.niti.some((x) => x.u === zhenikh.id && x.nit === "svadba")], [dvorZhenikha, "nizhnyaya", zhenikh.id, nevesta.id, false], semya);
+    assert.deepEqual([svadba.vidimost, svadba.gde, razv.metki.includes("Сыграли"), den.s], ["na_vidu", "verkhnyaya", true, svadba.n], semya);
+    // сыгранную второй раз не играют
+    const posle = m.zhurnal.length;
+    shag(m, "стык");
+    assert.equal(m.zhurnal.slice(posle).some((z) => z.metki.includes(SVADBA_MEZHDU)), false);
+    resetBalance();
+  }
+  // приглашение — на собрании: отец жениха сидит в совете; ответ файла — «зовут: …»; согласился — объезд деревни невесты встаёт на третью декаду и без строки плана
+  const m = startMarka("ледоход"), k = provestiMesyats(m, poFaylu(razobratVybory("месяц 1\nзовут: Посаженный отец = Согласиться\n"), avtomat("ледоход")));
+  const zov = k.sobranie.zovut!;
+  assert.deepEqual([zov.length, zov[0].ev.card.id, zov[0].ev.gde, zapis(m, zov[0].zapis).vybor?.variant, zapis(m, zov[0].zapis).reshal.kto], [1, "posazhennyy_otets", "zamok", "Согласиться", "igrok"]);
+  assert.deepEqual(k.plan.dela.find((p) => p.dekada === 3), { dekada: 3, delo: "obezd_derevni", mesto: "verkhnyaya", iz: zov[0].zapis });
+  assert.match(mesyatsTekstom(m, k, "igrok"), /Зовут:\n\s+1\. «Посаженный отец» — замок;[^\n]*\n[^\n]*посаженным отцом[\s\S]*?Сенешаль: «Согласиться»/);
+  // в месяце карточка второй раз не приходит
+  assert.equal(m.zhurnal.filter((z) => z.chto.rod === "kartochka" && z.chto.card === "posazhennyy_otets").length, 1);
 });
 
 test("нити в месяце: слой стоит в часах; шаги скрыты от игрока, развязки на виду; опись цела; одно семя — один текст", () => {

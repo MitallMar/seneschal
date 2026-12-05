@@ -35,11 +35,11 @@ import { vybrat } from "./gen";
 import { postavit } from "./cast";
 import { pozvat, uchest } from "./collect";
 import { vkladMetki, type Gira } from "./weigh";
-import { dvinutNit, ktoIz, zapomnit } from "./outcome";
+import { dvinutNit, ktoIz, proveritOtlozhennoe, zapomnit, zhdyotSmotra } from "./outcome";
 import { dvorUkhodit, genSeychas, privesti, ubyl, zavesti } from "./newcomers";
 import { boltaet, domOf, polozhit, sledyKartochki } from "./sledy";
 import { SIDE_NAMES, doverie, shkalaName, shkalaSily, slavaHod } from "./storony";
-import { sorvatZheton, zakrytZheton } from "./zhetony";
+import { itogSmotra, sorvatZheton, zakrytZheton } from "./zhetony";
 import { avtoritetHod } from "./avtoritet";
 import { dvinutLikho } from "./likho";
 import { dozorEst, zashchity } from "./kromka";
@@ -389,13 +389,39 @@ function polozhitKhod(m: Marka, sila: ForceId, mv: ForceMove, rng: Rng, schyot: 
     sledyKartochki(m, { card: { ...card, traces: card.traces.filter((t) => t.gde.length > 0) }, roli: ev.roli, ...(mesto ? { gde: mesto } : {}), ...(oKom ? { glavnyy: oKom } : {}) }, n, kto);
   }
 }
-// Смотр по ледоходу (103) — ход по календарю: в декаду срока, когда жетон под угрозой, воевода спрашивает за недостающего конного.
-function smotrSeychas(m: Marka): boolean {
+// Смотр по ледоходу (103) — ход по календарю, в момент смотра: последний отрезок декады срока жетона «люди к смотру» (ответ автора по сверке И37д, 3).
+// У одного смотра — один исход. Сначала кончается дорога: «конь может пасть» решается до смотра, а не после. Сенешаль на смотре — воевода спрашивает его самого:
+// жребий «на смотре решит воевода» не тянется, а при жетоне под угрозой ход ложится ему в окно, и исход — по его ответу. Сенешаля на смотре нет — тянется жребий;
+// тянуть нечего, а жетон под угрозой — ход встречает тот, кто привёл людей. Зовётся в каждый отрезок, раньше окна.
+export const DELO_SMOTR = "smotr_po_ledokhodu", KARTOCHKA_SMOTRA = "smotr_po_ledokhodu";
+function momentSmotra(m: Marka): Zheton | undefined {
   const z = m.zhetony.find((x) => x.vid === "lyudi_k_smotru" && zhetonLezhit(x) && x.srok.god === m.vremya.god);
-  if (!z || poraSeychas(m) !== "ledokhod" || (z.srok.dekada ?? DEKAD) !== m.vremya.dekada || z.sostoyanie !== "ugroza") return false;
-  return !zaMesyats(m, m.vremya.god, m.vremya.mesyats).some((x) => x.chto.rod === "kartochka" && x.chto.card === "kon_zakhromal");
+  return z && poraSeychas(m) === "ledokhod" && (z.srok.dekada ?? DEKAD) === m.vremya.dekada && m.vremya.otrezok === OTREZKOV ? z : undefined;
 }
-// Ходы сил этой декады: опоры в свой срок, смотр по календарю и ход месяца каждой силы. Зовётся в первый отрезок декады, раньше окна.
+export function khodSmotra(m: Marka, rng: Rng, schyot: { n: number }): KhodyDekady {
+  const out: KhodyDekady = { sobytiya: [], skryto: [], naVidu: [] }, z = momentSmotra(m);
+  if (!z) return out;
+  const zovi = (card: string, s: Ref, roli: Record<string, PersonId[]>) => pozvat(m, card, s, roli);
+  const polozhit = (zapisi: Ref[]) => { for (const n of zapisi) (zapis(m, n).vidimost === "skryto" ? out.skryto : out.naVidu).push(n); };
+  polozhit(proveritOtlozhennoe(m, rng.fork("дорога"), zovi, (o) => o.card === "kon_zakhromal" && !zhdyotSmotra(o)));
+  const zhdut = m.otlozheno.filter(zhdyotSmotra);
+  if (m.seneschal.delo === DELO_SMOTR) {
+    m.otlozheno = m.otlozheno.filter((o) => !zhdut.includes(o));
+    for (const o of zhdut) {
+      out.skryto.push(zapisat(m, {
+        chto: { rod: "bez_kartochki", vid: "otlozhennoe" }, text: `${cardById(o.card).name}: на смотре решит воевода — Сенешаль на смотре сам: воевода спросит его`, kto: o.roli, reshal: { kto: "nikto" },
+        vidimost: "skryto", izZa: [o.s], metki: ["жребий воеводы не тянется"],
+      }));
+    }
+  } else if (zhdut.length) polozhit(proveritOtlozhennoe(m, rng.fork("жребий воеводы"), zovi, zhdyotSmotra));
+  // жребий вытянут — второго спроса нет; жетон цел — спрашивать не о чем. Иначе воевода спрашивает: ход ложится тому, кто его встретит
+  const sprosit = z.sostoyanie === "ugroza" && zhetonLezhit(z) && (m.seneschal.delo === DELO_SMOTR || !zhdut.length);
+  if (sprosit) polozhitKhod(m, "svetlost", silaDef("svetlost").moves.find((x) => x.id === KARTOCHKA_SMOTRA)!, rng.fork("смотр"), schyot, out);
+  // спрашивать некого или не о чем — смотр прошёл: жетон подводится сейчас. Спросили — подведёт ответ (month.ts)
+  if (!out.sobytiya.length) { const n = itogSmotra(m, rng.fork("итог")); if (n) out.naVidu.push(n); }
+  return out;
+}
+// Ходы сил этой декады: опоры в свой срок и ход месяца каждой силы. Зовётся в первый отрезок декады, раньше окна. Смотр по календарю — khodSmotra.
 export function khodySil(m: Marka, rng: Rng, schyot: { n: number }): KhodyDekady {
   const out: KhodyDekady = { sobytiya: [], skryto: [], naVidu: [] };
   for (const o of OPORY) {
@@ -404,7 +430,6 @@ export function khodySil(m: Marka, rng: Rng, schyot: { n: number }): KhodyDekady
     m.sily[o.sila].khody.push({ n: 0, kogda: { ...m.vremya }, s: n, opora: o.card });
     out.naVidu.push(n);
   }
-  if (smotrSeychas(m)) polozhitKhod(m, "svetlost", silaDef("svetlost").moves.find((x) => x.id === "smotr_po_ledokhodu")!, rng.fork("смотр"), schyot, out);
   for (const f of FORCES) {
     const st = m.sily[f.id], kh = st.khod;
     if (!kh || kh.dekada !== m.vremya.dekada) continue;

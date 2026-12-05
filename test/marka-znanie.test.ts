@@ -194,7 +194,11 @@ test("источники следа: строки карточки с людьм
   // вставка по роду — по человеку на роли; оговорка «кроме …» — вариант, названный в ней, следа не кладёт
   const poSleduCard = cardById("po_sledu"), ev = { card: poSleduCard, roli: { "тот, о ком след": [klyuch] }, gde: "zamok" as const, glavnyy: klyuch };
   assert.deepEqual(sledyKartochki(m, ev, z).map((s) => s.text), ["«Сенешаль о ней спрашивал»"]);
-  assert.deepEqual(sledyKartochki(m, ev, z, undefined, "Знать и молчать"), []);
+  assert.deepEqual(sledyKartochki(m, ev, z, undefined, poSleduCard.variants.findIndex((x) => x.text === "Знать и молчать")), []);
+  // след — от того, что случилось (И37е): «сожжённый первый ряд» ложится, только если писарь ряд жёг — согласился наполовину и переписал набело
+  const skupshchik = { card: cardById("skupshchik_nochuet_u"), roli: { "писарь": [pisar] }, gde: "zamok" as const, glavnyy: pisar };
+  const ryadSozhzhyon = (i: number) => sledyKartochki(m, skupshchik, z, pisar, i).some((s) => s.text === "сожжённый первый ряд");
+  assert.deepEqual([0, 1, 2, 3].map(ryadSozhzhyon), [false, true, false, false]);
   // каналов несколько — видно по любому: по первому не легло — ложится по второму; без канала — дело само на виду: громко и сразу
   const sKanalami = (traces: DeckCard["traces"]): DeckCard => ({ ...cardById("payok_chelyadi"), traces });
   m.seneschal.mesta = ["korchma"]; m.seneschal.gde = "korchma";
@@ -652,10 +656,10 @@ test("пристрастие по теме (И37б2): «Боится леса» 
   assert.deepEqual([portretOf(vsegda.m, trus).voice.bias, portretOf(vsegda.m, trus).voice.poTeme.length, poTemeOf(vsegda.m, trus)], ["sgushchaet", 1, []]);
 });
 
-test("дело темы пристрастия (И37б3): кромка — тема карточки «кромка и зверь»; запасы — метка на карточке руками: двенадцать дел, где на кону сам запас", () => {
+test("дело темы пристрастия (И37б3): кромка — тема карточки «кромка и зверь»; запасы — метка на карточке руками: тринадцать дел, где на кону сам запас", () => {
   const nomera = (tema: BiasTheme): number[] => DECK.filter(TEMA_DELA[tema]).map((c) => c.n);
   assert.deepEqual(nomera("kromka"), DECK.filter((c) => c.theme === "kromka").map((c) => c.n));
-  assert.deepEqual(nomera("zapasy"), [27, 37, 59, 60, 61, 63, 77, 96, 142, 152, 153, 177]);
+  assert.deepEqual(nomera("zapasy"), [27, 37, 59, 60, 61, 63, 77, 96, 142, 152, 153, 177, 178]);
   assert.deepEqual(nomera("zapasy"), DECK.filter((c) => c.tags?.includes("zapasy")).map((c) => c.n));
   // где хлеб или сено — только цена варианта, дело — о том, о чём спор: межи и покосы, «Десятый сноп», «Ушёл до весны» — вне темы
   assert.deepEqual([1, 2, 3, 5, 7, 23, 21, 172, 161, 170, 171, 13, 16].filter((n) => TEMA_DELA.zapasy(DECK.find((c) => c.n === n)!)), []);
@@ -1001,7 +1005,8 @@ test("часы знания: на собрании доходит «вид» с�
   assert.ok(khr.dekady[1].otrezki[0].doshlo.includes(naMeste.id), "осмотр — при приезде в объезд");
   const text = mesyatsTekstom(m, khr, "igrok");
   assert.match(text, /На собрании замечено:\n.*«обновы не по доходу»: видно при встрече; (смутно|заметно)/);
-  assert.match(text, /Замечено:\n.*«недостача в описи»: книги, писарь/);
+  // писарь к концу месяца может и уйти из марки — тогда в записях он уже без должности
+  assert.match(text, /Замечено:\n.*«недостача в описи»: книги, (писарь )?Эвар/);
   // поездка в Ваделу — шесть декад: два конца месяца без Сенешаля — докладов нет; по возвращении — один доклад за всё
   const m2 = startMarka("ледоход"), vadela = poFaylu(razobratVybory("месяц 1\nплан: В Ваделу\n"), avtomat("ледоход")), [a, b, c] = provestiMesyatsy(m2, vadela, 3);
   assert.deepEqual([a.znanie.doklady, b.znanie.doklady], [[], []]);

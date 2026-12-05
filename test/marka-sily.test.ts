@@ -6,6 +6,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { BALANCE as B, KNOBS, resetBalance } from "../src/sim/balance";
 import { DECK, cardById } from "../src/data/deck";
+import { otlozhit, proveritOtlozhennoe } from "../src/sim/marka/outcome";
 import { FORCES } from "../src/data/forces";
 import { GOD } from "../src/data/marka/calendar";
 import {
@@ -13,14 +14,14 @@ import {
 } from "../src/data/marka/sily";
 import { Rng } from "../src/sim/rng";
 import { startMarka } from "../src/sim/marka/start";
-import { chelovek, seat, zhiv, type Marka, type PersonId } from "../src/sim/marka/state";
+import { OTREZKOV, chelovek, seat, zhiv, type Marka, type PersonId } from "../src/sim/marka/state";
 import { zapis, zapisat } from "../src/sim/marka/journal";
 import { shkalaSily } from "../src/sim/marka/storony";
 import { sorvatZheton } from "../src/sim/marka/zhetony";
 import { tyagaUyti } from "../src/sim/marka/dvory";
 import { molvaNa } from "../src/sim/marka/sledy";
 import {
-  METKA_KHOD, METKA_PRIGOVOR, VID_SVEDENIE, VID_VYBOR, estDelo, faktyMarki, ispytanieKoncheno, khodySil, molvaOReshenii, nemyeKhody, otvetNaKhod, posleKhoda, povodMarki,
+  METKA_KHOD, METKA_PRIGOVOR, VID_SVEDENIE, VID_VYBOR, estDelo, faktyMarki, ispytanieKoncheno, khodSmotra, khodySil, molvaOReshenii, nemyeKhody, otvetNaKhod, posleKhoda, povodMarki,
   silyVZapisyakh, stykSil, stykSilDekady, uznala, voevodaPrimet, znakResheniya,
 } from "../src/sim/marka/sily";
 import { avtomat } from "../src/sim/marka/player";
@@ -300,7 +301,10 @@ test("смотр и ревизор: воевода принимает недос
   const m = startMarka("ледоход"), smotr = m.zhetony.find((z) => z.vid === "lyudi_k_smotru")!;
   vMesyats(m, 1, 1, smotr.srok.dekada ?? 3);
   smotr.sostoyanie = "ugroza";
-  const ev = khodySil(m, new Rng("смотр"), { n: 0 }).sobytiya.find((x) => x.card.id === "smotr_po_ledokhodu")!;
+  // смотр — в момент смотра: последний отрезок декады срока (ответ автора по сверке И37д, 3); в первый отрезок воевода ещё не спрашивает
+  assert.deepEqual(khodSmotra(m, new Rng("смотр"), { n: 0 }).sobytiya, []);
+  m.vremya.otrezok = OTREZKOV;
+  const ev = khodSmotra(m, new Rng("смотр"), { n: 0 }).sobytiya.find((x) => x.card.id === "smotr_po_ledokhodu")!;
   assert.deepEqual([ev.gde, voevodaPrimet(m), otvetNaKhod(m, ev.card, 0)], ["stavka", true, 1]);
   const s = zapisat(m, { chto: { rod: "kartochka", card: ev.card.id, n: ev.card.n }, kto: ev.roli, reshal: { kto: "igrok" }, vidimost: "na_vidu" });
   posleKhoda(m, ev, 0, { kto: "igrok" }, s);
@@ -311,6 +315,32 @@ test("смотр и ревизор: воевода принимает недос
   // палата недовольна — на слово не примут
   m.sily.svetlost.shkaly.raspolozhenie = "недовольна";
   assert.deepEqual([voevodaPrimet(m), otvetNaKhod(m, ev.card, 0)], [false, 0]);
+  // у одного смотра — один исход. Жребий «на смотре решит воевода» ждёт момента смотра: стык декад его не тянет
+  const sZhrebiem = (naSmotre: boolean) => {
+    const x = startMarka("ледоход"), zh = x.zhetony.find((z) => z.vid === "lyudi_k_smotru")!, kon = cardById("kon_zakhromal"), sluzhilyy = x.sovet.find((q) => q.post === "desyatnik")!.kto!;
+    x.vremya = { god: 1, mesyats: 1, dekada: zh.srok.dekada ?? 3, otrezok: 1 };
+    if (naSmotre) x.seneschal.delo = "smotr_po_ledokhodu";
+    const n = zapisat(x, { chto: { rod: "kartochka", card: kon.id, n: kon.n }, kto: { "служилый": [sluzhilyy] }, reshal: { kto: "igrok" }, vidimost: "na_vidu" });
+    otlozhit(x, kon, 1, { card: kon, roli: { "служилый": [sluzhilyy] }, reshal: { kto: "igrok" }, rng: new Rng("отложить") }, n);
+    assert.deepEqual([x.otlozheno.length, proveritOtlozhennoe(x, new Rng("стык"), () => undefined)], [1, []], "на стыке жребий не тянется");
+    zh.sostoyanie = "ugroza"; zh.poKartochke = "ugroza";
+    x.vremya.otrezok = OTREZKOV;
+    return { x, zh, r: khodSmotra(x, new Rng("смотр"), { n: 0 }) };
+  };
+  // Сенешаля на смотре нет — жребий воеводы: спроса карточкой нет, жетон подведён сразу
+  const bez = sZhrebiem(false), slova = [...bez.r.naVidu, ...bez.r.skryto].map((n) => zapis(bez.x, n).text ?? "").join(" | ");
+  assert.deepEqual([bez.r.sobytiya.length, bez.x.otlozheno.length, bez.zh.sostoyanie === "zakryt" || bez.zh.sostoyanie === "sorvan"], [0, 0, true], slova);
+  assert.match(slova, /на смотре решит воевода — (воевода принял пешего|записал недоимку)/);
+  assert.match(slova, /смотр прошёл: жетон «люди к смотру» (закрыт|сорван)/);
+  // Сенешаль на смотре — жребий не тянется: воевода спрашивает его, и жетон ждёт ответа
+  const pri = sZhrebiem(true);
+  assert.deepEqual([pri.r.sobytiya.map((e) => e.card.id), pri.x.otlozheno.length, pri.zh.sostoyanie], [["smotr_po_ledokhodu"], 0, "ugroza"]);
+  assert.ok(pri.r.skryto.some((n) => /Сенешаль на смотре сам: воевода спросит его/.test(zapis(pri.x, n).text ?? "")));
+  // жетон цел — спрашивать не о чем: смотр прошёл, жетон закрыт в тот же отрезок, и что случится после, его не тронет
+  const tsel = startMarka("ледоход"), zt = tsel.zhetony.find((z) => z.vid === "lyudi_k_smotru")!;
+  tsel.vremya = { god: 1, mesyats: 1, dekada: zt.srok.dekada ?? 3, otrezok: OTREZKOV }; zt.poKartochke = "tsel"; zt.sostoyanie = "lezhit";
+  const rt = khodSmotra(tsel, new Rng("смотр"), { n: 0 });
+  assert.deepEqual([rt.sobytiya.length, zt.sostoyanie, zapis(tsel, rt.naVidu[0]).text], [0, "zakryt", "смотр прошёл: жетон «люди к смотру» закрыт"]);
   // ревизор, «Открыть всё»: умолчанный излишек найден — вскрылось, шкалы резко; спрятанного нет — подозрение падает до «присматривается»
   for (const estChto of [true, false]) {
     const r = startMarka("ледоход");

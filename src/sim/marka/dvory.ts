@@ -6,13 +6,14 @@
 import type { Hold, Want } from "../../data/types";
 import { cardById } from "../../data/deck";
 import { ORIGINS } from "../../data/origins";
-import { GOD, type Pora } from "../../data/marka/calendar";
+import { GOD, PORA_SLOVA, STOYLO, type Pora } from "../../data/marka/calendar";
 import { DEREVNI, DEREVNYA_NAMES, DVOR_LET, ORIGIN_SEMYI, SSUDA, type Derevnya } from "../../data/marka/people";
 import { FAME_PRISHLYE } from "../../data/marka/sides";
 import { VOICE_REASONS } from "../../data/marka/voices";
 import {
-  BEDA_DEREVNI, FON_SLOVA, PRICHINY_UKHODA, SLAVA_POVODY, UKHOD_CHASTYU, VOLNA_KARTOCHKA, VOLNA_ORIGINS, VOLNA_SLOT, VOLNY,
+  BEDA_DEREVNI, FON_SLOVA, PRICHINY_UKHODA, PROSBY_DVORA, SLAVA_POVODY, UKHOD_CHASTYU, VOLNA_KARTOCHKA, VOLNA_ORIGINS, VOLNA_SLOT, VOLNY, type ProsbaDvora,
 } from "../../data/marka/davleniya";
+import type { TokenId } from "../../data/marka/tokens";
 import { STATE_WORDS } from "../../data/conditions";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -72,7 +73,52 @@ export function prichinyDvora(m: Marka, d: Dvor): PrichinaDvora[] {
   if (d.lgotaDo !== undefined && d.lgotaDo === m.vremya.god && d.dostatok === "bednyy") out.push({ id: "lgota_vyshla" });
   if (m.storony.sosedi === "kosyatsya" && naLgote(m, d)) out.push({ id: "slukh_o_zemle" });
   if (glava && m.pamyat.some((x) => x.u === glava && x.kto === m.seneschal.kto && x.znak === "obida")) out.push({ id: "obida" });
-  return out;
+  // причину, что Сенешаль снял ответом на просьбу главы, двор до срока не считает (И37е)
+  return out.filter((p) => !snyata(m, d, p.id));
+}
+const snyata = (m: Marka, d: Dvor, id: string): boolean => !!d.snyato?.some((x) => x.id === id && schyotKogda(x.do) >= schyotKogda(m.vremya));
+
+// ---------- просьба уходящего двора (ответ автора по сверке И37д, 1) ----------
+// Что глава назовёт Сенешалю: первая по таблице причина из тех, что у двора есть сейчас; сено просят, пока скот в стойле. nazvana — причина, что уже названа
+// в просьбе, которая ждала стола: её и снимают, если она ещё есть.
+export function prosbaDvora(m: Marka, d: Dvor, nazvana?: string): ProsbaDvora | undefined {
+  const est = new Set(prichinyDvora(m, d).map((p) => p.id)), vStoyle = STOYLO.includes(poraSeychas(m));
+  const goditsya = PROSBY_DVORA.filter((x) => est.has(x.prichina) && (!x.vStoylo || vStoyle));
+  return goditsya.find((x) => x.prichina === nazvana) ?? goditsya[0];
+}
+// Двор просителя: он глава жилого двора, что может уйти.
+export const dvorGlavy = (m: Marka, glava: PersonId): Dvor | undefined => m.dvory.find((d) => d.glava === glava && !d.pust && !privyazan(m, d));
+// Чей долг: у вдовьего двора — «долг вдовы», как в бумажном месяце.
+export const strokaZhetonaDvora = (m: Marka, d: Dvor, pd: ProsbaDvora): string => {
+  const g = d.glava ? chelovek(m, d.glava) : undefined;
+  return g?.zh && !g.suprug ? pd.zheton.replace("двора", "вдовы").replace("двор остаётся", "вдова остаётся") : pd.zheton;
+};
+// Сенешаль дал, о чём просили: причина снята до конца названной поры. Что это стоит замку — по таблице: сено и хлеб из запаса, льгота ещё на год, слово с жетоном.
+// vDolg — «дать с условием»: сено и хлеб даны в долг — жетон главы помнит, что вернуть. polozhit — как слово Сенешаля ложится жетоном: его даёт слой исходов.
+// snyata — причина снята; нет — дать было нечего: закрома пусты.
+export function snyatPrichinu(
+  m: Marka, d: Dvor, pd: ProsbaDvora, s: Ref, vDolg: boolean, polozhit: (zheton: string, vid: TokenId, derevnya: Derevnya) => Peremena[],
+): { peremeny: Peremena[]; snyata: boolean } {
+  const M = B.marka, kh = m.khozyaystvo, out: Peremena[] = [], glava = d.glava ? chelovek(m, d.glava).polnoe : d.id, pora = pd.srok;
+  let dano = "";
+  if (pd.dat === "seno" || pd.dat === "khleb") {
+    const v = Math.min(pd.dat === "seno" ? M.prosbaDvoraSeno : M.prosbaDvoraKhleb, Math.floor(kh[pd.dat])), chto = pd.dat === "seno" ? "сено" : "хлеб", mera = pd.dat === "seno" ? "воз." : "пуд.";
+    kh[pd.dat] -= v;
+    out.push({ stroka: 26, text: `${chto}: двору ${vDolg ? "в долг" : "даром"} — −${chislo(v)} ${mera}` });
+    dano = v ? `${chto} из закромов замка ${vDolg ? "в долг" : "даром"} — ${chislo(v)} ${mera}; ` : `в закромах пусто — ${pd.dat === "seno" ? "сена" : "хлеба"} двор не получил; `;
+    const dolg = vDolg ? m.zhetony.find((z) => z.otkuda === s && z.dolzhnik === d.glava) : undefined;
+    if (dolg && v) dolg.vozvrat = { chto: pd.dat, v };
+    // дать было нечего — причина не снята: двор остаётся при своём
+    if (!v) return { peremeny: [...out, { stroka: 4, text: `${glava}: ${dano}причина ухода осталась — ${prichinaDef(pd.prichina).prichina}` }], snyata: false };
+  }
+  if (pd.dat === "lgota") { d.lgotaDo = m.vremya.god + 1; dano = `льгота продлена — до года ${d.lgotaDo}; `; }
+  if (pd.slovo && !m.zhetony.some((z) => zhetonLezhit(z) && z.vid === pd.slovo!.vid && z.chto === pd.slovo!.zheton && "storona" in z.komu && z.komu.storona === d.derevnya)) {
+    out.push(...polozhit(pd.slovo.zheton, pd.slovo.vid, d.derevnya));
+  }
+  const god = GOD.lastIndexOf(pora) + 1 >= m.vremya.mesyats ? m.vremya.god : m.vremya.god + 1;
+  d.snyato = [...(d.snyato ?? []).filter((x) => x.id !== pd.prichina), { id: pd.prichina, do: konetsMesyatsa(god, GOD.lastIndexOf(pora) + 1) }];
+  out.push({ stroka: 4, text: `${glava}: ${dano}причина ухода снята до конца поры «${PORA_SLOVA[pora]}» — ${prichinaDef(pd.prichina).prichina}` });
+  return { peremeny: out, snyata: true };
 }
 // Причины фразой — как их назовёт сосед: «волк третий раз в хлеву; тына нет, прятаться негде».
 export const prichinyFrazoy = (list: { id: string }[]): string => list.map((p) => prichinaDef(p.id).fraza).join("; ") || "без причины";
@@ -103,7 +149,9 @@ export function tyagaUyti(m: Marka, d: Dvor, prichiny: PrichinaDvora[] = prichin
   if (ushli > 0) giri.push({ chto: "ушли соседи", v: M.dvorMolva * ushli });
   // двор сценария старта собирается уйти, пока его причина не снята: гиря добирает тягу до порога «собирается»
   const nit = nitUyti(m, d.glava), poka = giri.reduce((a, g) => a + g.v, 0);
-  if (nit?.otkuda.chto === "stsenariy" && prichiny.some((p) => p.id === nit.otkuda.id) && poka < M.dvorSobiraetsyaPri) giri.push({ chto: "говорит об уходе с зимы", v: M.dvorSobiraetsyaPri - poka });
+  // причина снята — и та, что глава назвал Сенешалю сам («Просит», И37е): тогда двор сценария считает тягу, как все
+  const snyali = !!d.snyato?.some((x) => schyotKogda(x.do) >= schyotKogda(m.vremya));
+  if (nit?.otkuda.chto === "stsenariy" && !snyali && prichiny.some((p) => p.id === nit.otkuda.id) && poka < M.dvorSobiraetsyaPri) giri.push({ chto: "говорит об уходе с зимы", v: M.dvorSobiraetsyaPri - poka });
   const chistye = giri.map((g) => ({ chto: g.chto, v: round2(g.v) })).filter((g) => g.v !== 0);
   return { v: round2(chistye.reduce((a, g) => a + g.v, 0)), giri: chistye };
 }
@@ -118,11 +166,19 @@ function nitZaSlovom(m: Marka, d: Dvor, s: Ref): void {
   // нить, что уже на «Уходит» (отказ на просьбу, 144), слой дворов назад не тянет: развязку сыграет шаг нитей (И37г3)
   if (!glava || privyazan(m, d) || (n && n.stupen > PROSIT)) return;
   if (d.slovo === "derzhitsya") { if (n?.idyot) { n.idyot = false; n.stupen = TESNO; n.dekad = 0; } return; }
-  const prosit = d.slovo === "sobiraetsya" && !!d.sobiraetsyaS && mesyatsevS(m, d.sobiraetsyaS) >= B.marka.dvorPrositMesyatsev;
+  // глава дал слово остаться до срока («дать с условием») — нить спит под словом: слой дворов её не будит
+  if (n && !n.idyot && dalSlovo(m, glava)) return;
+  // двор собрался — глава идёт просить сам: сразу или через marka.dvorPrositMesyatsev месяцев (ответ автора по сверке И37д, 1)
+  const zhdat = B.marka.dvorPrositMesyatsev, prosit = d.slovo === "sobiraetsya" && (zhdat <= 0 || (!!d.sobiraetsyaS && mesyatsevS(m, d.sobiraetsyaS) >= zhdat));
   const stupen = d.slovo === "vorchit" ? TESNO : prosit ? PROSIT : SOBIRAETSYA;
   if (!n) { m.niti.push({ u: glava, nit: NIT_UYTI, stupen, idyot: true, dekad: 0, znayut: [], otkuda: { chto: "sobytie", s } }); return; }
   if (n.stupen !== stupen || !n.idyot) { n.dekad = 0; delete n.prosil; }
   n.stupen = stupen; n.idyot = true;
+}
+
+// Старт партии: двор, что с первого дня собирается уйти, уже у ворот — нить главы встаёт по тому же правилу, что и в конце каждого месяца.
+export function nitiDvorovNaStarte(m: Marka): void {
+  for (const d of zhilyeDvory(m)) if (d.slovo === "sobiraetsya") nitZaSlovom(m, d, 1);
 }
 
 // ---------- уход: целиком или частью (naselenie.md, 1.3–1.4) ----------
@@ -280,6 +336,8 @@ export function epizodyVolny(m: Marka, rng: Rng, gde: GdeSeneshal, schyot: { n: 
   const g = zhdut[0], r = postavit(m, cardById(VOLNA_KARTOCHKA), rng, schyot.n + 1, { mesta: [g.gde], vne: gde.vne, roli: { [VOLNA_SLOT]: [g.kto] }, povtor: true });
   if ("net" in r) return [];
   r.ev.n = ++schyot.n; r.ev.ves = { v: 1, pochemu: ["волна пришлых: семья у околицы"] };
+  // семья ждёт до конца своей волны: Сенешаль не взял в окне — дело лежит на столе до этого срока (И37е)
+  if (g.do) r.ev.srokDo = { ...g.do };
   return [r.ev];
 }
 // Что стало с семьёй после «У околицы»: сел двором — ссуда по ряду, пустая изба занята, право на беглых, слава; отказали — семья уходит дальше;

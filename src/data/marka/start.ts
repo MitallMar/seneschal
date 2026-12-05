@@ -16,6 +16,11 @@ export interface StartEar { kto: string; iz: "vospitanniki" | "chelyad"; gde: Ea
 // Двор, что на старте говорит об уходе (вести зимы бумажного месяца; решено 28.11.2026, ответ на вопрос И36): у главы нить на ступени, причина — одна из названных
 // (VOICE_REASONS). dvor — какой двор берёт сценарий: вдовий на льготе или любой.
 export interface StartLeaver { derevnya: "nizhnyaya" | "verkhnyaya"; dvor: "vdoviy_na_lgote" | "lyuboy"; nit: ThreadId; step: string; prichiny: string[] }
+// Свадьба старта (ответ автора по сверке И37д, 2): у сына советника нить «свадьба» на ступени сценария; невеста — из другой деревни; свадьбу играют
+// в деревне невесты в названную декаду первого месяца; Сенешаля зовут посажённым отцом — на собрании.
+export interface StartWedding { otets: { post: C3Post; derevnya: "nizhnyaya" | "verkhnyaya" }; nevestaIz: "nizhnyaya" | "verkhnyaya"; nit: ThreadId; step: string; dekada: number; text: string }
+// Поступок до начала партии: что случилось зимой и о чём марка помнит в первый день. metki — по ним его находят условия словаря поводов.
+export interface StartDeed { id: string; gde: DeckPlace; text: string; metki: string[] }
 export interface StartScenario {
   vremya: { mesyats: CardWhen; god: 1; text: string };
   mesta: Record<DeckPlace, PlaceStep>;
@@ -35,6 +40,8 @@ export interface StartScenario {
   khozyaystvo: { khleb: string; khlebDo: string; seno: string; senoDo: string; dobro: string[] };
   niti: { post: C3Post; nit: ThreadId; spit: true; text: string }[];
   ukhodyat: StartLeaver[];
+  svadba: StartWedding;
+  zimoy: StartDeed[];
 }
 const steps = Object.fromEntries(PLACE_DEFS.map((p) => [p.id, p.start])) as Record<DeckPlace, PlaceStep>;
 export const START: StartScenario = {
@@ -75,7 +82,7 @@ export const START: StartScenario = {
   tayna: { id: "izlishek", znaet: "Сенешаль; кто ещё — генератор: писарь, если он «чует выгоду», или никто" },
   seneschal: { vozrast: 48, yadro: ["честный хозяин", "правило совести", "мечта о дороге"], neNaStarte: ["popalsya"] },
   khozyaystvo: {
-    khleb: "впритык", khlebDo: "до нови", seno: "не хватит", senoDo: "до травы",
+    khleb: "впритык", khlebDo: "до нови", seno: "впритык", senoDo: "до травы",
     dobro: ["мёда немного", "шкуры зимнего боя", "воска мало"],
   },
   // бумажному месяцу нужна одна нить: у писаря «деньги» — спит; её ставит сценарий, если ядро писаря её не дало (48.2)
@@ -85,4 +92,11 @@ export const START: StartScenario = {
     { derevnya: "verkhnyaya", dvor: "vdoviy_na_lgote", nit: "uyti", step: "Собирается", prichiny: ["zver", "negde_spryatatsya"] },
     { derevnya: "verkhnyaya", dvor: "lyuboy", nit: "uyti", step: "Собирается", prichiny: ["zver", "negde_spryatatsya"] },
   ],
+  // свадьба (ответ автора по сверке И37д, 2): сын старосты нижней берёт невесту из верхней — третья декада, Сенешаль зван посажённым отцом
+  svadba: {
+    otets: { post: "starosta", derevnya: "nizhnyaya" }, nevestaIz: "verkhnyaya", nit: "svadba", step: "Сговор", dekada: 3,
+    text: "сын старосты нижней берёт невесту из верхней; свадьба — в третью декаду; Сенешаль зван посажённым отцом",
+  },
+  // зима до начала партии: колокол часовни треснул в мороз — повод «Знамению» наравне с морозом, бедой и недородом
+  zimoy: [{ id: "kolokol_tresnul", gde: "chasovnya", text: "колокол на часовне треснул в мороз", metki: ["колокол треснул в мороз", "знамение"] }],
 };

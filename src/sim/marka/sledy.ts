@@ -264,12 +264,15 @@ export function peredat(m: Marka, kto: PersonId): Sled[] {
 // 1. Строки следов карточки: текст задаёт карточка, движок подставляет людей и место. Каналов несколько — видно по любому: берётся первый, где след лёг.
 // Оговорка «кроме …» у строки — вариант, названный в ней, следа не кладёт. o — о ком карточка: главная роль, иначе тот, кто решал.
 export interface DeloSleda { card: DeckCard; roli: Record<string, PersonId[]>; gde?: MolvaMesto; glavnyy?: PersonId }
+// Строка с «pri» ложится только при названных вариантах: след — от того, что случилось (И37е). variant — номер выбранного варианта с нуля.
 const kromeVarianta = (t: CardTrace, variant?: string): boolean => !!variant && !!t.note?.startsWith("кроме") && t.note.toLowerCase().includes(variant.toLowerCase());
-export function sledyKartochki(m: Marka, ev: DeloSleda, zapisN: Ref, reshal?: PersonId, variant?: string): Sled[] {
+const nePriVariante = (t: CardTrace, i?: number): boolean => !!t.pri && i !== undefined && !t.pri.includes(i + 1);
+export function sledyKartochki(m: Marka, ev: DeloSleda, zapisN: Ref, reshal?: PersonId, i?: number): Sled[] {
+  const variant = i !== undefined ? ev.card.variants[i]?.text : undefined;
   const lyudi = [...new Set(Object.values(ev.roli).flat())], o = ev.glavnyy ?? reshal, likho = !!ev.card.tags?.includes("likho");
   // карточка-ступень нити: её следы — о той же нити, что и следы ступени: в догадке они сойдутся в одну цепочку
   const nit = ev.card.thread?.nit, oNiti = o && nit && m.niti.some((n) => n.u === o && n.nit === nit) ? { nit: { u: o, nit } } : {};
-  return ev.card.traces.filter((t) => !t.zametka && !kromeVarianta(t, variant)).map((t) => polozhit(m, {
+  return ev.card.traces.filter((t) => !t.zametka && !kromeVarianta(t, variant) && !nePriVariante(t, i)).map((t) => polozhit(m, {
     zapis: zapisN, yasnost: traceYasnost(t), text: sTekstom(m, t.text, ev.roli), istochnik: "kartochka", ...(o ? { o } : {}), ...(ev.gde ? { mesto: ev.gde } : {}), lyudi, likho,
     naverno: !t.gde.length, ...oNiti,
   }, t.gde));

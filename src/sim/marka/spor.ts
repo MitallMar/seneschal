@@ -19,6 +19,7 @@ import { sovetnikSfery } from "./cast";
 import { potratit } from "./avtoritet";
 import { ktoSlovo, poRodu, sTekstom, type Razygrano, type Sobytie } from "./events";
 import type { Igrok, Shag } from "./player";
+import { VID_PERERESHIL, VID_SPOR_PROIGRAN } from "./roles";
 
 // Сторона спора: кто и какой вариант хочет — с двумя главными гирями. Голос — кто из совета за кого и почему.
 export interface StoronaSpora { kto: PersonId; o: Otsenka; giri: Gira[] }
@@ -94,7 +95,7 @@ function proigral(m: Marka, kto: PersonId, pobedil: PersonId | undefined, komu: 
   const stroki = [{ stroka: 10, text: zapomnit(m, kto, komu, "obida", "спор решён против него при всех", s) }];
   // запись «проиграл спор»: по ней карточки 147 и 67 находят проигравшего и того, кто выиграл
   zapisat(m, {
-    chto: { rod: "bez_kartochki", vid: "spor_proigran" }, text: `${ktoSlovo(m, kto)} ${poRodu(m, kto, "проиграл", "проиграла")} спор при всех`,
+    chto: { rod: "bez_kartochki", vid: VID_SPOR_PROIGRAN }, text: `${ktoSlovo(m, kto)} ${poRodu(m, kto, "проиграл", "проиграла")} спор при всех`,
     kto: { "советник": [kto], ...(pobedil ? { "соперник": [pobedil] } : {}) }, reshal: { kto: "chelovek", id: kto }, vidimost: "na_vidu", izZa: [s], metki: PROIGRAL,
   });
   if (!nrav && !vse) return { prodavlen: false, stroki };
@@ -180,11 +181,12 @@ export function pereshitSoshlis(m: Marka, s: Spor, i: number, igrok: Igrok, shag
   z.izmenilos.push(tsena);
   z.metki.push("против совета", "перерешил");
   // поправка сверху, а не проигрыш сопернику (И37в3): обиду помнят гордые, честолюбивые и вспыльчивые — и все, если слово без веса; остальные принимают: «хозяин решил».
-  // Запись «Сенешаль перерешил при всех» зовёт 67 «Согласился на совете», но не 147: выигравшего соперника здесь нет.
+  // Но для каждого участника это тоже «спор решён против него, при всех» (И37е): запись несёт обе меты — по ней его находят и 67 «Согласился на совете»,
+  // и 147 «Вечером после совета»; соперника в записи нет — участники были заодно.
   for (const x of s.storony) {
     zapisat(m, {
-      chto: { rod: "bez_kartochki", vid: "seneshal_pereshil" }, text: `Сенешаль перерешил при всех: ${ktoSlovo(m, x.kto)} ${poRodu(m, x.kto, "хотел", "хотела")} «${bylo}»`,
-      kto: { "советник": [x.kto] }, reshal: { kto: "igrok" }, vidimost: "na_vidu", izZa: [r.zapis], metki: [PROIGRAL[1]],
+      chto: { rod: "bez_kartochki", vid: VID_PERERESHIL }, text: `Сенешаль перерешил при всех: ${ktoSlovo(m, x.kto)} ${poRodu(m, x.kto, "хотел", "хотела")} «${bylo}»`,
+      kto: { "советник": [x.kto] }, reshal: { kto: "chelovek", id: x.kto }, vidimost: "na_vidu", izZa: [r.zapis], metki: PROIGRAL,
     });
     if (!nravnyy(m, x.kto) && !bezVesa) { z.izmenilos.push({ stroka: 10, text: `${chelovek(m, x.kto).imya}: принимает — «хозяин решил»` }); continue; }
     z.izmenilos.push({ stroka: 10, text: zapomnit(m, x.kto, m.seneschal.kto, "obida", "перерешил при всех", r.zapis) }, { stroka: 20, text: dvinutNit(m, x.kto, { nit: "sabotazh", step: "продавили" }, r.zapis) });

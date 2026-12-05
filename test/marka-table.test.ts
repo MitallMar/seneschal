@@ -42,7 +42,7 @@ test("модель стола: дорожка года — двенадцать 
   assert.deepEqual(stol.vekhi.map((v) => [v.id, v.vypolneno]), [["дворы", false], ["острог", false], ["храм и жрец", false], ["смотр", false], ["подать", false]]);
   assert.deepEqual([stol.vekhi[0].text, stol.vekhi[3].text, stol.vekhi[4].text], ["дворов 44 из 60", "смотр под угрозой: конных один из двух", "подать — к торгу"]);
   assert.deepEqual(stol.avtoritet, { stroka: 19, v: 10, potolok: 15 });
-  assert.deepEqual([stol.khozyaystvo.khleb, stol.khozyaystvo.seno, stol.kromka.natisk, stol.likho.stupen, stol.seneschal.gde], ["впритык", "не хватит", "зверь у кромки", "тихо", "замок"]);
+  assert.deepEqual([stol.khozyaystvo.khleb, stol.khozyaystvo.seno, stol.kromka.natisk, stol.likho.stupen, stol.seneschal.gde], ["впритык", "впритык", "зверь у кромки", "тихо", "замок"]);
 });
 
 test("дорожка года ставит жетон по его слову: «к поре» — в первый месяц поры, «до поры» — в месяц перед ней, без предлога — в последний", () => {
@@ -115,7 +115,7 @@ test("сводка старта текстом: места, дворы и сло
     assert.ok(text.includes(`\n${title}`), `в сводке нет раздела «${title}»`);
   }
   for (const s of m.sovet) assert.ok(text.includes(chelovek(m, s.kto!).polnoe) && text.includes(chelovek(m, s.kto!).yadro!.slovo), `совет: ${s.post}`);
-  for (const frag of ["часовня — запущено (колокол треснул)", "слово — «ворчат»", "хлеб — «впритык» до нови", "сено — «не хватит» до травы", "под угрозой: конных один из двух",
+  for (const frag of ["часовня — запущено (колокол треснул)", "слово — «ворчат»", "хлеб — «впритык» до нови", "сено — «впритык» до травы", "под угрозой: конных один из двух",
     "дворов 44 из 60", "писарская: книги, ряды, гонцы палаты", "нижняя деревня — «ладят»", "расположение — «ждёт»", "натиск — «зверь у кромки»", "Конных меньше нужного"]) {
     assert.ok(text.includes(frag), `в сводке нет «${frag}»`);
   }

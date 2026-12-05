@@ -22,7 +22,9 @@ const FIRST = DECK.filter((c) => c.n <= 40);
 const SECOND = DECK.filter((c) => c.n > 40 && c.n <= 143);
 const THIRD = DECK.filter((c) => c.n > 143 && c.n <= 162);
 // четвёртая пачка — добрые карточки, № 164–177 (И39): её проверяет test/deck4.test.ts
-const FOURTH = DECK.filter((c) => c.n > 163);
+const FOURTH = DECK.filter((c) => c.n > 163 && c.n <= 177);
+// карточки, дописанные по сверке бумажного месяца (И37е): 178 «Сена до травы не хватит» — её кладёт слой хозяйства
+const POSLE = DECK.filter((c) => c.n > 177);
 // 163 «Правка чернилами» — карточка дела «Книги и счёт» под срез (И35): её проверяет test/marka-data.test.ts
 const nums = (list: DeckCard[]): number[] => list.map((c) => c.n);
 const range = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -34,11 +36,12 @@ const stepOf = (nit: string, step: string): boolean => {
   return [...t.steps, ...t.endings].some((x) => x.name.toLowerCase().startsWith(step.toLowerCase()));
 };
 
-test("колода: 177 карточек четырёх пачек, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
-  assert.equal(DECK.length, 177);
-  assert.deepEqual(nums(DECK), range(1, 177));
+test("колода: 178 карточек — четыре пачки и карточка по сверке, номера и id не повторяются, id латиницей; завязки нет только у скрытого хода и опоры", () => {
+  assert.equal(DECK.length, 178);
+  assert.deepEqual(nums(DECK), range(1, 178));
   assert.deepEqual([FIRST.length, SECOND.length, THIRD.length, FOURTH.length], [40, 103, 19, 14]);
-  assert.equal(new Set(DECK.map((c) => c.id)).size, 177);
+  assert.deepEqual(POSLE.map((c) => [c.n, c.id, c.kind, c.level]), [[178, "seno_do_travy", "sobytie", "stol"]]);
+  assert.equal(new Set(DECK.map((c) => c.id)).size, 178);
   for (const c of DECK) {
     assert.ok(/^[a-z_]+$/.test(c.id) && c.name, c.id);
     assert.equal(!!c.intro, !noVariants(c), `${c.id}: завязка`);
@@ -93,7 +96,7 @@ test("уровень и вид: у события, эпизода, вести и
   // эпизоды дела «В Ваделу» — 52 и 55: в пути Сенешаль сам, поэтому уровень — стол
   assert.deepEqual(DECK.filter((c) => c.kind === "epizod").map((c) => c.n), [1, 2, 3, 31, 36, 38, 52, 55, 163]);
   assert.deepEqual([cardById("polmedyaka_na_storozhu"), cardById("nochnoy_krug")].map((c) => [c.level, c.delo]), [["stol", "v_vadelu"], ["stol", "v_vadelu"]]);
-  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [138, 9, 1, 1, 24, 4]);
+  assert.deepEqual(["sobytie", "epizod", "predanie", "vest", "khod", "opora"].map((k) => DECK.filter((c) => c.kind === k).length), [139, 9, 1, 1, 24, 4]);
   // десять карточек лиха (likho.md, раздел 10) — пачка 6.1
   assert.deepEqual(nums(DECK.filter((c) => c.tags?.includes("likho"))), range(41, 50));
   // предание решает тот, до кого дошла молва; весть о соседе — стол: за владение с соседом и палатой решает только Сенешаль
@@ -293,7 +296,7 @@ test("следы: канал из словаря и текст; во второ�
   // след без канала — карточка его не называет: четырём канал дан по тексту строки (И33), два — оговорки, семь — дело само на виду
   assert.deepEqual(DECK.flatMap((c) => c.traces.filter((t) => t.gde.length === 0).map(() => c.n)), [92, 95, 96, 101, 108, 109, 111, 119, 122, 146, 149]);
   assert.deepEqual(cardById("nedostacha_na_myshey").traces, [{ gde: ["vedomost"], text: "мелкая недостача", yasnost: "smutno", note: "видят ясно «Глаз-алмаз» и «Чует ложь»" }]);
-  assert.deepEqual(cardById("muzh_vernulsya_ranshe").traces, [{ gde: ["zhaloba"], text: "жалоба у ворот", yasnost: "yasno" }, { gde: ["molva"], text: "молва громкая", yasnost: "gromko" }]);
+  assert.deepEqual(cardById("muzh_vernulsya_ranshe").traces, [{ gde: ["zhaloba"], text: "жалоба у ворот", yasnost: "yasno" }, { gde: ["molva"], text: "муж вернулся раньше срока и застал у себя чужого", yasnost: "gromko" }]);
   assert.deepEqual(cardById("sveli_koney_u_perevoza").traces[2], { gde: ["ushi"], text: "у служилого свежие деньги", note: "если сводили свои" });
   assert.deepEqual(cardById("sledy_na_ldu").traces[0].gde, ["ushi", "prisutstvie"]);
   assert.deepEqual(cardById("ukho_snova").traces, [{ gde: ["vedomost"], text: "головных больше, чем убитых зверей" }]);
@@ -457,7 +460,8 @@ test("третья пачка (И34): 19 карточек под срез «Од
   assert.deepEqual(THIRD.filter((c) => c.zametki).map((c) => [c.n, c.zametki!.length]), [[161, 1], [162, 1]]);
   assert.match(cardById("noch_ottepeli").zametki![0], /^Ямы вырыты — зверь в яме/);
   // слова карточек — дословно
-  assert.equal(cardById("prosit").intro, "{проситель} [проситель:дождался|дождалась] Сенешаля — у ворот, на дороге, у старосты — и не знает, куда деть руки. Просит своё. {старший} стоит рядом и молчит: решать не [старший:ему|ей].");
+  assert.equal(cardById("prosit").intro, "{проситель} [проситель:дождался|дождалась] Сенешаля — у ворот, на дороге, у старосты — и не знает, куда деть руки. {просьба} {старший} стоит рядом и молчит: решать не [старший:ему|ей].");
+  assert.deepEqual(cardById("prosit").vstavki, ["просьба", "жетон"]);
   assert.deepEqual(cardById("kon_zakhromal").variants.map((v) => v.text), ["Гнать дальше", "Оставить коня в острожке, служилого пешим", "Купить коня в ставке"]);
   assert.equal(cardById("svoi_ushi").ispolnenie, "Присматривает свой человек по натуре: совестливый за своими следить не станет, болтливый выдаст себя.");
   // жетоны, которые кладут варианты пачки
@@ -472,12 +476,12 @@ test("144 «Просит»: таблица «что просит» — данн�
   ]);
   for (const p of c.prosby!) {
     assert.ok(ids(THREADS).includes(p.nit) && stepOf(p.nit, p.step), `${p.nit}: ступень «${p.step}»`);
-    assert.ok(p.prosit && p.stoit, `${p.nit}: просьба и цена`);
+    assert.ok(p.prosit && p.stoit && /^Просит .+\.$/.test(p.slovami), `${p.nit}: просьба, её слова и цена`);
   }
   // серебро названо прямо — полем: своё дело и долг
   assert.deepEqual(c.prosby!.filter((p) => p.pole).map((p) => [p.nit, p.pole]), [["svoe_delo", { serebro: -1 }], ["dolg", { serebro: -1 }]]);
   assert.deepEqual(c.prosby![3], {
-    nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", stoit: "лес с делянки, руки к сроку", zheton: "сруб под крышу до снега", zakryt: "sostoyanie", zakrytText: "состояние — сруб стоит", srok: "до снега",
+    nit: "svoy_dvor", step: "лес", prosit: "лес на сруб", slovami: "Просит леса на сруб — ставить свой двор.", stoit: "лес с делянки, руки к сроку", zheton: "сруб под крышу до снега", zakryt: "sostoyanie", zakrytText: "состояние — сруб стоит", srok: "до снега",
   });
   // столбец «условие» (И33б): при «дать с условием» у каждой нити свой жетон — чужое слово Сенешалю, род закрытия и срок
   assert.deepEqual(c.prosby!.map((p) => [p.zheton, p.zakryt, p.srok]), [

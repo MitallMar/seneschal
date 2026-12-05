@@ -22,7 +22,8 @@ import type { Sobytie } from "./events";
 // pozvana — карточку позвала строка «дальше»: люди её ролей уже названы. bezMesyatsev — условие «в эти месяцы» не читается: сезонную карточку позвали вне сезона.
 // tolko — карточку-ступень в срок повтора тянет нить: о ком карточка — только один из хозяев нити.
 // povtor — карточку кладёт слой знания (И37б): «Свои уши» и «По следу» срока повтора не знают — с тем же человеком они выпадают снова и снова.
-export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean; tolko?: PersonId[]; povtor?: boolean }
+// bezRitma — счёт главных ролей за месяц не читается: дело кладёт слой хозяйства, и ключник несёт его Сенешалю, сколько бы карточек о нём ни было (И37е).
+export interface Postanovka { mesta?: DeckPlace[]; vne?: Outside[]; roli?: Record<string, PersonId[]>; pozvana?: Ref; bezMesyatsev?: boolean; tolko?: PersonId[]; povtor?: boolean; bezRitma?: boolean }
 
 // Слоты карточки, на которые нужен человек: толпа, уточнение к роли и запасной слот «или…» людей не требуют.
 const zapasnoy = (w: CardRole): boolean => !!w.text && /^или(\s|$)/.test(w.text.trim());
@@ -95,7 +96,7 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
       const proverit = usl.filter((x) => { const r = roliStroki(x); return (r.includes(slot) || (glavnaya && !r.length)) && r.every((s) => s === slot || !!roli[s]); });
       const goden = (p: Person): boolean => {
         if (!zhiv(p) || postavleny.includes(p.id) || p.id === m.seneschal.kto || !godenPoPolu(slot, p.zh) || (w.pol && (w.pol === "zh") !== !!p.zh) || !godenPoRoli(m, p, w)) return false;
-        if (glavnaya && (m.ritm.glavnye[p.id] ?? 0) >= B.marka.glavnykhVMesyats) return false;
+        if (glavnaya && !gde.bezRitma && (m.ritm.glavnye[p.id] ?? 0) >= B.marka.glavnykhVMesyats) return false;
         if (glavnaya && !gde.povtor && povtorSChelovekom(m, card, p.id)) return false;
         roli[slot] = [p.id];
         const da = povod(m, proverit, ctx(glavnaya ? p.id : glavnyy));
@@ -140,7 +141,9 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
         prichina = naRoli(m, slot, role).length ? `о роли «${slot}» повод не сошёлся: ни один из годных не подходит` : `нет человека на роль «${slot}»`;
         break;
       }
-      roli[slot] = [pick.id]; postavleny.push(pick.id);
+      // «все годные» (кандидаты на место): на слот встают все, кого нашёл поиск; первый — кого вытянул жребий
+      const vse = word.vse && !zvany.length ? [pick.id, ...kandidaty.filter((p) => p.id !== pick!.id).map((p) => p.id)] : [pick.id];
+      roli[slot] = vse; postavleny.push(...vse);
       if (glavnaya) glavnyy = pick.id;
       // деревня события — деревня старосты или двора на роли, если место её не назвало
       if (!derevnya) { const s = seatOf(m, pick.id); derevnya = s?.derevnya ?? (pick.dvor && (pick.gde === "nizhnyaya" || pick.gde === "verkhnyaya") ? pick.gde : undefined); }
@@ -154,7 +157,7 @@ export function postavit(m: Marka, card: DeckCard, rng: Rng, n: number, gde: Pos
     if (!povod(m, usl, ctx(oKom))) { prichina = "повод не сошёлся с состоянием"; otozvat(m, privedeny); continue; }
     if (gde.tolko && !(oKom && gde.tolko.includes(oKom))) { prichina = "срок повтора: карточку тянет нить, а её хозяин на роль не встал"; otozvat(m, privedeny); continue; }
     // ритм (8.3): одного человека в главной роли — не больше меры в месяц; хозяин нити — тоже главная роль
-    if (oKom && (m.ritm.glavnye[oKom] ?? 0) >= B.marka.glavnykhVMesyats) { prichina = "ритм: человек уже был в главной роли в этом месяце сколько можно"; otozvat(m, privedeny); continue; }
+    if (oKom && !gde.bezRitma && (m.ritm.glavnye[oKom] ?? 0) >= B.marka.glavnykhVMesyats) { prichina = "ритм: человек уже был в главной роли в этом месяце сколько можно"; otozvat(m, privedeny); continue; }
     const d = cardDecider(card), reshayut = d.kto === "roli" ? d.slots.flatMap((s) => roli[s] ?? []) : d.kto === "doshlo" ? postavleny.slice(0, 1) : d.kto === "za_glavnogo" ? zaGlavnogo(m) : [];
     if (d.kto !== "seneschal" && !reshayut.length) { prichina = "некому решать"; otozvat(m, privedeny); continue; }
     // разворачивается тот, кто решает или назван в завязке по имени; строка двора поднимается в видные

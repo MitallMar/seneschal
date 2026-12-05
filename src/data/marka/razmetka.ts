@@ -12,7 +12,10 @@ export type NeZhdyot = "beda" | "srok" | "ukhodit";
 export const NE_ZHDYOT: Record<NeZhdyot, string> = { beda: "беда", srok: "срок короче месяца", ukhodit: "человек вот-вот уйдёт или уедет" };
 // pravo — право словаря прав (svyazi.md, 25.1), которое покрывает дело, по предмету карточки; null — ничьё: дело ждёт стола. Покос и межа — право старосты «покосы и межа» (И37а3). Стоит у каждой карточки стола —
 // той, где решает Сенешаль или которая поднимается на стол. Спор двух советников, где хозяин права сам в споре, — ничьё: своим правом чужое дело не решают.
-export interface CardMark { znak: CardZnak; pravo?: PravoId | null; neZhdyot?: NeZhdyot }
+// krupnoe — дело крупное само по себе, какой бы вариант ни выбрал советник: при праве «крупное — ко мне» оно ждёт Сенешаля на столе (И37е). Ряд на весь мёд — такое.
+// sam — Сенешаль в карточке сам на месте: слушает или сидит с людьми. Такая карточка встаёт только там, где Сенешаль, и на стол не ложится: не взял — прошло мимо (И37е).
+// bezNego — что вышло без него: вариант (номер с единицы), который случается сам, роль того, кто его делает, и слово для записи: чашу поднял староста.
+export interface CardMark { znak: CardZnak; pravo?: PravoId | null; neZhdyot?: NeZhdyot; krupnoe?: true; sam?: true; bezNego?: { variant: number; rol: string; text: string } }
 export const RAZMETKA: Record<string, CardMark> = {
   mezha_do_sukhoy_beryozy: { znak: "durnoe", pravo: "pokosy" }, // 1 «Межа «до сухой берёзы»»
   kosyat_pod_ruku: { znak: "durnoe", pravo: "pokosy" }, // 2 «Косят «под руку»»
@@ -107,7 +110,7 @@ export const RAZMETKA: Record<string, CardMark> = {
   staryy_tovarishch_u_perevoza: { znak: "durnoe", pravo: null, neZhdyot: "ukhodit" }, // 91 «Старый товарищ у перевоза»
   khram_trebuet_vydat: { znak: "durnoe", pravo: null, neZhdyot: "ukhodit" }, // 92 «Храм требует выдать»
   vypravka_ne_muzhitskaya: { znak: "smeshannoe", pravo: null }, // 93 «Выправка не мужицкая»
-  rasskazy_o_rzhavtse: { znak: "dobroe", pravo: null }, // 94 «Рассказы о Ржавце»
+  rasskazy_o_rzhavtse: { znak: "dobroe", pravo: null, sam: true }, // 94 «Рассказы о Ржавце»
   kniga_protiv_dela: { znak: "durnoe", pravo: "otpiski", neZhdyot: "srok" }, // 95 «Книга против дела»
   podvody_sena_ostrozhku: { znak: "durnoe", pravo: "vydacha" }, // 96 «Подводы сена острожку»
   pishi_ukhodyashchikh: { znak: "durnoe", pravo: "otpiski" }, // 97 «Пиши уходящих»
@@ -161,20 +164,21 @@ export const RAZMETKA: Record<string, CardMark> = {
   po_sledu: { znak: "smeshannoe", pravo: null }, // 145 «По следу»
   svoi_ushi: { znak: "smeshannoe", pravo: null }, // 146 «Свои уши»
   vecherom_posle_soveta: { znak: "smeshannoe", pravo: null }, // 147 «Вечером после совета»
-  posidet_s_lyudmi: { znak: "dobroe", pravo: null }, // 148 «Посидеть с людьми»
-  obozniki_v_korchme: { znak: "smeshannoe", pravo: null, neZhdyot: "srok" }, // 149 «Обозники в корчме»
+  posidet_s_lyudmi: { znak: "dobroe", pravo: null, sam: true }, // 148 «Посидеть с людьми»
+  obozniki_v_korchme: { znak: "smeshannoe", pravo: null, neZhdyot: "srok", sam: true }, // 149 «Обозники в корчме»
   kon_k_smotru: { znak: "durnoe", pravo: null, neZhdyot: "srok" }, // 150 «Конь к смотру»
   yamy_do_smotra: { znak: "durnoe", pravo: null, neZhdyot: "srok" }, // 151 «Ямы до смотра»
   payok_chelyadi: { znak: "durnoe", pravo: "vydacha" }, // 152 «Паёк челяди»
   chyornyy_den: { znak: "durnoe" }, // 153 «Чёрный день»
-  ryad_na_podpis: { znak: "smeshannoe", pravo: "ryady" }, // 154 «Ряд на подпись»
+  ryad_na_podpis: { znak: "smeshannoe", pravo: "ryady", krupnoe: true }, // 154 «Ряд на подпись»
   kon_zakhromal: { znak: "durnoe", pravo: "sluzhba", neZhdyot: "srok" }, // 155 «Конь захромал»
   sluzhilyy_otstal: { znak: "durnoe", pravo: "sluzhba", neZhdyot: "srok" }, // 156 «Служилый отстал»
   sosedi_meryayutsya_lyudmi: { znak: "durnoe", pravo: null }, // 157 «Соседи меряются людьми»
   znamenie: { znak: "smeshannoe" }, // 158 «Знамение»
   posazhennyy_otets: { znak: "dobroe", pravo: null }, // 159 «Посаженный отец»
-  chasha_za_soyuz: { znak: "dobroe", pravo: null, neZhdyot: "srok" }, // 160 «Чаша за союз»
-  u_okolitsy: { znak: "dobroe", pravo: "priyom", neZhdyot: "ukhodit" }, // 161 «У околицы»
+  chasha_za_soyuz: { znak: "dobroe", pravo: null, neZhdyot: "srok", sam: true, bezNego: { variant: 2, rol: "староста", text: "чашу [староста:поднял|подняла] {староста} — заслуга [староста:ему|ей]" } }, // 160 «Чаша за союз»
+  // 161: пришлые не срочные — у них срок, «ждут до конца сева» (И37е): не взял в окне — дело ждёт стола до конца волны
+  u_okolitsy: { znak: "dobroe", pravo: "priyom" }, // 161 «У околицы»
   noch_ottepeli: { znak: "durnoe", neZhdyot: "beda" }, // 162 «Ночь оттепели»
   pravka_chernilami: { znak: "durnoe", pravo: null }, // 163 «Правка чернилами»
   les_po_vode: { znak: "dobroe", pravo: "naryad", neZhdyot: "srok" }, // 164 «Лес по воде»
@@ -191,6 +195,7 @@ export const RAZMETKA: Record<string, CardMark> = {
   pismo_ot_prezhnego_vospitannika: { znak: "dobroe", pravo: null }, // 175 «Письмо от прежнего воспитанника»
   k_lovchemu_v_uchenie: { znak: "dobroe", pravo: "sud" }, // 176 «К ловчему в учение»
   trava_v_poyas: { znak: "dobroe", pravo: "vydacha", neZhdyot: "srok" }, // 177 «Трава в пояс»
+  seno_do_travy: { znak: "durnoe", pravo: "vydacha", neZhdyot: "srok" }, // 178 «Сена до травы не хватит»: к концу месяца сено съедят
 };
 // Второе право (И37в2; ответ автора на вопрос И37в, 1): вариант трогает то, что по рамке за другим советником, — продажу запаса, выдачу из него, наряд мужиков,
 // служилых, приём. Карточки — те, где решают советники по ролям; ключ — номер варианта с единицы. Советник, чей вариант задел чужое право, на собрании спрашивает
@@ -221,3 +226,5 @@ export const kartochkaStola = (c: DeckCard): boolean => c.variants.length > 0 &&
 export const znakKartochki = (c: DeckCard): CardZnak => mark(c).znak;
 export const pravoKartochki = (c: DeckCard): PravoId | null => mark(c).pravo ?? null;
 export const neZhdyot = (c: DeckCard): NeZhdyot | undefined => mark(c).neZhdyot;
+export const samNaMeste = (c: DeckCard): boolean => !!mark(c).sam;
+export const bezNego = (c: DeckCard): CardMark["bezNego"] => mark(c).bezNego;

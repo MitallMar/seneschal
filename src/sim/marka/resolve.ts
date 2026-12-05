@@ -7,7 +7,7 @@ import { cardById } from "../../data/deck";
 import { flatConds } from "../../data/conditions";
 import type { C3Post } from "../../data/deck";
 import { krupnoe, pravoDef, type PravoDef } from "../../data/marka/ramka";
-import { pravoKartochki } from "../../data/marka/razmetka";
+import { RAZMETKA, bezNego, pravoKartochki, samNaMeste } from "../../data/marka/razmetka";
 import { KARTOCHKI_SLEDA } from "../../data/marka/znanie";
 import { BALANCE as B } from "../balance";
 import { Rng } from "../rng";
@@ -20,7 +20,7 @@ import { dalshe, otlozhit, primenit, type IskhodCtx } from "./outcome";
 import { glavnyeGiri, otsenit, podkhodItog, podkhodName, slovoVarianta, tyagotaZa, vybratPoVesam, type Gira, type Otsenka, type VesyCtx } from "./weigh";
 import { sovetnikSfery } from "./cast";
 import { dobraya, pozvat } from "./collect";
-import { ktoSlovo, poRodu, sTekstom, type Razygrano, type Sobytie } from "./events";
+import { ktoSlovo, poRodu, sSlovami, sTekstom, type Razygrano, type Sobytie } from "./events";
 import { peredat, sledCherty, sledyKartochki, vstrecha } from "./sledy";
 import { snyatPometki, udar, vstretil } from "./znanie";
 import { METKA_OSLUSHALSYA, koMne, oslushaetsya, pometitNarushenie, razresheno } from "./ramka";
@@ -32,7 +32,7 @@ import { golovaPoKartochke } from "./kromka";
 import { molvaOReshenii, posleKhoda } from "./sily";
 
 const mestoOf = (ev: Sobytie): DeckPlace | undefined => (ev.gde && !["stavka", "sosed", "doroga"].includes(ev.gde) ? (ev.gde as DeckPlace) : undefined);
-export const vesyCtx = (ev: Sobytie): VesyCtx => ({ mesto: mestoOf(ev), card: ev.card });
+export const vesyCtx = (ev: Sobytie): VesyCtx => ({ mesto: mestoOf(ev), card: ev.card, roli: ev.roli });
 const ryad = (m: Marka, ev: Sobytie, sloy: string) => new Rng(`${m.semya}/розыгрыш/${m.vremya.god}.${m.vremya.mesyats}.${m.vremya.dekada}.${m.vremya.otrezok}/${ev.card.id}/${ev.n}/${sloy}`);
 const zov = (m: Marka) => (card: string, s: Ref, roli: Record<string, PersonId[]>) => pozvat(m, card, s, roli);
 
@@ -55,11 +55,11 @@ export function zapisatSobytie(m: Marka, ev: Sobytie, reshal: Reshal, vidimost: 
 export function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal, n: Ref, rng: Rng, podkhod?: IskhodCtx["podkhod"]): void {
   const ctx: IskhodCtx = {
     card: ev.card, roli: ev.roli, ...(ev.gde ? { gde: ev.gde } : {}), ...(ev.derevnya ? { derevnya: ev.derevnya } : {}), reshal, ...(ev.glavnyy ? { glavnyy: ev.glavnyy } : {}), rng,
-    ...(podkhod ? { podkhod } : {}),
+    ...(podkhod ? { podkhod } : {}), ...(ev.slova ? { slova: ev.slova } : {}),
   };
   const z = zapis(m, n), o = ev.card.variants[variant].outcome;
   z.izmenilos.push(...primenit(m, o, ctx, n), ...otlozhit(m, ev.card, variant, ctx, n));
-  if (o.faktura && o.text) z.izmenilos.push({ stroka: 21, text: sTekstom(m, o.text, ev.roli) });
+  if (o.faktura && o.text) z.izmenilos.push({ stroka: 21, text: sTekstom(m, sSlovami(o.text, ev.slova), ev.roli) });
   dalshe(m, ev.card, ctx, n, zov(m));
   // давления и дворы (И37г2): семья у околицы — что с нею стало; карточка кромки — голова в книгу головных
   posleOkolitsy(m, ev, variant, n);
@@ -74,7 +74,7 @@ export function ispolnit(m: Marka, ev: Sobytie, variant: number, reshal: Reshal,
   // следы (13.6): дело, которое решил не Сенешаль, кладёт строки следов карточки и, с шансом, строку черты того, кто решал. Что Сенешаль решил сам, он знает и так.
   if (reshal.kto !== "igrok") {
     const kto = reshal.kto === "chelovek" ? reshal.id : undefined;
-    sledyKartochki(m, ev, n, kto, ev.card.variants[variant].text);
+    sledyKartochki(m, ev, n, kto, variant);
     if (kto) { sledCherty(m, kto, n, ev.gde); pometitNarushenie(m, n, kto, ev.card.variants[variant], vesyCtx(ev)); }
   } else molvaOReshenii(m, ev, variant, n);
   // что Сенешаль решил сам, идёт молвой (И37г4; ответ автора на вопрос И37б, 3): её читают память деревни и силы
@@ -132,15 +132,20 @@ export function khozyainPrava(m: Marka, ev: Sobytie): { pravo: PravoDef; kto: Pe
   const kto = (mesta.find((s) => naRoli.includes(s.kto!)) ?? mesta[0])?.kto;
   return kto ? { pravo, kto } : undefined;
 }
+// Право ничьё: у карточки оно размечено, хозяев по должности у него нет, и в рамке стоит «всё ко мне» — приём пришлых, пока его не дали старосте.
+export const pravoNichyo = (m: Marka, card: DeckCard): boolean => {
+  const id = pravoKartochki(card), def = id ? pravoDef(id) : undefined;
+  return !!id && !!def && !def.kazhdyy && !def.chyo.length && m.ramka.prava[id] === "vsyo";
+};
 // Крупная трата серебра по праву трат — на стол, какое бы дело ни было (25.1: траты — каждый в своей сфере, крупное — ко мне).
 export const trataNaStol = (m: Marka, o: Otsenka): boolean => {
   const traty = m.ramka.prava.traty, serebro = o.variant.outcome.serebro ?? 0;
   return (serebro <= -2 && traty !== "sam") || (serebro < 0 && traty === "vsyo");
 };
-// Несёт ли советник свой выбор на стол: право «всё ко мне»; «крупное — ко мне» при крупном исходе; траты серебра — по праву трат.
-export function nesyotNaStol(m: Marka, pravo: PravoDef, o: Otsenka): boolean {
+// Несёт ли советник свой выбор на стол: право «всё ко мне»; «крупное — ко мне» при крупном исходе или у дела, что крупно само по себе; траты серебра — по праву трат.
+export function nesyotNaStol(m: Marka, pravo: PravoDef, o: Otsenka, card?: DeckCard): boolean {
   const stupen = m.ramka.prava[pravo.id];
-  return stupen === "vsyo" || (stupen === "krupnoe" && krupnoe(o.variant.outcome)) || trataNaStol(m, o);
+  return stupen === "vsyo" || (stupen === "krupnoe" && (krupnoe(o.variant.outcome) || !!(card && RAZMETKA[card.id]?.krupnoe))) || trataNaStol(m, o);
 }
 // Кто ведёт дела советника, пока его нет: слёг, уехал с Сенешалем за пределы марки — его первый помощник (6.4: мелочь — помощник).
 export function naMeste(m: Marka, id: PersonId): PersonId | undefined {
@@ -154,10 +159,12 @@ export function naMeste(m: Marka, id: PersonId): PersonId | undefined {
 // prinyos — кто принёс дело: пролежит дольше срока — он помнит «Сенешаль не принял» (26).
 export function naStol(m: Marka, ev: Sobytie, otkuda: DeloStola["otkuda"], text: string, vybor?: { o: Otsenka; neSoshlis?: boolean }, izZa: Ref[] = [], prinyos?: PersonId): Ref {
   // не ждёт — на стыке декад решит хозяин права, а где права нет — советник сферы (6.4)
-  const n = zapisatSobytie(m, ev, { kto: "nikto" }, "na_stole", vybor, text, izZa), bezNego = khozyainPrava(m, ev)?.kto ?? sovetnikSfery(m, ev);
+  // дело, что ждёт, а права на него нет ни у кого (приём пришлых при «всё ко мне»), без Сенешаля не решает никто: срок выйдет — уйдёт нерешённым (И37е)
+  const nichyo = !ev.neZhdyot && pravoNichyo(m, ev.card);
+  const n = zapisatSobytie(m, ev, { kto: "nikto" }, "na_stole", vybor, text, izZa), bezNego = khozyainPrava(m, ev)?.kto ?? (nichyo ? undefined : sovetnikSfery(m, ev));
   m.stol.push({
-    id: ++m.schyot.dela, otkuda, card: ev.card.id, zapis: n, polozheno: { ...m.vremya }, zhdyot: !ev.neZhdyot, do: cherezMesyatsev(m.vremya, B.marka.stolSrokMesyatsev),
-    ...(bezNego ? { reshitBezNego: bezNego } : {}), ...(prinyos ? { prinyos } : {}),
+    id: ++m.schyot.dela, otkuda, card: ev.card.id, zapis: n, polozheno: { ...m.vremya }, zhdyot: !ev.neZhdyot, do: ev.srokDo ?? cherezMesyatsev(m.vremya, B.marka.stolSrokMesyatsev),
+    ...(bezNego ? { reshitBezNego: bezNego } : {}), ...(prinyos ? { prinyos } : {}), ...(nichyo ? { nichyo: true as const } : {}),
     // спор участников и пересечение, что поднялось по строке «выше», — на собрание совета: там его решают при всех (22.2)
     ...(ev.card.level === "peresechenie" && (otkuda === "spor" || otkuda === "vyshe") ? { naSobranie: true as const } : {}),
   });
@@ -184,6 +191,16 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
     return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, vOkne ? "na_vidu" : "skryto", undefined, text), ...net };
   }
   if (ev.card.id === KARTOCHKI_SLEDA.poSledu) return { ev, itog: "na_stol", zapis: naStol(m, ev, "sled", "помечено «проверить»: дело по следу ждёт Сенешаля"), ...net };
+  // карточка, где Сенешаль сам слушает или сидит с людьми (И37е): не взял — прошло мимо, на стол она не ложится. Что вышло без него, называет разметка:
+  // чашу за союз поднял староста — вариант случается сам, от его имени
+  if (samNaMeste(ev.card)) {
+    const b = bezNego(ev.card), kto = b ? ev.roli[b.rol]?.[0] : undefined, delaet = kto ? naMeste(m, kto) : undefined;
+    if (!b || !delaet) return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, vOkne ? "na_vidu" : "skryto", undefined, "Сенешаль не взял — прошло мимо"), ...net };
+    const reshal: Reshal = { kto: "chelovek", id: delaet }, o = otsenit(m, delaet, ev.card, c)[b.variant - 1];
+    const n = zapisatSobytie(m, ev, reshal, "na_vidu", { o }, `${vOkne ? "Сенешаль не взял" : "Сенешаль занят другим"}: ${sTekstom(m, b.text, ev.roli)}`);
+    ispolnit(m, ev, o.i, reshal, n, ryad(m, ev, "исход"));
+    return { ev, itog: "sami", zapis: n, ...net };
+  }
   // за пределами марки невзятое проходит мимо: обозники уехали, встреча не случилась — в очередь стола оно не ложится (6.4: ход чужого человека идёт своим чередом)
   if (ev.stol && ev.card.outside) {
     return { ev, itog: "mimo", zapis: zapisatSobytie(m, ev, { kto: "nikto" }, "na_vidu", undefined, "Сенешаль не взял — прошло мимо"), ...net };
@@ -199,7 +216,7 @@ export function reshitSamo(m: Marka, ev: Sobytie, vOkne: boolean): Razygrano {
     razvernut(m, reshaet);
     const r = vybratPoVesam(m, reshaet, ev.card, ryad(m, ev, "советник"), c);
     // «делай» — разрешение на это дело; без него — по ступени права: несёт на стол, а если желание перевесило «правило» — делает сам и прячет (25.1)
-    const pozvoleno = razresheno(m, reshaet, ev.card), naStolPoPravu = !pozvoleno && nesyotNaStol(m, pravo, r.vybor), oslushalsya = naStolPoPravu && oslushaetsya(m, reshaet, r.vybor, c);
+    const pozvoleno = razresheno(m, reshaet, ev.card), naStolPoPravu = !pozvoleno && nesyotNaStol(m, pravo, r.vybor, ev.card), oslushalsya = naStolPoPravu && oslushaetsya(m, reshaet, r.vybor, c);
     if (naStolPoPravu && !oslushalsya) {
       return { ev, itog: "na_stol", zapis: naStol(m, ev, "pravo", `${ktoSlovo(m, reshaet)} несёт на стол: по праву «${pravo.name}» это решает Сенешаль`, { o: r.vybor }, [], reshaet), ...net };
     }
@@ -282,7 +299,7 @@ export function reshitBezSeneshalya(m: Marka, d: DeloStola): Ref | null {
 export function sgnilo(m: Marka, pomnit: (u: PersonId, znak: "dobro" | "obida", chto: string, s: Ref) => string): Ref[] {
   const out: Ref[] = [], seychas = schyotKogda(m.vremya);
   for (const d of m.stol.filter((x) => !!x.do && schyotKogda(x.do) <= seychas)) {
-    const ev = sobytieIzOcheredi(m, d), kto = d.reshitBezNego ?? m.ramka.zaGlavnogo, reshaet = kto && d.otkuda !== "sled" ? naMeste(m, kto) : undefined;
+    const ev = sobytieIzOcheredi(m, d), kto = d.reshitBezNego ?? (d.nichyo ? undefined : m.ramka.zaGlavnogo), reshaet = kto && d.otkuda !== "sled" ? naMeste(m, kto) : undefined;
     m.stol = m.stol.filter((x) => x !== d);
     let n: Ref;
     if (reshaet) {
@@ -290,7 +307,7 @@ export function sgnilo(m: Marka, pomnit: (u: PersonId, znak: "dobro" | "obida", 
       const r = vybratPoVesam(m, reshaet, ev.card, ryad(m, ev, "сгнило"), vesyCtx(ev)), reshal: Reshal = { kto: "chelovek", id: reshaet };
       n = zapisatSobytie(m, ev, reshal, "na_vidu", { o: r.vybor, neozhidanno: r.neozhidanno }, `дело пролежало на столе дольше срока: ${poRodu(m, reshaet, "решил", "решила")} ${ktoSlovo(m, reshaet)} — как вышло`);
       ispolnit(m, ev, r.vybor.i, reshal, n, ryad(m, ev, "исход"));
-    } else n = zapisatSobytie(m, ev, { kto: "nikto" }, "na_vidu", undefined, "дело пролежало на столе дольше срока и ушло нерешённым");
+    } else n = zapisatSobytie(m, ev, { kto: "nikto" }, "na_vidu", undefined, d.nichyo ? "срок вышел, а Сенешаль не решил: дело ушло нерешённым" : "дело пролежало на столе дольше срока и ушло нерешённым");
     const z = zapis(m, n);
     z.metki.push("Сенешаль не принял");
     if (d.prinyos && zhiv(chelovek(m, d.prinyos))) z.izmenilos.push({ stroka: 10, text: pomnit(d.prinyos, "obida", "Сенешаль не принял", n) });

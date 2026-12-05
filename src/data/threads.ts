@@ -797,7 +797,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         text: "Узнали муж, родня, деревня. Ревность, жрец, позор.",
         up: "в развязку.",
         rod: ["razvyazka"],
-        traces: [{ gde: "zhaloba", text: "муж или родня у ворот" }, { gde: "molva", text: "громкая (ясно)", yasnost: "yasno" }],
+        traces: [{ gde: "zhaloba", text: "муж или родня у ворот" }, { gde: "molva", text: "«про них знает уже вся деревня» (громкая, ясно)", yasnost: "yasno" }],
         stol: "Выходит на стол",
       },
     ],
@@ -1559,7 +1559,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           vverkh: [u.bylo("sobytie", { text: "беда пришла" })],
           stop: [u.mesto("stupen", { text: "место подняли вложениями — но человек тот же, и место снова поползёт вниз" })],
         },
-        traces: [{ gde: "mesto", text: "место" }, { gde: "zhaloba", text: "деревни" }, { gde: "doklad", text: "соседа по совету (ясно)", yasnost: "yasno" }],
+        traces: [{ gde: "mesto", text: "место запущено: было исправным" }, { gde: "zhaloba", text: "деревни" }, { gde: "doklad", text: "соседа по совету (ясно)", yasnost: "yasno" }],
       },
       {
         name: "Беда",
@@ -1715,7 +1715,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           vverkh: [u.bylo("postupok", { text: "соперник ошибся" }), u.dolzhnost("mesto_svobodno", { text: "место кажется доступным" })],
           stop: [u.seneschal("reshenie", { text: "ему дали своё дело" })],
         },
-        traces: [{ gde: "ushi", text: "расспрашивает" }, { gde: "molva", text: "(смутно)", yasnost: "smutno" }],
+        traces: [{ gde: "ushi", text: "расспрашивает" }, { gde: "molva", text: "«примеряет чужую шапку» (смутно)", yasnost: "smutno" }],
       },
       {
         name: "Копит",
@@ -1807,7 +1807,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           stop: [u.seneschal("reshenie", { text: "удержали" })],
           vniz: [u.bylo("postupok", { text: "передумал" })],
         },
-        traces: [{ gde: "vid", text: "продаёт скотину" }, { gde: "molva", text: "молва" }, { gde: "mesto", text: "деревня «собираются уйти» (заметно)", yasnost: "zametno", poTekstu: true }],
+        traces: [{ gde: "vid", text: "продаёт скотину" }, { gde: "molva", text: "продаёт лишнее и ищет попутчиков — собрался уходить" }, { gde: "mesto", text: "деревня «собираются уйти» (заметно)", yasnost: "zametno", poTekstu: true }],
       },
       {
         name: "Просит",
@@ -2326,7 +2326,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         usl: {
           vniz: [u.mir("vest", { text: "весть не подтвердилась", net: true })],
         },
-        traces: [{ gde: "molva", text: "смутно или ясно — по вести", yasnost: "smutno", poTekstu: true }],
+        traces: [{ gde: "molva", text: "«о пропавшем пришла весть» (смутно или ясно — по вести)", yasnost: "smutno", poTekstu: true }],
       },
       {
         name: "Решение",
@@ -2409,7 +2409,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           stop: [u.khozyaystvo("ruki", { text: "не хватило рук, железа, печника", net: true })],
           vniz: [u.bylo("sobytie", { text: "сруб сгорел" })],
         },
-        traces: [{ gde: "mesto", text: "место" }, { gde: "vedomost", text: "просит железо (заметно)", yasnost: "zametno" }],
+        traces: [{ gde: "mesto", text: "сруб стоит без крыши: ждёт рук и гвоздей" }, { gde: "vedomost", text: "просит железо (заметно)", yasnost: "zametno" }],
       },
       {
         name: "Новоселье",
@@ -2536,7 +2536,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           vverkh: [u.schyot("dolgo", { text: "прижился" })],
           stop: [u.bylo("postupok", { text: "не прижился — отдали дальше" })],
         },
-        traces: [{ gde: "vid", text: "ребёнок при нём" }, { gde: "molva", text: "(смутно)", yasnost: "smutno" }],
+        traces: [{ gde: "vid", text: "ребёнок при нём" }, { gde: "molva", text: "«взял сироту в дом» (смутно)", yasnost: "smutno" }],
         traits: { text: "приходит «Пригрел сироту».", come: ["sirota"], go: [] },
       },
       {
@@ -2550,7 +2550,7 @@ export const THREAD_DEFS: ThreadDef[] = [
           vverkh: [u.chelovek("vozrast", { text: "подрос" })],
           stop: [u.khozyaystvo("khleb", { text: "голодный год", slovo: "не хватит" })],
         },
-        traces: [{ gde: "molva", text: "(смутно)", yasnost: "smutno" }],
+        traces: [{ gde: "molva", text: "«сирота у него растёт — лишний рот» (смутно)", yasnost: "smutno" }],
       },
       {
         name: "Ученье",
@@ -2652,7 +2652,7 @@ export const THREAD_DEFS: ThreadDef[] = [
         text: "Первые подковы, мёд, дёготь, перевоз. К нему идут — подмастерье, покупатели, а с ними вести.",
         up: "в развязку.",
         rod: ["razvyazka"],
-        traces: [{ gde: "mesto", text: "место" }, { gde: "vedomost", text: "добро к торгу (ясно)", yasnost: "yasno" }],
+        traces: [{ gde: "mesto", text: "своё дело пошло: к нему идут люди" }, { gde: "vedomost", text: "добро к торгу (ясно)", yasnost: "yasno" }],
       },
     ],
     wakes: "торг удался, освободилось место, пришёл мастер.",

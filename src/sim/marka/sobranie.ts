@@ -24,6 +24,7 @@ import { portretOf, razvernut } from "./people";
 import { isNotable, polesOf } from "../portrait";
 import { sprosit } from "./ask";
 import { postSlovo, smotr, srokBlizko, zhetonLezhit } from "./derive";
+import { klyuchnikTrevozhitsya } from "./khozyaystvo";
 import { otsenit, poNakazu, protivNakaza, type Otsenka } from "./weigh";
 import { naMeste, nesyotNaStol, trataNaStol } from "./resolve";
 import { pozvat } from "./collect";
@@ -52,7 +53,10 @@ const poRoduGovoryashchego = (text: string, zh: boolean): string => text.replace
 export const sidyat = (m: Marka): { s: Seat; govorit: PersonId }[] =>
   m.sovet.filter((s) => !!s.kto && zhiv(chelovek(m, s.kto))).map((s) => ({ s, govorit: naMeste(m, s.kto!) })).filter((x): x is { s: Seat; govorit: PersonId } => !!x.govorit);
 // Тема созрела для этого советника: порог сошёлся — у старосты в его деревне.
-const sozrela = (m: Marka, t: VoiceTopic, s: Seat): boolean => vse(m, t.porog, { kto: s.kto!, ...(s.derevnya ? { derevnya: s.derevnya } : {}) });
+// Тему запаса ключник поднимает по своему слову — тому же, что назвал в заставке (И37е): назвал «хватит» — о хлебе молчит, и заставка с его репликой не спорят.
+const TEMY_ZAPASA: Record<string, "khleb" | "seno"> = { khleb_vprityk: "khleb", seno_konchaetsya: "seno" };
+const sozrela = (m: Marka, t: VoiceTopic, s: Seat): boolean =>
+  (s.post === "klyuchnik" && TEMY_ZAPASA[t.id] ? klyuchnikTrevozhitsya(m, TEMY_ZAPASA[t.id]) : vse(m, t.porog, { kto: s.kto!, ...(s.derevnya ? { derevnya: s.derevnya } : {}) }));
 // Кому о чём говорить: темы — от тяжёлой к лёгкой; говорит первый по сфере, кто сидит и ещё не сказал. У советника — одна реплика.
 export function ktoOChyom(m: Marka): { t: VoiceTopic; s: Seat; govorit: PersonId }[] {
   const poTyazhesti = (id: string): number => { const i = VOICE_ORDER.indexOf(id); return i < 0 ? VOICE_ORDER.length : i; };
@@ -107,7 +111,7 @@ function pozitsiya(m: Marka, t: VoiceTopic, s: Seat, kto: PersonId): Pozitsiya {
     const o = luchshiy(otsenit(m, kto, card, { card }));
     // его вариант выходит за его право или стоит крупной траты — просит; иначе говорит, что сделает сам
     // право, за которое вариант выходит: право на такое дело — или право трат, когда трата крупная
-    const poPravu = !!r.pravo && nesyotNaStol(m, r.pravo, o), zaPravom = poPravu || trataNaStol(m, o), stroka = strokaVarianta(t.stroki.predlagaet, card, o);
+    const poPravu = !!r.pravo && nesyotNaStol(m, r.pravo, o, card), zaPravom = poPravu || trataNaStol(m, o), stroka = strokaVarianta(t.stroki.predlagaet, card, o);
     if (!uzheSprashival(m, s.kto!, card)) {
       if (zaPravom) return { poz: "prosit", card, o, pravo: poPravu ? r.pravo! : pravoDef("traty"), povod: "za_pravom" };
       // дело задевает чужое право: его вариант трогает то, что по рамке за другим советником (И37в2)
