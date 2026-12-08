@@ -33,9 +33,26 @@
 - `luzhok_scatter.py` — рассадка травы, ромашек и прочих растений по лужку.
 - `luzhok_gust.py` — порывы ветра для ткани (`start()`/`stop()`, каждый кадр меняет `WindVelocity` у ChaosClothComponent).
 - `luzhok_flight.py` — ключи камеры пролёта (`KEYS`, `build()`).
-- `luzhok_render.py` — рендер Movie Render Queue (`render(...)`, `busy()`).
+- `luzhok_render.py` — рендер Movie Render Queue (`render(...)`, `busy()`); параметр `level=` — для любого уровня.
 - `pve_build_frame.py`, `pve_probe.py` — пробы PVE (редактор процедурной растительности).
 - `RestartEditor.bat` — перезапуск редактора скриптом.
+- `gf_ground_material.py` — материал земли «Великого леса» `M_GreatForest_Ground` из 8 сканов Megascans: основа (хвоя, сухая хвоя, подстилка) и каналы Mesh Terrain (Grass, Mud, Moss, Path), смешивание по картам высоты, мокрость в грязи. `build()` пересобирает граф целиком; ошибки компиляции смотреть через `MaterialTools.recompile` (MCP).
+- `gf_capture.py` — снимки уровня, когда Unreal в фоне: `shoot(камера, w, h)` в одном вызове, `save(имя)` в другом (SceneCapture2D, PNG в `C:\Polyana\Renders\TerrainTest`).
+
+### `polyana/great-forest/` — рельеф и покрытие «Великого леса» (Python + numpy, фоновый Blender)
+Рабочие копии — `C:\Polyana\Blender\scripts\`. Запуск: `blender.exe -b --factory-startup --python <скрипт>`. Оси плана: +X — север, +Y — восток (болото), метры, начало — центр поляны.
+
+- `great_forest_plan.py` — план локации 80×80 м (поляна, стоянка, проход к воде, валун, тропа, брёвна, камни, деревья) и функция высот `heights(X, Y, trees)`. **Шум отсчитывается от минимума переданной сетки** — точные высоты только на полной сетке `grid()`. `great_forest_plan_v3.py` — прошлая версия.
+- `great_forest_build.py` — сетка в Blender, экспорт `SM_GreatForest_Ground.obj` и `great_forest_plan.json` (деревья с высотами, контрольные точки) в `C:\Polyana\Export\Terrain`.
+- `great_forest_masks.py` — маски каналов покрытия `T_GF_Masks.png` (2048², R Grass, G Mud, B Moss, A Path; столбец = X, строка = Y) и цветное превью. В Unreal их пишет в каналы модификатор Texture Patch.
+- `terrain_gen.py` — первая черновая земля 25×35 м (для проб Mesh Terrain).
+
+### `polyana/agent-tools/` — плагин Unreal AgentTools (свои инструменты MCP)
+Снимок исходников плагина `C:\Polyana\Unreal\Polyana\Plugins\AgentTools` (без Binaries/Intermediate/AutoSDK). Описание инструментов — `Content/readme.md`.
+
+- `Content/python/agent_tools/toolsets/` — Python-наборы: `run_python`, узлы и экспорт PVE, помощники интерфейса.
+- `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.).
+- `Tools/` — пересборка модуля (`RebuildAndRestart.bat`, запускать при закрытом Unreal с новой консолью).
 
 ### `zamok/assetlib/` — библиотека ассетов и растительности (Blender)
 Код сборки своей библиотеки ассетов (`C:\Seneshal\Assets\seneshal_assets.blend`) и растительности; рабочие копии — в `C:\Seneshal\Assets\build\` (здесь — снимок на 08.12.2026). Запускаются в Blender (через Blender MCP). Описание ассетов — документ «Замок Бендзин — своя библиотека ассетов (05.12.2026)», растительность — `FLORA.md`.

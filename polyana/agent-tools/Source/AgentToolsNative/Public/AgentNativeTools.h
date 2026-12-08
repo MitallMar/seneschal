@@ -1,0 +1,135 @@
+// AgentTools: native (C++) toolset for AI agents.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "ToolsetRegistry/ToolsetDefinition.h"
+
+#include "AgentNativeTools.generated.h"
+
+/**
+ * Native editor tools for AI agents that Python toolsets cannot provide.
+ *
+ * Runs asset editor commands (the actions behind toolbar buttons and menu entries) directly,
+ * without simulating mouse input, and answers the modal dialogs those commands open by pressing
+ * dialog buttons from inside the engine. Nothing here depends on window focus, on the mouse
+ * cursor or on which application is active, and a call returns only after its dialogs are closed.
+ *
+ * Use ExportProceduralVegetation to export a Procedural Vegetation Editor asset with no clicks.
+ * Use ListAssetEditorCommands and ExecuteAssetEditorCommand for other asset editors, and
+ * ListWindows and PressWindowButton to inspect editor windows or press a button in one.
+ * Use ListEditorModes, ListEditorModeCommands, StartEditorModeTool, SetActiveToolProperties and
+ * EndActiveTool to run the interactive tools of editor modes (Mesh Terrain, Modeling...) without clicks.
+ */
+UCLASS(BlueprintType, MinimalAPI)
+class UAgentNativeTools : public UToolsetDefinition
+{
+    GENERATED_BODY()
+
+public:
+
+    /** Export a Procedural Vegetation Editor (PVE) asset without any clicks. Runs the editor's
+     * Export command, confirms the export settings dialog and, if the target asset already exists,
+     * the overwrite warning. Export settings (folder, mesh name, mesh type, wind preset) come from
+     * the Export node of the graph. If the PVE editor was not open yet, this call only opens it and
+     * returns status "editor_opened": call again a few seconds later, once the plant is generated.
+     * @param AssetPath           PVE asset path, e.g. /Game/Plants/PVE_Daisy.
+     * @param bOverwriteExisting  Confirm the overwrite warning (true) or cancel the export when the target exists (false).
+     * @return JSON: ok, status, executed, the dialogs that were seen and the buttons that were pressed. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ExportProceduralVegetation(const FString& AssetPath, bool bOverwriteExisting = true);
+
+    /** List the commands (toolbar and menu actions) that the asset editor of an asset can execute.
+     * Opens the asset editor if it is not open.
+     * @param AssetPath   Asset path, e.g. /Game/Folder/Asset.
+     * @param NameFilter  Optional substring of the command name or label. Empty = all commands.
+     * @return JSON: ok and commands as a list of context, name, label, canExecute. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListAssetEditorCommands(const FString& AssetPath, const FString& NameFilter = TEXT(""));
+
+    /** Execute a command of an asset editor, as if its toolbar button or menu entry was used, and
+     * answer the modal dialogs it opens. Opens the asset editor if it is not open. Returns when the
+     * command and all of its dialogs have finished.
+     * @param AssetPath                    Asset path, e.g. /Game/Folder/Asset.
+     * @param CommandName                  Command name from ListAssetEditorCommands, e.g. Export.
+     * @param ContextName                  Optional command context, needed only when several contexts have a command with this name.
+     * @param DialogRulesJson              Optional JSON list of rules for modal dialogs, e.g. [{"window": ["overwrit"], "buttons": ["Continue"]}]. A rule applies when any of its window strings occurs in the dialog title, widget type or texts. buttons are button labels in order of preference; <primary> means the highlighted primary button. "action": "close" closes the dialog instead of pressing a button.
+     * @param UnknownDialogTimeoutSeconds  Close a modal dialog that no rule matches after this many seconds, so the call cannot hang. 0 = wait forever.
+     * @return JSON: ok, executed, the command that ran, and a log of dialogs seen and buttons pressed. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ExecuteAssetEditorCommand(const FString& AssetPath, const FString& CommandName, const FString& ContextName = TEXT(""), const FString& DialogRulesJson = TEXT(""), float UnknownDialogTimeoutSeconds = 20.0f);
+
+    /** List editor windows, including modal dialogs and windows that the Slate inspector does not
+     * recognise as windows, with their labelled buttons.
+     * @param bIncludeButtons  Include the labelled buttons of every window.
+     * @return JSON: ok and windows as a list of title, type, visible, modal, buttons. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListWindows(bool bIncludeButtons = true);
+
+    /** Press a button in an editor window from inside the engine, without simulating mouse input,
+     * and answer the modal dialogs that the press opens. Works in any window, whichever application
+     * is active.
+     * @param WindowMatch                  Substring of the window title or window widget type. Empty = any window.
+     * @param ButtonText                   Exact button label, or <primary> for the highlighted primary button.
+     * @param DialogRulesJson              Optional rules for modal dialogs opened by the press, same format as ExecuteAssetEditorCommand.
+     * @param UnknownDialogTimeoutSeconds  Close a modal dialog that no rule matches after this many seconds. 0 = wait forever.
+     * @return JSON: ok, the window and button that were pressed, and a log of dialogs. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString PressWindowButton(const FString& WindowMatch, const FString& ButtonText, const FString& DialogRulesJson = TEXT(""), float UnknownDialogTimeoutSeconds = 20.0f);
+    /** Run a function button of a Dataflow graph node (for example Transfer, Import or Reimport Asset
+     * on cloth asset nodes), the same as pressing the button in the node details panel.
+     * Afterwards evaluate the graph and save the asset as usual.
+     * @param NodePath      Editor node object path, e.g. /Game/Cloth/CA_Shirt.CA_Shirt:EmbeddedDataflow.PinTop
+     * @param FunctionName  Function property name, e.g. Transfer. A wrong name returns the list of functions.
+     * @return JSON: ok, the node, the function that ran and the functions the node has. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString RunDataflowNodeFunction(const FString& NodePath, const FString& FunctionName);
+    /** List editor modes (Landscape, Modeling, Mesh Terrain, Foliage...) with their ids.
+     * @param NameFilter  Optional substring of the mode id or display name.
+     * @return JSON: ok and modes as a list of id, name, active. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListEditorModes(const FString& NameFilter = TEXT(""));
+
+    /** List the commands an editor mode can execute: the buttons of its tool palette (tool start
+     * commands such as BeginConvertMeshTool) and its other actions. Activates the mode if needed.
+     * @param ModeId      Mode id from ListEditorModes.
+     * @param NameFilter  Optional substring of the command name or label.
+     * @return JSON: ok and commands as a list of context, name, label, canExecute. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListEditorModeCommands(const FString& ModeId, const FString& NameFilter = TEXT(""));
+
+    /** Start an interactive tool of an editor mode, the same as pressing its palette button, and
+     * optionally set tool properties. The tool works on the current editor selection, so select
+     * the actors it needs first. The tool stays active: change properties with
+     * SetActiveToolProperties and finish with EndActiveTool.
+     * @param ModeId          Mode id from ListEditorModes.
+     * @param CommandName     Tool start command from ListEditorModeCommands, e.g. BeginConvertMeshTool.
+     * @param PropertiesJson  Optional JSON object of property values: {"Prop": value} or {"SetClassSubstring.Prop": value}. Values use Unreal text format for structs, e.g. "(X=1,Y=2,Z=3)".
+     * @return JSON: ok, tool name and class, canAccept, all property sets with their current values, and the properties that were set. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString StartEditorModeTool(const FString& ModeId, const FString& CommandName, const FString& PropertiesJson = TEXT(""));
+
+    /** Read the active tool of an editor mode: name, canAccept and all property sets with values.
+     * @param ModeId  Mode id from ListEditorModes.
+     * @return JSON: ok, toolActive and the tool state. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString GetActiveToolState(const FString& ModeId);
+
+    /** Set properties of the active tool of an editor mode, as if edited in the tool panel.
+     * @param ModeId          Mode id from ListEditorModes.
+     * @param PropertiesJson  JSON object of property values, same format as StartEditorModeTool.
+     * @return JSON: ok, the tool state after the change and the properties that were set. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString SetActiveToolProperties(const FString& ModeId, const FString& PropertiesJson);
+
+    /** Finish the active tool of an editor mode: accept (the Accept/Create button), cancel or complete.
+     * Accept fails while the tool cannot accept yet (for example while its preview is computing): call again.
+     * @param ModeId     Mode id from ListEditorModes.
+     * @param Action     accept, cancel or complete.
+     * @param bExitMode  Return to the default (selection) mode afterwards.
+     * @return JSON: ok, the tool that ended and the action. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString EndActiveTool(const FString& ModeId, const FString& Action = TEXT("accept"), bool bExitMode = false);
+};
+
+
