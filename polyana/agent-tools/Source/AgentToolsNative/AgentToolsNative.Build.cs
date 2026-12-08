@@ -31,6 +31,8 @@ public class AgentToolsNative : ModuleRules
                 "InteractiveToolsFramework",
                 "ToolMenus",
                 "LevelEditor",
+                "Niagara",
+                "NiagaraCore",
             }
         );
     }

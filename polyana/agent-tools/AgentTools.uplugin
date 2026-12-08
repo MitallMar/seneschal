@@ -33,6 +33,10 @@
 			"Optional": true
 		},
 		{
+			"Name": "Niagara",
+			"Enabled": true
+		},
+		{
 			"Name": "PCG",
 			"Enabled": true,
 			"Optional": true

@@ -146,6 +146,20 @@ public:
      * @return JSON: ok, the entry that ran and how (command, ui_action, tool_action). */
     UFUNCTION(meta = (AICallable), Category = "AgentTools")
     static AGENTTOOLSNATIVE_API FString ExecuteMenuEntry(const FString& MenuName, const FString& Entry);
+    /** List local values of Niagara module inputs (RapidIterationParameters of every script of the system), including
+     * GPU fluid emitters whose stacks NiagaraToolset_System cannot open (emitter summary of Grid3D_Gas_Master_Emitter).
+     * @param SystemPath  /Game/... path of the Niagara system.
+     * @param NameFilter  Substring of the parameter name, e.g. "Dissipation" or "Grid3D_Gas_Master_Emitter".
+     * @return JSON: parameters [{name, type, value, owner, usage}]. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListNiagaraParameters(const FString& SystemPath, const FString& NameFilter = TEXT(""));
+
+    /** Set a local value of a Niagara module input by its full name from ListNiagaraParameters (in all scripts that hold it),
+     * then recompile the system. Value: number, "x,y,z", "true"/"false", or an enum index.
+     * @return JSON: ok, type, scripts_changed. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString SetNiagaraParameter(const FString& SystemPath, const FString& ParameterName, const FString& Value, bool bCompile = true);
 };
+
 
 
