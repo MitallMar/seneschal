@@ -19,6 +19,13 @@
 
 Нужны `numpy`, `Pillow`, `scipy` (и `cairosvg`, `scikit-image` для текстур).
 
+### `polyana/shater/` — шатёр барона и пол (Python, запускается вне Unreal)
+- `tent_gen.py` — генератор шатра: физическая и отрисовочная сетки ткани (крыша 16 клиньев, стены со входом, полоса с фестонами), каркас (стойка, ступица, 16 спиц, оттяжки, колья), метки закреплений для переноса по положению (`SM_Tent_PinMarker`/`FreeMarker`, `HemMarker`/`NoHemMarker`). Пишет OBJ в папку из аргумента.
+- `floor_mesh.py`, `floor_tex.py` — пол шатра: камышовая циновка и два ковра (геометрия и свои текстуры).
+- `tent_ue.py` — в Unreal: текстуры художника, мастер `M_Tent_Cloth` и экземпляры, импорт сеток, ткань `CA_Tent`, пол, тестовые камеры.
+- `blender_ue_bridge.py` — запасной канал к Unreal MCP через Python Blender, когда мост в Claude отвалился после перезапуска Unreal.
+Закрепления ткани задаются НЕ номерами вершин (Unreal перенумеровывает их при импорте), а переносом по положению с меток (узел Selection, Transfer, Use3DSimMesh); кнопку Transfer нажимает `AgentNativeTools.RunDataflowNodeFunction`.
+
 ### `polyana/unreal-scripts/` — скрипты внутри Unreal
 Лежат в проекте в `C:\Polyana\Unreal\Polyana\Saved\Scripts\` (там рабочие копии; здесь — снимок на 08.12.2026). Запускаются из Python Unreal (через MCP — `AgentPythonTools.run_python`). После перезапуска редактора: `sys.path.append('C:/Polyana/Unreal/Polyana/Saved/Scripts')`.
 
