@@ -10,6 +10,69 @@ NRM = '/Water/Textures/Normals/T_Water_TilingNormal_Waves_02'
 DW_MASK = '/Game/Polyana/Terrain/Masks/T_GF_Duckweed'
 DW_BC = '/Game/Polyana/Materials/Textures/T_Duckweed_BC'
 EXTENT = 4000.0   # polovina uchastka, sm (karta ryaski 80x80 m)
+# ryab' (08.12.2026): tablitsa naklona volny ot vspleska (gf_ripple_lut.py) i karta, gde mogut byt' krugi (gf_ripple_spawn.py)
+RIP_LUT = '/Game/Polyana/Materials/Textures/T_GF_RippleLUT'
+RIP_SPAWN = '/Game/Polyana/Materials/Textures/T_GF_RippleSpawn'
+RIP_REGION = (-2800.0, 2800.0, 800.0, 3600.0)   # oblast' karty RippleSpawn, sm (x0, x1, y0, y1)
+# Krugi: uchastok delitsya na yacheyki; v kazhdoy svoy period i faza (hesh), v kazhdom periode
+# s veroyatnost'yu Chance x ves karty - odin vsplesk v sluchaynoy tochke yacheyki. Bez dannykh,
+# determinirovanno ot vremeni (odinakovo v kazhdom rendere). Proverka sosedey 3x3: radius
+# kruga (do 160 sm) men'she yacheyki (250 sm).
+RIP_HLSL = r'''
+struct RipFn {
+  float H(int cx, int cy, int n, uint salt) {
+    uint s = (uint)(cx + 4096) * 1973u + (uint)(cy + 4096) * 9277u + (uint)(n + 1048576) * 26699u + salt * 83492791u;
+    s ^= s >> 16; s *= 0x7feb352du; s ^= s >> 15; s *= 0x846ca68bu; s ^= s >> 16;
+    return (float)(s & 0x00ffffffu) / 16777216.0;
+  }
+};
+RipFn F;
+float2 fp2 = abs(ddx(WP)) + abs(ddy(WP));
+float fp = max(max(fp2.x, fp2.y), 0.001);
+float2 g = 0;
+int2 c0 = (int2)floor(WP / Cell);
+float tnow = RipTime + TimeOffset;
+[loop] for (int j = -1; j <= 1; j++) {
+  [loop] for (int i = -1; i <= 1; i++) {
+    int cx = c0.x + i; int cy = c0.y + j;
+    float per = lerp(PeriodMin, PeriodMax, F.H(cx, cy, 0, 1u));
+    float tt = tnow + F.H(cx, cy, 0, 2u) * per;
+    float nf = floor(tt / per);
+    int n = (int)nf;
+    float tau = tt - nf * per;
+    float2 p = (float2(cx, cy) + float2(0.1, 0.1) + 0.8 * float2(F.H(cx, cy, n, 4u), F.H(cx, cy, n, 5u))) * Cell;
+    float2 suv = saturate((p - Region.xy) / (Region.zw - Region.xy));
+    float4 sp = Spawn.SampleLevel(SpawnSampler, suv, 0);
+    float big = (F.H(cx, cy, n, 6u) < BigShare * sp.g) ? 1.0 : 0.0;
+    float rmax = lerp(80.0, 160.0, big);
+    float tmax = lerp(3.0, 5.0, big);
+    float2 d = WP - p;
+    float r = length(d);
+    float on = (F.H(cx, cy, n, 3u) < Chance * sp.r) ? 1.0 : 0.0;
+    on *= (tau < tmax) ? 1.0 : 0.0;
+    on *= (r < rmax) ? 1.0 : 0.0;
+    if (on > 0.5) {
+      float u = r / rmax;
+      float v = clamp(tau / tmax, 0.5 / 256.0, 1.0 - 0.5 / 256.0);
+      // chetverti tablitsy: malyy rezkiy / malyy gladkiy / krupnyy rezkiy / krupnyy gladkiy (bez mipov!)
+      float vs = (v + 2.0 * big) * 0.25;
+      float e1 = Lut.SampleLevel(LutSampler, float2(u, vs), 0).r;
+      float e2 = Lut.SampleLevel(LutSampler, float2(u, vs + 0.25), 0).r;
+      float smf = saturate((fp - SharpPx) / SharpPx);
+      float s = (lerp(e1, e2, smf) * 2.0 - 1.0) * 0.6;
+      float amp = lerp(0.6, 1.0, F.H(cx, cy, n, 7u)) * lerp(1.0, BigStrength, big);
+      g += s * amp * d / max(r, 0.01);
+    }
+  }
+}
+g *= Strength;
+return normalize(float3(BaseN.xy - g, BaseN.z));
+'''
+RIP_PARAMS = [  # imya, znachenie po umolchaniyu
+    ('RippleCell', 250.0), ('RipplePeriodMin', 6.0), ('RipplePeriodMax', 18.0), ('RippleChance', 0.4),
+    ('RippleBigShare', 0.25), ('RippleBigStrength', 1.5), ('RippleStrength', 1.0), ('RippleTimeOffset', 0.0),
+    ('RippleSharpPx', 0.4),   # razmer piksela na vode (sm), do kotorogo vidny melkie kapillyarnye kol'tsa
+]
 _m = None
 
 def node(cls, x, y, **props):
@@ -27,7 +90,43 @@ def vec(name, x, y, rgba):
 def scal(name, x, y, v):
     return node(unreal.MaterialExpressionScalarParameter, x, y, parameter_name=name, default_value=v, group='Water')
 
-def build(duckweed=False):
+def ripple_normal(base_n, wp_xy, x=-850, y=1500):
+    # Custom-uzel: nakladyvaet krugi na normal' base_n (tangent ~ mirovye XY u ploskoy vody)
+    c = node(unreal.MaterialExpressionCustom, x, y)
+    c.set_editor_property('code', RIP_HLSL)
+    c.set_editor_property('description', 'GF_Ripples')
+    c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    names = ['BaseN', 'WP', 'RipTime', 'Lut', 'Spawn', 'Region', 'Cell', 'PeriodMin', 'PeriodMax', 'Chance',
+             'BigShare', 'BigStrength', 'Strength', 'TimeOffset', 'SharpPx']
+    ins = []
+    for nm in names:
+        ci = unreal.CustomInput()
+        ci.set_editor_property('input_name', nm)
+        ins.append(ci)
+    c.set_editor_property('inputs', ins)
+    link(base_n, c, 'BaseN')
+    link(wp_xy, c, 'WP')
+    link(node(unreal.MaterialExpressionTime, x - 300, y + 100), c, 'RipTime')  # vkhod 'Time' konfliktuet s dvizhkom (vremya prikhodilo isporchennym)
+    lut = node(unreal.MaterialExpressionTextureObject, x - 300, y + 200, texture=unreal.load_asset(RIP_LUT),
+               sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)
+    link(lut, c, 'Lut')
+    spn = node(unreal.MaterialExpressionTextureObject, x - 300, y + 300, texture=unreal.load_asset(RIP_SPAWN),
+               sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    link(spn, c, 'Spawn')
+    x0, x1, y0, y1 = RIP_REGION
+    reg = node(unreal.MaterialExpressionVectorParameter, x - 300, y + 400, parameter_name='RippleRegion',
+               default_value=unreal.LinearColor(x0, y0, x1, y1), group='Ripples')
+    link(reg, c, 'Region', 'RGBA')
+    pins = dict(RippleCell='Cell', RipplePeriodMin='PeriodMin', RipplePeriodMax='PeriodMax', RippleChance='Chance',
+                RippleBigShare='BigShare', RippleBigStrength='BigStrength', RippleStrength='Strength',
+                RippleTimeOffset='TimeOffset', RippleSharpPx='SharpPx')
+    for k, (pn, dv) in enumerate(RIP_PARAMS):
+        p = node(unreal.MaterialExpressionScalarParameter, x - 300, y + 500 + 60 * k, parameter_name=pn,
+                 default_value=dv, group='Ripples')
+        link(p, c, pins[pn])
+    return c
+
+def build(duckweed=False, ripples=False):
     global _m
     if EAL.does_asset_exist(MAT):
         _m = unreal.load_asset(MAT)
@@ -67,6 +166,8 @@ def build(duckweed=False):
     flat = node(unreal.MaterialExpressionConstant3Vector, -1100, 850, constant=unreal.LinearColor(0, 0, 1, 1))
     ns = scal('NormalStrength', -1100, 950, 0.06)
     nl = node(unreal.MaterialExpressionLinearInterpolate, -850, 700); link(flat, nl, 'A'); link(tex, nl, 'B'); link(ns, nl, 'Alpha')
+    if ripples:
+        nl = ripple_normal(nl, mask_xy)
     base_w = vec('WaterSurfaceColor', -900, -100, (0.01, 0.008, 0.005, 1))
     if not duckweed:
         link(base_w, bsdf, 'BaseColor'); link(rough_w, bsdf, 'Roughness'); link(nl, bsdf, 'Normal')
@@ -95,6 +196,26 @@ def build(duckweed=False):
     MEL.recompile_material(_m)
     EAL.save_loaded_asset(_m, False)
     return _m
+
+def tune(**kw):
+    # pomenyat' znacheniya parametrov po umolchaniyu bez peresborki grafa: tune(RippleChance=1.0, RipplePeriodMin=4)
+    m = unreal.load_asset(MAT)
+    done = {}
+    for e in unreal.MaterialEditingLibrary.get_material_expressions(m) if hasattr(unreal.MaterialEditingLibrary, 'get_material_expressions') else []:
+        if isinstance(e, unreal.MaterialExpressionScalarParameter):
+            pn = str(e.get_editor_property('parameter_name'))
+            if pn in kw:
+                e.set_editor_property('default_value', float(kw[pn])); done[pn] = kw[pn]
+    if len(done) < len(kw):
+        # zapasnoy put': pereberom vse ob'ekty-vyrazheniya materiala
+        for e in unreal.ObjectIterator(unreal.MaterialExpressionScalarParameter) if hasattr(unreal, 'ObjectIterator') else []:
+            if e.get_outer() == m:
+                pn = str(e.get_editor_property('parameter_name'))
+                if pn in kw and pn not in done:
+                    e.set_editor_property('default_value', float(kw[pn])); done[pn] = kw[pn]
+    MEL.recompile_material(m)
+    EAL.save_loaded_asset(m, False)
+    return done
 
 def assign(mat=MAT):
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
