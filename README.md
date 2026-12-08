@@ -44,6 +44,7 @@
 - `gf_bog_mist.py` — дымка над болотом: два `LocalFogVolume` (над водой и плотнее у дальнего края — прячет край участка). `build(density=…)`.
 - `gf_far_shore.py` — камерное болото: лес вокруг болота (деревья из `gf_bank_trees.json` через `gf_props_place.py`, префикс `GF_FS_`), низкая подложка за краем участка, чистка предметов болота на новом берегу. Земля поднимается модификатором `GF_BogBanks` (копия `GF_CampSmooth`, текстура `T_GF_BogBanks`), после — Build Mesh Partitions и перегенерация покрова.
 - `gf_props_place.py` — общий расстановщик предметов из JSON (сетка, x, y, z, поворот, масштаб XYZ, вид): `place(файл, префикс, папка)`, `clear(префикс)`. Болото — `gf_bog_props.json` (префикс `GF_B_`, папка `Bog`).
+- `gf_camp_props.py` — обжитое место у костра: брёвна-сиденья дугой по обе стороны тропки шатёр → огонь (по склону, лучами), дрова (Firewood Pile Scan, CC-BY sixonetwo), колун и миски (Megascans), седло (Megascans), щит с волком у древка штандарта. Акторы `Camp_P_…`, папка `Camp/Props`; `place()`, `clear()`.
 - `gf_water.py` — вода болота системой Water: `GF_WaterZone` + озеро `GF_SwampLake` (сплайн по берегу на уровне плана −1,25 м, без волн, без правки рельефа — ложе уже вырезано в земле), материал `MI_GF_SwampWater` от `Water_Material_Lake`. Воду не видно в SceneCapture — проверять рендером MRQ.
 - `fire_test.py` — проба костра в `L_FireTest`: кострище, тренога, котелок, поленья, огонь Niagara Fluids (копия `Grid3D_Gas_Fire`, источник — поленья), мерцающий свет, ручная экспозиция, секвенция `LS_FireTest`. `tune_fire()` — материал объёма и параметры источника (печатает вызовы `NiagaraToolset_System.SetStackInputData`), затем `build()`.
 - `fire_look.py` — вид огня (08.12, вторая доводка): рампа цвета и прозрачности по температуре в материале объёма, материал тлеющих углей и поленьев `M_Embers` (`MI_Coals`, `MI_CharredLogs`), угли `SM_Coals`; в конце — значения симуляции огня (`MASTER_PARAMS` через `SetNiagaraParameter`, `SOURCE_INPUTS`) и искр `NS_Campfire_Sparks`.
@@ -60,6 +61,8 @@
 - `firelogs_gen.py` — поленья «шалашом» → `SM_FireLogs.obj`: видимые дрова и источник огня Niagara Fluids (в Unreal нужен CPU access).
 - `coals_gen.py` — ~60 комков углей в круге R 24 см → `SM_Coals.obj`.
 - `fire_ramps.py` — рампы `T_Fire_Blackbody.png` и `T_Fire_TempOpacity.png` (numpy + Pillow, обычный Python).
+- `seatlog_gen.py` — брёвна-сиденья (обычный Python): сбег, изгиб, неровность коры, торцы срублены клином → `SM_SeatLog_A.obj` (2 м, Ø 32 см), `SM_SeatLog_B.obj` (1,8 м, Ø 29 см); слоты Bark (кора Baltic Pine из Megaplants, тайл 1 м) и LogEnd. Unreal: `/Game/Polyana/Props/Campfire/`.
+- `shield_gen.py` — щит с волком по картам художника: контур из альфы `Face_BC`, 60 × 82 см, выгиб, толщина 2 см; слоты Face / Back (зеркально) / Edge (кожа, тайл 20 см) → `SM_Shield_Wolf.obj`. В OBJ v отсчитывается снизу (v = 1 − v картинки). Unreal: `/Game/Polyana/Props/Shield/`, материалы от `M_Banner_PBR`.
 
 ### `polyana/great-forest/` — рельеф и покрытие «Великого леса» (Python + numpy, фоновый Blender)
 Рабочие копии — `C:\Polyana\Blender\scripts\`. Запуск: `blender.exe -b --factory-startup --python <скрипт>`. Оси плана: +X — север, +Y — восток (болото), метры, начало — центр поляны.
