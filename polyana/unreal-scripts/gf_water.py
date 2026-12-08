@@ -39,7 +39,9 @@ def build():
             sub.destroy_actor(a)
     zone = sub.spawn_actor_from_class(unreal.WaterZone, unreal.Vector(0, 0, Z))
     zone.set_actor_label('GF_WaterZone'); zone.set_folder_path('Terrain')
-    zone.set_editor_property('zone_extent', unreal.Vector2D(9000, 9000))
+    # 08.12: setka vody iz pliток 24 m (tile_size 2400); plitka, vyshedshaya za polovinu zone_extent, ne risuetsya -
+    # pri 9000 voda obryvalas' na Y 24 m. 12000 (+-60 m) - plitki do 48 m vkhodyat
+    zone.set_editor_property('zone_extent', unreal.Vector2D(12000, 12000))
     lake = sub.spawn_actor_from_class(unreal.WaterBodyLake, unreal.Vector(0, 0, Z))
     lake.set_actor_label('GF_SwampLake'); lake.set_folder_path('Terrain')
     sp = lake.get_water_spline()
@@ -56,7 +58,9 @@ def build():
     lake.set_water_waves(None)                         # стоячая вода
     c = lake.get_component_by_class(unreal.WaterBodyLakeComponent)
     c.set_editor_property('affects_landscape', False)
-    c.set_editor_property('water_material', material())
+    # 08.12: svoy material M_GF_SwampWater (gf_water_material.py) - u Water_Material_Lake na Mesh Terrain dno vidno naskvoz'
+    import gf_water_material as WM
+    c.set_editor_property('water_material', unreal.load_asset(WM.MAT))
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
     print('GF_WATER lake', sp.get_number_of_spline_points(), 'points')
     return lake
