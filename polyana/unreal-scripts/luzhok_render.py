@@ -4,7 +4,7 @@ import unreal
 LEVEL = '/Game/Polyana/Maps/L_Luzhok'
 _state = {}
 def render(seq='/Game/Polyana/Cinematics/LS_Luzhok_Standard', out_dir='C:/Polyana/Renders/Standard', w=1920, h=1080,
-           start=None, end=None, temporal=8, warmup=90, mp4=True, png=True, name='{sequence_name}.{frame_number}', crf=16):
+           start=None, end=None, temporal=8, warmup=90, mp4=True, png=True, name='{sequence_name}.{frame_number}', crf=16, spatial=1):
     sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
     q = sub.get_queue(); q.delete_all_jobs()
     job = q.allocate_new_job(unreal.MoviePipelineExecutorJob)
@@ -21,7 +21,7 @@ def render(seq='/Game/Polyana/Cinematics/LS_Luzhok_Standard', out_dir='C:/Polyan
         o.use_custom_playback_range = True; o.custom_start_frame = start; o.custom_end_frame = end
     cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
     aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
-    aa.spatial_sample_count = 1; aa.temporal_sample_count = temporal
+    aa.spatial_sample_count = spatial; aa.temporal_sample_count = temporal
     aa.override_anti_aliasing = True; aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_TSR
     aa.engine_warm_up_count = warmup; aa.render_warm_up_frames = True
     aa.use_camera_cut_for_warm_up = False
