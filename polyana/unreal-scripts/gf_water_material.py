@@ -43,8 +43,8 @@ def build(duckweed=False):
     _m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_OPAQUE)
     bsdf = node(unreal.MaterialExpressionSubstrateSingleLayerWaterBSDF, 0, 0)
     MEL.connect_material_property(bsdf, '', unreal.MaterialProperty.MP_FRONT_MATERIAL)
-    ext = vec('Extinction', -600, 300, (0.12, 0.18, 0.30, 1))
-    alb = vec('Albedo', -600, 400, (0.20, 0.12, 0.05, 1))
+    ext = vec('Extinction', -600, 300, (1.6, 2.4, 3.6, 1))  # 08.12: bylo 0.12/0.18/0.30 - dnem skvoz' vodu bylo vidno svetloe dno (buraya mut'); torf - chyornaya voda
+    alb = vec('Albedo', -600, 400, (0.008, 0.006, 0.004, 1))  # 08.12: bylo 0.20/0.12/0.05 - sverkhu voda svetilas' oranzhevym 'peskom'
     pg = scal('PhaseG', -600, 500, 0.1)
     link(ext, bsdf, 'WaterExtinction'); link(alb, bsdf, 'WaterAlbedo'); link(pg, bsdf, 'WaterPhaseG')
     # staryy vyvod SLW nuzhen sheyderu trassirovki luchey (GetSingleLayerWaterMaterialOutput*) i pri Substrate
