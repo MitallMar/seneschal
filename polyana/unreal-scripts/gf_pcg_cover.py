@@ -8,7 +8,7 @@ import unreal
 
 GRAPH = '/Game/Polyana/PCG/PCG_GF_Cover'
 CHANNELS = ['Grass', 'Mud', 'Moss', 'Path', 'Bilberry', 'Bracken', 'LadyFern', 'Herbs',
-            'Sedge', 'Bulrush', 'SwampGrass', 'GrassClumps']
+            'Sedge', 'Bulrush', 'SwampGrass', 'GrassClumps', 'Carpet', 'Cones', 'Twigs', 'Mushrooms']
 POINTS_PER_M2 = 8.0
 WIND_TP = '/ProceduralVegetationEditor/SampleAssets/Materials/GlobalFoliageActor/Wind_TransformProvider.Wind_TransformProvider'
 MP = '/Game/Megaplant_Library'
@@ -19,6 +19,12 @@ TG = '/Game/Fab/Megascans/Plants/Tundra_Grass_wk2oaeyqx/High/wk2oaeyqx_tier_1/St
 CG = '/Game/Fab/Megascans/Plants/Cotton_Grass_wlykecdia/High/wlykecdia_tier_1/StaticMeshes/SM_wlykecdia_Var'
 SG = '/Game/Fab/Megascans/Plants/Swamp_Grass_tefocd1r/High/tefocd1r_tier_1/StaticMeshes/SM_tefocd1r_Var'
 GC = '/Game/Fab/Megascans/Plants/Grass_Clumps_rbdoo/High/rbdoo_tier_1/StaticMeshes/SM_rbdoo_Var'
+# 08.12: нижний ковёр — наши пучки травы лужка (веса как LAWN в luzhok_scatter), мелочь подстилки — Megascans
+LAWN = {'T01': 1.2, 'T02': 1.2, 'T03': 1.2, 'T04': 1.4, 'T05': 1.4, 'T06': 1.4, 'T07': 0.9, 'T08': 0.9, 'T15': 0.35}
+TUFT = '/Game/Polyana/Flora/Grass/{0}/SM_Grass_{0}_Tuft'
+CONE = '/Game/Fab/Megascans/3D/Small_Pine_Cones_phxuA/High/phxuA_tier_1/StaticMeshes/phxuA_LOD0_TIER1_00'
+MUSH = '/Game/Fab/Megascans/3D/Bolete_Mushrooms_pdvcB/High/pdvcB_tier_1/StaticMeshes/pdvcB_LOD0_TIER1_00'
+TWIG = '/Game/Fab/Megascans/3D/Fallen_Pine_Tree_rhfnt/High/rhfnt_tier_1/StaticMeshes/rhfnt_tier_1'   # обломок 1,6 м
 
 PLANTS = [
     dict(name='Bilberry', kind='skinned', seed=101, ppm=14, scale=(0.8, 1.3), sink=2.0,
@@ -38,6 +44,15 @@ PLANTS = [
          meshes=[f'{SG}{v}' for v in 'ACDEH']),
     dict(name='GrassClumps', kind='static', seed=808, ppm=16, scale=(0.9, 1.4), sink=1.0,
          meshes=[f'{GC}{v}' for v in 'ABC']),
+    # нижний ковёр и подстилка (T_GF_Flora3)
+    dict(name='Carpet', kind='static', seed=909, ppm=120, scale=(0.85, 1.25), sink=0.5,
+         meshes=[(TUFT.format(t), w) for t, w in LAWN.items()]),
+    dict(name='Cones', kind='static', seed=1010, ppm=6, scale=(0.9, 1.3), sink=0.8,
+         meshes=[f'{CONE}{i}' for i in range(6)]),
+    dict(name='Twigs', kind='static', seed=1111, ppm=0.6, scale=(0.6, 1.1), sink=2.0, prune=90.0,
+         meshes=[TWIG]),
+    dict(name='Mushrooms', kind='static', seed=1212, ppm=4, scale=(0.9, 1.4), sink=0.5,
+         meshes=[f'{MUSH}{i}' for i in range(5)]),
 ]
 
 

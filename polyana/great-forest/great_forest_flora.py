@@ -249,6 +249,20 @@ def flora_maps(plan, rocks, X, Y, Z):
     gc = np.maximum(gc, 0.45 * slope * sm((nz(1.2, 33) + 0.35) / 0.5))     # злаки куртинами по склону
     maps2 = [np.clip(sedge * keep_w, 0, 1), np.clip(rush * keep_w, 0, 1),
              np.clip(sg * keep_w, 0, 1), np.clip(gc * keep, 0, 1)]
+    # --- третья карта (08.12): нижний ковёр и мелочь подстилки ---
+    # R ковёр низкой травы (пучки лужка T01-T08): прогалина пятнами, склон стоянки, просветы в лесу, под пологом редко
+    carpet = np.maximum.reduce([0.85 * clr * sm((nz(2.5, 40) + 0.35) / 0.5),
+                                0.6 * slope * sm((nz(1.6, 41) + 0.3) / 0.5),
+                                (0.08 + 0.22 * (1 - near_tree)) * forest * sm((nz(1.8, 42) + 0.2) / 0.5)])
+    carpet *= 1 - 0.7 * wet                                              # у болота — своя трава
+    # G шишки: под кронами сосен, понемногу по всему лесу
+    cones = (0.05 + 0.35 * near_tree) * forest * sm((nz(1.2, 43) + 0.3) / 0.5)
+    # B опавшие ветки: по лесу, гуще у стволов, на прогалине редко
+    branches = (0.12 + 0.3 * near_tree) * forest * sm((nz(2.2, 44) + 0.1) / 0.5) + 0.04 * clr
+    # A грибы: редкие кучки у деревьев
+    mush = 0.5 * near_tree * forest * sm((nz(1.0, 45) - 0.45) / 0.2)
+    global MAPS3
+    MAPS3 = [np.clip(carpet * keep, 0, 1), np.clip(cones * keep, 0, 1), np.clip(branches * keep, 0, 1), np.clip(mush * keep, 0, 1)]
     return maps, maps2, keep
 
 
@@ -266,6 +280,8 @@ def main():
     img8 = (np.stack(maps, -1) * 255 + 0.5).astype(np.uint8)
     write_png(os.path.join(OUT, 'T_GF_Flora.png'), img8)
     write_png(os.path.join(OUT, 'T_GF_Flora2.png'), (np.stack(maps2, -1) * 255 + 0.5).astype(np.uint8))
+    write_png(os.path.join(OUT, 'T_GF_Flora3.png'), (np.stack(MAPS3, -1) * 255 + 0.5).astype(np.uint8))
+    print('FLORA3', json.dumps({n: round(float(m.mean()) * (2 * P.EXTENT) ** 2, 0) for n, m in zip(['carpet', 'cones', 'branches', 'mushrooms'], MAPS3)}))
     k = max(1, N // 1024)
     pv = np.broadcast_to(np.array([0.40, 0.30, 0.20]), (img8[::k, ::k].shape[0], img8[::k, ::k].shape[1], 3)).copy()
     water = (Zu[::k, ::k] < P.WATER_Z)[..., None]
