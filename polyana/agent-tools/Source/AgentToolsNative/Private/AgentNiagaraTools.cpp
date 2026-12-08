@@ -8,6 +8,8 @@
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
 #include "Misc/PackageName.h"
+#include "NiagaraCommon.h"
+#include "NiagaraComponent.h"
 #include "NiagaraEmitter.h"
 #include "NiagaraEmitterHandle.h"
 #include "NiagaraParameterStore.h"
@@ -17,6 +19,7 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "UObject/UObjectIterator.h"
 
 namespace AgentNiagaraTools
 {
@@ -161,6 +164,47 @@ namespace AgentNiagaraTools
         }
         return true;
     }
+
+    static int32 CountComponents(const UNiagaraSystem* System)
+    {
+        int32 N = 0;
+        for (TObjectIterator<UNiagaraComponent> It; It; ++It)
+        {
+            if (It->GetAsset() == System && !It->IsTemplate() && It->GetWorld())
+            {
+                ++N;
+            }
+        }
+        return N;
+    }
+
+    // Same helper the Niagara editor uses after Apply/Compile: destroys (or reinitializes) every instance of the system
+    // and recreates it when the context commits.
+    static int32 RestartInstances(UNiagaraSystem* System, bool bDestroy)
+    {
+        const int32 N = CountComponents(System);
+        FNiagaraSystemUpdateContext Ctx;
+        Ctx.SetDestroyOnAdd(bDestroy);
+        Ctx.Add(System, true);
+        Ctx.CommitUpdate();
+        return N;
+    }
+}
+
+FString UAgentNativeTools::ResetNiagaraSystem(const FString& SystemPath, bool bDestroyInstances)
+{
+    using namespace AgentNiagaraTools;
+    UNiagaraSystem* System = LoadSystem(SystemPath);
+    if (!System)
+    {
+        return Fail(TEXT("system not found: ") + SystemPath);
+    }
+    System->WaitForCompilationComplete(true, false);
+    const int32 N = RestartInstances(System, bDestroyInstances);
+    TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();
+    Out->SetBoolField(TEXT("ok"), true);
+    Out->SetNumberField(TEXT("components"), N);
+    return ToJson(Out);
 }
 
 FString UAgentNativeTools::ListNiagaraParameters(const FString& SystemPath, const FString& NameFilter)
@@ -254,8 +298,12 @@ FString UAgentNativeTools::SetNiagaraParameter(const FString& SystemPath, const 
     }
     if (bCompile)
     {
+        // 08.12.2026: before, the tool returned as soon as the VM scripts compiled; running GPU fluid instances in the
+        // editor stayed dead until the editor restarted. Now: wait for the GPU shaders too, then restart the running
+        // instances the way the Niagara editor does after Apply (that path kept the fire alive).
         System->RequestCompile(false);
-        System->WaitForCompilationComplete();
+        System->WaitForCompilationComplete(true, false);
+        AgentNiagaraTools::RestartInstances(System, true);
     }
     System->MarkPackageDirty();
     TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();

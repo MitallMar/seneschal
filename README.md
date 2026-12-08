@@ -60,6 +60,7 @@
 
 - `tripod_gen.py` — тренога из трёх жердей с обвязкой, цепь и крюк → `SM_Tripod.obj`.
 - `firelogs_gen.py` — поленья «шалашом» → `SM_FireLogs.obj`: видимые дрова и источник огня Niagara Fluids (в Unreal нужен CPU access).
+- `firelogs_low_gen.py` — низкая «звёздочка» для готовки (обычный Python, 08.12): `SM_FireLogsLow.obj` (5 поленьев лучами + сучья накрест, высота ~12 см, слот BurntWood → `MI_CharredLogs`) и `SM_FireSourceLow.obj` — источник огня только из середины кладки (радиус 15 см). У дров, углей и кострища в Unreal столкновения выключены: огонь Niagara Fluids считает их оболочки твёрдыми.
 - `coals_gen.py` — ~60 комков углей в круге R 24 см → `SM_Coals.obj`.
 - `fire_ramps.py` — рампы `T_Fire_Blackbody.png` и `T_Fire_TempOpacity.png` (numpy + Pillow, обычный Python).
 - `seatlog_gen.py` — брёвна-сиденья (обычный Python): сбег, изгиб, неровность коры, торцы срублены клином → `SM_SeatLog_A.obj` (2 м, Ø 32 см), `SM_SeatLog_B.obj` (1,8 м, Ø 29 см); слоты Bark (кора Baltic Pine из Megaplants, тайл 1 м) и LogEnd. Unreal: `/Game/Polyana/Props/Campfire/`.
@@ -87,7 +88,7 @@
 Снимок исходников плагина `C:\Polyana\Unreal\Polyana\Plugins\AgentTools` (без Binaries/Intermediate/AutoSDK). Описание инструментов — `Content/readme.md`.
 
 - `Content/python/agent_tools/toolsets/` — Python-наборы: `run_python`, узлы и экспорт PVE, помощники интерфейса.
-- `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.), пункты меню без кликов (`AgentMenuTools.cpp`: `ListMenuEntries`, `ExecuteMenuEntry` — например, Build Mesh Partitions из меню `LevelEditor.MainMenu.Build`), локальные значения входов Niagara (`AgentNiagaraTools.cpp`: `ListNiagaraParameters`, `SetNiagaraParameter` — в том числе сводка GPU-эмиттеров Niagara Fluids, недоступная `NiagaraToolset_System`).
+- `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.), пункты меню без кликов (`AgentMenuTools.cpp`: `ListMenuEntries`, `ExecuteMenuEntry` — например, Build Mesh Partitions из меню `LevelEditor.MainMenu.Build`), локальные значения входов Niagara (`AgentNiagaraTools.cpp`: `ListNiagaraParameters`, `SetNiagaraParameter` — в том числе сводка GPU-эмиттеров Niagara Fluids, недоступная `NiagaraToolset_System`; `ResetNiagaraSystem` — перезапуск всех экземпляров системы так же, как после Apply в редакторе Niagara).
 - `Tools/` — пересборка модуля (`RebuildAndRestart.bat`, запускать при закрытом Unreal с новой консолью).
 
 ### `zamok/assetlib/` — библиотека ассетов и растительности (Blender)

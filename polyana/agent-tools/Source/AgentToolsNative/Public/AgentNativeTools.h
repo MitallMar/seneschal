@@ -159,6 +159,16 @@ public:
      * @return JSON: ok, type, scripts_changed. */
     UFUNCTION(meta = (AICallable), Category = "AgentTools")
     static AGENTTOOLSNATIVE_API FString SetNiagaraParameter(const FString& SystemPath, const FString& ParameterName, const FString& Value, bool bCompile = true);
+
+    /** Restart every component of the level that plays this Niagara system — the same way the Niagara editor does after
+     * Apply/Compile (FNiagaraSystemUpdateContext). Use after changing a component's user parameters that need a restart
+     * (static mesh source, grid size), collisions of nearby meshes, or the system itself. A plain ResetSystem /
+     * ReinitializeSystem from Python left GPU fluid (Niagara Fluids) instances dead in the editor (08.12.2026).
+     * @param bDestroyInstances  Destroy the instances and the shared system simulation and create them anew
+     *                           (closest to a level load). false — reinitialize in place.
+     * @return JSON: ok, components (how many were restarted). */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ResetNiagaraSystem(const FString& SystemPath, bool bDestroyInstances = true);
 };
 
 
