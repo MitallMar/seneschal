@@ -4,7 +4,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'tent'
 V = []; T = []; F = []   # F: (mat, [(v,t)...])
 def v(p, uv): V.append(p); T.append(uv); return len(V)
 def quad(mat, a, b, c, d): F.append((mat, [a, b, c])); F.append((mat, [a, c, d]))
-R_FLOOR = 236.0; MAT_TILE = 40.0
+R_FLOOR = 241.0; MAT_TILE = 40.0   # циновка под самую стену (её низ ~240,7 см)
 # --- циновка: диск из колец (UV в метрах/плитке)
 rings = []
 NR = 24; NA = 96
@@ -17,6 +17,16 @@ for j in range(NR):
         a, b = rings[j][i], rings[j][(i + 1) % NA]; c, d = rings[j+1][(i + 1) % NA], rings[j+1][i]
         if j == 0: F.append(('Tent_FloorMat', [a, d, c]))
         else: quad('Tent_FloorMat', a, d, c, b)
+# --- подзор: полоса парусины по низу стены, загнута внутрь на пол (закрывает стык пола и стены изнутри)
+#     низ на циновке r=228, верх прижат к стене изнутри (стена на высоте 9 см ~ r 237,3)
+NS = 192
+lip = []
+for k, (r, z) in enumerate(((228.0, 0.45), (233.5, 1.2), (236.6, 9.0))):
+    lip.append([v((r*math.cos(2*math.pi*i/NS), r*math.sin(2*math.pi*i/NS), z),
+                  (16*i/NS, 10 + 0.05*k)) for i in range(NS + 1)])
+for j in range(2):
+    for i in range(NS):
+        quad('Tent_Wall', lip[j][i], lip[j+1][i], lip[j+1][i+1], lip[j][i+1])
 # --- ковёр: верх (рисунок), кромка 0.8 см; бахрома — альфа в текстуре, без толщины
 def rug(mat, cx, cy, ang, L, Wd, z0, fringe_frac):
     """L — длина вдоль оси ковра с бахромой (V текстуры), Wd — ширина (U). fringe_frac — доля V под бахрому с каждого конца."""
@@ -57,5 +67,5 @@ with open(os.path.join(OUT, 'SM_Tent_Floor.obj'), 'w') as f:
     for mat, tri in F:
         if mat != cur: f.write('usemtl %s\n' % mat); cur = mat
         f.write('f ' + ' '.join('%d/%d' % (i, i) for i in tri) + '\n')
-open(os.path.join(OUT, 'SM_Tent_Floor.mtl'), 'w').write(''.join('newmtl %s\nKd 0.8 0.8 0.8\n' % m for m in ('Tent_FloorMat', 'Tent_RugA', 'Tent_RugB')))
+open(os.path.join(OUT, 'SM_Tent_Floor.mtl'), 'w').write(''.join('newmtl %s\nKd 0.8 0.8 0.8\n' % m for m in ('Tent_FloorMat', 'Tent_RugA', 'Tent_RugB', 'Tent_Wall')))
 print('floor verts', len(V), 'tris', len(F), 'rug corner r', round(ra, 1), round(rb, 1))

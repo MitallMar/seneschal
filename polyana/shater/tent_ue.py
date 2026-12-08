@@ -194,3 +194,42 @@ def floor():
     if EAL.does_asset_exist(ROOT + '/SM_Tent_Floor'): EAL.delete_asset(ROOT + '/SM_Tent_Floor')
     res += PI.import_objs([(SRC_FLOOR + '/SM_Tent_Floor.obj', ROOT, 'SM_Tent_Floor')], nanite=False)
     return res
+
+# ---------------- 08.12, ~10:30: полный переимпорт, перенос закреплений, настройки парусины
+def _node(n): return unreal.load_object(None, CA + '.CA_Tent:EmbeddedDataflow.' + n)
+def _upd(n, d):
+    return unreal.DataflowAgentToolset.get_default_object().call_method('UpdateNode', args=(_node(n), json.dumps(d)))
+MESHES = [('SM_Tent_ClothSim', False), ('SM_Tent_ClothRender', False), ('SM_Tent_Frame', True),
+          ('SM_Tent_PinMarker', False), ('SM_Tent_FreeMarker', False), ('SM_Tent_HemMarker', False), ('SM_Tent_NoHemMarker', False)]
+NODE_MESH = {'Import': 'SM_Tent_ClothSim', 'ImportRender': 'SM_Tent_ClothRender', 'ImportPins': 'SM_Tent_PinMarker',
+             'ImportFree': 'SM_Tent_FreeMarker', 'ImportHem': 'SM_Tent_HemMarker', 'ImportNoHem': 'SM_Tent_NoHemMarker'}
+def reimport_all():
+    """Удалить и импортировать заново все меши шатра (Interchange иначе может не обновить), заново выставить в узлах."""
+    import polyana_import as PI
+    PI.MAT_MAP.update({'Tent_Roof': MAT + '/MI_Tent_Roof', 'Tent_Wall': MAT + '/MI_Tent_Wall', 'Tent_Valance': MAT + '/MI_Tent_Valance',
+                       'Tent_Wood': '/Game/Polyana/Props/Standard/Materials/MI_Std_Wood', 'Tent_Stake': '/Game/Polyana/Props/Standard/Materials/MI_Std_DarkWood',
+                       'Tent_Marker': MAT + '/MI_Tent_Wall', 'Tent_FloorMat': MAT + '/MI_Tent_FloorMat', 'Tent_RugA': MAT + '/MI_Tent_RugA', 'Tent_RugB': MAT + '/MI_Tent_RugB'})
+    for n in NODE_MESH: _upd(n, {'StaticMesh': None})
+    out = []
+    for n, nan in MESHES:
+        if EAL.does_asset_exist(ROOT + '/' + n): EAL.delete_asset(ROOT + '/' + n)
+        out += PI.import_objs([(SRC_OBJ + '/' + n + '.obj', ROOT, n)], nanite=nan)
+    if EAL.does_asset_exist(ROOT + '/SM_Tent_Floor'): EAL.delete_asset(ROOT + '/SM_Tent_Floor')
+    out += PI.import_objs([(SRC_FLOOR + '/SM_Tent_Floor.obj', ROOT, 'SM_Tent_Floor')], nanite=False)
+    for node, n in NODE_MESH.items(): _upd(node, {'StaticMesh': ROOT + '/' + n + '.' + n})
+    for n in ('PinTop', 'TabSel'): _upd(n, {'Indices': [], 'SelectionOverrideType': 'ReplaceAll', 'SimTransferType': 'Use3DSimMesh'})
+    return out
+def count(n):
+    s = json.loads(str(unreal.DataflowAgentToolset.get_default_object().call_method('GetNodeInfo', args=(_node(n),))))
+    idx = s['properties']['Indices']; return 0 if idx == '()' else idx.count(',') + 1
+def canvas_settings(dens=0.9, dens_light=0.55, bend=0.6, bend_light=0.37, buck=0.45, buck_light=0.27, detail_tiling=10.0, detail_strength=0.45):
+    """Парусина тяжелее и жёстче на изгиб; лёгкие части (TabSel → карта TabDensity) — как лён штандарта."""
+    _upd('Mass', {'DensityWeighted': {'Low': dens, 'High': dens_light, 'WeightMap': 'TabDensity'}})
+    _upd('Bending', {'BendingStiffness': {'bIsAnimatable': True, 'Low': bend, 'High': bend_light, 'WeightMap': 'TabDensity'},
+                     'BucklingStiffness': {'bIsAnimatable': True, 'Low': buck, 'High': buck_light, 'WeightMap': 'TabDensity'}})
+    for mi in ('MI_Tent_Roof', 'MI_Tent_Wall', 'MI_Tent_Valance'):
+        inst = unreal.load_asset(MAT + '/' + mi)
+        MEL.set_material_instance_scalar_parameter_value(inst, 'DetailTiling', detail_tiling)
+        MEL.set_material_instance_scalar_parameter_value(inst, 'DetailStrength', detail_strength)
+        EAL.save_loaded_asset(inst, False)
+    return 'ok'

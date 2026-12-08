@@ -13,7 +13,7 @@ H_APEX = 355.0        # вершина конуса крыши (ось)
 R_EAVE, Z_EAVE = 215.0, 200.0     # край крыши, верх полосы
 R_COLLAR = 6.0        # отверстие под стойку у вершины
 R_WTOP, Z_WTOP = 195.0, 193.0     # верх стен (на крючках под спицами)
-R_WBOT, Z_WBOT = 240.0, 1.0       # низ стен у земли
+R_WBOT, Z_WBOT = 240.0, -3.0      # низ стен уходит на 3 см в землю (без просвета изнутри)
 VH = 42.0             # высота полосы
 Z_DOOR = 180.0        # верх разреза входа
 LEAF = 52.0           # ширина откинутой полы (по дуге от разреза до «петли»)
@@ -148,7 +148,8 @@ def build(k):
             row.append(pr)
             a = min(th, TAU - th)*r
             if Z_WTOP - z < 14.0: pin_wall.append(pr[0])
-            if z < 13.0 and a > LEAF + 5 and any(abs(((th - L0 + math.pi) % TAU) - math.pi)*r < 10.0 for L0 in loops):
+            # низ прибит по всему кругу (кроме пол входа): между редкими петлями край поднимался и светил
+            if z < 12.0 and a > LEAF + 5:
                 pin_wall.append(pr[0])
             if z < 15.0 and a < 10.5: tie.append(pr[0])
         rows.append(row)
@@ -196,8 +197,12 @@ with open(os.path.join(OUT, 'SM_Tent_ClothSim.obj'), 'w') as f:
 open(os.path.join(OUT, 'SM_Tent_ClothSim.mtl'), 'w').write("".join("newmtl %s\nKd 0.8 0.8 0.8\n" % m for m in ('Tent_Roof', 'Tent_Valance', 'Tent_Wall')))
 pin = sorted(seen[g] for g in pin_old)
 weights = [0.0 if g in pin_old else allW[g] for g in order]
-# подшив низа стены (тяжелее) — нижний ряд стен, кроме закреплённых
-hem = sorted(seen[g] for g in range(off_w, off_v) if allV[g][2] < 1.5 and g not in pin_old)
+# «лёгкие» части (быстрее отзываются на ветер, по замыслу художника): полоса с фестонами и полы входа.
+# Выделение TabSel → карта TabDensity: в Mass/Bending Low — парусина, High — лёгкие части.
+def _is_leaf(g):
+    x, y, z = allV[g]; r = math.hypot(x, y); th = math.atan2(y, x) % TAU
+    return z < Z_DOOR - 2 and min(th, TAU - th)*r < LEAF + 2
+hem = sorted(seen[g] for g in list(range(off_v, len(allV))) + [g for g in range(off_w, off_v) if _is_leaf(g)] if g not in pin_old)
 json.dump({'pin': pin, 'hem': hem, 'nverts': len(order), 'free': [round(w, 3) for w in weights]},
           open(os.path.join(OUT, 'tent_sim_idx.json'), 'w'))
 json.dump({'pin': pin, 'hem': hem}, open(os.path.join(OUT, 'tent_cloth_cfg.json'), 'w'))
@@ -224,11 +229,11 @@ def write_marker(path, tri_ok):
     return len(vv), len(ff)
 pinset = set(pin); hemset = set(hem)
 print('marker pins', write_marker(os.path.join(OUT, 'SM_Tent_PinMarker.obj'), lambda vs: all(v in pinset for v in vs)))
-print('marker hem', write_marker(os.path.join(OUT, 'SM_Tent_HemMarker.obj'), lambda vs: sum(v in hemset for v in vs) >= 2))
+print('marker light', write_marker(os.path.join(OUT, 'SM_Tent_HemMarker.obj'), lambda vs: all(v in hemset or v in pinset for v in vs) and any(v in hemset for v in vs)))
 # «Свободные» части меток (значение 0 при переносе): треугольники без единой закреплённой вершины.
 # Без них перенос по ближайшей точке отмечает всю ткань (метка целиком = 1).
 print('marker free', write_marker(os.path.join(OUT, 'SM_Tent_FreeMarker.obj'), lambda vs: not any(v in pinset for v in vs)))
-print('marker nohem', write_marker(os.path.join(OUT, 'SM_Tent_NoHemMarker.obj'), lambda vs: not any(v in hemset for v in vs) and all(allV[order[v]][2] > 9 for v in vs)))
+print('marker nohem', write_marker(os.path.join(OUT, 'SM_Tent_NoHemMarker.obj'), lambda vs: not any(v in hemset for v in vs)))
 print('sim verts', len(order), 'tris', len(faces), 'pin', len(pin), 'hem', len(hem),
       'roof/wall/val', len(R1.V), len(W1.V), len(V1.V))
 # ---------- отрисовка
