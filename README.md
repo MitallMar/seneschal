@@ -22,6 +22,7 @@
 ### `polyana/shater/` — шатёр барона и пол (Python, запускается вне Unreal)
 - `tent_gen.py` — генератор шатра: физическая и отрисовочная сетки ткани (крыша 16 клиньев, стены со входом, полоса с фестонами), каркас (стойка, ступица, 16 спиц, оттяжки, колья), метки закреплений для переноса по положению (`SM_Tent_PinMarker`/`FreeMarker`, `HemMarker`/`NoHemMarker`). Пишет OBJ в папку из аргумента.
 - `floor_mesh.py`, `floor_tex.py` — пол шатра: камышовая циновка и два ковра (геометрия и свои текстуры).
+- `tent_ground.py` — поправка по рельефу для `tent_gen.py` (колья, концы оттяжек, петли низа, подвязки пол) и `floor_mesh.py` (пол ложится на землю). Файл высот задаёт переменная `TENT_GROUND` (JSON от `great-forest/tent_ground_gf.py`); без неё генераторы дают прежний ровный шатёр (проверено побайтно). Ткань от рельефа не зависит — низ стен уходит в землю на 3 см.
 - `tent_ue.py` — в Unreal: текстуры художника, мастер `M_Tent_Cloth` и экземпляры, импорт сеток, ткань `CA_Tent`, пол, тестовые камеры.
 - `blender_ue_bridge.py` — запасной канал к Unreal MCP через Python Blender, когда мост в Claude отвалился после перезапуска Unreal.
 Закрепления ткани задаются НЕ номерами вершин (Unreal перенумеровывает их при импорте), а переносом по положению с меток (узел Selection, Transfer, Use3DSimMesh); кнопку Transfer нажимает `AgentNativeTools.RunDataflowNodeFunction`.
@@ -46,6 +47,7 @@
 - `great_forest_build.py` — сетка в Blender, экспорт `SM_GreatForest_Ground.obj` и `great_forest_plan.json` (деревья с высотами, контрольные точки) в `C:\Polyana\Export\Terrain`.
 - `great_forest_masks.py` — маски каналов покрытия `T_GF_Masks.png` (2048², R Grass, G Mud, B Moss, A Path; столбец = X, строка = Y) и цветное превью. В Unreal их пишет в каналы модификатор Texture Patch.
 - `terrain_gen.py` — первая черновая земля 25×35 м (для проб Mesh Terrain).
+- `tent_ground_gf.py` — сетка высот земли под шатром на стоянке (10×10 м, шаг 5 см, в локальных осях шатра: центр (−3; −1,5), поворот 65°, уровень площадки 27,9 см) → `C:\Polyana\Export\Tent_GF\tent_ground.json`. Считает по полной сетке плана.
 
 ### `polyana/agent-tools/` — плагин Unreal AgentTools (свои инструменты MCP)
 Снимок исходников плагина `C:\Polyana\Unreal\Polyana\Plugins\AgentTools` (без Binaries/Intermediate/AutoSDK). Описание инструментов — `Content/readme.md`.

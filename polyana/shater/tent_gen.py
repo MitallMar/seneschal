@@ -5,6 +5,7 @@
 # UV совпадают, точки отрисовки лежат на поверхности физической сетки.
 # UV (как в Unreal, V вниз): крыша U=16·θ/2π, V=скат/85; стены U=16·θ/2π, V=10+длина/85.2; полоса U=8·θ/2π, V=20+доля высоты.
 import json, math, os, sys
+from tent_ground import gz   # поправка по рельефу (TENT_GROUND), без файла = 0
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'tent'
 os.makedirs(OUT, exist_ok=True)
 TAU = 2*math.pi
@@ -292,13 +293,14 @@ for w in range(NWEDGE):
     spokes.append(b)
 # оттяжки от края крыши к кольям, колья
 def stake(m, x, y, h=28, rr=2.2, lean=(0, 0)):
-    tube(m, [(x - lean[0]*0.3, y - lean[1]*0.3, -14), (x, y, 0), (x + lean[0], y + lean[1], h - 14)],
+    g = gz(x, y)
+    tube(m, [(x - lean[0]*0.3, y - lean[1]*0.3, -14 + g), (x, y, g), (x + lean[0], y + lean[1], h - 14 + g)],
          [rr*0.5, rr, rr], 8, vscale=30.0)
 R_STAKE = 430.0
 for w in range(NWEDGE):
     th = TAU*(w + 0.5)/NWEDGE          # оттяжки — между спицами, у середины клина (не через вход)
     c, s = math.cos(th), math.sin(th)
-    top = (R_EAVE*c, R_EAVE*s, Z_EAVE + 0.5); bot = (R_STAKE*c, R_STAKE*s, 10.0)
+    top = (R_EAVE*c, R_EAVE*s, Z_EAVE + 0.5); bot = (R_STAKE*c, R_STAKE*s, 10.0 + gz(R_STAKE*c, R_STAKE*s))
     sag = [(top[k]*(1-q) + bot[k]*q - (0, 0, 6*math.sin(math.pi*q))[k]) for q in (0, 0.25, 0.5, 0.75, 1) for k in range(3)]
     pts = [tuple(sag[i*3:i*3+3]) for i in range(5)]
     tube(ROPE, pts, 0.55, 6, cap=False, vscale=10.0)
@@ -307,15 +309,15 @@ for w in range(NWEDGE):
 for L0 in [TAU*(i + 0.5)/24 for i in range(24)]:
     if min(L0, TAU - L0)*R_WBOT < LEAF + 5: continue
     c, s = math.cos(L0), math.sin(L0)
-    a = (R_WBOT*c, R_WBOT*s, 4.0); b = ((R_WBOT + 14)*c, (R_WBOT + 14)*s, 6.0)
+    a = (R_WBOT*c, R_WBOT*s, 4.0 + gz(R_WBOT*c, R_WBOT*s)); b = ((R_WBOT + 14)*c, (R_WBOT + 14)*s, 6.0 + gz((R_WBOT + 14)*c, (R_WBOT + 14)*s))
     tube(ROPE, [a, b], 0.45, 6, cap=False, vscale=10.0)
     stake(DARK, b[0] + 1.5*c, b[1] + 1.5*s, h=20, rr=1.6, lean=(2*c, 2*s))
 # подвязки пол: колышек у нижнего угла каждой полы
 for th in (1e-4, TAU - 1e-4):
     p = wall_pt(th, WALL_L - 2)
     rr = math.hypot(p[0], p[1]); c, s = p[0]/rr, p[1]/rr
-    b = (p[0] + 14*c, p[1] + 14*s, 6.0)
-    tube(ROPE, [(p[0], p[1], 6.0), b], 0.45, 6, cap=False, vscale=10.0)
+    b = (p[0] + 14*c, p[1] + 14*s, 6.0 + gz(p[0] + 14*c, p[1] + 14*s))
+    tube(ROPE, [(p[0], p[1], 6.0 + gz(p[0], p[1])), b], 0.45, 6, cap=False, vscale=10.0)
     stake(DARK, b[0] + 1.5*c, b[1] + 1.5*s, h=20, rr=1.6, lean=(2*c, 2*s))
 wobj(os.path.join(OUT, 'SM_Tent_Frame.obj'), [(WOOD, 'Tent_Wood'), (DARK, 'Tent_Stake'), (ROPE, 'Std_Rope')])
 print('frame verts', len(WOOD.V) + len(DARK.V) + len(ROPE.V), 'spoke tip z', round(TIP_Z, 1))

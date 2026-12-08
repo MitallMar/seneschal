@@ -2,7 +2,8 @@
 import sys, os, math
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'tent'
 V = []; T = []; F = []   # F: (mat, [(v,t)...])
-def v(p, uv): V.append(p); T.append(uv); return len(V)
+from tent_ground import gz   # пол ложится на рельеф (TENT_GROUND), без файла = ровно
+def v(p, uv): V.append((p[0], p[1], p[2] + gz(p[0], p[1]))); T.append(uv); return len(V)
 def quad(mat, a, b, c, d): F.append((mat, [a, b, c])); F.append((mat, [a, c, d]))
 R_FLOOR = 241.0; MAT_TILE = 40.0   # циновка под самую стену (её низ ~240,7 см)
 # --- циновка: диск из колец (UV в метрах/плитке)
