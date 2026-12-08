@@ -134,10 +134,13 @@ def flora_maps(plan, rocks, X, Y, Z):
     edge = clearing_mask(X, Y, 0.35) * (1 - clearing_mask(X, Y, -0.1))      # кайма прогалины
     # --- исключения: стоянка, тропа, подход, проход к воде, вода, стволы, бревна, валуны ---
     c = P.CAMP
-    camp = sm((np.hypot(X - c['cx'], (Y - c['cy']) * 1.15) - (c['r'] + 0.8)) / 1.5)    # 0 на стоянке
+    rcp = np.hypot(X - c['cx'], Y - c['cy'])
+    camp = sm((rcp - 4.9) / 0.6)                  # 0 только на площадке до кольев (08.12: склон после подсыпки зарастает)
+    slope = sm((rcp - 4.9) / 0.8) * sm((10.5 - rcp) / 2.5)   # склон стоянки после подсыпки (gf_camp_smooth)
     dpath = np.abs(Y - P.path_y(X))
     keep = camp * sm((dpath - 0.7) / 0.6)
     keep *= sm((seg_dist_poly(X, Y, plan['approach']) - 0.45) / 0.5)
+    keep *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.45) / 0.5)   # протоптанная тропка: вход шатра -> костёр
     a = P.ACCESS
     xm = (a['x0'] + a['x1']) / 2 + 0.7 * np.sin(Y * 0.55 + 1.0)
     keep *= 1 - sm(1 - (np.abs(X - xm) - (a['x1'] - a['x0']) / 2) / 1.0) * sm((Y - a['y_top'] + 1.0) / 1.0)
@@ -194,12 +197,14 @@ def flora_maps(plan, rocks, X, Y, Z):
     bil = np.maximum(bil, 0.6 * edge * sm((nz(2.0, 3) + 0.1) / 0.4))
     bil = np.maximum(bil, 0.5 * rock_ring * forest)
     bil = 0.75 * bil
+    bil = np.maximum(bil, 0.55 * slope * sm((nz(1.8, 31) + 0.1) / 0.4))      # пятна черники на склоне стоянки
     # орляк: светлые сухие места — кайма прогалины и окна в лесу, крупными пятнами
     br_clump = sm((nz(8.0, 4) + 0.3 * nz(2.5, 5) - 0.15) / 0.35)
     gaps = 1 - near_tree
     br = br_clump * dry * (0.9 * edge + 0.5 * forest * gaps)
     br *= 1 - 0.6 * bil_clump * forest                                   # там, где ковёр черники, орляка меньше
     br = 0.22 * np.clip(br, 0, 1)
+    br = np.maximum(br, 0.12 * slope * sm((nz(3.0, 32) - 0.1) / 0.35))      # редкий орляк на склоне
     # кочедыжник: сырая тень к болоту, у бревен и камней в сырости, группами
     lf_clump = sm((nz(3.5, 6) + 0.3 * nz(1.2, 7) + 0.05) / 0.4)
     logs_near = np.zeros_like(X)
@@ -237,6 +242,7 @@ def flora_maps(plan, rocks, X, Y, Z):
     dpath2 = np.abs(Y - P.path_y(X))
     gc = np.maximum.reduce([0.7 * edge, 0.6 * sm((1.8 - dpath2) / 0.6), 0.25 * forest * (1 - near_tree) * dry])
     gc = 0.3 * gc * sm((nz(1.8, 24) + 0.2) / 0.5)
+    gc = np.maximum(gc, 0.45 * slope * sm((nz(1.2, 33) + 0.35) / 0.5))     # злаки куртинами по склону
     maps2 = [np.clip(sedge * keep_w, 0, 1), np.clip(rush * keep_w, 0, 1),
              np.clip(sg * keep_w, 0, 1), np.clip(gc * keep, 0, 1)]
     return maps, maps2, keep
