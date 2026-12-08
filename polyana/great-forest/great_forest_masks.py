@@ -8,7 +8,7 @@ import numpy as np
 import great_forest_plan as P
 
 N = int(os.environ.get('GF_MASK_N', '2048'))
-OUT = r'C:\Polyana\Export\Terrain'
+OUT = os.environ.get('GF_OUT', r'C:\Polyana\Export\Terrain')
 PLAN_JSON = os.path.join(OUT, 'great_forest_plan.json')
 sm = P.smooth
 
@@ -94,7 +94,16 @@ def main():
         logs = np.maximum(logs, sm(1 - P.seg_dist(X, Y, p, q) / (dia * 1.3)))
     c = P.CAMP
     camp = sm((c['r'] + 0.5 - np.hypot(X - c['cx'], (Y - c['cy']) * 1.15)) / 2.0)
-    moss = np.maximum.reduce([moss_tree, damp * 0.8, patches * 0.75, near_b * 0.9, logs * 0.8])
+    rocks_f = os.path.join(OUT, 'gf_rocks.json')            # валуны из great_forest_flora.py — мох вокруг
+    near_r = np.zeros_like(X)
+    if os.path.exists(rocks_f):
+        for o in json.load(open(rocks_f, encoding='utf-8'))['rocks']:
+            dx = X - o['x']; dy = Y - o['y']; R = o['r'] + 1.2
+            box = (np.abs(dx) < R) & (np.abs(dy) < R)
+            if box.any():
+                near_r[box] = np.maximum(near_r[box], sm(1 - (np.hypot(dx[box], dy[box]) - o['r'] * 0.8) / 1.0))
+        near_r *= 0.75 + 0.25 * nz(0.6, 18)
+    moss = np.maximum.reduce([moss_tree, damp * 0.8, patches * 0.75, near_b * 0.9, logs * 0.8, near_r * 0.85])
     moss *= (1 - 0.65 * camp)
     moss = np.clip(moss * (1 - mud) ** 2 * (1 - path), 0, 1)
 

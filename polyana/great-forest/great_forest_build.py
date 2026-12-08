@@ -8,6 +8,7 @@ import great_forest_plan as P
 
 OUT_BLEND = 'C:/Polyana/Blender/great_forest.blend'
 OUT_DIR = 'C:/Polyana/Export/Terrain'
+MIRROR_X = os.environ.get('GF_MIRROR_X', '1') == '1'
 
 
 def build():
@@ -19,9 +20,14 @@ def build():
     ny, nx = Z.shape
     bpy.ops.wm.read_homefile(use_empty=True)
     me = bpy.data.meshes.new('GreatForest_Ground')
-    co = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1).astype(np.float32)
+    # Импорт OBJ (forward −Y, Interchange) зеркалит X: в Unreal x = −x Blender (проверено 08.12 по точкам PCG).
+    # Поэтому меш пишем с X = −X плана и обратным обходом граней — в Unreal земля встаёт в осях плана.
+    mx = -1.0 if MIRROR_X else 1.0
+    co = np.stack([mx * X.ravel(), Y.ravel(), Z.ravel()], 1).astype(np.float32)
     idx = np.arange(nx * ny).reshape(ny, nx)
     q = np.stack([idx[:-1, :-1].ravel(), idx[:-1, 1:].ravel(), idx[1:, 1:].ravel(), idx[1:, :-1].ravel()], 1)
+    if MIRROR_X:
+        q = q[:, ::-1].copy()
     me.vertices.add(len(co)); me.vertices.foreach_set('co', co.ravel())
     me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.ravel().astype(np.int32))
     me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', (np.arange(len(q)) * 4).astype(np.int32))

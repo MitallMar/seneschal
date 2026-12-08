@@ -39,13 +39,16 @@
 - `RestartEditor.bat` — перезапуск редактора скриптом.
 - `gf_ground_material.py` — материал земли «Великого леса» `M_GreatForest_Ground` из 8 сканов Megascans: основа (хвоя, сухая хвоя, подстилка) и каналы Mesh Terrain (Grass, Mud, Moss, Path), смешивание по картам высоты, мокрость в грязи. `build()` пересобирает граф целиком; ошибки компиляции смотреть через `MaterialTools.recompile` (MCP).
 - `gf_capture.py` — снимки уровня, когда Unreal в фоне: `shoot(камера, w, h)` в одном вызове, `save(имя)` в другом (SceneCapture2D, PNG в `C:\Polyana\Renders\TerrainTest`).
+- `gf_pcg_cover.py` — граф PCG напочвенного покрова `PCG_GF_Cover`: узел Query Mesh Partition (каналы земли) → семплер 4 точки/м² → для каждого растения точка остаётся с вероятностью, равной его каналу (Bilberry, Bracken, LadyFern, Herbs) → поворот, масштаб, посадка, разрежение крупных → спавнер. Черника и орляк (Megaplants) — спавнер обтянутых сеток с ветром (как в примере Epic `Wind_Example_PCG`), кочедыжник и клевер (Megascans) — спавнер статичных сеток. `build()` пересобирает граф.
+- `gf_place_rocks.py` — валуны по `gf_rocks.json`: меш по размеру (4 скана Megascans), масштаб по радиусу, посадка в землю на заданную долю высоты, наклон; камень лягушки — макушкой на заданной высоте над водой. Папка `Forest/Rocks`.
 
 ### `polyana/great-forest/` — рельеф и покрытие «Великого леса» (Python + numpy, фоновый Blender)
 Рабочие копии — `C:\Polyana\Blender\scripts\`. Запуск: `blender.exe -b --factory-startup --python <скрипт>`. Оси плана: +X — север, +Y — восток (болото), метры, начало — центр поляны.
 
 - `great_forest_plan.py` — план локации 80×80 м (поляна, стоянка, проход к воде, валун, тропа, брёвна, камни, деревья) и функция высот `heights(X, Y, trees)`. **Шум отсчитывается от минимума переданной сетки** — точные высоты только на полной сетке `grid()`. `great_forest_plan_v3.py` — прошлая версия.
-- `great_forest_build.py` — сетка в Blender, экспорт `SM_GreatForest_Ground.obj` и `great_forest_plan.json` (деревья с высотами, контрольные точки) в `C:\Polyana\Export\Terrain`.
-- `great_forest_masks.py` — маски каналов покрытия `T_GF_Masks.png` (2048², R Grass, G Mud, B Moss, A Path; столбец = X, строка = Y) и цветное превью. В Unreal их пишет в каналы модификатор Texture Patch.
+- `great_forest_build.py` — сетка в Blender, экспорт `SM_GreatForest_Ground.obj` и `great_forest_plan.json` (деревья с высотами, контрольные точки) в `C:\Polyana\Export\Terrain`. **Импорт OBJ в Unreal зеркалит X**, поэтому меш пишется с X = −X и обратным обходом граней (`GF_MIRROR_X=1`, по умолчанию) — в Unreal земля в осях плана (проверено по точкам PCG, 08.12).
+- `great_forest_masks.py` — маски каналов покрытия `T_GF_Masks.png` (2048², R Grass, G Mud, B Moss, A Path; столбец = X, строка = Y) и цветное превью. В Unreal их пишет в каналы модификатор Texture Patch. Мох вокруг валунов — по `gf_rocks.json`.
+- `great_forest_flora.py` — наш алгоритм точечных объектов и карты растений: валуны (камень лягушки, 4 у края поляны, ~34 в лесу, часть с «спутниками», утопленность 20–50 %) → `gf_rocks.json`; карты `T_GF_Flora.png` (R черника, G орляк, B кочедыжник, A травы прогалины) — доля точек семплера PCG; исключения: стоянка, тропа, подход, проход к воде, вода, стволы, брёвна, валуны.
 - `terrain_gen.py` — первая черновая земля 25×35 м (для проб Mesh Terrain).
 - `tent_ground_gf.py` — сетка высот земли под шатром на стоянке (10×10 м, шаг 5 см, в локальных осях шатра: центр (−3; −1,5), поворот 65°, уровень площадки 27,9 см) → `C:\Polyana\Export\Tent_GF\tent_ground.json`. Считает по полной сетке плана.
 
