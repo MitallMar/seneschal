@@ -164,7 +164,7 @@ def build(duckweed=False, ripples=False):
     tex = node(unreal.MaterialExpressionTextureSample, -1100, 650, texture=unreal.load_asset(NRM), sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
     link(uv, tex, 'UVs')
     flat = node(unreal.MaterialExpressionConstant3Vector, -1100, 850, constant=unreal.LinearColor(0, 0, 1, 1))
-    ns = scal('NormalStrength', -1100, 950, 0.06)
+    ns = scal('NormalStrength', -1100, 950, 0.03)  # 08.12: bylo 0.06 - otrazheniya rvalis'; 0.02 - pochti stoyachaya voda
     nl = node(unreal.MaterialExpressionLinearInterpolate, -850, 700); link(flat, nl, 'A'); link(tex, nl, 'B'); link(ns, nl, 'Alpha')
     if ripples:
         nl = ripple_normal(nl, mask_xy)
