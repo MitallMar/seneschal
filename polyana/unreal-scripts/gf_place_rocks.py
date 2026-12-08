@@ -20,7 +20,8 @@ def choose(o):
     if o['role'] == 'frog':
         return 'C'                                   # плоская макушка — сесть лягушке
     r = o['r']
-    pool = ['A', 'B', 'C'] if r >= 0.6 else (['C', 'A', 'B', 'N'] if r >= 0.35 else ['C', 'N'])
+    # 'N' (Nordic Cluster) в кадре выглядел блестящей синей плитой — пока не используем
+    pool = ['A', 'B', 'C'] if r >= 0.6 else (['C', 'A', 'B'] if r >= 0.35 else ['C'])
     return pool[o['pick'] % len(pool)]
 
 

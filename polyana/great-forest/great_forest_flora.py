@@ -2,7 +2,8 @@
 # Запуск: blender -b --factory-startup --python great_forest_flora.py   (или любой python с numpy)
 # Пишет в C:\Polyana\Export\Terrain:
 #   gf_rocks.json  — валуны: x, y (м), z земли (м, минимум под подошвой), радиус, утопленность, наклоны, роль;
-#   T_GF_Flora.png — RGBA 8 бит: R = черника, G = орляк, B = кочедыжник, A = травы прогалины (клевер);
+#   T_GF_Flora.png  — RGBA 8 бит: R = черника, G = орляк, B = кочедыжник, A = травы прогалины (клевер);
+#   T_GF_Flora2.png — RGBA 8 бит: R = осока (кочки у уреза), G = рогоз (мелководье), B = болотная трава, A = злаки куртинами;
 #                    значение = доля точек семплера PCG, которые останутся (0..1). Сетка как у T_GF_Masks.
 #   GF_Flora_preview.png — превью.
 # Высоты — только на полной сетке P.grid() (шум зависит от минимума сетки), как при сборке земли.
@@ -123,7 +124,7 @@ def make_rocks(plan, xs, ys, Z):
     return rocks
 
 
-def flora_maps(plan, rocks, X, Y, Zm):
+def flora_maps(plan, rocks, X, Y, Z):
     nz = lambda cell, k: P.vnoise(X, Y, cell, 1.0, SEED + k)
     trees = [t for t in plan['trees'] if t['kind'] != 'snag']
     sy = P.shore_y(X)
@@ -140,6 +141,9 @@ def flora_maps(plan, rocks, X, Y, Zm):
     a = P.ACCESS
     xm = (a['x0'] + a['x1']) / 2 + 0.7 * np.sin(Y * 0.55 + 1.0)
     keep *= 1 - sm(1 - (np.abs(X - xm) - (a['x1'] - a['x0']) / 2) / 1.0) * sm((Y - a['y_top'] + 1.0) / 1.0)
+    keep_w = keep.copy()                                                 # для прибрежных и водных: вода не исключается
+    b = P.BOULDER                                                        # перед камнем лягушки — чистая вода
+    keep_w *= sm((np.hypot(X - b['x'], Y - b['y']) - 2.2) / 1.0)
     keep *= sm((sy - 0.6 - Y) / 0.8)                                     # не в воде и не на урезе
     trunk = np.ones_like(X)
     for t in trees:
@@ -157,6 +161,7 @@ def flora_maps(plan, rocks, X, Y, Zm):
         if box.any():
             trunk[box] = np.minimum(trunk[box], sm((np.hypot(dx[box], dy[box]) - R) / 0.25))
     keep *= trunk
+    keep_w *= trunk
     # --- среда ---
     wet = sm((Y - (sy - 9.0)) / 5.0)                                     # сырость к болоту
     dry = 1 - wet
@@ -193,14 +198,41 @@ def flora_maps(plan, rocks, X, Y, Zm):
     logs_near = np.zeros_like(X)
     for p, q, dia in plan['logs']:
         logs_near = np.maximum(logs_near, sm(1 - (P.seg_dist(X, Y, p, q) - dia / 2) / 2.0))
-    lf = lf_clump * (wet * sm((sy - 1.2 - Y) / 1.5) + 0.6 * logs_near + 0.5 * rock_ring * wet)
-    lf *= forest * 0.9 + 0.1
-    lf = 0.3 * np.clip(lf, 0, 1)
+    d_shore = sy - Y                                                     # >0 — суша, <0 — вода
+    band = sm((d_shore - 0.4) / 0.8) * sm((11.0 - d_shore) / 4.0)        # сырой берег: от уреза на ~10 м вглубь
+    lf_clump2 = sm((nz(2.6, 6) + 0.35 * nz(0.9, 7) + 0.35) / 0.5)        # заросли: куртины почти смыкаются
+    lf = np.maximum.reduce([lf_clump2 * band, lf_clump * (0.6 * logs_near + 0.5 * rock_ring * wet),
+                            0.35 * lf_clump * wet])
+    lf = 0.55 * np.clip(lf, 0, 1)
     # травы прогалины (клевер и мелочь): пятнами по прогалине, мимо стоянки
     herbs = clr * sm((nz(2.0, 8) + 0.2) / 0.5) * (0.6 + 0.4 * sm((nz(0.7, 9) + 0.3) / 0.4))
     herbs = 0.9 * herbs
     maps = [np.clip(m * keep, 0, 1) for m in (bil, br, lf, herbs)]
-    return maps, keep
+    # --- берег и мелководье (вторая текстура) ---
+    W = P.WATER_Z
+    depth = W - Z                                                        # >0 — под водой
+    # осока: кочки у уреза и на мелководье, гуще на кочках чуть над водой
+    hum = sm((Z - W + 0.08) / 0.08) * sm((W + 0.5 - Z) / 0.2)          # кочки, торчащие из воды, и край суши
+    sedge_zone = np.maximum(sm((d_shore + 0.3) / 0.6) * sm((2.5 - d_shore) / 1.2),     # кайма уреза на суше
+                            hum * sm((d_shore + 6.0) / 2.0))                         # кочки на мелководье до ~6 м
+    sedge = sedge_zone * sm((nz(1.4, 20) + 0.5) / 0.6)
+    sedge = 0.8 * np.clip(sedge, 0, 1)
+    # рогоз: мелководье 5–45 см, плотные пятна-заросли
+    rush_zone = sm((depth - 0.05) / 0.08) * sm((0.45 - depth) / 0.1)
+    near = np.maximum(sm((d_shore + 9.0) / 4.0), 0.25)                 # гуще у берега, дальше — редкие острова
+    rush = rush_zone * near * sm((nz(4.0, 21) + 0.3 * nz(1.3, 22) + 0.05 + 0.25 * sm((d_shore + 7) / 4)) / 0.35)
+    rush = 0.35 * np.clip(rush, 0, 1)
+    # болотная трава: сырая полоса от уреза на 0–7 м, вперемешку с папоротником
+    sg = sm((d_shore + 0.5) / 0.8) * sm((7.0 - d_shore) / 2.5) * sm((0.1 - depth) / 0.1)
+    sg = sg * sm((nz(2.0, 23) + 0.45) / 0.6) * (1 - 0.5 * lf_clump2 * band)
+    sg = 0.7 * np.clip(sg, 0, 1)
+    # злаки куртинами: кайма прогалины, обочины тропы, окна в лесу — понемногу
+    dpath2 = np.abs(Y - P.path_y(X))
+    gc = np.maximum.reduce([0.7 * edge, 0.6 * sm((1.8 - dpath2) / 0.6), 0.25 * forest * (1 - near_tree) * dry])
+    gc = 0.3 * gc * sm((nz(1.8, 24) + 0.2) / 0.5)
+    maps2 = [np.clip(sedge * keep_w, 0, 1), np.clip(rush * keep_w, 0, 1),
+             np.clip(sg * keep_w, 0, 1), np.clip(gc * keep, 0, 1)]
+    return maps, maps2, keep
 
 
 def main():
@@ -212,15 +244,20 @@ def main():
               open(os.path.join(OUT, 'gf_rocks.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     s = (np.arange(N) + 0.5) / N * 2 * P.EXTENT - P.EXTENT
     X, Y = np.meshgrid(s, s)
-    maps, keep = flora_maps(plan, rocks, X, Y, None)
+    Zu = P.heights(X, Y, plan['trees'])          # равномерная сетка от −40 м, как у масок
+    maps, maps2, keep = flora_maps(plan, rocks, X, Y, Zu)
     img8 = (np.stack(maps, -1) * 255 + 0.5).astype(np.uint8)
     write_png(os.path.join(OUT, 'T_GF_Flora.png'), img8)
+    write_png(os.path.join(OUT, 'T_GF_Flora2.png'), (np.stack(maps2, -1) * 255 + 0.5).astype(np.uint8))
     k = max(1, N // 1024)
     pv = np.broadcast_to(np.array([0.40, 0.30, 0.20]), (img8[::k, ::k].shape[0], img8[::k, ::k].shape[1], 3)).copy()
-    cols = [(0.15, 0.25, 0.55), (0.55, 0.65, 0.20), (0.10, 0.55, 0.30), (0.85, 0.85, 0.40)]
-    scale = [1 / 0.75, 1 / 0.22, 1 / 0.3, 1 / 0.5]
-    for ch in range(4):
-        w = np.clip(maps[ch][::k, ::k] * scale[ch], 0, 1)[..., None]
+    water = (Zu[::k, ::k] < P.WATER_Z)[..., None]
+    pv = np.where(water, np.array([0.10, 0.14, 0.22]), pv)
+    cols = [(0.15, 0.25, 0.55), (0.55, 0.65, 0.20), (0.10, 0.55, 0.30), (0.85, 0.85, 0.40),
+            (0.75, 0.60, 0.15), (0.90, 0.40, 0.10), (0.50, 0.85, 0.60), (0.95, 0.95, 0.75)]
+    scale = [1 / 0.75, 1 / 0.22, 1 / 0.55, 1 / 0.5, 1 / 0.8, 1 / 0.35, 1 / 0.7, 1 / 0.3]
+    for ch, m in enumerate(maps + maps2):
+        w = np.clip(m[::k, ::k] * scale[ch], 0, 1)[..., None]
         pv = pv * (1 - w) + np.array(cols[ch]) * w
     for o in rocks:
         j = int((o['x'] + P.EXTENT) / (2 * P.EXTENT) * pv.shape[1]); i = int((o['y'] + P.EXTENT) / (2 * P.EXTENT) * pv.shape[0])
@@ -228,7 +265,8 @@ def main():
         pv[max(0, i - rr):i + rr + 1, max(0, j - rr):j + rr + 1] = (0.6, 0.6, 0.6) if o['role'] != 'frog' else (1, 0.2, 0.8)
     write_png(os.path.join(OUT, 'GF_Flora_preview.png'), (np.clip(pv, 0, 1) * 255).astype(np.uint8))
     area = (2 * P.EXTENT) ** 2
-    stats = {n: round(float(m.mean()) * area, 0) for n, m in zip(['bilberry', 'bracken', 'ladyfern', 'herbs'], maps)}
+    stats = {n: round(float(m.mean()) * area, 0) for n, m in
+             zip(['bilberry', 'bracken', 'ladyfern', 'herbs', 'sedge', 'bulrush', 'swampgrass', 'grassclumps'], maps + maps2)}
     print('FLORA_DONE', round(time.time() - t0, 1), 's rocks', len(rocks),
           json.dumps({r: sum(1 for o in rocks if o['role'] == r) for r in ('frog', 'edge', 'forest', 'satellite')}),
           'sum(map)*area (×плотность семплера = число растений)', json.dumps(stats))

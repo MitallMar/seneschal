@@ -1,28 +1,43 @@
 # Полянка «Великий лес» — граф PCG напочвенного покрова (08.12.2026).
 # Запуск в Unreal: import gf_pcg_cover as G; G.build(); затем ExecuteGraphInstance на PCG_GF_Cover.
-# Схема: Mesh Partition Query (каналы земли) → семплер → для каждого растения:
+# Схема: Mesh Partition Query (каналы земли) → для каждого растения свой семплер (ppm точек/м²):
 #   шум в $Density (0..1) → оставить точку, если канал растения ≥ $Density (доля = значение канала)
 #   → поворот/масштаб/посадка → (разрежение крупных) → разбивка по вариантам → спавнер.
 # Карты растений (каналы Bilberry/Bracken/LadyFern/Herbs) считает great_forest_flora.py — вся логика мест там.
 import unreal
 
 GRAPH = '/Game/Polyana/PCG/PCG_GF_Cover'
-CHANNELS = ['Grass', 'Mud', 'Moss', 'Path', 'Bilberry', 'Bracken', 'LadyFern', 'Herbs']
-POINTS_PER_M2 = 4.0
+CHANNELS = ['Grass', 'Mud', 'Moss', 'Path', 'Bilberry', 'Bracken', 'LadyFern', 'Herbs',
+            'Sedge', 'Bulrush', 'SwampGrass', 'GrassClumps']
+POINTS_PER_M2 = 8.0
 WIND_TP = '/ProceduralVegetationEditor/SampleAssets/Materials/GlobalFoliageActor/Wind_TransformProvider.Wind_TransformProvider'
 MP = '/Game/Megaplant_Library'
 LF = '/Game/Fab/Megascans/Plants/Lady_Fern_wdvlditia/High/wdvlditia_tier_1/StaticMeshes/SM_wdvlditia_Var'
 CL = '/Game/Fab/Megascans/Plants/Clover_Varieties_rbpof/High/rbpof_tier_1/StaticMeshes/SM_rbpof_Var'
+# «Dense Flat - Sedge» (Cyperus) рисовал жёлтые «лепестки» и не к месту на северном болоте — заменён
+TG = '/Game/Fab/Megascans/Plants/Tundra_Grass_wk2oaeyqx/High/wk2oaeyqx_tier_1/StaticMeshes/SM_wk2oaeyqx_Var'
+CG = '/Game/Fab/Megascans/Plants/Cotton_Grass_wlykecdia/High/wlykecdia_tier_1/StaticMeshes/SM_wlykecdia_Var'
+SG = '/Game/Fab/Megascans/Plants/Swamp_Grass_tefocd1r/High/tefocd1r_tier_1/StaticMeshes/SM_tefocd1r_Var'
+GC = '/Game/Fab/Megascans/Plants/Grass_Clumps_rbdoo/High/rbdoo_tier_1/StaticMeshes/SM_rbdoo_Var'
 
 PLANTS = [
-    dict(name='Bilberry', kind='skinned', seed=101, scale=(0.8, 1.3), sink=2.0,
+    dict(name='Bilberry', kind='skinned', seed=101, ppm=14, scale=(0.8, 1.3), sink=2.0,
          meshes=[f'{MP}/Plant_Bilberry/Plant_Bilberry_01/Plant_Bilberry_01_{v}' for v in 'ABCD']),
-    dict(name='Bracken', kind='skinned', seed=202, scale=(0.75, 1.2), sink=3.0, prune=80.0,
+    dict(name='Bracken', kind='skinned', seed=202, ppm=8, scale=(0.75, 1.2), sink=3.0, prune=80.0,
          meshes=[f'{MP}/Plant_Bracken_Fern/Plant_Bracken_Fern_01/Plant_Bracken_Fern_01_{v}' for v in 'ABCD']),
-    dict(name='LadyFern', kind='static', seed=303, scale=(0.8, 1.25), sink=3.0, prune=45.0,
+    dict(name='LadyFern', kind='static', seed=303, ppm=10, scale=(0.8, 1.3), sink=3.0, prune=30.0,
          meshes=[f'{LF}{v}' for v in 'ABCDEFGHI']),
-    dict(name='Herbs', kind='static', seed=404, scale=(0.7, 1.2), sink=0.5,
+    dict(name='Herbs', kind='static', seed=404, ppm=12, scale=(0.7, 1.2), sink=0.5,
          meshes=[f'{CL}{v}' for v in 'ABC']),
+    # берег и мелководье (T_GF_Flora2)
+    dict(name='Sedge', kind='static', seed=505, ppm=30, scale=(1.0, 1.6), sink=3.0,
+         meshes=[]),                       # заполняется в build(): кочки тундровой травы ×3 и пушица ×1
+    dict(name='Bulrush', kind='skinned', seed=606, ppm=16, scale=(0.85, 1.25), sink=6.0,
+         meshes=[f'{MP}/Plant_Bulrush/Plant_Bulrush_01/Plant_Common_Bulrush_01_{v}' for v in 'ABCDE']),
+    dict(name='SwampGrass', kind='static', seed=707, ppm=30, scale=(1.0, 1.6), sink=2.0,
+         meshes=[f'{SG}{v}' for v in 'ACDEH']),
+    dict(name='GrassClumps', kind='static', seed=808, ppm=16, scale=(0.9, 1.4), sink=1.0,
+         meshes=[f'{GC}{v}' for v in 'ABC']),
 ]
 
 
@@ -113,16 +128,25 @@ def _skinned_spawner(b, x, y, mesh):
     return an
 
 
+def _found(prefix):
+    """Все варианты меша по префиксу пути (VarA, VarB, ...), какие есть в проекте."""
+    pkg = prefix.rsplit('/', 1)[0]
+    stem = prefix.rsplit('/', 1)[1]
+    return sorted(p.split('.')[0] for p in unreal.EditorAssetLibrary.list_assets(pkg, recursive=False)
+                  if p.rsplit('/', 1)[1].startswith(stem))
+
+
 def _static_spawner(b, x, y, meshes):
     n, s = b.add(unreal.PCGStaticMeshSpawnerSettings, x, y)
     s.set_mesh_selector_type(unreal.PCGMeshSelectorWeighted)
     ms = s.get_editor_property('mesh_selector_parameters')
     entries = []
     for m in meshes:
+        m, w = m if isinstance(m, tuple) else (m, 1)
         e = unreal.PCGMeshSelectorWeightedEntry()
         d = e.get_editor_property('descriptor')
         d.set_editor_property('static_mesh', unreal.load_asset(m))
-        e.set_editor_property('descriptor', d); e.set_editor_property('weight', 1)
+        e.set_editor_property('descriptor', d); e.set_editor_property('weight', w)
         entries.append(e)
     ms.set_editor_property('mesh_entries', entries)
     return n
@@ -144,12 +168,16 @@ def build(path=GRAPH):
     qp.set_editor_property('query_type', unreal.PCGQueryType.FINAL)
     qp.set_editor_property('get_impact_normal', True)
     qs.set_editor_property('query_params', qp)
-    smp, _ = b.add(unreal.PCGSurfaceSamplerSettings, 300, 0, points_per_squared_meter=POINTS_PER_M2,
-                   point_extents=unreal.Vector(5, 5, 5), looseness=1.0)
-    b.link(q, 'Out', smp, 'Surface')
+    for p in PLANTS:
+        if p['name'] == 'Sedge':
+            p['meshes'] = [(m, 3) for m in _found(TG)] + [(m, 1) for m in _found(CG)]
     report = []
     for row, p in enumerate(PLANTS):
         y = row * 500
+        # у каждого растения свой семплер: мелким травам нужна густая сетка точек, крупным — редкая
+        smp, _ = b.add(unreal.PCGSurfaceSamplerSettings, 300, y, points_per_squared_meter=float(p.get('ppm', POINTS_PER_M2)),
+                       point_extents=unreal.Vector(5, 5, 5), looseness=1.0)
+        b.link(q, 'Out', smp, 'Surface')
         nz = _noise(b, 600, y, '$Density', p['seed'])
         b.link(smp, 'Out', nz, 'In')
         f = _range(b, 900, y, p['name'], _thr_attr('$Density'), _thr_const(10.0))
