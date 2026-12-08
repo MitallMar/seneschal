@@ -192,18 +192,18 @@ def flora_maps(plan, rocks, X, Y, Z):
             rr = np.hypot(dx[box], dy[box])
             rock_ring[box] = np.maximum(rock_ring[box], sm((rr - o['r'] * 0.85) / 0.3) * sm((R - rr) / 0.8))
     # черника: сплошные куртины в сосняке, разрывы; меньше в сырой низине и на прогалине
-    bil_clump = sm((nz(5.0, 1) + 0.45 * nz(1.6, 2) + 0.15) / 0.45)
+    bil_clump = sm((nz(5.0, 1) + 0.45 * nz(1.6, 2) + 0.35) / 0.45)   # 08.12: куртины шире (было +0.15)
     bil = bil_clump * forest * (0.55 + 0.45 * dry) * (0.75 + 0.25 * near_tree)
     bil = np.maximum(bil, 0.6 * edge * sm((nz(2.0, 3) + 0.1) / 0.4))
     bil = np.maximum(bil, 0.5 * rock_ring * forest)
-    bil = 0.75 * bil
+    bil = 0.85 * bil
     bil = np.maximum(bil, 0.55 * slope * sm((nz(1.8, 31) + 0.1) / 0.4))      # пятна черники на склоне стоянки
     # орляк: светлые сухие места — кайма прогалины и окна в лесу, крупными пятнами
     br_clump = sm((nz(8.0, 4) + 0.3 * nz(2.5, 5) - 0.15) / 0.35)
     gaps = 1 - near_tree
     br = br_clump * dry * (0.9 * edge + 0.5 * forest * gaps)
     br *= 1 - 0.6 * bil_clump * forest                                   # там, где ковёр черники, орляка меньше
-    br = 0.22 * np.clip(br, 0, 1)
+    br = 0.32 * np.clip(br, 0, 1)
     br = np.maximum(br, 0.12 * slope * sm((nz(3.0, 32) - 0.1) / 0.35))      # редкий орляк на склоне
     # кочедыжник: сырая тень к болоту, у бревен и камней в сырости, группами
     lf_clump = sm((nz(3.5, 6) + 0.3 * nz(1.2, 7) + 0.05) / 0.4)
@@ -215,9 +215,11 @@ def flora_maps(plan, rocks, X, Y, Z):
     lf_clump2 = sm((nz(2.6, 6) + 0.35 * nz(0.9, 7) + 0.35) / 0.5)        # заросли: куртины почти смыкаются
     lf = np.maximum.reduce([lf_clump2 * band, lf_clump * (0.6 * logs_near + 0.5 * rock_ring * wet),
                             0.35 * lf_clump * wet])
+    lf = np.maximum(lf, 0.18 * forest * lf_clump)                  # 08.12: редко и на сухом в лесу
     lf = 0.55 * np.clip(lf, 0, 1)
     # травы прогалины (клевер и мелочь): пятнами по прогалине, мимо стоянки
     herbs = clr * sm((nz(2.0, 8) + 0.2) / 0.5) * (0.6 + 0.4 * sm((nz(0.7, 9) + 0.3) / 0.4))
+    herbs = np.maximum(herbs, 0.15 * forest * sm((nz(2.4, 10) + 0.1) / 0.5))   # 08.12: немного и под пологом
     herbs = 0.9 * herbs
     maps = [np.clip(m * keep, 0, 1) for m in (bil, br, lf, herbs)]
     # --- берег и мелководье (вторая текстура) ---
@@ -242,6 +244,8 @@ def flora_maps(plan, rocks, X, Y, Z):
     dpath2 = np.abs(Y - P.path_y(X))
     gc = np.maximum.reduce([0.7 * edge, 0.6 * sm((1.8 - dpath2) / 0.6), 0.25 * forest * (1 - near_tree) * dry])
     gc = 0.3 * gc * sm((nz(1.8, 24) + 0.2) / 0.5)
+    gc_floor = (0.12 + 0.23 * (1 - near_tree)) * forest * dry + 0.5 * clr      # 08.12: трава по всему лесу и прогалине
+    gc = np.maximum(gc, gc_floor * sm((nz(1.5, 25) + 0.45) / 0.6))
     gc = np.maximum(gc, 0.45 * slope * sm((nz(1.2, 33) + 0.35) / 0.5))     # злаки куртинами по склону
     maps2 = [np.clip(sedge * keep_w, 0, 1), np.clip(rush * keep_w, 0, 1),
              np.clip(sg * keep_w, 0, 1), np.clip(gc * keep, 0, 1)]
