@@ -162,6 +162,13 @@ def flora_maps(plan, rocks, X, Y, Z):
             trunk[box] = np.minimum(trunk[box], sm((np.hypot(dx[box], dy[box]) - R) / 0.25))
     keep *= trunk
     keep_w *= trunk
+    # вытоптанные места у реквизита (кострище и т. п.): gf_clear_spots.json, круги {x, y, r} в метрах плана
+    spots_path = os.path.join(OUT, 'gf_clear_spots.json')
+    if os.path.exists(spots_path):
+        for sp in json.load(open(spots_path, encoding='utf-8')).get('spots', []):
+            ring = sm((np.hypot(X - sp['x'], Y - sp['y']) - sp['r']) / 0.5)
+            keep *= ring
+            keep_w *= ring
     # --- среда ---
     wet = sm((Y - (sy - 9.0)) / 5.0)                                     # сырость к болоту
     dry = 1 - wet
