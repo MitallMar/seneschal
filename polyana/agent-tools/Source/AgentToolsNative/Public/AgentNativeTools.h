@@ -130,6 +130,22 @@ public:
      * @return JSON: ok, the tool that ended and the action. */
     UFUNCTION(meta = (AICallable), Category = "AgentTools")
     static AGENTTOOLSNATIVE_API FString EndActiveTool(const FString& ModeId, const FString& Action = TEXT("accept"), bool bExitMode = false);
+
+    /** List the entries of a level editor menu (ToolMenus), as the editor would show it.
+     * Menu names: LevelEditor.MainMenu.Build, LevelEditor.MainMenu.File, LevelEditor.MainMenu.Edit, LevelEditor.MainMenu.Tools...
+     * @param MenuName    ToolMenus menu name.
+     * @param NameFilter  Optional substring of the entry name or label.
+     * @return JSON: entries with section, name, label, command and whether it is a submenu. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListMenuEntries(const FString& MenuName, const FString& NameFilter = TEXT(""));
+
+    /** Run a level editor menu entry without clicks — for commands that exist only as a menu item
+     * (e.g. Build > Build Mesh Partitions). Matches the entry by name, label (as shown, localized) or command name.
+     * @param MenuName  ToolMenus menu name, e.g. LevelEditor.MainMenu.Build.
+     * @param Entry     Entry name, label or command name from ListMenuEntries.
+     * @return JSON: ok, the entry that ran and how (command, ui_action, tool_action). */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ExecuteMenuEntry(const FString& MenuName, const FString& Entry);
 };
 
 

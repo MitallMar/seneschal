@@ -40,8 +40,15 @@
 - `gf_ground_material.py` — материал земли «Великого леса» `M_GreatForest_Ground` из 8 сканов Megascans: основа (хвоя, сухая хвоя, подстилка) и каналы Mesh Terrain (Grass, Mud, Moss, Path), смешивание по картам высоты, мокрость в грязи. `build()` пересобирает граф целиком; ошибки компиляции смотреть через `MaterialTools.recompile` (MCP).
 - `gf_capture.py` — снимки уровня, когда Unreal в фоне: `shoot(камера, w, h)` в одном вызове, `save(имя)` в другом (SceneCapture2D, PNG в `C:\Polyana\Renders\TerrainTest`).
 - `gf_pcg_cover.py` — граф PCG напочвенного покрова `PCG_GF_Cover`: узел Query Mesh Partition (каналы земли) → у каждого растения свой семплер (8–30 точек/м²) → точка остаётся с вероятностью, равной каналу растения (Bilberry, Bracken, LadyFern, Herbs, Sedge, Bulrush, SwampGrass, GrassClumps) → поворот, масштаб, посадка, разрежение крупных → спавнер. Черника, орляк и рогоз (Megaplants) — спавнер обтянутых сеток с ветром (как в примере Epic `Wind_Example_PCG`), остальное (Megascans: кочедыжник, клевер, тундровая трава и пушица, болотная трава, злаки) — спавнер статичных сеток с весами. `build()` пересобирает граф; после пересборки — `cleanup_local(True)`, затем `generate_local(True)`.
-- `gf_water.py` — вода болота: плоскость на уровне плана (−1,25 м), тёмный непрозрачный «зеркальный» материал `M_GF_SwampWater`.
+- `gf_water.py` — вода болота системой Water: `GF_WaterZone` + озеро `GF_SwampLake` (сплайн по берегу на уровне плана −1,25 м, без волн, без правки рельефа — ложе уже вырезано в земле), материал `MI_GF_SwampWater` от `Water_Material_Lake`. Воду не видно в SceneCapture — проверять рендером MRQ.
+- `fire_test.py` — проба костра в `L_FireTest`: кострище, тренога, котелок, поленья, огонь Niagara Fluids (копия `Grid3D_Gas_Fire`, источник — поленья), мерцающий свет, ручная экспозиция, секвенция `LS_FireTest`. `tune_fire()` — материал объёма и параметры источника (печатает вызовы `NiagaraToolset_System.SetStackInputData`), затем `build()`.
 - `gf_place_rocks.py` — валуны по `gf_rocks.json`: меш по размеру (4 скана Megascans), масштаб по радиусу, посадка в землю на заданную долю высоты, наклон; камень лягушки — макушкой на заданной высоте над водой. Папка `Forest/Rocks`.
+
+### `polyana/campfire/` — реквизит костра (фоновый Blender)
+Рабочие копии — `C:\Polyana\Blender\scripts\`, выход — `C:\Polyana\Export\Campfire\`.
+
+- `tripod_gen.py` — тренога из трёх жердей с обвязкой, цепь и крюк → `SM_Tripod.obj`.
+- `firelogs_gen.py` — поленья «шалашом» и угли → `SM_FireLogs.obj`: видимые дрова и источник огня Niagara Fluids (в Unreal нужен CPU access).
 
 ### `polyana/great-forest/` — рельеф и покрытие «Великого леса» (Python + numpy, фоновый Blender)
 Рабочие копии — `C:\Polyana\Blender\scripts\`. Запуск: `blender.exe -b --factory-startup --python <скрипт>`. Оси плана: +X — север, +Y — восток (болото), метры, начало — центр поляны.
@@ -57,7 +64,7 @@
 Снимок исходников плагина `C:\Polyana\Unreal\Polyana\Plugins\AgentTools` (без Binaries/Intermediate/AutoSDK). Описание инструментов — `Content/readme.md`.
 
 - `Content/python/agent_tools/toolsets/` — Python-наборы: `run_python`, узлы и экспорт PVE, помощники интерфейса.
-- `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.).
+- `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.), пункты меню без кликов (`AgentMenuTools.cpp`: `ListMenuEntries`, `ExecuteMenuEntry` — например, Build Mesh Partitions из меню `LevelEditor.MainMenu.Build`).
 - `Tools/` — пересборка модуля (`RebuildAndRestart.bat`, запускать при закрытом Unreal с новой консолью).
 
 ### `zamok/assetlib/` — библиотека ассетов и растительности (Blender)

@@ -29,6 +29,8 @@ public class AgentToolsNative : ModuleRules
                 "DataflowCore",
                 "DataflowEngine",
                 "InteractiveToolsFramework",
+                "ToolMenus",
+                "LevelEditor",
             }
         );
     }
