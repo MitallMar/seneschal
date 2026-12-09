@@ -1,0 +1,38 @@
+{
+ "verts": 3795,
+ "pinned_artist": 101,
+ "pinned_now": 240,
+ "pinned_bottom_added": 139,
+ "bottom_z_new_cm": [
+  -3.0,
+  8.98
+ ],
+ "corner_shift_cm": 7.86,
+ "check_points": {
+  "apex_v0": 0.0,
+  "wall_v100": 0.25925925925925924,
+  "door_free_max": 1.0
+ },
+ "SM_Tent2_PinMarker": {
+  "verts": 720,
+  "tris": 240,
+  "pinned_verts": 240
+ },
+ "SM_Tent2_FreeMarker": {
+  "verts": 3555,
+  "tris": 6695
+ },
+ "SM_Tent2_DoorMarker": {
+  "verts": 1122,
+  "tris": 2048
+ },
+ "SM_Tent2_NoDoorMarker": {
+  "verts": 2673,
+  "tris": 5120
+ },
+ "render": {
+  "verts": 86851,
+  "tris": 172032
+ },
+ "frame_rope_verts_moved": 40
+}
