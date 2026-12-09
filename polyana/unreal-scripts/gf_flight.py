@@ -1,0 +1,619 @@
+# gf_flight.py — пролёт «Великий лес» (L_TerrainTest), ролик 1, 09.12.2026.
+# Над болотом спиной к дальнему берегу, объективом на лагерь, сквозь дымку на закате → берег → круг над лагерем →
+# спуск к котелку (вид из глаз) → резкий разворот назад «на звук» → моргание → разворот и бег вокруг котелка
+# в проём шатра → затемнение. Без звука (звук — отдельно, аудиотреками).
+#
+# Запуск (уровень L_TerrainTest открыт, sys.path с Saved/Scripts):
+#   import gf_flight as FL
+#   FL.plan()    — посчитать путь (земля лучами), проверить препятствия, напечатать отчёт; ничего не создаёт
+#   FL.build()   — камера Cine_GF_Flight (папка _Cine) + секвенция LS_GF_Flight (ключ на каждый кадр, затемнение)
+#   FL.draft()   — черновой рендер 960×540 (temporal 2, разогрев 150) → C:/Polyana/Export/_video/GF_Flight_draft.mp4
+#
+# Оси плана: +X север, +Y восток, см. Шатёр: центр (−300; −150), вход на 65°. Костёр (−4; 484).
+# Болото: берег у камня ~Y 14–16 м, дальний берег Y ≈ 30 м, вода Z −125. Дымка GF_BogMist (Y 12…52 м).
+# Солнце с запада–северо-запада (2,5°): в начале снимаем против солнца — лагерь силуэтом, дымка светится.
+#
+# Всё движение считается здесь (а не кривыми секвенсора): путь — кривая Эрмита по опорным точкам с временем,
+# вид из глаз — свои функции (дыхание, разворот с перелётом, качание при беге). Ключ на каждый кадр, LINEAR.
+import math
+
+FPS = 30
+SEQ = '/Game/Polyana/Cinematics/LS_GF_Flight'
+CAM = 'Cine_GF_Flight'
+LEVEL = '/Game/Polyana/Maps/L_TerrainTest'
+
+TENT = (-300.0, -150.0)
+TENT_YAW = 65.0                     # вход шатра смотрит сюда
+TENT_ENTRY = (-199.0, 68.0)         # проём (r ~2,4 м от центра по оси входа)
+FIRE = (-4.0, 484.0)
+POT_DEFAULT = (-4.0, 484.0, 8.0)    # если актора Pot_Body нет
+WATER_Z = -125.0
+FOCAL = 24.0
+# ветер сканов Megascans (M_MS_Foliage) — дорожкой коллекции QMPC_GlobalFoliageActor в секвенции (по умолчанию 2 / 1)
+PLANT_WIND = {'Wind Strength Plants': 6.0, 'Wind Speed Plants': 0.7}
+MPC = '/Game/Fab/MaterialParameterCollection/QMPC_GlobalFoliageActor'
+
+# --- времена, с ---
+# 09.12 (v3): над водой наискосок через всё болото (~30 м), подъём «краном» над берегом, высокая дуга ~100°
+# над открытой стороной (болото/прогалина) вместо полного круга, спуск к котелку
+T_SHORE, T_CIRCLE0, T_CIRCLE1, T_ARRIVE = 11.5, 15.0, 22.0, 27.0
+T_APPROACH = 25.3                   # точка над спуском к котелку (со стороны болота)
+WATER = [(0.0, -1700, 2750, 140), (4.0, -800, 2330, 130), (8.0, 300, 1830, 160), (T_SHORE, 1250, 1350, 260)]
+ARC_TH0, ARC_TH1 = 39.0, 141.0      # дуга против часовой: от северного края берега к южному, через сторону болота (90°)
+T_TURN, TURN_D = T_ARRIVE + 3.0, 0.50          # разворот «на звук»: начало, длительность
+BLINK = tuple(T_TURN + d for d in (0.62, 0.69, 0.73, 0.85))   # затемнение 0→1, держим, 1→0
+T_BACK0, T_BACK1 = T_TURN + 1.40, T_TURN + 1.90  # разворот обратно, к бегу
+T_RUN = T_TURN + 1.60                            # старт бега
+CIRCLE_R = 1800.0                   # радиус круга над лагерем, см (09.12: вид вниз ~45°, «чем больше видно, тем лучше»; 1300 — ~54°)
+CIRCLE_H = 1850.0                   # высота круга над землёй в центре лагеря
+EYE, EYE_DUCK = 160.0, 135.0        # высота глаз; пригнуться в проёме шатра
+POV_DIST = 160.0                    # от котелка до глаз (по горизонтали); 110 — смотрел почти отвесно
+RUN_V, RUN_V_DOOR = 420.0, 160.0    # бег, см/с; у проёма
+RUN_R = 125.0                       # радиус обегания котелка
+# «с рук» на пролёте (до прихода к котелку): плавание, покачивание, дрожь, завал в поворотах. 1.0 — как задумано
+HAND = 1.0
+
+U = (math.cos(math.radians(TENT_YAW)), math.sin(math.radians(TENT_YAW)))   # от шатра к костру
+
+
+# ---------------- общая математика (без unreal — проверяется и в облаке) ----------------
+
+def _lerp(a, b, s):
+    return a + (b - a) * s
+
+
+def _smooth(s):
+    s = min(1.0, max(0.0, s))
+    return s * s * (3 - 2 * s)
+
+
+def _whip(s, over=0.06, cut=0.7):
+    """Резкий поворот головы: мягкое начало, перелёт на over, возврат. Пик ~1000°/с на 180° за 0,5 с."""
+    s = min(1.0, max(0.0, s))
+    if s < cut:
+        u = s / cut
+        return (1 + over) * u ** 3 * (u * (6 * u - 15) + 10)
+    return 1 + over - over * _smooth((s - cut) / (1 - cut))
+
+
+def _hermite(pts, t):
+    """pts: [(t, (x, y, z), zero_tangent)] — кубическая Эрмита, касательные по соседям (Катмулл–Ром с временем)."""
+    n = len(pts)
+    if t <= pts[0][0]:
+        return pts[0][1]
+    if t >= pts[-1][0]:
+        return pts[-1][1]
+
+    def tan(i):
+        if pts[i][2]:
+            return (0.0, 0.0, 0.0)
+        if i == 0 or i == n - 1:
+            a, b = (0, 1) if i == 0 else (n - 2, n - 1)
+            return tuple((pts[b][1][k] - pts[a][1][k]) / (pts[b][0] - pts[a][0]) for k in range(3))
+        t0, p0, _ = pts[i - 1]; t2, p2, _ = pts[i + 1]
+        return tuple((p2[k] - p0[k]) / (t2 - t0) for k in range(3))
+    for i in range(n - 1):
+        ta, pa, _ = pts[i]; tb, pb, _ = pts[i + 1]
+        if ta <= t <= tb:
+            h = tb - ta; s = (t - ta) / h
+            ma, mb = tan(i), tan(i + 1)
+            h00 = 2 * s ** 3 - 3 * s ** 2 + 1; h10 = s ** 3 - 2 * s ** 2 + s
+            h01 = -2 * s ** 3 + 3 * s ** 2; h11 = s ** 3 - s ** 2
+            return tuple(h00 * pa[k] + h10 * h * ma[k] + h01 * pb[k] + h11 * h * mb[k] for k in range(3))
+
+
+def _look(p, q):
+    dx, dy, dz = q[0] - p[0], q[1] - p[1], q[2] - p[2]
+    return math.degrees(math.atan2(dy, dx)), math.degrees(math.atan2(dz, math.hypot(dx, dy)))
+
+
+def _unwrap(prev, a):
+    if prev is None:
+        return a
+    while a - prev > 180:
+        a -= 360
+    while a - prev < -180:
+        a += 360
+    return a
+
+
+def _run_path(ground):
+    """Путь бега: от точки взгляда вокруг котелка (против часовой, от стороны болота) к проёму и внутрь шатра.
+    Возвращает список точек (x, y) через 5 см, длину до проёма и общую длину."""
+    raw = []
+    a0 = TENT_YAW
+    d_door = math.hypot(TENT_ENTRY[0] - FIRE[0], TENT_ENTRY[1] - FIRE[1])
+    a_door = math.degrees(math.atan2(TENT_ENTRY[1] - FIRE[1], TENT_ENTRY[0] - FIRE[0])) % 360
+    a1 = a_door - math.degrees(math.acos(RUN_R / d_door))        # точка касания: дальше — прямо к проёму
+    while a1 < a0:
+        a1 += 360
+    na = max(6, int((a1 - a0) / 5))
+    for i in range(0, na + 1):                  # дуга против часовой: от стороны болота до касательной на проём
+        a = math.radians(a0 + (a1 - a0) * i / na)
+        r = _lerp(POV_DIST, RUN_R, _smooth(i / 6))
+        raw.append((FIRE[0] + r * math.cos(a), FIRE[1] + r * math.sin(a)))
+    inside = (TENT[0] + 40 * U[0], TENT[1] + 40 * U[1])
+    for p, q in ((raw[-1], TENT_ENTRY), (TENT_ENTRY, inside)):
+        d = math.hypot(q[0] - p[0], q[1] - p[1]); k = max(1, int(d / 10))
+        for j in range(1, k + 1):
+            raw.append((_lerp(p[0], q[0], j / k), _lerp(p[1], q[1], j / k)))
+    # сгладить углы (скользящее среднее), затем равномерно через 5 см
+    sm = []
+    for i in range(len(raw)):
+        w = raw[max(0, i - 4): i + 5]
+        sm.append((sum(p[0] for p in w) / len(w), sum(p[1] for p in w) / len(w)))
+    sm[0] = raw[0]; sm[-1] = raw[-1]
+    pts, acc = [sm[0]], [0.0]
+    for p in sm[1:]:
+        acc.append(acc[-1] + math.hypot(p[0] - pts[-1][0], p[1] - pts[-1][1])); pts.append(p)
+    out, s, j = [], 0.0, 0
+    while s <= acc[-1]:
+        while acc[j + 1] < s:
+            j += 1
+        f = (s - acc[j]) / max(1e-6, acc[j + 1] - acc[j])
+        out.append((_lerp(pts[j][0], pts[j + 1][0], f), _lerp(pts[j][1], pts[j + 1][1], f)))
+        s += 5.0
+    # длина до проёма
+    s_door = min(range(len(out)), key=lambda i: math.hypot(out[i][0] - TENT_ENTRY[0], out[i][1] - TENT_ENTRY[1])) * 5.0
+    # высота земли вдоль пути, сглаженная (≈50 см)
+    gz = [ground(x, y) for x, y in out]
+    gzs = [sum(gz[max(0, i - 5): i + 6]) / len(gz[max(0, i - 5): i + 6]) for i in range(len(gz))]
+    return out, gzs, s_door, (len(out) - 1) * 5.0
+
+
+def _wob(t, parts):
+    """Плавный «шум» без случайности: сумма синусов с несоизмеримыми частотами (одинаков в каждом рендере)."""
+    return sum(a * math.sin(2 * math.pi * f * t + ph) for a, f, ph in parts)
+
+
+def _handheld(frames):
+    """Пролёт не по рельсам: на t <= T_ARRIVE добавляет плавание (см), покачивание (°), мелкую дрожь и завал
+    в поворотах (крен по скорости поворота). К приходу к котелку плавно уходит в «руку» вида из глаз."""
+    if HAND <= 0:
+        return
+    yaws = [f['yaw'] for f in frames]
+    rate = [0.0] + [(yaws[i] - yaws[i - 1]) * FPS for i in range(1, len(yaws))]
+    sm, w = [], int(FPS * 0.5)                        # скорость поворота, сглаженная за 0,5 с
+    for i in range(len(rate)):
+        a = rate[max(0, i - w): i + w + 1]
+        sm.append(sum(a) / len(a))
+    for i, f in enumerate(frames):
+        t = f['t']
+        if t > T_ARRIVE:
+            break
+        k = HAND * (1.0 if t < T_ARRIVE - 2.0 else _lerp(1.0, 0.0, _smooth((t - (T_ARRIVE - 2.0)) / 2.0)))
+        k *= _smooth(t / 0.8) if t < 0.8 else 1.0      # первый кадр — точно в начале пути
+        hi = 1.0 + 0.6 * _smooth((f['z'] - 400.0) / 800.0)   # высоко — больше ветра, чуть сильнее болтает
+        f['x'] += k * hi * _wob(t, ((4.0, 0.21, 0.3), (2.0, 0.53, 1.7), (0.6, 2.3, 0.4)))
+        f['y'] += k * hi * _wob(t, ((4.0, 0.17, 2.1), (2.0, 0.61, 0.2), (0.6, 2.7, 1.1)))
+        f['z'] += k * hi * _wob(t, ((3.0, 0.26, 1.2), (1.5, 0.71, 2.6), (0.5, 3.1, 0.9)))
+        f['yaw'] += k * _wob(t, ((0.55, 0.13, 0.5), (0.3, 0.37, 2.2), (0.08, 2.9, 1.3)))
+        f['pitch'] += k * _wob(t, ((0.45, 0.16, 1.9), (0.25, 0.43, 0.6), (0.07, 3.3, 2.4)))
+        bank = max(-4.0, min(4.0, 0.05 * sm[i]))
+        f['roll'] += k * (bank + _wob(t, ((0.7, 0.11, 0.9), (0.35, 0.47, 2.8), (0.08, 2.6, 0.2))))
+
+
+def trajectory(ground, pot=POT_DEFAULT):
+    """Кадры: список dict(f, x, y, z, roll, pitch, yaw, fade, focus). ground(x, y) — высота земли (см), над водой — вода."""
+    ref = lambda x, y: max(ground(x, y), WATER_Z)
+    C = ((TENT[0] + FIRE[0]) / 2, (TENT[1] + FIRE[1]) / 2)
+    zC = ground(*C)
+    V = (FIRE[0] + POV_DIST * U[0], FIRE[1] + POV_DIST * U[1])
+    zV = ground(*V) + EYE
+    A = (FIRE[0] + 260 * U[0], FIRE[1] + 260 * U[1])
+    tgt_c = (C[0], C[1], zC + 100)
+
+    # --- опорные точки пролёта (до прихода к котелку) ---
+    def at(x, y, h):
+        return (x, y, ref(x, y) + h)
+    # над водой: из юго-восточного угла болота наискосок к северной части нашего берега; сухостой GF_B_snag_016
+    # (X 300…680, Y 2030…2280) остаётся справа в ~3 м
+    P = [(t, at(x, y, h), False) for t, x, y, h in WATER]
+    th0, th1 = math.radians(ARC_TH0), math.radians(ARC_TH1)
+    pa = (C[0] + CIRCLE_R * math.cos(th0), C[1] + CIRCLE_R * math.sin(th0))
+    P.append((13.3, (_lerp(WATER[-1][1], pa[0], 0.7), _lerp(WATER[-1][2], pa[1], 0.7), zC + 0.55 * CIRCLE_H), False))
+    # дуга: угловая скорость с почти нуля (после подъёма «краном») до полной и к концу снова падает
+    t0, t1, steps = T_CIRCLE0, T_CIRCLE1, 60
+    w = [_lerp(0.2, 1.0, _smooth((i / steps) * (t1 - t0) / 2.0)) *
+         _lerp(0.45, 1.0, _smooth((steps - i) / steps * (t1 - t0) / 2.0)) for i in range(steps + 1)]
+    acc = [0.0]
+    for i in range(steps):
+        acc.append(acc[-1] + (w[i] + w[i + 1]) / 2)
+    for i in range(0, steps + 1, 3):
+        th = th0 + (th1 - th0) * acc[i] / acc[-1]
+        P.append((t0 + (t1 - t0) * i / steps,
+                  (C[0] + CIRCLE_R * math.cos(th), C[1] + CIRCLE_R * math.sin(th), zC + CIRCLE_H), False))
+    pb = (C[0] + CIRCLE_R * math.cos(th1), C[1] + CIRCLE_R * math.sin(th1))
+    P.append((23.8, (_lerp(pb[0], A[0], 0.5), _lerp(pb[1], A[1], 0.5), zC + 800), False))
+    P.append((T_APPROACH, (A[0], A[1], ground(*A) + 230), False))
+    P.append((T_ARRIVE, (V[0], V[1], zV), True))
+    # цели взгляда
+    L = [(0.0, tgt_c, False), (12.5, tgt_c, False), (T_CIRCLE0, (C[0], C[1], zC + 40), False),
+         (T_CIRCLE1, (C[0], C[1], zC + 40), False), (23.8, (C[0], C[1], zC + 20), False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
+         (T_ARRIVE, pot, True)]
+
+    run, run_gz, s_door, s_end = _run_path(ground)
+    # профиль скорости бега: разгон 0,6 с, бег, к проёму — сбросить до RUN_V_DOOR
+    dt = 1.0 / (FPS * 8)
+    t, s, v, prof = T_RUN, 0.0, 0.0, []
+    while s < s_end:
+        vt = RUN_V * _smooth((t - T_RUN) / 0.6)
+        if s > s_door - 140:
+            vt = min(vt, _lerp(RUN_V, RUN_V_DOOR, _smooth((s - (s_door - 140)) / 140)))
+        v = vt
+        prof.append((t, s, v))
+        s += v * dt; t += dt
+    t_door = next(p[0] for p in prof if p[1] >= s_door)
+    t_fade0 = next((p[0] for p in prof if p[1] >= s_door + 40), prof[-1][0])
+    t_fade1 = t_fade0 + 0.7
+    t_end = t_fade1 + 0.6
+
+    def run_at(tq):
+        """(x, y, z_земли, скорость, s) на пути бега в момент tq."""
+        if tq <= T_RUN:
+            sq, vq = 0.0, 0.0
+        else:
+            k = min(len(prof) - 1, int((tq - T_RUN) / dt))
+            sq, vq = prof[k][1], prof[k][2]
+            if k == len(prof) - 1:
+                sq = min(s_end, sq + vq * (tq - prof[k][0]))
+        fi = min(len(run) - 1.0, sq / 5.0)
+        i = int(fi); j = min(len(run) - 1, i + 1); k = fi - i
+        return (_lerp(run[i][0], run[j][0], k), _lerp(run[i][1], run[j][1], k),
+                _lerp(run_gz[i], run_gz[j], k), vq, sq)
+
+    def run_yaw(tq):
+        """Куда смотрит бегущий: на 1,2 м вперёд по пути, с оглядкой на проём (вес 0,35), внутри — по пути."""
+        x, y, _, _, sq = run_at(tq)
+        i = min(len(run) - 1, int((sq + 120) / 5.0))
+        j = max(0, i - 1)
+        ax, ay = (run[i][0] - x, run[i][1] - y) if i * 5.0 > sq + 1 else (run[i][0] - run[j][0], run[i][1] - run[j][1])
+        n = math.hypot(ax, ay) or 1.0
+        w = 0.35 if sq < s_door - 60 else 0.0
+        dx, dy = TENT_ENTRY[0] - x, TENT_ENTRY[1] - y
+        m = math.hypot(dx, dy) or 1.0
+        return math.degrees(math.atan2((1 - w) * ay / n + w * dy / m, (1 - w) * ax / n + w * dx / m))
+
+    yaw_pot, pitch_pot = _look((V[0], V[1], zV), pot)
+    yaw_bog = yaw_pot - 180.0
+    t_b1_yaw = run_yaw(T_BACK1)
+
+    frames, prev_yaw, phase = [], None, 0.0
+    nf = int(round(t_end * FPS))
+    for f in range(nf + 1):
+        t = f / FPS
+        roll = 0.0
+        fade = 0.0
+        if t <= T_ARRIVE:                                   # пролёт
+            p = _hermite(P, t)
+            yaw, pitch = _look(p, _hermite(L, t))
+            focus = math.dist(p, _hermite(L, t))
+            x, y, z = p
+        else:                                               # вид из глаз
+            x, y, gz, v, sq = run_at(t)
+            eye = EYE if sq < s_door - 100 else _lerp(EYE, EYE_DUCK, _smooth((sq - (s_door - 100)) / 100))
+            if t < T_RUN:
+                x, y, z = V[0], V[1], zV
+            else:
+                z = gz + eye
+            # курс взгляда
+            if t < T_TURN:
+                yaw, pitch = yaw_pot, pitch_pot
+            elif t < T_TURN + TURN_D:
+                s_ = (t - T_TURN) / TURN_D
+                yaw = yaw_pot - 180.0 * _whip(s_)        # через левое плечо; обратно — через правое
+                pitch = _lerp(pitch_pot, -4.0, _smooth(s_ * 1.6))
+                roll = -4.0 * math.sin(math.pi * s_)
+            elif t < T_BACK0:
+                s_ = (t - T_TURN - TURN_D) / (T_BACK0 - T_TURN - TURN_D)
+                yaw = yaw_bog + 6.0 * math.sin(math.pi * s_) * (1 - s_)     # вглядывается
+                pitch = -4.0 + 1.5 * math.sin(math.pi * s_)
+            elif t < T_BACK1:
+                s_ = _smooth((t - T_BACK0) / (T_BACK1 - T_BACK0))
+                tgt = _unwrap(yaw_bog, t_b1_yaw)        # кратчайшим путём
+                yaw = _lerp(yaw_bog, tgt, s_)
+                pitch = _lerp(-4.0, -7.0, s_)
+            else:
+                yaw = run_yaw(t)
+                pitch = -7.0 if sq < s_door else _lerp(-7.0, -2.0, _smooth((sq - s_door) / 60))
+            # дыхание и рука: тише у котелка, сильнее после разворота
+            k_br = 1.0 if t < T_TURN else 1.8
+            z += k_br * 0.6 * math.sin(2 * math.pi * 0.28 * t)
+            yaw += k_br * 0.22 * (math.sin(2 * math.pi * 0.37 * t) + 0.6 * math.sin(2 * math.pi * 0.91 * t + 1.0))
+            pitch += k_br * 0.18 * (math.sin(2 * math.pi * 0.43 * t + 2.0) + 0.5 * math.sin(2 * math.pi * 1.13 * t))
+            # бег: шаг ~2,7 Гц, качание в стороны вдвое медленнее
+            if t >= T_RUN:
+                kv = min(1.0, v / RUN_V)
+                phase += 2 * math.pi * (1.4 + 1.3 * kv) / FPS
+                z += kv * 3.5 * math.cos(phase)
+                side = kv * 2.5 * math.sin(phase / 2)
+                ry = math.radians(yaw)
+                x += -math.sin(ry) * side; y += math.cos(ry) * side
+                roll += kv * 1.3 * math.sin(phase / 2)
+                pitch += kv * 0.9 * math.sin(phase + 0.6)
+                yaw += kv * 0.7 * math.sin(phase / 2 + 0.3)
+            focus = 130.0 if t < T_TURN else (900.0 if t < T_BACK1 else 250.0)
+            # моргание и затемнение в шатре
+            b0, b1, b2, b3 = BLINK
+            if b0 <= t < b1:
+                fade = _smooth((t - b0) / (b1 - b0))
+            elif b1 <= t < b2:
+                fade = 1.0
+            elif b2 <= t < b3:
+                fade = 1.0 - _smooth((t - b2) / (b3 - b2))
+            if t >= t_fade0:
+                fade = _smooth((t - t_fade0) / (t_fade1 - t_fade0))
+        yaw = _unwrap(prev_yaw, yaw)
+        prev_yaw = yaw
+        frames.append(dict(f=f, t=t, x=x, y=y, z=z, roll=roll, pitch=pitch, yaw=yaw, fade=fade, focus=focus))
+    _handheld(frames)
+    info = dict(end=nf, t_door=t_door, t_fade0=t_fade0, run_len=s_end, s_door=s_door, C=C, V=V, zC=zC, zV=zV,
+                run=run, P=P)
+    return frames, info
+
+
+# ---------------- Unreal ----------------
+
+def _u():
+    import unreal
+    return unreal
+
+
+def _actors():
+    unreal = _u()
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    return eas.get_all_level_actors()
+
+
+def _terrain_ground():
+    """Высота земли лучом сверху: всё, кроме земли (Mesh Terrain), игнорируется — деревья, покров, стоянка, вода."""
+    unreal = _u()
+    world = unreal.EditorLevelLibrary.get_editor_world()
+    ign, terr = [], []
+    for a in _actors():
+        lb, cn = a.get_actor_label(), a.get_class().get_name()
+        if lb.startswith('PreviewSection') or 'MeshPartition' in cn or 'Section' in cn:
+            terr.append(lb)
+        else:
+            ign.append(a)
+    cache = {}
+
+    def g(x, y):
+        key = (round(x / 5), round(y / 5))
+        if key in cache:
+            return cache[key]
+        h = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(x, y, 5000), unreal.Vector(x, y, -3000),
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, True, ign,
+                                                   unreal.DrawDebugTrace.NONE, True)
+        z = None
+        if h is not None:
+            tt = h.to_tuple()
+            if tt[0]:
+                z = tt[4].z
+        if z is None:
+            import gf_camp_scene as CS
+            z = CS.ground_z(x, y)
+        cache[key] = z
+        return z
+    return g, len(terr), len(ign)
+
+
+def _pot():
+    for a in _actors():
+        if a.get_actor_label() == 'Pot_Body':
+            p = a.get_actor_location()
+            return (p.x, p.y, p.z + 12.0)          # середина котелка (начало координат — у дужки/дна)
+    return POT_DEFAULT
+
+
+def plan(step=3, sweep_r=35.0):
+    """Посчитать путь и проверить: зазор над землёй/водой и препятствия (сфера sweep_r вдоль пути пролёта)."""
+    unreal = _u()
+    g, nt, ni = _terrain_ground()
+    pot = _pot()
+    frames, info = trajectory(g, pot)
+    world = unreal.EditorLevelLibrary.get_editor_world()
+    cam_ign = [a for a in _actors() if a.get_actor_label().startswith(('Cine', 'GF_BogMist', 'Lighting'))]
+    hits, low = {}, []
+    for i in range(0, len(frames) - step, step):
+        a, b = frames[i], frames[i + step]
+        if a['t'] > T_ARRIVE + 0.5:
+            break
+        gr = max(g(a['x'], a['y']), WATER_Z)
+        if a['z'] - gr < 60:
+            low.append((round(a['t'], 1), round(a['z'] - gr)))
+        h = unreal.SystemLibrary.sphere_trace_single(world, unreal.Vector(a['x'], a['y'], a['z']),
+                                                     unreal.Vector(b['x'], b['y'], b['z']), sweep_r,
+                                                     unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, cam_ign,
+                                                     unreal.DrawDebugTrace.NONE, True)
+        if h is not None:
+            tt = h.to_tuple()
+            if tt[0] and tt[9] is not None:
+                lb = tt[9].get_actor_label()
+                hits.setdefault(lb, round(a['t'], 1))
+    # видимость лагеря с дуги: луч камера → центр лагеря; кто загораживает и сколько кадров
+    C = info['C']; zc = info['zC'] + 40
+    occ, blk = 0, {}
+    nf = 0
+    for fr_ in frames:
+        if not (T_CIRCLE0 - 1.0 <= fr_['t'] <= T_CIRCLE1 + 0.5) or fr_['f'] % 3:
+            continue
+        nf += 1
+        h = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(fr_['x'], fr_['y'], fr_['z']),
+                                                   unreal.Vector(C[0], C[1], zc),
+                                                   unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, cam_ign,
+                                                   unreal.DrawDebugTrace.NONE, True)
+        if h is not None:
+            tt = h.to_tuple()
+            if tt[0] and tt[9] is not None:
+                lb = tt[9].get_actor_label()
+                if not lb.startswith(('Camp', 'Pot', 'Fire', 'Std', 'PreviewSection')):
+                    occ += 1
+                    blk.setdefault(lb, []).append(round(fr_['t'], 1))
+    print('ARC view blocked %d of %d samples:' % (occ, nf), {k: (v[0], v[-1], len(v)) for k, v in blk.items()})
+    print('terrain actors', nt, 'ignored', ni, '| pot', [round(v, 1) for v in pot])
+    print('frames', info['end'] + 1, '(%.1f s)' % (info['end'] / FPS), '| circle centre', [round(v) for v in info['C']],
+          'zC', round(info['zC']), '| eye at pot', [round(v) for v in info['V']], round(info['zV']))
+    print('run %.0f cm, door at %.0f cm, t_door %.2f, fade %.2f' % (info['run_len'], info['s_door'], info['t_door'], info['t_fade0']))
+    print('LOW (t, clearance cm):', low[:20])
+    print('HITS (actor: first t):', hits)
+    return frames, info, hits
+
+
+def build(frames=None, info=None):
+    unreal = _u()
+    lib = unreal.EditorAssetLibrary
+    if frames is None:
+        g, _, _ = _terrain_ground()
+        frames, info = trajectory(g, _pot())
+    end = info['end']
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    for a in _actors():
+        if a.get_actor_label() == CAM:
+            eas.destroy_actor(a)
+    f0 = frames[0]
+    cam = eas.spawn_actor_from_class(unreal.CineCameraActor, unreal.Vector(f0['x'], f0['y'], f0['z']),
+                                     unreal.Rotator(roll=0, pitch=f0['pitch'], yaw=f0['yaw']))
+    cam.set_actor_label(CAM); cam.set_folder_path('_Cine')
+    cc = cam.get_cine_camera_component()
+    cc.set_editor_property('current_focal_length', FOCAL)
+    cc.set_editor_property('current_aperture', 4.0)
+    wide = next((a for a in _actors() if a.get_actor_label() == 'Cine_GF_Wide'), None)
+    if wide:                                        # экспозиция и цвет — как у общего плана на закате
+        cc.set_editor_property('post_process_settings', wide.get_cine_camera_component().get_editor_property('post_process_settings'))
+    pp = cc.get_editor_property('post_process_settings')
+    pp.set_editor_property('override_motion_blur_amount', True); pp.set_editor_property('motion_blur_amount', 0.5)
+    pp.set_editor_property('override_motion_blur_max', True); pp.set_editor_property('motion_blur_max', 8.0)
+    cc.set_editor_property('post_process_settings', pp)
+    fs = cc.get_editor_property('focus_settings')
+    fs.set_editor_property('focus_method', unreal.CameraFocusMethod.MANUAL)
+    fs.set_editor_property('manual_focus_distance', 2000.0)
+    cc.set_editor_property('focus_settings', fs)
+
+    if lib.does_asset_exist(SEQ):
+        lib.delete_asset(SEQ)
+    seq = unreal.AssetToolsHelpers.get_asset_tools().create_asset(SEQ.split('/')[-1], SEQ.rsplit('/', 1)[0],
+                                                                   unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    seq.set_display_rate(unreal.FrameRate(FPS, 1)); seq.set_playback_start(0); seq.set_playback_end(end)
+    b = seq.add_possessable(cam)
+    tr = b.add_track(unreal.MovieScene3DTransformTrack)
+    sec = tr.add_section(); sec.set_range(0, end)
+    ch = sec.get_all_channels()
+    LIN = unreal.MovieSceneKeyInterpolation.LINEAR
+    for fr in frames:
+        fn = unreal.FrameNumber(fr['f'])
+        for c, v in zip(ch[:6], (fr['x'], fr['y'], fr['z'], fr['roll'], fr['pitch'], fr['yaw'])):
+            c.add_key(fn, v, interpolation=LIN)
+    # фокус (дистанция) — дорожка свойства компонента; если не встанет — остаётся ручной 20 м, диафрагма 4
+    focus_ok = False
+    try:
+        cb = seq.add_possessable(cc)
+        ft = cb.add_track(unreal.MovieSceneFloatTrack)
+        ft.set_property_name_and_path('ManualFocusDistance', 'FocusSettings.ManualFocusDistance')
+        fsec = ft.add_section(); fsec.set_range(0, end)
+        fch = fsec.get_all_channels()[0]
+        for fr in frames[::3]:
+            fch.add_key(unreal.FrameNumber(fr['f']), max(60.0, fr['focus']), interpolation=LIN)
+        focus_ok = True
+    except Exception as e:
+        print('! focus track:', e)
+    # затемнение: моргание и уход в черноту
+    fade = seq.add_track(unreal.MovieSceneFadeTrack)
+    fsec = fade.add_section(); fsec.set_range(0, end)
+    fch = fsec.get_all_channels()[0]
+    last = None
+    for fr in frames:
+        if last is None or abs(fr['fade'] - last) > 1e-4 or fr['f'] == end:
+            fch.add_key(unreal.FrameNumber(fr['f']), fr['fade'], interpolation=LIN)
+        last = fr['fade']
+    mt = seq.add_track(unreal.MovieSceneMaterialParameterCollectionTrack)
+    mt.set_editor_property('mpc', unreal.load_asset(MPC))
+    ms = mt.add_section(); ms.set_range(0, end)
+    for n, v in PLANT_WIND.items():
+        ms.add_scalar_parameter_key(n, unreal.FrameNumber(0), v)
+    cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
+    cs = cut.add_section(); cs.set_range(0, end); cs.set_camera_binding_id(seq.get_binding_id(b))
+    lib.save_loaded_asset(seq, False)
+    print('LS_GF_Flight ok: %d frames (%.1f s), focus track %s' % (end, end / FPS, focus_ok))
+    return seq
+
+
+def draft(start=None, end=None, w=960, h=540, out='C:/Polyana/Renders/Flight', spatial=1):
+    """Черновик: temporal 2 и разогрев 150 — как будет в чистовом (ткань, огонь, котелок)."""
+    import luzhok_render as R
+    unreal = _u()
+    unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+    return R.render(seq=SEQ, out_dir=out, w=w, h=h, start=start, end=end, temporal=2, spatial=spatial, warmup=150,
+                    mp4=True, png=False, crf=20, level=LEVEL)
+
+
+def collect(name='GF_Flight_draft.mp4', out='C:/Polyana/Renders/Flight'):
+    """Скопировать готовый MP4 в подключённую папку C:/Polyana/Export/_video."""
+    import glob, os, shutil
+    vids = sorted(glob.glob(os.path.join(out, '*.mp4')), key=os.path.getmtime)
+    if not vids:
+        return None
+    dst = os.path.join('C:/Polyana/Export/_video', name)
+    shutil.copy2(vids[-1], dst)
+    return dst
+
+
+FINAL_CVARS = {
+    'r.MotionBlurQuality': 4, 'r.DepthOfFieldQuality': 4,
+    'r.Lumen.Reflections.DownsampleFactor': 1, 'r.Lumen.ScreenProbeGather.DownsampleFactor': 8,
+    'r.Shadow.Virtual.SMRT.RayCountDirectional': 16, 'r.Shadow.Virtual.SMRT.SamplesPerRayDirectional': 8,
+    'r.ViewDistanceScale': 3, 'foliage.LODDistanceScale': 3, 'r.Nanite.MaxPixelsPerEdge': 0.5,
+}
+
+
+def final(fps=30, spatial=8, w=1920, h=1080, out='C:/Polyana/Renders/Flight_Final', png=True, crf=12):
+    """Чистовой рендер: 1080p, кинокачество (Cinematic, текстуры целиком, LOD0, без HLOD), spatial 8, temporal 2
+    (ткань и физика), разогрев 150. fps=60 — секвенция пересобирается с ключом на каждый 1/60 с.
+    Перед запуском: закат (gf_fire_shot.light('sunset')) и порывы (luzhok_gust.start()). ~2 ч при 30 к/с, ~4 ч при 60."""
+    global FPS
+    unreal = _u()
+    if fps != FPS:
+        FPS = fps
+        build()
+    unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+    sub = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+    q = sub.get_queue(); q.delete_all_jobs()
+    job = q.allocate_new_job(unreal.MoviePipelineExecutorJob)
+    job.sequence = unreal.SoftObjectPath(SEQ + '.' + SEQ.split('/')[-1])
+    job.map = unreal.SoftObjectPath(LEVEL + '.' + LEVEL.split('/')[-1])
+    job.job_name = 'GF_Flight_Final'
+    cfg = job.get_configuration()
+    o = cfg.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
+    o.output_directory = unreal.DirectoryPath(out)
+    o.output_resolution = unreal.IntPoint(w, h)
+    o.file_name_format = '{sequence_name}.{frame_number}'
+    o.override_existing_output = True
+    cfg.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
+    aa = cfg.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
+    aa.spatial_sample_count = spatial; aa.temporal_sample_count = 2
+    aa.override_anti_aliasing = True; aa.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_TSR
+    aa.engine_warm_up_count = 150; aa.render_warm_up_frames = True; aa.use_camera_cut_for_warm_up = False
+    if png:
+        cfg.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    m4 = cfg.find_or_add_setting_by_class(unreal.MoviePipelineMP4EncoderOutput)
+    m4.set_editor_property('constant_rate_factor', crf)
+    notes = []
+    try:
+        go = cfg.find_or_add_setting_by_class(unreal.MoviePipelineGameOverrideSetting)
+        for k, v in (('cinematic_quality_settings', True), ('use_lod_zero', True), ('disable_hlods', True),
+                     ('flush_grass_streaming', True), ('texture_streaming', unreal.MoviePipelineTextureStreamingMethod.FULLY_LOAD)):
+            try:
+                go.set_editor_property(k, v)
+            except Exception as e:
+                notes.append('! %s: %s' % (k, e))
+    except Exception as e:
+        notes.append('! game override: %s' % e)
+    try:
+        cv = cfg.find_or_add_setting_by_class(unreal.MoviePipelineConsoleVariableSetting)
+        for k, v in FINAL_CVARS.items():
+            cv.add_or_update_console_variable(k, float(v))
+    except Exception as e:
+        notes.append('! cvars: %s' % e)
+    r = sub.render_queue_with_executor(unreal.MoviePipelinePIEExecutor)
+    print('final started', fps, 'fps', spatial, 'spatial', notes)
+    return r

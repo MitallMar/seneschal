@@ -26,6 +26,11 @@
 | Megaplants: Baltic Pine, Baltic Pine Saplings, Dead Pine, Norway Spruce, Bilberry, Hazel, Black Alder, Goat Willow, Silver Birch и др. (кора Baltic Pine — на брёвнах-сиденьях) | Quixel Megaplants, Fab | Fab Standard License |
 | Шаблоны Niagara Fluids (огонь), материалы и текстуры системы Water, образцы Procedural Vegetation Editor | Epic Games, плагины движка | лицензия Unreal Engine |
 
+### Полянка — звуки (ролик 1)
+| Что | Источник | Лицензия |
+|---|---|---|
+| 30 звуков: болото и лягушки, вечерний лес, ветер в кронах, костёр, скрип дерева, шатёр и флаг на ветру, цепь, свист пролёта, кваканье, хруст ветки, дыхание, вдох, сердцебиение, шорох одежды, шаги (лес, листья, ковёр) — список и ссылки в `polyana/audio/urls.json`, авторы на страницах Pixabay | [Pixabay Sound Effects](https://pixabay.com/sound-effects/) | Pixabay Content License (упоминание не требуется) |
+
 ### Замок Бендзин (Blender)
 | Что | Источник | Лицензия |
 |---|---|---|
