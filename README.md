@@ -25,7 +25,7 @@
 - `floor_mesh.py`, `floor_tex.py` — пол шатра: камышовая циновка и два ковра (геометрия и свои текстуры).
 - `tent_ground.py` — поправка по рельефу для `tent_gen.py` (колья, концы оттяжек, петли низа, подвязки пол) и `floor_mesh.py` (пол ложится на землю). Файл высот задаёт переменная `TENT_GROUND` (JSON от `great-forest/tent_ground_gf.py`); без неё генераторы дают прежний ровный шатёр (проверено побайтно). Ткань от рельефа не зависит — низ стен уходит в землю на 3 см.
 - `tent_ue.py` — в Unreal: текстуры художника, мастер `M_Tent_Cloth` и экземпляры, импорт сеток, ткань `CA_Tent`, пол, тестовые камеры.
-- `blender_ue_bridge.py` — запасной канал к Unreal MCP через Python Blender, когда мост в Claude отвалился после перезапуска Unreal.
+- `blender_ue_bridge.py` — запасной канал к Unreal MCP через Python Blender, когда мост в Claude отвалился после перезапуска Unreal. С 09.12 не нужен — это делает пульт `polyana/tools/polyana_mcp`; оставлен запасным.
 Закрепления ткани задаются НЕ номерами вершин (Unreal перенумеровывает их при импорте), а переносом по положению с меток (узел Selection, Transfer, Use3DSimMesh); кнопку Transfer нажимает `AgentNativeTools.RunDataflowNodeFunction`.
 
 ### `polyana/unreal-scripts/` — скрипты внутри Unreal
@@ -95,6 +95,16 @@
 - `Content/python/agent_tools/toolsets/` — Python-наборы: `run_python`, узлы и экспорт PVE, помощники интерфейса.
 - `Source/AgentToolsNative/` — C++: команды редакторов ассетов и ответы на модальные диалоги, экспорт PVE без кликов, кнопки узлов Dataflow, инструменты режимов редактора (`AgentModeTools.cpp`: Mesh Terrain, Моделирование и др.), пункты меню без кликов (`AgentMenuTools.cpp`: `ListMenuEntries`, `ExecuteMenuEntry` — например, Build Mesh Partitions из меню `LevelEditor.MainMenu.Build`), локальные значения входов Niagara (`AgentNiagaraTools.cpp`: `ListNiagaraParameters`, `SetNiagaraParameter` — в том числе сводка GPU-эмиттеров Niagara Fluids, недоступная `NiagaraToolset_System`; `ResetNiagaraSystem` — перезапуск всех экземпляров системы так же, как после Apply в редакторе Niagara; `ListNiagaraDataInterfaces` / `SetNiagaraDataInterfaceProperty` — свойства интерфейсов данных внутри системы, например `RigidMeshCollisionQuery` модуля FindColliders).
 - `Tools/` — пересборка модуля (`RebuildAndRestart.bat`, запускать при закрытом Unreal с новой консолью).
+
+### `polyana/tools/` — запуск и связь (Windows, `C:\Polyana\Tools\`)
+Рабочие копии — `C:\Polyana\Tools\` на компьютере автора (здесь — снимок на 09.12.2026). Подробности и проверки — документы проекта «Полянка — запуск одной кнопкой «ЖМИ СЮДА»» и «Полянка — пульт polyana, Unreal без моста через Blender».
+
+- `polyana_mcp/server.py` — пульт «polyana», свой MCP-сервер для приложения Claude (запись `polyana` в `claude_desktop_config.json`: `uv run --script C:\Polyana\Tools\polyana_mcp\server.py`; зависимости в шапке файла, `mcp` закреплён на версии 1). Инструменты: `unreal_status`, `unreal_start`, `unreal_stop(save, force)`, `unreal_log(lines, filter, crash)` — Unreal как программа, без Blender; `list_toolsets` / `describe_toolset` / `call_tool` — пересылка в Unreal MCP с переподключением (после перезапуска Unreal не надо перезапускать Claude); `claude_restart`, `agenttools_rebuild`. Журнал — `polyana_mcp.log` рядом.
+- `perezapusk_claude.ps1` — перезапуск приложения Claude (Store) без человека: `-Mode restart|start`, `-Delay N`; закрывает (в трей → принудительно, с мостами), открывает до 3 попыток, через 2 мин пишет, какие мосты и порты поднялись. Запускать через WMI (`Invoke-CimMethod Win32_Process Create`), чтобы скрипт пережил закрытие Claude. Журнал — `perezapusk_claude.log`.
+- `Zapusk_Unreal_Blender_Claude.bat` — кнопка «ЖМИ СЮДА» на рабочем столе: Unreal → Blender → Claude, ожидание портов 8000 и 9876.
+- `yarlyk_v_centr.ps1` — создать ярлык «ЖМИ СЮДА» и поставить в центр рабочего стола.
+- `avtotest_zapuska.ps1` — автотест кнопки: закрыть Unreal и Blender, «нажать» ярлык, 15 мин журнала.
+- `vyklyuchit_vsyo.ps1` — закрыть Unreal и Blender и выключить компьютер (не выключает, если что-то не закрылось).
 
 ### `zamok/assetlib/` — библиотека ассетов и растительности (Blender)
 Код сборки своей библиотеки ассетов (`C:\Seneshal\Assets\seneshal_assets.blend`) и растительности; рабочие копии — в `C:\Seneshal\Assets\build\` (здесь — снимок на 08.12.2026). Запускаются в Blender (через Blender MCP). Описание ассетов — документ «Замок Бендзин — своя библиотека ассетов (05.12.2026)», растительность — `FLORA.md`.
