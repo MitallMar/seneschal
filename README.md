@@ -128,14 +128,22 @@
 - `Tools/` — пересборка модуля (`RebuildAndRestart.bat`, запускать при закрытом Unreal с новой консолью).
 
 ### `polyana/tools/` — запуск и связь (Windows, `C:\Polyana\Tools\`)
-Рабочие копии — `C:\Polyana\Tools\` на компьютере автора (здесь — снимок на 09.12.2026). Подробности и проверки — документы проекта «Полянка — запуск одной кнопкой «ЖМИ СЮДА»» и «Полянка — пульт polyana, Unreal без моста через Blender».
+Рабочие копии — `C:\Polyana\Tools\` на компьютере автора (здесь — снимок на 09.12.2026, пульт — с ComfyUI). Подробности и проверки — документы проекта «Полянка — запуск одной кнопкой «ЖМИ СЮДА»» и «Полянка — пульт polyana, Unreal без моста через Blender».
 
-- `polyana_mcp/server.py` — пульт «polyana», свой MCP-сервер для приложения Claude (запись `polyana` в `claude_desktop_config.json`: `uv run --script C:\Polyana\Tools\polyana_mcp\server.py`; зависимости в шапке файла, `mcp` закреплён на версии 1). Инструменты: `unreal_status`, `unreal_start`, `unreal_stop(save, force)`, `unreal_log(lines, filter, crash)` — Unreal как программа, без Blender; `list_toolsets` / `describe_toolset` / `call_tool` — пересылка в Unreal MCP с переподключением (после перезапуска Unreal не надо перезапускать Claude); `claude_restart`, `agenttools_rebuild`. Журнал — `polyana_mcp.log` рядом.
+- `polyana_mcp/server.py` — пульт «polyana», свой MCP-сервер для приложения Claude (запись `polyana` в `claude_desktop_config.json`: `uv run --script C:\Polyana\Tools\polyana_mcp\server.py`; зависимости в шапке файла, `mcp` закреплён на версии 1). Инструменты: `unreal_status`, `unreal_start`, `unreal_stop(save, force)`, `unreal_log(lines, filter, crash)` — Unreal как программа, без Blender; `list_toolsets` / `describe_toolset` / `call_tool` — пересылка в Unreal MCP с переподключением (после перезапуска Unreal не надо перезапускать Claude); `claude_restart`, `agenttools_rebuild`; с 09.12 ещё ComfyUI (установка Comfy Desktop, порт 8188): `comfy_status`, `comfy_start` (сервер без окна через WMI), `comfy_stop`, `comfy_upload`, `comfy_run` (граф в API-формате), `comfy_job`, `comfy_interrupt`, `comfy_nodes`, `comfy_models`, `comfy_log`, `comfy_download` (только с согласия пользователя). Журнал — `polyana_mcp.log` рядом.
 - `perezapusk_claude.ps1` — перезапуск приложения Claude (Store) без человека: `-Mode restart|start`, `-Delay N`; закрывает (в трей → принудительно, с мостами), открывает до 3 попыток, через 2 мин пишет, какие мосты и порты поднялись. Запускать через WMI (`Invoke-CimMethod Win32_Process Create`), чтобы скрипт пережил закрытие Claude. Журнал — `perezapusk_claude.log`.
 - `Zapusk_Unreal_Blender_Claude.bat` — кнопка «ЖМИ СЮДА» на рабочем столе: Unreal → Blender → Claude, ожидание портов 8000 и 9876.
 - `yarlyk_v_centr.ps1` — создать ярлык «ЖМИ СЮДА» и поставить в центр рабочего стола.
 - `avtotest_zapuska.ps1` — автотест кнопки: закрыть Unreal и Blender, «нажать» ярлык, 15 мин журнала.
 - `vyklyuchit_vsyo.ps1` — закрыть Unreal и Blender и выключить компьютер (не выключает, если что-то не закрылось).
+
+### `polyana/anna/` — персонаж Анна: текстура головы, проекция видов, сравнение сеток (Blender)
+Рабочие копии — `C:\Polyana\Blender\_scripts\` (здесь — снимок на 09.12.2026). Запускаются в Blender с `anna.blend` (через Blender MCP: `exec(compile(open(путь).read(), путь, 'exec'))`). Ход работ — документы проекта «Полянка — детализация текстур Анны…» и «Полянка — 8K-виды Анны от Astra…».
+
+- `anna_head_views.py` — `render_views(...)`: ортографические рендеры «только текстура» (свечение, без света) головы/тела в позе покоя, с матрицей камеры в `views.json` — подложка для перерисовки и проекции.
+- `anna_head_lit.py` — `render_lit(...)`: освещённый рендер головы (временные свет и камера); `skin=True` — копия материала с подповерхностным рассеянием и процедурными порами по маске `is_head_skin`.
+- `anna_project_view.py` — проекция картинки вида (front/back/left/right, ортографически) в текстуру головы `UV_Head`: вырез из 8K через `imbuf`, привязка подобием по двум точкам (зрачки), видимость лучом BVH с защитой от попадания в свой полигон, вес по углу и по фону.
+- `anna_mesh_compare.py` — сравнение вариантов сетки (Tripo) с видами художника и между собой: Workbench-рендеры лица и кистей, ортомаски для совпадения силуэтов, поиск глаз-кусков, отдельные куски сетки.
 
 ### `zamok/assetlib/` — библиотека ассетов и растительности (Blender)
 Код сборки своей библиотеки ассетов (`C:\Seneshal\Assets\seneshal_assets.blend`) и растительности; рабочие копии — в `C:\Seneshal\Assets\build\` (здесь — снимок на 08.12.2026). Запускаются в Blender (через Blender MCP). Описание ассетов — документ «Замок Бендзин — своя библиотека ассетов (05.12.2026)», растительность — `FLORA.md`.
