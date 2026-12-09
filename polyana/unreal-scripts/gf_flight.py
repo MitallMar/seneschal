@@ -1,4 +1,4 @@
-# gf_flight.py — пролёт «Великий лес» (L_TerrainTest), ролик 1, 09.12.2026.
+# gf_flight.py — пролёт «Великий лес» (L_TerrainTest), ролик 1, 09.12.2026. v4: начало над лесом и нырок к болоту.
 # Над болотом спиной к дальнему берегу, объективом на лагерь, сквозь дымку на закате → берег → круг над лагерем →
 # спуск к котелку (вид из глаз) → резкий разворот назад «на звук» → моргание → разворот и бег вокруг котелка
 # в палатку → затемнение. Без звука (звук — отдельно, аудиотреками).
@@ -42,16 +42,39 @@ MPC = '/Game/Fab/MaterialParameterCollection/QMPC_GlobalFoliageActor'
 # --- времена, с ---
 # 09.12 (v3): над водой наискосок через всё болото (~30 м), подъём «краном» над берегом, высокая дуга ~100°
 # над открытой стороной (болото/прогалина) вместо полного круга, спуск к котелку
-T_SHORE, T_CIRCLE0, T_CIRCLE1, T_ARRIVE = 11.5, 15.0, 22.0, 27.0
-T_APPROACH = 25.3                   # точка над спуском к котелку (со стороны болота)
-WATER = [(0.0, -1700, 2750, 140), (4.0, -800, 2330, 130), (8.0, 300, 1830, 160), (T_SHORE, 1250, 1350, 260)]
-ARC_TH0, ARC_TH1 = 39.0, 141.0      # дуга против часовой: от северного края берега к южному, через сторону болота (90°)
+# 09.12 (v4): НАЧАЛО над лесом и нырок к болоту (0…T0), дальше — пролёт v3 со сдвигом времени SHIFT.
+# Высоко (80 м) с северо-запада, взгляд на юго-восток (гора, лес, долина реки), медленно к болоту; над «колодцем» в
+# южной части болота (самый свободный столб над водой, запас ~2 м до крон) — почти отвесный нырок по спирали:
+# взгляд вниз, разворот вправо ~146° к лагерю, у воды выравнивается и идёт над водой к нашему берегу.
+T0 = 18.5                           # конец нырка, начало прохода над водой
+WELL = (-750.0, 2200.0)             # «колодец» над болотом
+OPEN_AZ = 140.0                     # курс начального плана (на гору)
+OPEN_P = [(0.0, 20000.0, 8000.0), (10.0, 6000.0, 7300.0)]     # (t, отступ назад от WELL по курсу, см; высота Z, см)
+OPEN_HIGH = (13.5, 6200.0)          # над колодцем: (t, Z) — камера тормозит и дальше почти отвесно вниз
+OPEN_L = [(0.0, 140.0, -8.0), (10.0, 140.0, -12.0), (13.0, 150.0, -50.0), (16.0, 220.0, -72.0)]   # (t, yaw, pitch)
+# ARC=False (v4): без подъёма «краном» и дуги — нырок уже показывает лагерь сверху, а дуга не помещается среди крон
+# (проверка gf_trees: прибрежные ольхи и ивы закрывают спуск с дуги к котелку под любым углом). Вместо них —
+# над водой вдоль дальней половины болота и низом, между ольхами, к котелку (коридор с запасом 0,7–3 м до крон).
+ARC = False
+SHIFT = T0 - 4.0                    # сдвиг времени v3 (для ARC=True)
+if ARC:
+    T_SHORE, T_CIRCLE0, T_CIRCLE1, T_ARRIVE = T0 + 7.5, 15.0 + SHIFT, 22.0 + SHIFT, 27.0 + SHIFT
+    T_APPROACH = 25.3 + SHIFT       # точка над спуском к котелку (со стороны болота)
+    WATER = [(T0, WELL[0], WELL[1], 380), (T0 + 4.0, 150, 1900, 380), (T_SHORE, 1250, 1350, 420)]
+else:
+    T_SHORE = T0 + 6.5              # выход к нашему берегу
+    T_APPROACH, T_ARRIVE = T0 + 11.0, T0 + 13.0
+    T_CIRCLE0, T_CIRCLE1 = T0, T0   # (дуги нет; нужны plan())
+    # над водой 3,3–3,8 м (v3: 1,3–2,6 м); дальше коридор между ольхами: (x, y, высота над землёй)
+    WATER = [(T0, WELL[0], WELL[1], 380), (T0 + 3.5, 0, 2150, 380), (T_SHORE, 800, 1850, 330)]
+    SHORE = [(T0 + 8.3, 650, 1450, 260), (T0 + 9.8, 420, 1080, 240)]
+ARC_TH0, ARC_TH1 = 50.0, 130.0      # дуга против часовой целиком над водой (v3: 39–141°, шла сквозь кроны)
 T_TURN, TURN_D = T_ARRIVE + 3.0, 0.50          # разворот «на звук»: начало, длительность
 BLINK = tuple(T_TURN + d for d in (0.62, 0.69, 0.73, 0.85))   # затемнение 0→1, держим, 1→0
 T_BACK0, T_BACK1 = T_TURN + 1.40, T_TURN + 1.90  # разворот обратно, к бегу
 T_RUN = T_TURN + 1.60                            # старт бега
-CIRCLE_R = 1800.0                   # радиус круга над лагерем, см (09.12: вид вниз ~45°, «чем больше видно, тем лучше»; 1300 — ~54°)
-CIRCLE_H = 1850.0                   # высота круга над землёй в центре лагеря
+CIRCLE_R = 2000.0                   # радиус дуги над лагерем, см (v4: 20 м — дуга над водой; v3 1800)
+CIRCLE_H = 2200.0                   # высота дуги над землёй в центре лагеря (v4: 22 м, взгляд ~47°; v3 1850)
 EYE, EYE_DUCK = 160.0, 72.0         # высота глаз; пригнуться у входа палатки (щель на 72 см — ±20 см)
 DUCK_LEN = 200.0                    # за сколько см до входа начинает пригибаться
 POV_DIST = 160.0                    # от котелка до глаз (по горизонтали); 110 — смотрел почти отвесно
@@ -215,29 +238,42 @@ def trajectory(ground, pot=POT_DEFAULT):
         return (x, y, ref(x, y) + h)
     # над водой: из юго-восточного угла болота наискосок к северной части нашего берега; сухостой GF_B_snag_016
     # (X 300…680, Y 2030…2280) остаётся справа в ~3 м
-    P = [(t, at(x, y, h), False) for t, x, y, h in WATER]
-    th0, th1 = math.radians(ARC_TH0), math.radians(ARC_TH1)
-    pa = (C[0] + CIRCLE_R * math.cos(th0), C[1] + CIRCLE_R * math.sin(th0))
-    P.append((13.3, (_lerp(WATER[-1][1], pa[0], 0.7), _lerp(WATER[-1][2], pa[1], 0.7), zC + 0.55 * CIRCLE_H), False))
-    # дуга: угловая скорость с почти нуля (после подъёма «краном») до полной и к концу снова падает
-    t0, t1, steps = T_CIRCLE0, T_CIRCLE1, 60
-    w = [_lerp(0.2, 1.0, _smooth((i / steps) * (t1 - t0) / 2.0)) *
-         _lerp(0.45, 1.0, _smooth((steps - i) / steps * (t1 - t0) / 2.0)) for i in range(steps + 1)]
-    acc = [0.0]
-    for i in range(steps):
-        acc.append(acc[-1] + (w[i] + w[i + 1]) / 2)
-    for i in range(0, steps + 1, 3):
-        th = th0 + (th1 - th0) * acc[i] / acc[-1]
-        P.append((t0 + (t1 - t0) * i / steps,
-                  (C[0] + CIRCLE_R * math.cos(th), C[1] + CIRCLE_R * math.sin(th), zC + CIRCLE_H), False))
-    pb = (C[0] + CIRCLE_R * math.cos(th1), C[1] + CIRCLE_R * math.sin(th1))
-    P.append((23.8, (_lerp(pb[0], A[0], 0.5), _lerp(pb[1], A[1], 0.5), zC + 800), False))
+    P = []
+    ux, uy = math.cos(math.radians(OPEN_AZ)), math.sin(math.radians(OPEN_AZ))
+    for t_, back, z_ in OPEN_P:
+        P.append((t_, (WELL[0] - back * ux, WELL[1] - back * uy, z_), False))
+    P.append((OPEN_HIGH[0], (WELL[0], WELL[1], OPEN_HIGH[1]), True))
+    P += [(t, at(x, y, h), t == T0) for t, x, y, h in WATER]       # дно нырка — касательная 0, без «провала» к воде
+    if ARC:
+        th0, th1 = math.radians(ARC_TH0), math.radians(ARC_TH1)
+        pa = (C[0] + CIRCLE_R * math.cos(th0), C[1] + CIRCLE_R * math.sin(th0))
+        P.append((13.3 + SHIFT, (_lerp(WATER[-1][1], pa[0], 0.7), _lerp(WATER[-1][2], pa[1], 0.7), zC + 0.55 * CIRCLE_H), False))
+        # дуга: угловая скорость с почти нуля (после подъёма «краном») до полной и к концу снова падает
+        t0, t1, steps = T_CIRCLE0, T_CIRCLE1, 60
+        w = [_lerp(0.2, 1.0, _smooth((i / steps) * (t1 - t0) / 2.0)) *
+             _lerp(0.45, 1.0, _smooth((steps - i) / steps * (t1 - t0) / 2.0)) for i in range(steps + 1)]
+        acc = [0.0]
+        for i in range(steps):
+            acc.append(acc[-1] + (w[i] + w[i + 1]) / 2)
+        for i in range(0, steps + 1, 3):
+            th = th0 + (th1 - th0) * acc[i] / acc[-1]
+            P.append((t0 + (t1 - t0) * i / steps,
+                      (C[0] + CIRCLE_R * math.cos(th), C[1] + CIRCLE_R * math.sin(th), zC + CIRCLE_H), False))
+        pb = (C[0] + CIRCLE_R * math.cos(th1), C[1] + CIRCLE_R * math.sin(th1))
+        P.append((23.8 + SHIFT, (_lerp(pb[0], A[0], 0.5), _lerp(pb[1], A[1], 0.5), zC + 800), False))
+    else:
+        for t_, x_, y_, h_ in SHORE:
+            P.append((t_, at(x_, y_, h_), False))
     P.append((T_APPROACH, (A[0], A[1], ground(*A) + 230), False))
     P.append((T_ARRIVE, (V[0], V[1], zV), True))
     # цели взгляда
-    L = [(0.0, tgt_c, False), (12.5, tgt_c, False), (T_CIRCLE0, (C[0], C[1], zC + 40), False),
-         (T_CIRCLE1, (C[0], C[1], zC + 40), False), (23.8, (C[0], C[1], zC + 20), False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
-         (T_ARRIVE, pot, True)]
+    if ARC:
+        L = [(T0, tgt_c, False), (12.5 + SHIFT, tgt_c, False), (T_CIRCLE0, (C[0], C[1], zC + 40), False),
+             (T_CIRCLE1, (C[0], C[1], zC + 40), False), (23.8 + SHIFT, (C[0], C[1], zC + 20), False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
+             (T_ARRIVE, pot, True)]
+    else:
+        L = [(T0, tgt_c, False), (T_SHORE, tgt_c, False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
+             (T_ARRIVE, pot, True)]
 
     run, run_gz, s_door, s_end = _run_path(ground)
     # профиль скорости бега: разгон 0,6 с, бег, к проёму — сбросить до RUN_V_DOOR
@@ -286,12 +322,25 @@ def trajectory(ground, pot=POT_DEFAULT):
     t_b1_yaw = run_yaw(T_BACK1)
 
     frames, prev_yaw, phase = [], None, 0.0
+    open_keys = None
     nf = int(round(t_end * FPS))
     for f in range(nf + 1):
         t = f / FPS
         roll = 0.0
         fade = 0.0
-        if t <= T_ARRIVE:                                   # пролёт
+        if t < T0:                                          # начало: над лесом и нырок
+            p = _hermite(P, t)
+            if open_keys is None:
+                pT = _hermite(P, T0)
+                yT, pT_ = _look(pT, _hermite(L, T0))
+                while yT < OPEN_L[-1][1]:
+                    yT += 360.0
+                open_keys = ([(k[0], (k[1], k[2], 0.0), False) for k in OPEN_L] +
+                             [(T0, (yT, pT_, 0.0), False)])
+            yaw, pitch, _ = _hermite(open_keys, t)
+            focus = 100000.0
+            x, y, z = p
+        elif t <= T_ARRIVE:                                 # пролёт
             p = _hermite(P, t)
             yaw, pitch = _look(p, _hermite(L, t))
             focus = math.dist(p, _hermite(L, t))

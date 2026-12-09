@@ -2,10 +2,12 @@
 # Земля — по вершинам того же меша, что gen_far_ground.py (линейная интерполяция). Пойма и вода — по той же маске.
 # Выход: far_forest.json {меш: [[x, y, z, yaw, scale], ...]} в см, координаты Unreal (= координатам генератора:
 # актор Far_Ground стоит с масштабом Y −1, потому что импорт OBJ зеркалит Y).
-# Запуск: python3 gen_far_forest.py <папка_выхода>
+# Запуск: python3 gen_far_forest.py <папка_выхода> [ring4]
+#   ring4 — дальнее кольцо 3–6 км (шаг 13 → 24 м, к 6 км сходит на нет) → far_forest4.json
 import json, math, os, sys
 import numpy as np
 
+RING4 = len(sys.argv) > 2 and sys.argv[2] == 'ring4'
 sys.argv = sys.argv[:2]
 OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
 import gen_far_ground as G
@@ -14,6 +16,11 @@ R_MAX = 3000.0          # м — дальше лес даёт материал �
 INNER = 68.0            # м — участок (существующий лес до ±66 м)
 S0, S1 = 6.0, 11.0      # шаг у участка и к R_MAX
 SEED = 11
+R_MIN = 0.0
+TAPER = None            # (от, до) м — плотность сходит на нет
+NAME = 'far_forest.json'
+if RING4:
+    R_MIN, R_MAX, S0, S1, SEED, TAPER, NAME = 3000.0, 6000.0, 13.0, 24.0, 12, (4500.0, 6000.0), 'far_forest4.json'
 # (меш, доля, масштаб от, до)
 MIX = [('Spruce_A', 0.27, 0.95, 1.30), ('Spruce_B', 0.23, 1.00, 1.35), ('Spruce_C', 0.07, 0.9, 1.2),
        ('Pine_B', 0.17, 0.95, 1.25), ('Pine_A', 0.14, 0.95, 1.20), ('Pine_C', 0.04, 0.9, 1.2),
@@ -23,7 +30,7 @@ MIX = [('Spruce_A', 0.27, 0.95, 1.30), ('Spruce_B', 0.23, 1.00, 1.35), ('Spruce_
 def main():
     rng = np.random.default_rng(SEED)
     X, Y, Z, H, d = G.build()
-    keep = np.hypot(X, Y) < R_MAX + 600
+    keep = (np.hypot(X, Y) < R_MAX + 600) & (np.hypot(X, Y) > R_MIN - 600)
     from scipy.interpolate import LinearNDInterpolator
     interp = LinearNDInterpolator(np.stack([X[keep], Y[keep]], -1), Z[keep])
     # кандидаты: сетка с шагом S0 и случайным сдвигом; оставить с вероятностью (S0/s(r))²
@@ -33,10 +40,12 @@ def main():
     PY = PY.ravel() + rng.uniform(-0.45, 0.45, PY.size) * S0
     r = np.hypot(PX, PY)
     cheb = np.maximum(np.abs(PX), np.abs(PY))
-    m = (r < R_MAX) & (cheb > INNER)
+    m = (r < R_MAX) & (r >= R_MIN) & (cheb > INNER)
     PX, PY, r = PX[m], PY[m], r[m]
-    s = S0 + (S1 - S0) * G.smooth(500.0, R_MAX, r)
+    s = S0 + (S1 - S0) * G.smooth(max(500.0, R_MIN), R_MAX, r)
     p = (S0 / s) ** 2
+    if TAPER:
+        p = p * (1 - G.smooth(TAPER[0], TAPER[1], r))
     # пойма и вода: деревьев нет (край поймы — редко)
     a = np.abs(G.river_dist(PX, PY)); hw = G.river_w(PY) / 2
     fp = hw + 110.0 + 60.0 * np.sin(2 * np.pi * PY / 3300.0)
@@ -74,7 +83,7 @@ def main():
         arr = np.stack([PX[sel] * 100, PY[sel] * 100, z * 100, yaw, sc], -1)
         out.setdefault(mesh, []).extend(np.round(arr, 2).tolist())
     os.makedirs(OUT, exist_ok=True)
-    json.dump(out, open(os.path.join(OUT, 'far_forest.json'), 'w'))
+    json.dump(out, open(os.path.join(OUT, NAME), 'w'))
     print({k: len(v) for k, v in out.items()}, 'total', sum(len(v) for v in out.values()))
 
 

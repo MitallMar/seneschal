@@ -469,9 +469,9 @@ def far_ground_material():
                noise_function=unreal.NoiseFunction.NOISEFUNCTION_VALUE_ALU)
     MEL.connect_material_expressions(wp, '', n1, 'Position')
     fA = _expr(m, unreal.MaterialExpressionVectorParameter, -600, 250, parameter_name='ForestA',
-               default_value=unreal.LinearColor(0.020, 0.032, 0.018, 1))
+               default_value=unreal.LinearColor(0.009, 0.014, 0.008, 1))
     fB = _expr(m, unreal.MaterialExpressionVectorParameter, -600, 400, parameter_name='ForestB',
-               default_value=unreal.LinearColor(0.045, 0.055, 0.030, 1))
+               default_value=unreal.LinearColor(0.018, 0.024, 0.012, 1))
     fl = _expr(m, unreal.MaterialExpressionLinearInterpolate, -350, 300)
     MEL.connect_material_expressions(fA, '', fl, 'A'); MEL.connect_material_expressions(fB, '', fl, 'B')
     MEL.connect_material_expressions(n1, '', fl, 'Alpha')
@@ -480,7 +480,7 @@ def far_ground_material():
     bc = _expr(m, unreal.MaterialExpressionLinearInterpolate, -150, 200)
     MEL.connect_material_expressions(fl, '', bc, 'A'); MEL.connect_material_expressions(md, '', bc, 'B')
     MEL.connect_material_expressions(ts, 'R', bc, 'Alpha')
-    ro = _expr(m, unreal.MaterialExpressionScalarParameter, -150, 450, parameter_name='Roughness', default_value=0.9)
+    ro = _expr(m, unreal.MaterialExpressionScalarParameter, -150, 450, parameter_name='Roughness', default_value=1.0)
     MEL.connect_material_property(bc, '', unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(ro, '', unreal.MaterialProperty.MP_ROUGHNESS)
     MEL.recompile_material(m)
@@ -618,7 +618,9 @@ SKEL = {
     'Pine_C': '/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_C',
     'Pine_D': '/Game/Megaplant_Library/Tree_Baltic_Pine/Tree_Baltic_Pine_01/Tree_Baltic_Pine_01_D',
 }
-RINGS = [(1, 68.0, 500.0), (2, 500.0, 1500.0), (3, 1500.0, 3000.0)]      # (номер, от м, до м)
+RINGS = [(1, 68.0, 500.0), (2, 500.0, 1500.0), (3, 1500.0, 3000.0), (4, 3000.0, 6000.0)]   # (номер, от м, до м)
+RING_FILE = {4: 'far_forest4.json'}      # кольцо 4 — своя расстановка (gen_far_forest.py … ring4), реже, к 6 км на нет
+RING_SHADOW = {4: False}                 # дальнее кольцо — без теней (виртуальные тени на 3–6 км не видны, а стоят)
 RING_DL = '/Game/Polyana/DataLayers/DL_Far_Forest%d'
 
 
@@ -635,9 +637,15 @@ def _ensure_layer(path, state=unreal.DataLayerRuntimeState.ACTIVATED):
     return inst
 
 
-def far_forest_rings(rings=(1, 2, 3), path=FAR_SRC + '/far_forest.json', shadows=True):
+def far_forest_rings(rings=(1, 2, 3, 4), path=FAR_SRC + '/far_forest.json', shadows=True):
     """Far_Forest_<n> по кольцам RINGS: по компоненту InstancedSkinnedMesh на породу. Старый Far_Forest удаляется."""
-    data = json.load(open(path))
+    cache = {}
+
+    def load(n):
+        f = FAR_SRC + '/' + RING_FILE[n] if n in RING_FILE else path
+        if f not in cache:
+            cache[f] = json.load(open(f))
+        return cache[f]
     acts = _acts()
     eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if 'Far_Forest' in acts:
@@ -660,7 +668,7 @@ def far_forest_rings(rings=(1, 2, 3), path=FAR_SRC + '/far_forest.json', shadows
         root = sds.k2_gather_subobject_data_for_instance(a)[0]
         a0, a1 = (r0 * 100) ** 2, (r1 * 100) ** 2
         tot = 0
-        for mesh, rows in data.items():
+        for mesh, rows in load(n).items():
             sel = [rw for rw in rows if a0 <= rw[0] * rw[0] + rw[1] * rw[1] < a1]
             if not sel:
                 continue
@@ -668,7 +676,7 @@ def far_forest_rings(rings=(1, 2, 3), path=FAR_SRC + '/far_forest.json', shadows
                                                                          new_class=unreal.InstancedSkinnedMeshComponent))
             c = BFL.get_object(BFL.get_data(h))
             c.set_skinned_asset_and_update(unreal.load_asset(SKEL[mesh]))
-            c.set_editor_property('cast_shadow', shadows)
+            c.set_editor_property('cast_shadow', shadows and RING_SHADOW.get(n, True))
             c.set_editor_property('visible_in_ray_tracing', False)
             c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
             tr = [unreal.Transform(location=unreal.Vector(x, y, z), rotation=unreal.Rotator(roll=0, pitch=0, yaw=yw),
@@ -684,7 +692,7 @@ def far_forest_rings(rings=(1, 2, 3), path=FAR_SRC + '/far_forest.json', shadows
     return out
 
 
-def far(on=True, rings=(1, 2, 3), ground=True):
+def far(on=True, rings=(1, 2, 3, 4), ground=True):
     """Включить/выключить дальний фон: слой DL_Far (земля, река, гора) и кольца леса DL_Far_Forest<n>.
     Меняет и видимость в редакторе, и состояние для рендера (MRQ берёт initial_runtime_state)."""
     dls = unreal.get_editor_subsystem(unreal.DataLayerEditorSubsystem)
