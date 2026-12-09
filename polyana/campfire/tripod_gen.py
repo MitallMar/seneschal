@@ -1,6 +1,8 @@
 # Полянка — тренога над костром: три жерди, обвязка верёвкой у вершины, цепь с крюком (08.12.2026).
 # Запуск: blender -b --factory-startup --python tripod_gen.py
 # Выход: C:\Polyana\Export\Campfire\SM_Tripod.obj (+ .mtl), три материала: Wood, Rope, Iron.
+# 09.12.2026: ещё части для физики — SM_TripodFrame (без цепи, с кольцом), SM_ChainSeg (4 звена), SM_ChainSegHook (4 звена + крюк);
+# у отрезков начало координат в точке подвеса. Сборка и шарниры — unreal-scripts/pot_rig.py.
 # Метры в Blender → OBJ ×100 (см). Импорт OBJ в Unreal зеркалит X — пишем X = −X и обратный обход граней.
 import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix
@@ -70,10 +72,10 @@ def torus(bm, center, normal, R, r, seg=24, sides=8, mat=1, stretch=1.0):
                 lp[uvl].uv = (uu / seg * 2 * math.pi * R / 0.05, vv / sides)
 
 
-def build():
-    bpy.ops.wm.read_homefile(use_empty=True)
-    bm = bmesh.new()
-    legs = []
+def frame(bm, chain=True):
+    """Жерди и обвязка; chain=True — старая цепь с крюком одним мешем (SM_Tripod)."""
+    global rnd
+    rnd = random.Random(7)
     for k in range(3):
         ang = math.radians(90 + 120 * k + rnd.uniform(-8, 8))
         foot = Vector((LEG_R * math.cos(ang), LEG_R * math.sin(ang), -0.06))    # чуть вбиты в землю
@@ -81,41 +83,96 @@ def build():
         top = APEX + d * rnd.uniform(0.18, 0.26)                                  # концы торчат над связкой
         off = Vector((math.cos(ang + 1.6), math.sin(ang + 1.6), 0)) * 0.018      # жерди не в одной точке
         pole(bm, foot, top + off, rnd.uniform(0.026, 0.032), rnd.uniform(0.018, 0.022), mat=0)
-        legs.append((foot, d))
     # обвязка: витки верёвки вокруг связки в разных плоскостях
     for k in range(9):
         n = Vector((math.cos(k * 0.7), math.sin(k * 0.7), 0.6 + 0.15 * math.sin(k))).normalized()
         torus(bm, APEX + Vector((0, 0, -0.03 + 0.012 * k)), n, 0.045 + 0.004 * (k % 3), 0.0045, mat=1, stretch=1.25)
+    if not chain:
+        return
     # цепь от связки вниз: звенья по 4 см, через одно повёрнуты на 90°
     z = APEX.z - 0.06; i = 0
     while z > HOOK_Z + 0.08:
         n = Vector((1, 0, 0)) if i % 2 == 0 else Vector((0, 1, 0))
         torus(bm, Vector((0, 0, z)), n, 0.016, 0.0032, seg=16, sides=6, mat=2, stretch=1.6)
         z -= 0.038; i += 1
-    # крюк: дуга-полукольцо
-    uvl = bm.loops.layers.uv.verify()
-    pts = [Vector((0.0, 0.0, z + 0.02))] + [Vector((0.03 * math.sin(t), 0.0, z - 0.03 + 0.03 * math.cos(t))) for t in [k * math.pi / 8 for k in range(0, 13)]]
+    hook(bm, z + 0.038, 0.0)
+
+
+def hook(bm, zl, oz):
+    """Крюк: дуга-полукольцо под звеном с центром zl; oz — сдвиг начала координат меша."""
+    z = zl - 0.038
+    pts = [Vector((0.0, 0.0, z + 0.02 - oz))] + [Vector((0.03 * math.sin(t), 0.0, z - 0.03 + 0.03 * math.cos(t) - oz))
+                                                  for t in [k * math.pi / 8 for k in range(0, 13)]]
     for p, q in zip(pts[:-1], pts[1:]):
         pole(bm, p, q, 0.0045, 0.0045, seg=6, rings=1, wob=0.0, mat=2)
-    me = bpy.data.meshes.new('SM_Tripod')
+
+
+# Цепь для физики (09.12.2026): 20 звеньев, отрезки по CH_K звеньев на шарнирах.
+# Первое звено висит в кольце под обвязкой; низ крюка там же, где у SM_Tripod (0,632 м до оси проволоки).
+CH_STEP, CH_N, CH_K = 0.038, 20, 4
+CH_TOP = APEX.z - 0.098                  # центр первого звена
+JOINT_UP = 0.019                         # шарнир — середина между центрами соседних звеньев
+
+
+def link_z(i):
+    return CH_TOP - CH_STEP * i
+
+
+def seg_origin(s):
+    """Начало координат отрезка s (м) — точка подвеса над его первым звеном."""
+    return link_z(s * CH_K) + JOINT_UP
+
+
+def chain_links(bm, i0, i1, oz):
+    for i in range(i0, i1):
+        n = Vector((1, 0, 0)) if i % 2 == 0 else Vector((0, 1, 0))
+        torus(bm, Vector((0, 0, link_z(i) - oz)), n, 0.016, 0.0032, seg=16, sides=6, mat=2, stretch=1.6)
+
+
+def export(name, bm, mats):
+    bpy.ops.wm.read_homefile(use_empty=True)
+    me = bpy.data.meshes.new(name)
+    if len(mats) == 1:                   # отрезки цепи: один слот Iron (иначе индекс 2 без материала)
+        for f in bm.faces:
+            f.material_index = 0
     bm.to_mesh(me); bm.free()
-    for nm in ('Wood', 'Rope', 'Iron'):
+    for nm in mats:
         me.materials.append(bpy.data.materials.new(nm))
     # зеркало X под импорт Unreal
     for v in me.vertices:
         v.co.x = -v.co.x
     me.flip_normals()
-    ob = bpy.data.objects.new('SM_Tripod', me)
+    ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
     os.makedirs(OUT, exist_ok=True)
     for o in bpy.context.scene.objects:
         o.select_set(o == ob)
     bpy.context.view_layer.objects.active = ob
-    path = os.path.join(OUT, 'SM_Tripod.obj')
+    path = os.path.join(OUT, name + '.obj')
     bpy.ops.wm.obj_export(filepath=path, export_selected_objects=True, global_scale=100.0,
                           forward_axis='NEGATIVE_Y', up_axis='Z', export_normals=True, export_uv=True,
                           export_materials=True, export_triangulated_mesh=True, export_object_groups=False)
-    print('TRIPOD_DONE', len(me.vertices), 'verts', len(me.polygons), 'faces', path)
+    print('TRIPOD_DONE', name, len(me.vertices), 'verts', len(me.polygons), 'faces', path)
 
 
-build()
+def build():
+    """SM_Tripod (цепь и крюк одним мешем) и части для физики: SM_TripodFrame, SM_ChainSeg, SM_ChainSegHook."""
+    bm = bmesh.new(); frame(bm, chain=True)
+    export('SM_Tripod', bm, ('Wood', 'Rope', 'Iron'))
+    # рама без цепи + кольцо под обвязкой, на котором висит первое звено (плоскость YZ, поперёк звена)
+    bm = bmesh.new(); frame(bm, chain=False)
+    ring_c = CH_TOP + 0.0256 - 0.0064 + 0.02
+    torus(bm, Vector((0, 0, ring_c)), Vector((0, 1, 0)), 0.02, 0.0034, seg=20, sides=6, mat=2)
+    export('SM_TripodFrame', bm, ('Wood', 'Rope', 'Iron'))
+    # отрезок цепи: начало координат в точке подвеса
+    bm = bmesh.new(); chain_links(bm, 0, CH_K, seg_origin(0))
+    export('SM_ChainSeg', bm, ('Iron',))
+    last = CH_N // CH_K - 1
+    bm = bmesh.new(); chain_links(bm, last * CH_K, CH_N, seg_origin(last)); hook(bm, link_z(CH_N - 1), seg_origin(last))
+    export('SM_ChainSegHook', bm, ('Iron',))
+    print('CHAIN', 'segments', CH_N // CH_K, 'origins_m', [round(seg_origin(s), 4) for s in range(CH_N // CH_K)],
+          'hook_inner_m', round(link_z(CH_N - 1) - 0.038 - 0.06 + 0.0045, 4), 'ring_c', round(ring_c, 4))
+
+
+if __name__ == '__main__' or os.environ.get('TRIPOD_RUN', '1') == '1':
+    build()

@@ -16,8 +16,8 @@
 #               Grid3D_Gas_MaterialControls.Temperature Range 0.15,1.6; Grid3D_VorticityConfinementForce.VorticityMult 1.5.
 #   Подбор жара: 0.18 — едва тлеет, 0.30 — до дна котелка, тонкий язык над краем, 0.40 — столб сквозь котелок, 0.5 — белая струя.
 #   Пламя проходит сквозь котелок: столкновения Fluids с котелком не заработали (см. документ проекта).
-#   Столкновения: Fire_Pot — BlockAll; Fire_Pit, Fire_Tripod, Fire_Pot_Handle, Fire_Logs, Fire_Coals — NoCollision
-#               (их выпуклые оболочки сплошные и гасят огонь).
+#   Столкновения: Fire_Pit, Fire_Logs, Fire_Coals — NoCollision (их выпуклые оболочки сплошные и гасят огонь).
+#   С 09.12 тренога, цепь и котелок — подвеска с физикой pot_rig.py (Pot_*, котелок Pot_Body с меткой collider).
 #   Fire_Light: z −12, 0.8 кд, радиус источника 15 см. Свет сцены сейчас дневной: light('sunset') — вернуть закат.
 import math
 import os

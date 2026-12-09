@@ -78,12 +78,10 @@ def campfire():
     x, y = FIRE_XY
     z = ground_z(x, y)
     M3 = '/Game/Fab/Megascans/3D'
-    pot = f'{M3}/Old_Metal_Pot_ufljdc2fa/High/ufljdc2fa_tier_1/StaticMeshes/ufljdc2fa_LOD0_TIER1_000'
-    handle = f'{M3}/Old_Metal_Pot_ufljdc2fa/High/ufljdc2fa_tier_1/StaticMeshes/ufljdc2fa_LOD0_TIER1_001'
     _spawn(f'{M3}/Campfire_uenpfeifa/High/uenpfeifa_tier_1/StaticMeshes/uenpfeifa_tier_1', (x, y, z), (0, 0, 30), 'Fire_Pit', FOLDER_FIRE)
-    _spawn('/Game/Polyana/Props/Campfire/SM_Tripod', (x, y, z), (0, 0, 20), 'Fire_Tripod', FOLDER_FIRE)
-    _spawn(pot, (x, y, z + 30), (0, 0, 0), 'Fire_Pot', FOLDER_FIRE)
-    _spawn(handle, (x, y + 7, z + 38), (90, 0, 0), 'Fire_Pot_Handle', FOLDER_FIRE)
+    # 09.12: тренога, цепь, крюк, котелок с дужкой — подвеска с физикой (pot_rig.py, акторы Pot_*)
+    import pot_rig
+    pot_rig.build((x, y, z), yaw=20.0, folder=FOLDER_FIRE)
     _spawn('/Game/Polyana/Props/Campfire/SM_FireLogs', (x, y, z + 4), (0, 0, 0), 'Fire_Logs', FOLDER_FIRE)
     _spawn('/Game/Polyana/Props/Campfire/SM_Coals', (x, y, z + 2), (0, 0, 0), 'Fire_Coals', FOLDER_FIRE)
     fx = _spawn('/Game/Polyana/FX/NS_Campfire_Fluid', (x, y, z + 4), (0, 0, 0), 'Fire_Fluid', FOLDER_FIRE)
