@@ -69,7 +69,7 @@ def main():
     path *= 0.35 + 0.65 * worn
     path *= 0.85 + 0.15 * nz(0.5, 5)
     dappr = seg_dist_poly(X, Y, plan['approach'])
-    path = np.maximum(path, 0.3 * sm((0.3 - dappr) / 0.35) * (0.6 + 0.4 * nz(1.2, 6)))
+    path = np.maximum(path, 0.15 * sm((0.25 - dappr) / 0.3) * (0.6 + 0.4 * nz(1.2, 6)))   # 09.12г: тропка подхода почти заросла (0,3 → 0,15)
     path = np.clip(path, 0, 1) * (1 - under)
 
     # --- мох: подножия деревьев, сырая полоса к болоту, пятна в лесу, у валуна; меньше на сухой стоянке ---
@@ -87,7 +87,7 @@ def main():
     moss_tree *= 0.7 + 0.3 * nz(0.9, 7)
     damp = sm((Y - (sy - 10.0)) / 4.0) * (1 - under) * sm((nz(2.2, 17) + 0.45) / 0.6)
     forest = 1 - clearing_mask(X, Y, 0.05)
-    patches = sm((nz(4.5, 8) + 0.35 * nz(1.1, 14) + 0.05) / 0.3) * (0.55 + 0.45 * forest)
+    patches = sm((nz(4.5, 8) + 0.35 * nz(1.1, 14) + 0.2) / 0.3) * (0.55 + 0.45 * forest)   # 09.12г: пятна мха шире (+0,05 → +0,2)
     b = P.BOULDER
     near_b = sm(1 - np.hypot(X - b['x'], Y - b['y']) / (b['r'] * 2.2))
     logs = np.zeros_like(X)
@@ -104,7 +104,9 @@ def main():
             if box.any():
                 near_r[box] = np.maximum(near_r[box], sm(1 - (np.hypot(dx[box], dy[box]) - o['r'] * 0.8) / 1.0))
         near_r *= 0.75 + 0.25 * nz(0.6, 18)
-    moss = np.maximum.reduce([moss_tree, damp * 0.8, patches * 0.75, near_b * 0.9, logs * 0.8, near_r * 0.85])
+    moss = np.maximum.reduce([moss_tree, damp * 0.8, patches * 0.85, near_b * 0.9, logs * 0.8, near_r * 0.85])
+    # 09.12г: моховой ковёр по всему лесу (основа 0,3–0,6 с пятнами), чтобы между растениями не было голых бурых полос
+    moss = np.maximum(moss, forest * np.clip(0.45 + 0.2 * nz(2.0, 19) + 0.1 * nz(0.6, 20), 0, 1))
     # 09.12в: мох по всей стоянке (стоянка на одну ночь), меньше только на протоптанном и примятом
     ZD = TZ.zones(X, Y, TZ.load(OUT))
     moss *= (1 - 0.9 * ZD['bare']) * (1 - 0.35 * ZD['pressed'])

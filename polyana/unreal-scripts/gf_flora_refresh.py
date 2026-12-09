@@ -8,7 +8,7 @@
 #              у PCG_GF_Cover is_component_partitioned): box=(xmin, ymin, xmax, ymax) в см — пересеять только ячейки,
 #              которые его задевают (стоянка — 4 ячейки, секунды); box=None — весь лес (~1 мин на переднем плане).
 #              Окно Unreal держать на переднем плане: в фоне редактор делает 1,5–3 кадра/с, и PCG почти стоит.
-#              Повторно не вызывать, пока идёт: новый вызов отменяет идущую генерацию.
+#              Повторно не вызывать, пока идёт: новый вызов отменяет идущую генерацию. Весь лес: ~50 с, 153 тыс. экземпляров (09.12г).
 # cells(box) — список (ячейка, локальный PCG-компонент); count(box) — число экземпляров в ячейках.
 # Между textures() и pcg() — Build Mesh Partitions (AgentNativeTools.ExecuteMenuEntry, меню LevelEditor.MainMenu.Build).
 import unreal
@@ -93,8 +93,9 @@ def count(box=None):
 
 def pcg(box=None):
     if box is None:
+        # с разбиением на ячейки cleanup_local(True) + generate_local(True) в одном вызове не работает: очистка удаляет
+        # локальные компоненты ячеек, и генерация тихо не запускается (09.12). Принудительная генерация сама заменяет старое.
         c = _actor(COVER).get_component_by_class(unreal.PCGComponent)
-        c.cleanup_local(True)
         c.generate_local(True)
         return 'started: whole cover'
     cs = cells(box)
