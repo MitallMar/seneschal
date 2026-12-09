@@ -139,11 +139,12 @@ place('body_heartbeat_21s', 40.55, src=0.3, dur=1.6, level=-16, norm='peak', fad
 place('foley_jacket_rustle_23s', 41.4, src=4.1, dur=0.55, level=-22, norm='peak', fade_in=0.02, fade_out=0.2)
 place('body_inhale_3s', 41.05, src=0.6, dur=0.9, level=-19, norm='peak', fade_in=0.05, fade_out=0.2)
 # Бег: удары стоп по подстилке — по фазе качания камеры
-STEPS = [(41.90, -19), (42.30, -15), (42.67, -15), (43.03, -16), (43.40, -16), (43.87, -18)]
+STEPS = [(41.90, -17), (42.30, -13), (42.67, -13), (43.03, -14), (43.40, -14), (43.87, -16)]   # (20:30) +2 дБ
 STEP_SRC = [2.1, 2.5, 2.9, 3.3, 3.6, 4.0]
 for (ts, lv), s in zip(STEPS, STEP_SRC):
     place('steps_run_forest_path_1m04', ts - 0.04, src=s - 0.04, dur=0.32, level=lv, norm='peak', fade_in=0.005, fade_out=0.12)
-place('body_breath_fast_11s', 41.85, src=0.3, dur=2.4, level=-30, fade_in=0.2, fade_out=0.5)
+# (20:30) частое дыхание позже и тише: герой только поднялся — запыхаться не успел
+place('body_breath_fast_11s', 42.6, src=0.3, dur=1.9, level=-20, norm='peak', fade_in=0.8, fade_out=0.5)
 # Проём палатки: плечом по пологу; внутри — мягкие шаги, уже в затемнении
 place('fx_canvas_tent_1s', 43.70, src=0.0, dur=1.38, level=-15, norm='peak', fade_in=0.01, fade_out=0.4)
 place('steps_carpet_37s', 44.37 - 0.04, src=5.15 - 0.04, dur=0.35, level=-24, norm='peak', fade_in=0.005, fade_out=0.15)
