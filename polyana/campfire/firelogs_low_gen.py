@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-SRC_R = 15.0          # радиус (см) зоны, из которой идёт огонь
+SRC_R = float(os.environ.get('SRC_R', 7.5))   # радиус (см) зоны, из которой идёт огонь (09.12: 15 → 7,5 — пламя вдвое уже)
 
 
 def _basis(d):
@@ -101,7 +101,10 @@ def build(out):
         twig = seed >= 200
         vis.log(a, b, r, seed, char_in=0.15 if twig else 0.3, seg=12 if twig else 20)
         if twig:
-            src.log(a, b, r, seed, seg=10, rings=12, char_in=0.15)
+            # участок сучка ближе SRC_R к центру (по горизонтали)
+            ts = [t for t in np.linspace(0, 1, 201) if math.hypot(*(a + (b - a) * t)[:2]) < SRC_R]
+            if ts:
+                src.log(a, b, r, seed, t0=ts[0], t1=ts[-1], seg=10, rings=8, char_in=0.15)
         else:
             # участок полена ближе SRC_R к центру
             da = math.hypot(a[0], a[1]); db = math.hypot(b[0], b[1])

@@ -4,16 +4,20 @@
 # go(tag, heat=None) — сохранить уровень и систему, отрендерить (прогрев 150 кадров, 45 кадров), кадр в _preview.
 # last(tag) — скопировать последний кадр рендера в C:/Polyana/Export/_preview/fire_<tag>.png.
 #
-# Рабочие значения костра под котелок (09.12.2026, кадр v1f; рендер — всегда с нуля, прогрев 150 кадров):
-#   Fire_Fluid: (-4, 484, -56.4) — на 35 см НИЖЕ земли: жар в симуляцию попадает на ~35 см выше источника
-#               (причина не найдена — подозрение на Local Pivot сетки (0,0,0.5)); WorldSpaceSize 90×90×200;
-#               User.FireHeat 0.26; источник SM_FireSourceLow.
+# Рабочие значения костра под котелок (09.12.2026, кадр src4, днём; рендер — всегда с нуля, прогрев 150 кадров):
+#   ГЛАВНОЕ: источник огня задаётся в САМОЙ системе — у интерфейса User.StaticMesh
+#   (NS_Campfire_Fluid:NiagaraDataInterfaceStaticMesh_0) default_mesh = SM_FireSourceLow. Подмена на акторе через
+#   NiagaraFunctionLibrary.override_system_user_variable_static_mesh НЕ сохраняется: после загрузки уровня и в рендере
+#   огонь шёл из меша шаблона /NiagaraFluids/Meshes/FireSourceMesh (100×104×79 см) — отсюда «пламя над котелком»,
+#   «смещение на 35 см» и диаметр 70 см.
+#   Fire_Fluid: (-4, 484, -21.4) — на земле; WorldSpaceSize 90×90×150; User.FireHeat 0.36, User.FireRadius 1.0.
 #   Система (SetNiagaraParameter, Constants.Grid3D_Gas_Master_Emitter.*):
-#               Grid3D_Advect_FluidAttribute.Dissipation Rate Temperature 3.5, Subtraction Amount Temperature 0.25,
-#               Grid3D_Gas_MaterialControls.Temperature Range 0.15,1.4.
-#   Столкновения: Fire_Pot — BlockAll (пламя обтекает котелок); Fire_Pit, Fire_Tripod, Fire_Pot_Handle, Fire_Logs,
-#               Fire_Coals — NoCollision (их выпуклые оболочки сплошные и гасят огонь).
-#   Fire_Light: z −12, 0.8 кд, радиус источника 15 см.
+#               Grid3D_Advect_FluidAttribute.Dissipation Rate Temperature 2.0, Subtraction Amount Temperature 0.25,
+#               Grid3D_Gas_MaterialControls.Temperature Range 0.15,1.6; Grid3D_VorticityConfinementForce.VorticityMult 1.5.
+#   Подбор жара при этом источнике: 0.18 — едва тлеет, 0.30 — язык до дна, 0.36 — облизывает котелок, 0.5 — белая струя.
+#   Столкновения: Fire_Pot — BlockAll; Fire_Pit, Fire_Tripod, Fire_Pot_Handle, Fire_Logs, Fire_Coals — NoCollision
+#               (их выпуклые оболочки сплошные и гасят огонь).
+#   Fire_Light: z −12, 0.8 кд, радиус источника 15 см. Свет сцены сейчас дневной: light('sunset') — вернуть закат.
 import math
 import os
 import shutil
@@ -67,6 +71,29 @@ def shot(dist=165.0, az=200.0, h=38.0, focal=32.0):
     cs = cut.add_section(); cs.set_range(0, FRAMES); cs.set_camera_binding_id(seq.get_binding_id(b))
     lib.save_loaded_asset(seq, False)
     return str(p)
+
+
+LIGHT = {
+    # день — из Saved/Scripts/_day_backup.json (до заката 08.12); закат — gf_camp_scene.sunset()
+    'day': dict(pitch=-40.0, yaw=110.0, lux=10.0, kelvin=5800.0, sky=1.0, fog=0.006),
+    'sunset': dict(pitch=-2.5, yaw=110.0, lux=4.0, kelvin=3800.0, sky=0.6, fog=0.03),
+}
+
+
+def light(mode):
+    v = LIGHT[mode]
+    for a in unreal.EditorLevelLibrary.get_all_level_actors():
+        n = a.get_class().get_name()
+        if n == 'DirectionalLight':
+            a.modify()
+            a.set_actor_rotation(unreal.Rotator(roll=0, pitch=v['pitch'], yaw=v['yaw']), False)
+            lc = a.get_component_by_class(unreal.DirectionalLightComponent)
+            lc.set_intensity(v['lux'])
+            lc.set_editor_property('use_temperature', True); lc.set_editor_property('temperature', v['kelvin'])
+        elif n == 'SkyLight':
+            a.modify(); a.get_component_by_class(unreal.SkyLightComponent).set_intensity(v['sky'])
+        elif n == 'ExponentialHeightFog':
+            a.modify(); a.get_component_by_class(unreal.ExponentialHeightFogComponent).set_editor_property('fog_density', v['fog'])
 
 
 def heat(x):
