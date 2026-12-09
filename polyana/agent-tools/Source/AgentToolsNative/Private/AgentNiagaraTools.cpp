@@ -20,6 +20,8 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "UObject/UObjectIterator.h"
+#include "UObject/UObjectHash.h"
+#include "NiagaraDataInterface.h"
 
 namespace AgentNiagaraTools
 {
@@ -311,5 +313,125 @@ FString UAgentNativeTools::SetNiagaraParameter(const FString& SystemPath, const 
     Out->SetStringField(TEXT("type"), TypeName);
     Out->SetNumberField(TEXT("scripts_changed"), Changed);
     Out->SetBoolField(TEXT("compiled"), bCompile);
+    return ToJson(Out);
+}
+
+// ---- Data interfaces inside a system package (09.12.2026) ----------------------------------------------------------
+// Module inputs of DI type live as objects in the system package: the editor graph copy (source of truth) and compiled
+// copies in the scripts. Both are edited, then the system recompiles from the graph.
+
+namespace AgentNiagaraTools
+{
+    static void CollectInterfaces(UNiagaraSystem* System, const FString& ClassFilter, TArray<UNiagaraDataInterface*>& Out)
+    {
+        TArray<UObject*> Objects;
+        GetObjectsWithPackage(System->GetOutermost(), Objects, true);
+        for (UObject* Obj : Objects)
+        {
+            UNiagaraDataInterface* DI = Cast<UNiagaraDataInterface>(Obj);
+            if (!DI || DI->HasAnyFlags(RF_ClassDefaultObject))
+            {
+                continue;
+            }
+            if (!ClassFilter.IsEmpty() && !DI->GetClass()->GetName().Contains(ClassFilter))
+            {
+                continue;
+            }
+            Out.Add(DI);
+        }
+    }
+
+    static FString PropertyText(UObject* Obj, FProperty* Prop)
+    {
+        FString Text;
+        Prop->ExportTextItem_Direct(Text, Prop->ContainerPtrToValuePtr<void>(Obj), nullptr, Obj, PPF_None);
+        return Text;
+    }
+}
+
+FString UAgentNativeTools::ListNiagaraDataInterfaces(const FString& SystemPath, const FString& ClassFilter)
+{
+    using namespace AgentNiagaraTools;
+    UNiagaraSystem* System = LoadSystem(SystemPath);
+    if (!System)
+    {
+        return Fail(TEXT("system not found: ") + SystemPath);
+    }
+    TArray<UNiagaraDataInterface*> Interfaces;
+    CollectInterfaces(System, ClassFilter, Interfaces);
+    TArray<TSharedPtr<FJsonValue>> Items;
+    for (UNiagaraDataInterface* DI : Interfaces)
+    {
+        TSharedRef<FJsonObject> Item = MakeShared<FJsonObject>();
+        Item->SetStringField(TEXT("path"), DI->GetPathName());
+        Item->SetStringField(TEXT("class"), DI->GetClass()->GetName());
+        TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+        for (TFieldIterator<FProperty> It(DI->GetClass()); It; ++It)
+        {
+            FProperty* Prop = *It;
+            if (!Prop->HasAnyPropertyFlags(CPF_Edit) || Prop->GetOwnerClass() == UObject::StaticClass())
+            {
+                continue;
+            }
+            FString Text = PropertyText(DI, Prop);
+            if (Text.Len() > 300)
+            {
+                Text = Text.Left(300) + TEXT("...");
+            }
+            Props->SetStringField(Prop->GetName(), Text);
+        }
+        Item->SetObjectField(TEXT("properties"), Props);
+        Items.Add(MakeShared<FJsonValueObject>(Item));
+    }
+    TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();
+    Out->SetBoolField(TEXT("ok"), true);
+    Out->SetNumberField(TEXT("count"), Items.Num());
+    Out->SetArrayField(TEXT("interfaces"), Items);
+    return ToJson(Out);
+}
+
+FString UAgentNativeTools::SetNiagaraDataInterfaceProperty(const FString& SystemPath, const FString& ClassFilter, const FString& PropertyName, const FString& Value)
+{
+    using namespace AgentNiagaraTools;
+    UNiagaraSystem* System = LoadSystem(SystemPath);
+    if (!System)
+    {
+        return Fail(TEXT("system not found: ") + SystemPath);
+    }
+    TArray<UNiagaraDataInterface*> Interfaces;
+    CollectInterfaces(System, ClassFilter, Interfaces);
+    if (Interfaces.Num() == 0)
+    {
+        return Fail(TEXT("no data interfaces of class: ") + ClassFilter);
+    }
+    System->Modify();
+    int32 Changed = 0;
+    FString Stored;
+    for (UNiagaraDataInterface* DI : Interfaces)
+    {
+        FProperty* Prop = DI->GetClass()->FindPropertyByName(FName(*PropertyName));
+        if (!Prop)
+        {
+            return Fail(FString::Printf(TEXT("property %s not found on %s (use ListNiagaraDataInterfaces)"), *PropertyName, *DI->GetClass()->GetName()));
+        }
+        DI->Modify();
+        DI->PreEditChange(Prop);
+        if (!Prop->ImportText_Direct(*Value, Prop->ContainerPtrToValuePtr<void>(DI), DI, PPF_None))
+        {
+            return Fail(TEXT("could not parse value for ") + PropertyName + TEXT(": ") + Value);
+        }
+        FPropertyChangedEvent Event(Prop, EPropertyChangeType::ValueSet);
+        DI->PostEditChangeProperty(Event);
+        Stored = PropertyText(DI, Prop);
+        ++Changed;
+    }
+    System->RequestCompile(true);
+    System->WaitForCompilationComplete(true, false);
+    RestartInstances(System, true);
+    System->MarkPackageDirty();
+    TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();
+    Out->SetBoolField(TEXT("ok"), true);
+    Out->SetNumberField(TEXT("changed"), Changed);
+    Out->SetStringField(TEXT("value"), Stored);
     return ToJson(Out);
 }

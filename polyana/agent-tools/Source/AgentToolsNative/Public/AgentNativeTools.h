@@ -169,6 +169,20 @@ public:
      * @return JSON: ok, components (how many were restarted). */
     UFUNCTION(meta = (AICallable), Category = "AgentTools")
     static AGENTTOOLSNATIVE_API FString ResetNiagaraSystem(const FString& SystemPath, bool bDestroyInstances = true);
+
+    /** List data interface objects stored inside a Niagara system package (module inputs of the editor graph and their
+     * compiled copies), with their editable properties as text — e.g. the RigidMeshCollisionQuery of the
+     * Grid3D_RigidMesh_FindColliders module of Niagara Fluids (ActorTags...), unreachable for NiagaraToolset_System.
+     * @param ClassFilter  Substring of the data interface class name, e.g. "RigidMeshCollision". Empty — all.
+     * @return JSON: interfaces [{path, class, properties {name: text}}]. */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString ListNiagaraDataInterfaces(const FString& SystemPath, const FString& ClassFilter = TEXT(""));
+
+    /** Set a property (Unreal text format, e.g. ("collider") for a name array, True/False, 12.5) on every data interface
+     * of the given class inside the system package, then recompile the system and restart its running instances.
+     * @return JSON: ok, changed (objects), value (as stored). */
+    UFUNCTION(meta = (AICallable), Category = "AgentTools")
+    static AGENTTOOLSNATIVE_API FString SetNiagaraDataInterfaceProperty(const FString& SystemPath, const FString& ClassFilter, const FString& PropertyName, const FString& Value);
 };
 
 

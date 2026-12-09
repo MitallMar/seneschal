@@ -12,7 +12,12 @@ import sys
 
 import numpy as np
 
-SRC_R = float(os.environ.get('SRC_R', 7.5))   # радиус (см) зоны, из которой идёт огонь (09.12: 15 → 7,5 — пламя вдвое уже)
+SRC_R = float(os.environ.get('SRC_R', 9.0))   # внешний радиус (см) зоны огня (09.12: 15 → 7,5 → 9 — основание на 20 % шире)
+SRC_CORE = 5.0      # ядро: внутри него треугольники мельче и гуще → частиц и жара больше («конус» к центру)
+# Частицы источника выбираются по треугольникам равновероятно (Random All Triangles), не по площади:
+# густая сетка в ядре = сильный жар в центре, редкая на краю = слабое пламя по краю (~0,3 от центра на единицу площади).
+CORE = dict(seg=16, step=0.6)   # шаг колец, см
+EDGE = dict(seg=8, step=1.2)
 
 
 def _basis(d):
@@ -26,7 +31,7 @@ class Mesh:
     def __init__(self):
         self.V, self.VT, self.F = [], [], []
 
-    def log(self, a, b, r, seed, t0=0.0, t1=1.0, seg=20, rings=24, char_in=0.3):
+    def log(self, a, b, r, seed, t0=0.0, t1=1.0, seg=20, rings=24, char_in=0.3, caps=(True, True)):
         """Полено от a (наружный конец) к b (внутренний, обугленный); берётся участок t0…t1."""
         rng = np.random.default_rng(seed)
         a = np.asarray(a, float); b = np.asarray(b, float)
@@ -51,7 +56,9 @@ class Mesh:
             for j in range(seg):
                 q = (grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j])
                 self.F.append(q)
-        for i, flip in ((0, True), (rings, False)):              # торцы веером
+        for i, flip, cap in ((0, True, caps[0]), (rings, False, caps[1])):   # торцы веером
+            if not cap:
+                continue
             c = a + axis * ts[i]
             self.V.append(tuple(c)); self.VT.append((0.5, 0.5)); c0 = len(self.V)
             ring = grid[i][:seg]
@@ -100,16 +107,21 @@ def build(out):
     for i, (a, b, r, seed) in enumerate(layout()):
         twig = seed >= 200
         vis.log(a, b, r, seed, char_in=0.15 if twig else 0.3, seg=12 if twig else 20)
-        if twig:
-            # участок сучка ближе SRC_R к центру (по горизонтали)
-            ts = [t for t in np.linspace(0, 1, 201) if math.hypot(*(a + (b - a) * t)[:2]) < SRC_R]
-            if ts:
-                src.log(a, b, r, seed, t0=ts[0], t1=ts[-1], seg=10, rings=8, char_in=0.15)
-        else:
-            # участок полена ближе SRC_R к центру
-            da = math.hypot(a[0], a[1]); db = math.hypot(b[0], b[1])
-            t0 = max(0.0, min(1.0, (da - SRC_R) / (da - db)))
-            src.log(a, b, r, seed, t0=t0, t1=1.0, seg=14, rings=10)
+        # источник: участки ближе SRC_R к центру; ядро (< SRC_CORE) — густая сетка, край — редкая
+        ts = np.linspace(0, 1, 401)
+        d = np.array([math.hypot(*(a + (b - a) * t)[:2]) for t in ts])
+        zone = np.where(d < SRC_CORE, 2, np.where(d < SRC_R, 1, 0))
+        k = 0
+        while k < len(ts):
+            j = k
+            while j + 1 < len(ts) and zone[j + 1] == zone[k]:
+                j += 1
+            if zone[k] and j > k:
+                kw = CORE if zone[k] == 2 else EDGE
+                n_rings = max(1, int(math.ceil(np.linalg.norm(b - a) * (ts[j] - ts[k]) / kw['step'])))
+                src.log(a, b, r, seed, t0=ts[k], t1=ts[j], seg=kw['seg'], rings=n_rings, char_in=0.15 if twig else 0.3,
+                        caps=(k == 0, j == len(ts) - 1))
+            k = j + 1
     os.makedirs(out, exist_ok=True)
     vis.write(os.path.join(out, 'SM_FireLogsLow.obj'), 'BurntWood')
     src.write(os.path.join(out, 'SM_FireSourceLow.obj'), 'FireSource')
