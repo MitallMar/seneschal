@@ -135,8 +135,8 @@ def flora_maps(plan, rocks, X, Y, Z):
     # --- исключения: стоянка, тропа, подход, проход к воде, вода, стволы, бревна, валуны ---
     c = P.CAMP
     rcp = np.hypot(X - c['cx'], Y - c['cy'])
-    camp = sm((rcp - 4.9) / 0.6)                  # 0 только на площадке до кольев (08.12: склон после подсыпки зарастает)
-    slope = sm((rcp - 4.9) / 0.8) * sm((10.5 - rcp) / 2.5)   # склон стоянки после подсыпки (gf_camp_smooth)
+    camp = sm((rcp - 3.6) / 0.5)                  # 09.12: голо только под шатром (пол r 3,2 м); раньше до 4,9 м
+    slope = sm((rcp - 3.6) / 0.8) * sm((10.5 - rcp) / 2.5)   # склон стоянки после подсыпки (gf_camp_smooth); 09.12: с 3,6 м
     dpath = np.abs(Y - P.path_y(X))
     keep = camp * sm((dpath - 0.7) / 0.6)
     keep *= sm((seg_dist_poly(X, Y, plan['approach']) - 0.45) / 0.5)
@@ -166,12 +166,17 @@ def flora_maps(plan, rocks, X, Y, Z):
     keep *= trunk
     keep_w *= trunk
     # вытоптанные места у реквизита (кострище и т. п.): gf_clear_spots.json, круги {x, y, r} в метрах плана
+    # 09.12: вокруг каждого голого места — кольцо «примято» (trample_pad): там только низкий ковёр, без высокой травы
+    trample = sm((rcp - 4.6) / 0.6)                                      # у шатра примято на 1 м за полом
+    trample *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 1.1) / 0.5)   # вдоль тропки шатёр -> костёр
     spots_path = os.path.join(OUT, 'gf_clear_spots.json')
     if os.path.exists(spots_path):
         for sp in json.load(open(spots_path, encoding='utf-8')).get('spots', []):
-            ring = sm((np.hypot(X - sp['x'], Y - sp['y']) - sp['r']) / 0.5)
+            d_sp = np.hypot(X - sp['x'], Y - sp['y'])
+            ring = sm((d_sp - sp['r']) / 0.5)
             keep *= ring
             keep_w *= ring
+            trample *= sm((d_sp - sp['r'] - sp.get('trample_pad', 0.8)) / 0.5)
     # --- среда ---
     wet = sm((Y - (sy - 9.0)) / 5.0)                                     # сырость к болоту
     dry = 1 - wet
@@ -221,6 +226,8 @@ def flora_maps(plan, rocks, X, Y, Z):
     herbs = clr * sm((nz(2.0, 8) + 0.2) / 0.5) * (0.6 + 0.4 * sm((nz(0.7, 9) + 0.3) / 0.4))
     herbs = np.maximum(herbs, 0.15 * forest * sm((nz(2.4, 10) + 0.1) / 0.5))   # 08.12: немного и под пологом
     herbs = 0.9 * herbs
+    br *= trample
+    lf *= trample
     maps = [np.clip(m * keep, 0, 1) for m in (bil, br, lf, herbs)]
     # --- берег и мелководье (вторая текстура) ---
     W = P.WATER_Z
@@ -240,6 +247,12 @@ def flora_maps(plan, rocks, X, Y, Z):
     sg = sm((d_shore + 0.5) / 0.8) * sm((7.0 - d_shore) / 2.5) * sm((0.1 - depth) / 0.1)
     sg = sg * sm((nz(2.0, 23) + 0.45) / 0.6) * (1 - 0.5 * lf_clump2 * band)
     sg = 0.7 * np.clip(sg, 0, 1)
+    # 09.12: высокая трава по пояс (болотная трава Megascans, 0,5–1 м, масштаб до 1,6) — не только у уреза:
+    # по сырой прогалине и вокруг стоянки куртинами, в просветах леса реже; гуще к болоту; не на примятом.
+    meadow = np.maximum(clr, slope) * (0.6 + 0.4 * wet)
+    meadow = np.maximum(meadow, 0.5 * forest * (1 - 0.6 * near_tree) * (0.4 + 0.6 * wet))
+    tall_clump = sm((nz(2.2, 50) + 0.5 * nz(0.8, 51) + 0.45) / 0.45)     # 09.12б: куртины почти смыкаются
+    sg = np.maximum(sg, 0.85 * meadow * tall_clump * trample)
     # злаки куртинами: кайма прогалины, обочины тропы, окна в лесу — понемногу
     dpath2 = np.abs(Y - P.path_y(X))
     gc = np.maximum.reduce([0.7 * edge, 0.6 * sm((1.8 - dpath2) / 0.6), 0.25 * forest * (1 - near_tree) * dry])
