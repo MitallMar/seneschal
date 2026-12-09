@@ -135,12 +135,12 @@ def flora_maps(plan, rocks, X, Y, Z):
     # --- исключения: стоянка, тропа, подход, проход к воде, вода, стволы, бревна, валуны ---
     c = P.CAMP
     rcp = np.hypot(X - c['cx'], Y - c['cy'])
-    camp = sm((rcp - 3.6) / 0.5)                  # 09.12: голо только под шатром (пол r 3,2 м); раньше до 4,9 м
+    camp = sm((rcp - 3.3) / 0.4)                  # 09.12: голо только под шатром (пол r 3,2 м); раньше до 4,9 м
     slope = sm((rcp - 3.6) / 0.8) * sm((10.5 - rcp) / 2.5)   # склон стоянки после подсыпки (gf_camp_smooth); 09.12: с 3,6 м
     dpath = np.abs(Y - P.path_y(X))
     keep = camp * sm((dpath - 0.7) / 0.6)
     keep *= sm((seg_dist_poly(X, Y, plan['approach']) - 0.45) / 0.5)
-    keep *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.45) / 0.5)   # протоптанная тропка: вход шатра -> костёр
+    keep *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.3) / 0.35)   # протоптанная тропка: вход шатра -> костёр (09.12б: уже)
     a = P.ACCESS
     xm = (a['x0'] + a['x1']) / 2 + 0.7 * np.sin(Y * 0.55 + 1.0)
     keep *= 1 - sm(1 - (np.abs(X - xm) - (a['x1'] - a['x0']) / 2) / 1.0) * sm((Y - a['y_top'] + 1.0) / 1.0)
@@ -167,16 +167,16 @@ def flora_maps(plan, rocks, X, Y, Z):
     keep_w *= trunk
     # вытоптанные места у реквизита (кострище и т. п.): gf_clear_spots.json, круги {x, y, r} в метрах плана
     # 09.12: вокруг каждого голого места — кольцо «примято» (trample_pad): там только низкий ковёр, без высокой травы
-    trample = sm((rcp - 4.6) / 0.6)                                      # у шатра примято на 1 м за полом
-    trample *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 1.1) / 0.5)   # вдоль тропки шатёр -> костёр
+    trample = sm((rcp - 3.8) / 0.4)                                      # 09.12б: глухой лес, стоянка редкая — примято узко
+    trample *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.55) / 0.35)   # вдоль тропки шатёр -> костёр
     spots_path = os.path.join(OUT, 'gf_clear_spots.json')
     if os.path.exists(spots_path):
         for sp in json.load(open(spots_path, encoding='utf-8')).get('spots', []):
             d_sp = np.hypot(X - sp['x'], Y - sp['y'])
-            ring = sm((d_sp - sp['r']) / 0.5)
+            ring = sm((d_sp - sp['r']) / 0.35)
             keep *= ring
             keep_w *= ring
-            trample *= sm((d_sp - sp['r'] - sp.get('trample_pad', 0.8)) / 0.5)
+            trample *= sm((d_sp - sp['r'] - sp.get('trample_pad', 0.3)) / 0.35)
     # --- среда ---
     wet = sm((Y - (sy - 9.0)) / 5.0)                                     # сырость к болоту
     dry = 1 - wet
