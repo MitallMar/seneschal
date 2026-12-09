@@ -305,6 +305,12 @@ SKY = dict(
     # 09.12 (этап 2): основание тумана — на уровне стоянки (было −68,5 м). Плотность растёт вниз экспоненциально:
     # долина реки (−56 м) при спаде 1,0 стала бы молоком. Спад 0,4 — вдвое за ~25 м
     fog_z=0.0,
+    # 09.12 (облака): форма облаков. scale — размер узора облачности, км (движок 256 — на 40 км почти ровно,
+    # отсюда пелена). Остальное None = не трогать значение материала: cloud_type (вектор Layout_CloudType),
+    # noise (Noise_Strength), bias (Noise_Bias), albedo (Cloud_AlbedoColor), profile (текстура профиля высоты)
+    scale=256.0, cloud_type=None, noise=None, bias=None, albedo=None, profile=None,
+    # карта теней облаков: охват (км) и разрешение; длина трассировки тени сквозь слой (км)
+    shadow_extent=150.0, shadow_res=1.0, shadow_trace=15.0,
 )
 
 
@@ -317,6 +323,13 @@ def sky(**kw):
     MEL = unreal.MaterialEditingLibrary
     MEL.set_material_instance_scalar_parameter_value(mi, 'Cloud_GlobalCoverage', s['coverage'])
     MEL.set_material_instance_scalar_parameter_value(mi, 'Cloud_GlobalDensity', s['density'])
+    MEL.set_material_instance_scalar_parameter_value(mi, 'Layout_CloudGlobalScale', s['scale'])
+    for key, par in (('cloud_type', 'Layout_CloudType'), ('noise', 'Noise_Strength'), ('bias', 'Noise_Bias'),
+                     ('albedo', 'Cloud_AlbedoColor')):
+        if s.get(key) is not None:
+            MEL.set_material_instance_vector_parameter_value(mi, par, unreal.LinearColor(*s[key]))
+    if s.get('profile'):
+        MEL.set_material_instance_texture_parameter_value(mi, 'Layout_CloudHeightProfile', unreal.load_asset(s['profile']))
     wc = MEL.get_material_instance_vector_parameter_value(mi, 'Layout_WindControls')
     MEL.set_material_instance_vector_parameter_value(mi, 'Layout_WindControls',
                                                      unreal.LinearColor(s['wind'][0], s['wind'][1], wc.b, wc.a))
@@ -328,6 +341,9 @@ def sky(**kw):
     _set(sun, 'cast_cloud_shadows', s['cloud_shadows'])
     _set(sun, 'cloud_shadow_strength', s['cloud_shadow_strength'])
     _set(sun, 'cloud_shadow_on_surface_strength', 1.0)
+    _set(sun, 'cloud_shadow_extent', s['shadow_extent'])
+    _set(sun, 'cloud_shadow_map_resolution_scale', s['shadow_res'])
+    _set(cl, 'shadow_tracing_distance', s['shadow_trace'])
     _set(sun, 'cloud_shadow_on_atmosphere_strength', 1.0)
     _set(sun, 'cast_shadows_on_clouds', True)
     _set(sun, 'per_pixel_atmosphere_transmittance', True)
@@ -385,6 +401,20 @@ def light(mode, **kw):
         elif n == 'ExponentialHeightFog':
             a.modify(); a.get_component_by_class(unreal.ExponentialHeightFogComponent).set_editor_property('fog_density', v['fog'])
     print('light', mode, v)
+
+
+# «золотой час» ролика 1 — принятые значения (09.12): воздух g7, облака c4 (кучевые «хорошей погоды»),
+# тени облаков на лесу — light function (gf_cloudshadow, c11)
+GOLDEN_SKY = dict(coverage=-0.33, density=0.06, fog_falloff=0.3, fog_z=0.0, scale=48.0)
+GOLDEN_LIGHT = dict(fog=0.004)
+GOLDEN_CS = dict(tile=250000.0, stretch=0.5, coverage=0.45)
+
+
+def golden(cloud_shadows=True):
+    import gf_cloudshadow as CS
+    sky(**GOLDEN_SKY)
+    light('golden', **GOLDEN_LIGHT)
+    CS.apply(on=cloud_shadows, **GOLDEN_CS)   # после light(): SunDir берётся из поворота солнца
 
 
 # ---------------- рендер ----------------
@@ -813,3 +843,67 @@ def import_mountain():
     o, e = a.get_actor_bounds(False)
     print('Far_Mountain centre km', round(o.x / 1e5, 1), round(o.y / 1e5, 1), 'top m', round((o.z + e.z) / 100))
     return a
+
+
+# ---------------- хребет выше (09.12, gen_far_ridge.py) ----------------
+# Отдельный меш поверх дальней земли: +150/260/380 м к грядам 13–21 км, седловина на азимуте горы.
+# Материал — экземпляр горного без снега. Снять: ridge(False).
+MOUNTAIN_MI = '/Game/Polyana/Sky/MI_Far_Mountain'
+RIDGE_MI = '/Game/Polyana/Sky/MI_Far_Ridge'
+MOUNTAIN_SNOW = dict(SnowZ=160000.0, SnowSlope=0.35)
+
+
+def _mi(path, parent, scal=None, vec=None):
+    lib = unreal.EditorAssetLibrary
+    if not lib.does_asset_exist(path):
+        mi = unreal.AssetToolsHelpers.get_asset_tools().create_asset(path.split('/')[-1], path.rsplit('/', 1)[0],
+                                                                     unreal.MaterialInstanceConstant,
+                                                                     unreal.MaterialInstanceConstantFactoryNew())
+        mi.set_editor_property('parent', unreal.load_asset(parent))
+    mi = unreal.load_asset(path)
+    MEL = unreal.MaterialEditingLibrary
+    for k, v in (scal or {}).items():
+        MEL.set_material_instance_scalar_parameter_value(mi, k, v)
+    for k, v in (vec or {}).items():
+        MEL.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(*v))
+    lib.save_loaded_asset(mi, False)
+    return mi
+
+
+def import_ridge(forest_z=55000.0):
+    lib = unreal.EditorAssetLibrary
+    _import(FAR_SRC + '/far_ridge.obj', FAR_DIR, 'SM_Far_Ridge')
+    mi = _mi(RIDGE_MI, MOUNTAIN_M, dict(SnowZ=1.0e8, ForestZ=forest_z))
+    sm = unreal.load_asset(FAR_DIR + '/SM_Far_Ridge')
+    ns = sm.get_editor_property('nanite_settings'); ns.enabled = True
+    sm.set_editor_property('nanite_settings', ns)
+    sm.set_material(0, mi)
+    lib.save_loaded_asset(sm, False)
+    acts = _acts()
+    eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    if 'Far_Ridge' in acts:
+        eas.destroy_actor(acts['Far_Ridge'])
+    a = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0))
+    a.set_actor_label('Far_Ridge'); a.set_folder_path('Far')
+    a.set_actor_scale3d(unreal.Vector(1, -1, 1))          # импорт OBJ зеркалит Y
+    c = a.static_mesh_component
+    c.set_static_mesh(sm); c.set_material(0, mi)
+    c.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    c.set_editor_property('visible_in_ray_tracing', False)
+    try:
+        a.set_editor_property('is_spatially_loaded', False)
+    except Exception as e:
+        print('! spatially', e)
+    _to_layer([a], FAR_DL)
+    o, e = a.get_actor_bounds(False)
+    print('Far_Ridge centre km', round(o.x / 1e5, 1), round(o.y / 1e5, 1), 'top m', round((o.z + e.z) / 100))
+    return a
+
+
+def ridge(on=True):
+    a = _acts().get('Far_Ridge')
+    if a is None:
+        return import_ridge() if on else None
+    if not on:
+        unreal.get_editor_subsystem(unreal.EditorActorSubsystem).destroy_actor(a)
+        print('Far_Ridge removed')
