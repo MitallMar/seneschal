@@ -1,6 +1,6 @@
 # gf_flora_refresh.py — обновить покров «Великого леса» после пересчёта карт растений (09.12.2026).
 # Карты считает great_forest_flora.py (фоновый Blender) → C:/Polyana/Export/Terrain/T_GF_Flora*.png.
-# textures() — переимпорт трёх карт в /Game/Polyana/Terrain/Masks (sRGB выкл., VectorDisplacementmap, без мипов),
+# textures() — переимпорт карт растений и маски грунта в /Game/Polyana/Terrain/Masks (sRGB выкл., VectorDisplacementmap, без мипов),
 #              модификатор GF_TexturePatch_Channels перечитывает текстуры, сохранить.
 # pcg()      — перегенерировать PCG_GF_Cover (тяжело: редактор 2–3 мин почти не отвечает — не повторять вызов).
 # Между ними — Build Mesh Partitions (AgentNativeTools.ExecuteMenuEntry, меню LevelEditor.MainMenu.Build).
@@ -8,7 +8,7 @@ import unreal
 
 SRC = 'C:/Polyana/Export/Terrain/'
 DST = '/Game/Polyana/Terrain/Masks'
-MAPS = ['T_GF_Flora', 'T_GF_Flora2', 'T_GF_Flora3']
+MAPS = ['T_GF_Flora', 'T_GF_Flora2', 'T_GF_Flora3', 'T_GF_Masks']   # 09.12в: и маска грунта (тот же модификатор GF_TexturePatch_Channels)
 
 
 def _actor(label):

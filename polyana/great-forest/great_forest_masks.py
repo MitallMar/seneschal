@@ -6,6 +6,7 @@ import sys, os, json, math, zlib, struct, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import great_forest_plan as P
+import gf_tent_zone as TZ                   # 09.12в: протоптанное у палатки и костра (как в картах растений)
 
 N = int(os.environ.get('GF_MASK_N', '2048'))
 OUT = os.environ.get('GF_OUT', r'C:\Polyana\Export\Terrain')
@@ -104,7 +105,9 @@ def main():
                 near_r[box] = np.maximum(near_r[box], sm(1 - (np.hypot(dx[box], dy[box]) - o['r'] * 0.8) / 1.0))
         near_r *= 0.75 + 0.25 * nz(0.6, 18)
     moss = np.maximum.reduce([moss_tree, damp * 0.8, patches * 0.75, near_b * 0.9, logs * 0.8, near_r * 0.85])
-    moss *= (1 - 0.65 * camp)
+    # 09.12в: мох по всей стоянке (стоянка на одну ночь), меньше только на протоптанном и примятом
+    ZD = TZ.zones(X, Y, TZ.load(OUT))
+    moss *= (1 - 0.9 * ZD['bare']) * (1 - 0.35 * ZD['pressed'])
     moss = np.clip(moss * (1 - mud) ** 2 * (1 - path), 0, 1)
 
     # --- трава: где светлее — в прогалине, пятнами; немного по обочине тропы ---
@@ -113,6 +116,8 @@ def main():
     edge_path = sm((1.6 - dpath) / 0.6) * sm((dpath - 0.4) / 0.4) * 0.45 * sm((nz(3.0, 11) + 0.2) / 0.4)
     grass = np.maximum(clr * gpatch * (0.85 - 0.25 * camp), edge_path)
     grass = np.clip(grass * (1 - mud) * (1 - path) * (1 - 0.5 * moss_tree), 0, 1)
+    grass *= 1 - ZD['bare']                                        # 09.12в: на протоптанном — голая земля
+    mud = np.maximum(mud, 0.25 * ZD['bare'])                       # утоптанная земля чуть темнее подстилки
 
     img = np.stack([grass, mud, moss, path], -1)
     img8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)

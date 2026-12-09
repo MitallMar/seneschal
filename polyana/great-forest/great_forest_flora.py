@@ -11,6 +11,7 @@ import sys, os, json, math, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import great_forest_plan as P
+import gf_tent_zone as TZ                   # 09.12в: зоны вокруг палатки (вместо круга под шатёр)
 import zlib, struct
 
 N = int(os.environ.get('GF_MASK_N', '2048'))
@@ -135,12 +136,13 @@ def flora_maps(plan, rocks, X, Y, Z):
     # --- исключения: стоянка, тропа, подход, проход к воде, вода, стволы, бревна, валуны ---
     c = P.CAMP
     rcp = np.hypot(X - c['cx'], Y - c['cy'])
-    camp = sm((rcp - 3.3) / 0.4)                  # 09.12: голо только под шатром (пол r 3,2 м); раньше до 4,9 м
-    slope = sm((rcp - 3.6) / 0.8) * sm((10.5 - rcp) / 2.5)   # склон стоянки после подсыпки (gf_camp_smooth); 09.12: с 3,6 м
+    # 09.12в: палатка вместо шатра — голо только под палаткой, у входа и на тропе к огню; края неровные (gf_tent_zone)
+    ZD = TZ.zones(X, Y, TZ.load(OUT))
+    camp = ZD['keep']
+    slope = sm((10.5 - rcp) / 2.5)                # склон и площадка стоянки (gf_camp_smooth); 09.12в: от самой палатки
     dpath = np.abs(Y - P.path_y(X))
     keep = camp * sm((dpath - 0.7) / 0.6)
     keep *= sm((seg_dist_poly(X, Y, plan['approach']) - 0.45) / 0.5)
-    keep *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.3) / 0.35)   # протоптанная тропка: вход шатра -> костёр (09.12б: уже)
     a = P.ACCESS
     xm = (a['x0'] + a['x1']) / 2 + 0.7 * np.sin(Y * 0.55 + 1.0)
     keep *= 1 - sm(1 - (np.abs(X - xm) - (a['x1'] - a['x0']) / 2) / 1.0) * sm((Y - a['y_top'] + 1.0) / 1.0)
@@ -165,18 +167,9 @@ def flora_maps(plan, rocks, X, Y, Z):
             trunk[box] = np.minimum(trunk[box], sm((np.hypot(dx[box], dy[box]) - R) / 0.25))
     keep *= trunk
     keep_w *= trunk
-    # вытоптанные места у реквизита (кострище и т. п.): gf_clear_spots.json, круги {x, y, r} в метрах плана
-    # 09.12: вокруг каждого голого места — кольцо «примято» (trample_pad): там только низкий ковёр, без высокой травы
-    trample = sm((rcp - 3.8) / 0.4)                                      # 09.12б: глухой лес, стоянка редкая — примято узко
-    trample *= sm((P.seg_dist(X, Y, (-1.99, 0.68), (-0.04, 4.84)) - 0.55) / 0.35)   # вдоль тропки шатёр -> костёр
-    spots_path = os.path.join(OUT, 'gf_clear_spots.json')
-    if os.path.exists(spots_path):
-        for sp in json.load(open(spots_path, encoding='utf-8')).get('spots', []):
-            d_sp = np.hypot(X - sp['x'], Y - sp['y'])
-            ring = sm((d_sp - sp['r']) / 0.35)
-            keep *= ring
-            keep_w *= ring
-            trample *= sm((d_sp - sp['r'] - sp.get('trample_pad', 0.3)) / 0.35)
+    # вытоптанные места (кострище, реквизит, штандарт) и примятое у палатки, кольев, входа и тропы — в gf_tent_zone;
+    # trample — множитель для высоких растений (0 — только низкий ковёр)
+    trample = ZD['tall']
     # --- среда ---
     wet = sm((Y - (sy - 9.0)) / 5.0)                                     # сырость к болоту
     dry = 1 - wet
@@ -228,6 +221,8 @@ def flora_maps(plan, rocks, X, Y, Z):
     herbs = 0.9 * herbs
     br *= trample
     lf *= trample
+    bil *= ZD['mid']                                                     # 09.12в: у самых стенок черники нет
+    herbs = np.maximum(herbs, 0.5 * ZD['near'] * sm((nz(1.1, 47) + 0.1) / 0.4))   # клевер у палатки пятнами
     maps = [np.clip(m * keep, 0, 1) for m in (bil, br, lf, herbs)]
     # --- берег и мелководье (вторая текстура) ---
     W = P.WATER_Z
@@ -260,6 +255,8 @@ def flora_maps(plan, rocks, X, Y, Z):
     gc_floor = (0.12 + 0.23 * (1 - near_tree)) * forest * dry + 0.5 * clr      # 08.12: трава по всему лесу и прогалине
     gc = np.maximum(gc, gc_floor * sm((nz(1.5, 25) + 0.45) / 0.6))
     gc = np.maximum(gc, 0.45 * slope * sm((nz(1.2, 33) + 0.35) / 0.5))     # злаки куртинами по склону
+    gc *= ZD['mid']
+    sg *= trample
     maps2 = [np.clip(sedge * keep_w, 0, 1), np.clip(rush * keep_w, 0, 1),
              np.clip(sg * keep_w, 0, 1), np.clip(gc * keep, 0, 1)]
     # --- третья карта (08.12): нижний ковёр и мелочь подстилки ---
@@ -268,6 +265,7 @@ def flora_maps(plan, rocks, X, Y, Z):
                                 0.6 * slope * sm((nz(1.6, 41) + 0.3) / 0.5),
                                 (0.08 + 0.22 * (1 - near_tree)) * forest * sm((nz(1.8, 42) + 0.2) / 0.5)])
     carpet *= 1 - 0.7 * wet                                              # у болота — своя трава
+    carpet = np.maximum(carpet, 0.8 * ZD['near'] * sm((nz(0.9, 46) + 0.55) / 0.45))   # 09.12в: низкая трава вплотную к палатке
     # G шишки: под кронами сосен, понемногу по всему лесу
     cones = (0.05 + 0.35 * near_tree) * forest * sm((nz(1.2, 43) + 0.3) / 0.5)
     # B опавшие ветки: по лесу, гуще у стволов, на прогалине редко
