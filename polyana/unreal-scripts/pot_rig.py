@@ -109,6 +109,9 @@ def _body(a, kind):
     bi = c.get_editor_property('body_instance')
     bi.set_editor_property('position_solver_iteration_count', ITER)
     bi.set_editor_property('velocity_solver_iteration_count', 2)
+    # засыпание: по умолчанию тела «замирали» посреди затухающего качания (рывком на ~0,5 см); порог в 50 раз ниже
+    bi.set_editor_property('sleep_family', unreal.SleepFamily.CUSTOM)
+    bi.set_editor_property('custom_sleep_threshold_multiplier', 0.02)
     c.set_editor_property('body_instance', bi)
     c.set_collision_profile_name('PhysicsActor')
     c.set_simulate_physics(True)
