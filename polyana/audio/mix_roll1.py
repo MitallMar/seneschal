@@ -81,9 +81,10 @@ def place(name, at, src=0.0, dur=None, level=-30.0, norm='rms', fade_in=0.05, fa
 
 # ---------------- фон ----------------
 # Ветер на высоте: над лесом (0–10,5), нарастает в нырке, в «колодце» под пологом стихает
-place('amb_wind_trees_evening_1m58', 0.0, src=20.0, dur=19.5, level=-30, fade_in=0.6, fade_out=1.5,
-      shape=[(0, -1), (6, 1), (10.5, 0), (13.5, 3), (16.0, 4), (17.5, -4), (19.5, -14)])
-place('amb_wind_trees_2m27', 17.0, src=40.0, dur=28.5, level=-38, fade_in=1.5, fade_out=0.4,
+# (20:16) ветер тише на ~20 % (−2 дБ) и гаснет с 14 с, а не после 16
+place('amb_wind_trees_evening_1m58', 0.0, src=20.0, dur=19.5, level=-32, fade_in=0.6, fade_out=1.5,
+      shape=[(0, -1), (6, 1), (10.5, 0), (14.0, 0), (16.0, -8), (18.0, -14), (19.5, -20)])
+place('amb_wind_trees_2m27', 17.0, src=40.0, dur=28.5, level=-40, fade_in=1.5, fade_out=0.4,
       shape=[(17, 0), (30, 0), (37, -3), (41.5, -3), (44.2, -12)])
 # Вечерний лес, редкие птицы — весь ролик
 place('amb_forest_evening_conifer_2m33', 0.0, src=30.0, dur=45.47, level=-38, fade_in=1.0, fade_out=0.6,
@@ -112,9 +113,8 @@ place('fx_flag_flapping_30s', 29.5, src=3.0, dur=15.0, level=-40, fade_in=1.5, f
       shape=[(29.5, -4), (33, 0), (37, -3), (41.6, -2), (43.0, 4), (43.9, 0), (44.6, -20)])
 
 # ---------------- события ----------------
-# Нырок: свист падения (до 18 м/с на 14–17 с), ветки кроны у самой камеры
-place('fx_whoosh_velocity_6s', 14.3, src=0.0, dur=3.0, level=-15, norm='peak', fade_in=0.3, fade_out=1.0)
-place('fx_whoosh_cinematic_2s', 15.25, src=0.0, dur=2.12, level=-12, norm='peak', fade_in=0.2, fade_out=0.6, pan=[(15.2, -0.3), (17.4, 0.4)])
+# Нырок: ветки кроны у самой камеры
+# (20:16) киношные свисты убраны: синтетический тон 314 Гц и гул 74–81 Гц звучали «техногенно»
 place('fx_bush_branches', 14.2, src=0.0, dur=4.2, level=-30, fade_in=0.3, fade_out=0.8, pan=[(14.2, 0.5), (18.4, -0.5)])
 place('fx_bush_rustle', 15.5, src=0.0, dur=1.39, level=-20, norm='peak', fade_out=0.3, pan=[(15.5, -0.3), (16.9, 0.3)])
 place('fx_bush_rustle', 16.6, src=0.0, dur=1.39, level=-23, norm='peak', fade_out=0.3, pan=[(16.6, 0.5), (18, 0.6)])
@@ -181,11 +181,12 @@ def lufs(x):
                         '-f', 'null', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
     return float(m[m.rindex('I:'):].split()[1])
 
-# Громкость для сети: −16 LUFS; два прохода «усиление + ограничитель −1,5 дБ»
-TARGET = -16.0
-for _ in range(2):
-    li = lufs(mix)
-    mix = limiter(mix * db(TARGET - li), thr_db=-1.5)
+# Громкость: около −16 LUFS, ограничитель −1,5 дБ
+# (20:16) усиление зафиксировано на значении первой версии (+7,8 дБ): иначе после правки ветра
+# нормировка подняла бы всё обратно и ветер стал бы тише лишь на словах
+GAIN_DB = 7.8
+mix = limiter(mix * db(GAIN_DB), thr_db=-1.5)
+mix = limiter(mix, thr_db=-1.5)
 import os
 if os.environ.get('STEMS'):
     for k, e in STEMS.items():
