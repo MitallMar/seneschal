@@ -23,7 +23,7 @@
 | Что | Источник | Лицензия |
 |---|---|---|
 | Megascans: Old Axe, Wooden Bowl, Old Saddle, Old Metal Pot, Campfire, Fallen Log, Fallen Pine Tree, Fallen Pine Branches, Broken Stump, Dead Tree, Dead Tree Root, Dead Branches, валуны (Mossy Forest Boulder ×3, Mossy Rocks, Nordic Forest Cluster Rock Small), Small Pine Cones, Bolete Mushrooms; растения (Tundra Grass, Swamp Grass, Lady Fern, Grass Clumps, Cotton Grass, Clover Varieties, Dense Flat Sedge); поверхности земли | Quixel Megascans, Fab | Fab Standard License |
-| Megaplants: Baltic Pine, Baltic Pine Saplings, Dead Pine, Norway Spruce, Bilberry, Hazel, Black Alder, Goat Willow, Silver Birch и др. (кора Baltic Pine — на брёвнах-сиденьях) | Quixel Megaplants, Fab | Fab Standard License |
+| Megaplants: Baltic Pine, Baltic Pine Saplings, Dead Pine, Norway Spruce, Bilberry, Hazel, Black Alder, Goat Willow, Silver Birch и др. (кора Baltic Pine — на брёвнах-сиденьях; Baltic Pine и Norway Spruce — также дальний лес `Far_Forest_*`) | Quixel Megaplants, Fab | Fab Standard License |
 | Шаблоны Niagara Fluids (огонь), материалы и текстуры системы Water, образцы Procedural Vegetation Editor | Epic Games, плагины движка | лицензия Unreal Engine |
 
 ### Полянка — звуки (ролик 1)

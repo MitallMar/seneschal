@@ -1,7 +1,7 @@
 # gf_flight.py — пролёт «Великий лес» (L_TerrainTest), ролик 1, 09.12.2026.
 # Над болотом спиной к дальнему берегу, объективом на лагерь, сквозь дымку на закате → берег → круг над лагерем →
 # спуск к котелку (вид из глаз) → резкий разворот назад «на звук» → моргание → разворот и бег вокруг котелка
-# в проём шатра → затемнение. Без звука (звук — отдельно, аудиотреками).
+# в палатку → затемнение. Без звука (звук — отдельно, аудиотреками).
 #
 # Запуск (уровень L_TerrainTest открыт, sys.path с Saved/Scripts):
 #   import gf_flight as FL
@@ -23,8 +23,14 @@ CAM = 'Cine_GF_Flight'
 LEVEL = '/Game/Polyana/Maps/L_TerrainTest'
 
 TENT = (-300.0, -150.0)
-TENT_YAW = 65.0                     # вход шатра смотрит сюда
-TENT_ENTRY = (-199.0, 68.0)         # проём (r ~2,4 м от центра по оси входа)
+TENT_YAW = 65.0                     # вход палатки смотрит сюда (Camp_Tent2: yaw −25°, вход в локальном +Y)
+# 09.12: конусная палатка вместо шатра. Пирамида 240×280 см, вершина 165 см; край основания у входа — 145 см от
+# центра. Створки открыты: щель ±37 см у земли, сходится к нулю на 150 см; плоскость входа наклонная
+# (на высоте z — в ~134 − 0,87·z см от центра). Точка «у входа» — в 170 см от центра, дальше пригнувшись внутрь.
+TENT_DOOR_R = 170.0
+TENT_ENTRY = (TENT[0] + TENT_DOOR_R * math.cos(math.radians(TENT_YAW)),
+              TENT[1] + TENT_DOOR_R * math.sin(math.radians(TENT_YAW)))     # (−228; 4)
+TENT_INSIDE_R = 40.0                # куда «вползает» камера (от центра по оси входа)
 FIRE = (-4.0, 484.0)
 POT_DEFAULT = (-4.0, 484.0, 8.0)    # если актора Pot_Body нет
 WATER_Z = -125.0
@@ -46,7 +52,8 @@ T_BACK0, T_BACK1 = T_TURN + 1.40, T_TURN + 1.90  # разворот обратн
 T_RUN = T_TURN + 1.60                            # старт бега
 CIRCLE_R = 1800.0                   # радиус круга над лагерем, см (09.12: вид вниз ~45°, «чем больше видно, тем лучше»; 1300 — ~54°)
 CIRCLE_H = 1850.0                   # высота круга над землёй в центре лагеря
-EYE, EYE_DUCK = 160.0, 135.0        # высота глаз; пригнуться в проёме шатра
+EYE, EYE_DUCK = 160.0, 72.0         # высота глаз; пригнуться у входа палатки (щель на 72 см — ±20 см)
+DUCK_LEN = 200.0                    # за сколько см до входа начинает пригибаться
 POV_DIST = 160.0                    # от котелка до глаз (по горизонтали); 110 — смотрел почти отвесно
 RUN_V, RUN_V_DOOR = 420.0, 160.0    # бег, см/с; у проёма
 RUN_R = 125.0                       # радиус обегания котелка
@@ -132,7 +139,7 @@ def _run_path(ground):
         a = math.radians(a0 + (a1 - a0) * i / na)
         r = _lerp(POV_DIST, RUN_R, _smooth(i / 6))
         raw.append((FIRE[0] + r * math.cos(a), FIRE[1] + r * math.sin(a)))
-    inside = (TENT[0] + 40 * U[0], TENT[1] + 40 * U[1])
+    inside = (TENT[0] + TENT_INSIDE_R * U[0], TENT[1] + TENT_INSIDE_R * U[1])
     for p, q in ((raw[-1], TENT_ENTRY), (TENT_ENTRY, inside)):
         d = math.hypot(q[0] - p[0], q[1] - p[1]); k = max(1, int(d / 10))
         for j in range(1, k + 1):
@@ -291,7 +298,7 @@ def trajectory(ground, pot=POT_DEFAULT):
             x, y, z = p
         else:                                               # вид из глаз
             x, y, gz, v, sq = run_at(t)
-            eye = EYE if sq < s_door - 100 else _lerp(EYE, EYE_DUCK, _smooth((sq - (s_door - 100)) / 100))
+            eye = EYE if sq < s_door - DUCK_LEN else _lerp(EYE, EYE_DUCK, _smooth((sq - (s_door - DUCK_LEN)) / DUCK_LEN))
             if t < T_RUN:
                 x, y, z = V[0], V[1], zV
             else:
@@ -315,7 +322,10 @@ def trajectory(ground, pot=POT_DEFAULT):
                 pitch = _lerp(-4.0, -7.0, s_)
             else:
                 yaw = run_yaw(t)
-                pitch = -7.0 if sq < s_door else _lerp(-7.0, -2.0, _smooth((sq - s_door) / 60))
+                # пригибаясь — взгляд ниже, в щель входа; внутри — чуть выше
+                pitch = (-7.0 if sq < s_door - DUCK_LEN else
+                         _lerp(-7.0, -12.0, _smooth((sq - (s_door - DUCK_LEN)) / DUCK_LEN)) if sq < s_door else
+                         _lerp(-12.0, -4.0, _smooth((sq - s_door) / 80)))
             # дыхание и рука: тише у котелка, сильнее после разворота
             k_br = 1.0 if t < T_TURN else 1.8
             z += k_br * 0.6 * math.sin(2 * math.pi * 0.28 * t)
@@ -563,6 +573,9 @@ FINAL_CVARS = {
     'r.Lumen.Reflections.DownsampleFactor': 1, 'r.Lumen.ScreenProbeGather.DownsampleFactor': 8,
     'r.Shadow.Virtual.SMRT.RayCountDirectional': 16, 'r.Shadow.Virtual.SMRT.SamplesPerRayDirectional': 8,
     'r.ViewDistanceScale': 3, 'foliage.LODDistanceScale': 3, 'r.Nanite.MaxPixelsPerEdge': 0.5,
+    # 09.12.2026: отражения Lumen считать светом в точке попадания луча (Hit Lighting for Reflections),
+    # а не из кэша поверхностей - чище вода болота и мокрое. Только в чистовом; в редакторе остаётся 0.
+    'r.Lumen.HardwareRayTracing.LightingMode': 1,
 }
 
 

@@ -1,0 +1,20 @@
+{
+ "inner": 39.0,
+ "r_max": 40000.0,
+ "n_ang": 1080,
+ "rings": 241,
+ "river_z": -56.0,
+ "verts": 260280,
+ "tris": 518400,
+ "river_tris": 15192,
+ "mask": {
+  "size": 4096,
+  "half_m": 40000.0,
+  "layout": "row 0 = +X (north), col 0 = -Y (west)"
+ },
+ "h_at": {
+  "plot": 0.0,
+  "lift": 12.545822600558399,
+  "river_at_y0_x": -1330.197209408803
+ }
+}
