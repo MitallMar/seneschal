@@ -87,6 +87,18 @@ k_bot = (APEX[2] - Z_BOTTOM_NEW) / (APEX[2] - z_bot0)
 band = outer & (co0[:, 2] < Z_BAND)
 t = np.clip((Z_BAND - co0[:, 2]) / (Z_BAND - z_bot0), 0, 1)
 t = t * t * (3 - 2 * t)                                # плавно, без излома стены
+# Углы с петлями оттяжек оставляем как у художника (над землёй): иначе оттяжка уходит под землю.
+# Вес растяжки плавно падает к углу: 0 ближе 8 см, 1 дальше 35 см (по горизонтали).
+pin0_low = np.where((md0 == 0) & (co0[:, 2] < 0.2))[0]
+tips = []
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        q = pin0_low[(np.sign(co0[pin0_low, 0]) == sx) & (np.sign(co0[pin0_low, 1]) == sy)]
+        tips.append(co0[q[np.argmax(np.abs(co0[q, 0]) + np.abs(co0[q, 1]))]])
+tips = np.array(tips)
+dc = np.min(np.linalg.norm(co0[:, None, :2] - tips[None, :, :2], axis=2), axis=1)
+wc = np.clip((dc - 0.08) / (0.35 - 0.08), 0, 1); wc = wc * wc * (3 - 2 * wc)
+t = t * wc
 k = 1 + (k_bot - 1) * t
 co[band] = APEX + (co0[band] - APEX) * k[band, None]
 # рельеф: опустить/поднять полосу низа на высоту земли под ней (вес t — только низ стены)
@@ -109,7 +121,7 @@ md[pin_bottom] = 0.0
 near_bottom = outer & ~pin_bottom & (co[:, 2] < 0.09) & (d_open > NOPIN_NEAR_OPENING)
 md[near_bottom] = np.minimum(md[near_bottom], 2.0)
 w_lin = md / MD_MAX
-stats = {'verts': int(nv), 'pinned_artist': int((md0 == 0).sum()), 'pinned_now': int((md == 0).sum()),
+stats = {'corner_tips_z_cm': [round(float(z) * 100, 1) for z in tips[:, 2]], 'verts': int(nv), 'pinned_artist': int((md0 == 0).sum()), 'pinned_now': int((md == 0).sum()),
          'pinned_bottom_added': int(pin_bottom.sum() - (pin_bottom & (md0 == 0)).sum()),
          'bottom_z_new_cm': [round(float(co[bottom_row, 2].min() * 100), 2), round(float(co[bottom_row, 2].max() * 100), 2)],
          'corner_shift_cm': round(float(np.linalg.norm(delta[(md0 == 0) & (co0[:, 2] < 0.2)], axis=1).max() * 100), 2),
@@ -206,7 +218,7 @@ hemp = {i for p in fme.polygons if fme.materials[p.material_index].name.startswi
 moved = 0
 for i in hemp:
     d, j = tr.query(fco[i])
-    if d < 0.08:
+    if d < 0.08 and np.linalg.norm(corner_d[j]) > 1e-4:
         fco[i] = fco[i] + corner_d[j]; moved += 1
 fr.matrix_world.identity()
 for i, v in enumerate(fme.vertices): v.co = fco[i]

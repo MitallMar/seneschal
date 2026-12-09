@@ -1,4 +1,10 @@
 {
+ "corner_tips_z_cm": [
+  2.2,
+  2.2,
+  2.2,
+  2.2
+ ],
  "verts": 3795,
  "pinned_artist": 101,
  "pinned_now": 240,
@@ -7,7 +13,7 @@
   -3.0,
   8.98
  ],
- "corner_shift_cm": 7.86,
+ "corner_shift_cm": 0.02,
  "check_points": {
   "apex_v0": 0.0,
   "wall_v100": 0.25925925925925924,
@@ -34,5 +40,5 @@
   "verts": 86851,
   "tris": 172032
  },
- "frame_rope_verts_moved": 40
+ "frame_rope_verts_moved": 0
 }
