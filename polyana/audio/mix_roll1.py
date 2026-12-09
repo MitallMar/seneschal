@@ -130,9 +130,14 @@ place('fx_chain_rattling_13s', 37.5, src=1.5, dur=0.6, level=-26, norm='peak', f
 place('fx_chain_rattling_13s', 38.95, src=3.0, dur=0.5, level=-29, norm='peak', fade_in=0.01, fade_out=0.25, pan=[(38, 0.1), (40, 0.1)])
 place('body_breath_calm_deep_10s', 36.9, src=0.8, dur=2.9, level=-38, fade_in=0.4, fade_out=0.5)
 # Звук сзади: близкое кваканье, пик на ~39,77 (болото замолкает на 39,72)
-place('fx_frog_1s', 39.62, src=0.0, dur=1.27, level=-5, norm='peak', fade_in=0.005, fade_out=0.2, pan=[(39, -0.25), (41, -0.25)])
+# (20:35) только первое кваканье: второе (40,07) накрывало испуганный вдох
+place('fx_frog_1s', 39.62, src=0.0, dur=0.62, level=-5, norm='peak', fade_in=0.005, fade_out=0.25, pan=[(39, -0.25), (41, -0.25)])
 # Разворот через левое плечо: резкий вдох и шорох одежды
-place('body_gasp_male', 39.86, src=0.0, dur=0.65, level=-13, norm='peak', fade_in=0.01, fade_out=0.1)
+# Испуганный вдох «набрать воздуха, чтобы закричать»: пик вдоха на ~40,05 (через 0,28 с после кваканья)
+import os
+GASP = os.environ.get('GASP', 'gasp_shock_female:0.0:1.06:0.25')     # имя:начало:длина:момент пика в куске
+_g = GASP.split(':')
+place(_g[0], 40.05 - float(_g[3]), src=float(_g[1]), dur=float(_g[2]), level=-7, norm='peak', fade_in=0.01, fade_out=0.15)
 place('foley_jacket_rustle_23s', 40.0, src=2.0, dur=0.6, level=-20, norm='peak', fade_in=0.02, fade_out=0.25)
 # Тишина: сердце (2–3 удара), затем разворот обратно и вдох перед рывком
 place('body_heartbeat_21s', 40.55, src=0.3, dur=1.6, level=-16, norm='peak', fade_in=0.05, fade_out=0.5, lowpass=500)
