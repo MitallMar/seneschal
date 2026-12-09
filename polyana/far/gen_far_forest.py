@@ -47,8 +47,8 @@ def main():
     if TAPER:
         p = p * (1 - G.smooth(TAPER[0], TAPER[1], r))
     # пойма и вода: деревьев нет (край поймы — редко)
-    a = np.abs(G.river_dist(PX, PY)); hw = G.river_w(PY) / 2
-    fp = hw + 110.0 + 60.0 * np.sin(2 * np.pi * PY / 3300.0)
+    sd = G.river_dist(PX, PY); a = np.abs(sd)
+    fp = G.floodplain(PY, sd)
     p = p * G.smooth(fp - 20.0, fp + 60.0, a)
     # у участка — плавно гуще к краю существующего леса (шов не читается): без изменений; немного «полян»
     glade = G.fbm(PX, PY, 260.0, 3, 9)

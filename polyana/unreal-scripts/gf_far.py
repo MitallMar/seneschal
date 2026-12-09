@@ -28,9 +28,10 @@ PREVIEW = 'C:/Polyana/Export/_preview'
 
 # пробные камеры: (имя, x, y, высота над водой болота, yaw, pitch, мм)
 HIGH = 7000.0
-CAMS = [('Cine_Far_A', 0.0, 2200.0, HIGH, 135.0, -9.0, 24.0),     # на юго-восток: гора будет тут (по солнцу сзади)
+CAMS = [('Cine_Far_Open', 14571.0, -10656.0, 11125.0, 140.0, -3.5, 24.0),  # первый кадр ролика (v4c, 110 м над стоянкой)
+        ('Cine_Far_A', 0.0, 2200.0, HIGH, 135.0, -9.0, 24.0),     # на юго-восток: гора будет тут (по солнцу сзади)
         ('Cine_Far_B', 0.0, 2200.0, HIGH, 292.0, -7.0, 24.0),     # против солнца
-        ('Cine_Far_C', -12000.0, 1500.0, 6000.0, 10.0, -24.0, 24.0)]  # со 120 м южнее, на стоянку: шов участка
+        ]  # Cine_Far_C (со 120 м на стоянку, шов участка) снят 09.12
 GROUND_SHOT = 'Cine_GF_Wide'                                      # общий план стоянки с земли — для сравнения
 SHOT_LEN = 12                                                     # кадров на план
 
@@ -476,7 +477,7 @@ def far_ground_material():
     MEL.connect_material_expressions(fA, '', fl, 'A'); MEL.connect_material_expressions(fB, '', fl, 'B')
     MEL.connect_material_expressions(n1, '', fl, 'Alpha')
     md = _expr(m, unreal.MaterialExpressionVectorParameter, -350, 500, parameter_name='Meadow',
-               default_value=unreal.LinearColor(0.10, 0.11, 0.05, 1))
+               default_value=unreal.LinearColor(0.035, 0.050, 0.022, 1))   # 09.12: темнее (было 0.10/0.11/0.05) — светлый луг сливался с рекой
     bc = _expr(m, unreal.MaterialExpressionLinearInterpolate, -150, 200)
     MEL.connect_material_expressions(fl, '', bc, 'A'); MEL.connect_material_expressions(md, '', bc, 'B')
     MEL.connect_material_expressions(ts, 'R', bc, 'Alpha')
@@ -499,6 +500,7 @@ def far_river_material():
                default_value=unreal.LinearColor(0.006, 0.010, 0.010, 1))
     ro = _expr(m, unreal.MaterialExpressionScalarParameter, -400, 200, parameter_name='Roughness', default_value=0.06)
     sp = _expr(m, unreal.MaterialExpressionScalarParameter, -400, 300, parameter_name='Specular', default_value=0.5)
+    m.set_editor_property('two_sided', True)   # 09.12: грани реки из OBJ смотрят вниз — с одной стороной реки не было видно вовсе
     MEL.connect_material_property(bc, '', unreal.MaterialProperty.MP_BASE_COLOR)
     MEL.connect_material_property(ro, '', unreal.MaterialProperty.MP_ROUGHNESS)
     MEL.connect_material_property(sp, '', unreal.MaterialProperty.MP_SPECULAR)

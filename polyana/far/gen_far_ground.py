@@ -57,7 +57,7 @@ def smooth(e0, e1, v):
 # ---------- река ----------
 def river_x(y):
     """Осевая реки: x (м, на юг отрицательный) от y."""
-    return (-2100.0 + 700.0 * np.sin(2 * np.pi * y / 6500.0 + 0.9) + 250.0 * np.sin(2 * np.pi * y / 1900.0 + 2.3)
+    return (-2500.0 + 700.0 * np.sin(2 * np.pi * y / 6500.0 + 0.9) + 250.0 * np.sin(2 * np.pi * y / 1900.0 + 2.3)
             + 90.0 * np.sin(2 * np.pi * y / 700.0 + 0.4))
 
 
@@ -82,6 +82,19 @@ def river_dist(x, y):
     return np.where(x >= river_x(y), d, -d)
 
 
+# ---------- пойма ----------
+# 09.12 (v2): с нашей (северной) стороны пойма-луг шире — 380 м вместо 110: иначе с высоты начала ролика реку в 2 км
+# закрывали верхушки леса на краю поймы (видна была на 1 направлении из 13, стало 9 при камере на 110 м)
+FP_NORTH, FP_SOUTH = 380.0, 110.0
+
+
+def floodplain(y, s):
+    """Полуширина поймы от осевой реки (м); s — знаковое расстояние до осевой (+ к северу)."""
+    hw = river_w(y) / 2
+    return hw + np.where(s > 0, FP_NORTH + 80.0 * np.sin(2 * np.pi * y / 3300.0),
+                         FP_SOUTH + 60.0 * np.sin(2 * np.pi * y / 3300.0))
+
+
 # ---------- высоты ----------
 def height_raw(x, y):
     """Высота (м) без кривизны и без подъёма участка. x, y — м."""
@@ -89,9 +102,9 @@ def height_raw(x, y):
     s = river_dist(x, y)
     a = np.abs(s)
     hw = river_w(y) / 2
-    fp = hw + 110.0 + 60.0 * np.sin(2 * np.pi * y / 3300.0)          # пойма
+    fp = floodplain(y, s)                                            # пойма
     # долина: возвышение 0 → пойма −55 за ~1,4 км; к северу (участок) склон длиннее, к югу — короче
-    slope_len = np.where(s > 0, 1500.0, 900.0)
+    slope_len = np.where(s > 0, 2400.0, 900.0)   # v2: к северу длиннее (пойма шире — иначе участок на крутом склоне)
     valley = -55.0 * (1 - smooth(fp, fp + slope_len, a))
     bed = np.where(a < hw, -2.0 * (1 - (a / hw) ** 2), 0.0)          # русло под водой
     bank = 0.6 * smooth(hw, hw + 30, a) * (1 - smooth(hw + 30, fp, a))
@@ -115,8 +128,8 @@ def height_raw(x, y):
 
 def _lift_f(x, y):
     """Где действует подъём участка: у участка 1, к 2,5 км 0; в пойме и у её края 0 (вода остаётся на уровне)."""
-    a = np.abs(river_dist(x, y)); hw = river_w(y) / 2
-    fp = hw + 110.0 + 60.0 * np.sin(2 * np.pi * y / 3300.0)
+    sd = river_dist(x, y); a = np.abs(sd)
+    fp = floodplain(y, sd)
     return (1 - smooth(400.0, 2500.0, np.hypot(x, y))) * smooth(fp + 50.0, fp + 1100.0, a)
 
 
@@ -223,7 +236,7 @@ def main():
     g1 = (np.arange(N) + 0.5) / N * 2 * half - half
     MX, MY = np.meshgrid(g1, g1, indexing='ij')   # [i, j] = (x, y); картинка: строка = x? — см. meta
     s = river_dist(MX, MY); a = np.abs(s); hw = river_w(MY) / 2
-    fp = hw + 110.0 + 60.0 * np.sin(2 * np.pi * MY / 3300.0)
+    fp = floodplain(MY, s)
     meadow = 1 - smooth(fp - 40, fp + 120, a)
     water = 1 - smooth(hw - 5, hw + 5, a)
     hh = height(MX, MY)
