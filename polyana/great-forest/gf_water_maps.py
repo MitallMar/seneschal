@@ -1,9 +1,14 @@
 # gf_water_maps.py - karty vody bolota (08.12.2026): T_GF_Duckweed.png (gde ryaska), T_Duckweed_BC.png (tekstura ryaski).
+# v2 (09.12.2026): ryaska sverhu vyglyadela sploshnym yarko-zelyonym listom s pryamymi krayami (polosa shla parallel'no
+# beregu, porog pyaten rezkiy). Teper': kray polosy rvanyy (shum na dvukh masshtabakh), polosa uzhe (~3-7 m ot berega),
+# ostrovkov men'she i mel'che, v seredine bolota - otkrytaya tyomnaya voda; tsvet - olivkovyy, priglushyonnyy.
+# Zapusk: obychnyy Python (numpy) ili Blender; peremennye GF_PLAN_DIR (great_forest_plan.py), GF_TERRAIN_DIR (json i vykhod).
 import sys, os, json, math, struct, zlib
 import numpy as np
-sys.path.insert(0, 'C:/Polyana/Blender/scripts')
+sys.path.insert(0, os.environ.get('GF_PLAN_DIR', 'C:/Polyana/Blender/scripts'))
 import great_forest_plan as P
-OUT = 'C:/Polyana/Export/Terrain'
+OUT = os.environ.get('GF_TERRAIN_DIR', 'C:/Polyana/Export/Terrain')
+OUT_MAPS = os.environ.get('GF_MAPS_OUT', OUT)
 N = 1024                      # karta ryaski 80x80 m, ~7.8 sm/piks; stolbets = X, stroka = Y
 
 def sm(t):
@@ -31,11 +36,17 @@ def duckweed_mask():
     d_shore = Y - sy                                     # >0 - v vode
     nz = lambda cell, k: P.vnoise(X, Y, cell, 1.0, 9000 + k)
     water = sm(depth / 0.02)
-    near = sm((9.0 - d_shore) / 5.0)                     # u berega gushche, dal'she - ostrovami
-    shallow = sm((0.45 - depth) / 0.25)
-    patch = sm((nz(4.0, 1) + 0.35 * nz(1.3, 2) + 0.15) / 0.35)
-    islands = sm((nz(6.0, 3) + 0.3 * nz(2.0, 4) - 0.25) / 0.3)
-    dw = np.maximum(patch * near * (0.6 + 0.4 * shallow), 0.7 * islands * shallow)
+    shallow = sm((0.35 - depth) / 0.2)
+    # v2: kray polosy u nashego berega - rvanyy, ne parallel'nyy beregu
+    d_eff = d_shore + 2.8 * nz(6.0, 11) + 0.9 * nz(1.6, 12) + 0.3 * nz(0.5, 14)
+    # вдоль берега полоса прерывается (иначе сверху снова прямая лента)
+    along = 0.3 + 0.7 * sm((nz(4.5, 17) + 0.35 * nz(1.5, 18) + 0.2) / 0.4)
+    fringe = sm((4.0 - d_eff) / 3.2) * along           # широкий переход — кайма редеющих листков
+    # u dal'nikh melkikh kraev - kloch'yami
+    far = shallow * sm((nz(2.5, 13) + 0.35 * nz(0.9, 15) + 0.15) / 0.6) * sm((d_shore - 6.0) / 2.0)
+    # redkie nebol'shie ostrovki tol'ko na melkovod'e
+    isl = sm((nz(5.0, 3) + 0.3 * nz(1.6, 4) + 0.15 * nz(0.6, 16) - 0.5) / 0.45) * (1 - sm((depth - 0.5) / 0.3))
+    dw = np.maximum(np.maximum(0.95 * fringe, 0.8 * far), 0.75 * isl)
     dw *= water * sm((d_shore + 0.2) / 0.6)              # ne na sushe
     b = P.BOULDER                                        # chistaya voda pered kamnem lyagushki
     dw *= sm((np.hypot(X - b['x'], Y - b['y']) - 2.4) / 1.2)
@@ -68,7 +79,11 @@ def duckweed_texture(n=1024, tile_cm=45.0, seed=5):
             d = u * u + v * v
             m = np.clip((1.0 - d) * 6.0, 0, 1)
             shade = 0.85 + 0.15 * (1 - d)
-            col = np.array([0.20, 0.42, 0.07]) * rng.uniform(0.75, 1.15) + np.array([0.06, 0.03, 0.0]) * rng.uniform(0, 1)
+            # v2: olivkovyy, priglushyonnyy (bylo 0.20/0.42/0.07 - kislotnyy); ~8 % listkov starye, zhelto-burye
+            if rng.uniform() < 0.06:
+                col = np.array([0.30, 0.30, 0.10]) * rng.uniform(0.8, 1.1)
+            else:
+                col = np.array([0.18, 0.34, 0.07]) * rng.uniform(0.75, 1.12) + np.array([0.05, 0.03, 0.005]) * rng.uniform(0, 1)
             sub = np.ix_(ys, xs)
             old = al[sub]
             al[sub] = np.maximum(old, m)
@@ -78,7 +93,7 @@ def duckweed_texture(n=1024, tile_cm=45.0, seed=5):
 
 def run():
     m = duckweed_mask()
-    write_png(OUT + '/T_GF_Duckweed.png', (m * 255 + 0.5).astype(np.uint8))
+    write_png(OUT_MAPS + '/T_GF_Duckweed.png', (m * 255 + 0.5).astype(np.uint8))
     t = duckweed_texture()
-    write_png(OUT + '/T_Duckweed_BC.png', t)
+    write_png(OUT_MAPS + '/T_Duckweed_BC.png', t)
     return float(m.mean()), float((m > 0.3).mean()), float(t[..., 3].mean() / 255)

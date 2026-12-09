@@ -2,6 +2,7 @@
 # Pogloshchenie schitaet renderer po real'noy tolshchine vody (bufer glubiny), ne po WaterInfo:
 # u Water_Material_Lake na Mesh Terrain glubina vykhodila nulevoy i dno bylo vidno naskvoz'.
 # Ryaska - TopMaterialOpacity po karte T_GF_Duckweed (mirovye XY), sm. build(duckweed=True).
+# v2 (09.12.2026): rvanyy kray (DuckweedEdgeBreak), pyatna staroy ryaski (DuckweedOld), ottenok (DuckweedTint).
 import unreal
 MEL = unreal.MaterialEditingLibrary
 EAL = unreal.EditorAssetLibrary
@@ -181,12 +182,36 @@ def build(duckweed=False, ripples=False):
         tsc = node(unreal.MaterialExpressionDivide, -1250, 1200, const_b=45.0); link(mask_xy, tsc, 'A')
         dtex = node(unreal.MaterialExpressionTextureSample, -1100, 1200, texture=unreal.load_asset(DW_BC))
         link(tsc, dtex, 'UVs')
-        cov = node(unreal.MaterialExpressionMultiply, -900, 1100); link(mtex, cov, 'A', 'R'); link(dtex, cov, 'B', 'A')
+        # v2 (09.12): rvanyy kray - vtoroe chtenie toy zhe tekstury v drugom masshtabe (17 sm, sdvig) kak shum;
+        # na krayu pyatna (maska < 1) ryaska redeet otdel'nymi listkami, a ne stanovitsya poluprozrachnoy
+        tsc2 = node(unreal.MaterialExpressionDivide, -1400, 1400, const_b=17.0); link(mask_xy, tsc2, 'A')
+        tof2 = node(unreal.MaterialExpressionAdd, -1250, 1400); link(tsc2, tof2, 'A')
+        link(node(unreal.MaterialExpressionConstant2Vector, -1400, 1500, r=0.37, g=0.71), tof2, 'B')
+        ntex = node(unreal.MaterialExpressionTextureSample, -1100, 1400, texture=unreal.load_asset(DW_BC))
+        link(tof2, ntex, 'UVs')
+        ef = scal('DuckweedEdgeBreak', -1100, 1550, 0.85)
+        nmul = node(unreal.MaterialExpressionMultiply, -950, 1450); link(ntex, nmul, 'A', 'A'); link(ef, nmul, 'B')
+        thr = node(unreal.MaterialExpressionOneMinus, -800, 1450); link(nmul, thr)
+        mk = node(unreal.MaterialExpressionMultiply, -950, 1000, const_b=1.3); link(mtex, mk, 'A', 'R')
+        ed = node(unreal.MaterialExpressionSubtract, -650, 1000); link(mk, ed, 'A'); link(thr, ed, 'B')
+        ed3 = node(unreal.MaterialExpressionMultiply, -500, 1000, const_b=3.0); link(ed, ed3, 'A')
+        edge = node(unreal.MaterialExpressionSaturate, -350, 1000); link(ed3, edge)
+        cov = node(unreal.MaterialExpressionMultiply, -900, 1100); link(edge, cov, 'A'); link(dtex, cov, 'B', 'A')
         amt = scal('DuckweedAmount', -900, 1250, 1.0)
         cov2 = node(unreal.MaterialExpressionMultiply, -750, 1100); link(cov, cov2, 'A'); link(amt, cov2, 'B')
         sat = node(unreal.MaterialExpressionSaturate, -600, 1100); link(cov2, sat)
         link(sat, bsdf, 'TopMaterialOpacity')
-        bc = node(unreal.MaterialExpressionLinearInterpolate, -600, -100); link(base_w, bc, 'A'); link(dtex, bc, 'B', 'RGB'); link(sat, bc, 'Alpha')
+        # v2: krupnye pyatna staroy, temnee i buree ryaski (shum v mirovykh koordinatakh, ~2,5 m) - sverkhu ne sploshnoy list
+        mn = node(unreal.MaterialExpressionNoise, -1100, -300, scale=0.004, levels=3, output_min=0.0, output_max=1.0,
+                  noise_function=unreal.NoiseFunction.NOISEFUNCTION_VALUE_ALU)
+        link(wp, mn, 'Position')
+        dk = vec('DuckweedOld', -1100, -450, (0.55, 0.50, 0.32, 1))
+        one = node(unreal.MaterialExpressionConstant3Vector, -950, -500, constant=unreal.LinearColor(1, 1, 1, 1))
+        var = node(unreal.MaterialExpressionLinearInterpolate, -800, -400); link(dk, var, 'A', 'RGB'); link(one, var, 'B'); link(mn, var, 'Alpha')
+        tint = vec('DuckweedTint', -800, -550, (1.0, 1.0, 1.0, 1))
+        dcol = node(unreal.MaterialExpressionMultiply, -650, -350); link(dtex, dcol, 'A', 'RGB'); link(var, dcol, 'B')
+        dcol2 = node(unreal.MaterialExpressionMultiply, -550, -450); link(dcol, dcol2, 'A'); link(tint, dcol2, 'B', 'RGB')
+        bc = node(unreal.MaterialExpressionLinearInterpolate, -600, -100); link(base_w, bc, 'A'); link(dcol2, bc, 'B'); link(sat, bc, 'Alpha')
         link(bc, bsdf, 'BaseColor')
         rd = scal('DuckweedRoughness', -900, 250, 0.55)
         rl = node(unreal.MaterialExpressionLinearInterpolate, -600, 200); link(rough_w, rl, 'A'); link(rd, rl, 'B'); link(sat, rl, 'Alpha')
