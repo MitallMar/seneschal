@@ -51,23 +51,33 @@ WELL = (-750.0, 2200.0)             # «колодец» над болотом
 OPEN_AZ = 140.0                     # курс начального плана (на гору)
 OPEN_P = [(0.0, 20000.0, 8000.0), (10.0, 6000.0, 7300.0)]     # (t, отступ назад от WELL по курсу, см; высота Z, см)
 OPEN_HIGH = (13.5, 6200.0)          # над колодцем: (t, Z) — камера тормозит и дальше почти отвесно вниз
-OPEN_L = [(0.0, 140.0, -8.0), (10.0, 140.0, -12.0), (13.0, 150.0, -50.0), (16.0, 220.0, -72.0)]   # (t, yaw, pitch)
+# взгляд: v4b — горизонт ниже в кадре (было −8…−12°), гора дальше от верхнего края; нырок — вправо до курса на север
+OPEN_L = [(0.0, 140.0, -3.5), (10.0, 141.0, -6.0), (13.0, 155.0, -48.0), (15.5, 240.0, -74.0), (17.3, 330.0, -45.0)]   # (t, yaw, pitch)
 # ARC=False (v4): без подъёма «краном» и дуги — нырок уже показывает лагерь сверху, а дуга не помещается среди крон
 # (проверка gf_trees: прибрежные ольхи и ивы закрывают спуск с дуги к котелку под любым углом). Вместо них —
 # над водой вдоль дальней половины болота и низом, между ольхами, к котелку (коридор с запасом 0,7–3 м до крон).
 ARC = False
+# сухостой, ветки которого заходят в путь нырка ближе 2 м (решение пользователя 15:10 — убрать); clear_well()
+# переносит их в выключенный слой DL_Removed (не удаляет), restore_well() возвращает в DL_Forest
+WELL_SNAGS = ['GF_T_snag_155', 'GF_T_snag_151', 'GF_T_snag_125', 'GF_T_snag_123', 'GF_B_snag_024', 'GF_B_snag_023']
+DL_REMOVED = '/Game/Polyana/DataLayers/DL_Removed'
 SHIFT = T0 - 4.0                    # сдвиг времени v3 (для ARC=True)
 if ARC:
     T_SHORE, T_CIRCLE0, T_CIRCLE1, T_ARRIVE = T0 + 7.5, 15.0 + SHIFT, 22.0 + SHIFT, 27.0 + SHIFT
     T_APPROACH = 25.3 + SHIFT       # точка над спуском к котелку (со стороны болота)
     WATER = [(T0, WELL[0], WELL[1], 380), (T0 + 4.0, 150, 1900, 380), (T_SHORE, 1250, 1350, 420)]
 else:
-    T_SHORE = T0 + 6.5              # выход к нашему берегу
-    T_APPROACH, T_ARRIVE = T0 + 11.0, T0 + 13.0
+    # v4b (решение пользователя 15:10): «больше пролёта над водой после нырка, показать воду лицом» — из колодца
+    # вдоль болота на север низко (2,5 м), взгляд вперёд-вниз на воду; у северного края — поворот налево, лагерь
+    # открывается через воду; дальше коридор между ольхами к котелку
+    T_SHORE = T0 + 12.0             # выход к нашему берегу
+    T_APPROACH, T_ARRIVE = T0 + 16.5, T0 + 18.5
     T_CIRCLE0, T_CIRCLE1 = T0, T0   # (дуги нет; нужны plan())
-    # над водой 3,3–3,8 м (v3: 1,3–2,6 м); дальше коридор между ольхами: (x, y, высота над землёй)
-    WATER = [(T0, WELL[0], WELL[1], 380), (T0 + 3.5, 0, 2150, 380), (T_SHORE, 800, 1850, 330)]
-    SHORE = [(T0 + 8.3, 650, 1450, 260), (T0 + 9.8, 420, 1080, 240)]
+    WATER = [(T0, WELL[0], WELL[1], 300), (T0 + 3.5, 150, 2300, 250), (T0 + 7.0, 1150, 2350, 250),
+             (T0 + 9.5, 1330, 2120, 270), (T_SHORE, 850, 1830, 300)]
+    SHORE = [(T0 + 13.8, 650, 1450, 260), (T0 + 15.3, 420, 1080, 240)]
+    # цели взгляда над водой: вперёд по болоту (низко над водой у дальнего, северного края), затем лагерь
+    WATER_LOOK = [(T0, (3200.0, 2350.0, -60.0)), (T0 + 6.0, (3400.0, 2300.0, -40.0)), (T0 + 9.5, (900.0, 300.0, 120.0))]
 ARC_TH0, ARC_TH1 = 50.0, 130.0      # дуга против часовой целиком над водой (v3: 39–141°, шла сквозь кроны)
 T_TURN, TURN_D = T_ARRIVE + 3.0, 0.50          # разворот «на звук»: начало, длительность
 BLINK = tuple(T_TURN + d for d in (0.62, 0.69, 0.73, 0.85))   # затемнение 0→1, держим, 1→0
@@ -272,8 +282,8 @@ def trajectory(ground, pot=POT_DEFAULT):
              (T_CIRCLE1, (C[0], C[1], zC + 40), False), (23.8 + SHIFT, (C[0], C[1], zC + 20), False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
              (T_ARRIVE, pot, True)]
     else:
-        L = [(T0, tgt_c, False), (T_SHORE, tgt_c, False), (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False),
-             (T_ARRIVE, pot, True)]
+        L = [(t_, q_, False) for t_, q_ in WATER_LOOK] + [(T_SHORE, tgt_c, False),
+             (T_APPROACH, (pot[0], pot[1], pot[2] + 30), False), (T_ARRIVE, pot, True)]
 
     run, run_gz, s_door, s_end = _run_path(ground)
     # профиль скорости бега: разгон 0,6 с, бег, к проёму — сбросить до RUN_V_DOOR
@@ -517,6 +527,78 @@ def plan(step=3, sweep_r=35.0):
     print('LOW (t, clearance cm):', low[:20])
     print('HITS (actor: first t):', hits)
     return frames, info, hits
+
+
+def _layer_inst(path, create=False):
+    unreal = _u()
+    lib = unreal.EditorAssetLibrary
+    dls = unreal.get_editor_subsystem(unreal.DataLayerEditorSubsystem)
+    if create and not lib.does_asset_exist(path):
+        lib.duplicate_asset('/Game/Polyana/DataLayers/DL_Palatka', path)
+    asset = unreal.load_asset(path) if lib.does_asset_exist(path) else None
+    for d in dls.get_all_data_layers():
+        try:
+            if d.get_editor_property('data_layer_asset') == asset:
+                return dls, d
+        except Exception:
+            pass
+    if asset is not None and create:
+        prm = unreal.DataLayerCreationParameters()
+        prm.set_editor_property('data_layer_asset', asset)
+        d = dls.create_data_layer_instance(prm)
+        d.set_editor_property('initial_runtime_state', unreal.DataLayerRuntimeState.UNLOADED)
+        dls.set_data_layer_visibility(d, False)
+        return dls, d
+    return dls, None
+
+
+def clear_well():
+    """Сухостой WELL_SNAGS — в выключенный слой DL_Removed (из всех прочих слоёв убрать)."""
+    dls, rem = _layer_inst(DL_REMOVED, create=True)
+    acts = [a for a in _actors() if a.get_actor_label() in WELL_SNAGS]
+    for d in dls.get_all_data_layers():
+        if d != rem:
+            dls.remove_actors_from_data_layer(acts, d)
+    dls.add_actors_to_data_layer(acts, rem)
+    print('removed to DL_Removed:', sorted(a.get_actor_label() for a in acts))
+    # часть сухостоя живёт экземплярами в GF_WindTrees (gf_tree_wind) — убрать и их, с записью для возврата
+    n = _remove_wind_instances([a.get_actor_location() for a in acts])
+    return len(acts), n
+
+
+WELL_BACKUP = 'C:/Polyana/Unreal/Polyana/Saved/Scripts/_well_snags_windtrees.json'
+
+
+def _remove_wind_instances(locs, tol=30.0):
+    """Убрать из GF_WindTrees экземпляры в точках locs. В 5.8 get_instance_transform(id) из Python возвращает None —
+    позиции берутся из текста свойства instance_data; запись (меш + текст экземпляра) — в WELL_BACKUP."""
+    import json, os, re
+    unreal = _u()
+    host = next((a for a in _actors() if a.get_actor_label() == 'GF_WindTrees'), None)
+    if host is None:
+        return 0
+    saved = json.load(open(WELL_BACKUP)) if os.path.exists(WELL_BACKUP) else []
+    removed = 0
+    for c in host.get_components_by_class(unreal.InstancedSkinnedMeshComponent):
+        data = c.get_editor_property('instance_data')
+        ids = []
+        for i, d in enumerate(data):
+            txt = d.export_text()
+            m = re.search(r'Translation=\(X=([-\d.]+),Y=([-\d.]+),Z=([-\d.]+)\)', txt)
+            if not m:
+                continue
+            x, y = float(m.group(1)), float(m.group(2))
+            if any(abs(x - q.x) < tol and abs(y - q.y) < tol for q in locs):
+                ids.append(c.get_instance_id(i))
+                saved.append(dict(mesh=c.get_editor_property('skinned_asset').get_path_name(), comp=c.get_name(),
+                                  instance=txt))
+        if ids:
+            c.modify()
+            c.remove_instances(ids)
+            removed += len(ids)
+    json.dump(saved, open(WELL_BACKUP, 'w'), indent=1)
+    print('GF_WindTrees: removed', removed, 'instances (backup', WELL_BACKUP + ')')
+    return removed
 
 
 def build(frames=None, info=None):
