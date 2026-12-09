@@ -135,7 +135,7 @@ place('fx_frog_1s', 39.62, src=0.0, dur=0.62, level=-5, norm='peak', fade_in=0.0
 # Разворот через левое плечо: резкий вдох и шорох одежды
 # Испуганный вдох «набрать воздуха, чтобы закричать»: пик вдоха на ~40,05 (через 0,28 с после кваканья)
 import os
-GASP = os.environ.get('GASP', 'gasp_shock_female:0.0:1.06:0.25')     # имя:начало:длина:момент пика в куске
+GASP = os.environ.get('GASP', 'gasp_sfx:0.1:0.74:0.25')     # (20:49) выбран пользователем — вариант 8     # имя:начало:длина:момент пика в куске
 _g = GASP.split(':')
 place(_g[0], 40.05 - float(_g[3]), src=float(_g[1]), dur=float(_g[2]), level=-7, norm='peak', fade_in=0.01, fade_out=0.15)
 place('foley_jacket_rustle_23s', 40.0, src=2.0, dur=0.6, level=-20, norm='peak', fade_in=0.02, fade_out=0.25)
