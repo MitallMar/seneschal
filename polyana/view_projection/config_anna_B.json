@@ -1,0 +1,14 @@
+{
+  "render_dir": "/mnt/user-data/uploads/head_views/max",
+  "out_dir": "/mnt/user-data/outputs/layers",
+  "mediapipe_model": "/mnt/user-data/uploads/head_views/models/face_landmarker.task",
+  "bg_rgb": [164, 164, 164],
+  "cut_below_z": 0.13,
+  "defaults": {"ortho": 0.36, "center": [0, 0, 0.24], "res": 2048, "mode": "silhouette", "expected_px_per_m": 16000, "landmarks": false, "flow": true},
+  "views": {
+    "front": {"dir": [0, -1, 0], "drawing": "/mnt/user-data/uploads/head_views/astra8k/Anna_Head_8K_B_01_Front.png", "landmarks": true},
+    "left":  {"dir": [1, 0, 0],  "drawing": "/mnt/user-data/uploads/head_views/astra8k/Anna_Head_8K_B_02_Left.png"},
+    "right": {"dir": [-1, 0, 0], "drawing": "/mnt/user-data/uploads/head_views/astra8k/Anna_Head_8K_B_04_Right.png"},
+    "back":  {"dir": [0, 1, 0],  "drawing": "/mnt/user-data/uploads/head_views/astra8k/Anna_Head_8K_B_03_Back.png", "flow": false, "vertical_from": "front"}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_note": "Перерисовки художника поверх рендеров из blender_tools.render_views (тот же кадр): mode identity. Рендеры для совмещения должны быть RGBA с теми же ortho/center/res, что у картинок, отданных художнику.",
+  "render_dir": "/mnt/user-data/uploads/head_views/for_artist_rgba",
+  "out_dir": "/mnt/user-data/outputs/layers_artist",
+  "mediapipe_model": "/mnt/user-data/uploads/head_views/models/face_landmarker.task",
+  "defaults": {"ortho": 0.34, "center": [0, 0, 0.24], "res": 1536, "mode": "identity", "landmarks": true, "flow": true},
+  "views": {
+    "01_q34_her_left":  {"dir": [0.7071, -0.7071, 0],  "drawing": "/mnt/user-data/uploads/head_views/from_artist/01_q34_her_left_astra.png"},
+    "02_q34_her_right": {"dir": [-0.7071, -0.7071, 0], "drawing": "/mnt/user-data/uploads/head_views/from_artist/02_q34_her_right_astra.png"},
+    "03_from_below":    {"dir": [0, -0.766, -0.6428],  "drawing": "/mnt/user-data/uploads/head_views/from_artist/03_from_below_astra.png"},
+    "07_closeup_eyes":  {"dir": [0, -1, 0], "ortho": 0.15, "center": [0.005, 0, 0.262], "res": 1536, "landmarks": false, "weight": 3.0,
+                         "drawing": "/mnt/user-data/uploads/head_views/from_artist/07_closeup_eyes_astra.png"},
+    "08_closeup_mouth": {"dir": [0, -1, 0], "ortho": 0.10, "center": [0.007, 0, 0.176], "res": 1536, "landmarks": false, "weight": 3.0,
+                         "drawing": "/mnt/user-data/uploads/head_views/from_artist/08_closeup_mouth_astra.png"}
+  }
+}
