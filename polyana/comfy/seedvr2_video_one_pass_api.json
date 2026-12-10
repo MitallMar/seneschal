@@ -1,0 +1,194 @@
+{
+ "10": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "ИМЯ_ВИДЕО.mp4"
+  }
+ },
+ "11": {
+  "class_type": "GetVideoComponents",
+  "inputs": {
+   "video": [
+    "10",
+    0
+   ]
+  }
+ },
+ "13": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "11",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": 2160,
+   "height": 3776,
+   "crop": "disabled"
+  }
+ },
+ "5": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_7b_sharp_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "21": {
+  "class_type": "SeedVR2Preprocess",
+  "inputs": {
+   "resized_images": [
+    "13",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "VAEEncodeTiled",
+  "inputs": {
+   "pixels": [
+    "21",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 64,
+   "temporal_overlap": 8
+  }
+ },
+ "23": {
+  "class_type": "SeedVR2TemporalChunk",
+  "inputs": {
+   "latent": [
+    "22",
+    0
+   ],
+   "temporal_overlap": 1,
+   "chunking_mode": "auto"
+  }
+ },
+ "24": {
+  "class_type": "SeedVR2Conditioning",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "vae_conditioning": [
+    "23",
+    0
+   ]
+  }
+ },
+ "25": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "positive": [
+    "24",
+    0
+   ],
+   "negative": [
+    "24",
+    1
+   ],
+   "latent_image": [
+    "23",
+    0
+   ],
+   "seed": 1,
+   "steps": 1,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "26": {
+  "class_type": "SeedVR2TemporalMerge",
+  "inputs": {
+   "latents": [
+    "25",
+    0
+   ],
+   "temporal_overlap": [
+    "23",
+    1
+   ]
+  }
+ },
+ "27": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "26",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 64,
+   "temporal_overlap": 8
+  }
+ },
+ "28": {
+  "class_type": "SeedVR2PostProcessing",
+  "inputs": {
+   "images": [
+    "27",
+    0
+   ],
+   "original_resized_images": [
+    "13",
+    0
+   ],
+   "color_correction_method": "lab"
+  }
+ },
+ "29": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "28",
+    0
+   ],
+   "fps": [
+    "11",
+    2
+   ],
+   "audio": [
+    "11",
+    1
+   ],
+   "codec": "h264"
+  }
+ },
+ "30": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "29",
+    0
+   ],
+   "filename_prefix": "seedvr2/video_up",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

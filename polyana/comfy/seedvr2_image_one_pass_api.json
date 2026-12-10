@@ -1,0 +1,139 @@
+{
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "ИМЯ_КАРТИНКИ.png"
+  }
+ },
+ "13": {
+  "class_type": "ImageScaleBy",
+  "inputs": {
+   "image": [
+    "10",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "scale_by": 2.0
+  }
+ },
+ "5": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "seedvr2_ema_vae_fp16.safetensors"
+  }
+ },
+ "6": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "seedvr2_7b_sharp_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "21": {
+  "class_type": "SeedVR2Preprocess",
+  "inputs": {
+   "resized_images": [
+    "13",
+    0
+   ]
+  }
+ },
+ "22": {
+  "class_type": "VAEEncodeTiled",
+  "inputs": {
+   "pixels": [
+    "21",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 4096,
+   "temporal_overlap": 8
+  }
+ },
+ "24": {
+  "class_type": "SeedVR2Conditioning",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "vae_conditioning": [
+    "22",
+    0
+   ]
+  }
+ },
+ "25": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "6",
+    0
+   ],
+   "positive": [
+    "24",
+    0
+   ],
+   "negative": [
+    "24",
+    1
+   ],
+   "latent_image": [
+    "22",
+    0
+   ],
+   "seed": 1,
+   "steps": 1,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "27": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "25",
+    0
+   ],
+   "vae": [
+    "5",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 128,
+   "temporal_size": 4096,
+   "temporal_overlap": 8
+  }
+ },
+ "28": {
+  "class_type": "SeedVR2PostProcessing",
+  "inputs": {
+   "images": [
+    "27",
+    0
+   ],
+   "original_resized_images": [
+    "13",
+    0
+   ],
+   "color_correction_method": "lab"
+  }
+ },
+ "30": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "28",
+    0
+   ],
+   "filename_prefix": "seedvr2/image_up"
+  }
+ }
+}
