@@ -194,7 +194,8 @@ def place(**kw):
     b = seq.add_possessable(a)
     tr = b.add_track(unreal.MovieScene3DTransformTrack)
     sec = tr.add_section()
-    end = int(T * FPS)
+    dr = seq.get_display_rate()              # 10.12: кадры секвенции (30 или 60 к/с), а не зашитые 30
+    end = int(round(T * dr.numerator / dr.denominator))
     sec.set_range(0, seq.get_playback_end())
     ch = sec.get_all_channels()
     vals0 = [p0[0], p0[1], p0[2], 0.0, 0.0, yaw, 1.0, 1.0, 1.0]

@@ -6,7 +6,9 @@
 # Запуск (уровень L_TerrainTest открыт, sys.path с Saved/Scripts):
 #   import gf_flight as FL
 #   FL.plan()    — посчитать путь (земля лучами), проверить препятствия, напечатать отчёт; ничего не создаёт
-#   FL.build()   — камера Cine_GF_Flight (папка _Cine) + секвенция LS_GF_Flight (ключ на каждый кадр, затемнение)
+#   FL.build()   — камера Cine_GF_Flight (папка _Cine) + секвенция LS_GF_Flight (ключ на каждый кадр, затемнение,
+#                  экспозиция EXPOSURE, птицы gf_birds.place()). Ничего руками в LS_GF_Flight не добавлять — build() её
+#                  пересоздаёт целиком; всё, что нужно в ролике, — сюда.
 #   FL.draft()   — черновой рендер 960×540 (temporal 2, разогрев 150) → C:/Polyana/Export/_video/GF_Flight_draft.mp4
 #
 # Оси плана: +X север, +Y восток, см. Шатёр: центр (−300; −150), вход на 65°. Костёр (−4; 484).
@@ -27,10 +29,15 @@ TENT_YAW = 65.0                     # вход палатки смотрит с�
 # 09.12: конусная палатка вместо шатра. Пирамида 240×280 см, вершина 165 см; край основания у входа — 145 см от
 # центра. Створки открыты: щель ±37 см у земли, сходится к нулю на 150 см; плоскость входа наклонная
 # (на высоте z — в ~134 − 0,87·z см от центра). Точка «у входа» — в 170 см от центра, дальше пригнувшись внутрь.
+# 10.12: палатка со смещённой вершиной (tent2_offset): шест и вершина в 46,7 см от центра к входу; каждая точка полотна
+# сдвинута к входу на 0,283·z, ширина щели по высоте прежняя (на 72 см — ±20 см). Плоскость входа — в ~134 − 0,587·z см
+# от центра (на высоте глаз 72 см — ~92 см вместо ~71). Шест (r ~3 см) стоит на оси бега: раньше конец бега (40 см)
+# приходился в 4 см от шеста — теперь 75 см (до шеста ~25 см), и в последние RUN_STOP_LEN см бег плавно гаснет.
 TENT_DOOR_R = 170.0
 TENT_ENTRY = (TENT[0] + TENT_DOOR_R * math.cos(math.radians(TENT_YAW)),
               TENT[1] + TENT_DOOR_R * math.sin(math.radians(TENT_YAW)))     # (−228; 4)
-TENT_INSIDE_R = 40.0                # куда «вползает» камера (от центра по оси входа)
+TENT_INSIDE_R = 75.0                # куда «вползает» камера (от центра по оси входа); 09.12 было 40 (центральный шест)
+RUN_STOP_LEN, RUN_V_STOP = 50.0, 40.0   # торможение внутри: за сколько см до конца бега и до какой скорости, см/с
 FIRE = (-4.0, 484.0)
 POT_DEFAULT = (-4.0, 484.0, 8.0)    # если актора Pot_Body нет
 WATER_Z = -125.0
@@ -38,6 +45,11 @@ FOCAL = 24.0
 # ветер сканов Megascans (M_MS_Foliage) — дорожкой коллекции QMPC_GlobalFoliageActor в секвенции (по умолчанию 2 / 1)
 PLANT_WIND = {'Wind Strength Plants': 6.0, 'Wind Speed Plants': 0.7}
 MPC = '/Game/Fab/MaterialParameterCollection/QMPC_GlobalFoliageActor'
+# экспозиция камеры (09.12, решение пользователя: тёмный отрезок над водой — +1,5 на камере, свет сцены не трогать).
+# Дорожка CameraComponent → PostProcessSettings.AutoExposureBias, кубическая (авто-касательные); на камере включён свой
+# auto_exposure_bias 1,0 — иначе дорожка не действует. (секунды, значение); None — последний кадр секвенции.
+# 10.12: перенесено в скрипт из секвенции (раньше стояло руками, build() стирало).
+EXPOSURE = [(0.0, 1.0), (16.0, 1.0), (18.0, 2.5), (25.0, 2.5), (27.5, 1.0), (None, 1.0)]
 
 # --- времена, с ---
 # 09.12 (v3): над водой наискосок через всё болото (~30 м), подъём «краном» над берегом, высокая дуга ~100°
@@ -340,6 +352,8 @@ def trajectory(ground, pot=POT_DEFAULT):
         vt = RUN_V * _smooth((t - T_RUN) / 0.6)
         if s > s_door - 140:
             vt = min(vt, _lerp(RUN_V, RUN_V_DOOR, _smooth((s - (s_door - 140)) / 140)))
+        if s > s_end - RUN_STOP_LEN:            # 10.12: внутри палатки — плавная остановка перед шестом
+            vt = min(vt, _lerp(RUN_V_DOOR, RUN_V_STOP, _smooth((s - (s_end - RUN_STOP_LEN)) / RUN_STOP_LEN)))
         v = vt
         prof.append((t, s, v))
         s += v * dt; t += dt
@@ -673,6 +687,8 @@ def build(frames=None, info=None):
     pp = cc.get_editor_property('post_process_settings')
     pp.set_editor_property('override_motion_blur_amount', True); pp.set_editor_property('motion_blur_amount', 0.5)
     pp.set_editor_property('override_motion_blur_max', True); pp.set_editor_property('motion_blur_max', 8.0)
+    # своя экспозиция камеры — иначе дорожка EXPOSURE не действует (у Cine_GF_Wide её нет)
+    pp.set_editor_property('override_auto_exposure_bias', True); pp.set_editor_property('auto_exposure_bias', EXPOSURE[0][1])
     cc.set_editor_property('post_process_settings', pp)
     fs = cc.get_editor_property('focus_settings')
     fs.set_editor_property('focus_method', unreal.CameraFocusMethod.MANUAL)
@@ -706,6 +722,19 @@ def build(frames=None, info=None):
         focus_ok = True
     except Exception as e:
         print('! focus track:', e)
+    # экспозиция (EXPOSURE, секунды → кадры текущего FPS), кубическая с авто-касательными — как стояла руками 09.12
+    exp_ok = False
+    try:
+        et = cb.add_track(unreal.MovieSceneFloatTrack)
+        et.set_property_name_and_path('AutoExposureBias', 'PostProcessSettings.AutoExposureBias')
+        esec = et.add_section(); esec.set_range(0, end)
+        ech = esec.get_all_channels()[0]
+        for t_, v_ in EXPOSURE:
+            fn = end if t_ is None else min(end, int(round(t_ * FPS)))
+            ech.add_key(unreal.FrameNumber(fn), v_, interpolation=unreal.MovieSceneKeyInterpolation.AUTO)
+        exp_ok = True
+    except Exception as e:
+        print('! exposure track:', e)
     # затемнение: моргание и уход в черноту
     fade = seq.add_track(unreal.MovieSceneFadeTrack)
     fsec = fade.add_section(); fsec.set_range(0, end)
@@ -723,7 +752,16 @@ def build(frames=None, info=None):
     cut = seq.add_track(unreal.MovieSceneCameraCutTrack)
     cs = cut.add_section(); cs.set_range(0, end); cs.set_camera_binding_id(seq.get_binding_id(b))
     lib.save_loaded_asset(seq, False)
-    print('LS_GF_Flight ok: %d frames (%.1f s), focus track %s' % (end, end / FPS, focus_ok))
+    # птицы в начале ролика (gf_birds): актор Birds_Flock + дорожка в этой секвенции
+    birds_ok = False
+    try:
+        import importlib, gf_birds
+        importlib.reload(gf_birds)
+        gf_birds.place()
+        birds_ok = True
+    except Exception as e:
+        print('! birds:', e)
+    print('LS_GF_Flight ok: %d frames (%.1f s), focus track %s, exposure %s, birds %s' % (end, end / FPS, focus_ok, exp_ok, birds_ok))
     return seq
 
 
