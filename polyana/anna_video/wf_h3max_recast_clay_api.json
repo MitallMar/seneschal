@@ -1,0 +1,44 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "h3_anna_orbit_clay.mp4"
+  }
+ },
+ "2": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_body_front.jpg"
+  }
+ },
+ "3": {
+  "class_type": "MinimaxHailuo03MaxRecastNode",
+  "inputs": {
+   "model": "MiniMax H3 Max",
+   "model.video": [
+    "1",
+    0
+   ],
+   "model.reference_images.image_1": [
+    "2",
+    0
+   ],
+   "model.prompt": "@Image1 is now the grey clay statue in the video: the same young woman with her full outfit, face, freckles, the lilac marks on her cheekbones, eyes with horizontal pupils, hair with the white streak and two horn-like tufts. Keep her standing still in the same A-pose, the same camera circling around her at the same height and speed, the same framing and timing. Plain neutral grey studio background, soft even studio light, photorealistic.",
+   "model.resolution": "768P",
+   "model.enhance_realism": true,
+   "model.seed": 42
+  }
+ },
+ "4": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "3",
+    0
+   ],
+   "filename_prefix": "polyana/h3_anna_orbit_clay_recast",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "1": {
+  "class_type": "LoadVideo",
+  "inputs": {
+   "file": "h3_anna_orbit_clay.mp4"
+  }
+ },
+ "10": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_body_front.jpg"
+  }
+ },
+ "11": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_body_left.jpg"
+  }
+ },
+ "12": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_body_back.jpg"
+  }
+ },
+ "13": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_body_right.jpg"
+  }
+ },
+ "14": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_head_front.png"
+  }
+ },
+ "15": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_head_left.png"
+  }
+ },
+ "16": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_head_back.png"
+  }
+ },
+ "17": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "h3_anna_head_right.png"
+  }
+ },
+ "30": {
+  "class_type": "HappyWanVideoEditApi",
+  "inputs": {
+   "model": "happywan",
+   "model.video": [
+    "1",
+    0
+   ],
+   "model.prompt": "@Video1 shows a grey clay 3D statue of a young woman standing still in an A-pose while the camera circles around her once. Keep everything about @Video1 exactly as it is: the camera path, speed and timing, the framing, her pose, body shape, silhouette, clothing cut, belt with pouches, laced boots, hair shape and horns, and the grey studio background. Change only the surface: turn the grey clay into the real living woman from the references. @Image1 front, @Image2 side, @Image3 back and @Image4 other side show her outfit, fabrics, leather, metal details and colours. @Image5, @Image6, @Image7 and @Image8 are her head from the front, side, back and other side: her face, skin, freckles, the lilac marks on her cheekbones, eyes with horizontal pupils, hair colour with the white streak and the two horn-like tufts. Photorealistic, soft even studio light. She stays perfectly still with eyes open.",
+   "model.resolution": "1080P",
+   "model.audio": false,
+   "model.seed": 42,
+   "model.watermark": false,
+   "model.reference_images.image1": [
+    "10",
+    0
+   ],
+   "model.reference_images.image2": [
+    "11",
+    0
+   ],
+   "model.reference_images.image3": [
+    "12",
+    0
+   ],
+   "model.reference_images.image4": [
+    "13",
+    0
+   ],
+   "model.reference_images.image5": [
+    "14",
+    0
+   ],
+   "model.reference_images.image6": [
+    "15",
+    0
+   ],
+   "model.reference_images.image7": [
+    "16",
+    0
+   ],
+   "model.reference_images.image8": [
+    "17",
+    0
+   ]
+  }
+ },
+ "40": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "30",
+    0
+   ],
+   "filename_prefix": "polyana/happywan_anna_edit",
+   "format": "auto",
+   "codec": "auto"
+  }
+ }
+}
