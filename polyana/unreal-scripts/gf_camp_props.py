@@ -1,5 +1,6 @@
 # gf_camp_props.py — обжитое место у костра (Полянка, «Великий лес», L_TerrainTest), 08.12.2026.
-# Брёвна-сиденья дугой со стороны шатра (тропка от входа к огню — свободна), дрова, колун, седло, миски.
+# Брёвна-сиденья дугой со стороны шатра (тропка от входа к огню — свободна), колун, седло, миски.
+# 10.12.2026: пиленые дрова (скан Fab Firewood_Pile_Scan) убраны — пиленые и старые, не для временной стоянки.
 # Акторы Camp_P_<что>, папка Camp/Props. Запуск: import gf_camp_props as P; P.place()   откат: P.clear()
 # Высоты — лучами сверху по земле (мимо шатра, костра, штандарта и самих предметов); бревно ложится по склону.
 import math
@@ -17,7 +18,6 @@ SADDLE = f'{M}/Old_Saddle_ufmhecrga/High/ufmhecrga_tier_1/StaticMeshes/ufmhecrga
 AXE = f'{M}/Old_Axe_wlkkdd3/High/SM_wlkkdd3_tier_1/StaticMeshes/SM_wlkkdd3_tier_1'
 SHIELD = '/Game/Polyana/Props/Shield/SM_Shield_Wolf'   # свой меш (campfire/shield_gen.py), карты художника
 STD_POLE = (-75.0, 40.0); STD_FACE_AZ = 80.9          # штандарт (gf_camp_scene.STD_XY, лицо = yaw + 90)
-WOOD = '/Game/Fab/Firewood_Pile_Scan/firewoodpile'   # CC-BY, автор sixonetwo (Fab) — указать в титрах
 
 
 def _world():
@@ -91,13 +91,7 @@ def place():
     out['logA'] = log_seat('Camp_P_LogA', 195.0, 165.0, LOG_A)
     out['logB'] = log_seat('Camp_P_LogB', 295.0, 160.0, LOG_B)
     ign = _ignored()
-    # 2. Дрова — у внешнего конца бревна A (у меша смещённая опора: ставим по центру рамки)
-    mn, mx = _bounds(WOOD)
-    ox, oy = 0.5 * (mn.x + mx.x), 0.5 * (mn.y + mx.y)
-    wx, wy = polar(170.0, 250.0); yaw = 100.0
-    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-    px, py = wx - (ox * c - oy * s), wy - (ox * s + oy * c)
-    _spawn(WOOD, 'Camp_P_Firewood', (px, py, ground(wx, wy, ign) - mn.z - 3.0), (0.0, 0.0, yaw))
+    # 2. Дрова — убраны 10.12.2026 (были пиленые, из скана Fab)
     # 3. Колун лежит на земле у дров
     mn, mx = _bounds(AXE)
     ax, ay = polar(158.0, 200.0)

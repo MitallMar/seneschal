@@ -12,10 +12,8 @@
 
 | Что | Автор | Источник | Лицензия | Где |
 |---|---|---|---|---|
-| Firewood Pile Scan | sixonetwo | [Fab](https://www.fab.com/listings/81a65096-1e1b-4133-9c69-3acf87398248) | CC-BY 4.0 | Полянка: дрова у костра (`/Game/Fab/Firewood_Pile_Scan`, актор `Camp_P_Firewood`) |
 
-Готовая строка для титров:
-> «Firewood Pile Scan» — sixonetwo (Fab), CC BY 4.0
+Готовая строка для титров: пока ничего (10.12.2026 пиленые дрова «Firewood Pile Scan», sixonetwo, CC-BY 4.0, убраны со стоянки — пиленые и старые, не для временной стоянки).
 
 ## 2. Без обязательного упоминания (для порядка)
 
