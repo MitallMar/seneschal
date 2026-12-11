@@ -96,21 +96,28 @@ def _cam_basis(dirv):
     """Оси кадра камеры, смотрящей из центра+dir на центр (как в render_views): вправо, вверх."""
     Mq = (-Vector(dirv)).to_track_quat('-Z', 'Y').to_matrix(); return np.array(Mq.col[0]), np.array(Mq.col[1])
 
-def _gate(kind, a, b, N, d):
+def _gate(kind, params, P, N, d):
     """Пропуск вида только в нужной зоне поверхности.
     side: 1 там, где нормаль отвёрнута от фронта (|N·(0,−1,0)| от a до b) — виски, уши, углы челюсти, затылок;
-    down: 1 там, где нормаль смотрит вниз (N_z от a до b) — под подбородком, низ челюсти."""
+    down: 1 там, где нормаль смотрит вниз (N_z от a до b) — под подбородком, низ челюсти;
+    sphere: 1 внутри шара (cx, cy, cz, r, r_in) — точечная зона (ухо, скула, подбородок)."""
+    if kind == "sphere":
+        cx, cy, cz, r, r_in = params
+        dist = np.sqrt((P[:, 0] - cx) ** 2 + (P[:, 1] - cy) ** 2 + (P[:, 2] - cz) ** 2)
+        t = np.clip((r - dist) / max(r - r_in, 1e-9), 0.0, 1.0)
+        return (t * t * (3 - 2 * t)).astype(np.float32)
     if kind == "side":
         v = np.abs(N @ np.array([0.0, -1.0, 0.0], np.float32))
     elif kind == "down":
         v = N[:, 2]
     else:
         raise SystemExit("неизвестный тип маски: " + str(kind))
+    a, b = params
     t = np.clip((v - a) / (b - a + 1e-9), 0.0, 1.0)
     return (t * t * (3 - 2 * t)).astype(np.float32)
 
 
-def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None, p=(1.5, 4.0, 10.0), w_fallback=0.03, tol=6e-4, prefix="B_", extra_layers=(), gates=None):
+def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None, p=(1.5, 4.0, 10.0), w_fallback=0.03, tol=6e-4, prefix="B_", extra_layers=(), gates=None, force=()):
     """Сборка кожи из слоёв align_views.py. Камеры видов — layers_dir/views.json.
     Три полосы: тон (lo, вес cos^p0), середина (mid−lo, cos^p1 × weight вида), мелочь (full−mid, cos^p2 × weight вида).
     Видимость — буфер глубины (пиксель не мельче 0,15 мм); у края кадра вид плавно гаснет (для крупных планов).
@@ -134,7 +141,13 @@ def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None
         zb = np.full(zr * zr, -1e9, np.float32); np.maximum.at(zb, pix[ok], dep[ok]); zb = zb.reshape(zr, zr); hole = zb < -1e8; nb = zb.copy()
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)): nb = np.maximum(nb, np.roll(np.roll(zb, dy, 0), dx, 1))
         zb[hole] = nb[hole]; zb = zb.ravel()
-        vis = ok & (cos > 0.05); vis[vis] = dep[vis] >= zb[pix[vis]] - tol; rows = np.nonzero(vis)[0]; cs = cos[rows]; del c, r, ci, ri, ok, pix
+        if v in force:      # вид переносим целиком, без проверки видимости (ухо: раковина не видна ни одному виду)
+            vis = ok & (cos > -0.35)
+        else:
+            vis = ok & (cos > 0.05); vis[vis] = dep[vis] >= zb[pix[vis]] - tol
+        rows = np.nonzero(vis)[0]; cs = cos[rows]
+        if v in force: cs = np.maximum(cs, 0.05)   # у принудительного вида косинус может быть отрицательным — степень nan
+        del c, r, ci, ri, ok, pix
         c2, r2 = coords(rows, res)
         edge = np.clip(np.minimum.reduce([c2, res - 1 - c2, r2, res - 1 - r2]) / (0.06 * res), 0, 1)
         m = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_mask{res}.png")), c2, r2)[:, 0] * edge
@@ -144,7 +157,7 @@ def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None
         w0 = cam.get("tone", 1.0) * m * cs ** p[0]; w1 = wv * m * cs ** p[1]; w2 = wv * m * cs ** p[2]
         g = gates.get(v) if gates else None
         if g:
-            gg = _gate(g[0], g[1], g[2], N[rows], d)
+            gg = _gate(g[0], g[1:], P[rows], N[rows], d)
             w0, w1, w2 = w0 * gg, w1 * gg, w2 * gg
             print("  %s: маска %s, осталось %.1f%% площади вида" % (v, g[0], 100 * float(gg.mean())))
         S0[rows] += L0 * w0[:, None]; W0[rows] += w0; S1[rows] += (Lm - L0) * w1[:, None]; W1[rows] += w1; S2[rows] += (Lf - Lm) * w2[:, None]; W2[rows] += w2
