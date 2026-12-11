@@ -327,9 +327,13 @@ def stone_stack(acc, cx, cy, z0, z1, sx, sy, rng, mat, course=0.17):
     box(acc, (cx, cy, z), (sx + 0.1, sy + 0.1, 0.07), rng, mat, rot=rng.uniform(-0.05, 0.05))
 
 
-def boulder(acc, c, size, rng, mat, rot=0.0, flat_top=None, flat_bot=None, nlat=9, nlon=14, round_=None):
+def boulder(acc, c, size, rng, mat, rot=0.0, flat_top=None, flat_bot=None, nlat=9, nlon=14, round_=None,
+            cuts=0, e0=None, flat_xy=None, smooth=True):
     """Бутовый камень: сплюснутый неровный эллипсоид без острых углов.
-    size — (длина, глубина, высота); flat_top/flat_bot — z, по которому камень мягко срезан (постель под бревно, опора)."""
+    size — (длина, глубина, высота); flat_top/flat_bot — z, по которому камень мягко срезан (постель под бревно, опора).
+    cuts — число плоских сколов (0 — округлый валун, 4–7 — сколотый бут с гранями);
+    e0 — показатель суперэллипсоида (0,3–0,45 — почти брусок, 0,7 — округлый камень);
+    flat_xy — доля, на которую бока срезаны плоскостью (для вставки камня в кладку)."""
     sx, sy, sz = size
     g = np.random.default_rng(rng.randint(0, 10**9))
     la = np.linspace(-np.pi / 2, np.pi / 2, nlat)
@@ -345,7 +349,7 @@ def boulder(acc, c, size, rng, mat, rot=0.0, flat_top=None, flat_bot=None, nlat=
         rr += g.uniform(0.03, 0.06) * np.clip(dirs @ v, 0, None) ** 6 * g.choice((-1, 1))
     rr += g.normal(0, 0.012, rr.shape)
     # скруглённый, но угловатый брусок: грани плоские, рёбра мягкие
-    e = g.uniform(0.55, 0.75) if round_ is None else round_ * g.uniform(0.92, 1.05)
+    e = (g.uniform(0.55, 0.75) if e0 is None else e0) if round_ is None else round_ * g.uniform(0.92, 1.05)
     ex = np.sign(dirs[..., 0]) * np.abs(dirs[..., 0]) ** e
     ey = np.sign(dirs[..., 1]) * np.abs(dirs[..., 1]) ** e
     ez = np.sign(dirs[..., 2]) * np.abs(dirs[..., 2]) ** e
@@ -355,6 +359,31 @@ def boulder(acc, c, size, rng, mat, rot=0.0, flat_top=None, flat_bot=None, nlat=
     Y = P_[..., 0] * si + P_[..., 1] * co
     Z = P_[..., 2]
     V = np.stack([X + c[0], Y + c[1], Z + c[2]], -1)
+    # плоские сколы: срезаем всё, что вышло за случайную плоскость
+    if cuts:
+        Vf0 = V.reshape(-1, 3)
+        for _ in range(cuts):
+            nv = g.normal(size=3)
+            nv[2] *= g.uniform(0.35, 0.8)          # сколы чаще сверху и снизу
+            nv /= np.linalg.norm(nv)
+            half = 0.5 * math.sqrt((sx * nv[0]) ** 2 + (sy * nv[1]) ** 2 + (sz * nv[2]) ** 2)
+            dpl = half * g.uniform(0.70, 0.92)
+            pr = Vf0 @ nv - (float(np.dot(np.array(c, float), nv)) + dpl)
+            over = pr > 0
+            if over.any():
+                Vf0[over] -= pr[over, None] * nv[None, :]
+        V = Vf0.reshape(V.shape)
+    if flat_xy is not None:
+        lim = flat_xy * min(abs(x) for x in (size[0], size[1])) if False else flat_xy
+        Vf1 = V.reshape(-1, 3)
+        for ax in (0, 1):
+            for sgn in (1, -1):
+                lim = sgn * (size[ax] / 2) * flat_xy
+                over = (Vf1[:, ax] - lim) * sgn
+                m = over > 0
+                if m.any():
+                    Vf1[m, ax] -= over[m] * sgn
+        V = Vf1.reshape(V.shape)
     def softclip(z, lim, up):
         k = 0.02
         if up:
@@ -374,7 +403,11 @@ def boulder(acc, c, size, rng, mat, rot=0.0, flat_top=None, flat_bot=None, nlat=
         for j in range(nlon):
             F.append((idx(i, j), idx(i, j + 1), idx(i + 1, j + 1), idx(i + 1, j)))
     UV = np.stack([LO.ravel() * (sx + sy) / 4, LA.ravel() * sz / 2], 1)
-    acc.add(Vf, F, mat, UV, rng.random(), True)
+    acc.add(Vf, F, mat, UV, rng.random(), smooth)
+    # фактическая длина вдоль своей оси — по ней и шагаем в кладке
+    dv_ = np.array([math.cos(rot), math.sin(rot), 0.0])
+    pr_ = Vf @ dv_
+    return float(pr_.max() - pr_.min())
 
 
 def plinth_stones(acc, X0, X1, Y0, Y1, zb, zt_, th, rng, kind='rubble'):
@@ -413,12 +446,15 @@ def plinth_stones(acc, X0, X1, Y0, Y1, zb, zt_, th, rng, kind='rubble'):
     if kind == 'boulders':
         nrow = 1 if H < 0.42 else 2
         lens = (0.35, 0.72); hk = (0.9, 1.3); rnd_ = 0.95; ins = 0.1; dk = (1.0, 1.25)
+        cuts_, e0_ = 0, None
     elif kind == 'low':
         nrow = max(3, int(round(H / 0.12)))
-        lens = (0.25, 0.6); hk = (0.8, 1.15); rnd_ = 0.42; ins = 0.06; dk = (0.85, 1.0)
+        lens = (0.24, 0.55); hk = (0.95, 1.18); rnd_ = None; ins = 0.06; dk = (0.95, 1.15)
+        cuts_, e0_ = 6, 0.30
     else:
         nrow = max(2, int(round(H / 0.24)))
-        lens = None; hk = (0.85, 1.35); rnd_ = None; ins = 0.07; dk = (0.85, 1.05)
+        lens = None; hk = (0.98, 1.20); rnd_ = None; ins = 0.07; dk = (0.95, 1.15)
+        cuts_, e0_ = 5, 0.36
     rh = H / nrow
     for (cx, cy, sx_, sy_) in ((0, Y0, X1 - X0 + th - 2 * ins, th - 2 * ins), (0, Y1, X1 - X0 + th - 2 * ins, th - 2 * ins),
                                (X0, 0, th - 2 * ins, Y1 - Y0 - th), (X1, 0, th - 2 * ins, Y1 - Y0 - th)):
@@ -446,15 +482,31 @@ def plinth_stones(acc, X0, X1, Y0, Y1, zb, zt_, th, rng, kind='rubble'):
                 face = np.array(o, float) * rng.uniform(-0.01, 0.03 if kind != 'boulders' else 0.07)
                 cz = z0r + h / 2 + rng.uniform(-0.04, 0.03) * (0.4 if kind == 'low' else 1.0)
                 top = zt_ + 0.005 if row == nrow - 1 else None
-                boulder(acc, (cpos[0] + face[0], cpos[1] + face[1], cz), (l * 1.06, dep, h), rng, W_BOULDER,
-                        rot=ang + rng.uniform(-0.06, 0.06), flat_top=top, round_=rnd_)
-                s += l * (rng.uniform(0.9, 0.98) if kind != 'boulders' else rng.uniform(0.85, 1.0))
+                ext = boulder(acc, (cpos[0] + face[0], cpos[1] + face[1], cz), (l * 1.06, dep, h), rng, W_BOULDER,
+                              rot=ang + rng.uniform(-0.06, 0.06), flat_top=top, round_=rnd_,
+                              cuts=cuts_, e0=e0_, smooth=not cuts_,
+                              nlat=13 if cuts_ else 9, nlon=18 if cuts_ else 14)
+                # подтёсок: мелкий сколочный камень в шов между крупными
+                if cuts_ and rng.random() < 0.30 and l > 0.18:
+                    l2 = l * rng.uniform(0.26, 0.46)
+                    h2 = h * rng.uniform(0.35, 0.6)
+                    boulder(acc, (cpos[0] + face[0] * 1.1 + dv[0] * (l / 2 + l2 * 0.3),
+                                  cpos[1] + face[1] * 1.1 + dv[1] * (l / 2 + l2 * 0.3), z0r + h2 / 2 + rh * 0.12),
+                            (l2, dep * 0.8, h2), rng, W_BOULDER,
+                            rot=ang + rng.uniform(-0.4, 0.4), cuts=2, e0=0.45)
+                if cuts_:
+                    # 80 % камней впритык (шаг меньше длины), 20 % — с малым зазором
+                    s += ext * rng.uniform(0.955, 1.005)
+                else:
+                    s += l * rng.uniform(0.85, 1.0)
     for (cx, cy) in ((X0, Y0), (X0, Y1), (X1, Y0), (X1, Y1)):
         for row in range(nrow):
             z0r = zb + row * rh
             top = zt_ + 0.005 if row == nrow - 1 else None
             boulder(acc, (cx, cy, z0r + rh * 0.55), (th * 1.25, th * 1.2, rh * (1.25 if kind != 'low' else 1.0)), rng, W_BOULDER,
-                    rot=rng.uniform(0, 3.14), flat_top=top, round_=rnd_)
+                    rot=rng.uniform(0, 3.14), flat_top=top, round_=rnd_,
+                    cuts=cuts_, e0=e0_, smooth=not cuts_,
+                    nlat=13 if cuts_ else 9, nlon=18 if cuts_ else 14)
 
 
 # ---------------------------------------------------------------- дом
@@ -916,7 +968,7 @@ def house(name, loc=(0, 0, 0), rot=0.0, seed=1, W=5.5, D=7.5, courses=13,
                                  (X0, 0, th_, D - th_), (X1, 0, th_, D - th_)):
             box(acc, (cx, cy, zb_), (sx, sy, z0 - zb_ + 0.02), rng, W_STONE)
     elif plinth:
-        kind = plinth if isinstance(plinth, str) else random.Random(seed * 7 + 3).choice(('rubble', 'rubble', 'boulders', 'low', 'piers'))
+        kind = plinth if isinstance(plinth, str) else random.Random(seed * 7 + 3).choice(('rubble', 'rubble', 'rubble', 'low', 'low', 'piers'))
         plinth_kind = kind
         plinth_stones(acc, X0, X1, Y0, Y1, zmin - 0.12, z0 + 0.02, d + 0.14, rng, kind=kind)
 
@@ -1457,7 +1509,7 @@ def materials():
     _simple('srub_clay', [(0.2, (0.28, 0.25, 0.20, 1)), (0.6, (0.45, 0.41, 0.34, 1)), (0.9, (0.55, 0.51, 0.44, 1))],
             'projUV', 3.0, 0.95, bump=0.5)
     _boulder_mat()
-    _simple('srub_mortar', [(0.3, (0.04, 0.035, 0.025, 1)), (0.8, (0.09, 0.08, 0.055, 1))], 'projUV', 8.0, 1.0, bump=0.6)
+    _simple('srub_mortar', [(0.25, (0.10, 0.095, 0.082, 1)), (0.7, (0.20, 0.19, 0.165, 1)), (0.95, (0.26, 0.25, 0.22, 1))], 'projUV', 8.0, 0.95, bump=0.5)
     if not bpy.data.materials.get('window_dark'):
         m, nt = _new_mat('window_dark')
         bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
@@ -1465,3 +1517,10 @@ def materials():
         bs.inputs['Roughness'].default_value = 0.9
         o = nt.nodes.new('ShaderNodeOutputMaterial')
         nt.links.new(bs.outputs[0], o.inputs[0])
+
+
+
+
+
+
+
