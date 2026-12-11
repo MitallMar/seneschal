@@ -1,0 +1,15 @@
+{
+  "_note": "Три крупных плана кожи (11.12.2026). Кадр совпадает с рендером (mode identity), точки лица на крупных планах не ищутся — только поток. Когда ответы придут — python -X utf8 align_views.py config_artist_zones.json",
+  "render_dir": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\max\\artist_zone\\rgba",
+  "out_dir": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\max\\layers_artist_zones",
+  "bg_rgb": [255, 255, 255],
+  "defaults": {"ortho": 0.20, "center": [0, 0, 0.24], "res": 1536, "mode": "identity", "landmarks": false, "flow": true, "weight": 3.0, "tone": 0.0},
+  "views": {
+    "09_cheek_temple": {"dir": [0.637, -0.759, 0.139], "ortho": 0.20, "center": [0.052, -0.008, 0.250],
+                        "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\6_cheek_temple\\09_cheek_temple_astra.png"},
+    "10_jaw_ear":      {"dir": [0.950, -0.309, -0.052], "ortho": 0.15, "center": [0.075, 0.0, 0.215],
+                        "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\7_jaw_ear\\10_jaw_ear_astra.png"},
+    "11_chin_below":   {"dir": [0.366, -0.785, -0.500], "ortho": 0.19, "center": [0.020, -0.010, 0.185],
+                        "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\8_chin_below\\11_chin_below_astra.png"}
+  }
+}

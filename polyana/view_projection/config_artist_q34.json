@@ -1,0 +1,13 @@
+{
+  "_note": "Перерисовки художника Astra поверх наших рендеров (mode identity). Локальный запуск, Windows-пути. Кадр рисунка и рендера — 1536², ortho 0,34 м, центр (0, 0, 0.24).",
+  "render_dir": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\max\\artist_q34\\rgba",
+  "out_dir": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\max\\layers_artist_q34",
+  "mediapipe_model": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\models\\face_landmarker.task",
+  "bg_rgb": [255, 255, 255],
+  "defaults": {"ortho": 0.34, "center": [0, 0, 0.24], "res": 1536, "mode": "identity", "landmarks": true, "flow": true, "weight": 1.0, "tone": 0.0},
+  "views": {
+    "q34_her_left":  {"dir": [0.7071, -0.7071, 0],  "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\3_q34_her_left\\01_q34_her_left_astra.png"},
+    "q34_her_right": {"dir": [-0.7071, -0.7071, 0], "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\4_q34_her_right\\02_q34_her_right_astra.png"},
+    "from_below":    {"dir": [0, -0.766, -0.6428],  "drawing": "C:\\Polyana\\Blender\\_ref\\anna\\head_views\\for_artist\\5_from_below\\03_from_below_astra.png"}
+  }
+}

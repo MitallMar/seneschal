@@ -22,6 +22,12 @@ import cv2, numpy as np, json, sys, os
 from scipy.optimize import minimize
 from scipy.interpolate import RBFInterpolator
 
+
+def imread_any(path, flags):
+    """cv2.imread не открывает пути с кириллицей на Windows — читаем через numpy."""
+    buf = np.fromfile(path, dtype=np.uint8)
+    return cv2.imdecode(buf, flags) if buf.size else None
+
 cfg = json.load(open(sys.argv[1])); D0 = cfg.get("defaults", {})
 OUT = cfg["out_dir"]; os.makedirs(OUT, exist_ok=True)
 BG = np.array(cfg.get("bg_rgb", [164, 164, 164])[::-1], np.int16)
@@ -69,10 +75,10 @@ for v in order:
     dirv = np.array(P(v, "dir"), float); dirv /= np.linalg.norm(dirv); level = abs(dirv[2]) < 0.1
     row_cut = min(RES, int((C[2] - cfg.get("cut_below_z", -1e9)) * PXM + RES / 2)) if level else RES
     yy, xx = np.mgrid[0:RES, 0:RES].astype(np.float32)
-    R = cv2.imread(os.path.join(cfg["render_dir"], f"render_{v}.png"), cv2.IMREAD_UNCHANGED)
+    R = imread_any(os.path.join(cfg["render_dir"], f"render_{v}.png"), cv2.IMREAD_UNCHANGED)
     if R.shape[0] != RES: raise SystemExit(f"{v}: render {R.shape[:2]} != res {RES}")
     Rm = (R[:, :, 3] > 127).astype(np.uint8) if R.shape[2] == 4 else np.ones((RES, RES), np.uint8)
-    B = cv2.imread(P(v, "drawing"), cv2.IMREAD_COLOR); Bm = draw_mask(B); centers[v] = [B.shape[1] / 2, B.shape[0] / 2, 1]
+    B = imread_any(P(v, "drawing"), cv2.IMREAD_COLOR); Bm = draw_mask(B); centers[v] = [B.shape[1] / 2, B.shape[0] / 2, 1]
     rep = {}
     if P(v, "mode", "silhouette") == "identity":
         s = RES / B.shape[1]; M = np.array([[s, 0, 0], [0, s, (RES - B.shape[0] * s) / 2]])

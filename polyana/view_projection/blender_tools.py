@@ -96,7 +96,21 @@ def _cam_basis(dirv):
     """Оси кадра камеры, смотрящей из центра+dir на центр (как в render_views): вправо, вверх."""
     Mq = (-Vector(dirv)).to_track_quat('-Z', 'Y').to_matrix(); return np.array(Mq.col[0]), np.array(Mq.col[1])
 
-def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None, p=(1.5, 4.0, 10.0), w_fallback=0.03, tol=6e-4, prefix="B_", extra_layers=()):
+def _gate(kind, a, b, N, d):
+    """Пропуск вида только в нужной зоне поверхности.
+    side: 1 там, где нормаль отвёрнута от фронта (|N·(0,−1,0)| от a до b) — виски, уши, углы челюсти, затылок;
+    down: 1 там, где нормаль смотрит вниз (N_z от a до b) — под подбородком, низ челюсти."""
+    if kind == "side":
+        v = np.abs(N @ np.array([0.0, -1.0, 0.0], np.float32))
+    elif kind == "down":
+        v = N[:, 2]
+    else:
+        raise SystemExit("неизвестный тип маски: " + str(kind))
+    t = np.clip((v - a) / (b - a + 1e-9), 0.0, 1.0)
+    return (t * t * (3 - 2 * t)).astype(np.float32)
+
+
+def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None, p=(1.5, 4.0, 10.0), w_fallback=0.03, tol=6e-4, prefix="B_", extra_layers=(), gates=None):
     """Сборка кожи из слоёв align_views.py. Камеры видов — layers_dir/views.json.
     Три полосы: тон (lo, вес cos^p0), середина (mid−lo, cos^p1 × weight вида), мелочь (full−mid, cos^p2 × weight вида).
     Видимость — буфер глубины (пиксель не мельче 0,15 мм); у края кадра вид плавно гаснет (для крупных планов).
@@ -128,6 +142,11 @@ def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None
         Lm = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_mid{res}.png")), c2, r2)
         c4, r4 = coords(rows, 2 * res); Lf = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_R{2 * res}.png")), c4, r4)
         w0 = cam.get("tone", 1.0) * m * cs ** p[0]; w1 = wv * m * cs ** p[1]; w2 = wv * m * cs ** p[2]
+        g = gates.get(v) if gates else None
+        if g:
+            gg = _gate(g[0], g[1], g[2], N[rows], d)
+            w0, w1, w2 = w0 * gg, w1 * gg, w2 * gg
+            print("  %s: маска %s, осталось %.1f%% площади вида" % (v, g[0], 100 * float(gg.mean())))
         S0[rows] += L0 * w0[:, None]; W0[rows] += w0; S1[rows] += (Lm - L0) * w1[:, None]; W1[rows] += w1; S2[rows] += (Lf - Lm) * w2[:, None]; W2[rows] += w2
         print("  %s: visible %.1f%%, %.0fs" % (v, 100 * len(rows) / n, time.time() - t0))
     fb = bpy.data.images[fallback_image]; w, h = fb.size; A = np.empty(w * h * 4, np.float32); fb.pixels.foreach_get(A); A = A.reshape(h, w, 4)
