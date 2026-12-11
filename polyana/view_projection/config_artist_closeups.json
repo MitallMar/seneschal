@@ -1,0 +1,11 @@
+{
+  "render_dir": "/mnt/user-data/uploads/head_views/max/artist_rgba",
+  "out_dir": "/mnt/user-data/outputs/layers_artist",
+  "defaults": {"mode": "identity", "landmarks": false, "flow": true, "weight": 3.0},
+  "views": {
+    "07_closeup_eyes":  {"dir": [0, -1, 0], "ortho": 0.15, "center": [0.005, 0, 0.262], "res": 1536,
+                         "drawing": "/mnt/user-data/uploads/head_views/for_artist/2_глаза_крупно/07_closeup_eyes_astra.png"},
+    "08_closeup_mouth": {"dir": [0, -1, 0], "ortho": 0.10, "center": [0.007, 0, 0.176], "res": 1536,
+                         "drawing": "/mnt/user-data/uploads/head_views/for_artist/1_рот_крупно/08_closeup_mouth_astra.png"}
+  }
+}

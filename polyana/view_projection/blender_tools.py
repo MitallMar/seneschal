@@ -127,7 +127,7 @@ def compose(texels_npz, layers_dir, fallback_image, out_png, NT=4096, views=None
         c1, r1 = coords(rows, res // 2); L0 = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_lo{res // 2}.png")), c1, r1)
         Lm = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_mid{res}.png")), c2, r2)
         c4, r4 = coords(rows, 2 * res); Lf = _bilinear(_load_top(os.path.join(ld, f"{prefix}{v}_R{2 * res}.png")), c4, r4)
-        w0 = m * cs ** p[0]; w1 = wv * m * cs ** p[1]; w2 = wv * m * cs ** p[2]
+        w0 = cam.get("tone", 1.0) * m * cs ** p[0]; w1 = wv * m * cs ** p[1]; w2 = wv * m * cs ** p[2]
         S0[rows] += L0 * w0[:, None]; W0[rows] += w0; S1[rows] += (Lm - L0) * w1[:, None]; W1[rows] += w1; S2[rows] += (Lf - Lm) * w2[:, None]; W2[rows] += w2
         print("  %s: visible %.1f%%, %.0fs" % (v, 100 * len(rows) / n, time.time() - t0))
     fb = bpy.data.images[fallback_image]; w, h = fb.size; A = np.empty(w * h * 4, np.float32); fb.pixels.foreach_get(A); A = A.reshape(h, w, 4)

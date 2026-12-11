@@ -12,6 +12,9 @@
   landmarks  true — 478 точек MediaPipe (лицо анфас или 3/4): подобие по точкам + «тонкая пластина»
   flow       true — уточнение оптическим потоком по средним деталям (не для затылка)
   vertical_from  имя вида с точками: перенести его поправку по высоте (спереди → сзади)
+  weight     усиление середины и мелочи (крупные планы — 3); tone — вес в тоне (крупные планы художника — 0: тон из основных видов)
+  Кадр рисунка может быть не квадратным (крупный план 3:2): рендер квадратный той же ортокамерой, рисунок — его средняя полоса (mode identity);
+  поток сравнивается только внутри полосы, маска гаснет к краям кадра рисунка (6 % ширины).
 Выход в out_dir: B_<вид>_R<2res>.png, _mid<res>.png, _lo<res/2>.png, _mask<res>.png, M_*.npy, dfield_*.npy, ov_*.jpg,
                  report.json (цифры проверки), views.json (камеры видов — читает blender_tools.compose)
 """
@@ -115,7 +118,8 @@ for v in order:
         qx = px + df[:, :, 0]; qy = py + df[:, :, 1]
         return cv2.remap(img, (Mi[0, 0] * qx + Mi[0, 1] * qy + Mi[0, 2]).astype(np.float32), (Mi[1, 0] * qx + Mi[1, 1] * qy + Mi[1, 2]).astype(np.float32),
                          interp, borderMode=border, borderValue=bval)
-    inner = cv2.erode(Rm, np.ones((41, 41), np.uint8)); inner[row_cut:] = 0; m = inner.astype(bool)
+    frame = cv2.warpAffine(np.ones(B.shape[:2], np.uint8), M, (RES, RES), flags=cv2.INTER_NEAREST, borderValue=0)   # кадр рисунка (у не квадратного — полоса)
+    inner = cv2.erode(Rm & frame, np.ones((41, 41), np.uint8)); inner[row_cut:] = 0; m = inner.astype(bool)
     gR = band(cv2.cvtColor(R[:, :, :3], cv2.COLOR_BGR2GRAY))
     def ncc(img):
         gb = band(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)); x = gR[m].astype(np.float32); y = gb[m].astype(np.float32); x -= x.mean(); y -= y.mean()
@@ -141,6 +145,9 @@ for v in order:
     S2 = 2 * RES; full = warp(B, d, S2)
     mk = cv2.erode(warp((Bm * 255).astype(np.uint8), d, S2, cv2.INTER_LINEAR, cv2.BORDER_CONSTANT, 0), np.ones((13, 13), np.uint8))   # ~1 мм от края рисунка
     if R.shape[2] == 4: mk = np.minimum(mk, cv2.resize(cv2.erode(Rm * 255, np.ones((5, 5), np.uint8)), (S2, S2), interpolation=cv2.INTER_LINEAR))
+    fr2 = cv2.warpAffine(np.ones(B.shape[:2], np.uint8), np.r_[M, [[0, 0, 1]]][:2] * [[2], [2]], (S2, S2), flags=cv2.INTER_NEAREST, borderValue=0)
+    fade = np.clip(cv2.distanceTransform(cv2.copyMakeBorder(fr2, 1, 1, 1, 1, cv2.BORDER_CONSTANT, value=0), cv2.DIST_L2, 5)[1:-1, 1:-1] / (0.06 * S2), 0, 1)
+    mk = (mk.astype(np.float32) * fade).astype(np.uint8)   # к краю кадра рисунка вид гаснет (крупные планы 3:2 — верх и низ полосы)
     def mblur(sig_mm, out):   # размытие с маской: фон рисунка в тон не попадает
         sm = cv2.resize(full, (out, out), interpolation=cv2.INTER_AREA).astype(np.float32); mm = cv2.resize(mk, (out, out), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
         s = sig_mm * out / (OS * 1000); num = cv2.GaussianBlur(sm * mm[:, :, None], (0, 0), s); den = cv2.GaussianBlur(mm, (0, 0), s)[:, :, None] + 1e-4
@@ -149,7 +156,7 @@ for v in order:
     cv2.imwrite(os.path.join(OUT, f"B_{v}_mid{RES}.png"), mblur(2.0, RES)); cv2.imwrite(os.path.join(OUT, f"B_{v}_lo{RES // 2}.png"), mblur(12.0, RES // 2))
     cv2.imwrite(os.path.join(OUT, f"B_{v}_mask{RES}.png"), cv2.resize(mk, (RES, RES), interpolation=cv2.INTER_AREA))
     cv2.imwrite(os.path.join(OUT, f"ov_{v}.jpg"), cv2.addWeighted(R[:, :, :3], 0.5, warp(B, d), 0.5, 0), [cv2.IMWRITE_JPEG_QUALITY, 85])
-    cams[v] = dict(dir=dirv.tolist(), ortho=OS, center=list(C), res=RES, weight=float(P(v, "weight", 1.0)))
+    cams[v] = dict(dir=dirv.tolist(), ortho=OS, center=list(C), res=RES, weight=float(P(v, "weight", 1.0)), tone=float(P(v, "tone", 1.0)))
     report[v] = rep; print(v, json.dumps({k: (round(x, 3) if isinstance(x, float) else x) for k, x in rep.items()}, ensure_ascii=False))
 json.dump(report, open(os.path.join(OUT, "report.json"), "w"), indent=1, ensure_ascii=False)
 json.dump(cams, open(os.path.join(OUT, "views.json"), "w"), indent=1)
