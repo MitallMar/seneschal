@@ -1,0 +1,4 @@
+interface:
+  display_name: "Перенос из Blender в Unreal"
+  short_description: "Сверка масштаба, осей, геометрии, UV и морфов"
+  default_prompt: "$blender-unreal-pipeline Проверь масштаб и соответствие вершин при переносе головы из Blender в UE."

@@ -1,0 +1,47 @@
+{
+  "size": [
+    1800,
+    680
+  ],
+  "delta_gt": 10,
+  "visible": "matte_0_{frame}.png",
+  "hidden": "empty_0_{frame}.png",
+  "eyes": {
+    "screen_left": {
+      "xywh": [
+        0,
+        0,
+        900,
+        680
+      ],
+      "open": [
+        0,
+        180
+      ],
+      "closed": [
+        52,
+        291
+      ],
+      "min_open": 10000,
+      "max_closed": 0
+    },
+    "screen_right": {
+      "xywh": [
+        900,
+        0,
+        900,
+        680
+      ],
+      "open": [
+        0,
+        180
+      ],
+      "closed": [
+        52,
+        291
+      ],
+      "min_open": 10000,
+      "max_closed": 0
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Разработка MetaHuman"
+  short_description: "Сборка, риг, морфы и материалы персонажа в Unreal"
+  default_prompt: "$metahuman-development Разберись, почему после сборки MetaHuman пропала особенность лица."

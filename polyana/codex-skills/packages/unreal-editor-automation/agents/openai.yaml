@@ -1,0 +1,4 @@
+interface:
+  display_name: "Автоматизация Unreal Editor"
+  short_description: "Безопасный запуск UE, Python, съёмка и проверка сохранения"
+  default_prompt: "$unreal-editor-automation Проверь, что скрипт работает в нужной копии Unreal и результат сохраняется."

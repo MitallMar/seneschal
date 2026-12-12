@@ -1,0 +1,4 @@
+interface:
+  display_name: "Аудит скиллов Codex"
+  short_description: "Проверка выбора скилла и исполнения его инструкций"
+  default_prompt: "$skill-quality-audit Проверь, выбирается ли скилл без подсказки и выполняются ли обязательные шаги."
