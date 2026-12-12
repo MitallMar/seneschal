@@ -1,4 +1,4 @@
-"""Reopen the saved C1 level, evaluate its Sequencer and capture 180 actual frames."""
+"""Reopen the saved C1 level and capture frames evaluated in Sequencer."""
 
 import json
 import traceback
@@ -7,14 +7,21 @@ from pathlib import Path
 import unreal as u
 
 root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
+cmd = u.SystemLibrary.get_command_line()
+lids = "-C1Lids" in cmd
+study = "-C1LidTests" in cmd
+smooth = "-C1Smooth" in cmd
 if (
-    root.name != "UE59"
+    root.name != ("UE59_Lids" if lids else "UE59")
+    or (study and not lids)
+    or (lids and not smooth)
     or root.parent.name != "Anna_C1"
     or "-AnnaC1Preview" not in u.SystemLibrary.get_command_line()
 ):
     raise RuntimeError("Only in the dedicated preview instance")
-smooth = "-C1Smooth" in u.SystemLibrary.get_command_line()
 out = root.parent / ("cache/smooth/frames" if smooth else "cache/frames")
+if lids:
+    out = root.parent / "cache/lids" / ("tests" if study else "frames")
 out.mkdir(parents=True, exist_ok=True)
 
 
@@ -75,13 +82,36 @@ def capture():
     )
     cc.set_editor_property("texture_target", target)
     samples = []
-    for frame in range(360 if smooth else 180):
+    shots = [(None, f) for f in range(360 if smooth else 180)]
+    if study:
+        mat = face.get_material(0)
+        if not isinstance(mat, u.MaterialInstanceDynamic):
+            mat = face.create_dynamic_material_instance(0, mat)
+        variants = [u.load_asset(f"/Game/Anna/Lids/T_Lids_{i}") for i in range(3)]
+        shots = [(v, f) for v in range(3) for f in (0, 52, 180, 291)]
+    elif lids:
+        for lod in ("0", "1", "2", "3", "4", "5to7"):
+            m = u.load_asset(
+                "/Game/MetaHumans/MHC_Anna_C1_Full/Face/Materials/MI_Face_Skin_Baked_LOD"
+                + lod
+            )
+            tex = (
+                u.MaterialEditingLibrary.get_material_instance_texture_parameter_value(
+                    m, "Basecolor Baked"
+                )
+            )
+            print("C1CHECK saved", lod, tex.get_path_name())
+            if not tex.get_path_name().startswith("/Game/Anna/Lids/"):
+                raise RuntimeError("Missing lid texture")
+    for index, (v, frame) in enumerate(shots):
+        if study:
+            mat.set_texture_parameter_value("Basecolor Baked", variants[v])
         # A non-realtime editor may cache a section's first evaluation.
         # Force a new section evaluation before sampling the requested pose.
         player.set_current_time(361 if smooth else (0 if frame >= 60 else 240))
         yield
         player.set_current_time(frame if smooth else frame * 2)
-        for _ in range(130 if frame == 0 else 2):
+        for _ in range(130 if index == 0 else (10 if study else 2)):
             yield
         inst = face.get_anim_instance()
         smile = inst.get_curve_value("ctrl_expressions_mouthcornerpulll")
@@ -97,7 +127,7 @@ def capture():
         cc.capture_scene()
         for _ in range(2):
             yield
-        path = out / f"{frame:03d}.png"
+        path = out / (f"v{v}_{frame:03d}.png" if study else f"{frame:03d}.png")
         u.RenderingLibrary.export_render_target(world, target, str(out), path.name)
         raw = path.read_bytes()
         iend = b"IEND\xaeB\x60\x82"
