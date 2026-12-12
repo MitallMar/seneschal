@@ -34,7 +34,8 @@ for r in rows:
     pic = cv.imread(str(p / (name + ".png")))
     assert pic is not None
     h, w = pic.shape[:2]
-    assert (w, h) == (1185, 484), "Relocalize face ROI for new viewport"
+    assert (w, h) in ((1185, 484), (1014, 512)), "Relocalize face ROI for new viewport"
+    f6_view = (w, h) == (1014, 512)
     lod = r["predict"]
     assert r["after"] == lod and r["fov"] == 22
     active = not name.startswith("base")
@@ -46,7 +47,9 @@ for r in rows:
         assert stats.setdefault(lod, [tris, verts]) == [tris, verts]
     if name.startswith("lit"):
         continue
-    rgb = np.median(pic[239:245, 589:595, ::-1], axis=(0, 1))
+    rgb = np.median(
+        pic[h // 2 - 3 : h // 2 + 3, w // 2 - 3 : w // 2 + 3, ::-1], axis=(0, 1)
+    )
     assert rgb.max() > 70 and np.array_equal(rgb > rgb.max() * 0.65, references[lod]), (
         name,
         rgb,
@@ -60,7 +63,8 @@ for r in rows:
     else:
         assert int(name[-1]) == r["forced"] == lod and r["cm"][1] == 106
         # Ear strip in the calibrated frontal close-up, excluding the legend.
-        cols = np.where((pic[180:300].max(2) > 30).sum(0) > 1)[0]
+        strip = pic[129:357] if f6_view else pic[180:300]
+        cols = np.where((strip.max(2) > 30).sum(0) > 1)[0]
         edges[name] = [int(cols[0]), int(cols[-1])]
 assert list(auto) == list(range(8)) and auto[0][-1] == 106
 sizes = []
@@ -108,8 +112,8 @@ for i in range(8):
     draw.text((24, y + 75), str(sizes[i]["span_px"]) + " px", font=font, fill="#e1e6ea")
     for j, key in enumerate(("base", "index", "lit")):
         pic = Image.open(p / (key + str(i) + ".png")).convert("RGB")
-        crop = pic.crop((264, 130, 920, 322)).resize(
-            (490, 143), Image.Resampling.LANCZOS
-        )
+        crop = pic.crop(
+            (53, 105, 961, 370) if f6_view else (264, 130, 920, 322)
+        ).resize((490, 143), Image.Resampling.LANCZOS)
         sheet.paste(crop, (120 + 498 * j, y))
 sheet.save(dest / "levels.png")

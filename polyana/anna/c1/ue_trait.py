@@ -13,7 +13,12 @@ base = Path("C:/Polyana/00/03_Codex/Anna_C1")
 cmd = u.SystemLibrary.get_command_line()
 run = re.search(r"-C1Trait=(\w+)", cmd)[1]
 assert "-RenderOffscreen" in cmd and "-unattended" in cmd
-root = base / "UE59_Trait"
+f6 = "-C1F6" in cmd
+if f6:
+    assert "-C1Final" in cmd and not any(
+        k in cmd for k in ("-C1Strip", "-C1Install", "-C1Probe")
+    )
+root = base / ("UE59_F6" if f6 else "UE59_Trait")
 face_dir = "/Game/MetaHumans/MHC_Anna_C1_Full/Face/"
 mesh_path = face_dir + "SKM_MHC_Anna_C1_Full_FaceMesh"
 abp = face_dir + ("ABP_Probe_" + run if "-C1Probe" in cmd else "ABP_Anna_Trait")
@@ -26,14 +31,14 @@ for prefix, packages in [(face_dir[:-1], [mesh_path, abp]), ("/Game/Tests", [amb
     print(
         "C1CHECK",
         guard(
-            base / "UE59_Honey/AnnaC1.uproject",
+            base / ("UE59_Nose" if f6 else "UE59_Honey") / "AnnaC1.uproject",
             root / "AnnaC1.uproject",
             "5.9",
             prefix,
             packages,
         ),
     )
-out = base / "cache/trait" / run
+out = base / ("cache/f6" if f6 else "cache/trait") / run
 out.mkdir()
 lib = u.EditorAssetLibrary
 player = u.LevelSequenceEditorBlueprintLibrary
@@ -120,7 +125,11 @@ def execute():
         mat = load(face_dir + "Materials/MI_Face_Skin_Baked_LOD" + lod)
         assert u.MaterialEditingLibrary.get_material_instance_texture_parameter_value(
             mat, "Basecolor Baked"
-        ) == load("/Game/Anna/Lids/T_Lids_1")
+        ) == load(
+            ("/Game/Anna/F6/T_F6" if "-RearSkin" in cmd else "/Game/Anna/Nose/T_Ala_88")
+            if f6
+            else "/Game/Anna/Lids/T_Lids_1"
+        )
     print("C1CHECK mesh", mesh.get_editor_property("post_process_anim_blueprint"))
     for name in ("Amber", "Smooth", "Gaze"):
         names = curves(load("/Game/Tests/A_Anna_" + name))
@@ -228,7 +237,7 @@ def execute():
     target = u.RenderingLibrary.create_render_target2d(
         world,
         1800,
-        1800 if portrait else 680,
+        1800 if portrait else 1250 if f6 and "-F6Wide" in cmd else 680,
         u.TextureRenderTargetFormat.RTF_RGBA8_SRGB,
     )
     cc.set_editor_property("texture_target", target)
@@ -237,6 +246,8 @@ def execute():
     def shot(tag, frame=0, angle=0, warm=10):
         eye = tag in ("matte", "empty", "repeat", "close")
         aim = u.Vector(0.03, 11.4, 661.15) if eye else u.Vector(0, 0, 660)
+        if tag in ("Ear", "Rear"):
+            aim = u.Vector(math.copysign(10.5, angle), -3.4, 659)
         r = math.radians(angle)
         pos = aim + u.Vector(106 * math.sin(r), 106 * math.cos(r), 0)
         if portrait:
@@ -245,7 +256,34 @@ def execute():
         camera.set_actor_location_and_rotation(
             pos, u.MathLibrary.find_look_at_rotation(pos, aim), False, False
         )
-        cc.set_editor_property("fov_angle", 8.35 if eye else 17.4)
+        if tag == "Reference":
+            # Blender F6 front view expressed in the neutral UE coordinate frame.
+            forward = u.Vector(0.02228157, -0.99926733, 0.03111795)
+            up = u.Vector(0.01794850, 0.03152049, 0.99934194)
+            camera.set_actor_location_and_rotation(
+                u.Vector(-0.01344, 1.42863, 661.40330) - forward * 150,
+                u.MathLibrary.make_rot_from_xz(forward, up),
+                False,
+                False,
+            )
+            cc.set_editor_property(
+                "projection_type", u.CameraProjectionMode.ORTHOGRAPHIC
+            )
+            cc.set_editor_property("ortho_width", 41.2 / 0.94587)
+        cc.set_editor_property(
+            "fov_angle",
+            12.5
+            if tag in ("Ear", "Rear")
+            else 8.35
+            if eye
+            else 23.5
+            if tag == "Wide"
+            else 17.4,
+        )
+        if f6 and "-F6Wide" in cmd and not eye:
+            cc.set_editor_property(
+                "fov_angle", 22 if portrait else 18 if tag in ("Ear", "Rear") else 23.5
+            )
         for _ in range(warm):
             yield
         inst = face.get_anim_instance()
@@ -281,6 +319,10 @@ def execute():
         raw = path.read_bytes()
         iend = b"IEND\xaeB\x60\x82"
         path.write_bytes(raw[: raw.index(iend) + len(iend)])
+        if tag == "Reference":
+            cc.set_editor_property(
+                "projection_type", u.CameraProjectionMode.PERSPECTIVE
+            )
 
     if not portrait:
         yield from shot("Neutral", warm=140)
@@ -354,6 +396,29 @@ def execute():
                 yield from seek(0)
                 for angle in (-68, 68, 135, 180):
                     yield from shot(clip, 0, angle)
+                if f6:
+                    yield from shot("Wide")
+                    yield from shot("Reference", warm=30)
+                    if "-F6Wide" in cmd:
+                        fill = tools.spawn_actor_from_class(
+                            u.PointLight, u.Vector(-52, -53, 684), transient=True
+                        )
+                        lc = fill.get_component_by_class(u.PointLightComponent)
+                        lc.set_mobility(u.ComponentMobility.MOVABLE)
+                        lc.set_intensity(38 / 64)
+                        lc.set_source_radius(22)
+                    for angle in (-38, 38, -137, 137):
+                        yield from shot("Ear", 0, angle)
+                    cc.set_editor_property(
+                        "capture_source", u.SceneCaptureSource.SCS_BASE_COLOR
+                    )
+                    for angle in (-137, 137):
+                        yield from shot("Rear", 0, angle)
+                    cc.set_editor_property(
+                        "capture_source", u.SceneCaptureSource.SCS_FINAL_COLOR_LDR
+                    )
+                    if "-F6Wide" in cmd:
+                        tools.destroy_actor(fill)
         else:
             yield from seek(0)
             yield from shot("Return")

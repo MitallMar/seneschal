@@ -13,7 +13,8 @@ cmd = u.SystemLibrary.get_command_line()
 run = re.search(r"-C1Trait=(\w+)", cmd)[1]
 assert "-RenderOffscreen" in cmd and "-unattended" in cmd
 lab = "-C1Lab" in cmd
-root = base / ("UE59_TraitLab" if lab else "UE59_Trait")
+f6 = "-C1F6" in cmd
+root = base / (("UE59_F6" if f6 else "UE59_Trait") + ("Lab" if lab else ""))
 folder = "/Game/MetaHumans/MHC_Anna_C1_Full/Face"
 mesh_path = folder + "/SKM_MHC_Anna_C1_Full_FaceMesh"
 guard = runpy.run_path(
@@ -22,14 +23,14 @@ guard = runpy.run_path(
 print(
     "C1CHECK",
     guard(
-        base / "UE59_Honey/AnnaC1.uproject",
+        base / ("UE59_Nose" if f6 else "UE59_Honey") / "AnnaC1.uproject",
         root / "AnnaC1.uproject",
         "5.9",
         folder,
         [mesh_path],
     ),
 )
-out = base / "cache/trait" / run
+out = base / ("cache/f6" if f6 else "cache/trait") / run
 out.mkdir()
 level = u.get_editor_subsystem(u.LevelEditorSubsystem)
 
