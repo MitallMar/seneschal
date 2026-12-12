@@ -1,0 +1,67 @@
+"""Создать независимый клип анимации и последовательность для сохранённого уровня."""
+
+import json
+from pathlib import Path
+
+import unreal as u
+
+root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
+if root.name != "UE59" or root.parent.name != "Anna_C1":
+    raise RuntimeError("Test project only")
+d = json.loads((root.parent / "cache/smooth/keys.json").read_text())
+lib = u.EditorAssetLibrary
+folder = "/Game/Tests"
+name = "A_Anna_Smooth"
+seqpath = folder + "/LS_Anna_Smooth"
+assert not any(lib.does_asset_exist(p) for p in (seqpath, folder + "/" + name))
+sk = lib.load_asset("/Game/MetaHumans/Common/Face/Face_Archetype_Skeleton")
+factory = u.AnimSequenceFactory()
+factory.set_editor_property("target_skeleton", sk)
+anim = u.AssetToolsHelpers.get_asset_tools().create_asset(
+    name, folder, u.AnimSequence, factory
+)
+ctrl = anim.controller
+print("C1CHECK created", anim, ctrl)
+ctrl.open_bracket("C1 curves", False)
+try:
+    ctrl.set_frame_rate(u.FrameRate(60, 1), False)
+    ctrl.set_number_of_frames(u.FrameNumber(360), False)
+    times = [i / 60 for i in range(361)]
+    for key, v in d.items():
+        assert len(v) == len(times)
+        u.AnimationLibrary.add_curve(anim, key, u.RawCurveTrackTypes.RCT_FLOAT, False)
+        u.AnimationLibrary.add_float_curve_keys(anim, key, times, v)
+finally:
+    ctrl.close_bracket(False)
+print(
+    "C1CHECK length",
+    anim.get_play_length(),
+    len(
+        u.AnimationLibrary.get_animation_curve_names(
+            anim, u.RawCurveTrackTypes.RCT_FLOAT
+        )
+    ),
+)
+assert abs(anim.get_play_length() - 6) < 0.002
+seq = lib.duplicate_asset("/Game/Tests/LS_C1_Test", seqpath)
+tracks = [
+    t
+    for b in seq.get_bindings()
+    for t in b.get_tracks()
+    if isinstance(t, u.MovieSceneSkeletalAnimationTrack)
+]
+assert len(tracks) == 1
+track = tracks[0]
+for sec in list(track.get_sections()):
+    track.remove_section(sec)
+sec = track.add_section()
+sec.set_range(0, 360)
+params = sec.get_editor_property("params")
+params.set_editor_property("animation", anim)
+params.set_editor_property("force_custom_mode", True)
+sec.set_editor_property("params", params)
+assert len(track.get_sections()) == 1
+for asset in (anim, seq):
+    if not lib.save_loaded_asset(asset, False):
+        raise RuntimeError("Save failed")
+print("C1CHECK saved", seqpath)

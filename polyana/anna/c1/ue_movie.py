@@ -13,7 +13,8 @@ if (
     or "-AnnaC1Preview" not in u.SystemLibrary.get_command_line()
 ):
     raise RuntimeError("Only in the dedicated preview instance")
-out = root.parent / "cache/frames"
+smooth = "-C1Smooth" in u.SystemLibrary.get_command_line()
+out = root.parent / ("cache/smooth/frames" if smooth else "cache/frames")
 out.mkdir(parents=True, exist_ok=True)
 
 
@@ -36,7 +37,24 @@ def capture():
     face.set_update_animation_in_editor(True)
     face.set_forced_lod(1)
     player = u.LevelSequenceEditorBlueprintLibrary
-    seq = u.load_asset("/Game/Tests/LS_C1_Test")
+    if smooth:
+        # The extra evaluation section exists only in the unsaved render copy.
+        seq = u.EditorAssetLibrary.duplicate_asset(
+            "/Game/Tests/LS_Anna_Smooth", "/Game/Tests/LS_C1_RenderTemp"
+        )
+        track = next(
+            t
+            for b in seq.get_bindings()
+            for t in b.get_tracks()
+            if isinstance(t, u.MovieSceneSkeletalAnimationTrack)
+        )
+        sec = track.get_sections()[0]
+        extra = track.add_section()
+        extra.set_range(360, 363)
+        extra.set_editor_property("params", sec.get_editor_property("params"))
+        seq.set_playback_end(363)
+    else:
+        seq = u.load_asset("/Game/Tests/LS_C1_Test")
     player.open_level_sequence(seq)
     for _ in range(16):
         yield
@@ -57,21 +75,24 @@ def capture():
     )
     cc.set_editor_property("texture_target", target)
     samples = []
-    for frame in range(180):
+    for frame in range(360 if smooth else 180):
         # A non-realtime editor may cache a section's first evaluation.
         # Force a new section evaluation before sampling the requested pose.
-        player.set_current_time(0 if frame >= 60 else 240)
+        player.set_current_time(361 if smooth else (0 if frame >= 60 else 240))
         yield
-        player.set_current_time(frame * 2)
+        player.set_current_time(frame if smooth else frame * 2)
         for _ in range(130 if frame == 0 else 2):
             yield
         inst = face.get_anim_instance()
         smile = inst.get_curve_value("ctrl_expressions_mouthcornerpulll")
         blink = inst.get_curve_value("ctrl_expressions_eyeblinkl")
-        samples.append([frame, smile, blink])
+        lip = face.get_socket_location("FACIAL_L_LipCorner")
+        samples.append([frame, smile, blink, lip.x, lip.y, lip.z])
         if frame % 30 == 0:
             print("C1CHECK frame", frame, smile, blink)
-        if frame == 90 and smile < 0.6 or frame == 150 and blink < 0.9:
+        if (frame == (180 if smooth else 90) and smile < 0.6) or (
+            frame == (291 if smooth else 150) and blink < 0.9
+        ):
             raise RuntimeError("Animation was not restored")
         cc.capture_scene()
         for _ in range(2):
