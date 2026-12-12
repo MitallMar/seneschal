@@ -22,6 +22,126 @@ def script(name):
 
 
 class TestSkills(unittest.TestCase):
+    def test_delivery_paths_and_remote(self):
+        def git(*args):
+            return subprocess.check_output(
+                ["git", *args], cwd=self.root, encoding="utf-8"
+            ).strip()
+
+        def check(*args):
+            output = subprocess.check_output(
+                [sys.executable, "-X", "utf8", script("delivery"), "part.txt", *args],
+                cwd=self.root,
+                encoding="utf-8",
+            )
+            return json.loads(output)["files"]["part.txt"]["comparison"]
+
+        git("init", "-q", "-b", "trial")
+        git("config", "core.hooksPath", str(self.root / "nohooks"))
+        path = self.save("part.txt", "first")
+        git("add", "part.txt")
+        git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "first",
+            "--no-gpg-sign",
+        )
+        git("remote", "add", "local", str(self.root))
+        target = ["--remote", "local", "--branch", "trial"]
+        self.assertEqual(check(), "unknown")
+        self.assertEqual(check(*target), "same_content")
+        git("branch", "previous")
+        path.write_text("second", encoding="utf-8")
+        self.assertEqual(check(*target), "same_commit_content_dirty_workspace")
+        git(
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qam",
+            "second",
+            "--no-gpg-sign",
+        )
+        self.assertEqual(check(*target[:-1], "previous"), "different")
+        self.assertEqual(check(*target[:-1], "missing"), "unknown")
+        self.assertFalse(git("status", "--porcelain"))
+
+    def test_folded_fin(self):
+        # A separate example with a hinged fin, duplicated corner UVs and a fixed root.
+        screen = runpy.run_path(str(script("deformation")))["screen"]
+        p = np.array([[0.0, 0.0, 0.0], [1, 0, 0], [0, 1, 0], [1, 1, 0]])
+        f = np.array([[0, 1, 2], [1, 3, 2]])
+        d = {
+            "p": p,
+            "f": f,
+            "protected": np.array([True, False, False, False]),
+            "uv": p[f, :2].copy(),
+        }
+
+        def compare(**changes):
+            return screen(
+                d, {**d, **changes}, angle=80, ratio=2, pinch=5, tolerance_mm=0.01
+            )
+
+        clean = compare()[0]
+        self.assertEqual(clean["status"], "no_flags")
+        moved = p.copy()
+        moved[3] = [0, 0, 0.2]
+        report = compare(p=moved)[0]
+        self.assertEqual(report["flags"]["bend_change"]["count"], 2)
+        self.assertEqual(report["flags"]["normal_rotation_over_90"]["count"], 1)
+        self.assertEqual(report["protected_outside"], 0)
+        moved[0, 2] = 0.04
+        report, _, _, map_colors = compare(p=moved)
+        self.assertEqual(report["protected_outside"], 1)
+        self.assertEqual(map_colors[0], 3)
+        flat = p.copy()
+        flat[3] = [0.51, 0.51, 0]
+        self.assertEqual(compare(p=flat)[0]["flags"]["new_pinch"]["count"], 1)
+        uv = d["uv"].copy()
+        uv[0] *= 0.25
+        self.assertEqual(compare(uv=uv)[0]["flags"]["uv_stretch"]["count"], 1)
+        uv[0] = 0
+        self.assertEqual(compare(uv=uv)[0]["flags"]["uv_unmeasured"]["count"], 1)
+        with self.assertRaises(ValueError):
+            compare(f=f[::-1])
+        with self.assertRaises(ValueError):
+            compare(p=p * 0)
+        with self.assertRaises(ValueError):
+            compare(p=p * np.nan)
+
+    def test_fin_cli(self):
+        p = np.array([[0.0, 0, 0], [3, 0, 0], [0, 2, 0], [3, 2, 0]])
+        f = np.array([[0, 1, 2], [1, 3, 2]])
+        mask = np.array([True, False, False, True])
+        base = self.root / "base.npz"
+        target = self.root / "target.npz"
+        np.savez(base, p=p, f=f, protected=mask, uv=p[f, :2])
+        np.savez(target, p=p, f=f)
+        args = [
+            base,
+            target,
+            self.root / "out",
+            "--angle",
+            "80",
+            "--pinch",
+            "5",
+            "--ratio",
+            "2",
+            "--tolerance-mm",
+            ".01",
+        ]
+        self.cli("deformation", *args, code=2)
+        self.assertIsNone(json.loads((self.root / "out/report.json").read_text())["uv"])
+        self.assertTrue((self.root / "out/risk.ply").stat().st_size > 0)
+        np.savez(base, p=p, f=f, protected=~np.ones(4, bool))
+        self.cli("deformation", *args, code=1)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
