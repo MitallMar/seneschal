@@ -18,7 +18,10 @@ if f6:
     assert "-C1Final" in cmd and not any(
         k in cmd for k in ("-C1Strip", "-C1Install", "-C1Probe")
     )
-root = base / ("UE59_F6" if f6 else "UE59_Trait")
+detail = "-C1Skin" in cmd
+if detail:
+    assert f6 and "-RearSkin" in cmd
+root = base / ("UE59_F6Skin" if detail else "UE59_F6" if f6 else "UE59_Trait")
 face_dir = "/Game/MetaHumans/MHC_Anna_C1_Full/Face/"
 mesh_path = face_dir + "SKM_MHC_Anna_C1_Full_FaceMesh"
 abp = face_dir + ("ABP_Probe_" + run if "-C1Probe" in cmd else "ABP_Anna_Trait")
@@ -31,14 +34,16 @@ for prefix, packages in [(face_dir[:-1], [mesh_path, abp]), ("/Game/Tests", [amb
     print(
         "C1CHECK",
         guard(
-            base / ("UE59_Nose" if f6 else "UE59_Honey") / "AnnaC1.uproject",
+            base
+            / ("UE59_F6" if detail else "UE59_Nose" if f6 else "UE59_Honey")
+            / "AnnaC1.uproject",
             root / "AnnaC1.uproject",
             "5.9",
             prefix,
             packages,
         ),
     )
-out = base / ("cache/f6" if f6 else "cache/trait") / run
+out = base / ("cache/f6skin" if detail else "cache/f6" if f6 else "cache/trait") / run
 out.mkdir()
 lib = u.EditorAssetLibrary
 player = u.LevelSequenceEditorBlueprintLibrary
@@ -248,6 +253,10 @@ def execute():
         aim = u.Vector(0.03, 11.4, 661.15) if eye else u.Vector(0, 0, 660)
         if tag in ("Ear", "Rear"):
             aim = u.Vector(math.copysign(10.5, angle), -3.4, 659)
+        if tag.startswith("Study"):
+            aim = u.Vector(
+                math.copysign(13.45, angle), -3.7, 661.6 if angle < 0 else 661
+            )
         r = math.radians(angle)
         pos = aim + u.Vector(106 * math.sin(r), 106 * math.cos(r), 0)
         if portrait:
@@ -284,6 +293,8 @@ def execute():
             cc.set_editor_property(
                 "fov_angle", 22 if portrait else 18 if tag in ("Ear", "Rear") else 23.5
             )
+        if tag.startswith("Study"):
+            cc.set_editor_property("fov_angle", 7.5)
         for _ in range(warm):
             yield
         inst = face.get_anim_instance()
@@ -327,6 +338,34 @@ def execute():
     if not portrait:
         yield from shot("Neutral", warm=140)
         yield from shot("Again")
+    if detail and "-Details" in cmd:
+        old = face.get_material(0)
+        print("EAR active", old, old.get_editor_property("parent"))
+        base_skin = load(face_dir + "Materials/MI_Face_Skin_Baked_LOD0")
+        assert base_skin.get_editor_property("parent") == load(
+            "/Game/Anna/EarSkin/M_F6_Surface"
+        )
+        assert old == base_skin or old.get_editor_property("parent") == base_skin
+        for label in ("saved", "off", "half", "on"):
+            if label != "saved":
+                inst = (
+                    old
+                    if isinstance(old, u.MaterialInstanceDynamic)
+                    else face.create_dynamic_material_instance(0, old)
+                )
+                inst.set_scalar_parameter_value(
+                    "Ear Skin", {"off": 0, "half": 0.65, "on": 1}[label]
+                )
+            for mode, source in (
+                ("lit", u.SceneCaptureSource.SCS_FINAL_COLOR_LDR),
+                ("base", u.SceneCaptureSource.SCS_BASE_COLOR),
+            ):
+                cc.set_editor_property("capture_source", source)
+                for angle in (-30, 30, 137):
+                    yield from shot("Study" + label + mode, 0, angle, warm=18)
+        (out / "shots.json").write_text(json.dumps(samples, indent=2))
+        print("C1CHECK done", run)
+        return
     for clip in (
         ("Amber",) if portrait else ("Amber", "Gaze", "Smooth", "Blend", "Amber")
     ):

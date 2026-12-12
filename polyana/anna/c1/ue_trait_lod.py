@@ -14,7 +14,11 @@ run = re.search(r"-C1Trait=(\w+)", cmd)[1]
 assert "-RenderOffscreen" in cmd and "-unattended" in cmd
 lab = "-C1Lab" in cmd
 f6 = "-C1F6" in cmd
-root = base / (("UE59_F6" if f6 else "UE59_Trait") + ("Lab" if lab else ""))
+detail = "-C1Skin" in cmd
+root = base / (
+    ("UE59_F6Skin" if detail else "UE59_F6" if f6 else "UE59_Trait")
+    + ("Lab" if lab else "")
+)
 folder = "/Game/MetaHumans/MHC_Anna_C1_Full/Face"
 mesh_path = folder + "/SKM_MHC_Anna_C1_Full_FaceMesh"
 guard = runpy.run_path(
@@ -23,14 +27,16 @@ guard = runpy.run_path(
 print(
     "C1CHECK",
     guard(
-        base / ("UE59_Nose" if f6 else "UE59_Honey") / "AnnaC1.uproject",
+        base
+        / ("UE59_F6" if detail else "UE59_Nose" if f6 else "UE59_Honey")
+        / "AnnaC1.uproject",
         root / "AnnaC1.uproject",
         "5.9",
         folder,
         [mesh_path],
     ),
 )
-out = base / ("cache/f6" if f6 else "cache/trait") / run
+out = base / ("cache/f6skin" if detail else "cache/f6" if f6 else "cache/trait") / run
 out.mkdir()
 level = u.get_editor_subsystem(u.LevelEditorSubsystem)
 
@@ -110,6 +116,24 @@ def play():
     def photo(label):
         path = out / (label + ".png")
         assert not path.exists()
+        if detail:
+            # Slate can advance while PIE is paused. Wait for the game camera and render state.
+            target_y = cam.get_actor_location().y
+            start = u.GameplayStatics.get_time_seconds(world)
+            for _ in range(3000):
+                yield
+                if abs(manager.get_camera_location().y - target_y) > 0.01:
+                    continue
+                if u.GameplayStatics.get_time_seconds(world) - start < 0.1:
+                    continue
+                if (
+                    sync.forced_lod >= 0
+                    and face.get_predicted_lod_level() != sync.forced_lod
+                ):
+                    continue
+                break
+            else:
+                raise RuntimeError("PIE did not settle on " + label)
         post = face.get_post_process_instance()
         info = {
             "name": label,
@@ -123,10 +147,12 @@ def play():
         }
         print("C1CHECK view", info)
         console("shot -nosuffix filename=" + path.as_posix())
-        for _ in range(150):
+        for attempt in range(1200 if detail else 150):
             yield
             if path.exists() and path.stat().st_size > 1000:
                 break
+            if detail and attempt in (250, 600, 950) and not path.exists():
+                console("shot -nosuffix filename=" + path.as_posix())
         else:
             raise RuntimeError("Missing game screenshot " + str(path))
         info["after"] = face.get_predicted_lod_level()
