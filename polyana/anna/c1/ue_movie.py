@@ -1,0 +1,105 @@
+"""Reopen the saved C1 level, evaluate its Sequencer and capture 180 actual frames."""
+
+import json
+import traceback
+from pathlib import Path
+
+import unreal as u
+
+root = Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
+if (
+    root.name != "UE59"
+    or root.parent.name != "Anna_C1"
+    or "-AnnaC1Preview" not in u.SystemLibrary.get_command_line()
+):
+    raise RuntimeError("Only in the dedicated preview instance")
+out = root.parent / "cache/frames"
+out.mkdir(parents=True, exist_ok=True)
+
+
+def capture():
+    for _ in range(10):
+        yield
+    tools = u.get_editor_subsystem(u.EditorActorSubsystem)
+    level = u.get_editor_subsystem(u.LevelEditorSubsystem)
+    if not level.load_level("/Game/Tests/L_Anna_C1"):
+        raise RuntimeError("Could not reload level")
+    world = u.get_editor_subsystem(u.UnrealEditorSubsystem).get_editor_world()
+    actor = next(
+        x for x in tools.get_all_level_actors() if "BP_MHC_Anna_C1_Full" in x.get_name()
+    )
+    face = next(
+        x
+        for x in actor.get_components_by_class(u.SkeletalMeshComponent)
+        if x.get_name() == "Face"
+    )
+    face.set_update_animation_in_editor(True)
+    face.set_forced_lod(1)
+    player = u.LevelSequenceEditorBlueprintLibrary
+    seq = u.load_asset("/Game/Tests/LS_C1_Test")
+    player.open_level_sequence(seq)
+    for _ in range(16):
+        yield
+    player.refresh_current_level_sequence()
+    camera = tools.spawn_actor_from_class(
+        u.SceneCapture2D,
+        u.Vector(0.1, 118, 660),
+        u.Rotator(roll=0, pitch=0, yaw=-90),
+        transient=True,
+    )
+    cc = camera.capture_component2d
+    cc.set_editor_property("capture_every_frame", False)
+    cc.set_editor_property("capture_on_movement", False)
+    cc.set_editor_property("fov_angle", 19.7)
+    cc.set_editor_property("capture_source", u.SceneCaptureSource.SCS_FINAL_COLOR_LDR)
+    target = u.RenderingLibrary.create_render_target2d(
+        world, 900, 900, u.TextureRenderTargetFormat.RTF_RGBA8_SRGB
+    )
+    cc.set_editor_property("texture_target", target)
+    samples = []
+    for frame in range(180):
+        # A non-realtime editor may cache a section's first evaluation.
+        # Force a new section evaluation before sampling the requested pose.
+        player.set_current_time(0 if frame >= 60 else 240)
+        yield
+        player.set_current_time(frame * 2)
+        for _ in range(130 if frame == 0 else 2):
+            yield
+        inst = face.get_anim_instance()
+        smile = inst.get_curve_value("ctrl_expressions_mouthcornerpulll")
+        blink = inst.get_curve_value("ctrl_expressions_eyeblinkl")
+        samples.append([frame, smile, blink])
+        if frame % 30 == 0:
+            print("C1CHECK frame", frame, smile, blink)
+        if frame == 90 and smile < 0.6 or frame == 150 and blink < 0.9:
+            raise RuntimeError("Animation was not restored")
+        cc.capture_scene()
+        for _ in range(2):
+            yield
+        path = out / f"{frame:03d}.png"
+        u.RenderingLibrary.export_render_target(world, target, str(out), path.name)
+        raw = path.read_bytes()
+        iend = b"IEND\xaeB\x60\x82"
+        path.write_bytes(raw[: raw.index(iend) + len(iend)])
+    cc.set_editor_property("texture_target", None)
+    player.close_level_sequence()
+    (out / "drivers.json").write_text(json.dumps(samples))
+    print("C1CHECK done")
+
+
+work = capture()
+
+
+def tick(dt):
+    try:
+        next(work)
+        return
+    except StopIteration:
+        pass
+    except Exception:  # noqa: BLE001 - close the dedicated worker on failure
+        u.log_error(traceback.format_exc())
+    u.unregister_slate_post_tick_callback(handle)
+    u.SystemLibrary.quit_editor()
+
+
+handle = u.register_slate_post_tick_callback(tick)
