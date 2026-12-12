@@ -1,0 +1,10 @@
+{
+  "revision": "5cab9acca00deb55a29bc2340acbcfc3568e00b5",
+  "files": {
+    "rvc\\models\\pretraineds\\hifi-gan\\f0D40k.pth": "6b6ab091e70801b28e3f41f335f2fc5f3f35c75b39ae2628d419644ec2b0fa09",
+    "rvc\\models\\pretraineds\\hifi-gan\\f0G40k.pth": "3b2c44035e782c4b14ddc0bede9e2f4a724d025cd073f736d4f43708453adfcb",
+    "rvc\\models\\predictors\\rmvpe.pt": "6d62215f4306e3ca278246188607209f09af3dc77ed4232efdd069798c4ec193",
+    "rvc\\models\\embedders\\contentvec\\config.json": "2ddde063b795d38d9051a7215a092fecf4cfe148b54251e38de51d88d356898b",
+    "rvc\\models\\embedders\\contentvec\\pytorch_model.bin": "d8dd400e054ddf4e6be75dab5a2549db748cc99e756a097c496c099f65a4854e"
+  }
+}

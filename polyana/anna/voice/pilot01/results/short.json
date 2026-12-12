@@ -1,0 +1,86 @@
+{
+  "source": {
+    "sr": 48000,
+    "seconds": 5.44,
+    "peak_dBFS": -7.18,
+    "clipped": 0,
+    "median_F0": 163.8,
+    "word_edits": 0,
+    "words": 13,
+    "pause_pct": 100.0,
+    "delta_ms": 0
+  },
+  "ref": {
+    "sr": 44100,
+    "seconds": 8.34,
+    "peak_dBFS": -8.78,
+    "clipped": 0,
+    "median_F0": 218.6
+  },
+  "vox": {
+    "sr": 48000,
+    "seconds": 3.36,
+    "peak_dBFS": -4.27,
+    "clipped": 0,
+    "median_F0": 225.0,
+    "word_edits": 2,
+    "words": 13,
+    "pause_pct": 100.0,
+    "delta_ms": 0
+  },
+  "seed": {
+    "sr": 44100,
+    "seconds": 5.433,
+    "peak_dBFS": -3.19,
+    "clipped": 0,
+    "median_F0": 218.6,
+    "word_edits": 0,
+    "words": 13,
+    "pause_pct": 94.5,
+    "delta_ms": -7
+  },
+  "source5": {
+    "sr": 40000,
+    "seconds": 5.42,
+    "peak_dBFS": -8.79,
+    "clipped": 0,
+    "median_F0": 168.6,
+    "word_edits": 0,
+    "words": 13,
+    "pause_pct": 96.3,
+    "delta_ms": -20
+  },
+  "vox5": {
+    "sr": 40000,
+    "seconds": 3.34,
+    "peak_dBFS": -6.43,
+    "clipped": 0,
+    "median_F0": 222.5,
+    "word_edits": 2,
+    "words": 13,
+    "pause_pct": 97.0,
+    "delta_ms": -20
+  },
+  "source10": {
+    "sr": 40000,
+    "seconds": 5.42,
+    "peak_dBFS": -8.17,
+    "clipped": 0,
+    "median_F0": 181.7,
+    "word_edits": 0,
+    "words": 13,
+    "pause_pct": 96.3,
+    "delta_ms": -20
+  },
+  "vox10": {
+    "sr": 40000,
+    "seconds": 3.34,
+    "peak_dBFS": -5.8,
+    "clipped": 0,
+    "median_F0": 223.1,
+    "word_edits": 2,
+    "words": 13,
+    "pause_pct": 97.9,
+    "delta_ms": -20
+  }
+}
