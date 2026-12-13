@@ -197,8 +197,10 @@ def build(path=GRAPH):
         b.link(smp, 'Out', nz, 'In')
         f = _range(b, 900, y, p['name'], _thr_attr('$Density'), _thr_const(10.0))
         b.link(nz, 'Out', f, 'In')
+        # Вращаем вокруг местной нормали. Второй позиционный аргумент Rotator задаёт наклон (pitch).
         tr, _ = b.add(unreal.PCGTransformPointsSettings, 1200, y,
-                      rotation_min=unreal.Rotator(0, 0, 0), rotation_max=unreal.Rotator(0, 360, 0),
+                      rotation_min=unreal.Rotator(roll=0, pitch=0, yaw=0),
+                      rotation_max=unreal.Rotator(roll=0, pitch=0, yaw=360),
                       scale_min=unreal.Vector(p['scale'][0], p['scale'][0], p['scale'][0]),
                       scale_max=unreal.Vector(p['scale'][1], p['scale'][1], p['scale'][1]), uniform_scale=True,
                       offset_min=unreal.Vector(0, 0, -p['sink']), offset_max=unreal.Vector(0, 0, -p['sink'] * 0.3))
