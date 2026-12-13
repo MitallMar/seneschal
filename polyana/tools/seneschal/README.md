@@ -31,7 +31,7 @@ try {
 
 ## Отдельный полигон PCGEx
 
-[PCGEx 0.79.9 под UE 5.9](https://github.com/PCGEx/PCGExtendedToolkit/tree/37cf9322be14b37e1137aaf9bc35f01438e1c749), MIT, см. также THIRD_PARTY_NOTICE.md в исходниках. Код подготовлен в lab, в рабочие Plugins не помещался. Прервана пробная сборка при нехватке памяти. Готовая DLL и загрузка узлов не подтверждены. Сборка не стартует автоматически. Для воспроизведения в новой установке из папки инструментов:
+[PCGEx 0.79.9 под UE 5.9](https://github.com/PCGEx/PCGExtendedToolkit/tree/37cf9322be14b37e1137aaf9bc35f01438e1c749), MIT, см. также THIRD_PARTY_NOTICE.md в исходниках. Код подготовлен в lab, в рабочие Plugins не помещался. 13.12.2026 после штатного закрытия Forest59 сборка Win64 Development завершена. Все 40 DLL подтверждены по манифесту и загрузке в двух процессах UE 5.9.0. Флаг -DisableAdaptiveUnity исключил дробление сборки на одиночные файлы. Журнал в lab/compile-20261213-231405.log. Было предупреждение о зависимости Fab от ToolsetRegistry. Сборка не стартует автоматически. Для воспроизведения в новой установке из папки инструментов:
 
 ```powershell
 git clone --branch 5.9 https://github.com/PCGEx/PCGExtendedToolkit.git lab/Plugins/PCGExtendedToolkit
@@ -39,4 +39,6 @@ git -C lab/Plugins/PCGExtendedToolkit checkout --detach 37cf9322be14b37e1137aaf9
 Copy-Item SeneschalLab.uproject lab/
 ```
 
-При свободной машине и согласованном окне для тяжёлой задачи запусти `./build-pcgex.ps1`. При открытом Unreal сборка пропускается. После сборки загрузить только lab/SeneschalLab.uproject и испытать отдельный граф, прежде чем решать о подключении к сценам.
+При свободной машине и согласованном окне для тяжёлой задачи запусти `./build-pcgex.ps1`. При открытом Unreal сборка пропускается. Для проверки из папки установки запусти `python -I -B -X utf8 test_pcgex.py`. Два фоновых процесса UnrealEditor-Cmd в режиме NullRHI создают и повторно открывают один новый граф в SeneschalLab. Для каждого запуска выделяется новое имя. Ключевое ограничение UE 5.9 — общий вход графа потребовал преобразования данных. Готовый источник точек Create Points соединён с PCGEx Write Index → PCGEx Reverse Point Order → Output.
+
+Проверено в lab/Content/SeneschalLab/PCG_Test_5dad9d80a0a0.uasset. После открытия сохранились три узла, три связи и имя атрибута LabIndex. Журналы lab/5dad9d80a0a0-create.log и lab/5dad9d80a0a0-reopen.log, в обоих 0 ошибок и предупреждений. Это проверка сборки, загрузки и сериализации графа. Генерацию на данных сцены и стоимость в Play нужно измерять отдельно. К Forest59 плагин не подключали. Бинарные файлы, .uasset и журналы остаются на рабочей машине.

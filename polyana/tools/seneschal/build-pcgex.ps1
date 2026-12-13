@@ -17,7 +17,7 @@ if (!(Test-Path -LiteralPath $project) -or !(Test-Path -LiteralPath "$plugin/PCG
 $revision = git -C $plugin rev-parse HEAD
 if ($revision -ne '37cf9322be14b37e1137aaf9bc35f01438e1c749') {throw 'Другая ревизия PCGEx'}
 $log = Join-Path $lab ("compile-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
-& "$Engine/Build/BatchFiles/Build.bat" UnrealEditor Win64 Development "-Project=$project" -MaxParallelActions=3 -NoHotReloadFromIDE -NoEngineChanges *> $log
+& "$Engine/Build/BatchFiles/Build.bat" UnrealEditor Win64 Development "-Project=$project" -DisableAdaptiveUnity -MaxParallelActions=6 -NoHotReloadFromIDE -NoEngineChanges *> $log
 if ($LASTEXITCODE -ne 0 -or !(Test-Path "$plugin/Binaries/Win64/UnrealEditor-PCGExtendedToolkit.dll")) {
     throw "Сборка не подтверждена. См. $log"
 }
