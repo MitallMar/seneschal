@@ -459,6 +459,7 @@ def plinth_stones(acc, X0, X1, Y0, Y1, zb, zt_, th, rng, kind='rubble'):
     for (cx, cy, sx_, sy_) in ((0, Y0, X1 - X0 + th - 2 * ins, th - 2 * ins), (0, Y1, X1 - X0 + th - 2 * ins, th - 2 * ins),
                                (X0, 0, th - 2 * ins, Y1 - Y0 - th), (X1, 0, th - 2 * ins, Y1 - Y0 - th)):
         box(acc, (cx, cy, zb), (sx_, sy_, H - 0.01), rng, W_MORTAR)
+    first_stone = len(acc.V)
     walls = [((X0 - th / 2, Y0), (X1 + th / 2, Y0), (0, -1)), ((X0 - th / 2, Y1), (X1 + th / 2, Y1), (0, 1)),
              ((X0, Y0 + th / 2), (X0, Y1 - th / 2), (-1, 0)), ((X1, Y0 + th / 2), (X1, Y1 - th / 2), (1, 0))]
     for wi, (a, b, o) in enumerate(walls):
@@ -508,6 +509,29 @@ def plinth_stones(acc, X0, X1, Y0, Y1, zb, zt_, th, rng, kind='rubble'):
                     cuts=cuts_, e0=e0_, smooth=not cuts_,
                     nlat=13 if cuts_ else 9, nlon=18 if cuts_ else 14)
 
+    if kind == 'rubble':
+        # Подтёсываем бут относительно плоскости раствора, включая углы и мелочь.
+        # Мягкое ограничение сохраняет сколы и не меняет шаг кладки.
+        bed = th / 2 - ins
+        for verts in acc.V[first_stone:]:
+            verts[:, 2] = np.minimum(verts[:, 2], zt_ - 0.009)
+            shoulder = np.clip((verts[:, 2] - (zt_ - 0.075)) / 0.075, 0, 1)
+            relief = 0.045 - 0.025 * shoulder ** 2
+            for axis, lo, hi in ((0, X0, X1), (1, Y0, Y1)):
+                coord = verts[:, axis]
+                dist = np.maximum(lo - coord, coord - hi) - bed
+                outside = dist > 0
+                t = dist[outside] / relief[outside]
+                coord[outside] -= np.sign(coord[outside] - (lo + hi) / 2) * (
+                    dist[outside] - relief[outside] * t / (1 + t ** 3) ** (1 / 3))
+            # Небольшая фаска на ребре двух наружных граней.
+            x, y = verts[:, 0], verts[:, 1]
+            dx = np.maximum(X0 - x, x - X1) - bed
+            dy = np.maximum(Y0 - y, y - Y1) - bed
+            bevel = np.maximum(dx + dy - 1.45 * relief, 0) * 0.5
+            x -= np.sign(x - (X0 + X1) / 2) * bevel
+            y -= np.sign(y - (Y0 + Y1) / 2) * bevel
+
 
 # ---------------------------------------------------------------- дом
 def house(name, loc=(0, 0, 0), rot=0.0, seed=1, W=5.5, D=7.5, courses=13,
@@ -552,6 +576,11 @@ def house(name, loc=(0, 0, 0), rot=0.0, seed=1, W=5.5, D=7.5, courses=13,
         return (rad + tp / 2, rad - tp / 2) if rng.random() < 0.5 else (rad - tp / 2, rad + tp / 2)
 
     dwall = 'right' if door_side > 0 else 'left'
+
+    # То же зерно, что при выборе цоколя. Нужен до сборки нижнего венца.
+    plinth_kind = plinth
+    if plinth and not isinstance(plinth, str):
+        plinth_kind = random.Random(seed * 7 + 3).choice(('rubble', 'rubble', 'rubble', 'low', 'low', 'piers'))
 
     def wall_courses(wall):
         k0 = 0 if wall in ('front', 'back') else -1
@@ -643,7 +672,12 @@ def house(name, loc=(0, 0, 0), rot=0.0, seed=1, W=5.5, D=7.5, courses=13,
             kf = 1.12 - 0.2 * max(k, 0) / max(courses - 1, 1)
             for (q0, q1) in pieces:
                 ra, rb = rlog(kf)
+                start = len(acc.V)
                 log(acc, pos(q0, zc), a, q1 - q0, ra, rb, rng)
+                if k == -1 and plinth_kind == 'rubble':
+                    # Плоская постель окладного полубревна на уровне верха раствора.
+                    for part in acc.V[start:]:
+                        part[:, 2] = np.maximum(part[:, 2], z0 + 0.008)
             # паз между этим венцом и предыдущим — только в пролёте стены и там, где есть оба бревна
             if prev is not None and k >= 0:
                 def clip(pp):
@@ -968,9 +1002,7 @@ def house(name, loc=(0, 0, 0), rot=0.0, seed=1, W=5.5, D=7.5, courses=13,
                                  (X0, 0, th_, D - th_), (X1, 0, th_, D - th_)):
             box(acc, (cx, cy, zb_), (sx, sy, z0 - zb_ + 0.02), rng, W_STONE)
     elif plinth:
-        kind = plinth if isinstance(plinth, str) else random.Random(seed * 7 + 3).choice(('rubble', 'rubble', 'rubble', 'low', 'low', 'piers'))
-        plinth_kind = kind
-        plinth_stones(acc, X0, X1, Y0, Y1, zmin - 0.12, z0 + 0.02, d + 0.14, rng, kind=kind)
+        plinth_stones(acc, X0, X1, Y0, Y1, zmin - 0.12, z0 + 0.02, d + 0.14, rng, kind=plinth_kind)
 
     # брошенная: выпавшие брёвна лежат у стены
     if gap:
