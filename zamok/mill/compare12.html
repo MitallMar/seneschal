@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бендзин · Мельничный двор</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(96vw,1536px,calc(139vh - 128px));color:#ebe6d9;background:#191c1b;font:15px/1.45 system-ui,sans-serif}
+.tools,header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{justify-content:space-between;color:#c4c6bf}.tools button{padding:4px 10px}header{margin:12px 0;justify-content:space-between}
+h1{font:normal 28px Georgia,serif;margin:0}
+button,select{background:#242827;color:inherit;border:1px solid #525750;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#201e19;background:#dec596;border-color:#dec596}
+button:hover,select:hover{border-color:#dec596}
+figure{margin:12px 0 0;position:relative;aspect-ratio:1.6;overflow:hidden;border-radius:6px;background:#30332e;--x:50%}
+img,input{position:absolute;width:100%;height:100%;inset:0;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid #f4dbae}
+#divider{position:absolute;left:var(--x);height:100%;width:2px;background:#fffc;pointer-events:none}
+#divider:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#191c1be8;border:1px solid #fffc;border-radius:100%;font-size:23px;width:38px;line-height:38px;text-align:center}
+footer{justify-content:space-between;margin:9px 0}
+a{color:#e6c997}
+small{color:#c4c6bf;font-size:13px}
+@media(max-width:760px){body{width:96vw}button,select{font-size:13px;padding:6px}footer{font-size:12px}small{order:3;width:100%}}
+header nav{gap:5px}
+header button{padding:6px 9px}
+header{border-bottom:1px solid #494840;padding-bottom:12px}
+@media(min-width:761px){body{width:min(96vw,1536px,max(790px,calc(160vh - 322px)))}}
+</style>
+<header><h1>Бендзин · Мельничный двор</h1>
+<nav aria-label="Ракурс">
+<button data-view="gate">Въезд</button>
+<button data-view="closed" aria-pressed="true">Створки</button>
+<button data-view="hinge">Петля</button>
+<button data-view="bolt">Засов</button>
+<button data-view="fence">Жерди</button>
+<button data-view="garden">Ограда</button>
+<button data-view="hitch">Коновязь</button>
+<button data-view="ring">Кольцо</button>
+<button data-view="yard">Под навесом</button>
+</nav></header>
+<div class="tools"><span>Слева v11 · справа v12 &nbsp; / &nbsp; Одинаковые свет и камера</span>
+<nav aria-label="Граница сравнения">
+<button data-x="100">Только v11</button>
+<button data-x="50">Поровну</button>
+<button data-x="0">Только v12</button>
+</nav></div>
+<figure>
+<img id="right" alt="Правый кадр"><img id="left" alt="Левый кадр">
+<div id="divider"></div>
+<input type="range" min="0" max="100" step="0.1" value="50" aria-label="Граница сравнения">
+</figure>
+<footer><a id="a" target="_blank"></a><small>Перетаскивайте границу мышью · Полные кадры по ссылкам</small><a id="b" target="_blank"></a></footer>
+
+<script>
+const find=s=>document.querySelector(s)
+const range=find('input')
+const labels={before:'v11 · исходный кадр ↗',final:'v12 · новая древесина ↗'}
+const views=document.querySelectorAll('button[data-view]')
+function refresh(){
+  const view=find('[data-view][aria-pressed=true]').dataset.view
+  const [l,r]=['before','final']
+  for(const [side,key,anchor] of [['left',l,'a'],['right',r,'b']]){
+    const file=key+'-wood12_'+view+'.png'
+    find('#'+side).src=file
+    find('#'+anchor).href=file
+    find('#'+anchor).textContent=labels[key]
+  }
+}
+for(const btn of views)btn.onclick=()=>{
+  for(const other of views)other.setAttribute('aria-pressed',String(other===btn))
+  refresh()
+}
+for(const btn of document.querySelectorAll('button[data-x]'))btn.onclick=()=>{
+  range.value=btn.dataset.x
+  range.oninput()
+}
+range.oninput=()=>{
+  for(const btn of document.querySelectorAll('button[data-x]')){
+    btn.setAttribute('aria-pressed',String(btn.dataset.x===range.value))
+  }
+  find('figure').style.setProperty('--x',range.value+'%')
+  find('#divider').hidden=range.value==='0'||range.value==='100'
+}
+refresh()
+range.oninput()
+</script>
+</html>
