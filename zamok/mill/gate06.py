@@ -19,11 +19,15 @@ from yard_export import export, audit
 mode = sys.argv[-1]
 source = path.with_name('Bedzin mill v05.blend')
 ref = path.parent/'Mill-v05'/'bedzin_mill.json'
-assert path.name == 'Bedzin mill v06.blend' and out == path.parent/'Mill-v06'
+if __name__ != '__main__' and path.name == 'Bedzin mill v07.blend':
+    assert out == path.parent/'Mill-v07'
+else:
+    assert path.name == 'Bedzin mill v06.blend' and out == path.parent/'Mill-v06'
 assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-assert sha(source) == 'c3e3d94c714880000d7243e1ec99c90ee442089f06460fb5b9a130b5abdd9d5b'
-assert sha(ref) == 'd9078153f2ea6fd1f176bf6c2b97a109d4c2f7a66168d68af30aba051d0ab57b'
+if path.name == 'Bedzin mill v06.blend':
+    assert sha(source) == 'c3e3d94c714880000d7243e1ec99c90ee442089f06460fb5b9a130b5abdd9d5b'
+    assert sha(ref) == 'd9078153f2ea6fd1f176bf6c2b97a109d4c2f7a66168d68af30aba051d0ab57b'
 s.frame_set(1)
 objects = {o['pcg_id']:o for o in s.objects if 'pcg_id' in o}
 root = objects['entry']
@@ -369,7 +373,7 @@ def check():
     update()
 
 
-if mode in ('trial','save'):
+if __name__ == '__main__' and mode in ('trial','save'):
     build()
     check()
     if mode == 'save':
@@ -400,9 +404,9 @@ def pictures():
     shot('bolt',(-16.65,15.55,4.47),(-18.7,16.08,3.87),49)
 
 
-if mode == 'pictures':
+if __name__ == '__main__' and mode == 'pictures':
     pictures()
-elif mode == 'verify':
+elif __name__ == '__main__' and mode == 'verify':
     check()
     assert json.loads((out/'save.json').read_text('utf8')) == json.loads((out/'verify.json').read_text('utf8'))
     data,scene_objects = export()

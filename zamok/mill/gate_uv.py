@@ -54,7 +54,7 @@ def mesh_report(o):
             invalid=int((~np.isfinite(uv)).sum()), outside=int(((uv < 0)|(uv > 1)).any(axis=1).sum()),
             collapsed=int((abs(det) <= 1e-12).sum()), negative=int((det < -1e-12).sum()),
             coverage=float(abs(det).sum()))
-        if layer.name == 'GateUV':
+        if layer.name in ('GateUV','RailUV'):
             # Для положительно ориентированных треугольников разделяющая
             # прямая совпадает с одним из шести рёбер. Касания допустимы.
             triangles = uv.astype(float)[tri]
@@ -118,7 +118,7 @@ def unwrap(m):
     pack(m, islands)
 
 
-def pack(m, islands, pad=.025):
+def pack(m, islands, pad=.025, name='GateUV'):
     islands.sort(key=lambda i:-i[3])
     # Подбор ширины рядов с единым масштабом и запасом под фильтрацию.
     def layout(width):
@@ -133,7 +133,7 @@ def pack(m, islands, pad=.025):
             h = max(h,d+pad)
         return max(width,y+h),pos
     size, origins = min(layout(w) for w in np.linspace(max(i[2] for i in islands)+pad,8,401))
-    layer = m.uv_layers.new(name='GateUV')
+    layer = m.uv_layers.new(name=name)
     for (indices,uv,_,_),offset in zip(islands,origins):
         for j,point in zip(indices,(uv+offset)/size):
             layer.uv[j].vector = point
