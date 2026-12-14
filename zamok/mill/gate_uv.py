@@ -54,14 +54,25 @@ def mesh_report(o):
             invalid=int((~np.isfinite(uv)).sum()), outside=int(((uv < 0)|(uv > 1)).any(axis=1).sum()),
             collapsed=int((abs(det) <= 1e-12).sum()), negative=int((det < -1e-12).sum()),
             coverage=float(abs(det).sum()))
-        if layer.name in ('GateUV','RailUV'):
+        if layer.name in ('GateUV','RailUV','ShelterUV'):
             # Для положительно ориентированных треугольников разделяющая
             # прямая совпадает с одним из шести рёбер. Касания допустимы.
             triangles = uv.astype(float)[tri]
             lo, hi = triangles.min(axis=1), triangles.max(axis=1)
+            # На кровле тысячи островов. Сравниваем только пары в общих ячейках.
+            cells = {}
             for i, t0 in enumerate(triangles):
-                ids = np.where(((hi > lo[i]) & (lo < hi[i])).all(axis=1))[0]
-                for j in ids[ids > i]:
+                x0,y0 = np.floor(lo[i]*128).astype(int)
+                x1,y1 = np.floor(hi[i]*128).astype(int)
+                candidates = set()
+                for x in range(x0,x1+1):
+                    for y in range(y0,y1+1):
+                        cell = cells.setdefault((x,y),[])
+                        candidates.update(cell)
+                        cell.append(i)
+                for j in candidates:
+                    if (hi[j]<=lo[i]).any() or (hi[i]<=lo[j]).any():
+                        continue
                     t1 = triangles[j]
                     def separated(a, b):
                         e = np.roll(a,-1,axis=0)-a
@@ -118,7 +129,7 @@ def unwrap(m):
     pack(m, islands)
 
 
-def pack(m, islands, pad=.025, name='GateUV'):
+def pack(m, islands, pad=.025, name='GateUV', max_width=8):
     islands.sort(key=lambda i:-i[3])
     # Подбор ширины рядов с единым масштабом и запасом под фильтрацию.
     def layout(width):
@@ -132,7 +143,7 @@ def pack(m, islands, pad=.025, name='GateUV'):
             x += w+pad
             h = max(h,d+pad)
         return max(width,y+h),pos
-    size, origins = min(layout(w) for w in np.linspace(max(i[2] for i in islands)+pad,8,401))
+    size, origins = min(layout(w) for w in np.linspace(max(i[2] for i in islands)+pad,max_width,401))
     layer = m.uv_layers.new(name=name)
     for (indices,uv,_,_),offset in zip(islands,origins):
         for j,point in zip(indices,(uv+offset)/size):
