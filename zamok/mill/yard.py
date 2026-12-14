@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from mill_site import *
 from math import sin,cos,pi,tau
 import numpy as np
-assert path.name=='Bedzin mill v03.blend' and 'M01.inside' in s.objects
+assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend') and 'M01.inside' in s.objects
 TAG='M03 • Двор · схема'
 rng=random.Random(831)
 def ground(x,y):
@@ -498,7 +498,7 @@ def view():
         sp.overlay.show_overlays=False
 def build():
     global main,preview,sections,points,axes,areas
-    assert TAG not in bpy.data.collections
+    assert path.stem.endswith('v03') and TAG not in bpy.data.collections
     palette()
     main=bpy.data.collections.new(TAG)
     s.collection.children.link(main)

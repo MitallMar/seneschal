@@ -4,7 +4,8 @@ from pathlib import Path
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
 from mill_site import *
-assert path.name=='Bedzin mill v03.blend'
+assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend')
+rich=path.stem.endswith('v04')
 setup()
 s.cycles.max_bounces=4
 s.view_settings.exposure=.33
@@ -13,6 +14,10 @@ for group in s.collection.children:
 for name in ('valley_land','valley_roads','valley_brook'):s.collection.objects.link(s.objects[name])
 render('farm','',1650,1100,14)
 render('brook','',1650,1100,14)
+
+if rich:
+    for cam in ('hall','stores','front'):
+        render(cam,'',1650,1050,18)
 
 def ink(name,c):
     m=bpy.data.materials.new(name)
@@ -46,9 +51,9 @@ def label(x,y,msg,w,main=False):
     data.body=msg;data.font=font;data.size=1.255 if main else 1.07
     data.align_x='CENTER';data.align_y='CENTER'
     overlay(data,x,y+.035,27.04,cream if main else gold)
-for x,y,t,w in [(-15.45,32.14,'Дом мельника',10.7),(-5.08,33.6,'Сарай',5.51),(6.22,31.28,'Амбар зерна',9.7),(17.25,22.26,'Амбар муки',9.33),(-4.39,25.05,'Навес',5.53),(1.2,5.86,'Мельница',8.08)]:
+for x,y,t,w in [(-16.15,33.85 if rich else 32.14,'Дом мельника',10.7),(-5.08,33.6,'Сарай',5.51),(6.22,31.28,'Амбар зерна',9.7),(17.25,22.26,'Амбар муки',9.33),(-4.39,25.05,'Навес',5.53),(1.2,5.86,'Мельница',8.08)]:
     label(x,y,t,w,True)
-for x,y,t,w in [(-31.88,15.78,'Въезд с дороги',9.65),(-19.1,12.41,'Ворота',5.45),(5.9,15.92,'Разворот',6.9),(10.84,10.6,'Разгрузка',6.94),(-24.68,25.94,'Огород',5.48)]:
+for x,y,t,w in [(-31.88,15.78,'Въезд с дороги',9.65),(-19.1,12.41,'Ворота',5.45),(5.9,15.92,'Разворот',6.9),(10.84,10.6,'Разгрузка',6.94),(-25.8 if rich else -24.68,25.94,'Огород',5.48)]:
     label(x,y,t,w)
 label(-30,-4.1,'По течению   →',10.44)
 rect(17,-4,12.1,1.9,dark)
@@ -114,11 +119,14 @@ links.new(mix.outputs[0],nodes.get('Material Output').inputs[0])
 shade=bpy.data.meshes.new('Подложка')
 shade.from_pydata([(-45,-15,0),(35,-15,0),(35,40,0),(-45,40,0)],[],[(0,1,2,3)])
 overlay(shade,0,0,21,mask)
-rect(-6.9,35.65,65,2.4,dark)
+if rich:
+    s.objects['M01.layout'].data.ortho_scale=71
+rect(-6.9,37.85 if rich else 35.65,72,2.4,dark)
 for x,msg,c in [(-37.9,'Телеги',orange),(-30.8,'Пешком',mint),(-23.3,'Вода',blue),(-17.7,'Граница',cream),(-9.85,'Хранение и разгрузка',lemon),(5.4,'Без растительности',pink)]:
-    stroke([(x,35.65),(x+1.24,35.65)],.2,c,27.28)
+    y=37.85 if rich else 35.65
+    stroke([(x,y),(x+1.24,y)],.2,c,27.28)
     txt=bpy.data.curves.new('Легенда','FONT')
     txt.body=msg;txt.font=font;txt.size=1.145;txt.align_y='CENTER'
-    overlay(txt,x+1.64,35.65,27.22,cream)
+    overlay(txt,x+1.64,y,27.22,cream)
 label(-30,-4.1,'Жёлтые точки   ·   реквизит',16.6)
 render('layout','pcg-',1800,1200,12)

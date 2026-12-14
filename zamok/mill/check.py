@@ -30,7 +30,7 @@ static={}
 for name in ['Bents','House','Floor','Headgate','Hoist','Gallery']:
     v,f=get(name)
     static[name]=(tree(v,f),v,f)
-if path.stem.endswith('v03'):
+if path.stem.endswith(('v03','v04')):
     for ob in bpy.data.collections['M03 • Мельница · подвижные детали'].objects:
         v,f=get(ob.name)
         static[ob.name]=(tree(v,f),v,f)
