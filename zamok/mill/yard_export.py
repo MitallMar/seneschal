@@ -5,7 +5,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
 from mill_site import *
 import numpy as np
-assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend','Bedzin mill v05.blend')
+assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend','Bedzin mill v05.blend','Bedzin mill v06.blend')
 base=M.Translation(O)@M.Rotation(a,4,'Z')
 local=base.inverted()
 def xyz(p):
@@ -30,7 +30,7 @@ def export():
         objects[key]=ob
         kind=ob['pcg_kind']
         item={'id':key}
-        for prop in ('role','owner','pivot','motion','animated','width_m','stock','access','road','direction','side','asset','exclude_plants','source_id','target_id','door_width_m','size_m','floor_m','wall_m','rise_m','surface','area_m2'):
+        for prop in ('role','owner','pivot','motion','stroke_m','animated','width_m','stock','access','road','direction','side','asset','exclude_plants','source_id','target_id','door_width_m','size_m','floor_m','wall_m','rise_m','surface','area_m2'):
             if prop in ob:
                 v=ob[prop]
                 item[prop]=list(v) if hasattr(v,'to_list') else v
