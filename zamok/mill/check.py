@@ -10,7 +10,7 @@ s.frame_set(1)
 dg=bpy.context.evaluated_depsgraph_get()
 inv=(M.Translation(O)@M.Rotation(a,4,'Z')).inverted()
 def get(name):
-    obj=s.objects['M01.'+name].evaluated_get(dg)
+    obj=s.objects[name if name.startswith('M03.') else 'M01.'+name].evaluated_get(dg)
     mat=np.array(inv@obj.matrix_world)
     mesh=obj.data
     v=np.empty(len(mesh.vertices)*3,np.float32)
@@ -30,6 +30,10 @@ static={}
 for name in ['Bents','House','Floor','Headgate','Hoist','Gallery']:
     v,f=get(name)
     static[name]=(tree(v,f),v,f)
+if path.stem.endswith('v03'):
+    for ob in bpy.data.collections['M03 • Мельница · подвижные детали'].objects:
+        v,f=get(ob.name)
+        static[ob.name]=(tree(v,f),v,f)
 def mover(name):
     ob=s.objects['M01.'+name]
     action=ob.animation_data.action
