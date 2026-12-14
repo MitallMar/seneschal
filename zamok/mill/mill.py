@@ -6,7 +6,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 from mill_site import *
 from math import sin,cos,pi,tau
 import numpy as np
-assert path.name=='Bedzin mill v01.blend' and 'M01.water' not in s.objects
+assert (daylight or path.name=='Bedzin mill v01.blend') and 'M01.water' not in s.objects
 source=path.parent.parent/'Assets/build/srub_lib.py'
 raw=source.read_bytes()
 assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='6369242a0cb78dbaf77b71902553f48f8cba395b'
@@ -16,6 +16,9 @@ src=raw.decode('utf-8-sig')
 exec(compile(src,str(source),'exec'),sl.__dict__)
 for key in sl.MATS:
     src=src.replace("'"+key+"'","'M01."+key+"'")
+if daylight:
+    import mill_windows
+    src=mill_windows.adapt(src)
 exec(compile(src,str(source),'exec'),sl.__dict__)
 sl.COLL='M01 • Мельница'
 sl.materials()
@@ -51,11 +54,15 @@ def plinth(acc,x0,x1,y0,y1,zb,zt,th,rand,kind):
             elif v[:,0].mean()<1.35:v[:,0]=np.minimum(v[:,0],.99+.08*(v[:,0]-.99))
             else:v[:,0]=np.maximum(v[:,0],1.71+.08*(v[:,0]-1.71))
 sl.plinth_stones=plinth
-house=sl.house('M01.House',world(1.35,6.35,0),a+pi,seed=17,W=7.4,D=6.2,courses=14,
+def make_house():
+    return sl.house('M01.House',world(1.35,6.35,0),a+pi,seed=17,W=7.4,D=6.2,courses=14,
     windows_front=((-2.22,.72,1.03,.78),(-.32,.68,1.03,.68),(2.12,.62,1.05,.57)),
     windows_side=((1.48,.65,1.05,.72),),door=(-.58,1.14,1.9),door_side=-1,
     roof='dranka',gable='boards',smoke=None,canopy=False,steps=None,
     ground=(F-.42,-.45),plinth='rubble',ridge_cross=True,settle=.025)
+if daylight:
+    mill_windows.prepare(sl,make_house)
+house=make_house()
 print('HOUSE',len(house.data.vertices),flush=True)
 wood,end,roof,dark,stone,oak,hay,caulk,mem,iron,clay,rock,mortar=range(13)
 def simple(name,col,rough=.7,metal=0):
@@ -546,7 +553,9 @@ setup()
 s.render.resolution_x=1600
 s.render.resolution_y=1000
 s.cycles.samples=24
-s.render.filepath='//Mill-v01/'
+s.render.filepath='//'+out.name+'/'
+if daylight:
+    mill_windows.views(house)
 for area in (ar for screen in bpy.data.screens for ar in screen.areas if ar.type=='VIEW_3D'):
     sp=area.spaces.active
     sp.clip_end=3500
@@ -556,6 +565,8 @@ for area in (ar for screen in bpy.data.screens for ar in screen.areas if ar.type
     sp.region_3d.view_perspective='CAMERA'
     sp.camera=s.camera
     sp.region_3d.view_camera_zoom=0
+    if daylight:
+        mill_windows.orbit(sp)
 if 'save' in sys.argv:
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(path),relative_remap=False,compress=True)

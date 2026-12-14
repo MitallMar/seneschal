@@ -4,8 +4,9 @@ from pathlib import Path
 from mathutils import Vector as V, Matrix as M
 s=bpy.context.scene
 path=Path(bpy.data.filepath)
-assert path.name in ('Bedzin mill v01.blend','Bedzin mill v01 base.blend') and s.unit_settings.scale_length==1
-out=path.parent/'Mill-v01'
+assert path.name in ('Bedzin mill v01.blend','Bedzin mill v01 base.blend','Bedzin mill v02.blend') and s.unit_settings.scale_length==1
+daylight=path.name=='Bedzin mill v02.blend'
+out=path.parent/('Mill-v02' if daylight else 'Mill-v01')
 out.mkdir(exist_ok=True)
 a=math.radians(-48)
 X=V((math.cos(a),math.sin(a),0))
