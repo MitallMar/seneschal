@@ -54,7 +54,7 @@ def mesh_report(o):
             invalid=int((~np.isfinite(uv)).sum()), outside=int(((uv < 0)|(uv > 1)).any(axis=1).sum()),
             collapsed=int((abs(det) <= 1e-12).sum()), negative=int((det < -1e-12).sum()),
             coverage=float(abs(det).sum()))
-        if layer.name in ('GateUV','RailUV','ShelterUV'):
+        if layer.name in ('GateUV','RailUV','ShelterUV','ShedUV'):
             # Для положительно ориентированных треугольников разделяющая
             # прямая совпадает с одним из шести рёбер. Касания допустимы.
             triangles = uv.astype(float)[tri]

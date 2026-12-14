@@ -16,15 +16,19 @@ from mill_site import s, path, out, setup, camera, render
 from gate_uv import pack
 
 mode = sys.argv[-1]
-source = path.with_name('Bedzin mill v08.blend')
-ref = path.parent/'Mill-v08'/'bedzin_mill.json'
-assert path.name == 'Bedzin mill v09.blend' and out == path.parent/'Mill-v09'
-assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-assert sha(source) == 'a6cebf91ab2a6bfb7d1e65bad929bcf57bfadaf9596ad795d7bde44d741b6a83'
-assert sha(ref) == '983d05339b3354a5b379a01382013e838baa935bf5a2fcec344f06b48a571830'
-if mode in ('before','try','save','light','check'):
-    assert sha(path)==sha(source)
+if __name__ != '__main__' and path.name == 'Bedzin mill v11.blend':
+    assert out == path.parent/'Mill-v11'
+    mode = 'import'
+else:
+    source = path.with_name('Bedzin mill v08.blend')
+    ref = path.parent/'Mill-v08'/'bedzin_mill.json'
+    assert path.name == 'Bedzin mill v09.blend' and out == path.parent/'Mill-v09'
+    assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    assert sha(source) == 'a6cebf91ab2a6bfb7d1e65bad929bcf57bfadaf9596ad795d7bde44d741b6a83'
+    assert sha(ref) == '983d05339b3354a5b379a01382013e838baa935bf5a2fcec344f06b48a571830'
+    if mode in ('before','try','save','light','check'):
+        assert sha(path)==sha(source)
 
 views = [
     ('shelter',(-5.96,-9.2,3.54),(0,0,1.93),35),
