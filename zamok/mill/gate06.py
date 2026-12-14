@@ -19,8 +19,8 @@ from yard_export import export, audit
 mode = sys.argv[-1]
 source = path.with_name('Bedzin mill v05.blend')
 ref = path.parent/'Mill-v05'/'bedzin_mill.json'
-if __name__ != '__main__' and path.name == 'Bedzin mill v07.blend':
-    assert out == path.parent/'Mill-v07'
+if __name__ != '__main__' and path.name in ('Bedzin mill v07.blend','Bedzin mill v10.blend'):
+    assert out == path.parent/('Mill-'+path.stem[-3:])
 else:
     assert path.name == 'Bedzin mill v06.blend' and out == path.parent/'Mill-v06'
 assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)

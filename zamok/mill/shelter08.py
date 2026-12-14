@@ -20,8 +20,8 @@ from gate_uv import mesh_report, pack
 mode = sys.argv[-1]
 source = path.with_name('Bedzin mill v07.blend')
 ref = path.parent/'Mill-v07'/'bedzin_mill.json'
-if __name__ != '__main__' and path.name == 'Bedzin mill v09.blend':
-    assert out == path.parent/'Mill-v09'
+if __name__ != '__main__' and path.name in ('Bedzin mill v09.blend', 'Bedzin mill v10.blend'):
+    assert out == path.parent/('Mill-'+path.stem[-3:])
     mode = 'import'
 else:
     assert path.name == 'Bedzin mill v08.blend' and out == path.parent/'Mill-v08'

@@ -5,7 +5,7 @@ sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
 from mill_site import *
 import numpy as np
-assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend','Bedzin mill v05.blend','Bedzin mill v06.blend','Bedzin mill v07.blend','Bedzin mill v08.blend','Bedzin mill v09.blend')
+assert path.name in ('Bedzin mill v03.blend','Bedzin mill v04.blend','Bedzin mill v05.blend','Bedzin mill v06.blend','Bedzin mill v07.blend','Bedzin mill v08.blend','Bedzin mill v09.blend','Bedzin mill v10.blend')
 base=M.Translation(O)@M.Rotation(a,4,'Z')
 local=base.inverted()
 def xyz(p):
