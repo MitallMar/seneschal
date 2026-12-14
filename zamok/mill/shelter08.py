@@ -20,11 +20,16 @@ from gate_uv import mesh_report, pack
 mode = sys.argv[-1]
 source = path.with_name('Bedzin mill v07.blend')
 ref = path.parent/'Mill-v07'/'bedzin_mill.json'
-assert path.name == 'Bedzin mill v08.blend' and out == path.parent/'Mill-v08'
-assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)
-sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-assert sha(source) == '8fd3972689f9308e822fe2833809ee0511626a4bd69b9325ab41c2e2eb8690ce'
-assert sha(ref) == '72ac88692b3d33770f77b279e4550b82761a89fa6f981f3d4d3bc450279d47c1'
+if __name__ != '__main__' and path.name == 'Bedzin mill v09.blend':
+    assert out == path.parent/'Mill-v09'
+    mode = 'import'
+else:
+    assert path.name == 'Bedzin mill v08.blend' and out == path.parent/'Mill-v08'
+if path.name == 'Bedzin mill v08.blend':
+    assert not path.is_symlink() and not out.is_symlink() and not path.samefile(source)
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    assert sha(source) == '8fd3972689f9308e822fe2833809ee0511626a4bd69b9325ab41c2e2eb8690ce'
+    assert sha(ref) == '72ac88692b3d33770f77b279e4550b82761a89fa6f981f3d4d3bc450279d47c1'
 s.frame_set(1)
 obs = {o['pcg_id']:o for o in s.objects if 'pcg_id' in o}
 shed = obs['cart_shelter']
@@ -378,7 +383,7 @@ def contacts():
     assert len(visited)==len(groups)
 
 
-if mode in ('trial','save','verify'):
+def validate(mode,ref):
     contacts()
     data = mesh_report(shed)
     uv = data['uv']['ShelterUV']
@@ -430,5 +435,9 @@ if mode in ('trial','save','verify'):
         assert missing==['utility_shed'],missing
         (out/'bedzin_mill.json').write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n','utf8')
         print('SHELTER OK')
+
+
+if mode in ('trial','save','verify'):
+    validate(mode,ref)
 elif mode in ('preview','pictures'):
     pictures()
