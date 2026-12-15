@@ -72,3 +72,13 @@ foreach ($n in 'diff','disp','rough') {
 ~~~
 
 В outputs/vesper1390/Hall/Patina находятся Vesper_Hall_Patina.blend и рендеры Hall, Display, Detail и Timber. Проверено повторное открытие в Blender 5.2.1, все четыре изображения упакованы, связанных библиотек нет. Сохранилась отметка об источнике импорта gallery.blend. Исходная версия Hall не перезаписывается.
+
+## Hand · ручная отделка формы
+
+Исходник — Patina. Отдельная сцена outputs/vesper1390/Hall/Patina/Hand/Vesper_Hall_Hand.blend и пять PNG в той же папке. Общий кадр Hall, стойка Display, фрагмент Detail, дерево Timber и сумка Leather. Свет и материалы сохранены. Добавлены неодинаковые фаски и локальные вмятины на дереве, мягкий объём и шов сумки, неровность окантовки щита, складки жюпона и небольшая асимметрия пластин. Изменения статические. Проверка движения и полная проверка пересечений в эту версию не входят.
+
+~~~powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe' -b --factory-startup --disable-autoexec outputs/vesper1390/Hall/Patina/Vesper_Hall_Patina.blend --python-exit-code 1 -P polyana/tools/vesper1390/hand.py -- final
+~~~
+
+Проверено повторное открытие в Blender 5.2.1, 310 объектов, упакованные изображения, нет подключённых библиотек. Для Sledge, Post, Rails, Foot, Cap, Moulding, Capping после модификаторов не обнаружены неманифолдные рёбра и грани площадью меньше 1e-13 м².
