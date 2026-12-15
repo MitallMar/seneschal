@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M03 • Smart 1 → B</title>
+<style>
+:root{color-scheme:dark;--gold:#e4c185;--line:#454039;--bg:#181716}
+*{box-sizing:border-box}body{margin:0 auto;padding:24px min(4vw,48px);font:16px/1.45 "Segoe UI",sans-serif;color:#f5f0e9;background:var(--bg);max-width:1480px}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px} small,b,output{color:var(--gold);font-variant-numeric:tabular-nums}small{font-size:.77rem;letter-spacing:.18em}
+h1{font-size:clamp(23px,3vw,34px);line-height:1.2;font-weight:550;margin:.16em 0;letter-spacing:-.03em}
+nav{gap:4px}button,a{color:inherit;text-decoration:none;padding:9px 16px;border:1px solid var(--line);border-radius:24px;background:transparent;cursor:pointer;font:inherit;font-size:.94rem}
+button[aria-pressed=true]{color:#241f19;background:var(--gold);border-color:transparent}a:hover,button:hover{border-color:var(--gold)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:min(100%,145vh);margin:auto}
+figure{margin:0}figcaption{padding:10px 0;display:flex;justify-content:space-between}
+img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;background:#302d2b}
+input{accent-color:var(--gold);cursor:ew-resize;min-width:80px;flex:1}
+#bar{max-width:min(100%,145vh);margin:10px auto 0;border-top:1px solid var(--line);padding:16px 0}
+p,footer{color:#c6bfb8}p{font-size:.96rem;max-width:min(100%,145vh);margin:0 auto 20px}
+footer{padding-top:16px;border-top:1px solid var(--line);font-size:.87rem}footer span{margin-right:auto}
+@media(max-width:700px){body{padding:12px}nav{gap:4px}figcaption{font-size:.8rem}button,a{padding:7px 10px}.row{gap:7px}output{font-size:.86rem}}
+</style>
+<header><div><small>СЕНЕШАЛЬ &nbsp; / &nbsp; M03</small><h1>Smart 1 → Орчиха B</h1></div>
+<nav id="modes" aria-label="Сравнение"><button>Морфинг</button><button>Портрет B</button><button>Геометрия</button><button>Материал</button><button>Поле SDF</button></nav></header>
+<main><figure><img id="left" alt="Исходный вид"><figcaption id="cap1"></figcaption></figure>
+<figure><img id="right" alt="Изменённый вид"><figcaption id="cap2"></figcaption></figure></main>
+<div class="row" id="bar"><nav id="angles" aria-label="Ракурс"><button>Анфас</button><button>¾</button><button>Профиль</button></nav>
+<input type="range" min="0" max="69" value="69" aria-label="Сила морфинга" id="level"><output id="read"></output></div>
+<p id="note"></p>
+<footer><span>26 756 вершин · 27 951 грань · Blender 5.2</span><a href="M03_Morph.mp4">Открыть ролик</a><a href="M03_steps.jpg">Пять стадий</a><a href="inspect.jpg">Обзор головы</a></footer>
+<script>
+const el=id=>document.getElementById(id),range=el('level'),angles=[0,40,90]
+let tab=0,view=0
+function buttons(id,index,fn){
+ Array.from(el(id).children).forEach((b,i)=>{b.setAttribute('aria-pressed',String(index===i));b.onclick=()=>fn(i)})
+}
+function draw(reset){
+ buttons('modes',tab,i=>{tab=i;draw(true)})
+ buttons('angles',view,i=>{view=i;draw(true)})
+ const a=angles[view],panel=tab===1||tab===3||tab===4
+ const n=tab===2?2:a?4:69
+ if(reset){range.max=n;range.value=n}
+ const k=+range.value,p=n===69?Math.round(50-50*Math.cos(Math.PI*k/n)):k*100/n
+ const pad=i=>String(i).padStart(3,'0')
+ const f=x=>'frames/'+x+'.png'
+ let l=f('step'+a+'_000'),r=a?f('step'+a+'_'+pad(p)):'anim/'+String(k).padStart(4,'0')+'.png'
+ let ca='Smart 1',cb='Морф · '+p+' %'
+ let note='Масштаб камеры зафиксирован. Потяните ползунок, чтобы сравнить пропорции. Для анфаса доступны 70 кадров, для боковых видов — пять.'
+ el('left').style.objectPosition='center'
+ el('angles').style.display=tab===3?'none':'flex'
+ range.hidden=panel
+ el('read').textContent=panel?'':p+' %'
+ if(tab===1){
+  l=a===40?'refs/B40.png':'refs/B.png'
+  el('left').style.objectPosition=a===90?'right':'left'
+  r=f('B'+a);ca='Концепт · ImageGen';cb='Модель · Blender'
+  note='Слева художественная цель, справа морф исходной сетки. Масштаб, освещение и угол концепта приблизительны.'
+ }
+ if(tab===2){
+  ca='Исходная сетка';l=f('sculpt'+a+'_000');r=f('sculpt'+a+'_'+pad(p))
+  note='Нейтральный материал и одна камера. Сравните надбровья, крылья носа, выступ челюсти и посадку клыков.'
+ }
+ if(tab===3){
+  ca='Исходные карты';cb='Материал B';l=f('original_maps');r=f('B0')
+  note='Одна и та же форма B. Процедурный материал смягчает старые складки и меняет оттенок кожи, губы, брови и радужки.'
+ }
+ if(tab===4){
+  ca='Без SDF';cb='С локальным SDF';l=f('without'+a);r=f('sculpt'+a+'_100')
+  note='Смотрите на надбровья и подбородок. Общее изменение пропорций через RBF присутствует на обоих кадрах.'
+ }
+ el('left').src=l;el('right').src=r
+ el('cap1').textContent=ca;el('cap2').textContent=cb;el('note').textContent=note
+}
+range.oninput=()=>draw(false);draw(true)
+</script></html>
