@@ -1,0 +1,4 @@
+interface:
+  display_name: "Окружение в Blender"
+  short_description: "Моделирование, материалы и проверка окружения в Blender"
+  default_prompt: "Используй $environment-art-pipeline для создания и проверки модели деревянной повозки в Blender."
