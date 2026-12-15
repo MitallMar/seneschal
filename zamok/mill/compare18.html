@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бендзин · Крыши двора</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(96vw,1536px,calc(139vh - 128px));color:#ebe6d9;background:#191c1b;font:15px/1.45 system-ui,sans-serif}
+.tools,header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{justify-content:space-between;color:#c4c6bf}.tools button{padding:4px 10px}header{margin:12px 0;justify-content:space-between}
+h1{font:normal 28px Georgia,serif;margin:0}
+button{background:#242827;color:#ebe6d9;border:1px solid #525750;border-radius:6px;padding:8px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#201e19;background:#dec596;border-color:#dec596}
+button:hover{border-color:#dec596}
+figure{margin:12px 0 0;position:relative;aspect-ratio:1.6;overflow:hidden;border-radius:6px;background:#30332e;--x:50%}
+img,input{position:absolute;width:100%;height:100%;inset:0;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+input{cursor:ew-resize;opacity:0;touch-action:pan-y}
+figure:focus-within{outline:2px solid #f4dbae}
+#divider{position:absolute;left:var(--x);height:100%;width:2px;background:#fffc;pointer-events:none}
+#divider:after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#191c1be8;border:1px solid #fffc;border-radius:100%;font-size:23px;width:38px;line-height:38px;text-align:center}
+footer{justify-content:space-between;margin:9px 0}
+a{color:#e6c997}
+small{color:#c4c6bf;font-size:13px}
+@media(max-width:760px){body{width:96vw}button{font-size:13px;padding:6px}footer{font-size:12px}small{order:3;width:100%}}
+header nav{gap:5px}
+header button{padding:6px 9px}
+header{border-bottom:1px solid #494840;padding-bottom:12px}
+figure img{object-fit:cover}
+figure.close img{width:200%;height:200%;left:var(--panX);top:var(--panY)}
+figure.close #left{clip-path:inset(0 calc(100% - (var(--x) - var(--panX))/2) 0 0)}
+.tools strong{color:#dec596;font-weight:500}
+h1{font-size:25px}
+nav button{font-size:14px}
+#caption{margin:0 0 12px;color:#c4c6bf}
+@media(min-width:761px){body{width:min(96vw,1536px,max(720px,calc(160vh - 404px)))}}
+</style>
+<header><h1>Бендзин · Крыши двора</h1>
+<nav aria-label="Режим">
+<button id="light" aria-pressed="true">При свете дня</button>
+<button id="marks" aria-pressed="false">Проверка деталей</button>
+</nav></header>
+<nav id="angles" aria-label="Ракурс"></nav>
+<style>#angles{margin:8px 0 12px;gap:4px}#angles button{padding:4px 8px;font-size:13px}</style><div class="tools">
+<span><strong>11 покрытий</strong> · Число треугольников сохранено</span>
+<nav aria-label="Граница сравнения">
+<button data-x="100">v17</button>
+<button data-x="50">Поровну</button>
+<button data-x="0">v18</button>
+<button id="zoom" aria-pressed="false">Увеличить ×2</button>
+</nav></div>
+<figure>
+<img id="right" alt="Крыши v18"><img id="left" alt="Крыши v17">
+<div id="divider"></div>
+<input type="range" min="0" max="100" step="0.1" value="50" aria-label="Граница сравнения">
+</figure>
+<footer><a id="a" target="_blank">v17 · исходник ↗</a>
+<small>Тяните разделитель мышью · Двойной щелчок приближает выбранное место</small>
+<a id="b" target="_blank">v18 · кровля ↗</a></footer>
+<p id="caption"></p>
+<script>
+const find=s=>document.querySelector(s)
+const range=find('input')
+const fig=find('figure')
+const titles={
+  home:'Дом мельника',front:'Фронтон',boards:'Угол доски',long:'Дворовый скат',mill:'Брёвна',
+  grain:'Амбар',flour:'Мучной склад',porch:'Крыльцо',gallery:'Галерея',hoist:'Подъёмник',
+  shed:'Сарай',cart:'Навес',water:'С воды',eave:'Карниз',joint:'Стык крыш',awning:'Выдача муки',
+  'cart-seam':'Шов навеса','shed-seam':'Шов сарая'
+}
+const notes={
+  home:'Проверьте оба ряда досок у краёв ската.',
+  front:'До подгонки сквозь кровлю выходили верхние углы обшивки.',
+  long:'Проверены свободный фронтон и примыкание конька к соседней крыше.',
+  mill:'На каждом углу сруба подогнаны по два торца. Нижние выпуски сохранены.',
+  grain:'Под скаты амбара подогнаны доски обоих фронтонов.',
+  flour:'На складе муки подогнаны верхние углы обшивки и кромки брусьев.',
+  porch:'На правом краю был виден угол стойки.',
+  gallery:'Проверены нахлёст дощечек и положение бруса под скатом.',
+  hoist:'Сохранены крайняя балка и конёк, подогнаны стропила и дранка.',
+  shed:'Стыки дранки прикрыты снизу. Рельеф верхних кромок сохранён.',
+  cart:'Соседние дощечки теперь перекрывают просветы над настилом.',
+  water:'Мельница со стороны ручья. Проверьте силуэт и кромку кровли.'
+}
+const modes=['home front long mill grain flour porch gallery hoist shed cart water',
+  'home boards long eave porch mill joint gallery hoist grain flour awning cart cart-seam shed shed-seam']
+let marked=false
+function build(show){
+  marked=show
+  let view=find('[data-view][aria-pressed=true]')?.dataset.view||'home'
+  const choices=modes[Number(show)].split(' ')
+  if(!choices.includes(view))view=({boards:'front',front:'boards',joint:'hoist',awning:'flour',eave:'home',
+     'cart-seam':'cart','shed-seam':'shed'})[view]||'home'
+  find('#light').setAttribute('aria-pressed',String(!show))
+  find('#marks').setAttribute('aria-pressed',String(show))
+  const nav=find('#angles')
+  nav.replaceChildren()
+  for(const key of choices){
+    const btn=document.createElement('button')
+    btn.dataset.view=key
+    btn.textContent=titles[key]
+    btn.setAttribute('aria-pressed',String(key===view))
+    btn.onclick=()=>{
+      for(const b of nav.children)b.setAttribute('aria-pressed',String(b===btn))
+      refresh()
+    }
+    nav.append(btn)
+  }
+  refresh()
+}
+find('#light').onclick=()=>build(false)
+find('#marks').onclick=()=>build(true)
+function zoom(on,x=.5,y=.5){
+  fig.classList.toggle('close',on)
+  fig.style.setProperty('--panX',-100*x+'%')
+  fig.style.setProperty('--panY',-100*y+'%')
+  find('#zoom').setAttribute('aria-pressed',String(on))
+  find('#zoom').textContent=on?'Весь кадр':'Увеличить ×2'
+}
+find('#zoom').onclick=()=>zoom(!fig.classList.contains('close'))
+fig.ondblclick=e=>{
+  const r=fig.getBoundingClientRect()
+  zoom(!fig.classList.contains('close'),(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)
+}
+function refresh(){
+  const active=find('[data-view][aria-pressed=true]')
+  for(const [side,key,anchor] of [['left','before','a'],['right','final','b']]){
+    const file=(marked?(key==='before'?'roofs/old-':'roofs/'):key+'-r18')+active.dataset.view+'.png'
+    find('#'+side).src=file
+    find('#'+anchor).href=file
+  }
+  find('#caption').textContent=marked?'Красным выделены брёвна и обшивка, жёлтым — детали у швов и кромок. Выделение одинаково в обеих версиях.':notes[active.dataset.view]
+  zoom(false)
+}
+for(const btn of document.querySelectorAll('button[data-x]'))btn.onclick=()=>{
+  range.value=btn.dataset.x
+  range.oninput()
+}
+range.oninput=()=>{
+  for(const btn of document.querySelectorAll('button[data-x]')){
+    btn.setAttribute('aria-pressed',String(btn.dataset.x===range.value))
+  }
+  find('figure').style.setProperty('--x',range.value+'%')
+  find('#divider').hidden=range.value==='0'||range.value==='100'
+}
+build(false)
+range.oninput()
+</script>
+</html>

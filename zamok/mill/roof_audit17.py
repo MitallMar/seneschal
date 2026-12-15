@@ -1,19 +1,23 @@
-"""Аудит скатов v16–17. Извлечение в Blender и независимая проверка по вертикали."""
+"""Аудит скатов v16–18. Извлечение в Blender и независимая проверка по вертикали."""
 import hashlib
 import sys
 from pathlib import Path
 import numpy as np
 
 
-def extract():
+def extract(destination=None):
     import bpy
     path = Path(bpy.data.filepath)
     ver = path.stem[-3:]
     assert path.name==f'Bedzin mill {ver}.blend'
     sha = {'v16':'d46bfd420b1696ed0ee60d143c88bbd323c00040a8399a9dc1ca48cfdbd6031e',
            'v17':'4e147b8cc0c27971c169c3b6e6b23b6a70579b2779fdeb8764a7f485d2cf7454'}
-    assert hashlib.sha256(path.read_bytes()).hexdigest()==sha[ver]
-    out = path.parent/'Mill-v17'/'roofs'
+    if destination is None:
+        assert hashlib.sha256(path.read_bytes()).hexdigest()==sha[ver]
+        out = path.parent/'Mill-v17'/'roofs'
+    else:
+        assert ver=='v18' and destination==path.parent/'Mill-v18'/'roofs'
+        out = destination
     out.mkdir(exist_ok=True)
     s = bpy.context.scene
     s.frame_set(1)
@@ -39,7 +43,7 @@ def extract():
     print('EXTRACT OK',flush=True)
 
 
-if 'bpy' in sys.modules and sys.argv[-1]!='views':
+if __name__=='__main__' and 'bpy' in sys.modules and sys.argv[-1]!='views':
     extract()
 
 
@@ -187,7 +191,7 @@ if __name__=='__main__' and 'bpy' not in sys.modules and sys.argv[-1]=='scan':
         run(Path(sys.argv[1]),g,sys.argv[2],int(sys.argv[3]))
 
 
-def inspect_views(folder):
+def inspect_views(folder,ver='v17',reference=None):
     import bpy
     import json
     from mathutils import Vector
@@ -228,10 +232,10 @@ def inspect_views(folder):
         'cart':[('cart-seam',(-3.175,-2.069,2.82),(0,0,10),.32),('cart',(0,0,3.35),(-1,-2,9),8.6)],
         'shed':[('shed-seam',(-.479,1.315,2.75),(0,0,10),.34),('shed',(0,0,3.14),(-1,-2,9),7.8)]}
     for group,shots in views.items():
-        rows = json.loads((folder/f'v17-{group}-2.json').read_text('utf8'))
+        rows = json.loads(((reference or folder)/f'v17-{group}-2.json').read_text('utf8'))
         obs = []
         for key in groups[group]:
-            file = folder/('v17-'+key+'.npz')
+            file = folder/(ver+'-'+key+'.npz')
             v,f,slot,ids = components(file)
             mesh = bpy.data.meshes.new(key)
             mesh.from_pydata(v.tolist(),[],f.tolist())
@@ -269,7 +273,7 @@ def gable(row):
     return row['n']==28 and row['mat']==[0] and row['layer'] in ('grain','cross','long','flour')
 
 
-if 'bpy' in sys.modules and sys.argv[-1]=='views':
+if __name__=='__main__' and 'bpy' in sys.modules and sys.argv[-1]=='views':
     inspect_views(Path(sys.argv[-2]))
 
 def summary(folder):
@@ -304,3 +308,54 @@ def summary(folder):
 
 if __name__=='__main__' and 'bpy' not in sys.modules and sys.argv[-1]=='summary':
     summary(Path(sys.argv[1]))
+
+
+def review18(folder):
+    """Сводка двух сканирований с одной сеткой проб. Прямоугольники внутри свесов."""
+    import json
+    from collections import Counter
+    windows = {'cart':[(-3.58,3.58,-2.36,2.36)], 'shed':[(-2.70,2.70,-2,2.25)],
+               'mill':[(4.42,6.6,-4.8,2.1),(-.70,3.19,-5.7,-3.74)]}
+    old = folder.parent.parent/'Mill-v17'/'roofs'
+    for key in sum(groups.values(),()):
+        with np.load(old/f'v17-{key}.npz') as a, np.load(folder/f'v18-{key}.npz') as b:
+            for field in ('f','slot','names'):
+                assert np.array_equal(a[field],b[field]),(key,field)
+            for func in (np.min,np.max):
+                assert np.allclose(func(a['v'],0),func(b['v'],0),rtol=0,atol=1e-6),key
+    origins = {}
+    for ver,root in [('v17',old),('v18',folder)]:
+        total = holes = 0
+        hits = Counter()
+        for group in groups:
+            base = root/f'{ver}-{group}-2'
+            rows = json.loads(base.with_suffix('.json').read_text('utf8'))
+            for r in rows:
+                if gable(r):
+                    hits[r['layer']] += 1
+                elif r['key']=='mill.house' and r['layer']=='mill' and r['mat']==[1]:
+                    hits['caps'] += 1
+                elif r['layer']=='porch':
+                    hits['porch'] += 1
+                elif group in ('cart','shed') and r['mat']==[1,5]:
+                    hits[group] += 1
+            if group not in windows:
+                continue
+            with np.load(base.with_suffix('.npz')) as grid:
+                origin,roof = grid['origin'],grid['roof']
+                assert np.array_equal(origin,origins.setdefault(group,origin)),group
+                x,y = origin
+                for a,b,c,d in windows[group]:
+                    patch = roof[int((c-y)*500):int((d-y)*500),int((a-x)*500):int((b-x)*500)]
+                    assert patch.size>0
+                    count = int((patch<-99).sum())
+                    print(ver,group,patch.size,count)
+                    total += patch.size
+                    holes += count
+        print(ver,hits,'gaps',holes,'of',total)
+        if ver=='v18':
+            assert not hits and not holes
+
+
+if __name__=='__main__' and 'bpy' not in sys.modules and sys.argv[-1]=='review18':
+    review18(Path(sys.argv[1]))
