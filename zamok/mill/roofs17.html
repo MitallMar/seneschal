@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бендзин · Проверка кровли v17</title>
+<style>
+*{box-sizing:border-box}
+body{margin:28px auto;width:min(94vw,1250px);background:#191c1b;color:#eee9df;font:16px/1.5 system-ui,sans-serif}
+h1,h2{font:normal clamp(24px,3vw,38px) Georgia,serif;margin:12px 0}
+h2{font-size:26px;margin-top:30px}
+header{border-bottom:1px solid #635b4d;padding-bottom:12px}
+p{margin:6px 0;color:#cccac3;max-width:84ch}
+b{color:#ff8964}strong{color:#ecc16e}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:18px}
+figure{margin:0}img{width:100%;display:block;aspect-ratio:1.6;border-radius:6px;background:#282c29}
+a{cursor:zoom-in}a:hover img{outline:2px solid #e8c588}
+figcaption{margin-top:7px;color:#d4d0c8}
+footer{margin-top:24px;padding-top:12px;border-top:1px solid #635b4d}
+</style>
+<header>
+<h1>Бендзин · Проверка кровли v17</h1>
+<p>11 покрытий двора · Кадр 1 · Нажмите на изображение, чтобы открыть его в полном размере.</p>
+<p><b>Красным</b> выделены брёвна и доски фронтонов, которые выступают над скатом. <strong>Жёлтым</strong> отмечены детали у кромок и в щелях. Цвет нанесён на всю деталь только для осмотра.</p>
+</header>
+<main></main>
+<footer><p>Проверка по вертикали с шагом 2 мм. Числа показывают максимальный перепад по высоте в выборке. Они не задают глубину подрезки. Коньки, торцевые планки и труба предусмотрены конструкцией.</p></footer>
+<script>
+const groups=[
+ ['Дом мельника',[
+  ['home','Поперечный сруб. Видны два ряда выступающих досок у фронтонов.'],
+  ['boards','Углы обшивки выходят сквозь дранку. На двух скатах отмечены 42 доски, до 76 мм.'],
+  ['long','Дворовый сруб. На свободном фронтоне отмечена 21 доска, до 53 мм.'],
+  ['eave','Под карнизом поперечного сруба местами видна кромка продольного бруса.'],
+  ['porch','Крыльцо. Верх стойки выходит над доской навеса примерно на 6 мм.']]],
+ ['Мельница',[
+  ['mill','Два торца на одном углу. У четырёх верхних брёвен выступают все восемь концов.'],
+  ['joint','Примыкание подъёмника к основной крыше. Брус виден в шве у перехода скатов.'],
+  ['gallery','Галерея. Узкие полосы дерева у кромок перекрывающихся дощечек.'],
+  ['hoist','Подъёмник. На переднем краю видна наклонная торцевая балка. Её вынос нужно оценить отдельно.']]],
+ ['Амбар и склад муки',[
+  ['grain','Зерновой амбар. Углы 52 досок фронтонов выше тёса, до 58 мм.'],
+  ['flour','Склад муки. Углы 30 досок выступают над дранкой, до 45 мм.'],
+  ['awning','Выдача муки. На нижнем навесе выступов опор в выборке нет. Красные точки вверху относятся к основной крыше склада.']]],
+ ['Навес для телеги и сарай',[
+  ['cart','Навес для телеги. Крупных выступов на плоскости скатов не найдено.'],
+  ['cart-seam','В узком стыке видна нижняя деталь. Ширина кадра 32 см.'],
+  ['shed','Сарай. Повторяющихся рядов выступающих досок не обнаружено.'],
+  ['shed-seam','Стропило видно в зазоре между дощечками. Ширина кадра 34 см.']]]
+]
+for(const [title,items] of groups){
+ const heading=document.createElement('h2'),section=document.createElement('section')
+ heading.textContent=title
+ document.querySelector('main').append(heading,section)
+ for(const [file,text] of items){
+  const fig=document.createElement('figure'),a=document.createElement('a'),img=new Image(),caption=document.createElement('figcaption')
+  img.src=a.href=file+'.png'
+  img.alt=caption.textContent=text
+  a.target='_blank'
+  a.append(img)
+  fig.append(a,caption)
+  section.append(fig)
+ }
+}
+</script>
+</html>
