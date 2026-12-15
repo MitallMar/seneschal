@@ -54,3 +54,20 @@ python -I -B -X utf8 "$d/place_mcp.py" $venv "$o/BedzinBase.blend"
 ```powershell
 python -I -B -X utf8 "$d/test_ue.py" $o | Tee-Object "$o/unreal.txt"
 ```
+
+## Ассет Miller's Cart
+
+В общей библиотеке «Сенешаль» коллекция Miller's Cart находится в каталоге «Реквизит/Хозяйство» в отдельном файле seneshal_millcart.blend. Добавление через Link создаёт один экземпляр с 41 мешем. Проверены 172 396 треугольников, три упакованные карты, ноль внешних зависимостей, миниатюра 256 × 256 и теги «телега», «повозка», cart. В библиотеке 88 коллекций. Копия двора v14 по-прежнему содержит локальную сборку с прежним именем.
+
+Скрипт library.py запускается из корня проекта в фоновом Blender 5.2.1. Используй переменные из раздела сборки, укажи в $library путь к подключённой библиотеке. Для повторной пробы создай новый каталог вне библиотеки. В первой сборке с английским именем использован outputs/millcart/library/english.
+
+```powershell
+$stage = "$o/catalog-test"
+New-Item -ItemType Directory -Path $stage -ErrorAction Stop
+$cats = "$library/blender_assets.cats.txt"
+& $bl @flags "$o/MillCart.blend" -P "$d/library.py" -- build $stage $cats
+& $bl @flags "$stage/seneshal_millcart.blend" -P "$d/library.py" -- inspect $stage $cats
+& $bl @flags -P "$d/library.py" -- link $stage $cats
+```
+
+Эти команды работают с пробной копией. Для проверки опубликованного файла подставь $library вместо $stage только в inspect и link. Библиотечный файл содержит коллекцию без рабочей сцены. Для редактирования используй MillCart.blend.
