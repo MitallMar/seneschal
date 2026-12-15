@@ -38,3 +38,21 @@ Baku строит форму и декор. Фоновый Python добавля
 & 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe' -b --factory-startup --disable-autoexec outputs/vesper1390/Vesper_1390.blend --python-exit-code 1 -P polyana/tools/vesper1390/satin.py -- final
 ```
 Отдельная версия и пять кадров в outputs/vesper1390/Satin. Уменьшен блеск стали, кольчуги и отделки. Добавлен процедурный микрорельеф, исправлено скручивание окантовки забрала. Применять однократно к исходной версии. Проверены крупный план, повторное открытие и упаковка окружения в Blender 5.2.1. Рельеф материала не меняет силуэт.
+
+## Стойка Vesper · Hall
+
+Локальная сцена outputs/vesper1390/Hall/Vesper_Hall.blend. Общий вид Hall.png, стойка Display.png, фрагмент Detail.png. Стилизация для персонажа конца XIV века. Арки и четырёхлистники навеяны готическим декором [из собрания Метрополитен-музея](https://www.metmuseum.org/art/collection/search/463316). Это авторская экспозиция, без притязания на музейную реконструкцию. Древесина [Wood Table 001](https://polyhaven.com/a/wood_table_001) Poly Haven, CC0.
+
+Повтор в новой копии проекта после Satin, PowerShell 7 из корня проекта. Для MCP нужен путь к venv MCP for Blender с аддоном 2.3 протокола 19. Проверка сверяет хеш аддона и PID отдельного редактора.
+
+~~~powershell
+$d='polyana/tools/vesper1390'
+$o='outputs/vesper1390/Hall'
+New-Item -ItemType Directory $o -ErrorAction Stop
+curl.exe -fsSL https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_001/wood_table_001_diff_2k.jpg -o "$o/wood.jpg"
+& "$d/hall.ps1" $o
+& 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe' -b --factory-startup --disable-autoexec "$o/../Satin/Vesper_1390_Satin.blend" --python-exit-code 1 -P "$d/hall.py" -- final
+python -I -B -X utf8 "$d/check_hall.py" $venv "$o/Vesper_Hall.blend"
+~~~
+
+Baku 0.6.1 создал 82 объекта, 87 122 вершины. Фоновый Blender 5.2.1 объединил их с рыцарем, собрал материалы и три камеры. Стойка и пять предметов имеют отдельные родительские объекты. Статическая композиция, без рига и физики. Обе текстуры упакованы. В отчёте blend_paths есть gallery.blend как источник импорта 82 локальных сеток (library_weak_reference), подключённых библиотек нет. MCP при повторном открытии проверил коллекции, материалы, упаковку и проекцию габаритов стойки в Hall и Display. Для первой версии отдельного кадра он выявил обрезку при соотношении сторон сохранённой сцены. Камера скорректирована. Сравнение времени инструментов здесь некорректно, задачи у них разные.
