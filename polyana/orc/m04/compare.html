@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M04 · Орчиха B</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px;max-width:1550px;background:#171b20;color:#e5e9ec;font:16px/1.45 "Segoe UI",sans-serif}
+h1{font-size:23px;margin:0}p{color:#bdc5cc;margin:.45rem 0 1rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+a,button{font:inherit;color:#e9dfc8;background:#2c333b;padding:7px 12px;border:0;border-radius:4px;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:#e2c697;color:#171b20}
+a:hover,button:hover{outline:1px solid #e2c697}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+section a{padding:0;display:block;aspect-ratio:1;overflow:hidden}
+img{width:100%;height:100%;object-fit:cover;display:block}
+.left{object-position:left}.right{object-position:right}
+h2{font-size:15px;letter-spacing:.03em;margin:10px 0 5px}
+footer{margin-top:20px}
+</style>
+<h1>M04 · Орчиха B</h1>
+<p>Рисунки B и B40 задают образ. Ниже — кадры из Blender с общей камерой для всех вариантов. Нажмите на кадр, чтобы открыть его целиком.</p>
+<nav id="tabs" aria-label="Варианты"></nav>
+<h2>Концепт · ракурсы приблизительные</h2>
+<section>
+<a href="inputs/B.png"><img alt="B, анфас" class="left" src="inputs/B.png"></a>
+<a href="inputs/B40.png"><img alt="B, три четверти" src="inputs/B40.png"></a>
+<a href="inputs/B.png"><img alt="B, профиль" class="right" src="inputs/B.png"></a>
+</section>
+<h2 id="caption" aria-live="polite"></h2>
+<section id="frames"></section>
+<footer><nav>
+<a href="M04_clay.jpg">Все формы</a><a href="M04_size.jpg">Исходный размер и S</a>
+<a href="M04_fields.png">Поля глубины</a><a href="frames/color_G_-40.png">G с другой стороны</a>
+</nav></footer>
+<script>
+const variants = [
+ ['color_G','G · цвет','Пробный материал и морф G'],
+ ['G','G · форма','Ориентиры и остаточная глубина'],
+ ['L','L · форма','Те же ориентиры до переноса глубины'],
+ ['R','R · форма','Только радиальные смещения кожи относительно S'],
+ ['S','S · форма','Равномерное уменьшение Smart 1'],
+ ['M03','M03','Отклонённый морф для сравнения']
+]
+const nav=document.getElementById('tabs'), row=document.getElementById('frames')
+for (const [id,label,description] of variants) {
+ const b=document.createElement('button')
+ b.textContent=label
+ nav.append(b)
+ b.onclick=()=>{
+  for (const t of nav.children) t.setAttribute('aria-pressed',String(t===b))
+  document.getElementById('caption').textContent=description
+  row.replaceChildren()
+  for (const angle of [0,40,90]) {
+   const a=document.createElement('a'), im=new Image()
+   a.href=im.src='frames/'+id+'_'+angle+'.png'
+   im.alt=label+' · '+angle+'°'
+   a.append(im)
+   row.append(a)
+  }
+ }
+}
+nav.firstElementChild.click()
+</script>
+</html>
