@@ -9,12 +9,24 @@ code = "\n".join(
     (work / f"{n}.py").read_text(encoding="utf-8-sig")
     for n in ("qa", "state", "fixture", "update", "tempo")
 )
-rates = {"Normal": 1.0, "Slow": 0.625, "Gentle": 2 / 3, "Lower": 1 / 1.75}
+rates = {
+    "Normal": 1.0,
+    "Slow": 0.625,
+    "Warm": 0.55,
+    "Calm": 0.55,
+    "Gentle": 2 / 3,
+    "Lower": 1 / 1.75,
+}
 for tag in sys.argv[1:]:
     d = work / tag
     rate = rates[tag]
     assert not d.exists()
-    print(tag, run(code + f"\nmovie('{tag}',rate={rate})\n'start'"), flush=True)
+    handles = 3 if tag == "Warm" else 68
+    print(
+        tag,
+        run(code + f"\nmovie('{tag}',rate={rate},handles={handles})\n'start'"),
+        flush=True,
+    )
     for _ in range(220):
         if (d / "done").exists():
             break
@@ -26,7 +38,7 @@ for tag in sys.argv[1:]:
     time.sleep(2)
     print(tag, run(code + "\n[verify(target),settings(),state()[0]]"), flush=True)
     files = sorted(d.glob("Fire.*.png"))
-    assert len(files) == 181, (len(files), files[:1], files[-1:])
+    assert len(files) == 45 + 2 * handles, (len(files), files[:1], files[-1:])
     rows = list(map(json.loads, (d / "path.jsonl").read_text().splitlines()))
     assert rows and all(
         abs(x["rate"] - rate) < 1e-5

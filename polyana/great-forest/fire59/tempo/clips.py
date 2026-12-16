@@ -1,5 +1,6 @@
 from pathlib import Path
 import subprocess as sp
+import sys
 
 d = Path(__file__).resolve().parent
 
@@ -52,12 +53,22 @@ def render(name, sources, filters):
     assert stats == b"30/1,112"
 
 
-for name in ["Normal", "Slow"]:
-    render(name, [name], "[0:v]")
-render(
-    "Compare",
-    ["Normal", "Slow"],
-    "[0:v]crop=800:720:240:0[a];[1:v]crop=800:720:240:0[b];[a][b]hstack=inputs=2,pad=1600:784:0:64:color=0x1B1917,"
-    "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=26:y=20:text='Сейчас    × 1,0',"
-    "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=826:y=20:text='Медленнее    × 0,625',",
-)
+if sys.argv[1:] == ["Calm"]:
+    render("Calm", ["Calm"], "[0:v]")
+    render(
+        "Compare",
+        [d.parent / "Slow", "Calm"],
+        "[0:v]crop=800:720:240:0[a];[1:v]crop=800:720:240:0[b];[a][b]hstack=inputs=2,pad=1600:784:0:64:color=0x1B1917,"
+        "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=26:y=20:text='Предыдущая проба    × 0,625',"
+        "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=826:y=20:text='Новая проба    × 0,55',",
+    )
+else:
+    for name in ["Normal", "Slow"]:
+        render(name, [name], "[0:v]")
+    render(
+        "Compare",
+        ["Normal", "Slow"],
+        "[0:v]crop=800:720:240:0[a];[1:v]crop=800:720:240:0[b];[a][b]hstack=inputs=2,pad=1600:784:0:64:color=0x1B1917,"
+        "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=26:y=20:text='Сейчас    × 1,0',"
+        "drawtext=fontfile=segoeuib.ttf:fontsize=26:fontcolor=0xF5E9D4:x=826:y=20:text='Медленнее    × 0,625',",
+    )
