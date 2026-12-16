@@ -390,7 +390,7 @@ def stop(root, event):
 def record(root, text):
     # A scoped assistant submits only a short event with a primary result.
     body = text.strip().splitlines()
-    _, anchor = parse(body)
+    lesson, anchor = parse(body)
     filename, _, index = anchor.rpartition(":")
     if not re.fullmatch(r"[\w.-]+\.md", filename) or not re.fullmatch("[1-9][0-9]{0,5}", index):
         raise ValueError("Нужен источник ИМЯ.md:строка из c1")
@@ -409,7 +409,16 @@ def record(root, text):
     safe(root, OUT / "inbox").mkdir(parents=True, exist_ok=True)
     path = safe(root, OUT / "inbox" / (digest(report) + ".md"))
     with lock(safe(root, OUT / ".lock")):
-        write_once_changed(path, report)
+        # A renamed run citing the same proof is not a second observation.
+        fields = ("problem", "fix", "check", "topic", "rule")
+        previous, _ = extract(root)
+        if not any(
+            row["source"] == (REPORTS / filename).as_posix() + ":" + index
+            and row["source_hash"] == digest(raw)
+            and tuple(row[k] for k in fields) == tuple(lesson[1:])
+            for row in previous
+        ):
+            write_once_changed(path, report)
     return scan(root)
 
 
