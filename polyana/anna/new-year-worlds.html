@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анна · Новогодние миры</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:16px;background:#0b141b;color:#f8eddb;font:16px system-ui;max-width:1760px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:normal clamp(22px,3vw,34px) Georgia;margin:0}small{color:#abbbbf}nav{margin:12px 0}
+button{color:#c6d6d7;background:#13212a;cursor:pointer;padding:9px 10px;flex:auto;border:1px solid #2c414b;border-radius:6px;font:inherit}
+button[aria-pressed=true]{color:#ffe3af;background:#352d25;border-color:#ffc370}
+img{display:block;width:100%;height:auto;max-height:calc(100dvh - 162px);object-fit:contain}
+@media(max-width:800px){button{font-size:13px}img{max-height:none}}
+</style>
+<header><h1>Анна · Новогодние миры</h1><small>← → &nbsp; Смена кадра &nbsp; · &nbsp; Нажмите на картину для оригинала</small></header>
+<nav aria-label="Варианты">
+<button data-id="F" aria-pressed="true">F · Полночь на болоте</button>
+<button data-id="E" aria-pressed="false">E · Гирлянда миров</button>
+<button data-id="D" aria-pressed="false">D · Дом Квасмической жабы</button>
+<button data-id="B" aria-pressed="false">B · Мастерская эльфа</button>
+<button data-id="A" aria-pressed="false">A · Загородный дом</button>
+<button data-id="C" aria-pressed="false">C · Викторианская гостиная</button>
+</nav>
+<a id="full" href="../../outputs/anna-ny-317494675926/interiors/F.png"><img alt="Полночь на болоте" src="../../outputs/anna-ny-317494675926/interiors/F.png"></a>
+<script>
+const buttons=[...document.querySelectorAll('button')], full=document.querySelector('#full'), pic=full.querySelector('img');
+let current=0;
+function select(i){
+ current=(i+buttons.length)%buttons.length;
+ const b=buttons[current];
+ buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+ pic.alt=b.textContent;
+ full.href=pic.src='../../outputs/anna-ny-317494675926/interiors/'+b.dataset.id+'.png';
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));
+onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(current+(e.key==='ArrowRight'?1:-1));}
+ const i=buttons.findIndex(b=>b.dataset.id===e.key.toUpperCase());
+ if(i>=0)select(i);
+};
+</script></html>
