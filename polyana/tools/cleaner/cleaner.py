@@ -7,7 +7,30 @@ from pathlib import Path
 PROJECT = Path.home() / "Documents/ChatGPT/Сенешаль"
 HOME = PROJECT / ".cleaner-local"
 ROOTS = [PROJECT / "outputs", PROJECT / "work", Path("C:/Polyana/_work")]
+RUNS = Path("C:/Polyana/Tools/Bench59/runs")
+PROFILES = (
+    Path("C:/Polyana/_work/Grove59_1612/profile"),
+)
 DELAY = 72 * 3600
+
+
+BROWSER_TEMP = Path("C:/Polyana/_work/browser-temp")
+
+
+def browser_db(p):
+    roots = PROFILES
+    if p.is_relative_to(BROWSER_TEMP):
+        parts = p.relative_to(BROWSER_TEMP).parts
+        if parts:
+            roots += (BROWSER_TEMP / parts[0] / "profile",)
+    for root in roots:
+        if p.is_relative_to(root):
+            rel = p.relative_to(root)
+            return rel == Path("Default/declarative_performance_observer.db") or (
+                len(rel.parts) == 4
+                and rel.match("GPUPersistentCache/DawnGraphiteCache/*/cache.db")
+            )
+    return False
 
 
 def valid(p):
@@ -18,6 +41,10 @@ def valid(p):
         for a in Path("C:/Polyana/Unreal").glob("*")
         for b in ("Profiling", "Screenshots", "MovieRenders", "Logs")
     ]
+    if p.is_relative_to(RUNS):
+        if len(p.relative_to(RUNS).parts) < 2:
+            raise ValueError(f"Нужно выбрать материалы внутри прогона: {p}")
+        allowed.append(RUNS)
     if not any(p != r and p.is_relative_to(r) for r in allowed):
         raise ValueError(f"Вне временных каталогов: {p}")
     for node in [*reversed(p.parents), p]:
@@ -37,6 +64,10 @@ def stamp(p):
     if (
         not stat.S_ISREG(s.st_mode)
         or s.st_nlink != 1
+        or (p.suffix.lower() == ".db" and not browser_db(p))
+        or (p.is_relative_to(RUNS) and p.suffix.lower() not in (
+            ".utrace", ".csv", ".log", ".png", ".json"
+        ))
         or p.suffix.lower()
         in (
             ".uproject",
@@ -45,7 +76,6 @@ def stamp(p):
             ".blend",
             ".blend1",
             ".sqlite",
-            ".db",
             ".key",
             ".pem",
         )

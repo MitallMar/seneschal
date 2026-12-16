@@ -44,3 +44,42 @@ with tempfile.TemporaryDirectory() as tmp:
     ) == 1
     db.close()
     print("OK")
+
+with tempfile.TemporaryDirectory() as tmp:
+    c.HOME = Path(tmp).resolve()
+    work = c.HOME / "work"
+    c.ROOTS = [work]
+    c.RUNS = c.HOME / "Bench59/runs"
+    profile = work / "profile"
+    c.PROFILES = (profile,)
+    c.BROWSER_TEMP = work / 'browser-temp'
+    run = c.RUNS / "example"
+    db = c.connect()
+    good = [
+        c.BROWSER_TEMP / "job/profile/Default/declarative_performance_observer.db",
+        run / "run.utrace", run / "pilot/frame.png",
+        profile / "Default/declarative_performance_observer.db",
+        profile / "GPUPersistentCache/DawnGraphiteCache/id/cache.db",
+    ]
+    bad = [
+        run / "source.py", run / "scene.umap", run / "private.db",
+        run.parent.parent / "other/log.csv",
+        profile / "Default/other.db", profile / "Default/cache.db",
+        work / "other/Default/declarative_performance_observer.db",
+        profile / "Default/other.sqlite", profile / "Default/key.pem",
+    ]
+    for p in good + bad:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.touch()
+    for p in bad + [run, c.RUNS, profile]:
+        try:
+            c.mark(db, [good[0], p], "deny")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(p)
+    assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == 0
+    c.mark(db, good, "allowed")
+    assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == len(good)
+    db.close()
+    print("Boundaries OK")
