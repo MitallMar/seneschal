@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анна F6 · Подбородок 01Б</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px 3vw;background:#101318;color:#e8edf2;font:16px "Segoe UI",sans-serif;max-width:1800px}
+header,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;margin:0}nav{margin:14px 0}
+a,button,select{background:#242934;color:#e8edf2;border:1px solid #444d5c;padding:8px 14px;border-radius:6px;font:inherit;text-decoration:none}
+button,select,a{cursor:pointer}a:hover,button:hover,select:hover{border-color:#f3c38a}b{color:#f3c38a}img{width:100%;height:calc(100vh - 195px);min-height:290px;object-fit:contain;display:block;background:#08090b}
+footer{margin-top:10px;color:#bcc6d4}#toggle{touch-action:none;user-select:none}#stage{position:relative}#test{position:absolute;inset:0;pointer-events:none}
+</style>
+<header><h1>Анна F6　·　Подбородок <b>01Б</b></h1><a href="Anna_F6_Chin01B.mp4">▶　Сравнить в речи</a></header>
+<nav><select id="pose" aria-label="Выражение"><option value="rest">Покой</option><option value="smile">Улыбка</option><option value="talk">Речь · кадр 348</option></select>
+<select id="angle" aria-label="Ракурс"><option value="three">Три четверти −37°</option><option value="front">Анфас</option><option value="right">Профиль 90°</option><option value="under">Снизу</option><option value="other">Три четверти 37°</option><option value="side">Профиль −90°</option></select>
+<button id="mode">Совместить</button><button id="toggle">Удерживать для показа исходника</button><b id="label"></b></nav>
+<div id="stage"><img id="base" alt="Контроль 12Г"><img id="test" alt="Кандидат 01Б"></div>
+<footer>UE 5.9　·　Причёска 12Г　·　Пробел показывает исходную форму в том же ракурсе.</footer>
+<script>
+const el=id=>document.getElementById(id)
+let pair=true,held=false
+function show(){
+ const key=el('pose').value+'_'+el('angle').value+'.png',both=pair&&!held
+ el('base').src=(both?'':'before/')+key
+ el('test').src='final/'+key
+ el('test').style.visibility=both||held?'hidden':'visible'
+ el('label').textContent=both?'':held?'Исходная форма':'Кандидат 01Б'
+ el('mode').textContent=pair?'Совместить':'Показать рядом'
+}
+el('mode').onclick=()=>{pair=!pair;show()}
+for(const id of ['pose','angle'])el(id).onchange=show
+el('toggle').onpointerdown=e=>{e.currentTarget.setPointerCapture(e.pointerId);held=true;show()}
+function reset(){if(held){held=false;show()}}
+window.onpointerup=window.onpointercancel=window.onblur=reset
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!held){held=true;show()}}}
+window.onkeyup=e=>{if(e.code==='Space')reset()}
+show()
+</script></html>
