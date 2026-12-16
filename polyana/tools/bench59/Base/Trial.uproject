@@ -1,0 +1,14 @@
+{
+  "EngineAssociation": "5.9",
+  "Plugins": [
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "AllToolsets",
+      "Enabled": true
+    }
+  ],
+  "FileVersion": 3
+}
