@@ -1,0 +1,17 @@
+cmd("t.OverrideFPS 30")
+pawn = g.get_player_pawn(world, 0)
+assert isinstance(pawn, u.DefaultPawn)
+movement = pawn.get_movement_component()
+assert isinstance(movement, u.FloatingPawnMovement)
+movement.stop_movement_immediately()
+movement.set_editor_properties(
+    dict(max_speed=600.0, acceleration=18000.0, deceleration=1200.0)
+)
+pawn.set_actor_location(u.Vector(0, 0, 3500), False, True)
+trigger = spawn(u.TriggerBox, (160, 0, 3500), {})
+box = trigger.get_component_by_class(u.BoxComponent)
+box.set_box_extent(u.Vector(30, 60, 60), True)
+box.set_collision_profile_name("Trigger")
+assert box.get_editor_property("generate_overlap_events")
+assert pawn.root_component.get_editor_property("generate_overlap_events")
+[pawn.get_path_name(), trigger.get_path_name(), trigger.is_overlapping_actor(pawn)]
