@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Анна • примерка 01</title>
+<style>
+body{background:#101820;color:#eee;font:18px/1.5 "Segoe UI",sans-serif;max-width:1450px;margin:auto;padding:2vw}h1{font-size:clamp(25px,4vw,48px);margin:0}a{color:#8ce4df}nav{display:flex;gap:1.6em;flex-wrap:wrap;margin:15px 0 30px}video,img{display:block;width:100%;border-radius:8px}video{max-height:76vh;background:black}button,select{background:#233342;color:white;border:1px solid #53677d;border-radius:6px;padding:.55em .8em;font:inherit}button{cursor:pointer}section{margin:38px 0}#ab{position:relative}#ab img{position:absolute;top:0}#ab img:first-child{position:relative}input{width:100%;accent-color:#ffbf84}p{max-width:980px;color:#c5d0dc}
+</style>
+<h1>Анна • примерка походного костюма</h1>
+<nav><a href="#motion">Движение</a><a href="#size">Размеры</a><a href="#cut">Детали</a><a href="#test">Проверка</a><a href="Compare.blend">Сцена сравнения</a><a href="OutfitC.blend">Примерка в Blender</a></nav>
+<video id="motion" src="Anna.mp4" controls loop muted playsinline poster="Anna.png"></video>
+<p>Кандидат C в UE 5.9. Исходная фигура MetaHuman, голова 01Б, волосы 12Г. Шаг показан с двух сторон, бег крупно. Закрытые одеждой участки тела скрыты. Перчатки не перенесены.</p>
+<section id="size"><h2>Пропорции</h2><a href="Measures.png"><img src="Measures.png"></a><br><a href="Views.png"><img src="Views.png"></a></section>
+<section id="cut"><h2>Разборка в Blender</h2><a href="Parts.png"><img src="Parts.png"></a></section>
+<section id="test"><h2>Где тело выходит сквозь ткань</h2>
+<p>Зелёный цвет отмечает видимое тело. Слева контроль, справа маска. Двигайте ползунок. При смене режима можно сравнить обычные материалы. Положение волос немного меняется между запусками.</p>
+<select id="frame"><option value="rear007">Шаг • пройма</option><option value="elbow022">Бег • плечо</option><option value="elbow050">Бег • бедро</option><option value="front">Покой</option></select>
+<button id="mode">Показать обычные материалы</button><input id="line" type="range" min="0" max="100" value="50">
+<div id="ab"><img id="after"><img id="before"></div></section>
+<script>
+const el=id=>document.getElementById(id);let green=true;
+function show(){for(const [id,path] of [['before',green?'green':'film'],['after',green?'cutgreen':'result']])el(id).src=path+'/'+el('frame').value+'.png';el('before').style.clipPath='inset(0 '+(100-el('line').value)+'% 0 0)'}
+el('line').oninput=show;el('frame').onchange=show;el('mode').onclick=()=>{green=!green;el('mode').textContent=green?'Показать обычные материалы':'Выделить тело';show()};show()
+</script></html>
