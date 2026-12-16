@@ -1,0 +1,218 @@
+{
+  "project": "seneshal",
+  "objects": {
+    "anna-c1": {
+      "label": "Анна",
+      "folders": [
+        "polyana/anna/c1"
+      ],
+      "cards": {
+        "honey": {
+          "goal": "AnnaElf",
+          "object": "Анна",
+          "version": "Honey",
+          "condition": "новый клип",
+          "method": "кривая в клипе",
+          "criterion": "вес 1",
+          "polarity": "да",
+          "evidence": "протокол",
+          "run": "Honey",
+          "source": "polyana/anna/c1/HONEY.md:3",
+          "text": "Для Honey сохранить в клипе постоянную кривую AnnaElf.",
+          "sha256": "5eb520b42b9e96a80353540697c87650a667266e3d5829ce1ebc3a5cb652c218",
+          "line_sha256": "b5da2fe3845680e09265c8eddc2ae7aff1f47d45402ca4d11f04ddbd747d171e"
+        },
+        "trait": {
+          "goal": "AnnaElf",
+          "object": "Анна",
+          "version": "Trait",
+          "condition": "новый клип",
+          "method": "кривая в клипе",
+          "criterion": "вес 1",
+          "polarity": "нет",
+          "evidence": "протокол",
+          "run": "Trait",
+          "source": "polyana/anna/c1/TRAIT.md:9",
+          "text": "В Trait убрали дублирующую кривую из клипа.",
+          "sha256": "89188f71fc8c005fa75d3169f4256bff028c6e0398c9a74c5433bc81f3a4b3a1",
+          "line_sha256": "dab347f28b4c11998e6731b8faf91008f8ea013936748e04e5db989d1b11c4ef"
+        },
+        "f6": {
+          "goal": "AnnaElf",
+          "object": "Анна",
+          "version": "F6",
+          "condition": "новый клип",
+          "method": "кривая в клипе",
+          "criterion": "вес 1",
+          "polarity": "нет",
+          "evidence": "протокол",
+          "run": "F6",
+          "source": "polyana/anna/c1/STATE.md:11",
+          "text": "AnnaElf задаётся после рига, клип не дублирует управление.",
+          "sha256": "0140ad31dfc807f2ed19288f6caad669344d718b91fe3b83188be9d5e2077190",
+          "line_sha256": "e4e5873b2f953b212642ba3940e77c9494e627b45b22cc2ac51674f70314abea"
+        },
+        "skin": {
+          "goal": "валидность серии",
+          "object": "Анна",
+          "version": "F6SkinLab",
+          "condition": "движение игровой камеры",
+          "method": "игровое время и позиция камеры",
+          "criterion": "кадры без запаздывания",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "pie3",
+          "source": "polyana/anna/c1/F6_SKIN.md:20",
+          "text": "В pie были пропущены снимки, в pie2 отставала камера. Для повтора контролировали время и позицию.",
+          "sha256": "08b8c5d8388c8063fa9868f0d5d08d803cc0aea135175f1e11888140320b9461",
+          "line_sha256": "b5be855b286485ef472acb9ab422e797604cff788eec20ed0d26a8996b2dd5aa"
+        },
+        "pie": {
+          "goal": "валидность серии",
+          "object": "Анна",
+          "version": "Trait",
+          "condition": "смена LOD",
+          "method": "прогрев и контроль дистанций",
+          "criterion": "все требуемые уровни",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "pie03",
+          "source": "polyana/anna/c1/TRAIT.md:40",
+          "text": "В pie02 нет прогрева первого кадра и пропущен LOD5. Сверить набор уровней в повторе.",
+          "sha256": "89188f71fc8c005fa75d3169f4256bff028c6e0398c9a74c5433bc81f3a4b3a1",
+          "line_sha256": "928eee53bcd67871e443bfef085575aff465962ce4fd2b9b662f34817ec82d96"
+        },
+        "frame": {
+          "goal": "кадрирование",
+          "object": "Анна",
+          "version": "F6",
+          "condition": "размах ушей",
+          "method": "камера wide",
+          "criterion": "целиком видны оба кончика",
+          "polarity": "да",
+          "evidence": "протокол",
+          "run": "wide",
+          "source": "polyana/anna/c1/F6.md:15",
+          "text": "Для оценки размаха узкий кадр не годится.",
+          "sha256": "21c6ae25cd9add94457acbc8f706773ab65b49f1ae1a955b01c65c75bcbc2175",
+          "line_sha256": "89f922d6748c5de6383154988c16cb1e05d9ac6a74464f2c83dcaccc05f2a962"
+        },
+        "anna_uv": {
+          "goal": "контроль растяжения",
+          "object": "Анна",
+          "version": "F6",
+          "condition": "новая форма ушей",
+          "method": "масштаб треугольников вдоль UV",
+          "criterion": "осмотр зон риска",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "F5_F6",
+          "source": "polyana/anna/c1/STATE.md:32",
+          "text": "После смены формы есть зоны двукратного изменения масштаба. Видимый дефект по одному числу не установлен.",
+          "sha256": "0140ad31dfc807f2ed19288f6caad669344d718b91fe3b83188be9d5e2077190",
+          "line_sha256": "9f771f33be1070d30ac3c5392924936a423a2b7e3a15dd46f3f93c53891eabeb"
+        },
+        "skin_measured": {
+          "goal": "приёмка фактуры",
+          "object": "Анна",
+          "version": "F6Skin",
+          "condition": "мимика",
+          "method": "сравнение с F6",
+          "criterion": "совпали 54 отсчёта",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "motion",
+          "source": "polyana/anna/c1/F6_SKIN.md:18",
+          "text": "Совпали отсчёты мимики и вес морфа.",
+          "sha256": "08b8c5d8388c8063fa9868f0d5d08d803cc0aea135175f1e11888140320b9461",
+          "line_sha256": "b89547ca2a105539b151fc1a4e4065fafa6de41170bb43f730e47963ad7cf841"
+        }
+      }
+    },
+    "ork": {
+      "label": "орк",
+      "folders": [
+        "Ork",
+        "Ork/Morph_01",
+        "Ork/Fusion_02"
+      ],
+      "cards": {
+        "deform": {
+          "goal": "сохранность вне маски",
+          "object": "орк",
+          "version": "M01",
+          "condition": "морф без смены топологии",
+          "method": "сравнить исходные индексы и угловые UV",
+          "criterion": "ноль смещения, UV прежние",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "M01",
+          "source": "Ork/Morph_01/README.md:17",
+          "text": "У морфа подбородка сверены прежние индексы и UV. За маской смещение нулевое.",
+          "sha256": "f67bab06c1e7ee358aecccb9032011dfa12b1e8d48147bab953bcd7551dde6ab",
+          "line_sha256": "f5462af2aaee40b266634702c932f1fca9b2c360cfc99df4d464692c96e189f5"
+        },
+        "fusion": {
+          "goal": "сохранность вне маски",
+          "object": "орк",
+          "version": "F02",
+          "condition": "локальная смена топологии",
+          "method": "проверить соответствие после перенумерации",
+          "criterion": "ноль смещения, UV прежние",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "V08",
+          "source": "Ork/Fusion_02/README.md:21",
+          "text": "За пределами вставки сохранённые координаты и UV совпадают после перенумерации.",
+          "sha256": "d9a9b234d4b393fc5976da553d9dad2cf47a745f5ce34ba25394146e8dd4c75b",
+          "line_sha256": "2c9ce90ee5edb29a948408d32012fdf0574b74f8d1480b04443b73e6f149e33e"
+        },
+        "retold": {
+          "goal": "сохранность вне маски",
+          "object": "орк",
+          "version": "F02",
+          "condition": "локальная смена топологии",
+          "method": "проверить соответствие после перенумерации",
+          "criterion": "ноль смещения, UV прежние",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "V08",
+          "source": "Ork/HANDOFF.md:57",
+          "text": "В передаче F02 отмечено сохранение координат и развёртки вне вставок.",
+          "sha256": "888878ee298226389ddbe5aad067aed557da3cd22f5b9d2ddfef2fed87ab6243",
+          "line_sha256": "c72fd8afff4e7c0d0cab640f208846b160e4149226d416e023e5415e5912291b"
+        },
+        "orc_uv": {
+          "goal": "контроль растяжения",
+          "object": "орк",
+          "version": "M01",
+          "condition": "морф подбородка",
+          "method": "изменение длины рёбер",
+          "criterion": "оценка искажений",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "M01",
+          "source": "Ork/Morph_01/README.md:15",
+          "text": "Неизменная развёртка не гарантирует прежней плотности текстуры.",
+          "sha256": "f67bab06c1e7ee358aecccb9032011dfa12b1e8d48147bab953bcd7551dde6ab",
+          "line_sha256": "6757519309c8b11f01abf2b8701481c6b49fcbf7fcd04bb724ca0fd8de6dcb30"
+        },
+        "local": {
+          "goal": "приёмка вставок",
+          "object": "орк",
+          "version": "F02",
+          "condition": "локальная геометрия",
+          "method": "рёбра и пересечения",
+          "criterion": "связные вставки без новых пересечений",
+          "polarity": "да",
+          "evidence": "измерение",
+          "run": "V08",
+          "source": "Ork/Fusion_02/README.md:21",
+          "text": "В области проверки стыки прошли контроль, старые дефекты головы остались.",
+          "sha256": "d9a9b234d4b393fc5976da553d9dad2cf47a745f5ce34ba25394146e8dd4c75b",
+          "line_sha256": "2c9ce90ee5edb29a948408d32012fdf0574b74f8d1480b04443b73e6f149e33e"
+        }
+      }
+    }
+  }
+}
