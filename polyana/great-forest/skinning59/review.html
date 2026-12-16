@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Великий Лес · Проверка движения</title>
+<style>
+*{box-sizing:border-box}body{margin:2.5vw;background:#131916;color:#efefe8;font:16px/1.45 system-ui}h1{font:500 clamp(23px,3vw,42px) Georgia;margin:12px 0 20px}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+small,figcaption{color:#b4c8b8}button,select{background:#28362c;color:inherit;border:1px solid #536858;border-radius:6px;padding:.55em .9em;font:inherit;cursor:pointer}
+button:hover,select:hover{background:#3a503f}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:16px;margin:18px 0}
+figure{margin:0}img{display:block;width:100%;background:#0b0f0d;aspect-ratio:16/9;object-fit:contain}figcaption{margin-bottom:6px}
+input{flex:1;min-width:100px;accent-color:#e3ba73}output{min-width:100px;font-variant-numeric:tabular-nums}p{max-width:90ch;color:#c4c6bf}a{color:#e3ba73}
+</style>
+<small>СЕНЕШАЛЬ　/　UE 5.9　/　16.12.2026</small><h1>Великий Лес · Проверка движения</h1>
+<nav><select id="scene"><option>Пролёт · LS_GF_Flight</option><option>Прыжок Quinn</option><option>Кроны</option><option>Ветер вблизи</option><option>Поляна · Play</option></select>
+<select id="left"></select><span>и</span><select id="right"></select></nav>
+<section><figure><figcaption></figcaption><a target="_blank"><img alt="Левый кадр"></a></figure><figure><figcaption></figcaption><a target="_blank"><img alt="Правый кадр"></a></figure></section>
+<footer><button id="prev">←</button><button id="next">→</button><input type="range" id="frame" min="0"><output></output></footer>
+<p id="note"></p><small>Нажмите на кадр, чтобы открыть исходный PNG. Стрелки переключают кадры. Скорость просмотра зависит от чтения с диска.</small>
+<script>
+const $=s=>document.querySelector(s), frame=$('#frame'),scene=$('#scene'),left=$('#left'),right=$('#right')
+const names={A:'A · Исходный слой загружен',B:'B · Слой выгружен',C:'C · После перезапуска',D:'D · Слой снова загружен'}
+const sets=['ABCD','ABC','ABC','BCD','ABCD'],notes=[
+'Один и тот же кадр с двух рендеров, 960 × 540. Разница деталей сама по себе не доказывает остановку ветра. Сопоставьте и два повтора с выгруженным слоем.',
+'Камера неподвижна. В верхней точке прыжка корпус выходит за край кадра. Сравните сгиб коленей и положение стоп при взлёте и приземлении.',
+'Положение камеры фиксировано. Смещение деталей в дальних кронах мало. Для проверки ветра откройте крупный план.',
+'Первые девять кадров сняты со штатным ветром, следующие девять без провайдера у 200 ближних деревьев, последние девять после возврата провайдера. Менялся только временный мир Play.',
+'Четыре серии по четыре снимка после замера времени GPU. Стоянка, трава, берег и возвращение на стоянку.']
+const range=(n,x=0,k=1)=>Array.from({length:n},(_,i)=>x+k*i)
+const seq=[range(1364),[60,75,82,89,99,120],range(18,186,6),[65,220,375].flatMap(x=>range(9,x,10)),range(16)]
+function draw(){
+ const m=scene.selectedIndex,v=seq[m][+frame.value]
+ $('output').textContent=m===4?'Вид '+Math.floor(v/4)+' · '+(v%4+1):'Кадр '+v
+ ;[left,right].forEach((el,i)=>{
+ const t=el.value,fig=document.querySelectorAll('figure')[i],root='file:///C:/Polyana/_work/Skin59_1612/'+t+'/'
+ const url=m===0?t+'/film/Flight.'+String(v).padStart(4,'0')+'.png':root+(m===4?'pie/v'+Math.floor(v/4)+'_'+(170+v%4*10):m===3?'hazel/h'+v:'pose/p'+v)+'.png'
+ fig.querySelector('figcaption').textContent=names[t]+(m===3?[' · ветер',' · контроль без ветра',' · ветер возвращён'][Math.floor(+frame.value/9)]:'')
+ fig.querySelector('a').href=fig.querySelector('img').src=url
+ })
+}
+function reset(){
+ const m=scene.selectedIndex
+ for(const el of [left,right])el.replaceChildren(...Array.from(sets[m],t=>new Option(names[t],t)))
+ right.value='C'
+ frame.max=seq[m].length-1
+ frame.value=m===0?810:0
+ $('#note').textContent=notes[m]
+ draw()
+}
+function step(n){frame.value=+frame.value+n;draw()}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+scene.onchange=reset
+left.onchange=right.onchange=frame.oninput=draw
+document.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&e.key.startsWith('Arrow')){e.preventDefault();step(e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:1)}}
+reset()
+</script></html>
