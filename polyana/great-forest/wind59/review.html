@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Великий Лес · Сравнение теней</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:2vh 3vw;background:#101612;color:#eee9da;font:16px/1.45 system-ui;max-width:1800px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:normal clamp(25px,3vw,42px) Georgia;margin:0}small,p{color:#c1cbbd}
+button{color:inherit;background:#25312b;border:1px solid #49594d;border-radius:20px;padding:8px 18px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#102015;background:#d1e2b4}main{max-width:min(100%,108vh);margin:2vh auto}
+figure{margin:8px 0;position:relative;aspect-ratio:3066/1918;overflow:hidden;background:#050505;--split:50%;cursor:ew-resize;touch-action:none}
+img{position:absolute;width:100%;height:100%;user-select:none;pointer-events:none}
+#left{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+i{position:absolute;left:var(--split);height:100%;border-left:2px solid #fff;filter:drop-shadow(0 0 2px #111)}
+input{width:100%;accent-color:#d1e2b4}a{color:#d1e2b4}p{margin:8px 0}footer{font-size:14px}
+</style>
+<header><h1>Великий Лес · Тени</h1><nav><button>У травы</button><button>Берег</button><button>Стоянка</button></nav></header>
+<main><footer><a id="aa" target="_blank">Исходный кадр · −1,5</a><a id="bb" target="_blank">Ветер до 50 м · −1,0</a></footer>
+<figure><img id="right" alt="Проба"><img id="left" alt="Исходный кадр"><i></i></figure>
+<input type="range" min="0" max="100" value="50" aria-label="Граница сравнения">
+<footer><span id="time"></span><button id="alt">Вторая пара</button></footer>
+<p>Перетащи границу по кадру. Ссылки над ним открывают оригиналы 3066 × 1918. В обеих версиях деревья отбрасывают тени. Справа снижено разрешение теней солнца и выключен ветер первого кольца леса.</p>
+<small>UE 5.9 · Play · 16.12.2026. Сравниваются два запуска на одном игровом такте. Трава, огонь и отражения могут различаться между запусками.</small></main>
+<script>
+const el=s=>document.querySelector(s),fig=el('figure'),slider=el('input'),buttons=[...document.querySelectorAll('nav button')];
+let view=0,alt=0;
+function show(){
+ const n=2*view+alt;
+ el('#left').src=el('#aa').href='cam'+(2+alt)+'/'+n+'_A'+view+'.png';
+ el('#right').src=el('#bb').href='cam'+(3-alt)+'/'+n+'_B'+view+'.png';
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===view));
+ el('#time').textContent='Пара '+(alt+1)+' из 2 · такт '+(262+180*n);
+ el('#alt').textContent=alt?'Первая пара':'Вторая пара';
+}
+buttons.forEach((b,j)=>b.onclick=()=>{view=j;show()});el('#alt').onclick=()=>{alt=1-alt;show()};
+slider.oninput=()=>fig.style.setProperty('--split',slider.value+'%');
+function move(e){const r=fig.getBoundingClientRect();slider.value=100*(e.clientX-r.left)/r.width;slider.oninput()}
+fig.onpointerdown=e=>{fig.setPointerCapture(e.pointerId);move(e)};
+fig.onpointermove=e=>{if(fig.hasPointerCapture(e.pointerId))move(e)};show();
+</script></html>
