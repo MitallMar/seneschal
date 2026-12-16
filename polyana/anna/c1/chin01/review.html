@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анна F6 • Подбородок 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19191c;color:#f8f2ed;font:15px 'Segoe UI',sans-serif}
+main{width:min(97%,2000px);margin:18px auto}header,nav,footer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:600;margin:0 auto 0 0}span,footer{color:#c8c0b9;font-size:14px}
+button{color:inherit;background:#28282b;border:1px solid #474747;border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#f3d09e;color:#29232a}
+nav{margin:16px 0}section{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+section.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:155vh;margin:auto}
+article{min-width:0;background:#252527;border-radius:9px;overflow:hidden}
+h2{font-size:16px;font-weight:500;display:flex;align-items:center;justify-content:space-between;margin:9px 14px}
+a{display:block;aspect-ratio:1/1;overflow:hidden;position:relative;background:#303030;cursor:zoom-in}
+img{display:block;width:100%;height:auto;position:absolute;top:0;left:0}
+.face img{width:205%;left:calc(50% - var(--x)*2.05%);top:-86%}
+.chin img{width:328%;left:calc(50% - var(--x)*3.28%);top:-188%}
+footer{justify-content:space-between;margin:10px 0;line-height:1.55}#hold{touch-action:none;user-select:none}
+#hold:active{color:#f3d09e;background:#28282b}
+@media(max-width:980px){section{grid-template-columns:repeat(2,minmax(0,1fr))}button{font-size:14px;padding:6px}nav{gap:4px}h2{font-size:14px;margin:6px}h2 span{font-size:12px}}
+</style>
+<main><header><h1>Анна F6 · Подбородок 01</h1><span>Причёска 12Г · Одинаковый свет и поза</span></header>
+<nav id="angles" aria-label="Ракурс"></nav>
+<nav id="modes" aria-label="Сравнение"></nav>
+<section></section>
+<footer>Удерживайте пробел или кнопку «Показать исходник», чтобы увидеть исходную форму на всех кадрах. Нажмите на изображение для полного размера. Стрелки ← → меняют ракурс.
+<span>В миллиметрах показан подъём нижней точки в сцене Blender.</span></footer>
+</main>
+<script>
+const angles={three:['¾ · Белая прядь',64],front:['Анфас',50],other:['¾ · Каштановая прядь',36],side:['Профиль I',25],reverse:['Профиль II',75]}
+const variants={F6:['Исходник','F6'],A:['01А','1,6 мм'],B:['01Б','3,2 мм'],C:['01В','4,8 мм']}
+let angle='three',mode='face',pair='all',holding=false
+const area=document.querySelector('section'), buttons=[]
+function add(group,text,key,fn,active){
+ const b=document.createElement('button')
+ b.textContent=text;b.onclick=()=>{fn(key);render()}
+ document.getElementById(group).append(b)
+ buttons.push([b,active,key])
+}
+for(const [k,[label]] of Object.entries(angles))add('angles',label,k,v=>angle=v,()=>angle)
+for(const [k,label] of Object.entries({full:'Вся голова',face:'Лицо',chin:'Подбородок'}))add('angles',label,k,v=>mode=v,()=>mode)
+for(const [k,label] of Object.entries({all:'Все варианты',A:'F6 и 01А',B:'F6 и 01Б',C:'F6 и 01В'}))add('modes',label,k,v=>pair=v,()=>pair)
+const hold=document.createElement('button')
+hold.id='hold';hold.textContent='Показать исходник'
+document.getElementById('modes').append(hold)
+function render(){
+ for(const [b,f,k] of buttons)b.setAttribute('aria-pressed',k===f())
+ area.className=mode+(pair==='all'?'':' pair')
+ area.style.setProperty('--x',angles[angle][1])
+ area.innerHTML=''
+ for(let key of pair==='all'?Object.keys(variants):['F6',pair]){
+   const card=document.createElement('article')
+   const [label,mm]=variants[key]
+   card.innerHTML='<h2>'+label+'<span>'+mm+'</span></h2><a target="_blank"><img></a>'
+   const link=card.querySelector('a'),img=card.querySelector('img')
+   link.href=img.src='raw/'+key+'_'+angle+'.png'
+   img.alt=label+' · '+angles[angle][0]
+   card.querySelector('h2').onclick=()=>{pair=(pair==='all'&&key!=='F6')?key:'all';render()}
+   area.append(card)
+ }
+ holding=false
+}
+function compare(value){
+ if(holding===value)return
+ holding=value
+ for(const a of area.querySelectorAll('a')){
+    a.firstChild.src=value?'raw/F6_'+angle+'.png':a.href
+    a.previousSibling.style.opacity=value?.3:1
+ }
+}
+hold.onpointerdown=e=>{hold.setPointerCapture(e.pointerId);compare(true)}
+hold.onlostpointercapture=hold.onpointercancel=window.onblur=()=>compare(false)
+document.onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();compare(true)}
+ if(!e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){
+    const keys=Object.keys(angles)
+    angle=keys[(keys.indexOf(angle)+(e.key==='ArrowLeft'?-1:1)+keys.length)%keys.length]
+    render()
+ }
+}
+document.onkeyup=e=>{if(e.code==='Space')compare(false)}
+render()
+</script></html>
