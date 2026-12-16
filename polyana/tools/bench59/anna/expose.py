@@ -1,0 +1,7 @@
+cam = pc.get_view_target()
+assert isinstance(cam, u.CameraActor)
+pp = cam.camera_component.get_editor_property("post_process_settings")
+pp.set_editor_property("override_auto_exposure_bias", True)
+pp.set_editor_property("auto_exposure_bias", -0.25)
+cam.camera_component.set_editor_property("post_process_settings", pp)
+cam.set_actor_location(u.Vector(330, 190, 584), False, True)
