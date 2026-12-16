@@ -1,6 +1,8 @@
 # Сенешаль · отдельные инструменты для агентов
 
-13.12.2026. Сначала прочитай [навык seneschal-tools](https://github.com/MitallMar/seneschal/blob/codex/anna-c1/polyana/codex-skills/packages/seneschal-tools/SKILL.md). На машине автора он установлен в Codex и Harness. Старые процессы, конфигурация MCP, скрипты редакторов и зависимости игры сохраняются. Новые функции вызываются по запросу из отдельной папки. Для автоматизации UE это дополнение к пульту 5.8, а не его обновление на месте.
+13.12.2026. Сначала прочитай [навык seneschal-tools](https://github.com/MitallMar/seneschal/blob/codex/anna-c1/polyana/codex-skills/packages/seneschal-tools/SKILL.md). На машине автора он установлен в Codex и Harness. Старые процессы, конфигурация MCP, скрипты редакторов и зависимости игры сохраняются. Новые функции вызываются по запросу из отдельной папки. Для новых задач используется UE 5.9.
+
+[Пульт UE 5.9 · Epic, Insights, PinWright и Kismet](UE59.md) — команды, проверка и ограничения. Для обновления уже установленного комплекта достаточно сверить и добавить ue59.py, test_ue59.py и UE59.md. Текущие ue59_schemas.py и insights.py сохраняются.
 
 ## Повторная установка
 
