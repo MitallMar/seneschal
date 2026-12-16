@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анна F6 • Причёска 12</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#19191b;color:#f5eee6;font:15px 'Segoe UI',sans-serif}
+main{width:min(97%,2000px);margin:18px auto}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:600;margin:0 auto 0 0}span,footer{color:#c8c0b9;font-size:14px}
+button,select{background:#28282b;color:inherit;font:inherit;border:1px solid #474747;border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#f3d09e;color:#29232a}
+nav{margin:16px 0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+article{min-width:0;background:#252527;border-radius:9px;overflow:hidden}
+select{margin:9px 12px;max-width:92%}img{display:block;width:100%;height:min(67vh,48vw);object-fit:contain;background:#303030;cursor:zoom-in}
+footer{justify-content:space-between;margin:10px 0}a{color:#f3d09e}
+@media(max-width:740px){section{grid-template-columns:1fr}img{height:auto}button,select{font-size:14px;padding:6px}nav{gap:4px}span{width:100%}}
+</style>
+<main><header><h1>Анна F6 · Причёска 12</h1><span>Blender · Одна поза, одинаковый свет</span>
+<button id="start">11 и 12Г</button><button id="gap">Чёлка до и после</button><button id="volume">Объём у висков</button></header>
+<nav aria-label="Ракурс"></nav>
+<section>
+<article><select aria-label="Слева"></select><a target="_blank"><img alt="Левый кадр"></a></article>
+<article><select aria-label="Справа"></select><a target="_blank"><img alt="Правый кадр"></a></article>
+</section>
+<footer>Выберите варианты над кадрами. Стрелки ← → меняют ракурс. Нажмите на кадр, чтобы открыть оригинал.<a href="raw/">Все кадры</a></footer>
+</main>
+<script>
+const labels={'11':'11   ·   Исходная форма',A:'12А   ·   Тоньше волоски',B:'12Б   ·   Добавлен переход чёлки',C:'12В   ·   Больше волос в спиралях',D:'12Г   ·   Шире основания у висков'}
+const views={front:'Анфас',angle:'Три четверти',side:'Правый профиль',other:'Левый профиль',back:'Затылок',bangs:'Чёлка',part:'Пробор',right:'Правая спираль сзади',left:'Левая спираль сзади'}
+const keys=Object.keys(views), selectors=[...document.querySelectorAll('select')]
+let key='front'
+function show(view){
+  key=view
+  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.value===key)
+  for(const select of selectors){
+    const link=select.nextElementSibling, image=link.querySelector('img')
+    link.href=image.src='raw/'+select.value+'_'+key+'.png'
+    image.alt=labels[select.value]+' / '+views[key]
+  }
+}
+function pair(a,b,v){selectors[0].value=a;selectors[1].value=b;show(v)}
+for(const select of selectors){
+  for(const [id,title] of Object.entries(labels))select.add(new Option(title,id))
+  select.onchange=()=>show(key)
+}
+for(const v of keys){
+  const button=document.createElement('button')
+  button.textContent=views[v];button.value=v;button.onclick=()=>show(v)
+  document.querySelector('nav').append(button)
+}
+document.getElementById('start').onclick=()=>pair('11','D','front')
+document.getElementById('gap').onclick=()=>pair('A','B','bangs')
+document.getElementById('volume').onclick=()=>pair('C','D','other')
+document.onkeydown=e=>{
+  if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  show(keys[(keys.indexOf(key)+(e.key==='ArrowLeft'?-1:1)+keys.length)%keys.length])
+}
+pair('11','D','front')
+</script></html>
