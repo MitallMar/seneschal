@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Великий Лес · Тени травы</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px clamp(14px,4vw,70px) 48px;background:#131916;color:#faf6e9;max-width:1520px;font:16px/1.5 system-ui,sans-serif}
+header,nav,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,35px);margin:2px 0}p{margin:10px 0;color:#cccec4}
+small{color:#bacaa5;letter-spacing:1px}button,select,a{border:1px solid #57615b;background:#202923;color:#faf6e9;border-radius:8px;padding:8px 14px;font:inherit;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:#e2edbc;color:#13200c;border-color:#e2edbc}
+button:hover,a:hover{border-color:#e2edbc}nav{justify-content:flex-start;gap:6px}
+#stage{position:relative;margin:14px auto 0;background:#0b0d0a;aspect-ratio:2046/1280;max-height:70vh;overflow:hidden;border-radius:10px}
+img{position:absolute;width:100%;height:100%;inset:0}#new{clip-path:inset(0 0 0 50%)}
+#rule{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #fff9}
+#stage span{position:absolute;top:10px;left:10px;font-weight:600;background:#10150edb;border-radius:6px;padding:5px 9px}
+#stage span:last-of-type{left:auto;right:10px}
+input{width:100%;accent-color:#e2edbc;cursor:ew-resize}
+#stats{font-size:17px;color:#eddfae;margin:15px 0}
+footer{padding-top:16px;border-top:1px solid #3c473e;margin-top:18px;font-size:14px}
+@media(max-width:600px){body{font-size:14px}button,select,a{padding:7px}#stage span{font-size:12px}}
+</style>
+<header><div><small>ВЕЛИКИЙ ЛЕС　 /　 ПОЛЯНА　 ·　 UE 5.9</small><h1>Тени травы у стоянки</h1></div>
+<a href="Compare.mp4">▶ Сравнить в движении</a></header>
+<p>Слева исходный лес, справа проба. В пробе участки травы и клевера целиком за пределами 15 м от центра карты не отбрасывают тени. Все растения и ветер сохранены.</p>
+<div class="bar"><nav><button>Стоянка</button><button>У травы</button><button>Берег</button><button>Возврат</button></nav>
+<select id="take" aria-label="Пара кадров"><option>Проход 1 · кадр 1</option><option>Проход 1 · кадр 2</option><option>Проход 2 · кадр 1</option><option>Проход 2 · кадр 2</option></select></div>
+<div id="stats"></div>
+<div id="stage"><img id="old" alt="Исходный лес"><img id="new" alt="Проба с дальними тенями травы, отключёнными за пределами стоянки"><div id="rule"></div><span>Исходный</span><span>Проба</span></div>
+<input id="split" type="range" min="0" max="100" value="50" aria-label="Граница сравнения">
+<div class="bar"><a id="openA" target="_blank">Открыть исходник ↗</a><p>Передвигайте границу ползунком или стрелками ← →</p><a id="openB" target="_blank">Открыть пробу ↗</a></div>
+<footer>Play, 2046 × 1280. Для каждого варианта показано среднее двух медиан по 96 кадрам в движении. Порядок вариантов во втором запуске обратный. Запись ролика в замеры не входит. Время теней входит во время GPU. Цель для 30 кадров/с — 33,3 мс на весь кадр.
+<p>Обе половины сняты в один игровой момент независимых запусков. Возможны различия шума, искр и фаз ветра. Зона фиксирована относительно карты. Дальние виды из-за границы стоянки не проверялись.</p></footer>
+<script src="data.js"></script><script>
+const el=id=>document.getElementById(id), buttons=Array.from(document.querySelectorAll('button'))
+let view=1
+function show(){
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)))
+  const n=el('take').selectedIndex, pair=report.cases[view+4*Math.floor(n/2)]
+  el('old').src=el('openA').href=pair.a[n%2]
+  el('new').src=el('openB').href=pair.b[n%2]
+  const [a,b]=report.summary[view], fmt=x=>x.toFixed(2).replace('.',',')
+  el('stats').textContent=['GPU','Построение теней','Весь кадр'].map((k,i)=>k+'　'+fmt(a[i])+' → '+fmt(b[i])+' мс').join('　　 ')
+}
+buttons.forEach((b,i)=>b.onclick=()=>{view=i;show()})
+el('take').onchange=show
+el('split').oninput=()=>{const x=el('split').value+'%';el('rule').style.left=x;el('new').style.clipPath='inset(0 0 0 '+x+')'}
+show()
+</script></html>
