@@ -1,0 +1,8 @@
+judge/
+North/archive/
+South/archive/
+North/data.json
+South/data.json
+North/task.md
+South/task.md
+__pycache__/
