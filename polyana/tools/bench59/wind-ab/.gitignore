@@ -1,0 +1,9 @@
+replay/
+judge/
+North/polyana/
+South/polyana/
+North/captures.json
+South/captures.json
+North/task.md
+South/task.md
+__pycache__/
