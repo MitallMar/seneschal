@@ -1,0 +1,57 @@
+--- a/tempo.py
++++ b/tempo.py
+@@ -1,6 +1,8 @@
+ def movie(
+     tag,
+-    warm=60,
++    warm=100,
++    rate=1.,
++    handles=68,
+     samples=1,
+     aa_on=True,
+     mode="base",
+@@ -9,6 +11,7 @@
+     overrides=None,
+ ):
+     validate()
++    assert "-FireTempo" in u.SystemLibrary.get_command_line() and 0.4 <= rate <= 1.
+     assert (
+         state()[0] == 0
+         and settings()[0] == 0
+@@ -29,12 +32,13 @@
+     job = q.allocate_new_job(u.MoviePipelineExecutorJob)
+     job.sequence = u.SoftObjectPath(seq + ".LS_GF_Fire")
+     job.map = u.SoftObjectPath(level + ".L_TerrainTest")
+-    job.job_name = "Profiles59Check"
++    job.job_name = "FlameTempo"
+     cfg = job.get_configuration()
+     o = cfg.find_or_add_setting_by_class(u.MoviePipelineOutputSetting)
+     o.output_directory = u.DirectoryPath(out.as_posix())
+     o.output_resolution = u.IntPoint(1280, 720)
+-    o.file_name_format = "Fire.{frame_number}"
++    o.file_name_format = "Fire.{frame_number_rel}"
++    o.handle_frame_count=handles
+     o.override_existing_output = False
+     o.use_custom_playback_range = True
+     o.custom_start_frame = 0
+@@ -147,6 +151,10 @@
+                 light=A["Fire_Light"].get_component_by_class(u.PointLightComponent),
+                 fl=A["Fire_Fluid"].get_component_by_class(u.NiagaraComponent),
+             )
++            fl=S["fl"]
++            assert fl.get_asset().get_path_name()==pkg+".NS_Campfire_Fluid"
++            assert fl.get_custom_time_dilation()==sp.get_custom_time_dilation()==1.
++            if rate!=1.:fl.set_custom_time_dilation(rate)
+             if mode == "dark":
+                 S["light"].set_visibility(False)
+         sp = S["sp"]
+@@ -181,7 +189,8 @@
+             color=[c.r, c.g, c.b],
+             hidden=sp.get_editor_property("hidden_in_game"),
+             light=S["light"].is_visible(),
+-            fl=S["fl"].is_active(),
++            fl=S["fl"].is_active(),rate=S["fl"].get_custom_time_dilation(),
++            world=g.get_global_time_dilation(world),spark_rate=sp.get_custom_time_dilation(),
+             n=[len(ids), len(pts)],
+             sparks=[
+                 [k, local(p), local(q), q.z - p.z, vec(q)]
