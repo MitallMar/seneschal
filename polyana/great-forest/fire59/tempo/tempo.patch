@@ -34,18 +34,23 @@
      o.override_existing_output = False
      o.use_custom_playback_range = True
      o.custom_start_frame = 0
-@@ -147,6 +151,10 @@
+@@ -147,6 +151,15 @@
                  light=A["Fire_Light"].get_component_by_class(u.PointLightComponent),
                  fl=A["Fire_Fluid"].get_component_by_class(u.NiagaraComponent),
              )
 +            fl=S["fl"]
 +            assert fl.get_asset().get_path_name()==pkg+".NS_Campfire_Fluid"
-+            assert fl.get_custom_time_dilation()==sp.get_custom_time_dilation()==1.
-+            if rate!=1.:fl.set_custom_time_dilation(rate)
++            assert sp.get_custom_time_dilation()==1.
++            actual=fl.get_custom_time_dilation()
++            if "-FireTempoInstalled" in u.SystemLibrary.get_command_line():
++                assert abs(actual-rate)<1.e-5, (actual,rate)
++            else:
++                assert actual==1. or abs(actual-0.55)<1.e-5
++                if abs(rate-actual)>1.e-5:fl.set_custom_time_dilation(rate)
              if mode == "dark":
                  S["light"].set_visibility(False)
          sp = S["sp"]
-@@ -181,7 +189,8 @@
+@@ -181,7 +194,8 @@
              color=[c.r, c.g, c.b],
              hidden=sp.get_editor_property("hidden_in_game"),
              light=S["light"].is_visible(),

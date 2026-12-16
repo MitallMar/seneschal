@@ -18,6 +18,24 @@ static double Ease(double A) {
  return A*A*(3.-2.*A);
 }
 struct FFire {
+ inline static const FVector Center{-4,484,0};
+ // Only the fluid simulation at the pot. Niagara does not serialize this scale.
+ TWeakObjectPtr<UNiagaraComponent> Flame;
+ double NextFlameSearch=0;
+ void BindFlame(UWorld* W) {
+  if(Flame.IsValid() || W->GetTimeSeconds()<NextFlameSearch) return;
+  NextFlameSearch=W->GetTimeSeconds()+1;
+  for(TActorIterator<AActor> It(W); It; ++It) {
+   if(FVector::DistSquared(It->GetActorLocation(),Center)>300.*300.) continue;
+   auto* C=It->FindComponentByClass<UNiagaraComponent>();
+   if(!C || !C->GetAsset() ||
+      C->GetAsset()->GetPathName()!=TEXT("/Game/Polyana/FX/NS_Campfire_Fluid.NS_Campfire_Fluid")) continue;
+   Flame=C;
+   C->SetCustomTimeDilation(0.55f);
+   UE_LOG(LogTemp,Display,TEXT("ForestFire: flame %.2f %s"),C->GetCustomTimeDilation(),*C->GetPathName());
+   return;
+  }
+ }
  TWeakObjectPtr<UNiagaraComponent> Source;
  TWeakObjectPtr<UStaticMeshComponent> Pot;
  TArray<TWeakObjectPtr<UStaticMeshComponent>> Pool;
@@ -32,7 +50,6 @@ struct FFire {
   bReplaced=false; Slots.Reset();
  }
  bool Find(UWorld* W) {
-  const FVector Center(-4,484,0);
   for(TActorIterator<AActor> It(W); It; ++It) {
    if(FVector::DistSquared(It->GetActorLocation(),Center)>300.*300.) continue;
    if(auto* C=It->FindComponentByClass<UNiagaraComponent>(); C && C->GetAsset() &&
@@ -153,6 +170,7 @@ struct FFire {
   return true;
  }
  void Tick(UWorld* W) {
+  BindFlame(W);
   if(Pool.IsEmpty()) {
    if(W->GetTimeSeconds()<NextSearch) return;
    NextSearch=W->GetTimeSeconds()+1;

@@ -1,5 +1,7 @@
 # Установка костра и проверка · 16.12.2026
 
+После этой установки отдельно [изменён темп пламени](../tempo/README.md). Приведённые ниже хеши плагина соответствуют состоянию до изменения темпа. Перед полным откатом сначала вернуть предыдущую версию ForestFire по инструкции для темпа.
+
 В C:/Polyana/Unreal/Forest59_1212/Polyana.uproject, L_TerrainTest, UE 5.9.0-61469031 установлен вариант Final из [сравнения MRQ](../mrq/README.md). Параметры Niagara сохранены в NS_Campfire_Fluid у Grid3D_Gas_Master_Emitter.NiagaraVolumeRendererProperties_1. Fire Color (0,65 / 1,81 / 1,27 / 1), TemperatureRange 1,77, TemperatureOffset 0,135. Версия ForestFire для Win64 Editor собрана в отдельном Host на основе ForestSparkTrial. Снято условие тестового запуска и возвращено имя ForestFire. Алгоритм обхода и закрепление компонента за UniqueID сохранены. Файлы .modules и .uclasses совпадали. В проекте заменены только CPP, DLL и одна система Niagara.
 
 ## Возврат
