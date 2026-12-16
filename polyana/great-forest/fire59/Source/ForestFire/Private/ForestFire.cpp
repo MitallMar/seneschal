@@ -24,12 +24,12 @@ struct FFire {
  TMap<int32,FTrack> Paths;
  double NextSearch=0;
  bool bReplaced=false;
- int32 Visible=0;
+ TMap<int32,int32> Slots;
  void Reset() {
   if(bReplaced && Source.IsValid()) Source->SetHiddenInGame(false,false);
   for(auto& C:Pool) if(C.IsValid()) C->DestroyComponent();
   Pool.Reset(); Paths.Reset(); Source.Reset(); Pot.Reset();
-  bReplaced=false; Visible=0;
+  bReplaced=false; Slots.Reset();
  }
  bool Find(UWorld* W) {
   const FVector Center(-4,484,0);
@@ -74,15 +74,19 @@ struct FFire {
    Paths.Add(K,FTrack{FMath::Atan2(Axis.Y,Axis.X)+Side+.38*FMath::Sin(13.*K),FMath::Sin(K*57.23)});
   }
   const auto& Track=Paths.FindChecked(K);
-  double Fade=1-Ease((Z-23)/38);
-  double Edge=(11.6*Ease((Z+15)/16)+7.2*Ease((Z+2)/12)+1.4*Ease((Z-10)/6))*Fade;
-  double Gain=Ease((Edge+10-R)/16);
-  double A=Track.Theta+Track.Drift*FMath::Clamp((Z+12)*.008,0.,.38);
-  double Phase=Ease((Z+15)/21)*Fade*Ease((29-R)/17);
-  FVector Dir(FMath::Cos(A),FMath::Sin(A),0);
-  FVector D=FVector(Q.X,Q.Y,0)*(1-.72*Phase)+Dir*(Edge*Phase);
-  double Rad=FMath::Max(Edge,R+Gain*FMath::Max(0.,Edge-R+1.6+Track.Drift));
-  D=(D.Size2D()<.1 ? Dir : D.GetSafeNormal())*Rad;
+  // Stay outside the bowl through the rim. Ease back in XY above it.
+  const double A=Track.Theta+Track.Drift*FMath::Clamp((Z+12)*.008,0.,.38);
+  const FVector Dir(FMath::Cos(A),FMath::Sin(A),0);
+  const FVector XY(Q.X,Q.Y,0);
+  const double Edge=12.+7.*Ease((Z+2)/12)+1.4*Ease((Z-10)/6);
+  const double Rad=FMath::Max(Edge+1.6+Track.Drift,R);
+  FVector D=Dir*Rad;
+  if(R>22.) {
+   const double Delta=FMath::FindDeltaAngleRadians(A,FMath::Atan2(Q.Y,Q.X));
+   const double Turn=A+Ease((R-22.)/12.)*Delta;
+   D=FVector(FMath::Cos(Turn),FMath::Sin(Turn),0)*Rad;
+  }
+  D=FMath::Lerp(XY,D,Ease((Z+15)/14.)*(1.-Ease((Z-23)/38.)));
   D.Z=Z;
   return T.TransformPosition(D);
  }
@@ -111,20 +115,35 @@ struct FFire {
   const auto T=Pot->GetComponentTransform();
   const auto Convert=System->GetLWCConverter(E.IsLocalSpace());
   TSet<int32> Alive;
+  for(int32 I=0;I<N;++I) Alive.Add(Id.Get(I));
+  if(Alive.Num()!=N) return false;
+  TSet<int32> Used;
+  for(auto It=Slots.CreateIterator();It;++It) {
+   if(!Alive.Contains(It.Key())) {
+    if(!Pool[It.Value()].IsValid()) return false;
+    Pool[It.Value()]->SetVisibility(false);
+    It.RemoveCurrent();
+   } else Used.Add(It.Value());
+  }
   for(int32 I=0;I<N;++I) {
    int32 K=Id.Get(I);
-   Alive.Add(K);
+   if(!Slots.Contains(K)) {
+    int32 Slot=0;
+    while(Used.Contains(Slot)) ++Slot;
+    if(!Pool.IsValidIndex(Slot) || !Pool[Slot].IsValid()) return false;
+    Slots.Add(K,Slot);
+    Used.Add(Slot);
+    Pool[Slot]->ComponentTags={FName(*FString::FromInt(K))};
+   }
    FVector P=Convert.ConvertSimulationPositionToWorld(Pos.Get(I));
    if(E.IsLocalSpace()) P=C->GetComponentTransform().TransformPosition(P);
    const double S=Size.Get(I).X*.0062*FMath::Clamp((1.-Age.Get(I))*5,.02,1.);
-   auto* Glow=Pool[I].Get();
+   auto* Glow=Pool[Slots.FindChecked(K)].Get();
    if(!Glow) return false;
    Glow->SetWorldTransform(FTransform(FQuat::Identity,Bend(K,P,T),FVector(S,S,S*1.6)),false,nullptr,ETeleportType::TeleportPhysics);
    Glow->SetVisibility(true);
   }
-  for(int32 I=N;I<Visible;++I) if(Pool[I].IsValid()) Pool[I]->SetVisibility(false);
   for(auto It=Paths.CreateIterator();It;++It) if(!Alive.Contains(It.Key())) It.RemoveCurrent();
-  Visible=N;
   if(!bReplaced) {
    // The non-solo Niagara scene proxy can keep drawing after SetRenderingEnabled(false).
    // Hide only the source primitive. CPU simulation and separate glows stay active.
