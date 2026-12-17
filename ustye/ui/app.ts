@@ -7,7 +7,7 @@ import { longRoute } from '../sim/maze'
 import { pending } from '../sim/stories'
 import { ui, s, run, routes, selected, dialog, app, hint, pop, file, top, openDialog, swap,
   go, pickTeam, clear, rememberUI, createSeason, separateSlot, loadRun, getSlot, emptySlot, download, plan, undo, redo,
-  nextTurn, notify, copySave, exportLegacy, type Screen, type Chapter, type Shelf } from './state'
+  nextTurn, notify, copySave, temporary, exportLegacy, proposeSlot, canReplace, exportRaw, warnClose, type Screen, type Chapter, type Shelf } from './state'
 import { B, aside, modal, note } from './common'
 import { front, charter, guide, introduction, menu, overwrite, slotPane } from './front'
 import { header, town, inbox, site, panorama, dvor } from './town'
@@ -120,7 +120,7 @@ function overlay(key:string){
 function page(){
   if(ui.page!=='game')return front()
   const main={town,teams:teamsPage,maze,store:supplyPage,money:moneyPage,book:bookPage}[ui.screen]()
-  return `<div class="dock">${header()}</div><main class="shell content page-${ui.screen}">${!ui.storage?aside('Автозапись недоступна. Перед закрытием скачайте партию. '+B('download','Скачать','link'),'warn'):''}${main}</main>`
+  return `<div class="dock">${header()}</div><main class="shell content page-${ui.screen}">${ui.relocated?aside('В другой вкладке изменилась ячейка '+ui.relocated+'. Оба варианта оставлены. Теперь вы в ячейке '+ui.slot+'. '+B('relocated','Понятно','link'),'teal','book'):''}${temporary(ui.slot)?aside('Автозапись недоступна. Перед закрытием скачайте партию. '+B('download','Скачать','link'),'warn'):''}${main}</main>`
 }
 let lastPage='',lastDialog='',lastView=''
 const savedPosition=new Map<string,number>()
@@ -167,9 +167,9 @@ function render(){
   window.scrollTo(0,same?y:0)
 }
 let message=''
-function completeStart(r:Run|null,id:number){
+function completeStart(r:Run|null,id:number,resume=false){
   clear()
-  if(r){loadRun(r,id);if(freshBrief())openDialog('brief')}
+  if(r){loadRun(r,id,resume);if(freshBrief())openDialog('brief')}
   else{
     createSeason(id)
     if(ui.welcome){ui.welcome=false;rememberUI();openDialog('intro')}
@@ -178,7 +178,7 @@ function completeStart(r:Run|null,id:number){
 }
 function writeNew(){
   const slot=emptySlot()
-  if(slot||!ui.storage)completeStart(ui.pendingImport,slot||1)
+  if(slot)completeStart(ui.pendingImport,slot)
   else openDialog('slots')
 }
 function goTo(dest:string){
@@ -253,7 +253,7 @@ function doAction(key:string){
   switch(op){
   case 'why':throw Error(key.slice(4))
   case 'title':
-    if(!ui.storage&&ui.page==='game'){openDialog('idle');break}
+    if(temporary(ui.slot)&&ui.page==='game'){openDialog('idle');break}
     clear();ui.page='title';ui.pendingImport=null;ui.startOver=false;break
   case 'forceTitle':clear();ui.page='title';break
   case 'setup':
@@ -283,7 +283,7 @@ function doAction(key:string){
   case 'resume':{
     const r=getSlot(n)
     if(!r)throw Error('Не удалось прочитать запись.')
-    completeStart(r,n)
+    completeStart(r,n,true)
     break
   }
   case 'download':{
@@ -294,22 +294,26 @@ function doAction(key:string){
     break
   }
   case 'import':file.value='';file.click();return false
+  case 'relocated':ui.relocated=0;break
   case 'old':exportLegacy(n);break
+  case 'raw':exportRaw(n);break
   case 'copy':{
     const prev=ui.slot
     copySave(n)
-    message='Копия в ячейке '+n+'. Текущая игра — в ячейке '+prev+'.'
+    message='Копия в ячейке '+n+'. Игра продолжается в ячейке '+prev+'.'+(temporary(n)?' Копия доступна в этой вкладке.':'')
     break
   }
   case 'choose':
     if(getSlot(n)==null)completeStart(ui.pendingImport,n)
-    else{ui.chooseSlot=n;openDialog('overwrite')}
+    else{proposeSlot(n);openDialog('overwrite')}
     break
   case 'cancel-new':
     ui.pendingImport=null;ui.startOver=false;ui.chooseSlot=0;close();break
   case 'replace':
     if(v)swap(v)
-    else completeStart(ui.pendingImport,ui.chooseSlot)
+    else if(!canReplace()){
+      close();message='Пока окно было открыто, запись изменилась. Выберите ячейку ещё раз.'
+    }else completeStart(ui.pendingImport,ui.chooseSlot)
     break
   case 'audio':audioToggle();message=ui.audio?'Звук включён':'Звук выключен';break
   case 'full':
@@ -420,6 +424,12 @@ function dispatch(key:string){
     cue('why')
   }
 }
+window.addEventListener('beforeunload',event=>{
+  if(warnClose()){
+    event.preventDefault()
+    event.returnValue=true
+  }
+})
 let justClicked=false
 document.addEventListener('click',e=>{
   const target=e.target as HTMLElement|null,button=target?.closest<HTMLElement>('[data-a]')

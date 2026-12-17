@@ -5,7 +5,7 @@ import { d10, onBooks, person, plus, shortDate, signed, sum, team } from '../sim
 import { siteName } from '../sim/maze'
 import { places, sites } from '../sim/shops'
 import { pivots, preferred, retell, type Parallel, type Pivot, type Stop } from '../sim/revisit'
-import { run, s, ui, emptySlot } from './state'
+import { run, s, ui, emptySlot, temporary } from './state'
 import { B, I, aside, chip, empty, esc, modal, more, note, small, split, sub, words } from './common'
 import { actionName } from './action'
 
@@ -134,7 +134,7 @@ export function revisit(key:string){
 }
 export function confirmRetry(t:number){
   const slot=emptySlot()
-  const available=ui.storage&&slot&&slot!==ui.slot
+  const available=!temporary(ui.slot)&&slot&&slot!==ui.slot
   return modal('Ещё одна попытка',d10(t),note('Новая партия начнётся утром выбранной декады. В ней останутся только распоряжения из прошлых декад. Другой выбор из разбора можно сделать самостоятельно.')+
     (available?aside('Новая запись займёт ячейку '+slot+'. Итог вашей осени останется в ячейке '+ui.slot+'.','teal','book'):
       aside('Свободной ячейки нет или браузер запретил запись. Можно скачать начало этой декады как отдельную партию.','warn','book')),

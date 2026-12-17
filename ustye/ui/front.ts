@@ -5,7 +5,7 @@ import { play } from '../sim/game'
 import { storyName } from './shorts'
 import { rightsCard } from './city'
 import { logo } from './icons'
-import { ui, s, legacySlots, getSlot, emptySlot, slots, run } from './state'
+import { ui, s, legacySlots, temporary, warnClose, getSlot, emptySlot, slots, run } from './state'
 import { B, I, IB, esc, small, face, note, modal, optionsOf, bar, label, chip, h, aside, metric, split, more, words } from './common'
 
 export const audioKey=()=>IB('audio',ui.audio?'audio':'mute',ui.audio?'Выключить звуки':'Включить звуки','audio')
@@ -45,6 +45,7 @@ export function front(){
       ${B('open:slots',I('book',19)+' Сохранения','front-link')}
       ${B('open:guide',I('help',19)+' Как играть','front-link')}
       </nav>
+      ${warnClose()?note('Есть временные записи. Скачайте их в «Сохранениях» перед закрытием вкладки.'):''}
       <div class="front-bottom">Первая осень <span>◆</span> Игровая проба <span>◆</span> 90 дней</div>
       </section>`}
   </main>`
@@ -64,8 +65,8 @@ export function slotPane(){
       const state=slot?play(slot):null
       return `<div class="slot row"><b class="slot-id">${id}</b>${slot&&state?`${face(slot.start.portrait)}
         <span class="grow"><b>${esc(slot.start.name)} · ${state.end?(state.end==='won'?'Дом сохранён':'Грамота отозвана'):d10(state.t)}</b>
-        ${here?chip('Здесь','ok'):''}<small>${words([storyName(slot),subtitle(slot.start)])}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
-        ${IB('download:'+id,'save','Скачать сохранение')}`:`<span class="grow">${slot===false?'Запись недоступна':'Свободно'}</span>`}
+        ${here?chip('Здесь','ok'):''}${temporary(id)?chip('До закрытия','amber'):''}<small>${words([storyName(slot),subtitle(slot.start)])}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
+        ${IB('download:'+id,'save','Скачать сохранение')}`:`<span class="grow">${slot===false?'Запись недоступна '+B('raw:'+id,'Скачать оригинал','link'):'Свободно'}</span>`}
         ${selecting?B('choose:'+id,slot==null?'Записать':'Заменить','btn soft'):
           slot?B('resume:'+id,'Открыть','btn soft'):ui.page==='game'&&slot==null?B('copy:'+id,'Сделать копию','btn soft'):''}
         </div>`
@@ -77,12 +78,12 @@ export function overwrite(){
   const old=getSlot(ui.chooseSlot)
   return modal('Ячейка '+ui.chooseSlot,'Заменить эту партию?',
     note(old?esc(slotText(old))+' · '+subtitle(old.start):'Прежняя запись в этой ячейке станет недоступна.')+
-    (old?B('download:'+ui.chooseSlot,I('save')+' Скачать прежнюю партию','btn soft'):''),
+    B((old?'download:':'raw:')+ui.chooseSlot,I('save')+' Скачать прежнюю запись','btn soft'),
     B('close','Назад','btn soft')+B('replace','Заменить','btn danger'))
 }
 export const slotTarget=()=>ui.pendingImport||ui.startOver?emptySlot():0
 export function menu(){
-  return modal('Ячейка '+ui.slot+' · '+(ui.storage?'Автозапись':'Запись недоступна'),'Устье',
+  return modal('Ячейка '+ui.slot+' · '+(temporary(ui.slot)?'Временная запись':'Автозапись'),'Устье',
     `<div class="row identity">${face(s.start.portrait,64)}<div><h3>${esc(s.start.name)} · ${s.master.level} ур.</h3>${note(subtitle(s.start))}${note(run.turns.length+' из 9 декад прожито')}</div></div>
     <div class="menu-grid">
     ${B('open:slots',I('book')+' Сохранения','btn soft')}
@@ -95,7 +96,7 @@ export function menu(){
     ${B('motion',I(ui.motion?'pause':'play')+(ui.motion?' Остановить движение':' Оживить стан'),'btn soft')}
     ${B('open:land',I('town')+' Стан по декадам','btn soft')}
     ${B('setup',I('quill')+' Новая игра','btn soft')}</div>
-    ${!ui.storage?aside('Запись заблокирована. Перед выходом скачайте партию.','warn'):''}`,
+    ${temporary(ui.slot)?aside('Запись заблокирована. Перед выходом скачайте партию.','warn'):''}`,
     B('title','К началу','link')+B('dismiss','Вернуться в игру','btn primary'))
 }
 export function charter(){

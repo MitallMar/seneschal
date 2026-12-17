@@ -18,7 +18,7 @@ export const ui={
   page:'title' as Page, screen:'town' as Screen, chapter:'letters' as Chapter, shelf:'goods' as Shelf,
   setup:{...defaults}, selected:0, route:1, mode:'work' as Order, via:-1, spare:false,
   modals:[] as string[], reserve:[] as number[], tags:true, sales:false, history:-1,
-  filter:'all', slot:1, audio:false, motion:true, compact:false, failures:0, storage:true,
+  filter:'all', slot:1, relocated:0, audio:false, motion:true, compact:false, failures:0, storage:true,
   redo:[] as string[][], welcome:true, pendingImport:null as Run|null, chooseSlot:0, startOver:false,
 }
 export let run:Run=newRun()
@@ -57,14 +57,40 @@ export function refresh(){
   ui.reserve=ui.reserve.filter(id=>s.folks.some(x=>x.id===id&&x.status==='camp'))
 }
 const prefix='ustye.autumn.'+version+'.'
+const local=new Map<string,string>()
+const transient=new Set<string>()
+const slotKey=(id:number)=>'slot.'+id
+export const temporary=(id:number)=>!ui.storage||id>4
+export const slots=[1,2,3,4]
+let lastText=''
 function read(key:string){
-  try{return localStorage.getItem(prefix+key)||''}catch{ui.storage=false;return ''}
+  if(transient.has(key))return local.get(key)||''
+  if(ui.storage)try{
+    const x=localStorage.getItem(prefix+key)||''
+    local.set(key,x)
+    return x
+  }catch{ui.storage=false}
+  return local.get(key)||''
 }
 function write(key:string,value:string){
-  try{localStorage.setItem(prefix+key,value);return true}catch{ui.storage=false;return false}
+  local.set(key,value)
+  if(ui.storage&&!transient.has(key))try{
+    localStorage.setItem(prefix+key,value)
+    return true
+  }catch{ui.storage=false}
+  if(key.startsWith('slot.'))transient.add(key)
+  return false
 }
-const slotKey=(id:number)=>'slot.'+id
-export const slots=[1,2,3,4]
+// Compare the exact bytes that were presented for replacement, including an
+// unreadable file. Reopening the dialog lets the player review a newer version.
+let inspected=''
+export function proposeSlot(id:number){
+  ui.chooseSlot=id
+  inspected=read(slotKey(id))
+}
+export function canReplace(){
+  return ui.chooseSlot>0&&read(slotKey(ui.chooseSlot))===inspected
+}
 export function getSlot(id:number){
   const raw=read(slotKey(id))
   if(raw)try{return parseRun(raw)}catch{return false}
@@ -72,7 +98,7 @@ export function getSlot(id:number){
 }
 export const copySave=(id:number)=>{
   if(getSlot(id)!=null)throw Error('Эта ячейка занята.')
-  if(!write(slotKey(id),JSON.stringify(run)))throw Error('Запись недоступна. Скачайте партию в файл.')
+  write(slotKey(id),JSON.stringify(run))
 }
 export function legacySlots(){
   try{return slots.filter(id=>!!localStorage.getItem('ustye.autumn.1.slot.'+id))}
@@ -86,7 +112,8 @@ export function exportLegacy(id:number){
   download(r)
 }
 export const emptySlot=()=>slots.find(id=>!read(slotKey(id)))||0
-ui.slot=Number(read('last'))||1
+const last=Number(read('last'))
+ui.slot=slots.includes(last)?last:1
 ui.compact=read('compact')==='yes'
 ui.motion=read('motion')!=='no'
 ui.welcome=!read('tour')
@@ -96,26 +123,48 @@ export const rememberUI=()=>{
   if(!ui.welcome)write('tour','seen')
 }
 export function save(){
-  if(!ui.storage)return false
-  if(write(slotKey(ui.slot),JSON.stringify(run)))return write('last',String(ui.slot))
-  return false
+  let key=slotKey(ui.slot)
+  const raw=read(key),next=JSON.stringify(run)
+  if(raw!==lastText&&raw!==next){
+    // A second tab closed a turn or reused the slot. Keep both versions.
+    ui.relocated=ui.slot
+    ui.slot=emptySlot()||slots.length+1
+    key=slotKey(ui.slot)
+    if(ui.slot>4){
+      slots.push(ui.slot)
+      transient.add(key)
+    }
+  }
+  lastText=next
+  const persisted=write(key,next)
+  if(persisted)write('last',String(ui.slot))
+  return persisted
 }
-export function loadRun(source:Run,slot:number){
+export function warnClose(){
+  return transient.size>0
+}
+export function loadRun(source:Run,slot:number,resume=false){
   const start=play(source,false)
   const current=applyPlan(start,source.draft)
   run=structuredClone(source)
   ui.redo=[]
   ui.slot=slot
+  ui.relocated=0
+  lastText=read(slotKey(slot))
   base=start;s=current
   ui.reserve=[];ui.history=-1;ui.filter='all';ui.chapter='letters';ui.shelf='goods'
   ui.pendingImport=null;ui.startOver=false;ui.chooseSlot=0
   ui.sales=false
-  pickTeam(0);refresh();go('town');save()
+  pickTeam(0);refresh();go('town')
+  // Opening a save must not reserialize it. JSON key order can change after
+  // validation, causing another tab to see a change where there was none.
+  if(!resume)save()
+  else if(!temporary(ui.slot))write('last',String(ui.slot))
   if(s.end)openDialog('ending')
 }
 export function separateSlot(source:Run){
   const id=emptySlot()
-  if(!ui.storage||!id||id===ui.slot||!getSlot(ui.slot))throw Error('Для новой попытки нужна свободная ячейка. Скачайте партию в файл.')
+  if(temporary(ui.slot)||!id||id===ui.slot||!getSlot(ui.slot))throw Error('Для новой попытки нужна свободная ячейка. Скачайте партию в файл.')
   if(!write(slotKey(id),JSON.stringify(source)))throw Error('Не удалось сохранить отдельную попытку.')
   loadRun(source,id)
   return id
@@ -161,10 +210,19 @@ export function nextTurn(){
   pickTeam();refresh();save()
 }
 export function download(source:Run){
-  const ref=URL.createObjectURL(new Blob([JSON.stringify(source,null,2)],{type:'application/json'}))
+  const filename='Устье · '+source.start.name+' · '+Math.min(90,source.turns.length*10)+' дн.json'
+  downloadText(filename,JSON.stringify(source,null,2))
+}
+export function exportRaw(id:number){
+  const raw=read(slotKey(id))
+  if(!raw)throw Error('Запись недоступна.')
+  downloadText('Устье · исходная запись '+id+'.json',raw)
+}
+function downloadText(filename:string,raw:string){
+  const ref=URL.createObjectURL(new Blob([raw],{type:'application/json'}))
   const a=document.createElement('a')
   a.href=ref
-  a.download='Устье · '+source.start.name+' · '+Math.min(90,source.turns.length*10)+' дн.json'
+  a.download=filename
   a.click()
   window.setTimeout(()=>URL.revokeObjectURL(ref),1500)
 }
