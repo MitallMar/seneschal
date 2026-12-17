@@ -1,3 +1,4 @@
+import { shortStatus } from './shorts'
 import { freeDay } from '../sim/master'
 import { knowHow, technique } from '../sim/finds'
 import { messenger } from './finds'
@@ -153,7 +154,7 @@ export function town(){
   return `<div class="town-grid">
     <section class="town-left">
     <div class="paper town-map">${painting(true)}${streetStatus()}</div>
-    <div class="town-caption">${small('open:dvor',I('home',17)+' Дом у брода')} ${small('open:plot',I('scroll',16)+' Отвод земли')} <span>${s.end?s.reason:'Добыча приносит вам 6 из 100. Ещё 4 идут в план гильдии.'}</span>
+    <div class="town-caption">${small('open:dvor',I('home',17)+' Дом у брода')} ${small('open:plot',I('scroll',16)+' Отвод земли')} <span>${s.end?s.reason:shortStatus()||'Добыча приносит вам 6 из 100. Ещё 4 идут в план гильдии.'}</span>
     ${small('open:charter','Грамота '+I('arrow',14))}</div>
     </section>
     ${newsBoard()}</div>`

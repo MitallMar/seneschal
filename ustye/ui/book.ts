@@ -165,7 +165,7 @@ const goEntry=(a:string)=>{
   if(k==='team'&&team(s,Number(v))?.gone)return 'open:people'
   if(k==='team')return 'team:'+v
   if(k==='maze')return 'inspect:'+v
-  if(['hero','site','tale','charter','master','people','gate','neighbors','plot','invite','rival'].includes(k))return 'open:'+a
+  if(['hero','site','tale','charter','city','master','people','gate','neighbors','plot','invite','rival'].includes(k))return 'open:'+a
   return 'go:'+k
 }
 export function eventRow(r:Entry){
@@ -197,6 +197,7 @@ function history(){
     <aside class="paper">${h('Записи') }${days.reverse().join('')}</aside>
     <article class="paper">
     ${h(d10(t),s.reports[t]?small('open:report.'+t,'Сводка '+I('arrow',15)):'')}
+    ${s.reports[t]?B('open:past.'+t,I('book',16)+' Что, если бы…','btn soft sm'):''}
     ${optionsOf([['filter:all','Всё'],...Object.entries(names).map(([k,v])=>['filter:'+k,v])],'filter:'+ui.filter,'small')}
     ${list.map(eventRow).join('')||empty('Пока нет записей в этом разделе.')}
     </article></div>`

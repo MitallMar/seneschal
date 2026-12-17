@@ -22,6 +22,7 @@ export interface Start {
 }
 export type Cmd = string
 export interface Run {
+  story?:number
   version: number
   start: Start
   turns: Cmd[][]
@@ -308,6 +309,7 @@ export interface Coin {
 }
 export interface Reputation { free: number; locals: number; lord: number; guild: number }
 export interface Report {
+  city:{keys:number;owners:number;opened:boolean;papers:boolean}
   turn: number
   cash: number
   delta: number

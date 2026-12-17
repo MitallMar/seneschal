@@ -12,6 +12,7 @@ import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
 import { settleIn } from './settlers'
 import { scout, weighBid } from './rival'
+import { recordCity } from './city'
 import { collect } from './contracts'
 
 export function borrow(s:State,amount:number){
@@ -100,7 +101,7 @@ export function close(s:State){
   credit(s)
   outcome(s)
   s.reports.push({
-    turn:s.t,cash:s.cash,delta:gain(s),levy:s.collected,posted:posted(s),teams:crews(s).length,
+    city:recordCity(s),turn:s.t,cash:s.cash,delta:gain(s),levy:s.collected,posted:posted(s),teams:crews(s).length,
     folk:onBooks(s).length,rooms:roomCount(s),fame:s.trust.free,quota:mark(s),
     stayed:signed(s).length,level:s.master.level,top:depth(s),seal,verdict:s.reason
   })

@@ -37,7 +37,7 @@ assert.ok(bertTeaches(finish(q)))
 const v=finish(watch),n=finish(later)
 const fakeSearch=(state:typeof s)=>{
   const g=state.teams[0]
-  g.missing={route:7,extra:0,trouble:'',patient:g.members[0]} as NonNullable<typeof g.missing>
+  g.missing={turn:state.t,route:7,extra:0,trouble:'',patient:g.members[0]}
   return rescuePower(state,g).value
 }
 const job=(state:typeof s)=>makeJob(state,{...state.teams[0],route:7,order:'light',backup:true})
@@ -46,7 +46,8 @@ assert.equal(fakeSearch(v),fakeSearch(n)+3)
 assert.throws(()=>act(s,'reply.bert.invalid'))
 assert.throws(()=>act(taught,'reply.bert.winter'))
 assert.ok(legacy(finish(finish(q))).portraits.some(x=>x.id===18))
-const noYard=play({...simulate('Холодная','quick').run,turns:simulate('Холодная','quick').run.turns.slice(0,7)})
+const quick=simulate('Холодная','quick').run
+const noYard=play({...quick,turns:quick.turns.slice(0,7)})
 assert.throws(()=>act(noYard,'reply.bert.teach'),/учебный двор/)
 const test={...start,draft:['reply.bert.teach','tutor.12.2']}
 assert.deepEqual(play(parseRun(JSON.stringify(test))),q)

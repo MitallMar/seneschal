@@ -5,7 +5,7 @@ import { team } from '../sim/core'
 import { longRoute } from '../sim/maze'
 import { pending } from '../sim/stories'
 import { ui, s, run, routes, selected, dialog, app, hint, pop, file, top, openDialog, swap,
-  go, pickTeam, clear, rememberUI, createSeason, loadRun, getSlot, emptySlot, download, plan, undo, redo,
+  go, pickTeam, clear, rememberUI, createSeason, separateSlot, loadRun, getSlot, emptySlot, download, plan, undo, redo,
   nextTurn, notify, copySave, exportLegacy, type Screen, type Chapter, type Shelf } from './state'
 import { B, aside, modal, note } from './common'
 import { front, charter, guide, introduction, menu, overwrite, slotPane } from './front'
@@ -14,8 +14,14 @@ import { maze, atlasHelp, place, odds, tale, makeOrders } from './route'
 import { master, teamsPage, gate, invitations, hero, leaveCheck, peopleBook } from './people'
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
-import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
+import { calendar, meetingsPanel, report, reset, review, ending } from './time'
 import { personal, experience } from './master'
+import { revisit, confirmRetry } from './revisit'
+import { retryAt } from '../sim/revisit'
+import { samples, briefing, freshBrief } from './shorts'
+import { openStory } from '../sim/scenarios'
+import { actionName } from './action'
+import { city } from './city'
 import { neighbors } from './locals'
 import { finding } from './finds'
 import { destinationPage } from './routes'
@@ -42,10 +48,13 @@ function overlay(key:string){
   const [name,id,arg]=key.split('.'),n=Number(id)
   switch(name){
   case 'slots':return slotPane()
+  case 'shorts':return samples()
+  case 'brief':return briefing()
   case 'overwrite':return overwrite()
   case 'menu':return menu()
   case 'guide':return guide()
   case 'charter':return charter()
+  case 'city':return city()
   case 'intro':return introduction()
   case 'idle':return modal('Автозапись недоступна','Скачать перед выходом?',
     note('В этом окне браузер не сохраняет игру. Скачайте партию для продолжения.'),
@@ -60,6 +69,8 @@ function overlay(key:string){
   case 'receipts':return scaleSheet()
   case 'review':return review()
   case 'report':return report(n)
+  case 'past':return revisit(key.slice(5))
+  case 'retryAt':return confirmRetry(n)
   case 'fit':return fitting(n,arg?Number(arg):-1)
   case 'changes':return changesPane()
   case 'ending':return ending()
@@ -137,7 +148,7 @@ function render(){
 let message=''
 function completeStart(r:Run|null,id:number){
   clear()
-  if(r)loadRun(r,id)
+  if(r){loadRun(r,id);if(freshBrief())openDialog('brief')}
   else{
     createSeason(id)
     if(ui.welcome){ui.welcome=false;rememberUI();openDialog('intro')}
@@ -234,8 +245,16 @@ function doAction(key:string){
   case 'mode':ui.setup.mode=v as Start['mode'];break
   case 'origin':ui.setup.origin=v as Start['origin'];break
   case 'random':randomSeed();break
+  case 'past':swap('past.'+v);break
+  case 'forkFile':download(retryAt(run,n));message='Начало декады передано браузеру.';break
+  case 'fork':{
+    const old=ui.slot,id=separateSlot(retryAt(run,n))
+    message='Новая попытка · '+id+'. Итог сохранён в ячейке '+old+'.'
+    break
+  }
   case 'retry':
     ui.setup={...s.start};ui.startOver=true;ui.pendingImport=null;writeNew();break
+  case 'short':ui.pendingImport=openStory(n);ui.startOver=false;writeNew();break
   case 'new':
     if(!ui.setup.name||!ui.setup.seed)throw Error('Впишите имя старшины и название осени.')
     ui.startOver=true;ui.pendingImport=null;writeNew();break
@@ -400,6 +419,14 @@ document.addEventListener('click',e=>{
     const r=dialog.getBoundingClientRect()
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dispatch('close')
   }
+})
+dialog.addEventListener('change',e=>{
+  if(!(e.target instanceof HTMLSelectElement)||!top().startsWith('past.'))return
+  const story=e.target.dataset.story
+  if(!story)return
+  const pick=(key:string)=>Number(dialog.querySelector<HTMLSelectElement>('select[data-story="'+key+'"]')?.value)
+  dispatch('past:'+pick('day')+(story==='day'?'':'.'+pick('order')+(story==='order'?'':'.'+pick('choice'))))
+  dialog.querySelector<HTMLSelectElement>('select[data-story="'+story+'"]')?.focus({preventScroll:true})
 })
 dialog.addEventListener('cancel',e=>{e.preventDefault();dispatch('close')})
 document.addEventListener('keydown',e=>{

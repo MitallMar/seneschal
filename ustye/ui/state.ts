@@ -111,6 +111,13 @@ export function loadRun(source:Run,slot:number){
   pickTeam(0);refresh();go('town');save()
   if(s.end)openDialog('ending')
 }
+export function separateSlot(source:Run){
+  const id=emptySlot()
+  if(!ui.storage||!id||id===ui.slot||!getSlot(ui.slot))throw Error('Для новой попытки нужна свободная ячейка. Скачайте партию в файл.')
+  if(!write(slotKey(id),JSON.stringify(source)))throw Error('Не удалось сохранить отдельную попытку.')
+  loadRun(source,id)
+  return id
+}
 export function createSeason(slot:number){
   const setup:Start={...ui.setup}
   setup.name=labelSafe(setup.name)||defaults.name

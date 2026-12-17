@@ -2,6 +2,8 @@ import type { Start, Origin, Mode, Run } from '../sim/types'
 import { origins, starts } from '../sim/data'
 import { d10, mark, pressure, signed } from '../sim/core'
 import { play } from '../sim/game'
+import { storyName } from './shorts'
+import { rightsCard } from './city'
 import { logo } from './icons'
 import { ui, s, legacySlots, getSlot, emptySlot, slots, run } from './state'
 import { B, I, IB, esc, small, face, note, modal, optionsOf, bar, label, chip, h, aside, metric, split, more, words } from './common'
@@ -39,6 +41,7 @@ export function front(){
       <nav>
       ${slot?B('resume:'+ui.slot,`<span><b>${slot.turns.length===9?'Итоги осени':'Продолжить'}</b><small>${esc(slotText(slot))}</small></span>${I('arrow',22)}`,'btn primary large'):''}
       ${B('setup',slot?I('quill',19)+' Новая игра':'Начать осень '+I('arrow',22),slot?'front-link':'btn primary large')}
+      ${B('open:shorts',I('clock',19)+' Короткие партии','front-link')}
       ${B('open:slots',I('book',19)+' Сохранения','front-link')}
       ${B('open:guide',I('help',19)+' Как играть','front-link')}
       </nav>
@@ -61,7 +64,7 @@ export function slotPane(){
       const state=slot?play(slot):null
       return `<div class="slot row"><b class="slot-id">${id}</b>${slot&&state?`${face(slot.start.portrait)}
         <span class="grow"><b>${esc(slot.start.name)} · ${state.end?(state.end==='won'?'Дом сохранён':'Грамота отозвана'):d10(state.t)}</b>
-        ${here?chip('Здесь','ok'):''}<small>${subtitle(slot.start)}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
+        ${here?chip('Здесь','ok'):''}<small>${words([storyName(slot),subtitle(slot.start)])}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
         ${IB('download:'+id,'save','Скачать сохранение')}`:`<span class="grow">${slot===false?'Запись недоступна':'Свободно'}</span>`}
         ${selecting?B('choose:'+id,slot==null?'Записать':'Заменить','btn soft'):
           slot?B('resume:'+id,'Открыть','btn soft'):ui.page==='game'&&slot==null?B('copy:'+id,'Сделать копию','btn soft'):''}
@@ -111,7 +114,9 @@ export function charter(){
       [signed(s).length>0,'Свой или договорной отряд от двух человек',String(signed(s).length)]
     ].map(([ok,text,value])=>split(I(ok?'check':'target',17)+' '+text,'<b>'+value+'</b>',ok?'achieved':'')).join('')}</div>
     ${aside('Грамоту отзовут раньше, если долг выше '+rule.debt+', гильдия три декады подряд покрывает расходы или доверие гильдии либо владетеля опускается до нуля.','warn','caution')}
-    ${note('Дом можно удержать и без Белой двери. О будущем города судят ещё по тому, научились ли разные связки добывать камень на одной глубине.')}`,
+    ${h('Что останется жителям')}
+    ${rightsCard()}
+    ${note('Это отдельные результаты осени. Дом можно удержать и без Белой двери.')}`,
     returnBtn()+B('go:contracts','Подряды '+I('arrow'),'btn primary'),'medium')
 }
 export function guide(){

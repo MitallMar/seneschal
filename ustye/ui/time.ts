@@ -1,19 +1,16 @@
+import { shortStatus } from './shorts'
+import { rightsCard } from './city'
 import { messenger } from './finds'
 import { bidNotice } from './rival'
-import { plots } from '../sim/plots'
+import { actionName } from './action'
 import { fateOfStreet, landReminder } from './plot'
 import { residents } from '../sim/settlers'
 import { mayLeave } from './locals'
-import { artNames, dayName, freeDay } from '../sim/master'
-import { methods } from '../sim/crews'
-import type { Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
-import { folk, levels, modes, months, origins, policies, skills, talents } from '../sim/data'
-import { d10, meetLeft, meetings, plus, pressure, shortDate, signed, team } from '../sim/core'
-import { siteName } from '../sim/maze'
-import { places, wares } from '../sim/shops'
+import { freeDay } from '../sim/master'
+import { levels, modes, months } from '../sim/data'
+import { d10, meetLeft, meetings, plus, pressure, shortDate, signed } from '../sim/core'
 import { applyPlan } from '../sim/game'
-import { pending, mail } from '../sim/stories'
-import { requests } from '../sim/contracts'
+import { pending } from '../sim/stories'
 import { depth, totalGross } from '../sim/season'
 import { legacy } from '../sim/epilogue'
 import { rescuePower } from '../sim/travel'
@@ -39,53 +36,6 @@ export function calendar(){
       </article>`
     }).join('')+note('Девять равных декад по 10 дней. Итоги прошлых барок можно читать в любой момент.'),
     B('open:charter','К грамоте','link')+B('close','Закрыть','btn primary'),'medium')
-}
-export function actionName(state:State,cmd:string){
-  const [op,a,b,c]=cmd.split('.')
-  const shop=places[a as Site],title=shop?.n||'',d=folk(Number(a))?.n||''
-  const group=team(state,Number(a))?.name||''
-  switch(op){
-  case 'counter':return 'Подъёмные на зиму'
-  case 'reference':return 'Рекомендация соседям'
-  case 'plot':return 'Разметка · '+plots[a as Plot].title
-  case 'deed':return 'Расчёт с артелью'
-  case 'build':return 'Открытие · '+title
-  case 'refine':return 'Доводка · '+title
-  case 'fund':return 'Наставник · '+title
-  case 'path':return title+' · '+(state.street[a as Site].path==='none'?shop.branches:shop.mastery)[b==='one'?0:1][0]
-  case 'buy':return 'Купить · '+wares[a as Good].n
-  case 'equip':{
-    const x=state.kit.find(x=>x.id===Number(a))
-    return (x?wares[x.good].n:'Оснастка')+' → '+(b==='store'?'кладовая':team(state,Number(b)).name)
-  }
-  case 'armor':return (b==='new'?'Новые доспехи · ':'Починка · ')+d
-  case 'day':return artNames[a as Origin]+' · '+dayName(state,a as Origin,+b)
-  case 'study':return 'Школа · '+origins[a as Origin].name
-  case 'talent':return 'Приём · '+talents.find(x=>x.id===a)?.name
-  case 'invite':return 'Гонец за искателем · '+d
-  case 'hire':return 'Наём · '+d
-  case 'move':return d+' → '+(Number(b)<0?'резерв':team(state,Number(b)).name)
-  case 'form':return 'Новый отряд'
-  case 'method':return group+' · '+methods[b as Tactic].name
-  case 'lead':return group+' · ведёт '+folk(Number(b)).n
-  case 'fire':return 'Расторгнуть договор · '+d
-  case 'focus':case 'tutor':return d+' · '+(op==='focus'?'учить ':'урок · ')+skills[Number(b)]
-  case 'healer':return 'Лекарь · '+d
-  case 'keep':return 'Поддержка · '+d
-  case 'order':case 'offer':return words([group,modes[c as Order].name,!['train','rest'].includes(c)&&siteName(Number(b))])
-  case 'via':return group+' · смена подхода'
-  case 'backup':return group+' · запасной путь'
-  case 'sign':return 'Договор · '+group
-  case 'signal':return (Number(b)>=4?'Ответ гонцу · ':'Помощь · ')+group
-  case 'rescue':return 'Помощь · '+group
-  case 'survey':return 'Сверка · '+siteName(Number(a))
-  case 'weight':return 'Весы · '+policies[a as State['policy']].name
-  case 'agree':return 'Подряд · '+requests.find(x=>x.id===a)?.title
-  case 'reply':return mail.find(x=>x.id===a)?.list.find(x=>x.id===b)?.label||'Письмо'
-  case 'loan':return 'Аванс · '+a
-  case 'repay':return 'Возврат аванса'
-  default:return 'Распоряжение'
-  }
 }
 function actionList(){
   let current=base
@@ -153,7 +103,10 @@ export function report(t:number){
   if(!r)return calendar()
   const now=r.turn===s.t-1
   const lines=byTurn(t).filter(x=>!x.action?.startsWith('tale.'))
-  const important=lines.filter(x=>x.tone!=='note'||x.action==='letters')
+  const important=lines.filter(x=>x.tone!=='note'||x.action==='letters').sort((a,b)=>{
+    const score=(r:typeof a)=>r.tone==='down'?4:r.action==='city'?3:r.tone==='story'?2:r.action==='charter'?1:0
+    return score(b)-score(a)
+  })
   const upcoming=now&&!s.end?base.records.filter(x=>x.turn===s.t):[]
   const due=r.levy-(t?s.reports[t-1].levy:0)
   const tales=talesOf(t)
@@ -169,17 +122,20 @@ export function report(t:number){
     ${more('Все записи за декаду · '+lines.length,lines.map(eventRow).join(''))}
     ${more('Как сошлись деньги',transactionList(t))}
     ${!next&&now?note('Сейчас '+d10(s.t)+'. Новые письма · '+pending(s).length+'. Встречи восстановлены.'):''}`,
-    B('go:history','Летопись','link')+B(next?'open:ending':'close',next?'Судьба двора '+I('arrow',16):now?'К новой декаде '+I('next',16):'Закрыть','btn primary'),'medium')
+    B('open:past.'+t,I('book',15)+' Что, если бы…','link')+B(next?'open:ending':'close',next?'Судьба двора '+I('arrow',16):now?'К новой декаде '+I('next',16):'Закрыть','btn primary'),'medium')
 }
 export function ending(){
   const x=legacy(s)
   return modal(x.won?'Первая осень · Грамота в силе':'Уступка дороги · Грамота отозвана',x.won?'Ключ остаётся дома':'Двор забрал откупщик',
     `${art('keys','end-art '+(x.won?'keep-keys':'lose-keys'))}
       <p class="end-copy">${x.hearth}</p>
+      ${shortStatus()}
       ${aside('<b>'+s.reason+'</b><br>'+x.future,x.won?'teal':'warn',x.won?'flag':'scroll')}
       <div class="metrics tight">
         ${metric('Взнос',s.collected+' / '+s.quota)}${metric('Касса',s.cash)}${metric('Долг',s.debt)}
         ${metric('Отрядов по договору',x.reliable)}</div>
+      ${B('open:past.0',I('book',16)+' Разобрать решения и сыграть с другой декады','btn soft full')}
+      ${rightsCard()}
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>
       ${note(x.craft)}${fateOfStreet()}

@@ -152,6 +152,7 @@ export function parseRun(raw:string):Run{
     slices.reduce((a,b)=>a+b,0)===source.draft.length,'Неправильные группы распоряжений.')
   const clean:Run={version,start:{name,seed,origin,mode,portrait},turns:source.turns,draft:source.draft}
   if(slices)clean.draftSlices=slices
+  if(typeof source.story==='number'&&Number.isInteger(source.story)&&source.story>=0&&source.story<=3)clean.story=source.story
   play(clean)
   return clean
 }

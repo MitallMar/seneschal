@@ -1,25 +1,14 @@
-import type { State, Tale } from './types'
+import type { State } from './types'
 import { folk, levels } from './data'
 import { crews, has, onBooks, opened, person, signed, team } from './core'
 import { atlas } from './maze'
+import { roadClaims } from './city'
 import { completed } from './forecast'
 import { places } from './shops'
 
-function secondKeys(s:State){
-  // Separate crews must still be here and retain the majority who made the trip.
-  const stays=(x:Tale)=>{
-    const g=team(s,x.team)
-    return g&&!g.gone&&g.members.length>=2&&x.people.filter(id=>g.members.includes(id)).length>=Math.max(2,Math.ceil(x.people.length/2))
-  }
-  const eligible=s.tales.filter(x=>completed(x.result)&&atlas[x.route].tier>=4&&stays(x))
-    .sort((a,b)=>atlas[b.route].tier-atlas[a.route].tier||b.turn-a.turn)
-  for(const a of eligible){
-    const b=eligible.find(b=>a.team!==b.team&&a.route===b.route&&a.people.every(id=>!b.people.includes(id)))
-    if(b)return {a,b}
-  }
-}
 export function legacy(s:State){
-  const pair=secondKeys(s)
+  const {keys,proof}=roadClaims(s)
+  const pair=keys===2?{a:proof[0].x,b:proof[1].x}:null
   const won=s.end==='won'
   const alive=onBooks(s)
   const best=opened(s).sort((a,b)=>b.level-a.level||b.jobs-a.jobs)[0]
@@ -29,11 +18,10 @@ export function legacy(s:State){
   const reliable=signed(s)
   const deep=s.tales.filter(x=>x.route===7&&completed(x.result))
   const hero=alive.sort((a,b)=>b.highest-a.highest||b.tours-a.tours||b.level-a.level)[0]
-  const keys=pair?2:seasoned.length?1:0
   const road=pair?
     '«'+team(s,pair.a.team).name+'» и «'+team(s,pair.b.team).name+'» принесли товар из одного места — '+atlas[pair.a.route].name+
       '. У них разные люди и один проверенный путь. Утром у печи повесят две связки ключей.':
-    seasoned.length?'Дорогу вниз помнят. Но один и тот же промысел на IV ярусе или глубже ещё не освоили два независимых отряда. Смены к зиме нет.':
+    keys?'Дорогу вниз помнят. Но один и тот же промысел на IV ярусе или глубже ещё не освоили два независимых отряда. Смены к зиме нет.':
       'Ближние жилы кормят стан. Нынешние постояльцы пока не умеют регулярно возвращаться с IV яруса или глубже.'
   const hearth=won?
     pair?'Мать выкладывает на стол два новых ключа. «Большой оставь себе. Остальные раздай тем, кому завтра открывать».':
