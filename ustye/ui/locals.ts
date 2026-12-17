@@ -22,7 +22,7 @@ export function desire(p:Person){
       ${split(label(w.name),chip('Вклад · '+shortDate(p.stake.turn),'ok'))}
       ${note(w.line)}
       ${split(call,small('open:neighbors','Все вкладчики'))}
-      ${resident(p)?note('До решения об отъезде на декаду больше. Склонность к утайке ниже на 6 п.'+(p.id===2?' Пока Милен в стане и здоров, сила поиска +1.':'')):''}
+      ${p.status==='retired'?note('Остался жить в стане. Вклад учитывается у землемера.'):resident(p)?note('До решения об отъезде на декаду больше. Склонность к утайке ниже на 6 п.'+(p.id===2?' Пока Милен в стане и здоров, сила поиска +1.':'')):''}
     </article>`
   }
   return `<article class="local-goal">

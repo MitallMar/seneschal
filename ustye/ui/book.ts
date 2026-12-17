@@ -109,6 +109,7 @@ export function letter(id:string){
         }).join('')}</div>
         ${note('Если не отвечать до срока · '+fallback.label.toLowerCase()+'.')}`:
         old?aside('<b>'+d10(old.turn)+' · '+old.line+'</b><br>'+m.list.find(a=>a.id===old.option)!.impact,'teal','check'):note('Письмо уже не требует ответа.')}`,
+    (available&&id==='bert'?small('open:hero.18','Берт')+small('open:site.yard','Учебный двор'):'')+
     (available&&['milen','levy'].includes(id)?small('open:site.clinic','Смотреть лечебницу '+I('arrow',15)):'')+
     B('close',available?'Отложить':'Назад','btn soft'),'medium')
 }

@@ -1,6 +1,7 @@
 import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
+import { personalDay } from './master'
 import { newSeason } from './new'
 import { build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
 import { captain, commission, enlist, invite, form, heal, move, organize, promise, release, sign, tutor, riverParty } from './people'
@@ -49,6 +50,7 @@ function execute(s:State,cmd:Cmd){
   case 'buy':return buy(s,a as Good,owner(b))
   case 'equip':return kitTo(s,num(a),owner(b))
   case 'armor':return outfit(s,num(a),b==='new')
+  case 'day':return personalDay(s,a as Origin,num(b))
   case 'study':return study(s,a as Origin)
   case 'talent':{
     const talent=talents.find(x=>x.id===a)

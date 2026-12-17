@@ -68,7 +68,7 @@ export function monthly(s:State){
   const month=months[Math.floor(s.t/3)]
   if(s.t%3!==2)return ''
   if(s.collected>=mark(s)){
-    rep(s,'guild',7);rep(s,'lord',4);merit(s,4)
+    rep(s,'guild',7);rep(s,'lord',4);merit(s,4,'charter')
     if(s.t<8)cash(s,8,'grant','Премия за срок')
     book(s,'office','up',month+' · срок выдержан',s.t<8?'Гильдия прислала 8 монет. Доверие гильдии +7, владетеля +4.':'Доверие гильдии +7, владетеля +4.','charter')
     return 'yes'
@@ -95,7 +95,7 @@ export function close(s:State){
   cash(s,-base,'upkeep','Содержание стана')
   s.master.wages+=base
   s.master.done+=s.master.sessions
-  merit(s,1+s.master.sessions)
+  merit(s,1+s.master.sessions,'visit')
   const seal=monthly(s)
   credit(s)
   outcome(s)

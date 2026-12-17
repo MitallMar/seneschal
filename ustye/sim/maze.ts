@@ -126,7 +126,7 @@ export function reveal(s:State,id:number,why:string){
   if(!p||p.reveal)return
   p.reveal=true
   s.latest=id
-  merit(s,3)
+  merit(s,3,'road')
   book(s,'road','up','Новый ход · '+siteName(id),why+' '+atlas[id].text,pathLink(id))
 }
 export function annotate(s:State,id:number,who:string,secure=false){
@@ -137,7 +137,7 @@ export function annotate(s:State,id:number,who:string,secure=false){
   const was=p.permanent
   if(secure||p.reports>=2&&p.runs>0)p.permanent=true
   if(!was&&p.permanent){
-    merit(s,2)
+    merit(s,2,'road')
     book(s,'road','up',siteName(id)+' · чернила','Сюда можно вернуться по постоянному ориентиру. Сами подходы всё ещё меняются.',pathLink(id))
   }
 }
@@ -153,7 +153,7 @@ export function survey(s:State,id:number){
   stamp(s,'map'+id)
   annotate(s,id,'Хранитель карт')
   work(s,'office',2,cost)
-  merit(s,cost?1:0)
+  merit(s,cost?1:0,'road')
   book(s,'road','note',siteName(id)+' · свежие сведения','Проверили путь и сверили признаки сдвига. Можно точнее подготовиться.',pathLink(id))
 }
 export const deckFor = (id:number,w:string,charted:boolean,rush:boolean)=>{

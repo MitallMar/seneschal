@@ -66,7 +66,7 @@ export function work(s:State,id:Site,xp:number,value=0,visitors=1){
     if(w.level===5)w.xp=0
     w.promoted=s.t
     rep(s,'locals',1)
-    merit(s,2)
+    merit(s,2,'craft')
     const msg=soon(w)?'Хозяева ждут решения о специализации.':isMaker(id)?'Доступны вещи лучшего качества.':'Новое умение уже работает.'
     book(s,'town','up',places[id].n+' · ступень '+levels[w.level],msg,siteLink(id))
   }
@@ -85,7 +85,7 @@ export function build(s:State,id:Site,grant=0,personal=true){
   if(received)work(s,id,craftLesson*received,0,0)
   if(id==='lab'&&has(s,'request0')==='moss'&&has(s,'paid0')==='win')work(s,id,5,0,0)
   rep(s,'locals',4)
-  merit(s,3)
+  merit(s,3,'town')
   book(s,'town','up',n+' открывает двери',places[id].detail,siteLink(id))
 }
 export function fund(s:State,id:Site){
@@ -98,7 +98,7 @@ export function fund(s:State,id:Site){
   stamp(s,'boost'+id)
   w.helped++
   work(s,id,4,price,0)
-  merit(s,1)
+  merit(s,1,'craft')
   book(s,'town','up',places[id].n+' · занятие с мастером','Заведение получило 4 опыта.',siteLink(id))
 }
 export function specialize(s:State,id:Site,which:Choice){

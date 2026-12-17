@@ -52,6 +52,10 @@ export function legacy(s:State){
     (hero.highest?'На полях карты лежит отметка «'+levels[hero.highest]+'».':'Большого промысла пока не вышло.')+
     (hero.wait?' Зимовка ещё под вопросом.':'')})
   if(former.status==='hired'&&!former.debt)portraits.push({id:14,text:'Тихон разорвал расписку. В эту зиму он остаётся здесь по своей воле.'})
+  if(person(s,18).status==='retired')portraits.push({id:18,text:has(s,'bert')==='teach'?
+    'Латы Берта висят у двери учебного двора. Он всё ещё встаёт до света. Теперь ему к первому ученику.':
+    'У шахты дежурит Берт. Става вернула ему щит и велела пристроить у колодца вместо колокола.'})
+  else if(has(s,'bert')==='winter'&&person(s,18).status==='hired')portraits.push({id:18,text:'Берт вышел из последнего строя. «Става, ты помнишь наш уговор? С весны найдёшь другого». На этот раз она кивнула.'})
   const craft=places[best.id].n+' · '+levels[best.level]+'. Работ за сезон · '+best.jobs+'. '+
     (best.level>=4?'Хозяева сами берут учеников.':best.level>=2?'В следующий раз о вашем дворе спросят у мастеров.':'Ученикам ещё есть чему учиться.')
   return {won,keys,hearth,future,road,portraits,craft,elite:seasoned.length,working:working.length,reliable:reliable.length,

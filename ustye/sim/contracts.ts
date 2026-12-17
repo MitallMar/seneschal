@@ -76,7 +76,7 @@ export function collect(s:State){
     if(r.id==='village')rep(s,'locals',10)
     if(r.id==='teams')rep(s,'lord',8)
     if(r.id==='bed')rep(s,'locals',6)
-    merit(s,5)
+    merit(s,5,'pacts')
   }else{
     cash(s,-r.penalty,'contract','Неустойка · '+r.title)
     rep(s,'guild',-3)

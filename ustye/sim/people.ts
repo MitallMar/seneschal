@@ -4,7 +4,7 @@ import { landRank } from './plots'
 import { teamwork } from './links'
 import { improveCrew } from './crews'
 import { places } from './shops'
-import { activeFolk, book, cash, did, idle, lit, meeting, merit, mood, onBooks, party,
+import { activeFolk, book, cash, did, has, idle, lit, meeting, merit, mood, onBooks, party,
   peak, person, practice, remember, rep, requireThat, spec, spend, stamp, team, teamLink, workers } from './core'
 import { headcount, roomCount, shortage, work } from './town'
 
@@ -28,8 +28,9 @@ export function growPeople():Person[]{
 }
 export const nextRank = (p:Person)=>7+3*p.level
 export const lureLimit = (s:State)=>8+(peak(s,'bath',2)?2:0)
-export const lessonPrice = (s:State)=>lit(s,'yard')?3:7
-export const lessonGain = (s:State)=>4+lit(s,'yard')+(spec(s,'yard',2)?2:0)
+export const bertTeaches = (s:State)=>has(s,'bert')==='teach'&&!did(s,'bertLesson')
+export const lessonPrice = (s:State)=>bertTeaches(s)?0:lit(s,'yard')?3:7
+export const lessonGain = (s:State)=>4+lit(s,'yard')+(spec(s,'yard',2)?2:0)+(has(s,'bert')==='teach'?2:0)
 export function patience(s:State,p:Person){
   const help=[
     s.master.word>=2?'уговор старшины':'',spec(s,'homes',2)?'жилые дворы':'',
@@ -54,7 +55,7 @@ export function train(s:State,p:Person,xp:number,topic=''){
     remember(s,p,'Ступень '+p.level+'. '+line)
     if(!p.wait)p.grace=Math.max(p.grace,s.t)
     book(s,'people','up',folk(p.id).n+' · уровень '+p.level,line+'. Запросы к городу выросли.',memberLink(p.id))
-    merit(s,1)
+    merit(s,1,'train')
   }
 }
 export function options(s:State,p:Person){
@@ -115,7 +116,7 @@ export function enlist(s:State,id:number){
   p.status='camp'
   p.grace=s.t+1
   p.money+=Math.floor(hireCost(s,id)/2)
-  merit(s,2)
+  merit(s,2,'recruit')
   remember(s,p,'Подписан договор с новым двором.')
   book(s,'people','up',folk(id).n+' в резерве','Можно собрать новую связку или усилить действующую.',memberLink(id))
 }
@@ -180,7 +181,7 @@ export function sign(s:State,g:Team){
   g.repeat=true
   g.joined=s.t
   for(const p of workers(s,g)){p.grace=s.t+1;p.wait=0;mood(p,6)}
-  merit(s,4)
+  merit(s,4,'recruit')
   book(s,'people','up','«'+g.name+'» на договоре','Можно выбрать цель и дать снаряжение. Состав и предел риска остаются за старшим.',teamLink(g))
 }
 
@@ -210,15 +211,16 @@ export function tutor(s:State,id:number,axis:Axis){
   requireThat(p&&['camp','hired'].includes(p.status)&&(!g||idle(g))&&g?.type!=='free'&&!p.injured,'Для занятия нужен здоровый искатель на службе во дворе.')
   requireThat(!did(s,'teach'+id)&&p.level<8,'Повторное занятие сейчас не поможет.')
   requireThat([0,1,2].includes(axis),'Неизвестное занятие.')
-  meeting(s)
   const price=lessonPrice(s)
+  if(bertTeaches(s))stamp(s,'bertLesson')
+  else meeting(s)
   spend(s,price,'contract','Наставник · '+folk(id).n)
   stamp(s,'teach'+id)
   p.focus=axis
   const gain=lessonGain(s)+folk(id).grow
   train(s,p,gain,'Работа с наставником')
   work(s,'yard',3,price)
-  merit(s,1)
+  merit(s,1,'train')
   remember(s,p,'Показали, как отрабатывать навык «'+skills[axis]+'». Опыт +'+gain+'.')
 }
 export const healCost = (s:State,p:Person)=>Math.max(3,(p.injured?14:9)-2*lit(s,'clinic')-(peak(s,'clinic',2)?6:0))
@@ -237,7 +239,7 @@ export function heal(s:State,id:number){
   mood(p,10)
   remember(s,p,'Филиал оплатил лекаря.')
   work(s,'clinic',4,price)
-  merit(s,2)
+  merit(s,2,'help')
   rep(s,'free',2)
   book(s,'people','up',folk(id).n+' · помощь двора',p.injured?'Лечение ещё займёт время.':'Можно выходить.',memberLink(id))
 }
@@ -254,7 +256,7 @@ export function promise(s:State,id:number){
   p.grace=s.t+1
   mood(p,14)
   remember(s,p,'Вы выдали '+amount+' мон. под честное слово. Решение об отъезде отложено.')
-  merit(s,1)
+  merit(s,1,'help')
 }
 export function quitTeam(s:State,g:Team,why:string){
   if(g.gone)return
@@ -287,10 +289,10 @@ export function leave(s:State,p:Person,why:string,fate:'left'|'dead'|'retired'='
   }
   p.status=fate
   if(fate==='dead')s.deaths++
-  else s.exits++
+  else if(fate==='left')s.exits++
   remember(s,p,why)
-  rep(s,'free',fate==='dead'?-10:-2)
-  book(s,'people','down',folk(p.id).n+' · '+(fate==='dead'?'запись в книге павших':fate==='retired'?'на покое':'прощание'),why,memberLink(p.id))
+  rep(s,'free',fate==='retired'?3:fate==='dead'?-10:-2)
+  book(s,'people',fate==='retired'?'story':'down',folk(p.id).n+' · '+(fate==='dead'?'запись в книге павших':fate==='retired'?'на покое':'прощание'),why,memberLink(p.id))
 }
 export function release(s:State,id:number){
   const p=person(s,id)

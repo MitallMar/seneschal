@@ -1,10 +1,11 @@
 import type { State } from './types'
 import { book, cash, dice, freeCash, has, lit, meeting, meetLeft, merit, mood, party, person,
   remember, rep, requireThat, spend, stamp, timed } from './core'
-import { completed } from './forecast'
+import { completed, freePlans } from './forecast'
 import { give, work } from './town'
 import { reveal } from './maze'
 import { leave } from './people'
+import { aim } from './settlers'
 
 export interface Answer {
   id:string
@@ -30,6 +31,26 @@ const yes=()=>true
 function item(id:string,label:string,impact:string,cost:number,visit:boolean,apply:(s:State)=>void,
   lock?:(s:State)=>string):Answer{
   return {id,label,impact,cost,visit,apply,lock}
+}
+function canSettle(s:State,teach=false){
+  const g=party(s,18)
+  if(!g||g.members.length<3)return 'Става останется без напарника.'
+  if(g.agency)return 'Сначала нужно исполнить разовый уговор с «Совами».'
+  if(s.bid?.people.includes(18)&&!s.bid.result)return 'Сначала ответьте на предложение с востока.'
+  if(teach&&!lit(s,'yard'))return 'Откройте учебный двор.'
+  if(teach&&!person(s,18).stake)return 'Берт хочет сначала внести свои 12 монет. Откройте ему личное дело.'
+  return ''
+}
+function settle(s:State,teach:boolean){
+  const g=party(s,18)!
+  const why=teach?'«Научить нести щит можно, научить бросать труднее». Берт берёт учеников.':
+    '«По голосу отличу, под каким сводом кричит». Берт служит при поисковой артели.'
+  leave(s,person(s,18),why,'retired')
+  if(teach)work(s,'yard',4,0,0)
+  else work(s,'office',3)
+  rep(s,'locals',3)
+  if(g.type==='free')freePlans(s,g.id)
+  book(s,'people','story','Става проводила Берта','«Белые совы» продолжают втроём. Проверьте, как изменилась их подготовка.','team.'+g.id)
 }
 // The last response describes ordinary service if a letter reaches its deadline unanswered.
 // Declining a proposal never stalls the calendar.
@@ -126,6 +147,17 @@ export const mail:Letter[]=[
     item('equal','Договор на тех же правах','Решит по возвращении. Нужны постой II, настроение 45 и 5 монет на руках.',0,false,s=>{mood(person(s,14),4)}),
     item('free','Вернуть ему расписку','Останется при настроении от 65. При уходе замолвит слово за вас.',0,false,()=>{})
   ]},
+ {id:'bert',name:'Щит у порога',face:18,begin:5,due:7,from:'Берт и Става · Белые совы',
+  show:s=>{
+    const p=person(s,18),g=party(s,18)
+    return !!g&&!g.active&&!g.missing&&!p.injured&&aim(s,p).ready
+  },
+  text:'«Я обещал унести щит к зиме. А сегодня нёс и думал, кому он достанется». Става уже отмерила три равных куска верёвки вместо четырёх. «Велите куда его поставить, старшина. Либо до первых льдин ещё сходим вместе».',
+  list:[
+    item('teach','Повесить щит в учебном дворе','Берт покинет отряд. У двора +4 опыта. Личные уроки и общие упражнения дают ещё 2 опыта каждому. Первый личный урок за декаду без платы и встречи.',0,false,s=>settle(s,true),s=>canSettle(s,true)),
+    item('watch','Поставить Берта у подъёма','Берт покинет отряд и усилит поиск на 3. На новых дальних выходах с запасным путём +1 к защите. Гильдейский двор +3 опыта.',9,true,s=>settle(s,false),s=>canSettle(s)),
+    item('winter','Завершить осень со своими','Берт пока останется в строю. Положит щит после ледостава, если выдержит до зимы.',0,false,s=>{remember(s,person(s,18),'Обещал Ставе закончить осень вместе.')})
+  ]},
  {id:'winter',name:'Где переждать зиму',face:5,begin:6,due:7,from:'Список семей у паромщика',show:yes,
   text:'С другого берега просят прислать ответ до ледостава. Зимовка у переправы удержит людей. За это же серебро можно взять лишнего писаря на последние недели.',
   list:[
@@ -163,7 +195,7 @@ export function reply(s:State,id:string,option:string,auto=false){
   spend(s,a.cost,'help',m.name)
   a.apply(s)
   s.replies.push({id,turn:s.t,option,line:a.label})
-  if(a.visit)merit(s,2)
+  if(a.visit)merit(s,2,'letters')
   book(s,'office',auto?'note':'story',m.name+' · '+a.label,a.impact,'letters')
 }
 
@@ -222,7 +254,7 @@ export function reckon(s:State){
       book(s,'office','down','Не пришли камни','Возы ушли пустыми. Штраф 22 монеты. Доверие владетеля −14.','money')
     }
     if(s.t===5&&n===2){
-      rep(s,'lord',11);merit(s,3)
+      rep(s,'lord',11);merit(s,3,'letters')
       book(s,'office','up','Застава навьючила обоз','Вы держите слово. Доверие владетеля +11.','charter')
     }
   }
@@ -234,7 +266,7 @@ export function reckon(s:State){
     const p=person(s,2)
     if(p.tours>=2){
       work(s,'homes',6,7)
-      rep(s,'locals',8);merit(s,2)
+      rep(s,'locals',8);merit(s,2,'letters')
       book(s,'town','up','Плотник привёл семью','Милен ходил за своей долей, как условились. Жилые дворы +6 опыта.','site.homes')
     }else{
       rep(s,'locals',-9);mood(p,-15)
@@ -250,7 +282,7 @@ export function reckon(s:State){
     const stays=promise==='equal'?t.mood>=45&&lit(s,'inn')>=2&&t.money>=5:t.mood>=65
     if(stays){
       t.grace=9
-      rep(s,'free',5);merit(s,3)
+      rep(s,'free',5);merit(s,3,'letters')
       remember(s,t,'Свободен. Решил перезимовать в стане.')
       book(s,'people','up','Утром Тихон снова у весов','«Долгов нет. Выходит, теперь я сам привёл себя наниматься». Доверие искателей +5.','hero.14')
     }else{

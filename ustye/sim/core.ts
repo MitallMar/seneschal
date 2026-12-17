@@ -1,4 +1,4 @@
-import type { Coin, Entry, Origin, Person, Reputation, Site, State, Team, Three } from './types'
+import type { Coin, Entry, Origin, Person, ProgressSource, Reputation, Site, State, Team, Three } from './types'
 import { folk, months, origins, starts, turns } from './data'
 
 export const minmax = (x:number,lo:number,hi:number)=>Math.max(lo,Math.min(x,hi))
@@ -96,16 +96,19 @@ export function meeting(s:State){
   s.master.sessions++
 }
 export const xpNeed = (level:number)=>8+level*5
-export function merit(s:State,amount:number){
+export function merit(s:State,amount:number,from:ProgressSource){
   if(amount<=0)return
   const x=s.master
+  const line=x.history.find(a=>a.turn===s.t&&a.from===from)
+  if(line)line.value+=amount
+  else x.history.push({turn:s.t,from,value:amount})
   x.xp+=amount
   while(x.level<12&&x.xp>=xpNeed(x.level)){
     x.xp-=xpNeed(x.level)
     x.level++
     x.points++
     book(s,'office','up','Старшина · уровень '+x.level,
-      'Выберите, какое умение усилить.'+(x.level===3?' Теперь можно освоить и особый приём.':''),'master')
+      'Выберите, какое умение усилить.'+(x.level===3?' Теперь можно освоить и особый приём.':x.level===4?' Теперь раз в месяц вы можете лично взяться за работу.':''),'master')
   }
 }
 export function study(s:State,key:Origin){

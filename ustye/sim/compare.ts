@@ -1,6 +1,7 @@
 import type { State, Team, Cmd, Preview, Good } from './types'
 import { folk, levels } from './data'
 import { activeFolk, bench, did, freeCash, gear, idle, meetLeft, person, team, workers } from './core'
+import { freeDay } from './master'
 import { applyPlan } from './game'
 import { preview, quality } from './forecast'
 import { fresh } from './maze'
@@ -64,6 +65,12 @@ export function compare(s:State,choice:Team,takeOff=-1){
     }
   }
   const path=s.routes[choice.route]
+  if(freeDay(s)){
+    const per='Личный день месяца · '
+    test('crew','Дежурство у карты',per+'закрепить целевой участок',['day.ink.'+choice.route])
+    test('crew','Вечер за одним столом',per+'отдых и сыгранность',['day.word.'+id])
+    for(const x of picked)test('crew','Подгонка · '+wares[x.good].n,per+'качество и срок службы',['day.craft.'+x.id],x.good)
+  }
   if(!fresh(s,path))test('crew','Сверить лист','Записать свежие сведения.',['survey.'+choice.route])
   if(choice.type==='house'){
     for(const p of bench(s))if(!p.injured)test('crew','Позвать · '+folk(p.id).n,'Присоединится к отряду из резерва.',['move.'+p.id+'.'+id])

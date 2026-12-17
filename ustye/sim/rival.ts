@@ -65,7 +65,7 @@ function renew(s:State,b:Bid,signed:boolean){
     mood(p,signed?12:8)
   }
   rep(s,'free',signed?3:6)
-  merit(s,signed?2:4)
+  merit(s,signed?2:4,'recruit')
 }
 export function negotiate(s:State,letter:boolean){
   const b=s.bid
@@ -77,7 +77,7 @@ export function negotiate(s:State,letter:boolean){
     leave(s,p,together?'Старшая увела своих по вашему письму на восток.':'С рекомендательным письмом я отправляюсь на восток.')
     cash(s,referral,'contract','За подготовку · '+folk(b.id).n)
     rep(s,'free',together?11:10)
-    merit(s,2)
+    merit(s,2,'recruit')
     conclude(s,b,'recommend','по вашему письму',
       (together?'Отряд ушёл целиком. ':'Место в связке свободно. ')+'Соседи заплатили за подготовку '+referral+' мон. Доверие искателей в итоге +8. Можно пригласить ещё одного специалиста.')
   }else{

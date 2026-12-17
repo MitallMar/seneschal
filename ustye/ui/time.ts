@@ -4,6 +4,7 @@ import { plots } from '../sim/plots'
 import { fateOfStreet, landReminder } from './plot'
 import { residents } from '../sim/settlers'
 import { mayLeave } from './locals'
+import { artNames, dayName, freeDay } from '../sim/master'
 import { methods } from '../sim/crews'
 import type { Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
 import { folk, levels, modes, months, origins, policies, skills, talents } from '../sim/data'
@@ -29,7 +30,7 @@ export function calendar(){
       const t=i*3,now=s.t>=t&&s.t<t+3&&!s.end
       return `<article class="cal ${now?'present':''}">
         ${split('<h3>'+m+'</h3>',chip('План · '+rule.marks[i],now?'ok':''))}
-        ${note(['Примите первых людей и выберите промысел.','Военный сбор. Следите за обещаниями и переменой ходов.','Холод прибавит 3 монеты к содержанию. На дальний спуск уходите до последней декады.'][i])}
+        ${note(['Примите первых людей и выберите промысел.','Военный сбор. Следите за обещаниями и переменой ходов.','Зимний подвоз обойдётся в 2–9 монет за декаду, в зависимости от доверия владетеля. На дальний спуск уходите до последней декады.'][i])}
         <div class="days">${[t,t+1,t+2].map(n=>{
           const r=s.reports[n]
           const title=`<b>${d10(n)}</b><small>${r?'Взнос '+r.levy+' · касса '+r.cash:s.t===n&&!s.end?'Сейчас':n===8?'Последняя барка':n%3===2?'Сверка плана':n%3===1?'Последний подряд':'Новый месяц'}</small>`
@@ -58,6 +59,7 @@ export function actionName(state:State,cmd:string){
     return (x?wares[x.good].n:'Оснастка')+' → '+(b==='store'?'кладовая':team(state,Number(b)).name)
   }
   case 'armor':return (b==='new'?'Новые доспехи · ':'Починка · ')+d
+  case 'day':return artNames[a as Origin]+' · '+dayName(state,a as Origin,+b)
   case 'study':return 'Школа · '+origins[a as Origin].name
   case 'talent':return 'Приём · '+talents.find(x=>x.id===a)?.name
   case 'invite':return 'Гонец за искателем · '+d
@@ -137,8 +139,9 @@ export function review(){
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>
       <small>${m.list.at(-1)!.label}. ${m.list.at(-1)!.impact}</small></span>${I('chevron',15)}`,'rowbtn urgent')).join(''):''}
     ${!signed(s).length?aside('К зиме нужен хотя бы один договорной или свой отряд от двух человек.','warn','caution'):''}
-    ${skillsAvailable()||schoolCount()||meetLeft(s)?`<div class="row wraps reminders">
+    ${skillsAvailable()||schoolCount()||meetLeft(s)||freeDay(s)?`<div class="row wraps reminders">
       ${skillsAvailable()?small('open:master','Умения · '+skillsAvailable()):''}
+      ${freeDay(s)?small('open:personal',s.t%3===2?'Последний личный день месяца':'Личное участие'):''}
       ${schoolCount()?small('go:sites','Специализации · '+schoolCount()):''}
       ${meetLeft(s)?small('open:meetings','Свободные встречи · '+meetLeft(s)):''}</div>`:''}
     ${more('Распоряжения · '+run.draft.length,actionList())}

@@ -15,6 +15,7 @@ import { master, teamsPage, gate, invitations, hero, leaveCheck, peopleBook } fr
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
+import { personal, experience } from './master'
 import { neighbors } from './locals'
 import { finding } from './finds'
 import { destinationPage } from './routes'
@@ -50,6 +51,8 @@ function overlay(key:string){
     note('В этом окне браузер не сохраняет игру. Скачайте партию для продолжения.'),
     B('forceTitle','Выйти','btn soft')+B('download','Скачать партию','btn primary'))
   case 'master':return master()
+  case 'experience':return experience()
+  case 'personal':return personal(id)
   case 'calendar':return calendar()
   case 'meetings':return meetingsPanel()
   case 'reset':return reset()
@@ -172,6 +175,7 @@ function mutate(cmd:string){
   message=actionName(prior,cmd)
   if(op==='reply'){
     ui.modals.pop()
+    if(a==='bert'&&selected()?.type==='free')pickTeam()
     const l=s.replies.at(-1)!
     message='Решение записано · '+l.line
   }else if(op==='form'){
@@ -322,6 +326,7 @@ function doAction(key:string){
     openTeam(pick.g.id)
     break
   }
+  case 'art':swap('personal.'+v);break
   case 'change':swap('fit.'+v);break
   case 'fit':{
     const [id,drop,index]=v.split('.').map(Number)

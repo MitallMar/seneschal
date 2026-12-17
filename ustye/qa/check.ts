@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { State } from '../sim/types'
 import { act, applyPlan, finish, parseRun, play } from '../sim/game'
-import { crews, deposit, person, pressure, sum, team } from '../sim/core'
+import { crews, deposit, person, pressure, sum, team, xpNeed } from '../sim/core'
 import { defaults, newSeason } from '../sim/new'
 import { siteName, junction, survey } from '../sim/maze'
 import { preview, actual, demandAt } from '../sim/forecast'
@@ -21,6 +21,10 @@ export function invariant(s:State){
   assert.ok(money.every(x=>Number.isSafeInteger(x.amount)&&x.gross%50===0&&x.gross>=0))
   assert.ok(s.debt>=0&&s.t<=9&&s.t>=0&&s.master.points>=0)
   assert.equal(s.t,s.reports.length)
+  const m=s.master
+  assert.equal(m.points+m.ink+m.word+m.craft,m.level)
+  assert.equal(sum(m.history.map(x=>x.value)),m.xp+sum(Array.from({length:m.level-1},(_,i)=>xpNeed(i+1))))
+  assert.equal(m.days.length,new Set(m.days.map(x=>Math.floor(x.turn/3))).size)
   if(s.end==='won')assert.ok(s.t===9&&s.collected>=s.quota&&!s.debt)
   const ids=crews(s).flatMap(g=>g.members)
   assert.equal(new Set(ids).size,ids.length,'duplicate person')

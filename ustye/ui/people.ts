@@ -3,14 +3,16 @@ import { folk, levels, modes, origins, skills, status, talents, tenure } from '.
 import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
-import { byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
+import { bertTeaches, byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
 import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options, patience } from '../sim/people'
 import { headcount, maintenance, repairing, roomCount, smithGrade, upgradePrice, vacancy } from '../sim/town'
+import { pending } from '../sim/stories'
 import { places } from '../sim/shops'
 import { siteName } from '../sim/maze'
 import { ui, s, selected } from './state'
 import { aidChoices, chancePanel, contract, rescuePanel } from './route'
 import { comparePerson } from './fitting'
+import { personalKey } from './master'
 import { desire } from './locals'
 import { joinWarning, schoolRow, tiesPanel } from './training'
 import { kitPanel } from './store'
@@ -171,7 +173,7 @@ function training(p:Person,assigned:boolean,inHouse:boolean){
     ${!capped?note('С ростом уровня +1 к выбранному навыку. На чётных ступенях +1 к силе. '+(assigned&&inHouse?'Нажмите на навык, чтобы сменить обучение.':'')):''}
     ${!capped&&assigned&&!p.injured&&party(s,p.id)?.type!=='free'?
       split('<small>Личный урок · +'+bonus+' опыта</small>',did(s,'teach'+p.id)?chip('Урок прошёл','ok'):
-        C('tutor.'+p.id+'.'+p.focus,'Наставник '+cost(lessonPrice(s),true),'btn soft sm','За одну встречу. '+skills[p.focus]+' · +'+bonus+' опыта.'),'lesson'):''}`
+        C('tutor.'+p.id+'.'+p.focus,bertTeaches(s)?'Урок Берта · бесплатно':'Наставник '+cost(lessonPrice(s),true),'btn soft sm',(bertTeaches(s)?'Без встречи. ':'За одну встречу. ')+skills[p.focus]+' · +'+bonus+' опыта.'),'lesson'):''}`
 }
 function equipment(p:Person,available:boolean){
   const issue=vacancy(s,'forge')<1?'Заказы кузни заняты.':''
@@ -216,7 +218,8 @@ export function hero(id:number){
       ${metric('В кошельке',p.money,'Личный кошелёк на сегодня')}
       ${metric('Настроение',p.mood+'%','При настроении ниже 26 страдают путь и вынос.')}
       ${metric('Выходов',p.tours)}${metric('Глубина',levels[p.highest])}</div>
-    ${comparePerson(p.id)}
+    ${p.status==='retired'?aside(has(s,'bert')==='teach'?'Учит искателей. Первый личный урок за декаду без платы и встречи. Опыт занятия +2.':'Служит у подъёма. Поиск +3, защита с запасным путём +1.','teal','xp'):comparePerson(p.id)}
+    ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Берту','btn teal sm'):''}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}
     ${p.injured?aside('На лечении ещё до '+p.injured+' дек. Остальные могут пойти без этого человека.','warn','aid'):''}
@@ -252,7 +255,7 @@ export function master(){
       ${bar(m.xp,xpNeed(m.level),'gold')}
       ${note(m.xp+' / '+xpNeed(m.level)+' опыта · встреч за осень '+(m.done+(s.end?0:m.sessions)))}
     </div></div>
-    ${aside('Опыт дают выходы, найм, новые ходы, задания, личные встречи и рост заведений. За уровень вы получаете одно очко.','teal','xp')}
+    ${personalKey()}
     ${(Object.keys(origins) as Origin[]).map(k=>{
       const o=origins[k],n=m[k]
       return `<article class="school">

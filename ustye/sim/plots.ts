@@ -69,7 +69,7 @@ export function reservePlot(s:State,k:Plot){
   meeting(s)
   spend(s,advance,'grant','Разметка · '+plots[k].title)
   s.deed={plot:k,ordered:s.t,paid:-1,opening:-1,unlocked:0,cost:advance,xp:0,jobs:0}
-  merit(s,3)
+  merit(s,3,'town')
   book(s,'town','story',plots[k].title+' · межевые колья','Отвод записан за двором. Остаток за работу надо внести до закрытия 10 ноября.','plot')
 }
 export function paymentProblem(s:State){
@@ -106,7 +106,7 @@ export function openPlot(s:State){
   const d=s.deed
   if(!d||d.paid<0||d.opening>=0||s.t<6)return
   d.opening=s.t
-  merit(s,5)
+  merit(s,5,'town')
   rep(s,'locals',6)
   book(s,'town','story',plots[d.plot].title+' · открытие',plots[d.plot].effect[0]+' Содержание +3 за декаду.','plot')
   return d.plot
@@ -123,7 +123,7 @@ export function usePlot(s:State,stays:number){
   const level=landGrade(d.xp)
   if(before!==level){
     book(s,'town','up',plots[d.plot].title+' · ступень '+levels[level],plots[d.plot].effect[level-1],'plot')
-    merit(s,2)
+    merit(s,2,'town')
   }
 }
 export function townOutcome(s:State){

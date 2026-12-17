@@ -18,7 +18,7 @@ function compareLine(before:Preview,x:PlanOption,index:number,id:number,drop:num
   const v=x.view
   const p=before.stop
   const trend=v.stop?'':p?'gain':v.clear>before.clear||v.injured<before.injured?'gain':v.clear<before.clear?'decline':''
-  const value=words([x.visit>0&&I('quill',14)+' '+x.visit,x.fee&&x.fee+' мон.'||''])||'Без платы'
+  const value=x.commands[0].startsWith('day.')?'Личный день':words([x.visit>0&&I('quill',14)+' '+x.visit,x.fee&&x.fee+' мон.'||''])||'Без платы'
   return B('fit:'+id+'.'+drop+'.'+index,
     `<div class="change-desc">
        ${x.item?item(x.item,34):I(x.group==='aid'?'aid':'group',22)}

@@ -1,6 +1,6 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
 import { axes, folk, risks, turns } from './data'
-import { add3, book, cash, crews, d10, dice, did, effect, freeCash, lit, meeting, merit, minmax,
+import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit, minmax,
   mood, peak, person, pressure, remember, rep, requireThat, spec, spend, stamp, sum, teamLink, party } from './core'
 import { batchFees, receipt } from './receipt'
 import { actual, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
@@ -37,7 +37,7 @@ export function signal(s:State,g:Team,index:number){
     else requireThat(changed.risk<=Math.max(prior.risk,10)&&changed.injured<=Math.max(prior.injured,20),'По договору могут принять риск травмы до 20%, пропажи до 10%.')
   }
   work(s,'office',2)
-  merit(s,1)
+  merit(s,1,'help')
   book(s,'road','up','Помощь доставят на обратном пути',g.name+' · '+action+'.',teamLink(g))
 }
 export function rescuePower(s:State,g:Team){
@@ -47,7 +47,7 @@ export function rescuePower(s:State,g:Team){
   const need=4+a.tier+pressure(s).loss
   const helper=person(s,2),squad=party(s,2)
   const lantern=helper.stake&&['hired','camp'].includes(helper.status)&&!helper.injured&&!squad?.active&&!squad?.missing?1:0
-  const base=2+lantern+ferryman(s)+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
+  const base=2+lantern+ferryman(s)+(has(s,'bert')==='watch'?3:0)+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
     Number(s.master.ink>=3)*2+Number(lit(s,'clinic')>=1)+effect(s,'search')
   const value=base+r.extra
   return {base,need,value,deficit:need-value}
@@ -96,7 +96,7 @@ export function bringBack(s:State,g:Team,x=rescuePower(s,g)){
     remember(s,p,msg)
     book(s,'road',x.deficit>0?'down':'up',names+' на крыльце',msg,teamLink(g))
     rep(s,'free',x.deficit>0?-3:5)
-    merit(s,x.deficit>0?1:3)
+    merit(s,x.deficit>0?1:3,'help')
     work(s,'clinic',3,2)
   }
 }
@@ -214,7 +214,7 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
     g.progress=Math.max(g.progress,a.tier)
     if(!g.visits.includes(j.route))g.visits.push(j.route)
     rep(s,'free',a.tier>=4?2:1)
-    merit(s,a.tier>=4?3:2)
+    merit(s,a.tier>=4?3:2,'success')
   }else{
     g.failures++
     if(rough)rep(s,'free',-3)
@@ -297,7 +297,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   const progress=fieldwork(s,g,j,result,p)
   const found=delivered(s,j,result)
   if(found?.success){
-    merit(s,3)
+    merit(s,3,'gear')
     const shop=finds[found.find].workshop
     if(shop&&found.reply===5)work(s,shop,craftLesson)
   }

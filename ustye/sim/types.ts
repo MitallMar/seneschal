@@ -28,7 +28,10 @@ export interface Run {
   draft: Cmd[]
   draftSlices?: number[]
 }
+export type ProgressSource='visit'|'recruit'|'train'|'road'|'gear'|'success'|'craft'|'town'|'help'|'letters'|'charter'|'pacts'
 export interface Master {
+  history:{turn:number;from:ProgressSource;value:number}[]
+  days:{turn:number;art:Origin;who:number;name:string;text:string}[]
   level: number
   xp: number
   points: number

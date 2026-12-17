@@ -124,7 +124,10 @@ export function makeJob(s:State,g:Team,others=0):Journey{
     give('Известный проход · '+atlas[via.id].name,Math.min(via.bonus,1),0,Number(via.bonus>=2))
     if(via.turns&&!g.backup)demand.push({why:'Перемычка закроется на выходе',add:[1,0,2]})
   }
-  if(g.backup&&a.tier>=5&&g.type!=='free')give('Запасной путь',0,0,1)
+  if(g.backup&&a.tier>=5&&g.type!=='free'){
+    give('Запасной путь',0,0,1)
+    if(has(s,'bert')==='watch')give('Берт готовит отход',0,1,0)
+  }
   const due=s.t+waitTime(n)-1
   const changing=due>s.t&&canMove(s,path,due)
   const tower=landRank(s,'tower')
