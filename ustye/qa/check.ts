@@ -97,7 +97,7 @@ function examples(){
   assert.throws(()=>applyPlan(s,['build.lab','build.loom','build.bath']))
   assert.deepEqual(copy,s)
   const shy=act(s,'order.0.3.work')
-  assert.match(preview(shy,shy.teams[0]).stop,/путь/)
+  assert.match(preview(shy,shy.teams[0]).stop,/путь/i)
   const ready=act(shy,'equip.3.0')
   assert.equal(preview(ready,ready.teams[0]).stop,'')
   const shop=act(s,'buy.iron.0')

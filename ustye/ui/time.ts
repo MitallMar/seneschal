@@ -12,6 +12,7 @@ import { rescuePower } from '../sim/travel'
 import { s, run, routes, figures, base } from './state'
 import { B, I, art, aside, chip, count, empty, expected, face, h, metric,
   modal, more, note, pct, schoolCount, skillsAvailable, small, split, sub, tally, words } from './common'
+import { undecided } from './compare'
 import { byTurn, eventRow, forecasts, obligations, talesOf, transactionList } from './book'
 
 export function calendar(){
@@ -86,6 +87,7 @@ export function meetingsPanel(){
     ${note('Встреча нужна для найма, части переговоров, наставника, открытия заведения и срочной помощи. Печать, покупка вещей, расстановка людей и выбор навыков её не занимают.')}
     <div class="menu-grid">${B('go:letters','Письма','btn soft') }${B('go:contracts','Подряды','btn soft')}
     ${B('open:gate','Найм','btn soft')}${B('go:sites','Заведения','btn soft')}</div>
+    ${small('open:changes','Как изменился план '+I('arrow',15))}
     ${h('Распоряжения',count(run.draft.length))}${actionList()}`,
     (run.draft.length?B('open:reset','Снять всё','link negative')+B('undo',I('undo',16)+' Отменить последнее','btn soft'):B('dismiss','К делам','btn primary')),'medium')
 }
@@ -99,7 +101,8 @@ export function review(){
   const blocked=figures.free<0
   return modal('Перед печатью · '+(s.t+1)+' из 9',d10(s.t),
     `${s.t===8?aside('Последняя барка. После расчёта спишут долг и проверят условия грамоты. Каждый пропавший отряд потребует зимнего поиска за 18 монет сверх первого взноса.','warn','snow'):''}
-    ${forecasts()}
+    ${undecided()}${forecasts()}
+    ${run.draft.length?small('open:changes','Сравнить с началом декады '+I('arrow',15)):''}
     ${blocked?aside('На припасы не хватает '+-figures.free+' монет. '+small('go:money','К авансам и весам'),'warn','coin'):''}
     ${obligations()}
     ${h('Что делают отряды',small('go:teams','Изменить'))}
@@ -152,7 +155,7 @@ export function report(t:number){
 export function ending(){
   const x=legacy(s)
   return modal(x.won?'Первая осень · Грамота в силе':'Уступка дороги · Грамота отозвана',x.won?'Ключ остаётся дома':'Двор забрал откупщик',
-    `${art(x.won?'02-dvor':'01-dvor','end-art')}
+    `${art('keys','end-art '+(x.won?'keep-keys':'lose-keys'))}
       <p class="end-copy">${x.hearth}</p>
       ${aside('<b>'+s.reason+'</b><br>'+x.future,x.won?'teal':'warn',x.won?'flag':'scroll')}
       <div class="metrics tight">

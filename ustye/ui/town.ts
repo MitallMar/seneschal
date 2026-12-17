@@ -1,7 +1,7 @@
 import type { Site, Work } from '../sim/types'
 import { levels, parts, stages, folk } from '../sim/data'
 import { crews, d10, deposit, did, mark, meetLeft, meetings, month, onBooks, opened, shortDate, xpNeed } from '../sim/core'
-import { places, sell, sites, wares, xpWork } from '../sim/shops'
+import { craftSign, places, sell, sites, wares, xpWork } from '../sim/shops'
 import { batch, boostPrice, buildPrice, cap, headcount, isMaker, refinery, roomCount, shortage, smithGrade,
   soon, supply, townSize, upkeep, vacancy } from '../sim/town'
 import { pending } from '../sim/stories'
@@ -32,6 +32,7 @@ export function header(){
     ${B('open:meetings',I('quill',22)+`<span><small>Встречи</small><strong>${over?'—':meetLeft(s)} <em>/ ${meetings(s)}</em></strong></span>`,'visits','Личные встречи обновляются через 10 дней')}
     ${B('go:repute',I('rep',23)+`<span><small>Искатели</small><strong>${s.trust.free}</strong></span>`,'honor','Репутация у искателей, жителей, гильдии и владетеля')}
     <div class="time-controls">
+      ${!over&&ui.redo.length?IB('redo','undo','Вернуть распоряжение · Y','redo'):''}
       ${!over?IB('undo','undo','Отменить последнее распоряжение · Z',run.draft.length?'':'dim'):''}
       ${B(over?'open:ending':'review',over?'Итоги '+I('scroll',19):'Прожить 10 дней '+I('next',18),'btn primary'+(blocked?' flagged':''),over?'Судьба двора':'Сначала сверить распоряжения · Пробел')}
     </div></div></section>`
@@ -55,9 +56,10 @@ function pin(id:Site){
     title+' · '+(soon(w)?'Выберите дело мастера':p.detail),`style="left:${x}%;top:${y}%" aria-label="${title}"`)
 }
 export function painting(pins:boolean){
+  const frost=s.t>=6&&(!s.end||s.t>6)
   return `<div class="painting${ui.tags?'':' unmarked'}">
-    ${art('04-stan','scene','Вид на стан и вход в лабиринт у брода')}
-    ${sites.filter(activeLayer).map(id=>`<div class="art scene" style="background-image:var(--a-stan-built);clip-path:${zones[id]}"></div>`).join('')}
+    ${art(frost?'frost':'04-stan','scene','Вид на стан и вход в лабиринт у брода')}
+    ${sites.filter(activeLayer).map(id=>`<div class="art scene" style="background-image:var(--a-${frost?'frost-built':'stan-built'});clip-path:${zones[id]}"></div>`).join('')}
     ${pins?`<div class="map-tools">${IB('tags',ui.tags?'eye':'hidden',ui.tags?'Скрыть названия':'Показать названия')}
     ${IB('open:land','window','Рассмотреть панораму')}</div>
     ${sites.map(pin).join('')}
@@ -169,6 +171,7 @@ function shopAction(id:Site){
       return `<div class="row shop-product">${item(k,42)}<span class="grow"><b>${wares[k].n}</b> ${rnk(a.quality)}<small>${a.max} вых. · ${wares[k].detail}</small></span>
         ${C('buy.'+k+'.store','На склад '+cost(a.price),'btn soft sm','Заказать в кладовую',a.reason)}</div>`
     }).join('')}
+    ${more('Свойства вещей III и V ступеней',goods.map(k=>note('<b>'+craftSign[k].label+' · '+wares[k].n+'.</b> '+craftSign[k].why+' На III ступени +1, на V +2 к профильному качеству.')).join(''))}
     ${id==='forge'?note('Личные комплекты до '+levels[smithGrade(s)]+' ступени. Заказы на ремонт и подгонку принимают в карточке человека.'):''}
     ${x?`<div class="process">
     ${split('<b>Доводка · '+x.label+'</b>',C('refine.'+id,x.active?'Включена '+I('check',16):'Включить','btn sm '+(x.active?'teal':'soft')))}

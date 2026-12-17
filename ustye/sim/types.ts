@@ -24,6 +24,7 @@ export interface Run {
   start: Start
   turns: Cmd[][]
   draft: Cmd[]
+  draftSlices?: number[]
 }
 export interface Master {
   level: number
@@ -138,6 +139,8 @@ export interface Path {
   shifted: number
 }
 export interface Line {
+  item?: Good
+  aid?: boolean
   why: string
   add: Three
 }
@@ -159,6 +162,7 @@ export interface Journey {
   caution: number
   detail: string
   supply: Good[]
+  materials: Partial<Record<Good,number>>
   method: string
   aid: number
   via: number
@@ -178,6 +182,7 @@ export interface Danger {
   clue: string
 }
 export interface Trial {
+  boosts: Line[]
   kind: Kind
   danger: Danger
   climate: string
@@ -203,7 +208,15 @@ export interface Preview {
   pressure: number
   rivals: string[]
 }
+export interface Influence {
+  factor:string
+  add:Three
+  kind:Kind
+  amount:number
+  benefit:number
+}
 export interface Tale {
+  reasons: Influence[]
   team: number
   turn: number
   route: number

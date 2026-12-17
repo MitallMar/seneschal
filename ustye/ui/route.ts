@@ -3,6 +3,7 @@ import { axes, folk, levels, modes, risks, tenure } from '../sim/data'
 import { activeFolk, add3, crews, d10, did, gear, names, peak, plus, shortDate, team } from '../sim/core'
 import { atlas, fresh, junction, longRoute, news, siteName, surveyFee, tideText, validity, weather } from '../sim/maze'
 import { demandAt, leakRisk, outsideDemand, preview, seasonSigns } from '../sim/forecast'
+import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
 import { rescuePower } from '../sim/travel'
 import { s, ui, selected } from './state'
@@ -19,6 +20,12 @@ const ground=(order:Order)=>order==='train'||order==='rest'
 export function proposed(g:Team){
   if(g.active||g.missing)return g
   return {...g,route:ui.route,order:ui.mode,via:ui.via,backup:longRoute(ui.route)&&ui.spare&&g.type!=='free'}
+}
+export function draftPending(){
+  const g=selected()
+  if(!g||g.active||g.agency||g.missing||s.end)return false
+  return ui.route!==g.route||ui.mode!==g.order||ui.via!==g.via||
+    longRoute(ui.route)&&g.type!=='free'&&ui.spare!==g.backup
 }
 export function makeOrders(g:Team){
   const n=proposed(g)
@@ -100,7 +107,8 @@ export function contract(g:Team){
   const reason=terms(s,g).join(' · ')
   return `<div class="free-conditions">
     ${sub('Сезонный договор',C('sign.'+g.id,'Подписать '+cost(contractFee(s,g),true),'btn sm soft','Выбор цели и снабжения. Состав сохраняется.',reason))}
-    ${note(reason||'Можно назначать цель и выдавать снаряжение. Состав и предел риска оставляют за собой.')}</div>`
+    ${note(reason||'Можно назначать цель и выдавать снаряжение. Состав и предел риска оставляют за собой.')}
+    ${!reason&&g.agency?note('При подписании вернут разовую премию · '+g.agency+' мон.') : ''}</div>`
 }
 function viaSelect(g:Team){
   const roads=junction(s,ui.route,activeFolk(s,g).length)
@@ -114,6 +122,7 @@ export function aidChoices(g:Team){
   if(!j)return ''
   const shift=s.routes[j.route].weather!==j.savedWeather
   return `${shift?aside('<b>Пока они были внизу</b><br>'+weather[j.savedWeather].name+' → '+s.routes[j.route].sign+'. '+weather[s.routes[j.route].weather].detail,'warn','wave'):''}
+  ${!j.aid?B('open:fit.'+g.id,I('target',16)+' Сравнить помощь','btn soft full'):''}
   ${j.aid?aside('Помощь уже в пути. Результат включён в расчёт.','teal','check'):
     `${sub('Гонец к обратному ходу',chip('Один выбор'))}<div class="aid-grid">
       ${['Лист · путь +2','Печать · защита +2','Трос · вынос +'+(s.master.ink>=3?4:2),'Чистильщики'].map((name,i)=>
@@ -174,13 +183,13 @@ function routePanel(g:Team){
       ${v.rivals.length?note('Спор за жилу · '+v.rivals.join(', ')+'. Добычи станет меньше.'):''}
       ${split('Ждём '+shortDate(j.due),'Припасы '+cost(j.fee))}
       ${!free?split('<span class="row">'+(gear(s,g).map(x=>item(x.good,24)).join('')||I('bag',18))+' '+gear(s,g).length+' / 3</span>',
-        small('stock:'+g.id,'Снарядить '+I('arrow',14))):note('Вольные решают сами. Премию вернут при отказе у входа.')}</div>`:''}
+        small('open:fit.'+g.id,I('target',16)+' Сравнить подготовку')):note('Вольные решают сами. Премию вернут при отказе у входа.')}</div>`:''}
     ${change?`<div class="assign">
       ${B('revert-route',I('undo',17),'btn soft','Вернуть прежний план','aria-label="Вернуть прежний план"')}
       ${B(v.stop?'why:'+v.stop:'assign',assign,'btn primary grow'+(v.stop?' muted-btn':''),v.stop||'Применить к этой декаде')}</div>
       ${note('Сейчас · '+expected(g)+(ground(g.order)?'':' · '+modes[g.order].name))}`:
       aside('Назначено · '+expected(g)+'. '+(ground(g.order)?'Только на эту декаду.':'Повторяют, пока хватает сил.'),'teal','check')}
-      ${free?contract(g):small('team:'+g.id,'Люди отряда '+I('arrow',15))}`
+      ${free?contract(g):split(small('team:'+g.id,'Люди отряда '+I('arrow',15)),small('stock:'+g.id,'Кладовая '+I('arrow',15)))}`
 }
 export function maze(){
   const g=selected()
@@ -256,7 +265,7 @@ export function odds(id:string){
     ${signs.map(key=>{
       const trials=list.filter(x=>x.climate===key)
       return more(weather[key].name+' · нужно '+demandAt(j,key).join(' / '),
-        `<div class="encounters">${trials.map(x=>`<div><span><b>${x.danger.name}</b> <small>${bonus(x.danger.mod)||'Без помех'}</small></span><span>${risks[x.kind]}${x.guarded?' · помощь':''}</span><b>${x.harvest}</b></div>`).join('')}</div>`,'',!climates)
+        `<div class="encounters">${trials.map(x=>`<div><span><b>${x.danger.name}</b> <small>${bonus(x.danger.mod)||'Без помех'}${x.boosts.length?' · '+x.boosts.map(b=>b.why+' '+bonus(b.add)).join(', '):''}</small></span><span>${risks[x.kind]}${x.guarded?' · помощь':''}</span><b>${x.harvest}</b></div>`).join('')}</div>`,'',!climates)
     }).join('')}
     ${note('Одна строка — один равновероятный исход. Условия дальней дороги зависят от сдвига, повторяющиеся строки увеличивают шанс. Проверка готовности старшим проходит до выхода.')}
     ${aside('После дороги возможен недобор у весов · '+leakRisk(s,j)+'% для партий дороже 50. Снизить его можно в счетах.','teal','cash')}`,
@@ -272,9 +281,10 @@ export function tale(index:number){
     <h3>${a.name}</h3><p>${a.text} ${x.narrative}</p>
     ${aside(x.turnBack+' '+(v.guarded?'Сработала страховка. ':'')+(v.gain?'Чехлы сохранили товар на '+v.gain+'.':''),
       v.gap<0?'warn':'teal','target')}
+    ${x.reasons.length?showReasons(index):''}
     <div class="math-list">
       <div><span>Расчёт</span>${axes.map(k=>'<b>'+k+'</b>').join('')}</div>
-      ${[['Готовность',...x.base],['Встреча',...a.mod.map(plus)],['В итоге',...add3(x.base,a.mod)],['Требовалось',...x.need],['Запас',...v.diff.map(tally)]].map(
+      ${[['Готовность',...x.base],['Встреча',...a.mod.map(plus)],...v.boosts.map(b=>[b.why,...b.add.map(plus)]),['В итоге',...totalWith(add3(x.base,a.mod),v.boosts)],['Требовалось',...x.need],['Запас',...v.diff.map(tally)]].map(
         row=>`<div><span>${row[0]}</span>${row.slice(1).map(z=>'<b>'+z+'</b>').join('')}</div>`).join('')}
     </div>
     ${maths(x.base,x.need,x.bonus,x.demand)}
@@ -283,4 +293,20 @@ export function tale(index:number){
     ${x.gear.length?more('Расход вещей',x.gear.map(note).join('')):''}
     ${x.reward?aside(x.reward,'teal','map'):''}`,
     B('close','Назад','btn soft')+(g.gone?'':B('team:'+x.team,'К отряду '+I('arrow',15),'btn primary')),'medium')
+}
+export function shortReason(index:number){
+  const x=s.tales[index],z=x.reasons[0]
+  if(!z)return ''
+  return z.factor+' · '+(z.benefit>0?'помогло':'помешало')+'. Без этого эффекта — '+risks[z.kind].toLowerCase()+', товар на '+z.amount+'.'
+}
+function showReasons(index:number){
+  const x=s.tales[index]
+  return `<section class="effect-note">
+    ${sub('Что изменило исход',chip('До весов · '+x.result.harvest))}
+    ${x.reasons.map(z=>`<div class="comparison">
+      <span class="${z.benefit>0?'positive':'negative'}">${I(z.benefit>0?'check':'caution',16)} ${z.factor}
+        <small>${bonus(z.add)||'Страховка'}</small>
+      </span><span>${z.factor==='Смена хода'?'При старом ходе':'Без эффекта'} · ${risks[z.kind].toLowerCase()}<small>Товар на ${z.amount}</small></span></div>`).join('')}
+    ${note('В той же встрече убираем по одному эффекту. Маршрут, темп, люди и случайность остаются прежними. Разницы между строками не складываются.')}
+    </section>`
 }

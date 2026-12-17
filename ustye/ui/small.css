@@ -463,3 +463,15 @@
  .candidate .compact-hero .face{width:37px;height:37px}
  .candidate .compact-hero small{white-space:normal;overflow-wrap:anywhere}
 }
+@media(max-width:620px){
+ .fit-row{grid-template-columns:1.45fr 1fr;gap:6px;padding:10px 0}
+ .fit-row .take{grid-column:span 2}
+ .fit-score{font-size:.89em}
+ .fit-row .change-desc{gap:7px;overflow-wrap:anywhere}
+ .fit-score>div{gap:7px}
+ .fit-row .change-desc .relic{width:26px;height:26px}
+ .comparison-table,.team-cmp{font-size:.89em}
+ .comparison-table>div,.team-cmp{gap:8px}
+ .comparison-table>div{grid-template-columns:1.4fr .8fr .8fr 1fr}
+ .team-cmp>div b+b{margin-left:5px}
+}

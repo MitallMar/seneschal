@@ -1,5 +1,6 @@
 import type { Run, Start, Order, State, Team } from '../sim/types'
 import { crews, team } from '../sim/core'
+import { version } from '../sim/data'
 import { defaults, newRun, newSeason } from '../sim/new'
 import { applyPlan, finish, parseRun, play, maxCommands, labelSafe } from '../sim/game'
 import { lineUp, ledger } from '../sim/travel'
@@ -18,7 +19,7 @@ export const ui={
   setup:{...defaults}, selected:0, route:1, mode:'work' as Order, via:-1, spare:false,
   modals:[] as string[], reserve:[] as number[], tags:true, sales:false, history:-1,
   filter:'all', slot:1, audio:false, compact:false, failures:0, storage:true,
-  welcome:true, pendingImport:null as Run|null, chooseSlot:0, startOver:false,
+  redo:[] as string[][], welcome:true, pendingImport:null as Run|null, chooseSlot:0, startOver:false,
 }
 export let run:Run=newRun()
 export let base:State=newSeason()
@@ -55,7 +56,7 @@ export function refresh(){
   if(!selected())pickTeam()
   ui.reserve=ui.reserve.filter(id=>s.folks.some(x=>x.id===id&&x.status==='camp'))
 }
-const prefix='ustye.autumn.1.'
+const prefix='ustye.autumn.'+version+'.'
 function read(key:string){
   try{return localStorage.getItem(prefix+key)||''}catch{ui.storage=false;return ''}
 }
@@ -68,6 +69,21 @@ export function getSlot(id:number){
   const raw=read(slotKey(id))
   if(raw)try{return parseRun(raw)}catch{return false}
   return null
+}
+export const copySave=(id:number)=>{
+  if(getSlot(id)!=null)throw Error('Эта ячейка занята.')
+  if(!write(slotKey(id),JSON.stringify(run)))throw Error('Запись недоступна. Скачайте партию в файл.')
+}
+export function legacySlots(){
+  try{return slots.filter(id=>!!localStorage.getItem('ustye.autumn.1.slot.'+id))}
+  catch{return []}
+}
+export function exportLegacy(id:number){
+  const raw=localStorage.getItem('ustye.autumn.1.slot.'+id)
+  if(!raw||raw.length>300000)throw Error('Запись прежнего выпуска недоступна.')
+  const r=JSON.parse(raw)
+  if(r.version!==1||!Array.isArray(r.turns)||!r.start?.name)throw Error('Повреждённая запись.')
+  download(r)
 }
 export const emptySlot=()=>slots.find(id=>!read(slotKey(id)))||0
 ui.slot=Number(read('last'))||1
@@ -86,6 +102,7 @@ export function loadRun(source:Run,slot:number){
   const start=play(source,false)
   const current=applyPlan(start,source.draft)
   run=structuredClone(source)
+  ui.redo=[]
   ui.slot=slot
   base=start;s=current
   ui.reserve=[];ui.history=-1;ui.filter='all';ui.chapter='letters';ui.shelf='goods'
@@ -100,24 +117,36 @@ export function createSeason(slot:number){
   setup.seed=labelSafe(setup.seed)||defaults.seed
   loadRun(newRun(setup),slot)
 }
-export function plan(commands:string[]){
+export function plan(commands:string[],redo=false){
+  if(!commands.length)return
   if(run.draft.length+commands.length>maxCommands)throw Error('Слишком много распоряжений в одной декаде.')
   const next=applyPlan(s,commands)
+  if(!redo)ui.redo=[]
+  run.draftSlices??=run.draft.map(()=>1)
+  run.draftSlices.push(commands.length)
   run.draft.push(...commands)
   s=next
   refresh();save()
 }
 export function undo(all=false){
   if(!run.draft.length)throw Error('Эта декада только началась.')
-  if(all)run.draft=[]
-  else run.draft.pop()
+  const n=all?run.draft.length:run.draftSlices?.pop()||1
+  if(all)run.draftSlices=[]
+  ui.redo.push(run.draft.splice(-n))
   s=applyPlan(base,run.draft)
   pickTeam();refresh();save()
+}
+export function redo(){
+  const cmds=ui.redo.at(-1)
+  if(!cmds)throw Error('Возвращать нечего.')
+  plan(cmds,true)
+  ui.redo.pop()
+  pickTeam()
 }
 export function nextTurn(){
   const next=finish(s)
   run.turns.push(run.draft)
-  run.draft=[]
+  run.draft=[];run.draftSlices=[];ui.redo=[]
   base=s=next
   ui.history=-1;ui.filter='all'
   pickTeam();refresh();save()

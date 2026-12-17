@@ -5,8 +5,8 @@ import { team } from '../sim/core'
 import { longRoute } from '../sim/maze'
 import { pending } from '../sim/stories'
 import { ui, s, run, routes, selected, dialog, app, hint, pop, file, top, openDialog, swap,
-  go, pickTeam, clear, rememberUI, createSeason, loadRun, getSlot, emptySlot, download, plan, undo,
-  nextTurn, notify, type Screen, type Chapter, type Shelf } from './state'
+  go, pickTeam, clear, rememberUI, createSeason, loadRun, getSlot, emptySlot, download, plan, undo, redo,
+  nextTurn, notify, copySave, exportLegacy, type Screen, type Chapter, type Shelf } from './state'
 import { B, aside, modal, note } from './common'
 import { front, charter, guide, introduction, menu, overwrite, slotPane } from './front'
 import { header, town, inbox, site, panorama, dvor } from './town'
@@ -15,6 +15,7 @@ import { master, teamsPage, gate, hero, leaveCheck, peopleBook } from './people'
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
+import { fitting, evaluation, changesPane } from './compare'
 import { cue, audioToggle } from './sound'
 
 type Assets={codec:string,art:Record<string,string>}
@@ -28,7 +29,7 @@ for(const [id,value] of Object.entries(assets.art)){
 if(!Object.keys(assets.art).length)document.documentElement.classList.add('plain')
 assets.art={}
 function overlay(key:string){
-  const [name,id]=key.split('.'),n=Number(id)
+  const [name,id,arg]=key.split('.'),n=Number(id)
   switch(name){
   case 'slots':return slotPane()
   case 'overwrite':return overwrite()
@@ -45,6 +46,8 @@ function overlay(key:string){
   case 'reset':return reset()
   case 'review':return review()
   case 'report':return report(n)
+  case 'fit':return fitting(n,arg?Number(arg):-1)
+  case 'changes':return changesPane()
   case 'ending':return ending()
   case 'site':return site(id as Site)
   case 'land':return panorama()
@@ -227,10 +230,10 @@ function doAction(key:string){
     break
   }
   case 'import':file.value='';file.click();return false
+  case 'old':exportLegacy(n);break
   case 'copy':{
-    if(getSlot(n)!==null)throw Error('Эта ячейка занята.')
     const prev=ui.slot
-    localStorage.setItem('ustye.autumn.1.slot.'+n,JSON.stringify(run))
+    copySave(n)
     message='Копия в ячейке '+n+'. Текущая игра — в ячейке '+prev+'.'
     break
   }
@@ -284,6 +287,17 @@ function doAction(key:string){
   case 'via':ui.via=n;break
   case 'spare':ui.spare=!ui.spare;break
   case 'assign':assign();break
+  case 'change':swap('fit.'+v);break
+  case 'fit':{
+    const [id,drop,index]=v.split('.').map(Number)
+    const result=evaluation(id,drop)
+    const x=result.list[index]
+    if(!x)throw Error('Это предложение уже недоступно.')
+    plan(x.commands)
+    message=x.title+' · '+(x.view.stop?'старший пока против':'успех '+x.view.clear+'%')
+    close()
+    break
+  }
   case 'reserve':
     if(ui.reserve.includes(n))ui.reserve=ui.reserve.filter(x=>x!==n)
     else if(ui.reserve.length<8)ui.reserve.push(n)
@@ -293,6 +307,10 @@ function doAction(key:string){
   case 'do':mutate(v);break
   case 'day':ui.history=n;break
   case 'filter':ui.filter=v;break
+  case 'redo':
+    redo();message='Распоряжение возвращено.'
+    if(top()!=='meetings')clear()
+    break
   case 'undo':case 'reset':
     undo(op==='reset')
     if(op==='reset'||!['meetings','master'].includes(top()))clear()
@@ -354,7 +372,7 @@ document.addEventListener('keydown',e=>{
   }
   if(dialog.open||ui.page!=='game')return
   const keys=['town','teams','maze','store','money','book']
-  const action=e.code==='Space'&&tag!=='BUTTON'?'review':e.code==='KeyZ'?'undo':
+  const action=e.code==='Space'&&tag!=='BUTTON'?'review':e.code==='KeyZ'?'undo':e.code==='KeyY'?'redo':
     e.code==='Escape'?'open:menu':e.code==='F1'?'open:guide':/^Digit[1-6]$/.test(e.code)?'go:'+keys[Number(e.code[5])-1]:''
   if(action){
     e.preventDefault()

@@ -89,7 +89,7 @@ export function supply(s:State,g:Good){
   const site=parts[g],home=lit(s,site)>0
   const w=wares[g]
   const quality=home?lit(s,site)+Number(spec(s,site,w.branch)):1
-  const max=home?w.max+(s.master.craft>=3?1:0)+(peak(s,site)?site==='lab'?1:2:0):Math.max(1,w.max-1)
+  const max=home?w.max+Math.floor((quality-1)/2)+(s.master.craft>=3?1:0)+(peak(s,site)?site==='lab'?1:2:0):Math.max(1,w.max-1)
   const price=home?w.base+Math.max(0,quality-2):w.base+5
   const reason=home?vacancy(s,site)<=0?'Больше заказов до следующей декады не примут.':'':did(s,'cart')?'Подвода с переправы уже занята.':''
   return {site,home,quality,max,price,reason}

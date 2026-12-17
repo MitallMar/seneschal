@@ -3,8 +3,9 @@ import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, bond, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
 import { atlas, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
+import { lureLimit } from './people'
 import { bonusFor } from './town'
-import { wares } from './shops'
+import { craftBoost, craftSign, wares } from './shops'
 
 export const direction = (index:number,n:number):Three=>[index===0?n:0,index===1?n:0,index===2?n:0]
 const adj=(n:number)=>Math.round(n/50)*50
@@ -53,7 +54,10 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   if(peak(s,'lab',2)&&p.weather==='mist')give('Книга составов',0,1,0)
   if(peak(s,'office')&&p.permanent)give('Школа проводников',1,0,0)
   if(s.master.talent==='pilot'&&a.tier>=4&&g.type!=='free')give('Нижний ход',0,1,1)
-  for(const item of gear(s,g))give(wares[item.good].n+' '+levels[item.quality],...bonusFor(item))
+  for(const item of gear(s,g)){
+    give(wares[item.good].n+' '+levels[item.quality],...bonusFor(item))
+    lines.at(-1)!.item=item.good
+  }
   give(modes[order].name,...modes[order].mod)
   return {lines,total,lead}
 }
@@ -111,7 +115,7 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   const base=demand.reduce((acc,x)=>add3(acc,x.add),[0,0,0] as Three)
   return {team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
     paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:price(s,n,g.order,people,others),caution:others,
-    detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),method:g.type,aid:0,savedWeather:path.weather,
+    detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
     signs,danger:changing?'В пути ожидается сдвиг':'',base:a.price,fee:supplyCost(g)}
 }
@@ -122,7 +126,16 @@ export function deck(s:State,j:Journey,climate:string){
 }
 
 export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
-  const diff=diff3(add3(j.forecast,danger.mod),demandAt(j,climate))
+  const boosts:Line[]=[]
+  let ready=add3(j.forecast,danger.mod)
+  for(const good of j.supply){
+    const level=j.materials[good]||1
+    if(level<3||!craftSign[good].match.includes(danger.code))continue
+    const add=craftBoost(good,level)
+    boosts.push({why:craftSign[good].label,add,item:good})
+    ready=add3(ready,add)
+  }
+  const diff=diff3(ready,demandAt(j,climate))
   const gap=Math.min(...diff)
   const weak=diff.indexOf(gap) as Axis
   let harvest=j.claim+danger.loot
@@ -140,7 +153,7 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
   }
   if(harvest<=0&&kind==='safe')kind='empty'
   const trainee=j.members.reduce((a,id)=>a<0||person(s,a).level>person(s,id).level?id:a,-1)
-  return {kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
+  return {boosts,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
 }
 export const completed = (o:Trial)=>['safe','touch'].includes(o.kind)
 export const harmful = (o:Trial)=>['lost','wound'].includes(o.kind)
@@ -154,7 +167,7 @@ export function actual(s:State,j:Journey){
 export function shortfall(s:State,g:Team,j:Journey){
   const required=demandAt(j,s.routes[j.route].weather)
   const diff=diff3(j.forecast,required)
-  const points=['путь','защита','вынос']
+  const points=['Путь','Защита','Вынос']
   const worst=Math.min(...diff),ix=diff.indexOf(worst)
   const note=points[ix]+' '+j.forecast[ix]+' из '+required[ix]
   const leader=folk(j.lead)?.n||'Старший'
@@ -163,7 +176,7 @@ export function shortfall(s:State,g:Team,j:Journey){
   if(j.due>=turns)return 'Не вернутся к последней барке. Выберите I–IV ярус.'
   if(j.members.length<2)return 'Нужно двое здоровых. Подберите замену или дайте передышку.'
   if(j.members.some(id=>person(s,id).fatigue>=6))return 'Сил нет. Нужна декада отдыха, лекарь или замена.'
-  if(j.members.some(id=>person(s,id).pull>=8&&!peak(s,'bath',2)))return 'Тяга глубины стала опасной. Нужен отдых или лекарь.'
+  if(j.members.some(id=>person(s,id).pull>=lureLimit(s)))return 'Тяга глубины стала опасной. Нужен отдых или лекарь.'
   if(g.type==='guest'&&j.order==='press')return leader+' не рискует сверх договора.'
   if(g.type!=='house'&&worst<0)return leader+' не пойдёт. '+note+'.'
   if(worst<-(g.lead===0?1:2))return leader+' требует лучшей подготовки. '+note+'.'

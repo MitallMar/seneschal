@@ -1,0 +1,34 @@
+import type { State, Journey, Trial, Influence, Kind, Line, Three } from './types'
+import { add3, diff3 } from './core'
+import { trial } from './forecast'
+import { weather } from './maze'
+
+const penalty:Record<Kind,number>={safe:0,touch:1,loss:3,wound:6,lost:9,empty:2}
+function compare(actual:Trial,alt:Trial,why:string,add:Three):Influence|undefined{
+  const benefit=(penalty[alt.kind]-penalty[actual.kind])*300+actual.harvest-alt.harvest
+  if(!benefit)return
+  return {factor:why,add,kind:alt.kind,amount:alt.harvest,benefit}
+}
+export const totalWith=(n:Three,changes:Line[])=>changes.reduce((v,k)=>add3(v,k.add),n)
+// A local comparison inside the encounter. Do not draw another card or alter the saved
+// weather. Removing the direct bonus of an item also removes its situational mitigation.
+export function explain(s:State,j:Journey,result:Trial){
+  const out:Influence[]=[]
+  for(const entry of j.bonus){
+    if(/ · (ведёт|защищает|поднимает)$/.test(entry.why))continue
+    const copy={...j,forecast:diff3(j.forecast,entry.add)}
+    if(entry.item)copy.supply=j.supply.filter(a=>a!==entry.item)
+    if(entry.aid)copy.aid=0
+    const alt=trial(s,copy,result.danger,result.climate)
+    const boost=entry.item?result.boosts.filter(b=>b.item===entry.item):[]
+    const reason=compare(result,alt,entry.why,totalWith(entry.add,boost))
+    if(reason)out.push(reason)
+  }
+  if(j.savedWeather!==result.climate){
+    const alt=trial(s,j,result.danger,j.savedWeather)
+    const diff=diff3(weather[j.savedWeather].mod,weather[result.climate].mod)
+    const change=compare(result,alt,'Смена хода',diff)
+    if(change)out.push(change)
+  }
+  return out.sort((a,b)=>Math.abs(b.benefit)-Math.abs(a.benefit))
+}

@@ -11,7 +11,7 @@ if(!dest||!/^[^\\/]+\.html$/i.test(output))throw Error('node tools/pack.mjs <dir
 if(!['webp','png','plain'].includes(format))throw Error('Use webp, png or plain')
 const out=resolve(dest)
 const art={}
-const sources=['04-stan','stan-built','05-lica','faces-b','faces-c','threshold','depths','business','goods','01-dvor','02-dvor','03-gorod']
+const sources=['04-stan','stan-built','05-lica','faces-b','faces-c','threshold','depths','business','goods','01-dvor','02-dvor','03-gorod','frost','frost-built','keys']
 mkdirSync(out,{recursive:true})
 const bundle=await build({entryPoints:[join(root,'ui/app.ts')],platform:'browser',format:'iife',target:'es2022',
   bundle:true,charset:'utf8',write:false,legalComments:'none',minify:false})

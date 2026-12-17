@@ -127,7 +127,12 @@ export function parseRun(raw:string):Run{
   requireThat(Array.isArray(source.turns)&&source.turns.length<=turns,'Неизвестный срок партии.')
   const lists=[...source.turns,source.draft]
   for(const list of lists)requireThat(Array.isArray(list)&&list.length<=maxCommands&&list.every(validCommand),'Некорректная запись о действиях.')
-  const clean={version,start:{name,seed,origin,mode,portrait},turns:source.turns,draft:source.draft}
+  const slices=source.draftSlices
+  if(slices!==undefined)requireThat(Array.isArray(slices)&&slices.length<=maxCommands&&
+    slices.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=maxCommands)&&
+    slices.reduce((a,b)=>a+b,0)===source.draft.length,'Неправильные группы распоряжений.')
+  const clean:Run={version,start:{name,seed,origin,mode,portrait},turns:source.turns,draft:source.draft}
+  if(slices)clean.draftSlices=slices
   play(clean)
   return clean
 }

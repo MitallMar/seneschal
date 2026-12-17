@@ -1,7 +1,7 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
 import { folk, levels, roster, skills } from './data'
 import { places } from './shops'
-import { activeFolk, book, did, has, idle, lit, meeting, merit, mood, onBooks, party,
+import { activeFolk, book, cash, did, has, idle, lit, meeting, merit, mood, onBooks, party,
   peak, person, practice, remember, rep, requireThat, spec, spend, stamp, team, teamLink, workers } from './core'
 import { headcount, roomCount, shortage, work } from './town'
 
@@ -131,9 +131,9 @@ export function sign(s:State,g:Team){
   const list=terms(s,g)
   requireThat(!list.length,list.join(' · '))
   meeting(s)
+  if(g.agency)cash(s,g.agency,'contract','Возврат премии при договоре · '+g.name)
   spend(s,contractFee(s,g),'contract','Договор · '+g.name)
   g.type='guest'
-  g.pay=0
   g.agency=0
   g.order='work'
   g.repeat=true
@@ -162,7 +162,7 @@ export function organize(s:State,g:Team,route:number,order:Order){
   if(g.route!==route)g.via=-1
   g.route=route
   g.order=order
-  if(order==='train'||order==='rest')g.repeat=false
+  g.repeat=order!=='train'&&order!=='rest'
 }
 export function tutor(s:State,id:number,axis:Axis){
   const p=person(s,id),g=party(s,id)
@@ -302,7 +302,7 @@ export function morale(s:State){
     if(!p.money)mood(p,-2)
     if(crowd)mood(p,-5)
     else if(spec(s,'inn'))mood(p,2)
-    if(peak(s,'bath',2))mood(p,2)
+    if(peak(s,'bath'))mood(p,2)
     if(s.master.word>=4)mood(p,2)
     if(p.fatigue>=4)mood(p,-3)
     const v=options(s,p)

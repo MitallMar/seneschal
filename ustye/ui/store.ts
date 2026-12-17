@@ -2,24 +2,25 @@ import type { Good, Relic, Team } from '../sim/types'
 import { gear, idle, team } from '../sim/core'
 import { siteName } from '../sim/maze'
 import { parts } from '../sim/data'
-import { sell, places, wares, qualityName } from '../sim/shops'
+import { craftBoost, craftSign, sell, places, wares, qualityName } from '../sim/shops'
 import { bonusFor, fits, supply, vacancy } from '../sim/town'
 import { preview } from '../sim/forecast'
 import { B, C, I, IB, aside, bar, bonus, chip, cost, empty, h, item, more, note, optionsOf,
   rnk, small, split, sub, tip, words } from './common'
-import { chooseTeam, chancePanel } from './route'
+import { chooseTeam, chancePanel, draftPending, proposed } from './route'
 import { s, ui, selected } from './state'
 import { siteList, streetStatus } from './town'
 
 const target=(g?:Team)=>g&&g.type!=='free'&&idle(g)?g:undefined
 const kitTitle=(x:Relic)=>`<span class="relic-title"><b>${wares[x.good].n}</b> ${rnk(x.quality)}
   <small>${bonus(bonusFor(x))} · ${x.left} из ${x.max} вых.</small></span>`
-const itemTip=(x:Relic)=>words([x.source,qualityName[x.quality]+' качество',wares[x.good].detail])
+const edge=(good:Good,quality:number)=>quality>=3?craftSign[good].label+' · '+bonus(craftBoost(good,quality))+'. '+craftSign[good].why:''
+const itemTip=(x:Relic)=>words([x.source,qualityName[x.quality]+' качество',wares[x.good].detail,edge(x.good,x.quality)])
 
 export function kitPanel(g:Team){
   const k=gear(s,g)
   if(g.type==='free')return aside('Вольные ходят со своими вещами. Для снабжения от имени гильдии нужен сезонный договор.','teal','bag')
-  return `${sub('Оснастка · '+k.length+' / 3',small('stock:'+g.id,'Все вещи '+I('arrow',14)))}
+  return `${sub('Оснастка · '+k.length+' / 3',ui.screen==='store'?small('open:fit.'+g.id,'Сравнить '+I('arrow',14)):small('stock:'+g.id,'Все вещи '+I('arrow',14)))}
     <div class="pack-slots">${[0,1,2].map(n=>{
       const x=k[n]
       return x?`<div class="packed"${tip(itemTip(x))}>${item(x.good,42)}${kitTitle(x)}
@@ -47,7 +48,7 @@ function goodCard(k:Good,g?:Team){
     <div class="row">${item(k,66)}<div class="grow"><h4>${p.n}</h4>
     <div class="row wraps">${rnk(x.quality)} <b>${bonus(value)}</b> <small>${x.max} вых.</small></div>
     ${small('open:site.'+x.site,x.home?place.n+' · '+vacancy(s,x.site)+' своб.':'Привоз · открыть местную '+(x.site==='lab'?'лавку':'портняжную'))}</div></div>
-    ${note(p.detail)}
+    ${note(p.detail)}${x.quality>=3?aside(edge(k,x.quality),'teal','spark'):''}
     <div class="row wrap-actions">
       ${user?C('buy.'+k+'.'+user.id,'Отряду '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
       ${C('buy.'+k+'.store','На склад '+cost(x.price),'btn soft sm grow','Купить в кладовую',x.reason)}
@@ -57,15 +58,15 @@ function supplyScreen(){
   const g=selected()
   const stock=s.kit.filter(x=>x.owner===null),others=s.kit.filter(x=>x.owner!=null&&x.owner!==g?.id)
   const user=target(g)
-  const current=g&&idle(g)&&g.type!=='free'?preview(s,g):null
+  const current=g&&idle(g)&&g.type!=='free'?preview(s,proposed(g)):null
   return `<div class="supply-grid">
     <div>
       ${chooseTeam()}
       <div class="paper current-kit">
       ${g?kitPanel(g):note('Сначала наберите отряд.')}
       ${g&&current&&!current.hold?`<div class="kit-preview">
-      ${split('<b>На выходе · '+siteName(g.route)+'</b>',small('plan:'+g.id,'К маршруту '+I('arrow',14)))}
-        ${chancePanel(current,'odds.'+g.id,true)}</div>`:''}</div>
+      ${split('<b>'+(draftPending()?'Черновик · ':'На выходе · ')+siteName(current.job.route)+'</b>',small('plan:'+g.id,'К маршруту '+I('arrow',14)))}
+        ${chancePanel(current,'odds.try',true)}</div>`:''}</div>
       ${h('Заказать у мастеров',small('shelf:sites','Все заведения'))}
       <div class="goods-grid">${sell.map(k=>goodCard(k,g)).join('')}</div>
       ${note('За местные заказы растёт опыт. Привоз дороже и служит меньше. Из-за реки привозят одну вещь за декаду.')}
@@ -75,7 +76,7 @@ function supplyScreen(){
       ${user?note('Бесплатная выдача · '+user.name):note('Выберите отряд на договоре, чтобы выдавать вещи.')}
       ${stock.map(x=>storageLine(x,g)).join('')||empty('На полках пусто.')}
       ${others.length?more('У других отрядов · '+others.length,others.map(x=>storageLine(x,g)).join('')):''}
-      ${more('Как работает качество',note('За каждую вторую ступень бонус растёт на 1. Улучшение заведения влияет на новые вещи. Срок уменьшается за каждый выход, два одинаковых предмета взять нельзя.')+
+      ${more('Как работает качество',note('Чётные ступени усиливают основной бонус. На III и V вещи служат дольше и получают особое свойство на случай определённых помех. Улучшение влияет на новые вещи. Срок уменьшается за каждый выход, два одинаковых предмета взять нельзя.')+
         note('Крючья дополнительно смягчают опасный срыв выноса. Чехлы защищают от воды. Печать и настой помогают снять тягу.'))}
       ${aside('Личные доспехи заказывают в карточке искателя.','teal','shield')}
       ${B('go:teams','Открыть отряды '+I('arrow',16),'btn soft full')}

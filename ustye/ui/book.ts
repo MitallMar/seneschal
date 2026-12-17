@@ -7,6 +7,7 @@ import { siteName } from '../sim/maze'
 import { outsideDemand } from '../sim/forecast'
 import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
+import { shortReason } from './route'
 import { s, ui, figures, routes } from './state'
 import { B, C, I, IB, aside, bar, chip, count, empty, face, h, label, metric, modal, more, note, optionsOf, pct,
   small, split, sub, tally, words } from './common'
@@ -174,7 +175,7 @@ export function talesOf(t:number){
     return B('open:tale.'+i,`<div class="grow">
       <small>${team(s,x.team).name} · ${siteName(x.route)}</small>
       <b>${x.result.danger.name}</b> ${chip(risks[x.result.kind],['lost','wound'].includes(x.result.kind)?'risk':'')}
-      <small>${words([x.swap,x.turnBack.replace(/\.$/,''),'На весах '+x.gross])}</small></div>
+      <small>${words([x.swap,x.turnBack.replace(/\.$/,''),'На весах '+x.gross])}</small>${x.reasons.length&&x.result.kind!=='safe'?'<small class="turn-insight">'+shortReason(i)+'</small>':''}</div>
       <span class="return-share"><b>+${x.receipt}</b><small>в план</small></span>${I('chevron',17)}`,
       'rowbtn tale-row','Читать, что случилось в походе')
   }).join('')

@@ -5,6 +5,7 @@ import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, me
 import { actual, chance, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
 import { annotate, atlas, nextPlaces, reveal, siteName, weather } from './maze'
 import { land, leave, memberLink, train } from './people'
+import { explain } from './reasons'
 import { batch, itemName, work } from './town'
 
 export function signal(s:State,g:Team,index:number){
@@ -17,7 +18,7 @@ export function signal(s:State,g:Team,index:number){
   const action=['Лист обхода','Новая печать','Вторая верёвка','Чистильщики у развилки'][index]
   j.aid=index+1
   j.forecast=add3(j.forecast,value)
-  j.bonus.push({why:action,add:value})
+  j.bonus.push({why:action,add:value,aid:true})
   work(s,'office',2)
   merit(s,1)
   book(s,'road','up','Помощь доставят на обратном пути',g.name+' · '+action+'.',teamLink(g))
@@ -260,6 +261,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   const p=choosePatient(s,j,result)
   const late=result.kind==='lost'
   const narrative=describe(s,g,j,result,p)
+  const reasons=explain(s,j,result)
   const given=worn(s,j,result)
   const pay=totalLoot(s,g,j,result,leak,offer)
   const progress=fieldwork(s,g,j,result,p)
@@ -278,7 +280,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

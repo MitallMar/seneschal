@@ -4,6 +4,7 @@ const {visit,game}=require('./browser.cjs')
 const {simulate}=require('./play.ts')
 const {play,parseRun}=require('../sim/game.ts')
 const {legacy}=require('../sim/epilogue.ts')
+const {version}=require('../sim/data.ts')
 const {defaults}=require('../sim/new.ts')
 
 const captures=process.argv.includes('--shots')
@@ -19,7 +20,7 @@ async function runCase(test,options={}){
       if(error)assert.fail('Click '+step+': '+await hint())
     }
   }
-  const autosave=async(id=1)=>parseRun(await page.evaluate(k=>localStorage.getItem('ustye.autumn.1.slot.'+k),id))
+  const autosave=async(id=1)=>parseRun(await page.evaluate(k=>localStorage.getItem(k),'ustye.autumn.'+version+'.slot.'+id))
   const state=async()=>play(await autosave())
   try{
     await test({...u,click,autosave,state,hint,capture})
@@ -80,6 +81,34 @@ async function actions({page,start,click,state,autosave,check,hint}){
   assert.equal(a.start.origin,'word')
   assert.deepEqual(await autosave(4),r)
   await check()
+}
+async function preparations({start,page,state,autosave,click,capture}){
+  await start()
+  await click('go:maze','route:3','open:fit.0')
+  await capture('compare')
+  const hire=page.locator('dialog .fit-row').filter({hasText:'Нанять · Ярк'})
+  if(!await hire.isVisible())await page.locator('dialog summary').filter({hasText:'Другие варианты'}).click()
+  await hire.click()
+  let s=await state()
+  assert.deepEqual((await autosave()).draftSlices,[2])
+  assert.equal(s.teams[0].members.at(-1),12)
+  await page.reload()
+  await click('resume:1')
+  await page.keyboard.press('KeyZ')
+  assert.deepEqual((await autosave()).draft,[])
+  assert.equal((await state()).folks.find(p=>p.id===12).status,'loose')
+  await page.keyboard.press('KeyY')
+  assert.deepEqual(await state(),s)
+  await page.keyboard.press('KeyZ')
+  await click('go:maze','route:3','open:fit.0')
+  await page.locator('dialog .fit-row').filter({hasText:'Сигнальный шнур II'}).click()
+  await click('review')
+  assert.match(await page.locator('dialog').innerText(),/остался черновик/)
+  await click('plan:0','assign','review','open:changes')
+  await capture('changes')
+  s=await state()
+  assert.equal(s.teams[0].route,3)
+  assert.equal(s.kit.find(x=>x.id===3).owner,0)
 }
 async function passiveLoss({start,click,state,autosave,page,capture}){
   await start()
@@ -198,6 +227,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
