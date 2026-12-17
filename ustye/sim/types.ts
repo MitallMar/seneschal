@@ -140,11 +140,28 @@ export interface Path {
 }
 export interface Line {
   item?: Good
+  trace?: number
   aid?: boolean
   why: string
   add: Three
 }
+export interface Trace {
+  code:'marks'|'rope'|'noise'|'pack'
+  team:number
+  route:number
+  turn:number
+  expires:number
+}
+export interface Echo {
+  lead:number
+  team:number
+  turn:number
+  move:'cross'|'repeat'|'answer'
+  card:Danger
+}
 export interface Journey {
+  trails: Trace[]
+  echo?:Echo
   team: number
   members: number[]
   lead: number
@@ -193,6 +210,7 @@ export interface Trial {
   trainee: number
   guarded: boolean
   gain: number
+  salvage: number
 }
 export interface Preview {
   job: Journey
@@ -216,6 +234,11 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  lead:number
+  via:number
+  left?:Trace
+  trails:Trace[]
+  echo?:Echo
   reasons: Influence[]
   team: number
   turn: number

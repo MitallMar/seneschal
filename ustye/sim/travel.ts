@@ -5,6 +5,7 @@ import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, me
 import { actual, chance, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
 import { annotate, atlas, nextPlaces, reveal, siteName, weather } from './maze'
 import { land, leave, memberLink, train } from './people'
+import { leaveTrace } from './traces'
 import { explain } from './reasons'
 import { batch, itemName, work } from './town'
 
@@ -243,16 +244,17 @@ function describe(s:State,g:Team,j:Journey,r:Trial,patient:number){
   if(r.kind==='empty')return 'Выбрались вовремя. На весы класть нечего.'
   if(r.kind==='touch')return r.guarded?'Помощь пришла вовремя. Взяли столько, сколько можно донести без второй ходки.':
     'На двоих остался один тюк. Лишнее сбросили у последней зарубки.'
+  if(r.danger.code==='hollow')return 'Яркий свет под вторым порогом ни разу не дрогнул. Искатели выбрали тот, у которого тени качались от дыхания.'
   if(j.route===7)return g.visits.includes(7)?
     'На знакомой двери снова нашли скол. За дверью плещется вода, хотя кто-то вчера клялся, что слышал лес.':
     'На косяке вырезан знак прежней гильдии. Принесли оттиск на мокрой глине. Этот путь теперь можно повторить.'
   if(j.order==='seek')return 'Первым на стол лёг не мешок, а лист со свежей развилкой. Кто пойдёт следом, найдёт дорогу.'
   const lead=folk(j.lead).n
   const lines=[
-    '«Я у входа спрятал два сухих огнива. Запиши. Пригодятся ещё». Так и вписали на поле книги.',
+    '«У входа в сухой нише два огнива. Запиши. Пригодятся ещё». Так и вписали на поле книги.',
     '«Сегодня наши вернулись первыми. У тебя каша хоть готова?» Стукнули по прилавку. Весовщик проснулся.',
     'На полях карты появилась новая засечка. '+lead+' просит оставить здесь место для ещё одной.',
-    '«За тюки не ручаюсь. За людей ручаюсь». К счастью, вес сошёлся.',
+    '«За тюки не ручаюсь. За людей ручаюсь». На лавке у весов расставили пустые кружки.',
     'На последней ступени немного посидели вместе. Слышно было, как кузнец на дворе пробует молотом обод.'
   ]
   return lines[dice(s,'say.'+j.team,lines.length)]
@@ -280,7 +282,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

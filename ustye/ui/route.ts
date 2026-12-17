@@ -3,6 +3,7 @@ import { axes, folk, levels, modes, risks, tenure } from '../sim/data'
 import { activeFolk, add3, crews, d10, did, gear, names, peak, plus, shortDate, team } from '../sim/core'
 import { atlas, fresh, junction, longRoute, news, siteName, surveyFee, tideText, validity, weather } from '../sim/maze'
 import { demandAt, leakRisk, outsideDemand, preview, seasonSigns } from '../sim/forecast'
+import { briefWarnings, mapTrace, pocketNotes, priorAt, roadWarnings, traceHelp, trailGuide, vignette } from './below'
 import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
 import { rescuePower } from '../sim/travel'
@@ -65,11 +66,11 @@ function mapLabel(id:number){
   const shifted=p.since===s.t&&s.t>0
   const text=p.reveal?siteName(id)+' · '+p.sign+' · '+news(s,p):'Ярус '+levels[a.tier]+' · нужно составить карту'
   return B(p.reveal?'route:'+id:'open:path.'+id,`<i>${p.reveal?levels[a.tier]:I('lock',14)}</i>
-    <b>${p.reveal?a.name:'Ярус '+levels[a.tier]}</b>
+    ${p.reveal?mapTrace(id):''}<b>${p.reveal?a.name:'Ярус '+levels[a.tier]}</b>
     ${p.reveal&&active.length?'<em>'+active.length+'</em>':''}
     ${p.reveal?'<small>'+(shifted?'↺ ':'')+p.sign+'</small>':''}`,
     'way'+(p.reveal?'':' sealed')+(here?' chosen':'')+(shifted?' shifted':'')+(p.permanent?' stable':''),
-    text+(active.length?' · '+active.map(a=>a.name).join(', '):''),`style="left:${a.at[0]}%;top:${a.at[1]}%" aria-label="${text}"`)
+    text+traceHelp(id)+(active.length?' · '+active.map(a=>a.name).join(', '):''),`style="left:${a.at[0]}%;top:${a.at[1]}%" aria-label="${text}"`)
 }
 function mapImage(g?:Team){
   const size=g?activeFolk(s,g).length:0
@@ -165,6 +166,7 @@ function routePanel(g:Team){
       ${note(modes[g.order].name+' · возвращение '+shortDate(fixed.job.due))}
       ${chancePanel(fixed,'odds.'+g.id)}
       ${active?aidChoices(g):note('За один выход платят одну премию. Отменить уговор можно до печати.')}
+      ${roadWarnings(fixed.job)}
       ${B('team:'+g.id,'Смотреть отряд '+I('arrow',15),'btn soft full')}`
   }
   const assign=free?`Предложить выход ${cost(offerCost(s,g,j.route))}`:v.hold?'Оставить в стане':'Назначить выход '+I('check',16)
@@ -179,7 +181,7 @@ function routePanel(g:Team){
     ${chancePanel(v,'odds.try')}
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}
-      ${j.danger?aside('До возвращения ход изменится. В расчёте учтены разные варианты.','warn','wave'):''}
+      ${briefWarnings(j)}
       ${v.rivals.length?note('Спор за жилу · '+v.rivals.join(', ')+'. Добычи станет меньше.'):''}
       ${split('Ждём '+shortDate(j.due),'Припасы '+cost(j.fee))}
       ${!free?split('<span class="row">'+(gear(s,g).map(x=>item(x.good,24)).join('')||I('bag',18))+' '+gear(s,g).length+' / 3</span>',
@@ -207,6 +209,7 @@ export function atlasHelp(){
     ${note('Свежий лист помогает ещё '+validity(s)+' дек. после проверки, пока ход не сдвинется. Разведка или два отчёта после выхода закрепляют постоянный ориентир. Уголь стирается, чернильная отметка остаётся.')}
     ${sub('Новые участки')}
     ${note('Идите на III за подходом к IV. Оттуда можно выйти к двум участкам V. Одна из дорог доведёт до VI. При успехе участки ниже открываются автоматически. Разведка помогает и при отступлении без травмы.')}
+    ${trailGuide()}
     ${sub('Кому достанется добыча')}
     ${note('Повторные выходы истощают участок. После передышки запас начинает возвращаться. Если несколько отрядов уходят к одной жиле, каждый получит меньше. На первые три яруса осталось спроса на '+outsideDemand(s)+' монет. Потом базовая цена вдвое ниже.')}
     ${aside('До постановки печати можно менять людей, цель и вещи сколько угодно. Для сравнения выберите другую точку на карте. Чтобы изменить план, нажмите «Назначить выход».','teal','map')}`,
@@ -220,9 +223,10 @@ export function place(id:number){
     B('close','Вернуться','btn primary'))
   const v=weather[p.weather],ways=junction(s,id,g?activeFolk(s,g).length:0)
   return modal(a.stock+' · '+(longRoute(id)?'Двадцать':'Десять')+' дней',siteName(id),
-    `<p>${a.text}</p>
+    `${vignette(id,'vista')}<p>${a.text}</p>
     ${aside('<b>'+v.name+'</b> · '+(bonus(v.mod)||'без прибавок к сложности')+'<br>'+v.detail,'teal','wave')}
     <div class="metrics tight">${metric('Запас',[40,60,80,100][p.richness]+'%') }${metric('Выходов',p.runs)}${metric('Сдвигов',p.shifted)}${metric('Отчётов',p.reports)}</div>
+    ${priorAt(id)}
     ${sub(news(s,p),chip(p.permanent?'Чернила':'Уголь',p.permanent?'ok':''))}
     ${note(p.seen<0?'Устный рассказ, пока без точных меток.':'Последняя сверка · '+d10(p.seen)+' · '+p.witness)}
     ${note('Базовая стоимость '+a.price+' мон. Состояние жилы, темп, снаряжение и другие отряды меняют добычу.')}
@@ -257,6 +261,7 @@ export function odds(id:string){
     ${split('Готовность '+three(j.forecast),'Нужно '+three(climates?j.need:demandAt(j,k)))}
     ${note(names(j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
+    ${roadWarnings(j)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
     <div class="risk-list">${groups.map(x=>`<div><span>${risks[x.kind]}</span>
       ${bar(x.n,list.length,['lost','wound'].includes(x.kind)?'danger-bar':'')}<b>${pct(x.n*100/list.length)}</b></div>`).join('')}</div>
@@ -274,13 +279,19 @@ export function odds(id:string){
 export function tale(index:number){
   const x=s.tales[index],v=x.result,a=v.danger,g=team(s,x.team)
   return modal(words([d10(x.turn),g.name,modes[x.order].name]),siteName(x.route),
-    `<div class="tale-intro"><div class="troop">${x.people.map(id=>B('open:hero.'+id,face(id,42),'round',folk(id).n)).join('')}</div>
-      ${chip(risks[v.kind],['wound','lost'].includes(v.kind)?'risk':'ok')}</div>
+    `<div class="tale-panel">
+      <div>${vignette(x.route)}
+        <div class="tale-intro"><div class="troop">${x.people.map(id=>B('open:hero.'+id,face(id,42),'round',folk(id).n)).join('')}</div>
+      ${chip(risks[v.kind],['wound','lost'].includes(v.kind)?'risk':'ok')}</div></div><div>
     ${x.swap?aside('<b>Сдвиг в пути</b> · '+x.swap,'warn','wave'):''}
     ${x.approach?note(x.approach):''}
-    <h3>${a.name}</h3><p>${a.text} ${x.narrative}</p>
-    ${aside(x.turnBack+' '+(v.guarded?'Сработала страховка. ':'')+(v.gain?'Чехлы сохранили товар на '+v.gain+'.':''),
+    <h3>${a.name}</h3><p>${a.text} ${x.narrative}</p>${a.clue?note(a.clue):''}
+    ${aside(x.turnBack+' '+(v.guarded?'Сработала страховка. ':'')+(v.gain?'Чехлы сохранили товар на '+v.gain+'. ':'')+(v.salvage?'Нашли тюки на '+v.salvage+'.':''),
       v.gap<0?'warn':'teal','target')}
+    </div></div>
+    <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
+    ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
+    ${pocketNotes(x)}
     ${x.reasons.length?showReasons(index):''}
     <div class="math-list">
       <div><span>Расчёт</span>${axes.map(k=>'<b>'+k+'</b>').join('')}</div>
@@ -288,11 +299,9 @@ export function tale(index:number){
         row=>`<div><span>${row[0]}</span>${row.slice(1).map(z=>'<b>'+z+'</b>').join('')}</div>`).join('')}
     </div>
     ${maths(x.base,x.need,x.bonus,x.demand)}
-    <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
-    ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
     ${x.gear.length?more('Расход вещей',x.gear.map(note).join('')):''}
     ${x.reward?aside(x.reward,'teal','map'):''}`,
-    B('close','Назад','btn soft')+(g.gone?'':B('team:'+x.team,'К отряду '+I('arrow',15),'btn primary')),'medium')
+    B('close','Назад','btn soft')+(g.gone?'':B('team:'+x.team,'К отряду '+I('arrow',15),'btn primary')),'wide')
 }
 export function shortReason(index:number){
   const x=s.tales[index],z=x.reasons[0]
@@ -305,7 +314,7 @@ function showReasons(index:number){
     ${sub('Что изменило исход',chip('До весов · '+x.result.harvest))}
     ${x.reasons.map(z=>`<div class="comparison">
       <span class="${z.benefit>0?'positive':'negative'}">${I(z.benefit>0?'check':'caution',16)} ${z.factor}
-        <small>${bonus(z.add)||'Страховка'}</small>
+        <small>${bonus(z.add)||'Стоимость груза'}</small>
       </span><span>${z.factor==='Смена хода'?'При старом ходе':'Без эффекта'} · ${risks[z.kind].toLowerCase()}<small>Товар на ${z.amount}</small></span></div>`).join('')}
     ${note('В той же встрече убираем по одному эффекту. Маршрут, темп, люди и случайность остаются прежними. Разницы между строками не складываются.')}
     </section>`

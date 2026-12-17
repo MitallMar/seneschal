@@ -475,3 +475,12 @@
  .comparison-table>div{grid-template-columns:1.4fr .8fr .8fr 1fr}
  .team-cmp>div b+b{margin-left:5px}
 }
+
+@media(max-width:680px){
+  .tale-panel{display:block}
+  .tale-panel .vignette{aspect-ratio:2.6/1}
+  .tale-panel .tale-intro{margin-bottom:13px}
+  .track-guide b{display:block;margin:6px 0 0}
+  .trace-icon{width:17px;height:17px;left:-9px}
+}
+@media(max-height:520px){.pane.landscape,.pane.landscape.lower{width:min(90vw,670px)}}

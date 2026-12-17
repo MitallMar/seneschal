@@ -1,6 +1,7 @@
 import type { State, Journey, Trial, Influence, Kind, Line, Three } from './types'
 import { add3, diff3 } from './core'
 import { trial } from './forecast'
+import { traceLabel } from './traces'
 import { weather } from './maze'
 
 const penalty:Record<Kind,number>={safe:0,touch:1,loss:3,wound:6,lost:9,empty:2}
@@ -23,6 +24,13 @@ export function explain(s:State,j:Journey,result:Trial){
     const boost=entry.item?result.boosts.filter(b=>b.item===entry.item):[]
     const reason=compare(result,alt,entry.why,totalWith(entry.add,boost))
     if(reason)out.push(reason)
+  }
+  for(const a of j.trails){
+    const copy={...j,trails:j.trails.filter(t=>t!==a)}
+    const alt=trial(s,copy,result.danger,result.climate)
+    const boost=result.boosts.find(b=>b.trace===a.route)
+    const change=compare(result,alt,boost?.why||traceLabel[a.code],boost?.add||[0,0,0])
+    if(change)out.push(change)
   }
   if(j.savedWeather!==result.climate){
     const alt=trial(s,j,result.danger,j.savedWeather)

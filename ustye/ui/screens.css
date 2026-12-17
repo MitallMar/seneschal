@@ -430,3 +430,38 @@ button.toggle:hover{color:var(--teal)}
 .team-cmp{align-items:center;grid-template-columns:1fr 1.6fr 1.6fr;font-size:.95em}
 .team-cmp>div b+b{margin-left:7px}
 .turn-insight{display:block;color:var(--teal);font-size:.84em!important}
+
+/* Field sketches and physical traces */
+.frame{display:block;width:100%;background-size:204% auto;background-repeat:no-repeat;background-color:#153836}
+.vignette{width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:0;border-radius:8px;isolation:isolate;box-shadow:0 1px 5px #1c191431}
+.vignette .frame{flex:none}
+.vignette em{position:absolute;display:grid;place-items:center;right:9px;top:8px;width:28px;height:28px;background:#0b211fd4;color:ivory;border-radius:50%;border:1px solid #fff4}
+.vignette:hover em{color:#102f28;background:#f9deb3}
+.vignette.vista{aspect-ratio:3/1;margin-bottom:12px}
+.plain .vignette{display:none}
+.pane.landscape{width:min(95vw,850px,calc((100svh - 160px) * 1.77))}
+.pane.landscape.lower{width:min(95vw,760px,calc((100svh - 160px) * 1.24))}
+.landscape .pane-body{padding:0}
+.landscape footer .note{margin:0}
+.tale-panel{display:grid;grid-template-columns:42% 1fr;gap:21px;align-items:start}
+.tale-panel p{margin-block:5px 9px}
+.tale-panel .callout{margin:0 0 11px}
+.tale-panel .tale-intro{margin:10px 0 5px;flex-wrap:wrap;gap:7px}
+.tale-panel .tale-intro .troop{flex-wrap:wrap}
+.tale-panel .vignette{aspect-ratio:1.55/1}
+.tale-panel .frame{min-width:116%}
+.footprint{margin-block:9px;border-radius:6px;padding:10px 13px;background:#1f62530b;border:1px solid #265d533d}
+.footprint.noisy{background:#a946250a;border-color:#95391948}
+.footprint p,.callout .note{margin:3px 0 0;color:inherit}
+.footprint .split{flex-wrap:wrap;gap:7px;font-size:.95em}
+.trace-icon{position:absolute;left:-9px;top:-7px;display:grid;place-items:center;background:#174638;color:#f8eac8;border:1px solid #ffebc4;border-radius:50%;width:21px;height:21px}
+.trace-icon.bad{background:#973d27}
+.track-guide>div{padding-block:8px;border-top:1px solid var(--line);font-size:.92em}
+.track-guide b{display:inline-block;margin-left:10px}
+.track-guide p{margin:6px 0 0}
+
+.prior-note{padding:0!important;border:0 none!important;line-height:1.32}
+.prior-note summary{color:#235e50;font-weight:650;font-size:.92em!important;background:#27583c0d;padding:8px!important;border-radius:6px;min-height:0}
+.prior-note.risk summary{background:#a1402012;color:#8f361e}
+.planner .assign{position:sticky;bottom:7px;z-index:5;background:var(--paper,#faf3e6);border-radius:8px;padding:4px;box-shadow:0 1px 5px #34200931}
+.planner .assign .btn{min-height:41px}

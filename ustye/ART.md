@@ -138,3 +138,15 @@ TOP half — warmth and relief of keeping the family inn. Close view of the weat
 BOTTOM half — first frost and letting go of the inn. The same counter, stove cold, muted cold daylight through a wide open door, wintry slate and teal tones. Key already taken. In the foreground an open ledger has been shut, a string with dark red sealing wax fastens it. In the middle next to the door the same mother now wearing a warm shawl over her vest solemnly and tenderly looks back over her shoulder one last time, carrying a plain wooden measuring slat with a handful of carved nicks and a small tied bundle. A dark tax clerk by the window seals a chest. Empty benches. Frosted roofs of the village seen outside the door. No violence.
 Exactly two full-width scenes. Fully painted, no marks or typography, no logo.
 ```
+
+## lower.png
+
+С опорой на `depths.png`.
+
+```text
+undefined
+TOP LEFT: Deep inside monumental, almost cathedral-tall ancient cisterns under a mountain, dense colonnade of weathered cylindrical piers and soaring vaults in cold mist. One ray of ice blue light catches a broken stone bridge, difficult rope line over black roaring water, tiny travellers and a copper brazier with amber fire on a column base. Weathered surfaces with white marks from a receding flood.
+TOP RIGHT: A lost great underground Romanesque foundry, inside an arch of dark ironwork. Old brick furnace with glowing mouth to one side and another in the distance, a broken trough of molten iron pours towards foreground under ancient copper pipes and a silhouetted stone gantry with heavy chains. Rust and orange furnace glow makes blue steam shine silver. Solemn, abandoned, no machinery of modernity.
+BOTTOM LEFT: Artist standing just above the rapids of a fierce underground whitewater river flowing through naturally carved smooth pale blue limestone, enormous stone arches above. Little golden lights on a high sliver of stone path to the side. A glimmering ribbon of magical green WATER curving UP out of the frothy river into black void above. One small figure with a lamp watching. Strong diagonal perspective. Ice blue current.
+BOTTOM RIGHT: The iconic sealed ivory-white pointed arch door from the reference, extremely detailed inlaid branching brass and granite relief, on a white stone landing covered with tiny lamps on the right, at the edge of a mirror black perfectly still emerald underground lake in an immense shadowed cave. Door completely disconnected from any other building. At left a fine ethereal silver ribbon of luminous turquoise water rises UP from the night-black lake in a huge spiral, shimmering reflections, vertical scale, enigmatic, the most mysterious place under a mountain. Two tiny lanterns far apart in the mist. No sky.
+```

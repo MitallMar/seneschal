@@ -182,7 +182,9 @@ async function season({start,click,state,page,capture,autosave}){
         break
       }
       case 'survey':
-        await click('go:maze','pick:0','route:'+a,'open:path.'+a,d,'dismiss')
+        await click('go:maze','pick:0','route:'+a)
+        if(!await page.locator('dialog[open]').count())await click('open:path.'+a)
+        await click(d,'dismiss')
         break
       default:assert.fail('No visible path for '+cmd)
       }

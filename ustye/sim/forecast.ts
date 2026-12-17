@@ -5,6 +5,7 @@ import { activeFolk, add3, bond, crews, dice, diff3, effect, gear, harmony, has,
 import { atlas, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
 import { lureLimit } from './people'
 import { bonusFor } from './town'
+import { echoOf, recovered, traceFor, traceLabel, trailBenefit } from './traces'
 import { craftBoost, craftSign, wares } from './shops'
 
 export const direction = (index:number,n:number):Three=>[index===0?n:0,index===1?n:0,index===2?n:0]
@@ -113,7 +114,9 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   const changing=due>s.t&&canMove(s,path,due)
   const signs=changing?a.weather.filter(w=>w!==path.weather):[path.weather]
   const base=demand.reduce((acc,x)=>add3(acc,x.add),[0,0,0] as Three)
-  return {team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
+  const trails=traceFor(s,n,via?.id??-1)
+  const echo=echoOf(s,n,stats.lead??g.lead,via?.id??-1)
+  return {trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
     paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:price(s,n,g.order,people,others),caution:others,
     detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
@@ -122,7 +125,9 @@ export function makeJob(s:State,g:Team,others=0):Journey{
 export const demandAt = (j:Journey,climate:string)=>add3(j.need,weather[climate].mod)
 export const seasonSigns = (s:State,j:Journey)=>s.t>=j.due&&j.turn!==s.t?[s.routes[j.route].weather]:j.signs
 export function deck(s:State,j:Journey,climate:string){
-  return deckFor(j.route,climate,j.detail!=='rumour',tide(s,j.due)==='rush')
+  const cards=deckFor(j.route,climate,j.detail!=='rumour',tide(s,j.due)==='rush')
+  if(j.echo)cards[1]=cards[9]=j.echo.card
+  return cards
 }
 
 export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
@@ -133,6 +138,13 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
     if(level<3||!craftSign[good].match.includes(danger.code))continue
     const add=craftBoost(good,level)
     boosts.push({why:craftSign[good].label,add,item:good})
+    ready=add3(ready,add)
+  }
+  for(const trail of j.trails){
+    const help=trailBenefit(j,trail,danger)
+    if(!help)continue
+    const add=direction(help.axis,help.n)
+    boosts.push({why:traceLabel[trail.code]+' · '+atlas[trail.route].name,add,trace:trail.route})
     ready=add3(ready,add)
   }
   const diff=diff3(ready,demandAt(j,climate))
@@ -152,8 +164,10 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
     else {kind='lost';harvest=0}
   }
   if(harvest<=0&&kind==='safe')kind='empty'
+  const salvage=kind==='safe'||kind==='touch'?recovered(j):0
+  harvest+=salvage
   const trainee=j.members.reduce((a,id)=>a<0||person(s,a).level>person(s,id).level?id:a,-1)
-  return {boosts,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
+  return {boosts,salvage,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
 }
 export const completed = (o:Trial)=>['safe','touch'].includes(o.kind)
 export const harmful = (o:Trial)=>['lost','wound'].includes(o.kind)

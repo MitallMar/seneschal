@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { compare, readyAs } from '../sim/compare'
 import { freeCash, gear, meetLeft, person } from '../sim/core'
-import { makeJob, preview, trial } from '../sim/forecast'
+import { deck, makeJob, preview, trial } from '../sim/forecast'
 import { act, applyPlan, finish, parseRun } from '../sim/game'
 import { cards } from '../sim/maze'
 import { newRun, newSeason } from '../sim/new'
+import { echoOf, leaveTrace, traceAt, traceFor } from '../sim/traces'
 import { morale } from '../sim/people'
 import { explain } from '../sim/reasons'
 import { give } from '../sim/town'
@@ -85,7 +86,45 @@ function terms(){
   morale(high);morale(usual)
   assert.equal(person(usual,0).mood,person(high,0).mood+2)
 }
+function marks(){
+  const s=newSeason(),g=s.teams[0]
+  g.route=2
+  g.order='seek'
+  const first=finish(s)
+  const x=first.tales.find(t=>t.team===g.id)!
+  assert.equal(x.left?.code,'marks')
+  assert.equal(traceAt(first,2)?.team,g.id)
+  assert.equal(traceFor(first,4,2)[0].code,'marks')
+  const j=makeJob(first,g)
+  const alt={...j,team:1}
+  const climate='calm'
+  assert.deepEqual(trial(first,j,cards.fold,climate).boosts[0].add,[1,0,0])
+  assert.deepEqual(trial(first,alt,cards.fold,climate).boosts[0].add,[2,0,0])
+  const o=trial(first,alt,cards.quiet,climate)
+  const hurt=leaveTrace(j,{...o,kind:'wound'})!
+  assert.equal(hurt.code,'pack')
+  const grab={...alt,order:'light' as const,trails:[hurt]}
+  assert.equal(trial(first,grab,cards.quiet,climate).salvage,100)
+  assert.equal(trial(first,{...grab,order:'work'},cards.quiet,climate).salvage,0)
+  const noise=leaveTrace({...j,order:'press'},o)!
+  assert.equal(noise.code,'noise')
+  const alarm={...j,trails:[noise]}
+  assert.deepEqual(trial(first,alarm,cards.wet,climate).boosts[0].add,[0,-1,0])
+  assert.equal(trial(first,{...alarm,supply:['seal']},cards.wet,climate).boosts.length,0)
+  first.t+=2
+  assert.ok(!traceAt(first,2))
+  assert.equal(trial(first,alt,cards.fold,climate).boosts[0].add[0],2,'snapshot')
+  first.tales.push({...x,route:7,turn:2,via:5,lead:0})
+  assert.equal(echoOf(first,7,0,5)?.move,'repeat')
+  assert.equal(echoOf(first,7,1,5)?.move,'answer')
+  assert.equal(echoOf(first,7,0,6)?.move,'cross')
+  for(const [lead,via] of [[0,5],[1,5],[0,6]]){
+    const echo=echoOf(first,7,lead,via)!
+    assert.equal(deck(first,{...j,echo,route:7},'mist').filter(c=>c===echo.card).length,2)
+  }
+}
+marks()
 fitting()
 grade()
 terms()
-console.log('OK · compared preparations, linked commands, masterwork, local comparison, contracts, retention')
+console.log('OK · compared preparations, linked commands, masterwork, local comparison, contracts, retention, trail, echoes')

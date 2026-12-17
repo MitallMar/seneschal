@@ -86,11 +86,11 @@ export const craftSign:Record<Good,{label:string;why:string;match:string[];axis:
   case:{label:'Двойной шов',why:'Легче тащить тюки, когда ходы заливает, камень уходит или скоба сдаёт.',
     match:['soak','flood','drift','rope'],axis:[0,0,1]},
   cloak:{label:'Светлая прядь',why:'Показывает обратный путь при развилке, слепом повороте или сдвиге.',
-    match:['hollow','fold','bend','drift'],axis:[1,0,0]},
+    match:['hollow','fold','bend','drift','echo'],axis:[1,0,0]},
   seal:{label:'Горный воск',why:'Дополнительная защита при выбросе пара, серой взвеси и голосах озера.',
-    match:['steam','spore','answer','hollow'],axis:[0,1,0]},
+    match:['steam','spore','answer','hollow','reply'],axis:[0,1,0]},
   tea:{label:'Ясная голова',why:'Возвращает чувство направления в кольце и в гуле у Белой двери.',
-    match:['fold','hollow','bell','hunt'],axis:[1,0,0]}
+    match:['fold','hollow','bell','hunt','echo'],axis:[1,0,0]}
 }
 export function craftBoost(good:Good,quality:number):Three{
   const n=quality<3?0:quality>=5?2:1

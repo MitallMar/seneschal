@@ -15,6 +15,7 @@ import { master, teamsPage, gate, hero, leaveCheck, peopleBook } from './people'
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
+import { fullView } from './below'
 import { fitting, evaluation, changesPane } from './compare'
 import { cue, audioToggle } from './sound'
 
@@ -60,6 +61,7 @@ function overlay(key:string){
   case 'tale':return tale(n)
   case 'odds':return odds(id)
   case 'path':return place(n)
+  case 'view':return fullView(n)
   case 'atlas':return atlasHelp()
   case 'letter':return letter(id)
   default:throw Error('Неизвестная страница '+name)
