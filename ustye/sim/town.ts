@@ -1,0 +1,227 @@
+import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
+import { folk, levels, parts } from './data'
+import { places, qualityName, sites, wares, xpWork } from './shops'
+import { book, cash, crews, did, effect, gear, has, idle, lit, meeting, merit, minmax, onBooks, party,
+  peak, person, pressure, rep, requireThat, spec, spend, stamp, sum, team } from './core'
+
+export const isMaker = (id:Site)=>['forge','lab','loom'].includes(id)
+export function newStreet():Record<Site,Work>{
+  return Object.fromEntries(sites.map(id=>[id,{
+    id, level:places[id].build===0||id==='forge'?1:0, xp:0, jobs:0, used:0,
+    helped:0, served:0, earned:0,refining:false,path:'none',path2:'none',began:-1,promoted:-1
+  }])) as Record<Site,Work>
+}
+export const townSize = (s:State)=>sum(sites.map(id=>lit(s,id)))
+export const siteLink = (id:Site)=>'site.'+id
+export const buildPrice = (s:State,id:Site)=>Math.max(4,places[id].build-2*s.master.craft-(s.trust.locals>=65?2:0))
+export const boostPrice = (s:State,id:Site)=>Math.max(3,5+2*lit(s,id)-2*s.master.craft)
+export const roomCount = (s:State)=>4+2*lit(s,'inn')+2*lit(s,'homes')+
+  (spec(s,'inn',2)?4:0)+(spec(s,'homes')?4:0)+effect(s,'lodging')-effect(s,'blocked')-effect(s,'ward')
+export const headcount = (s:State)=>onBooks(s).length
+export const shortage = (s:State)=>Math.max(0,headcount(s)-roomCount(s))
+export const siteCost = (s:State)=>sum(sites.map(id=>places[id].build&&lit(s,id)?1:0))
+export const upkeep = (s:State)=>pressure(s).start+siteCost(s)+(s.t>=6?3:0)+
+  Math.max(0,crews(s).filter(a=>a.type!=='free').length-1)*2-(peak(s,'homes',2)?3:0)+effect(s,'retainer')
+export const cap = (s:State,id:Site)=>lit(s,id)===0?0:1+Math.floor((lit(s,id)-1)/2)+
+  (s.master.craft>=4?1:0)+(peak(s,id,2)&&['forge','loom'].includes(id)?2:0)
+export const vacancy = (s:State,id:Site)=>cap(s,id)-s.street[id].used
+export const soon = (w:Work)=>w.level>=4&&w.path2==='none'&&w.path!=='none'?2:w.level>=2&&w.path==='none'?1:0
+export const recommend = (w:Work)=>w.path==='none'?places[w.id].branches:places[w.id].mastery
+
+// XP is earned from services. Owners run their own business and keep their receipts.
+// The chapter records only actual tolls and service income in its own ledger.
+export function work(s:State,id:Site,xp:number,value=0,visitors=1){
+  const w=s.street[id]
+  if(!w.level||xp<=0)return
+  w.jobs++
+  w.served+=visitors
+  w.earned+=value
+  if(w.level>=5)return
+  w.xp+=xp
+  while(w.level<5&&w.xp>=xpWork[w.level]){
+    w.xp-=xpWork[w.level]
+    w.level++
+    if(w.level===5)w.xp=0
+    w.promoted=s.t
+    rep(s,'locals',1)
+    merit(s,2)
+    const msg=soon(w)?'Хозяева ждут решения о специализации.':isMaker(id)?'Доступны вещи лучшего качества.':'Новое умение уже работает.'
+    book(s,'town','up',places[id].n+' · ступень '+levels[w.level],msg,siteLink(id))
+  }
+}
+export function build(s:State,id:Site,grant=0,personal=true){
+  const w=s.street[id]
+  requireThat(w&&w.level===0,'Это место уже работает.')
+  const n=places[id].n
+  if(personal)meeting(s)
+  spend(s,Math.max(0,buildPrice(s,id)-grant),'grant','Открытие · '+n)
+  w.level=1
+  w.began=s.t
+  w.promoted=s.t
+  if(peak(s,'homes'))work(s,id,4,0,0)
+  if(id==='lab'&&has(s,'request0')==='moss'&&has(s,'paid0')==='win')work(s,id,5,0,0)
+  rep(s,'locals',4)
+  merit(s,3)
+  book(s,'town','up',n+' открывает двери',places[id].detail,siteLink(id))
+}
+export function fund(s:State,id:Site){
+  const w=s.street[id]
+  requireThat(w&&w.level>0&&w.level<5,'Можно поддержать действующее заведение до V ступени.')
+  requireThat(!did(s,'boost'+id),'На эту декаду им уже нашли наставника.')
+  meeting(s)
+  const price=boostPrice(s,id)
+  spend(s,price,'grant','Наставник · '+places[id].n)
+  stamp(s,'boost'+id)
+  w.helped++
+  work(s,id,4,price,0)
+  merit(s,1)
+  book(s,'town','up',places[id].n+' · занятие с мастером','Заведение получило 4 опыта.',siteLink(id))
+}
+export function specialize(s:State,id:Site,which:Choice){
+  const w=s.street[id]
+  requireThat(w&&soon(w)&&['one','two'].includes(which),'Мастера ещё не готовы выбрать новое направление.')
+  const [name,effect]=recommend(w)[which==='one'?0:1]
+  if(soon(w)===1)w.path=which
+  else w.path2=which
+  book(s,'town','up',places[id].n+' · '+name,effect,siteLink(id))
+}
+export function supply(s:State,g:Good){
+  const site=parts[g],home=lit(s,site)>0
+  const w=wares[g]
+  const quality=home?lit(s,site)+Number(spec(s,site,w.branch)):1
+  const max=home?w.max+(s.master.craft>=3?1:0)+(peak(s,site)?site==='lab'?1:2:0):Math.max(1,w.max-1)
+  const price=home?w.base+Math.max(0,quality-2):w.base+5
+  const reason=home?vacancy(s,site)<=0?'Больше заказов до следующей декады не примут.':'':did(s,'cart')?'Подвода с переправы уже занята.':''
+  return {site,home,quality,max,price,reason}
+}
+export const bonusFor = (x:{quality:number;good:Good})=>
+  wares[x.good].mod.map(v=>v*(1+Math.floor(x.quality/2))) as Three
+export const itemName = (x:Relic)=>wares[x.good].n+' · '+qualityName[x.quality].toLowerCase()
+export const fits = (s:State,g:Team,good:Good,id=-1)=>{
+  if(!idle(g))return 'Отряда нет во дворе.'
+  if(g.type==='free')return 'С собой берут только своё. Предложите договор.'
+  const carrying=gear(s,g).filter(x=>x.id!==id)
+  if(carrying.length>=3)return 'Три места заняты. Верните одну вещь в кладовую.'
+  if(carrying.some(x=>x.good===good))return 'Этот предмет уже есть.'
+  return ''
+}
+export function give(s:State,good:Good,quality:number,max:number,owner:number|null,source:string){
+  const r={id:++s.serial,good,quality,left:max,max,owner,made:s.t,source}
+  s.kit.push(r)
+  return r
+}
+export function kitTo(s:State,id:number,who:number|null){
+  const x=s.kit.find(a=>a.id===id)
+  requireThat(x&&x.left>0,'Вещь изношена.')
+  requireThat(x.owner===null||idle(team(s,x.owner)),'Вещь унесли в глубину.')
+  requireThat(who===null||team(s,who),'Не указан отряд.')
+  const issue=who===null?'':fits(s,team(s,who),x.good,x.id)
+  requireThat(!issue,issue)
+  x.owner=who
+}
+export function buy(s:State,good:Good,owner:number|null){
+  requireThat(Object.hasOwn(wares,good),'Проверьте вид заказа.')
+  const a=supply(s,good)
+  requireThat(!a.reason,a.reason)
+  if(owner!==null){
+    const g=team(s,owner)
+    requireThat(g,'Отряд не найден.')
+    const issue=fits(s,g,good)
+    requireThat(!issue,issue)
+  }
+  spend(s,a.price,'kit',wares[good].n)
+  const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n:'Привоз с переправы')
+  if(a.home){
+    s.street[a.site].used++
+    work(s,a.site,3+(s.master.craft>=2?1:0),a.price)
+  }else stamp(s,'cart')
+  book(s,'town','note',wares[good].n+' · '+levels[a.quality],x.source+' → '+(owner===null?'кладовая':team(s,owner).name)+' на '+a.max+' вых.','stock')
+}
+
+export const smithGrade = (s:State)=>Math.min(6,1+lit(s,'forge'))
+export const maintenance = (p:Person)=>2+p.craft
+export const upgradePrice = (p:Person)=>5+3*p.craft
+export const repairing = (s:State,p:Person)=>p.craft>=smithGrade(s)
+export function outfit(s:State,id:number,upgrade:boolean){
+  const p=person(s,id)
+  const g=party(s,id)
+  requireThat(p&&['camp','hired'].includes(p.status)&&(!g||idle(g)),'Искателя сейчас нет в стане.')
+  requireThat(g?.type!=='free','Вольные сами следят за состоянием личных вещей.')
+  requireThat(vacancy(s,'forge')>0,'У кузнеца до конца декады все места заняты.')
+  if(upgrade)requireThat(!repairing(s,p),'Мастер пока не может улучшить эти доспехи.')
+  else requireThat(p.condition<5,'Личное снаряжение исправно.')
+  const charge=upgrade?upgradePrice(p):maintenance(p)
+  spend(s,charge,'kit',(upgrade?'Новый комплект · ':'Ремонт · ')+folk(id).n)
+  s.street.forge.used++
+  if(upgrade)p.craft++
+  p.condition=5
+  p.mood=minmax(p.mood+(upgrade?6:2),0,100)
+  work(s,'forge',3+(s.master.craft>=2?1:0),charge)
+  book(s,'people','up',folk(id).n+' · личный комплект '+levels[p.craft],
+    upgrade?'Кузня подогнала новый комплект.':'Снаряжение полностью исправно.','hero.'+id)
+}
+// Private commissions have their own working time. The owner can do one per level after
+// closing the public counter. A person's wallet is distinct from the office balance.
+export function privateSmith(s:State){
+  let slots=lit(s,'forge')+1
+  const queue=onBooks(s).filter(a=>!party(s,a.id)?.active&&!party(s,a.id)?.missing)
+    .sort((a,b)=>a.condition-b.condition||b.tours-a.tours||a.id-b.id)
+  for(const p of queue){
+    if(!slots)break
+    const repair=p.condition<=2
+    const upgrade=!repair&&p.craft<Math.min(p.level+1,smithGrade(s))&&p.money>=upgradePrice(p)+10
+    const fee=upgrade?upgradePrice(p):maintenance(p)
+    if((!repair&&!upgrade)||p.money<fee)continue
+    slots--
+    p.money-=fee
+    if(upgrade)p.craft++
+    p.condition=5
+    work(s,'forge',1,fee)
+    book(s,'people','note',folk(p.id).n+' · кузня за свой счёт',
+      (upgrade?'Новый личный комплект '+levels[p.craft]:'Починка до полного состояния')+' за '+fee+' мон.','hero.'+p.id)
+  }
+}
+export function attend(s:State){
+  const people=onBooks(s)
+  const guests=people.filter(p=>!party(s,p.id)?.active&&!party(s,p.id)?.missing)
+  const room=roomCount(s)
+  const count=Math.min(guests.length,room)
+  let rest=0,stays=0
+  for(const p of guests.slice(0,room)){
+    const rent=Math.min(2,p.money)
+    p.money-=rent
+    stays+=rent
+    if(p.fatigue>0&&lit(s,'bath')&&p.money>=1){p.money--;rest++}
+  }
+  if(count>0)work(s,'inn',Math.min(3,Math.ceil(count/4)),stays,count)
+  const renters=Math.min(people.length,2*lit(s,'homes'))
+  if(renters>0)work(s,'homes',renters>=4?2:1,0,renters)
+  if(rest)work(s,'bath',Math.min(4,rest),rest,rest)
+  if(spec(s,'bath',2)&&rest)rep(s,'free',1)
+  if(peak(s,'office',2)&&s.debt>0)s.debt=Math.max(0,s.debt-2)
+  if(lit(s,'clinic')&&guests.some(p=>p.injured||p.pull>1))work(s,'clinic',2,0)
+  // Only the family's agreed contribution reaches the chapter's till.
+  const rent=Math.min(stays,Math.floor(count/3))
+  cash(s,rent,'service','Доля семейного двора')
+  if(shortage(s)>0)rep(s,'locals',-2)
+  else if(count>=4)rep(s,'locals',1)
+}
+
+// A small town can earn the guild's share by finishing shallow goods on site.
+// Raw output saturates its own market. A manufactured shipment uses one available
+// workshop counter and costs more in subsidies than the chapter earns back directly.
+export const refinery:Partial<Record<Site,{label:string;at:number[]}>>={
+  forge:{label:'Литьё · II и Колокол',at:[1,3]},
+  lab:{label:'Вытяжка · Мшистый сад',at:[2]},
+  loom:{label:'Сортировка · Уступ, Сад и Своды',at:[0,2,4]}
+}
+export function batch(s:State,site:Site){
+  const n=lit(s,site)-1
+  const pro=refinery[site]
+  if(n<1||!pro)return
+  return {site,label:pro.label,at:pro.at,value:50*n,cost:3+6*n,free:vacancy(s,site),active:s.street[site].refining}
+}
+export function finishing(s:State,site:Site){
+  requireThat(s.street[site]&&batch(s,site),'Доводку товара открывают мастерские со II ступени.')
+  s.street[site].refining=!s.street[site].refining
+}

@@ -1,0 +1,133 @@
+import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Start, State } from './types'
+import { origins, policies, starts, talents, turns, version } from './data'
+import { book, deposit, idle, person, requireThat, study, team } from './core'
+import { newSeason } from './new'
+import { build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
+import { captain, commission, enlist, form, heal, move, organize, promise, release, sign, tutor } from './people'
+import { junction, longRoute, survey } from './maze'
+import { rescue, signal } from './travel'
+import { agree } from './contracts'
+import { reply } from './stories'
+import { borrow, close, repay } from './season'
+
+export const maxCommands=180
+const num=(n:string)=>{
+  requireThat(/^-?\d{1,4}$/.test(n),'Нужен целый номер.')
+  return Number(n)
+}
+const owner=(s:string)=>s==='store'?null:num(s)
+const validCommand=(c:string):boolean=>typeof c==='string'&&c.length<=92&&/^[a-zA-Z0-9.-]+$/.test(c)
+function execute(s:State,cmd:Cmd){
+  requireThat(!s.end&&s.t<turns,'Сезон окончен.')
+  requireThat(validCommand(cmd),'Некорректное распоряжение.')
+  const [op,a,b,c,...other]=cmd.split('.')
+  const group=()=>{
+    const g=team(s,num(a))
+    requireThat(g&&!g.gone,'Этого отряда нет.')
+    return g
+  }
+  switch(op){
+  case 'build':return build(s,a as Site)
+  case 'refine':return finishing(s,a as Site)
+  case 'fund':return fund(s,a as Site)
+  case 'path':return specialize(s,a as Site,b as Choice)
+  case 'buy':return buy(s,a as Good,owner(b))
+  case 'equip':return kitTo(s,num(a),owner(b))
+  case 'armor':return outfit(s,num(a),b==='new')
+  case 'study':return study(s,a as Origin)
+  case 'talent':{
+    const talent=talents.find(x=>x.id===a)
+    requireThat(talent&&!s.master.talent&&s.master.level>=3,'Начиная с III уровня выберите один особый приём.')
+    s.master.talent=a
+    return book(s,'office','up',talent.name,talent.note,'master')
+  }
+  case 'hire':return enlist(s,num(a))
+  case 'move':return move(s,num(a),num(b))
+  case 'form':return form(s,[a,b,c,...other].filter(x=>x!==undefined).map(num))
+  case 'lead':return captain(s,group(),num(b))
+  case 'fire':return release(s,num(a))
+  case 'focus':{
+    const p=person(s,num(a)),n=num(b)
+    requireThat(p&&['camp','hired'].includes(p.status)&&[0,1,2].includes(n),'Нельзя изменить обучение.')
+    const g=s.teams.find(x=>x.members.includes(p.id)&&!x.gone)
+    requireThat(!g||idle(g)&&g.type==='house','Только для своих людей на поверхности.')
+    p.focus=n as Axis
+    return
+  }
+  case 'tutor':return tutor(s,num(a),num(b) as Axis)
+  case 'healer':return heal(s,num(a))
+  case 'keep':return promise(s,num(a))
+  case 'order':return organize(s,group(),num(b),c as Order)
+  case 'via':{
+    const g=group()
+    const n=num(b)
+    requireThat(g.type!=='free'&&idle(g),'Сейчас изменить подход нельзя.')
+    requireThat(n===-1||junction(s,g.route,g.members.length).some(x=>x.id===n&&!x.closed),'Этот переход сейчас закрыт.')
+    g.via=n
+    return
+  }
+  case 'backup':{
+    const g=group()
+    requireThat(idle(g)&&g.type!=='free'&&longRoute(g.route),'Только для дальнего выхода по договору.')
+    g.backup=!g.backup
+    return
+  }
+  case 'offer':return commission(s,group(),num(b),c as Order)
+  case 'sign':return sign(s,group())
+  case 'signal':return signal(s,group(),num(b))
+  case 'rescue':return rescue(s,group(),num(b))
+  case 'survey':return survey(s,num(a))
+  case 'weight':{
+    requireThat(Object.hasOwn(policies,a),'Проверьте способ расчёта.')
+    s.policy=a as State['policy']
+    requireThat(s.cash>=deposit(s)||a==='normal','Не хватает денег на расчёт с искателями.')
+    return
+  }
+  case 'agree':return agree(s,a)
+  case 'reply':return reply(s,a,b)
+  case 'loan':return borrow(s,num(a))
+  case 'repay':return repay(s,num(a))
+  default:throw new Error('Этот выпуск не понимает распоряжение.')
+  }
+}
+// Actions are transactional. A rejected request must never charge a meeting or a coin.
+export function act(s:State,cmd:Cmd){
+  const next=structuredClone(s)
+  execute(next,cmd)
+  return next
+}
+export function finish(s:State){
+  const next=structuredClone(s)
+  close(next)
+  return next
+}
+export function applyPlan(s:State,list:Cmd[]){
+  requireThat(Array.isArray(list)&&list.length<=maxCommands,'Слишком много распоряжений в декаде.')
+  const copy=structuredClone(s)
+  for(const cmd of list)execute(copy,cmd)
+  return copy
+}
+export function play(r:Run,includeDraft=true){
+  let s=newSeason(r.start)
+  for(const list of r.turns){
+    s=applyPlan(s,list)
+    close(s)
+  }
+  return includeDraft?applyPlan(s,r.draft):s
+}
+export const labelSafe = (raw:string)=>String(raw||'').trim().normalize('NFC').replace(/[^\p{L}\p{M}0-9 _'’.-]/gu,'').slice(0,32)
+export function parseRun(raw:string):Run{
+  requireThat(raw.length<=300000,'Файл слишком велик.')
+  const source:Run=JSON.parse(raw)
+  requireThat(source?.version===version,'Сохранение относится к другому выпуску.')
+  const x:Start=source.start
+  requireThat(x&&typeof x.origin==='string'&&typeof x.mode==='string'&&Object.hasOwn(origins,x.origin)&&Object.hasOwn(starts,x.mode)&&
+    [8,9].includes(x.portrait)&&x.name&&x.name===labelSafe(x.name)&&x.seed&&x.seed===labelSafe(x.seed),'Повреждена запись о старшине.')
+  const {name,seed,origin,mode,portrait}=x
+  requireThat(Array.isArray(source.turns)&&source.turns.length<=turns,'Неизвестный срок партии.')
+  const lists=[...source.turns,source.draft]
+  for(const list of lists)requireThat(Array.isArray(list)&&list.length<=maxCommands&&list.every(validCommand),'Некорректная запись о действиях.')
+  const clean={version,start:{name,seed,origin,mode,portrait},turns:source.turns,draft:source.draft}
+  play(clean)
+  return clean
+}
