@@ -75,7 +75,8 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   return {lines,total,lead}
 }
 
-export const outsideDemand = (s:State)=>Math.max(0,3200+(landRank(s,'pier')?1800:0)-s.grain)
+export const capacity=(s:State)=>3200+(landRank(s,'pier')?1800:0)
+export const outsideDemand = (s:State)=>Math.max(0,capacity(s)-s.grain)
 export function price(s:State,route:number,order:Order,ids:number[],others:number){
   const a=atlas[route],path=s.routes[route]
   const stretch=[.40,.60,.80,1][path.richness]
@@ -262,13 +263,25 @@ export function freePlans(s:State,only?:number){
     g.route=route
   }
 }
-export function leakRisk(s:State,j:Journey){
+export function leakFactors(s:State,j:Journey){
   const trouble=j.members.length?Math.max(0,...j.members.map(id=>folk(id).bend-(person(s,id).stake?6:0))):0
   const anxious=j.members.some(id=>person(s,id).mood<45||person(s,id).money<2)
-  const base=(j.method==='free'?9:2)+trouble+(anxious?7:0)
-  const policy=s.policy==='now'?24:s.policy==='audit'?35:0
-  const gain=(s.trust.free>=65?5:0)+2*s.street.market.level+(s.street.market.path==='one'?8:0)
-  return Math.max(0,Math.min(50,base+effect(s,'broker')+effect(s,'rumors')-gain-policy))
+  return [
+    {why:j.method==='free'?'Вольный промысел':'На службе',amount:j.method==='free'?9:2},
+    {why:'Склонность в отряде',amount:trouble},
+    {why:'Нехватка денег или недовольство',amount:anxious?7:0},
+    {why:'Ценная партия',amount:j.claim>=700?12:j.claim>=350?6:0},
+    {why:'Нагрузка до отказа',amount:j.order==='press'?4:0},
+    {why:'Скупщик у моста',amount:effect(s,'broker')},
+    {why:'Проверка бумаг',amount:effect(s,'rumors')},
+    {why:'Доверие искателей',amount:s.trust.free>=65?-5:0},
+    {why:'Ступень торга',amount:-2*s.street.market.level},
+    {why:'Сменные весы',amount:s.street.market.path==='one'?-8:0},
+    {why:'Способ расчёта',amount:s.policy==='now'?-24:s.policy==='audit'?-35:0}
+  ].filter(x=>x.amount)
+}
+export function leakRisk(s:State,j:Journey){
+  return Math.max(0,Math.min(50,sum(leakFactors(s,j).map(x=>x.amount))))
 }
 export function chance(s:State,j:Journey){
   const lost=leakRisk(s,j), outcomes=allTrials(s,j)

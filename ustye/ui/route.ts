@@ -9,6 +9,7 @@ import { artHint } from './training'
 import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
 import { rescuePower } from '../sim/travel'
+import { planLink } from './routes'
 import { s, ui, selected } from './state'
 import { B, C, I, IB, aside, bar, bonus, chip, cost, empty, expected, face, h, item, metric,
   modal, more, note, optionsOf, pct, small, split, sub, tally, three, tip, words } from './common'
@@ -32,7 +33,7 @@ export function draftPending(){
 }
 export function makeOrders(g:Team){
   const n=proposed(g)
-  if(g.type==='free')return [`offer.${g.id}.${n.route}.${n.order}`]
+  if(g.type==='free')return g.route===n.route&&g.order===n.order?[]:[`offer.${g.id}.${n.route}.${n.order}`]
   const commands=[]
   if(g.order!==n.order||n.route!==g.route)commands.push(`order.${g.id}.${n.route}.${n.order}`)
   if((n.route!==g.route?-1:g.via)!==n.via)commands.push(`via.${g.id}.${n.via}`)
@@ -182,6 +183,7 @@ function routePanel(g:Team){
     ${!ground(ui.mode)?viaSelect(g):''}
     ${far&&!free&&!ground(ui.mode)?B('spare',`<span class="box-tick">${ui.spare?I('check',15):''}</span> Запасной ход · вынос +1 ${landRank(s,'tower')>=2?'· без платы':cost(3)}`,'toggle'+(ui.spare?' chosen':''),'Снимает штраф, если перемычка закроется к возвращению.','aria-pressed="'+ui.spare+'"'):''}
     ${chancePanel(v,'odds.try')}
+    ${planLink(copy)}
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}
       ${briefWarnings(j)}
@@ -193,7 +195,7 @@ function routePanel(g:Team){
       ${B('revert-route',I('undo',17),'btn soft','Вернуть прежний план','aria-label="Вернуть прежний план"')}
       ${B(v.stop?'why:'+v.stop:'assign',assign,'btn primary grow'+(v.stop?' muted-btn':''),v.stop||'Применить к этой декаде')}</div>
       ${note('Сейчас · '+expected(g)+(ground(g.order)?'':' · '+modes[g.order].name))}`:
-      aside('Назначено · '+expected(g)+'. '+(ground(g.order)?'Только на эту декаду.':'Повторяют, пока хватает сил.'),'teal','check')}
+      aside(free?'Пока решают сами · '+expected(g)+'. Для другой цели выберите место или смените темп.':'Назначено · '+expected(g)+'. '+(ground(g.order)?'Только на эту декаду.':'Повторяют, пока хватает сил.'),'teal','check')}
       ${free?contract(g):split(small('team:'+g.id,'Люди отряда '+I('arrow',15)),small('stock:'+g.id,'Кладовая '+I('arrow',15)))}`
 }
 export function maze(){

@@ -16,6 +16,33 @@ async function visit(args={}){
   const context=await browser.newContext({viewport:size(dims),acceptDownloads:true,locale:'ru-RU',...args})
   const problems=[],exchanges=[]
   const page=await context.newPage()
+  // Browser error recovery can turn an unclosed bold label into a wrapper for
+  // a complete modal footer. Verify fragment nesting before Chromium normalizes.
+  await page.addInitScript(()=>{
+    const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML')
+    const seen=new Set()
+    Object.defineProperty(Element.prototype,'innerHTML',{...d,set(text){
+      if(this.id==='app'||this.id==='dialog'){
+        const open=[]
+        for(const m of text.matchAll(/<(\/?)([a-z][\w-]*)(?:\s[^>]*?)?(\/?)>/gi)){
+          const key=m[2].toLowerCase()
+          if(m[3]||['path','input','img','br','hr','wbr','meta','link','source'].includes(key)&&!m[1]&&!text.includes('</'+key+'>'))continue
+          if(m[1]){
+            const a=open.pop()
+            if(!a||a.key!==key){
+              const near=text.slice((a?.i||0)-10,(a?.i||0)+120)
+              if(!seen.has(near)){
+                seen.add(near)
+                console.error('Unclosed '+a?.key+' before '+m[0]+' in '+this.id+' near '+near)
+              }
+              break
+            }
+          }else open.push({key,i:m.index})
+        }
+      }
+      d.set.call(this,text)
+    }})
+  })
   page.on('pageerror',err=>{problems.push(err.stack);console.error(err.message)})
   page.on('console',m=>{if(m.type()==='error'){problems.push(m.text());console.error(m.text())}})
   page.on('request',req=>{if(!/^(file|blob|data):/.test(req.url()))exchanges.push(req.url())})

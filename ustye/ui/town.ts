@@ -6,7 +6,7 @@ import type { Site, Work } from '../sim/types'
 import { levels, parts, stages, folk } from '../sim/data'
 import { crews, d10, deposit, did, mark, meetLeft, meetings, month, onBooks, opened, shortDate, xpNeed } from '../sim/core'
 import { craftSign, places, sell, sites, wares, xpWork } from '../sim/shops'
-import { batch, boostPrice, buildPrice, cap, headcount, isMaker, refinery, roomCount, shortage, smithGrade,
+import { batch, boostPrice, buildPrice, cap, headcount, isMaker, refinery, roomCount, shortage, smithGrade, staff,
   soon, supply, townSize, upkeep, vacancy } from '../sim/town'
 import { pending } from '../sim/stories'
 import { completedDeal, currentRequest, deliver } from '../sim/contracts'
@@ -199,6 +199,7 @@ function related(id:Site){
 }
 export function site(id:Site){
   const w=s.street[id],p=places[id]
+  const pay=staff(s,id)
   const needs=onBooks(s).filter(a=>{const o=options(s,a);return o.id===id&&o.need})
   const action=!w.level?
     C('build.'+id,'Открыть '+cost(buildPrice(s,id),true),'btn primary','Одна встреча. Доступно сразу. Содержание +1 за декаду.'):
@@ -207,7 +208,7 @@ export function site(id:Site){
       chip(w.level===5?'Достигнута V ступень':'Наставник приглашён','ok')
   return modal(words([p.owner,w.level?'Ступень '+levels[w.level]:'Участок свободен']),p.n,
     `<div class="business-head">${siteImage(id)}<div><div class="row">${I(siteIcon[id],22)}<b>${p.owner}</b></div>
-      <p>${p.detail}</p>${w.level?xpWorkLine(w):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
+      <p>${p.detail}</p>${w.level?xpWorkLine(w)+note('Помощники · '+pay.cost+' мон. за декаду.'+(pay.relief?' Ещё '+pay.relief+' платят вкладчики.':w.level<3?' На III ступени потребуется 2 мон.':'')):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
     ${w.level?`<div class="metrics tight">${metric('Работ',w.jobs)}${metric('Обслужили',w.served)}${metric('Касса хозяев',w.earned,'Сумма учтённых поступлений за услуги. Выручка принадлежит хозяевам.')}</div>`:''}
     ${aside('<b>Что даёт опыт</b><br>'+p.practice,'teal','xp')}
     ${invested(id)}

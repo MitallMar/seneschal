@@ -16,6 +16,8 @@ import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
 import { neighbors } from './locals'
+import { destinationPage } from './routes'
+import { scaleSheet } from './receipts'
 import { fitPerson, rosterChoice } from './fitting'
 import { otherYard } from './rival'
 import { landOffice } from './plot'
@@ -50,6 +52,8 @@ function overlay(key:string){
   case 'calendar':return calendar()
   case 'meetings':return meetingsPanel()
   case 'reset':return reset()
+  case 'destinations':return destinationPage(n,arg as Order)
+  case 'receipts':return scaleSheet()
   case 'review':return review()
   case 'report':return report(n)
   case 'fit':return fitting(n,arg?Number(arg):-1)
@@ -293,6 +297,14 @@ function doAction(key:string){
     ui.route=n
     if(!longRoute(n))ui.spare=false
     if(['train','rest'].includes(ui.mode))ui.mode='work'
+    break
+  }
+  case 'consider':{
+    const [who,spot,style]=v.split('.')
+    pickTeam(+who,+spot)
+    ui.mode=style as Order
+    if(s.teams[+who].route!==+spot)ui.spare=false
+    go('maze')
     break
   }
   case 'revert-route':pickTeam();break

@@ -1,8 +1,9 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
 import { axes, folk, risks, turns } from './data'
-import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit, minmax,
+import { add3, book, cash, crews, d10, dice, did, effect, freeCash, lit, meeting, merit, minmax,
   mood, peak, person, pressure, remember, rep, requireThat, spec, spend, stamp, sum, teamLink, party } from './core'
-import { actual, chance, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
+import { batchFees, receipt } from './receipt'
+import { actual, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
 import { annotate, atlas, nextPlaces, reveal, siteName, weather } from './maze'
 import { land, leave, memberLink, train } from './people'
 import { landRank, bellFree } from './plots'
@@ -114,11 +115,12 @@ function totalLoot(s:State,g:Team,j:Journey,result:Trial,risk:number,offer:Refin
   const receipt=gross*4/100
   const toll=gross*20/100
   cash(s,gross*6/100,'take','«'+g.name+'» · '+siteName(j.route),gross)
+  const pay=batchFees(s)
   if(gross){
     work(s,'market',1,Math.floor(gross/100))
-    if(peak(s,'market',2))cash(s,2,'service','Караван · '+g.name)
-    if(s.master.talent==='trade')cash(s,3,'service','Право торга · '+g.name)
-    if(has(s,'stall')==='franchise')cash(s,2,'service','Аренда места у весов')
+    if(pay.cart)cash(s,pay.cart,'service','Караван · '+g.name)
+    if(pay.master)cash(s,pay.master,'service','Право торга · '+g.name)
+    if(pay.lease)cash(s,pay.lease,'service','Аренда места у весов')
   }
   g.gross+=gross
   s.collected+=receipt
@@ -127,7 +129,11 @@ function totalLoot(s:State,g:Team,j:Journey,result:Trial,risk:number,offer:Refin
   const clue=missed?'У весов на 50 меньше ожидаемого. Спросите у переправы. Это след, а не доказательство кражи.':
     insured?'Купец возместил недобор в 50 из своего склада.':''
   if(missed)book(s,'money','down','«'+g.name+'» · недобор',clue,'money')
-  if(s.policy==='now'&&gross>0)rep(s,'free',1)
+  if(s.policy==='now'&&gross>0){
+    cash(s,-pay.changer,'service','Меняла · '+g.name)
+    if(!did(s,'firstPaid'))rep(s,'free',1)
+    stamp(s,'firstPaid')
+  }
   const split=Math.floor((kept+j.paid+g.pay)/j.members.length)
   g.pay=(kept+j.paid+g.pay)%j.members.length
   for(const id of j.members){
@@ -310,27 +316,28 @@ export function lineUp(s:State):Dispatch[]{
   let vacant=true
   const offers=(['forge','lab','loom'] as const).map(x=>batch(s,x))
     .filter(x=>x?.active).sort((a,b)=>b!.value-a!.value)
-  return crews(s).map(g=>{
+  const rows=crews(s).map(g=>{
     const view=preview(s,g)
     const due=!view.stop&&!view.hold&&view.job.due===s.t
     const offer=vacant&&due&&view.clear?offers.find(x=>x&&x.free>0&&x.at.includes(view.job.route)):undefined
     if(offer)vacant=false
-    const money=due?chance(s,view.job)+(offer?.value||0)*view.clear/100:0
-    return {g,view,due,leak:leakRisk(s,view.job),money,offer}
+    return {g,view,due,leak:leakRisk(s,view.job),money:0,offer}
   })
+  const calc=receipt(s,rows)
+  for(const r of rows)r.money=calc.byGroup.get(r.g.id)||0
+  return rows
 }
 export function ledger(s:State,list=lineUp(s)){
   const outgoing=list.filter(r=>!r.g.active&&!r.view.hold&&!r.view.stop)
   const fees=sum(outgoing.map(r=>r.view.job.fee))
   const due=list.filter(r=>r.due)
-  const low=sum(due.map(r=>r.leak?Math.max(50,r.view.worst-50)*(r.view.worst?1:0):r.view.worst))
-  const high=sum(due.map(r=>r.view.best+(r.offer?.value||0)))
-  const likely=sum(due.map(r=>r.money))
+  const dist=receipt(s,due)
+  const {low,high,amount:likely}=dist
   const free=freeCash(s)-fees
   const refused=list.filter(r=>r.view.stop)
   const detained=list.filter(r=>r.g.missing)
   const refund=sum(refused.map(r=>r.g.agency))
-  return {outgoing,fees,due,low,high,likely,free,refused,detained,refund}
+  return {outgoing,fees,due,low,high,likely,free,refused,detained,refund,dist}
 }
 // Every venture departs against the same snapshot. Knowledge earned, promotions and
 // purchases at the end of the period must not retroactively change somebody else's risk.

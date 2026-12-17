@@ -4,9 +4,10 @@ import { d10, deposit, freeCash, gain, has, mark, meetLeft, person, plus, pressu
 import { locked, mail, pending, armyCount, type Letter } from '../sim/stories'
 import { requests, completedDeal, currentRequest, deliver, type Request } from '../sim/contracts'
 import { siteName } from '../sim/maze'
-import { outsideDemand } from '../sim/forecast'
+import { capacity, outsideDemand } from '../sim/forecast'
 import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
+import { charges, closeCost, moneyPolicy, riskLink } from './receipts'
 import { shortReason } from './route'
 import { s, ui, figures, routes } from './state'
 import { B, C, I, IB, aside, bar, chip, count, empty, face, h, label, metric, modal, more, note, optionsOf, pct,
@@ -22,17 +23,18 @@ export function transactionList(t:number){
 }
 export function forecasts(){
   const q=mark(s)
-  const turnCost=upkeep(s)+figures.fees+(s.policy==='audit'?3:0)
+  const {regular:turnCost,settle}=closeCost(figures.dist)
   const forecast=Math.round(figures.likely/25)
-  const delta=Math.round(figures.likely*.06)-turnCost
+  const delta=Math.round(settle)
   return `<div class="metrics tight">
     ${metric('Добыча',figures.low+'–'+figures.high,'До вычета расходов, с учётом риска недобора и возможной доводки.')}
     ${metric('В план','≈ '+forecast,'Ожидаемая доля гильдии за эту декаду.')}
     ${metric('В кассу','≈ '+Math.round(figures.likely*.06),'До расходов.')}
-    ${metric('Расходы',turnCost,'Содержание, походные припасы и весы.')}
+    ${metric('Расходы',turnCost,'Содержание, походные припасы и вторые весы. Возможная плата меняле зависит от поступлений.')}
     </div>
     ${label('Взнос к концу месяца',s.collected+' / '+q)}${bar(s.collected,q,'','Светлая часть · ожидаемое поступление',forecast)}
-    ${note('От добычи после основных расходов около '+plus(delta)+' мон. Подряды, доводка, плата за постой, особые сборы и помощь учитываются отдельно.') }
+    ${note('После рейсов и содержания около '+plus(delta)+' мон. Подряды, постой, месячные премии, особые сборы и долги считаются отдельно.') }
+    ${riskLink()}
     ${s.t%3===2&&s.collected+Math.floor(figures.high/25)<q?aside(s.t===8?'Даже верхней оценки не хватает до последней барки. Проверьте цели и темп.':'При таких выходах срок месяца не удержать. Позднее можно восполнить недобор.','warn','caution'):''}`
 }
 export function moneyPage(){
@@ -49,22 +51,22 @@ export function moneyPage(){
       ${routes.map(r=>B('team:'+r.g.id,`<div class="grow"><b>${r.g.name}</b> · ${r.view.hold||siteName(r.g.route)}
         <small>${r.view.stop||(r.view.hold?'Без добычи':!r.due?'Возвращение позже':words(['Утайка '+pct(r.leak),r.offer?'Доводка '+r.offer.value+' за '+r.offer.cost:'']))}</small></div>
         <b>${r.due?'≈ '+Math.round(r.money):'—'}</b>${I('chevron',15)}`,'rowbtn')).join('')}
-      ${sub('Спрос на I–III ярусы',chip(outsideDemand(s)+' из 3200'))}${bar(outsideDemand(s),3200,'gold')}
+      ${sub('Спрос на I–III ярусы',chip(outsideDemand(s)+' из '+capacity(s)))}${bar(outsideDemand(s),capacity(s),'gold')}
       ${note('По исчерпании спроса базовая цена ближней добычи падает вдвое. Глубокие ходы сохраняют цену.')}
       ${h('У весов',chip('Не сошлось · '+s.lost,s.lost?'risk':''))}
       <div class="stack">${(Object.keys(policies) as State['policy'][]).map(k=>{
         const chosen=k===s.policy
         return C('weight.'+k,`<b>${chosen?I('check',16)+' ':''}${policies[k].name}</b>
-          <small>${k==='now'&&s.street.market.path==='two'?policies[k].info.replace('12','6'):policies[k].info}</small>`,'select-card'+(chosen?' on':''))
+          <small>${moneyPolicy(k)}</small>`,'select-card'+(chosen?' on':''))
       }).join('')}</div>`:''}
-      ${more('Кто продал мимо весов',note('Недобор в 50 монет может оказаться утайкой, поломкой или ошибкой. Риск растёт, если людям нечем заплатить за постой или они недовольны. Управляйте им через доверие, расчёт и торг. Быстрый расчёт с удачной партией добавляет доверия.'))}
+      ${more('Кто продал мимо весов',note('Недобор в 50 монет может оказаться утайкой, поломкой или ошибкой. Риск растёт, если людям нечем заплатить за постой или они недовольны. Управляйте им через доверие, расчёт и торг. У дорогого груза и при выходах до отказа риск выше. Первая немедленная выплата в декаде приносит 1 доверие.'))}
     </article>
     <aside class="paper ledger">
       ${h('Касса',chip('Свободно · '+freeCash(s),'ok'))}
       <div class="metrics tight">${metric('В сундуке',s.cash)}${metric('Занято у весов',s.end?0:deposit(s))}
        ${metric('Долг',s.debt+' / '+rule.debt,'Предел поручительства',s.debt?'negative':'')}</div>
       ${!s.end?`${sub('До печати')}
-      ${bill('На выходы',-figures.fees)}${bill('Содержание в конце декады',-upkeep(s))}
+      ${bill('На выходы',-figures.fees)}${more('Содержание · −'+upkeep(s),charges())}
       ${s.policy==='audit'?bill('Второй весовщик',-3):''}
       ${obligations()}
       ${sub('Аванс гильдии',chip('Покрытий подряд · '+s.overdue+'/3',s.overdue?'risk':''))}
@@ -135,7 +137,7 @@ function reputation(){
   const repText:Record<keyof Reputation,string>={
     free:'Доверие открывает найм, договоры с вольными и приглашает ветеранов. От 65 риск утайки ниже ещё на 5 пунктов.',
     locals:'Растёт вместе с новыми дворами. От 65 открытие заведений дешевле на 2 монеты. Теснота отнимает доверие.',
-    lord:'Смотрите за сроками и повинностями. Если доверие обнулится, заставу закроют.',
+    lord:'От 55 доверия зимнее содержание стоит 2 монеты вместо 5 за декаду. Ниже 35 оно стоит 9. При нуле заставу закроют.',
     guild:'Сроки, авансы и спасение людей. Если доверие кончится, двор отзовут досрочно.'
   }
   return `<div class="repute">

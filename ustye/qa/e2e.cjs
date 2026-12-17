@@ -128,6 +128,29 @@ async function teamGrowth({start,click,state,page,capture}){
   await page.keyboard.press('KeyY')
   assert.equal((await state()).teams[0].tactic,'mentor')
 }
+async function tradeForecast({start,click,state,page,capture}){
+  await start()
+  for(let turn=0;turn<2;turn++)await click('review','seal','close')
+  const s=await state()
+  const {ledger}=require('../sim/travel.ts')
+  await click('review','open:receipts','open:destinations')
+  assert.equal(ledger(s).dist.ok,0)
+  await capture('routesummary')
+  await click('consider:0.3.work')
+  await capture('routeplan')
+  assert.deepEqual(await state(),s)
+  await click('assign','review','open:receipts')
+  const old=ledger(await state()).dist.ok
+  assert.ok(old>0&&old<1)
+  await capture('routeweight')
+  await click('do:weight.now')
+  const n=ledger(await state()).dist.ok
+  assert.ok(n>old)
+  await capture('weightbetter')
+  assert.match(await page.locator('dialog').innerText(),new RegExp(Math.round(n*100)+'%'))
+  await click('close','seal','close')
+  assert.equal((await state()).t,3)
+}
 async function rival({click,state,start,autosave,capture,page}){
   await start()
   const initial=await state()
@@ -301,6 +324,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,rival,settlement,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

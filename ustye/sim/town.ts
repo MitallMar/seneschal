@@ -21,8 +21,28 @@ export const roomCount = (s:State)=>4+(landRank(s,'street')?6:0)+2*lit(s,'inn')+
 export const headcount = (s:State)=>onBooks(s).length
 export const shortage = (s:State)=>Math.max(0,headcount(s)-roomCount(s))
 export const siteCost = (s:State)=>sum(sites.map(id=>places[id].build&&lit(s,id)?1:0))
-export const upkeep = (s:State)=>pressure(s).start+(openAny(s)?3:0)+siteCost(s)+(s.t>=6?3:0)+
-  Math.max(0,crews(s).filter(a=>a.type!=='free').length-1)*2-(peak(s,'homes',2)?3:0)+effect(s,'retainer')
+// Only the next shift gets paid at the new rate. A local investor pays for
+// one place in their own establishment while they still live at the crossing.
+export function staff(s:State,id:Site){
+  const n=lit(s,id)
+  const base=n<3?0:n===3?2:3
+  const living=s.folks.filter(p=>p.stake?.site===id&&['hired','camp','retired'].includes(p.status))
+  const relief=Math.min(base,living.length)
+  return {base,relief,cost:base-relief}
+}
+export const winterCost=(s:State)=>s.trust.lord>=55?2:s.trust.lord>=35?5:9
+export function payroll(s:State){
+  const groups=Math.max(0,crews(s).filter(a=>a.type!=='free').length-1)*2
+  const turn=s.t>=6?winterCost(s):0
+  const expansion=sites.map(id=>({id,...staff(s,id)}))
+  const crew=sum(expansion.map(x=>x.cost))
+  const saved=sum(expansion.map(x=>x.relief))
+  const board=openAny(s)?3:0,aid=peak(s,'homes',2)?3:0,fee=effect(s,'retainer')
+  const base=pressure(s).start,places=siteCost(s)
+  const total=base+places+groups+board+turn+crew-aid+fee
+  return {total,groups,turn,expansion,crew,saved,board,aid,fee,base,places}
+}
+export const upkeep=(s:State)=>payroll(s).total
 export const cap = (s:State,id:Site)=>lit(s,id)===0?0:1+Math.floor((lit(s,id)-1)/2)+
   (s.master.craft>=4?1:0)+(peak(s,id,2)&&['forge','loom'].includes(id)?2:0)
 export const vacancy = (s:State,id:Site)=>cap(s,id)-s.street[id].used

@@ -78,6 +78,8 @@ export function forecasts(s:State){
   }
   const real=sum(returns.map(a=>a.gross))
   assert.ok(range.low<=real&&real<=range.high,'forecast '+[range.low,real,range.high])
+  assert.ok(range.dist.curve.some(q=>q.volume===real&&q.probability>0),'return must have nonzero probability')
+  assert.ok(Math.abs(sum(range.dist.curve.map(q=>q.probability))-1)<1e-8,'enumeration')
   invariant(next)
   return {next,cases}
 }

@@ -511,3 +511,11 @@
   .trylist .axis+.axis:before{content:'/';color:var(--line)}
   .trylist>div.same-road{padding:9px 5px;margin:0 -5px}
 }
+
+@media(max-width:620px){
+  .journey-row{font-size:12px;padding:9px 5px 9px 9px;gap:4px;grid-template-columns:1.3fr 1fr .65fr .91fr .66fr}
+  .journey-row small{font-size:11px}
+  .journey-row span b+b{margin-left:1px}
+  .journey-row span{overflow-wrap:anywhere}
+  .route-totals{font-size:12px;padding-inline:7px}
+}
