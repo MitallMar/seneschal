@@ -427,6 +427,59 @@ async function shorts({click,page,autosave,capture}){
   assert.equal(copy.turns.length,8)
   assert.deepEqual(await Promise.all([1,2,3,4].map(autosave)),before)
 }
+async function panorama({page,click,autosave,capture}){
+  await click('open:shorts','short:3','dismiss','open:land')
+  const original=await autosave()
+  const main=page.locator('dialog .pan-state'),canvas=page.locator('dialog canvas.life')
+  assert.match(await main.innerText(),/9 из 10.*8 вкладчиков.*170 в план/)
+  assert.equal(await canvas.getAttribute('data-month'),'2')
+  const thumb=()=>canvas.evaluate(el=>{
+    const d=el.getContext('2d').getImageData(0,0,el.width,el.height).data
+    let x=0
+    for(let i=3;i<d.length;i+=40)x+=d[i]
+    return x
+  })
+  await page.waitForTimeout(330)
+  const now=await thumb()
+  await page.waitForTimeout(340)
+  assert.ok(now>500)
+  assert.notEqual(await thumb(),now)
+  await capture('stan-now')
+  await click('replace:land.0')
+  assert.match(await main.innerText(),/5 из 10.*6 \/ 8 мест.*0 вкладчиков.*0 в план/)
+  assert.equal(await canvas.getAttribute('data-month'),'0')
+  await capture('stan-then')
+  await click('replace:land.4')
+  assert.match(await main.innerText(),/7 из 10.*72 в план/)
+  assert.equal(await canvas.getAttribute('data-month'),'1')
+  const zoom=page.locator('dialog .panorama-zoom'),view=page.locator('dialog .pan-view')
+  await zoom.click()
+  const matrix=()=>page.locator('dialog .pan-view .painting').evaluate(el=>getComputedStyle(el).transform)
+  const before=await matrix()
+  assert.match(before,/1\.65/)
+  await view.focus()
+  await page.keyboard.press('ArrowRight')
+  assert.notEqual(await matrix(),before)
+  await zoom.click()
+  await click('replace:land.7')
+  assert.match(await matrix(),/2\.4/)
+  const b=await view.boundingBox()
+  const drag=await matrix()
+  await page.mouse.move(b.x+b.width*.5,b.y+b.height*.5);await page.mouse.down()
+  await page.mouse.move(b.x+b.width*.2,b.y+b.height*.8,{steps:6});await page.mouse.up()
+  assert.notEqual(await matrix(),drag)
+  await capture('stan-path')
+  await click('motion')
+  assert.equal(await canvas.count(),0)
+  await click('close','open:menu','motion','dismiss','open:land')
+  assert.equal(await canvas.count(),1)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  assert.equal(await canvas.isVisible(),false)
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  assert.equal(await canvas.isVisible(),true)
+  await click('dismiss')
+  assert.deepEqual(await autosave(),original)
+}
 async function ancestry({click,page,state,capture,autosave}){
   await click('setup','portrait:9','rename')
   const rolled=await page.locator('#name').inputValue()
@@ -479,6 +532,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

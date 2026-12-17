@@ -1,3 +1,6 @@
+import { play } from '../sim/game'
+import { residents } from '../sim/settlers'
+import { walkers } from './life'
 import { artisan } from './lineage'
 import { shortStatus } from './shorts'
 import { freeDay } from '../sim/master'
@@ -9,7 +12,7 @@ import { invested } from './locals'
 import { eligible } from '../sim/crews'
 import type { Site, Work } from '../sim/types'
 import { levels, parts, stages } from '../sim/data'
-import { crews, d10, deposit, did, mark, meetLeft, meetings, month, onBooks, has, opened, shortDate, xpNeed } from '../sim/core'
+import { crews, d10, numberWord, deposit, did, mark, meetLeft, meetings, month, onBooks, has, opened, shortDate, xpNeed } from '../sim/core'
 import { craftSign, places, sell, sites, wares, xpWork } from '../sim/shops'
 import { batch, boostPrice, buildPrice, cap, headcount, isMaker, refinery, roomCount, shortage, smithGrade, staff,
   soon, supply, townSize, upkeep, vacancy } from '../sim/town'
@@ -53,8 +56,14 @@ const zones:Record<Site,string>={
   lab:'ellipse(7.5% 10% at 75% 74%)',clinic:'ellipse(7.5% 9% at 90.5% 64%)',
   yard:'ellipse(7.7% 6.5% at 35% 66%)',bath:'ellipse(6.5% 8% at 21.5% 76%)',market:'ellipse(6.5% 7% at 42% 46%)'
 }
+// Blend the edges where the second painting meets the ground of the first.
+const lot=(id:Site)=>{
+  const z=zones[id]
+  if(z.startsWith('ellipse('))return 'mask-image:radial-gradient(ellipse '+z.slice(8,-1)+', #000 81%, transparent 100%)'
+  return 'clip-path:'+z
+}
 const tagName:Record<Site,string>={office:'Гильдия',inn:'Постой',homes:'Жильё',forge:'Кузня',loom:'Портная',lab:'Алхимик',clinic:'Лечебница',market:'Торг',yard:'Учебный двор',bath:'Бани'}
-const activeLayer=(id:Site)=>s.street[id].level>(['inn','office','homes'].includes(id)?1:0)
+const activeLayer=(id:Site,q=s)=>q.street[id].level>(['inn','office','homes'].includes(id)?1:0)
 function pin(id:Site){
   const p=places[id],w=s.street[id]
   const [x,y]=p.at
@@ -64,21 +73,47 @@ function pin(id:Site){
     'pin'+(w.level?'':' bare')+(soon(w)?' new':'')+(w.began===s.t?' fresh':''),
     title+' · '+(soon(w)?'Выберите дело мастера':p.detail),`style="left:${x}%;top:${y}%" aria-label="${title}"`)
 }
-export function painting(pins:boolean){
-  const frost=s.t>=6&&(!s.end||s.t>6)
+export function painting(pins:boolean,q=s){
+  const frost=q.t>=6&&(!q.end||q.t>6)
   return `<div class="painting${ui.tags?'':' unmarked'}">
     ${art(frost?'frost':'04-stan','scene','Вид на стан и вход в лабиринт у брода')}
-    ${sites.filter(activeLayer).map(id=>`<div class="art scene" style="background-image:var(--a-${frost?'frost-built':'stan-built'});clip-path:${zones[id]}"></div>`).join('')}
-    ${builtPlot()}
+    ${sites.filter(id=>activeLayer(id,q)).map(id=>`<div class="art scene" style="background-image:var(--a-${frost?'frost-built':'stan-built'});${lot(id)}"></div>`).join('')}
+    ${builtPlot(q)}
+    ${ui.motion?walkers(q,frost):''}
     ${pins?`<div class="map-tools">${IB('tags',ui.tags?'eye':'hidden',ui.tags?'Скрыть названия':'Показать названия')}
     ${IB('open:land','window','Рассмотреть панораму')}</div>
     ${sites.map(pin).join('')}${sitePin()}
     ${B('go:maze',I('cave',19)+' <b>Вход</b>','pin mouth','Открыть карту лабиринта','style="left:91%;top:10%"')}
     <div class="ribbon">${I('wave',16)} ${tideText[s.weather]}</div>`:''}</div>`
 }
-export function panorama(){
-  return modal('Новый вход · '+month(s.t),'Устье',painting(false),
-    B('open:dvor','Войти в семейный двор','btn soft')+B('dismiss','К делам','btn primary'),'large-map')
+const recordedDay=(n:number)=>n?shortDate(n-1):'1 сен'
+export function panorama(n=NaN){
+  const draft=run.draft.length>0
+  const days=s.t+1+Number(draft)
+  const today=days-1
+  const step=Number.isInteger(n)&&n>=0&&n<today?n:today
+  const now=step===today
+  const q=now?s:play({...run,turns:run.turns.slice(0,step)},false)
+  const stamps=Array.from({length:days},(_,k)=>k)
+  const title=(k:number)=>k===today?(s.end?'Итог':'Сейчас'):recordedDay(k)
+  const heading=now?(q.end?(q.t===9?'Ледостав':'Закрытие двора'):d10(q.t)):!step?'Первый день':'После '+recordedDay(step)+'.'
+  const noteText=words(['Открыто '+opened(q).length+' из 10',headcount(q)+' / '+roomCount(q)+' мест',numberWord(crews(q).length,'отряд','отряда','отрядов'),numberWord(residents(q).length,'вкладчик','вкладчика','вкладчиков'),q.collected+' в план'])
+  const row=stamps.map(k=>B('replace:land.'+k,title(k),step===k?'on':'',
+    k===today?'Ваш стан сегодня':k?'К вечеру '+recordedDay(k)+'.':'До первой подписи',`aria-pressed="${step===k}"`)).join('')
+  return modal('Застройка · '+heading,'Устье',
+    `<div class="panoramic">
+      <div class="pan-view" tabindex="0" aria-label="Панорама стана. Увеличенную карту можно двигать мышью или стрелками.">
+        ${painting(false,q)}
+      </div>
+      <div class="map-tools">
+        <button type="button" class="ico panorama-zoom" data-tip="Увеличить. Перемещайте вид мышью или пальцем" aria-label="Увеличить панораму">${I('zoom')}</button>
+        ${IB('motion',ui.motion?'pause':'play',ui.motion?'Остановить движение':'Оживить стан')}
+      </div>
+    </div>
+    <div class="date-row">${row}</div>
+    <div class="pan-state">${noteText}</div>`,
+    (now?B('open:dvor','Войти в семейный двор','btn soft'):B('replace:land','К сегодняшнему дню','btn soft'))+
+    B('close','Закрыть','btn primary'),'large-map panorama')
 }
 export function dvor(){
   const roof=s.effects.some(x=>x.id==='blocked'&&x.until>=s.t)

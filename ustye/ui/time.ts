@@ -135,6 +135,7 @@ export function ending(){
         ${metric('Взнос',s.collected+' / '+s.quota)}${metric('Касса',s.cash)}${metric('Долг',s.debt)}
         ${metric('Отрядов по договору',x.reliable)}</div>
       ${B('open:past.0',I('book',16)+' Разобрать решения и сыграть с другой декады','btn soft full')}
+      ${B('open:land',I('town',16)+' Как росло Устье за осень','btn soft full')}
       ${rightsCard()}
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>

@@ -62,6 +62,8 @@ const shapes:Record<string,string>={
  crown:'M3 6l5 4 4-6 4 6 5-4-2 12H5ZM6 21h12',
  lamp:'M7 6a5 5 0 1 1 10 0M4 7h16l-3 3v9l3 2H4l3-2v-9Zm3 3h10M7 19h10m-5-2v-4',
  play:'M7 3v18l13-9Z',
+ pause:'M6 4v16h3V4Zm9 0v16h3V4Z',
+ zoom:'M4 10a6 6 0 1 1 12 0 6 6 0 0 1-12 0M14 14l7 7M7 10h6M10 7v6',
  sort:'M3 6h18m-15 6h12m-9 6h6',
  minus:'M5 12h14',
  tools:'M3 21l10-10a7 7 0 0 1 7-8l-4 4 1 3 3 1 2-3a7 7 0 0 1-7 6L6 22Zm5-13 12 12m-17-16-1 1 4 4 2-2-4-4Z',

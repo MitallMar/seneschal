@@ -553,3 +553,11 @@
  .tired-grid{gap:6px;font-size:.93em}
  .setup .signatures .roll{width:32px;height:35px}
 }
+
+@media (max-width:760px){
+ .date-row{gap:4px;padding:10px 6px 6px}
+ .date-row button{padding:6px;min-width:51px;font-size:.86em}
+ .pan-state{font-size:.86em}
+ .pane.panorama>.pane-body{padding-bottom:10px}
+ .panoramic .map-tools .ico{width:31px;height:31px}
+}

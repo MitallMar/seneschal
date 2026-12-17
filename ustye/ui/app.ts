@@ -34,6 +34,7 @@ import { landOffice } from './plot'
 import { groupLesson } from './training'
 import { fullView } from './below'
 import { fitting, evaluation, changesPane } from './compare'
+import { attachLife, mountPan } from './life'
 import { cue, audioToggle } from './sound'
 
 type Assets={codec:string,art:Record<string,string>}
@@ -77,7 +78,7 @@ function overlay(key:string){
   case 'changes':return changesPane()
   case 'ending':return ending()
   case 'site':return site(id as Site)
-  case 'land':return panorama()
+  case 'land':return panorama(n)
   case 'dvor':return dvor()
   case 'inbox':return inbox()
   case 'gate':return gate()
@@ -146,6 +147,8 @@ function render(){
     dialog.replaceChildren()
     savedPosition.clear()
   }
+  attachLife()
+  mountPan()
   lastView=view;lastDialog=k
   window.scrollTo(0,same?y:0)
 }
@@ -313,6 +316,7 @@ function doAction(key:string){
     if(ui.selected!==n)pickTeam(n)
     go('maze');break
   case 'tags':ui.tags=!ui.tags;break
+  case 'motion':ui.motion=!ui.motion;rememberUI();break
   case 'shelf':ui.shelf=v as Shelf;break
   case 'stock':
     if(ui.selected!==n)pickTeam(n)

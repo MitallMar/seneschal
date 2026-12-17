@@ -18,7 +18,7 @@ export const ui={
   page:'title' as Page, screen:'town' as Screen, chapter:'letters' as Chapter, shelf:'goods' as Shelf,
   setup:{...defaults}, selected:0, route:1, mode:'work' as Order, via:-1, spare:false,
   modals:[] as string[], reserve:[] as number[], tags:true, sales:false, history:-1,
-  filter:'all', slot:1, audio:false, compact:false, failures:0, storage:true,
+  filter:'all', slot:1, audio:false, motion:true, compact:false, failures:0, storage:true,
   redo:[] as string[][], welcome:true, pendingImport:null as Run|null, chooseSlot:0, startOver:false,
 }
 export let run:Run=newRun()
@@ -88,9 +88,11 @@ export function exportLegacy(id:number){
 export const emptySlot=()=>slots.find(id=>!read(slotKey(id)))||0
 ui.slot=Number(read('last'))||1
 ui.compact=read('compact')==='yes'
+ui.motion=read('motion')!=='no'
 ui.welcome=!read('tour')
 export const rememberUI=()=>{
   write('compact',ui.compact?'yes':'no')
+  write('motion',ui.motion?'yes':'no')
   if(!ui.welcome)write('tour','seen')
 }
 export function save(){

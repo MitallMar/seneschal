@@ -92,6 +92,8 @@ export function menu(){
     ${B('audio',I(ui.audio?'audio':'mute')+(ui.audio?' Звук включён':' Звук выключен'),'btn soft')}
     ${B('full',I('window')+' Во весь экран','btn soft')}
     ${B('compact',I('eye')+(ui.compact?' Крупнее текст':' Компактнее текст'),'btn soft')}
+    ${B('motion',I(ui.motion?'pause':'play')+(ui.motion?' Остановить движение':' Оживить стан'),'btn soft')}
+    ${B('open:land',I('town')+' Стан по декадам','btn soft')}
     ${B('setup',I('quill')+' Новая игра','btn soft')}</div>
     ${!ui.storage?aside('Запись заблокирована. Перед выходом скачайте партию.','warn'):''}`,
     B('title','К началу','link')+B('dismiss','Вернуться в игру','btn primary'))

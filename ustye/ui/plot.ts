@@ -12,8 +12,8 @@ const map:Record<Plot,{x:number;y:number;size:number;pin:string;icon:string;area
   tower:{x:66.4,y:50.5,size:.223,pin:'Дозор',icon:'flag',area:'polygon(60.7% 47%,67.5% 37.9%,71.8% 43.5%,71.2% 55.8%,66.7% 62.4%,60.9% 62%)'},
   street:{x:35.1,y:79.4,size:.208,pin:'Избы',icon:'home',area:'polygon(27% 74%,33% 70%,40.1% 73%,43.5% 79%,42.5% 86%,32% 87.6%,27.2% 84.9%)'}
 }
-export function builtPlot(){
-  const d=s.deed
+export function builtPlot(view=s){
+  const d=view.deed
   return d&&d.opening>=0?`<div class="art scene" style="background-image:var(--a-rights);clip-path:${map[d.plot].area}"></div>`:''
 }
 export function sitePin(){
