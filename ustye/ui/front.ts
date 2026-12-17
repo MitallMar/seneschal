@@ -90,7 +90,7 @@ export function menu(){
     ${B('download',I('save')+' Скачать партию','btn soft')}
     ${B('open:guide',I('help')+' Как играть','btn soft')}
     ${B('open:charter',I('scroll')+' Грамота','btn soft')}
-    ${B('audio',I(ui.audio?'audio':'mute')+(ui.audio?' Звук включён':' Звук выключен'),'btn soft')}
+    ${B('open:sounds',I(ui.audio?'audio':'mute')+' Музыка и звуки','btn soft')}
     ${B('full',I('window')+' Во весь экран','btn soft')}
     ${B('compact',I('eye')+(ui.compact?' Крупнее текст':' Компактнее текст'),'btn soft')}
     ${B('motion',I(ui.motion?'pause':'play')+(ui.motion?' Остановить движение':' Оживить стан'),'btn soft')}

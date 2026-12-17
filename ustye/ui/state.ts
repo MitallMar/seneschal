@@ -91,6 +91,8 @@ export function proposeSlot(id:number){
 export function canReplace(){
   return ui.chooseSlot>0&&read(slotKey(ui.chooseSlot))===inspected
 }
+export const fetchOption=(key:string)=>read('preference.'+key)
+export const storeOption=(key:string,value:string)=>write('preference.'+key,value)
 export function getSlot(id:number){
   const raw=read(slotKey(id))
   if(raw)try{return parseRun(raw)}catch{return false}

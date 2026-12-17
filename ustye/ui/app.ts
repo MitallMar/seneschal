@@ -43,7 +43,7 @@ import { groupLesson } from './training'
 import { fullView } from './below'
 import { fitting, evaluation, changesPane } from './compare'
 import { attachLife, mountPan } from './life'
-import { cue, audioToggle } from './sound'
+import { cue, audioToggle, defaults as soundDefaults, scene, soundPanel, setLevel } from './sound'
 
 type Assets={codec:string,art:Record<string,string>}
 const assets=(window as unknown as {USTYE:Assets}).USTYE
@@ -63,6 +63,7 @@ function overlay(key:string){
   case 'brief':return briefing()
   case 'overwrite':return overwrite()
   case 'menu':return menu()
+  case 'sounds':return soundPanel()
   case 'guide':return guide()
   case 'charter':return charter()
   case 'city':return city()
@@ -165,6 +166,7 @@ function render(){
     dialog.replaceChildren()
     savedPosition.clear()
   }
+  scene()
   attachLife()
   mountPan()
   lastView=view;lastDialog=k
@@ -319,6 +321,7 @@ function doAction(key:string){
       close();message='Пока окно было открыто, запись изменилась. Выберите ячейку ещё раз.'
     }else completeStart(ui.pendingImport,ui.chooseSlot)
     break
+  case 'levels':soundDefaults();break
   case 'audio':audioToggle();message=ui.audio?'Звук включён':'Звук выключен';break
   case 'full':
     if(document.fullscreenElement)void document.exitFullscreen()
@@ -456,6 +459,9 @@ document.addEventListener('click',e=>{
     const r=dialog.getBoundingClientRect()
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dispatch('close')
   }
+})
+dialog.addEventListener('input',e=>{
+  if(e.target instanceof HTMLInputElement&&e.target.type==='range')setLevel(e.target)
 })
 dialog.addEventListener('change',e=>{
   if(!(e.target instanceof HTMLSelectElement)||!top().startsWith('past.'))return

@@ -1,77 +1,117 @@
-// An optional original, quiet bourdon and plucked motif. No samples or network.
-import { ui, s } from './state'
-let audio:AudioContext|undefined
-let bus:GainNode
-let pulse=0
-let tick=0
-const midi=(key:number)=>440*Math.pow(2,(key-69)/12)
-function note(key:number,delay=0,hold=.5,strength=.10,soft=false){
-  if(!audio||!ui.audio||document.hidden)return
-  const t=audio.currentTime+delay
-  const gain=audio.createGain()
-  gain.connect(bus)
-  const attack=soft?.45:.013
-  gain.gain.setValueAtTime(.00001,t)
-  gain.gain.exponentialRampToValueAtTime(strength,t+attack)
-  gain.gain.exponentialRampToValueAtTime(.00001,t+hold)
-  for(const [multiple,amplitude] of [[1,1],[2,soft?.06:.33],[3,soft?.04:.15],[4.01,soft?0:.03]]){
-    if(!amplitude)continue
-    const node=audio.createOscillator(),level=audio.createGain()
-    node.type='sine'
-    node.frequency.value=midi(key)*multiple
-    level.gain.value=amplitude
-    node.connect(level);level.connect(gain)
-    node.start(t);node.stop(t+hold+.05)
-    node.onended=()=>{node.disconnect();level.disconnect()}
-  }
+import { ui, s, top, notify, fetchOption, storeOption } from './state'
+import { Ensemble, tracks, initial, type Track, type Room } from './score'
+import { B, I, modal, note } from './common'
+
+const titles:Record<Room,string>={ford:'Брод у дома',snow:'Первый снег',hall:'Гильдейская книга',smith:'У горна',stone:'Под сводом',lake:'Вода в глубине',hearth:'Тепло очага'}
+const label:Record<Track,string>={tune:'Музыка',world:'Окружение',click:'Действия'}
+const mix={...initial}
+for(const k of tracks){
+  const value=fetchOption('audio.'+k),n=Number(value)
+  if(value!==''&&Number.isInteger(n)&&n>=0&&n<=100)mix[k]=n
 }
-function music(){
-  if(!audio||!ui.audio||document.hidden)return
-  const dark=ui.screen==='maze'&&ui.page==='game'
-  const root=(dark?[38,41,38,34,36,33,38,38]:[38,34,36,41,43,38,33,38])[tick%8]
-  const tune=[
-    [62,69,65,64,62],[65,62,60,58],[60,64,67,65,62],[65,69,72,69],
-    [70,69,67,65,62],[62,57,65,64],[64,62,60,57,55],[57,62,65,64,62]
-  ][tick%8]
-  note(root,0,6,.067,true)
-  note(root+7,.4,4,.028,true)
-  const length=dark?1.18:.82
-  tune.forEach((v,i)=>{
-    const at=i*length+(i===2?.22:0)
-    if(dark&&i%2)return
-    note(v,at,2.4,.051)
-    note(v,at+.24,1.5,.008)
-    if(!dark&&i===1)note(root+12,at+.12,2.3,.032)
-  })
-  tick++
-  pulse=window.setTimeout(music,(dark?7700:5700)+(tick%4?0:3400))
+let audio:AudioContext|undefined
+let band:Ensemble|undefined
+let music=0,ambience=0,index=0,event=0
+let playing:Room|undefined
+function setting():Room{
+  if(ui.page!=='game')return 'ford'
+  const context=ui.modals.filter(x=>!['menu','sounds','slots','guide'].includes(x)).at(-1)||''
+  const [dialog,param]=context.split('.')
+  if(['erla','dvor','intro','house','ending'].includes(dialog)||context==='site.inn')return 'hearth'
+  if(context==='site.forge')return 'smith'
+  const underground=ui.screen==='maze'||['tale','view','path','layers','odds'].includes(dialog)
+  if(underground){
+    const id=dialog==='tale'?s.tales[+param]?.route:['path','view','layers'].includes(dialog)?Number(param):ui.route
+    return [2,6,7].includes(id)?'lake':'stone'
+  }
+  if(context==='land'||ui.screen==='town')return s.t>=6?'snow':'ford'
+  return 'hall'
+}
+const active=()=>!document.hidden&&ui.audio
+function play(){
+  if(!active()||!audio||!band)return
+  const seconds=band.phrase(setting(),audio.currentTime+.018,index++)
+  music=window.setTimeout(play,seconds*1000)
+}
+function movement(){
+  if(!active()||!audio||!band)return
+  const seconds=band.surroundings(setting(),audio.currentTime+.012,event++)
+  ambience=window.setTimeout(movement,seconds*1000)
+}
+export function scene(){
+  if(!active()||!audio||!band)return
+  const room=setting()
+  if(room===playing)return
+  playing=room
+  band.scene(room,audio.currentTime)
+  window.clearTimeout(ambience)
+  ambience=window.setTimeout(movement,480)
+}
+function stop(){
+  window.clearTimeout(music);window.clearTimeout(ambience)
+  const old=audio
+  if(!old)return
+  band?.fade()
+  playing=undefined;audio=undefined;band=undefined
+  window.setTimeout(()=>{if(old.state!=='closed')void old.close().catch(()=>{})},140)
 }
 export function audioToggle(){
-  if(!audio){
-    audio=new AudioContext()
-    bus=audio.createGain()
-    bus.connect(audio.destination)
-    bus.gain.value=.45
-  }
-  ui.audio=!ui.audio
-  if(ui.audio){
-    audio.resume().catch(()=>{ui.audio=false})
-    music()
-  }else{
-    window.clearTimeout(pulse)
-    void audio.suspend()
+  if(ui.audio){ui.audio=false;stop();return}
+  const engine=new AudioContext()
+  audio=engine
+  try{
+    band=new Ensemble(engine,mix)
+    ui.audio=true
+    void engine.resume().catch(()=>{
+      if(engine===audio){
+        ui.audio=false;stop()
+        notify('Браузер заблокировал звук. Нажмите на динамик ещё раз.',true)
+      }
+    })
+    scene();play()
+  }catch{
+    ui.audio=false;stop()
+    throw Error('Браузер не смог открыть звук.')
   }
 }
 export function cue(op:string){
-  if(!ui.audio)return
-  const end=op==='seal'&&s.end
-  const tones=end?s.end==='won'?[50,57,62,65,69,74]:[57,53,52,50]:
-    op==='seal'?[50,57,65,62]:op==='open'?[65,69]:op==='do'||op==='assign'?[57,62]:op==='why'?[43,42]:[62]
-  tones.forEach((n,i)=>note(n,i*(end?.19:.075),end?2.8:.4,tones.length===1?.018:.043))
+  if(active()&&band&&audio)band.cue(op,s.end,audio.currentTime+.007)
+}
+function level(track:Track,n:number){
+  mix[track]=n
+  band?.level(track,n)
+  storeOption('audio.'+track,String(n))
+}
+export function setLevel(target:HTMLInputElement){
+  const track=target.dataset.track as Track
+  if(top()!=='sounds'||!tracks.includes(track))return
+  const n=target.valueAsNumber
+  if(!Number.isInteger(n)||n<0||n>100)return
+  level(track,n)
+  const out=target.parentElement?.querySelector('output')
+  if(out)out.textContent=n+'%'
+}
+export function defaults(){
+  for(const k of tracks)level(k,initial[k])
+}
+export function soundPanel(){
+  return modal('За окном · '+titles[setting()],'Музыка и звуки',
+    B('audio',I(ui.audio?'audio':'mute',22)+(ui.audio?' Выключить звук':' Включить звук'),'btn '+(ui.audio?'teal':'primary')+' full')+
+    '<div class="mixer">'+tracks.map(k=>`<label><b>${label[k]}</b><input type="range" min="0" max="100" step="1" value="${mix[k]}" data-track="${k}" aria-label="${label[k]}"><output>${mix[k]}%</output></label>`).join('')+'</div>'+
+    note('В доме трещат поленья, в кузне слышен молот, у Белой двери звенит вода. Громкость запоминается. При запуске страницы звук всегда выключен.'),
+    B('levels','Вернуть уровни','link')+B('close','Назад','btn soft'))
 }
 document.addEventListener('visibilitychange',()=>{
   if(!audio||!ui.audio)return
-  window.clearTimeout(pulse)
-  if(document.hidden)void audio.suspend()
-  else{void audio.resume();music()}
+  window.clearTimeout(music);window.clearTimeout(ambience)
+  if(document.hidden)void audio.suspend().catch(()=>{})
+  else{
+    const engine=audio
+    void engine.resume().then(()=>{
+      if(engine!==audio||!active())return
+      playing=undefined
+      scene()
+      music=window.setTimeout(play,4800)
+    }).catch(()=>{})
+  }
 })

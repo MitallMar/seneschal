@@ -701,6 +701,30 @@ async function layers({page,click,autosave,capture}){
   assert.equal(await picture(),still2)
   assert.deepEqual(await autosave(),first)
 }
+async function music({start,page,autosave,click,capture}){
+  await start()
+  const original=await autosave()
+  await click('open:menu','open:sounds','audio')
+  const pane=page.locator('dialog')
+  assert.match(await pane.innerText(),/Выключить звук/)
+  const meter=pane.locator('input[data-track="tune"]')
+  await meter.focus();await page.keyboard.press('End')
+  assert.equal(await meter.inputValue(),'100')
+  await meter.press('ArrowLeft')
+  assert.equal(await meter.inputValue(),'99')
+  await capture('sounds')
+  await click('dismiss','go:maze','route:2','open:menu','open:sounds')
+  assert.match(await pane.innerText(),/Вода в глубине/i)
+  await click('audio','audio','audio','dismiss','go:town','open:site.forge','dismiss')
+  assert.deepEqual(await autosave(),original)
+  await page.reload()
+  await click('resume:1','open:menu','open:sounds')
+  assert.match(await pane.innerText(),/Включить звук/)
+  assert.equal(await meter.inputValue(),'99')
+  await click('levels')
+  assert.equal(await meter.inputValue(),'60')
+  assert.deepEqual(await autosave(),original)
+}
 async function twoWindows({context,page,start,click,state,autosave,capture}){
   await start()
   const b=await context.newPage()
@@ -764,6 +788,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,music,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
