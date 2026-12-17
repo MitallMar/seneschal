@@ -1,6 +1,7 @@
 import { shortStatus } from './shorts'
 import { rightsCard } from './city'
 import { messenger } from './finds'
+import { promiseNotice } from './vows'
 import { bidNotice } from './rival'
 import { actionName } from './action'
 import { fateOfStreet, landReminder } from './plot'
@@ -84,7 +85,7 @@ export function review(){
         ${v.risk||v.stop||g.missing?I('caution',18):I('chevron',16)}`,'rowbtn'+(v.stop||v.risk||g.missing?' urgent':''))
     }).join('')||aside('Некому выходить. '+small('open:gate','Собрать отряд'),'warn','caution')}
     ${routes.map(r=>messenger(r.g,true)).join('')}
-    ${bidNotice(true)}${landReminder()}${mayLeave()}
+    ${promiseNotice(true)}${bidNotice(true)}${landReminder()}${mayLeave()}
     ${letters.length?sub('Без ответа случится следующее')+
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>
       <small>${m.list.at(-1)!.label}. ${m.list.at(-1)!.impact}</small></span>${I('chevron',15)}`,'rowbtn urgent')).join(''):''}
@@ -104,7 +105,7 @@ export function report(t:number){
   const now=r.turn===s.t-1
   const lines=byTurn(t).filter(x=>!x.action?.startsWith('tale.'))
   const important=lines.filter(x=>x.tone!=='note'||x.action==='letters').sort((a,b)=>{
-    const score=(r:typeof a)=>r.tone==='down'?4:r.action==='city'?3:r.tone==='story'?2:r.action==='charter'?1:0
+    const score=(r:typeof a)=>r.action?.startsWith('vow.')?5:r.tone==='down'?4:r.action==='city'?3:r.tone==='story'?2:r.action==='charter'?1:0
     return score(b)-score(a)
   })
   const upcoming=now&&!s.end?base.records.filter(x=>x.turn===s.t):[]
@@ -117,6 +118,7 @@ export function report(t:number){
     ${r.seal?aside(r.seal==='yes'?'Месячный срок выдержан.'+(t<8?' Премия 8 монет.':''):
       t<8?'Срок пропущен. Ещё можно наверстать.':'План не выполнен.',r.seal==='yes'?'teal':'warn','flag'):''}
     ${tales?sub('Вести из лабиринта','<small>Откройте рассказ</small>')+tales:''}
+    ${now&&t===0?promiseNotice():''}
     ${upcoming.length?sub('Утром у крыльца')+upcoming.slice(0,3).map(eventRow).join(''):''}
     ${important.length?sub('Что изменилось')+important.slice(0,6).map(eventRow).join(''):''}
     ${more('Все записи за декаду · '+lines.length,lines.map(eventRow).join(''))}
@@ -136,6 +138,7 @@ export function ending(){
         ${metric('Отрядов по договору',x.reliable)}</div>
       ${B('open:past.0',I('book',16)+' Разобрать решения и сыграть с другой декады','btn soft full')}
       ${B('open:land',I('town',16)+' Как росло Устье за осень','btn soft full')}
+      ${s.vows.length?B('open:words',I('quill',16)+' Слово сдержано · '+s.vows.filter(v=>v.result==='kept').length+' из '+s.vows.length,'btn soft full'):''}
       ${rightsCard()}
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>

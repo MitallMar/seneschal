@@ -3,6 +3,7 @@ import { origins, policies, talents } from './data'
 import { crews, idle, requireThat, team } from './core'
 import { act, finish, maxCommands, play } from './game'
 import { mail, pending } from './stories'
+import { requestsForWord } from './vows'
 import { requests } from './contracts'
 import { plotIds } from './plots'
 
@@ -50,6 +51,7 @@ function choices(s:State,cmd:string){
     list.push(...s.routes.filter(p=>p.reveal&&p.id!==+b).map(p=>prefix+p.id+'.'+usual))
     break
   }
+  case 'vow':list.push(...requestsForWord(s).map(v=>'vow.'+v.who));break
   case 'path':list.push('path.'+a+'.'+(b==='one'?'two':'one'));break
   case 'plot':list.push(...plotIds.map(k=>'plot.'+k));break
   case 'study':list.push(...Object.keys(origins).map(k=>'study.'+k));break

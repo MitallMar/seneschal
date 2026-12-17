@@ -363,7 +363,21 @@ export interface Bid {
   decided?:number
   text?:string
 }
+export type VowKind='guide'|'scout'|'seal'|'rope'|'deep'|'silver'|'tea'|'blade'|'garden'|'light'
+export interface Vow {
+  who:number
+  kind:VowKind
+  other:number
+  origin:number
+  start:number
+  due:number
+  result:''|'kept'|'broken'|'void'
+  decided?:number
+  proof?:number
+  answer?:string
+}
 export interface State {
+  vows:Vow[]
   names:Record<number,string>
   bid?:Bid
   deed?:Deed

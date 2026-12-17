@@ -2,6 +2,7 @@ import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, 
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
+import { rewarded, refusing } from './vows'
 import { crowdedPair } from './strain'
 import { roots } from './heritage'
 import { findOption } from './finds'
@@ -57,6 +58,7 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   if(lead===4&&a.tier>=4)give('Дирр выбирает ход',1,0,0)
   if(skill>=4)give('Опыт старшего',0,1,0)
   for(const x of threadLines(s,ids,order,a.tier,p.weather,!!weather[p.weather].wet))give(x.why,...x.add)
+  for(const x of rewarded(s,ids))give(s.names[x.who]+' · держит слово',...direction(x.axis,1))
   if(ids.includes(1)&&g.visits.includes(route))give('Кирра узнаёт место',1,0,0)
   if(ids.includes(2)&&has(s,'milen')==='school')give('Урок столичной школы',0,1,0)
   if(ids.includes(10)&&weather[p.weather].wet)give(s.names[10]+' знает воду',0,0,1)
@@ -227,6 +229,8 @@ export function shortfall(s:State,g:Team,j:Journey){
   if(j.members.length<2)return 'Нужно двое здоровых. Подберите замену или дайте передышку.'
   if(j.members.some(id=>person(s,id).fatigue>=6))return 'Сил нет. Нужна декада отдыха, лекарь или замена.'
   if(j.members.some(id=>person(s,id).pull>=lureLimit(s)))return 'Тяга глубины стала опасной. Нужен отдых или лекарь.'
+  const refusal=refusing(s,j)
+  if(refusal)return refusal
   if(g.type==='guest'&&j.order==='press')return leader+' не рискует сверх договора.'
   if(g.type!=='house'&&worst<0)return leader+' не пойдёт. '+note+'.'
   if(worst<-(j.lead===0?1:2))return leader+' требует лучшей подготовки. '+note+'.'

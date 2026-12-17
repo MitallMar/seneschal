@@ -41,6 +41,7 @@ export function actionName(state:State,cmd:string){
   case 'fire':return 'Расторгнуть договор · '+d
   case 'focus':case 'tutor':return d+' · '+(op==='focus'?'учить ':'урок · ')+skills[Number(b)]
   case 'healer':return 'Лекарь · '+d
+  case 'vow':return 'Дать слово · '+d
   case 'keep':return 'Поддержка · '+d
   case 'order':case 'offer':return words([group,modes[c as Order].name,!['train','rest'].includes(c)&&siteName(Number(b))])
   case 'via':return group+' · '+(+b<0?'лучший подход':'через '+siteName(+b))

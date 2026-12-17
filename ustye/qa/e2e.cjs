@@ -521,6 +521,32 @@ async function ancestry({click,page,state,capture,autosave}){
   assert.deepEqual(await autosave(),old)
   assert.deepEqual((await state()).names,a.names)
 }
+async function trust({start,click,state,page,capture}){
+  await start()
+  const dialog=page.locator('dialog')
+  await click('review','seal','open:words')
+  assert.match(await dialog.innerText(),/Радко · Первый конец/)
+  assert.match(await dialog.innerText(),/Кирра · Точная копия/)
+  await click('open:vow.0','do:vow.0')
+  assert.equal((await state()).vows[0].other,1)
+  assert.match(await dialog.innerText(),/Назначьте ведущим · Кирра/)
+  await click('plan:0')
+  assert.match(await page.locator('#app').innerText(),/Назначьте ведущим · Кирра/)
+  await click('open:vow.0','do:lead.0.1')
+  assert.match(await dialog.innerText(),/План подходит/)
+  await capture('word-lead')
+  await click('dismiss','review')
+  assert.match(await dialog.innerText(),/Радко · слово до 30 сен/)
+  await click('seal','open:vow.0')
+  assert.match(await dialog.innerText(),/Есть кому доверить верёвку/)
+  assert.equal((await state()).vows[0].result,'kept')
+  await capture('word-kept')
+  await click('open:tale.2')
+  assert.match(await dialog.innerText(),/Колесо/)
+  await click('dismiss','go:teams','open:words','open:vow.1')
+  assert.match(await dialog.innerText(),/Одно обещание в месяц/)
+  await click('dismiss')
+}
 async function withoutStorage({page,click}){
   await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get:()=>{throw Error('Storage disabled')}})})
   await page.reload()
@@ -532,6 +558,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

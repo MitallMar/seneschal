@@ -11,6 +11,7 @@ import { onWatch } from './finds'
 import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
 import { settleIn } from './settlers'
+import { weighWords } from './vows'
 import { scout, weighBid } from './rival'
 import { recordCity } from './city'
 import { collect } from './contracts'
@@ -91,6 +92,7 @@ export function close(s:State){
   collect(s)
   reckon(s)
   settleIn(s)
+  weighWords(s)
   weighBid(s)
   morale(s)
   cash(s,-base,'upkeep','Содержание стана')
@@ -100,6 +102,7 @@ export function close(s:State){
   const seal=monthly(s)
   credit(s)
   outcome(s)
+  weighWords(s,true)
   s.reports.push({
     city:recordCity(s),turn:s.t,cash:s.cash,delta:gain(s),levy:s.collected,posted:posted(s),teams:crews(s).length,
     folk:onBooks(s).length,rooms:roomCount(s),fame:s.trust.free,quota:mark(s),

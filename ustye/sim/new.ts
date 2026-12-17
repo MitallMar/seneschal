@@ -13,7 +13,7 @@ export const newRun = (start:Start=defaults):Run=>({version,start:{...start},tur
 export function newSeason(start:Start=defaults){
   const origin=start.origin
   const s:State={
-    start:{...start},names:rollNames(start),t:0,cash:starts[start.mode].cash,debt:0,overdue:0,quota:starts[start.mode].goal,
+    vows:[],start:{...start},names:rollNames(start),t:0,cash:starts[start.mode].cash,debt:0,overdue:0,quota:starts[start.mode].goal,
     collected:0,toll:0,master:{history:[],days:[],level:1,xp:0,points:0,ink:0,word:0,craft:0,talent:'',sessions:0,done:0,wages:0},
     street:newStreet(),folks:growPeople(),teams:[
       squad(0,'Стрижи','house',[0,1,2,3],1),squad(1,'Крачки','free',[5,10],1)

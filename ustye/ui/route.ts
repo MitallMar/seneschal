@@ -1,3 +1,4 @@
+import { reminderOnMap } from './vows'
 import { spent, strainNote } from './lineage'
 import { names } from '../sim/heritage'
 import type { Order, Team, Preview, Line, Three, Kind } from '../sim/types'
@@ -172,7 +173,7 @@ function routePanel(g:Team){
     return `${split('<b>'+g.name+' · '+tenure[g.type]+'</b>',assignment)}
       ${h(siteName(g.route),IB('open:path.'+g.route,'info','Об этом месте'))}
       ${note(modes[g.order].name+' · возвращение '+shortDate(fixed.job.due))}
-      ${chancePanel(fixed,'odds.'+g.id)}
+      ${reminderOnMap(g,fixed)}${chancePanel(fixed,'odds.'+g.id)}
       ${active?aidChoices(g):note('За один выход платят одну премию. Отменить уговор можно до печати.')}
       ${roadWarnings(fixed.job)}
       ${B('team:'+g.id,'Смотреть отряд '+I('arrow',15),'btn soft full')}`
@@ -186,7 +187,7 @@ function routePanel(g:Team){
     ${note(modes[ui.mode].text)}
     ${!ground(ui.mode)?viaSelect(g):''}
     ${far&&!free&&!ground(ui.mode)?B('spare',`<span class="box-tick">${ui.spare?I('check',15):''}</span> Запасной ход · вынос +1 ${landRank(s,'tower')>=2?'· без платы':cost(3)}`,'toggle'+(ui.spare?' chosen':''),'Снимает штраф, если перемычка закроется к возвращению.','aria-pressed="'+ui.spare+'"'):''}
-    ${chancePanel(v,'odds.try')}
+    ${reminderOnMap(g,v)}${chancePanel(v,'odds.try')}
     ${planLink(copy)}
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}

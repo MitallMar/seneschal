@@ -3,6 +3,7 @@ import { folk, levels, modes, origins, skills, status, talents, tenure } from '.
 import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
+import { wordLink } from './vows'
 import { bertTeaches, byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
 import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options, patience } from '../sim/people'
 import { headcount, maintenance, repairing, roomCount, smithGrade, upgradePrice, vacancy } from '../sim/town'
@@ -84,6 +85,7 @@ export function teamsPage(){
       ${sub('У ворот',count(applicants().length))}
       ${applicants().map(p=>B('open:hero.'+p.id,skillRow(p.id),'rowbtn')).join('')||note('Пока никого.')}
       ${bench(s).length?sub('Резерв')+bench(s).map(p=>B('open:hero.'+p.id,skillRow(p.id),'rowbtn')).join(''):''}
+      ${B('open:words',I('quill',16)+' Слово старшины','btn soft full')}
       <div class="row wraps reader-links">${small('open:people','Знакомые')}${small('open:peoples','Народы '+I('arrow',15))}</div>
     </aside>
     ${g?teamSummary(g)+'<aside class="paper orders">'+orders(g)+'</aside>':empty('Не осталось отрядов.',B('open:gate','Собрать связку','btn soft'))}</div>`
@@ -222,6 +224,7 @@ export function hero(id:number){
       ${metric('Выходов',p.tours)}${metric('Глубина',levels[p.highest])}</div>
     ${p.status==='retired'?aside(has(s,'bert')==='teach'?'Учит искателей. Первый личный урок за декаду без платы и встречи. Опыт занятия +2.':'Служит у подъёма. Поиск +3, защита с запасным путём +1.','teal','xp'):comparePerson(p.id)}
     ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Бертилу','btn teal sm'):''}
+    ${wordLink(id)}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}
     ${p.injured?aside('На лечении ещё до '+p.injured+' дек. Остальные могут пойти без этого человека.','warn','aid'):''}

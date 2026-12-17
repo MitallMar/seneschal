@@ -1,6 +1,7 @@
 import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
+import { vow } from './vows'
 import { personalDay } from './master'
 import { newSeason } from './new'
 import { build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
@@ -75,6 +76,7 @@ function execute(s:State,cmd:Cmd){
   }
   case 'tutor':return tutor(s,num(a),num(b) as Axis)
   case 'healer':return heal(s,num(a))
+  case 'vow':return vow(s,num(a))
   case 'keep':return promise(s,num(a))
   case 'order':return organize(s,group(),num(b),c as Order)
   case 'via':{

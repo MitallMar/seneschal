@@ -6,6 +6,8 @@ import { shortStatus } from './shorts'
 import { freeDay } from '../sim/master'
 import { knowHow, technique } from '../sim/finds'
 import { messenger } from './finds'
+import { openWord } from '../sim/vows'
+import { promiseNotice } from './vows'
 import { bidNotice } from './rival'
 import { builtPlot, landMessage, sitePin } from './plot'
 import { invested } from './locals'
@@ -145,12 +147,15 @@ function newsBoard(){
     else if(g.active&&g.active.savedWeather!==s.routes[g.route].weather)
       alerts.push(call('plan:'+g.id,'caution','Сдвиг · '+g.name,g.active.aid?'Гонец отправлен':'Можно послать помощь к выходу',!g.active.aid))
   }
+  const word=promiseNotice()
+  if(word&&openWord(s))alerts.push(word)
   if(bidNotice())alerts.push(bidNotice())
   for(const p of onBooks(s).sort((a,b)=>b.wait-a.wait)){
     const o=options(s,p)
     if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',s.names[p.id]+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
   }
   if(figures.free<0)alerts.push(call('go:money','coin','Припасы не оплачены','Не хватает '+-figures.free+' мон.',true))
+  if(word&&!openWord(s))alerts.push(word)
   if(landMessage())alerts.push(landMessage())
   const schools=schoolCount()
   if(skillsAvailable())alerts.push(call('open:master','xp','Старшина · уровень '+s.master.level,'Открыть новые умения'))
@@ -178,7 +183,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
-    crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
+    crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+promiseNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',s.names[p.id],options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
