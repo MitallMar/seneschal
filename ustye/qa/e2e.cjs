@@ -86,7 +86,7 @@ async function preparations({start,page,state,autosave,click,capture}){
   await start()
   await click('go:maze','route:3','open:fit.0')
   await capture('compare')
-  const hire=page.locator('dialog .fit-row').filter({hasText:'Нанять · Ярк'})
+  const hire=page.locator('dialog .fit-row').filter({hasText:'Нанять · Ормак'})
   if(!await hire.isVisible())await page.locator('dialog summary').filter({hasText:'Другие варианты'}).click()
   await hire.click()
   let s=await state()
@@ -371,7 +371,7 @@ async function alternative({page,start,click,state,autosave,capture}){
   await change('choice',1)
   assert.match(await page.locator('dialog').innerText(),/сентяб/i)
   await click('close','close','open:menu','open:slots')
-  const r=simulate('Сырая','risky').run
+  const r=require('./sample-wins.ts').sampleWin(3)
   await page.locator('#import').setInputFiles({name:'case.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))})
   await page.locator('#modalHead').getByText(/Ключ/).waitFor()
   await click('open:past.0')
@@ -427,6 +427,47 @@ async function shorts({click,page,autosave,capture}){
   assert.equal(copy.turns.length,8)
   assert.deepEqual(await Promise.all([1,2,3,4].map(autosave)),before)
 }
+async function ancestry({click,page,state,capture,autosave}){
+  await click('setup','portrait:9','rename')
+  const rolled=await page.locator('#name').inputValue()
+  assert.notEqual(rolled,'Мирта')
+  await page.locator('#seed').fill('Сад на том берегу')
+  await click('new','dismiss','go:teams','open:peoples')
+  const a=await state()
+  assert.equal(rolled,a.start.name)
+  assert.equal(a.start.seed,'Сад на том берегу')
+  const titles=page.locator('dialog .kin-face')
+  assert.equal(await titles.count(),33)
+  const tiles=await titles.evaluateAll(els=>els.map(el=>{
+    const f=getComputedStyle(el.querySelector('.face'))
+    return f.backgroundImage+' '+f.backgroundPosition
+  }))
+  assert.ok(tiles.every(k=>k.includes('blob:')))
+  assert.equal(new Set(tiles).size,33)
+  await capture('kin-peoples')
+  for(const [k,n] of Object.entries(a.names)){
+    await click('open:from.'+k)
+    assert.equal(await page.locator('#modalHead').innerText(),n)
+    assert.doesNotMatch(await page.locator('dialog').innerText(),/undefined|NaN|\{имя\}/)
+    if(+k===1)await capture('kin-from')
+    await click('close')
+  }
+  await click('dismiss','open:hero.1','open:from.1','replace:from.4','open:hero.4')
+  assert.match(await page.locator('#modalHead').innerText(),/Дирр/)
+  await click('dismiss','open:odds.0')
+  await page.locator('dialog details summary').filter({hasText:'Наутро'}).click()
+  assert.match(await page.locator('.tired-grid').innerText(),/Кирра/)
+  await click('dismiss','go:town','open:site.forge','open:from.32')
+  assert.equal(await page.locator('#modalHead').innerText(),a.names[32])
+  await click('dismiss','review','seal','close','go:teams','open:people')
+  const old=await autosave()
+  await page.reload()
+  await click('resume:1','go:teams','team:1')
+  const team=await page.locator('.party-card .roster').innerText()
+  assert.ok(team.includes(a.names[5])&&team.includes(a.names[10]))
+  assert.deepEqual(await autosave(),old)
+  assert.deepEqual((await state()).names,a.names)
+}
 async function withoutStorage({page,click}){
   await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get:()=>{throw Error('Storage disabled')}})})
   await page.reload()
@@ -438,6 +479,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

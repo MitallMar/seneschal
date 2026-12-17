@@ -23,7 +23,7 @@ export function front(){
       <p>Пятьдесят шесть лет спустя после начала Прилива в старом лабиринте нашли новый вход. Только ваша дорога к нему остаётся сухой до зимы.</p>
       <div class="row signatures">
         ${[8,9].map(n=>B('portrait:'+n,face(n,58),a.portrait===n?'chosen':'','Выбрать портрет','aria-label="Портрет '+(n-7)+'"')).join('')}
-        <label class="grow">Имя старшины<input id="name" type="text" maxlength="24" autocomplete="off" placeholder="Мирон" value="${esc(a.name)}"></label>
+        <label class="grow">Имя старшины<span class="row"><input class="grow" id="name" type="text" maxlength="24" autocomplete="off" placeholder="Тенрик" value="${esc(a.name)}">${IB('rename','dice','Достать имя из мешка','roll',22)}</span></label>
       </div>
       ${subHeading('Чему вы учились')}
       <div class="choose-path">${(Object.keys(origins) as Origin[]).map(k=>{

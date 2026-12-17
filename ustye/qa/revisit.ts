@@ -5,7 +5,9 @@ import { simulate } from './play'
 import { localRights, roadClaims } from '../sim/city'
 import { legacy } from '../sim/epilogue'
 
-const {s,run}=simulate('Сырая','risky')
+import { sampleWin } from './sample-wins'
+
+const run=sampleWin(3),s=play(run)
 assert.equal(s.end,'won')
 const p=pivots(run,8).find(x=>x.command==='order.2.4.light')!
 assert.ok(p)

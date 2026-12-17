@@ -1,5 +1,4 @@
 import type { Danger, Echo, Journey, State, Trace, Trial } from './types'
-import { folk } from './data'
 import { shortDate, team } from './core'
 
 // The visible chronology in the book is the source of truth. No tick or hidden draw.
@@ -59,7 +58,7 @@ export function echoOf(s:State,route:number,lead:number,via:number):Echo|undefin
     {code:'cross',name:'Голос на том берегу',text:'В отражении виден старый вход. По нему угадали, куда вода убрала наружный косяк.',mod:[1,0,1],loot:100,clue:'Зашли с другой стороны.'}
   return {turn:last.turn,team:last.team,lead:last.lead,move,card}
 }
-export function echoRule(x:Echo){
-  const prior='У воды остался голос старшего. '+folk(x.lead).n+' · '+shortDate(x.turn)+'. '
+export function echoRule(s:State,x:Echo){
+  const prior='У воды остался голос старшего. '+s.names[x.lead]+' · '+shortDate(x.turn)+'. '
   return prior+x.card.clue+' Две встречи из десяти — «'+x.card.name+'».'
 }

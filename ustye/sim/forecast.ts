@@ -2,6 +2,8 @@ import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, 
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
+import { crowdedPair } from './strain'
+import { roots } from './heritage'
 import { findOption } from './finds'
 import { landRank, wagonValue } from './plots'
 import { atlas, drawWeather, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
@@ -28,8 +30,8 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   const way=scores(p=>p.skill[0]),keep=scores(p=>p.skill[1]),out=scores(p=>Math.floor((p.power+p.skill[2]+1)/2))
   for(const [i,group] of [way,keep,out].entries()){
     const top=group[0],partner=group[1]
-    if(top)give(folk(top.p.id).n+' · '+['ведёт','защищает','поднимает'][i],...direction(i,top.n))
-    if(partner)give(folk(partner.p.id).n+' · помощь',...direction(i,Math.floor(partner.n/3)))
+    if(top)give(s.names[top.p.id]+' · '+['ведёт','защищает','поднимает'][i],...direction(i,top.n))
+    if(partner)give(s.names[partner.p.id]+' · помощь',...direction(i,Math.floor(partner.n/3)))
   }
   const lead=ids.includes(g.lead)?g.lead:ids[0]
   const skill=person(s,lead)?.level||1
@@ -47,22 +49,27 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   give('Накопленная усталость',-tired,-tired,-tired)
   if(crew.some(p=>p.mood<26))give('Разлад в отряде',-1,0,-1)
   const a=atlas[route],p=s.routes[route]
+  if(roots[lead]?.kind==='issar'&&s.t>0&&p.since===s.t)give(s.names[lead]+' · чует сдвиг',1,0,0)
+  if(a.tier<=4&&p.weather==='mist'&&ids.some(id=>roots[id].kind==='gnome'))give('Гномы · сухая смена',0,1,0)
+  if(order==='seek'&&[2,6].includes(route)&&ids.some(id=>roots[id].kind==='forest'))give('Сайвэ · след в зарослях',1,0,0)
+  const [stone,leaf]=crowdedPair(s,ids)
+  if(leaf!=null&&!gear(s,g).some(x=>x.good==='cloak'))give(s.names[stone]+' и '+s.names[leaf]+' · слишком близко',0,-1,0)
   if(lead===4&&a.tier>=4)give('Дирр выбирает ход',1,0,0)
   if(skill>=4)give('Опыт старшего',0,1,0)
   for(const x of threadLines(s,ids,order,a.tier,p.weather,!!weather[p.weather].wet))give(x.why,...x.add)
-  if(ids.includes(1)&&g.visits.includes(route))give('Ярина узнаёт место',1,0,0)
+  if(ids.includes(1)&&g.visits.includes(route))give('Кирра узнаёт место',1,0,0)
   if(ids.includes(2)&&has(s,'milen')==='school')give('Урок столичной школы',0,1,0)
-  if(ids.includes(10)&&weather[p.weather].wet)give('Левко знает воду',0,0,1)
-  if(ids.includes(12)&&p.weather==='crack')give('Ярк держит осыпь',0,1,1)
-  if(ids.includes(17)&&p.permanent)give('Эрин читает свод',1,0,0)
-  if(ids.includes(19)&&p.weather==='mist')give('Злата знает спору',0,1,0)
-  if(ids.includes(24)&&a.parent.length>=2)give('Неда проверяет узлы',0,0,1)
-  if(ids.includes(25)&&order==='press')give('Панцирь Оста',0,1,0)
-  if(ids.includes(27)&&p.permanent)give('Терна читает надписи',1,0,0)
+  if(ids.includes(10)&&weather[p.weather].wet)give(s.names[10]+' знает воду',0,0,1)
+  if(ids.includes(12)&&p.weather==='crack')give('Ормак держит осыпь',0,1,1)
+  if(ids.includes(17)&&p.permanent)give(s.names[17]+' читает свод',1,0,0)
+  if(ids.includes(19)&&p.weather==='mist')give(s.names[19]+' знает спору',0,1,0)
+  if(ids.includes(24)&&a.parent.length>=2)give(s.names[24]+' проверяет узлы',0,0,1)
+  if(ids.includes(25)&&order==='press')give(s.names[25]+' · тяжёлый панцирь',0,1,0)
+  if(ids.includes(27)&&p.permanent)give(s.names[27]+' читает надписи',1,0,0)
   if(weather[p.weather].wet){
-    if(ids.includes(28))give('Рада следит за уровнем воды',1,0,0)
-    if(ids.includes(29))give('Глин идёт по дну',0,0,1)
-    if(ids.includes(30))give('Лэй проверяет воздух',0,1,0)
+    if(ids.includes(28))give(s.names[28]+' следит за уровнем воды',1,0,0)
+    if(ids.includes(29))give(s.names[29]+' идёт по дну',0,0,1)
+    if(ids.includes(30))give(s.names[30]+' проверяет воздух',0,1,0)
   }
   if(peak(s,'lab',2)&&p.weather==='mist')give('Книга составов',0,1,0)
   if(landRank(s,'tower')===3&&a.tier>=4)give('Перила дозорных',0,0,1)
@@ -126,7 +133,7 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   }
   if(g.backup&&a.tier>=5&&g.type!=='free'){
     give('Запасной путь',0,0,1)
-    if(has(s,'bert')==='watch')give('Берт готовит отход',0,1,0)
+    if(has(s,'bert')==='watch')give('Бертил готовит отход',0,1,0)
   }
   const due=s.t+waitTime(n)-1
   const changing=due>s.t&&canMove(s,path,due)
@@ -213,7 +220,7 @@ export function shortfall(s:State,g:Team,j:Journey){
   const points=['Путь','Защита','Вынос']
   const worst=Math.min(...diff),ix=diff.indexOf(worst)
   const note=points[ix]+' '+j.forecast[ix]+' из '+required[ix]
-  const leader=folk(j.lead)?.n||'Старший'
+  const leader=s.names[j.lead]||'Старший'
   if(g.active||g.missing)return ''
   if(g.via!==-1&&g.via!==j.via&&g.type!=='free')return 'Прежний переход закрылся. Смените подход или оставьте выбор проводнику.'
   if(j.due>=turns)return 'Не вернутся к последней барке. Выберите I–IV ярус.'

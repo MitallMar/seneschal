@@ -19,7 +19,7 @@ export function fullView(id:number){
   return modal('Из зарисовок искателей · Ярус '+levels[a.tier],a.name,frame(id),
     note(a.text)+B('close','Назад','btn soft'),'landscape '+(id>=4?'lower':'upper'))
 }
-export const echoText=(x:Echo)=>echoRule(x)+' '+bonus(x.card.mod)+'. Стоимость '+(x.card.loot>0?'+':'')+x.card.loot+'.'
+export const echoText=(x:Echo)=>echoRule(s,x)+' '+bonus(x.card.mod)+'. Стоимость '+(x.card.loot>0?'+':'')+x.card.loot+'.'
 function previous(x:Trace|Echo){
   const index=s.tales.findIndex(t=>t.team===x.team&&t.turn===x.turn)
   return index>=0?small('open:tale.'+index,team(s,x.team).name+' · '+shortDate(x.turn)+' '+I('arrow',14)):''

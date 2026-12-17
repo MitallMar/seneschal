@@ -1,5 +1,5 @@
 import type { State } from '../sim/types'
-import { folk, levels, risks, status } from '../sim/data'
+import { levels, risks, status } from '../sim/data'
 import { d10, onBooks, person, plus, shortDate, signed, sum, team } from '../sim/core'
 import { siteName } from '../sim/maze'
 import { places, sites } from '../sim/shops'
@@ -47,7 +47,7 @@ function peopleAndSites({original:a,altered:b}:Parallel){
   const rows:string[]=[]
   for(const p of a.folks){
     const q=person(b,p.id)
-    if(p.status!==q.status)rows.push(split(folk(p.id).n,status[p.status]+' → '+status[q.status],'fact'))
+    if(p.status!==q.status)rows.push(split(s.names[p.id],status[p.status]+' → '+status[q.status],'fact'))
     else{
       const changed=words([
         p.tours!==q.tours?'выходы '+p.tours+' → '+q.tours:'',
@@ -55,7 +55,7 @@ function peopleAndSites({original:a,altered:b}:Parallel){
         p.injured!==q.injured?'лечение '+p.injured+' → '+q.injured+' дек.':'',
         !!p.stake!==!!q.stake?q.stake?'появился вклад':'нет вклада':''
       ])
-      if(changed)rows.push(split(folk(p.id).n,changed,'fact'))
+      if(changed)rows.push(split(s.names[p.id],changed,'fact'))
     }
   }
   for(const id of sites){

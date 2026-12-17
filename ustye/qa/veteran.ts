@@ -51,4 +51,4 @@ const noYard=play({...quick,turns:quick.turns.slice(0,7)})
 assert.throws(()=>act(noYard,'reply.bert.teach'),/учебный двор/)
 const test={...start,draft:['reply.bert.teach','tutor.12.2']}
 assert.deepEqual(play(parseRun(JSON.stringify(test))),q)
-console.log('Берт · три ответа, состав, вклад, новый наставник, защита, поиск, эпилог и повтор')
+console.log('Бертил · три ответа, состав, вклад, новый наставник, защита, поиск, эпилог и повтор')

@@ -3,6 +3,7 @@ import { folk, levels, modes, tenure, axes } from '../sim/data'
 import { activeFolk, harmony, minmax, person, plus, shortDate, workers } from '../sim/core'
 import { sites, sell, wares } from '../sim/shops'
 import { atlas, siteName } from '../sim/maze'
+import { kinName } from '../sim/heritage'
 import { quality } from '../sim/forecast'
 import { options } from '../sim/people'
 import { soon } from '../sim/town'
@@ -46,9 +47,10 @@ export const modal=(eyebrow:string,title:string,body:string,footer='',wide='')=>
   ${IB('dismiss','close','Закрыть','close')}</header><div class="pane-body">${body}</div>${footer?'<footer>'+footer+'</footer>':''}</section>`
 export const face=(id:number,sz=44,cls='')=>{
   if(id<0)return `<span class="face ${cls}" style="--sz:${sz}px">${I('group')}</span>`
-  const p=id%8
-  const src=id<8?'05-lica':id<16?'faces-b':id<24?'faces-c':'faces-d'
-  return `<span aria-hidden="true" class="face ${cls}" style="--sz:${sz}px;background-image:var(--a-${src});background-position:${p%4*100/3}% ${Math.floor(p/4)*100}%"></span>`
+  const k=[1,3,7,13,14,15,17,19,25,27,29,30,31,32,33,34].indexOf(id)
+  const p=k<0?id%8:k%8
+  const src=k>=0?(k<8?'kin-a':'kin-b'):id<8?'05-lica':id<16?'faces-b':id<24?'faces-c':'faces-d'
+  return `<span aria-hidden="true" class="face ${cls}" style="--sz:${sz}px;${[7,19,25,27,31,34].includes(id)?'transform:scaleX(-1);':''}background-image:var(--a-${src});background-position:${p%4*100/3}% ${Math.floor(p/4)*100}%"></span>`
 }
 export const art=(stem:string,cls='',alt='')=>`<div class="art ${cls}" style="background-image:var(--a-${stem})"${alt?' role="img" aria-label="'+esc(alt)+'"':' aria-hidden="true"'}></div>`
 export const siteIcon:Record<Site,string>={
@@ -86,7 +88,7 @@ export const shortTeam=(g:Team,act='team:'+g.id)=>{
 }
 export const skillRow=(id:number)=>{
   const p=person(s,id),d=folk(id)
-  return `<span class="compact-hero">${face(id,45,p.injured?'sick':'')}<span><b>${d.n}</b> ${rnk(p.level)}<small>${d.job}</small></span></span>`
+  return `<span class="compact-hero">${face(id,45,p.injured?'sick':'')}<span><b>${s.names[d.id]}</b> ${rnk(p.level)}<small>${d.job} · ${kinName(id)}</small></span></span>`
 }
 export const attrLine=(id:number)=>{
   const p=person(s,id),d=folk(id)

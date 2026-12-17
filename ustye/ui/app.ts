@@ -1,3 +1,4 @@
+import { defaultSignature, otherSignature } from '../sim/heritage'
 import type { Start, Site, Order, Run } from '../sim/types'
 import { defaults } from '../sim/new'
 import { parseRun, labelSafe } from '../sim/game'
@@ -22,6 +23,7 @@ import { samples, briefing, freshBrief } from './shorts'
 import { openStory } from '../sim/scenarios'
 import { actionName } from './action'
 import { city } from './city'
+import { peoples, residentCard } from './lineage'
 import { neighbors } from './locals'
 import { finding } from './finds'
 import { destinationPage } from './routes'
@@ -86,6 +88,8 @@ function overlay(key:string){
   case 'plot':return landOffice()
   case 'method':return groupLesson(n)
   case 'neighbors':return neighbors()
+  case 'peoples':return peoples()
+  case 'from':return residentCard(n)
   case 'hero':return hero(n)
   case 'leave':return leaveCheck(n)
   case 'people':return peopleBook()
@@ -240,11 +244,12 @@ function doAction(key:string){
     clear();ui.page='setup';break
   case 'portrait':
     ui.setup.portrait=n
-    if(['Мирон','Мира',''].includes(ui.setup.name))ui.setup.name=n===8?'Мирон':'Мира'
+    if([defaultSignature(8),defaultSignature(9),''].includes(ui.setup.name))ui.setup.name=defaultSignature(n)
     break
   case 'mode':ui.setup.mode=v as Start['mode'];break
   case 'origin':ui.setup.origin=v as Start['origin'];break
   case 'random':randomSeed();break
+  case 'rename':ui.setup.name=otherSignature(ui.setup,crypto.getRandomValues(new Uint32Array(1))[0]);break
   case 'past':swap('past.'+v);break
   case 'forkFile':download(retryAt(run,n));message='Начало декады передано браузеру.';break
   case 'fork':{

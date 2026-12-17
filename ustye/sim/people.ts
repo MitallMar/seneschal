@@ -1,5 +1,6 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
 import { folk, levels, roster, skills } from './data'
+import { restAtHome } from './strain'
 import { landRank } from './plots'
 import { teamwork } from './links'
 import { improveCrew } from './crews'
@@ -54,7 +55,7 @@ export function train(s:State,p:Person,xp:number,topic=''){
     p.title=['','Подручный','Ходок','Ветеран','Старший ходок','Знаток','Мастер','Ведущий','Легенда'][p.level]
     remember(s,p,'Ступень '+p.level+'. '+line)
     if(!p.wait)p.grace=Math.max(p.grace,s.t)
-    book(s,'people','up',folk(p.id).n+' · уровень '+p.level,line+'. Запросы к городу выросли.',memberLink(p.id))
+    book(s,'people','up',s.names[p.id]+' · уровень '+p.level,line+'. Запросы к городу выросли.',memberLink(p.id))
     merit(s,1,'train')
   }
 }
@@ -95,11 +96,11 @@ export function invite(s:State,id:number){
   const issue=postTest(s,id)
   requireThat(!issue,issue)
   const p=person(s,id)
-  spend(s,postage(s),'contract','Гонец · '+folk(id).n)
+  spend(s,postage(s),'contract','Гонец · '+s.names[id])
   stamp(s,'courier')
   p.available=s.t+1
   remember(s,p,'Тёплый лист с печатью гильдии. Через десять дней буду в стане.')
-  book(s,'people','story','За приглашением · '+folk(id).n,'Искателя ждут у ворот через декаду. Договор оплачивается отдельно.','gate')
+  book(s,'people','story','За приглашением · '+s.names[id],'Искателя ждут у ворот через декаду. Договор оплачивается отдельно.','gate')
 }
 export function enlist(s:State,id:number){
   const p=person(s,id)
@@ -112,13 +113,13 @@ export function enlist(s:State,id:number){
     // An intake meeting covers two applicants, even when separate screens are used.
     s.stamps.second=-1
   }else stamp(s,'second')
-  spend(s,hireCost(s,id),'contract','Наём · '+folk(id).n)
+  spend(s,hireCost(s,id),'contract','Наём · '+s.names[id])
   p.status='camp'
   p.grace=s.t+1
   p.money+=Math.floor(hireCost(s,id)/2)
   merit(s,2,'recruit')
   remember(s,p,'Подписан договор с новым двором.')
-  book(s,'people','up',folk(id).n+' в резерве','Можно собрать новую связку или усилить действующую.',memberLink(id))
+  book(s,'people','up',s.names[id]+' в резерве','Можно собрать новую связку или усилить действующую.',memberLink(id))
 }
 export function move(s:State,id:number,to:number){
   const p=person(s,id),g=party(s,id)
@@ -149,7 +150,7 @@ export function form(s:State,selection:number[]){
   const g=squad(id,secondNames[n%secondNames.length],'house',ids,0,s.t)
   for(const k of ids)person(s,k).status='hired'
   s.teams.push(g)
-  book(s,'people','story','«'+g.name+'» собрались у входа','Впервые идут вместе. Старший · '+folk(g.lead).n,teamLink(g))
+  book(s,'people','story','«'+g.name+'» собрались у входа','Впервые идут вместе. Старший · '+s.names[g.lead],teamLink(g))
 }
 export function captain(s:State,g:Team,id:number){
   requireThat(idle(g)&&g.type==='house'&&g.members.includes(id),'Старшего выбирают в своём отряде.')
@@ -214,7 +215,7 @@ export function tutor(s:State,id:number,axis:Axis){
   const price=lessonPrice(s)
   if(bertTeaches(s))stamp(s,'bertLesson')
   else meeting(s)
-  spend(s,price,'contract','Наставник · '+folk(id).n)
+  spend(s,price,'contract','Наставник · '+s.names[id])
   stamp(s,'teach'+id)
   p.focus=axis
   const gain=lessonGain(s)+folk(id).grow
@@ -232,7 +233,7 @@ export function heal(s:State,id:number){
   requireThat(id!==2||s.t>0,'До 10 сентября за Миленом уже ухаживают. Снова пригласить лекаря можно после первой декады.')
   meeting(s)
   const price=healCost(s,p)
-  spend(s,price,'help','Лечение · '+folk(id).n)
+  spend(s,price,'help','Лечение · '+s.names[id])
   stamp(s,'heal'+id)
   p.injured=Math.max(0,p.injured-1-Number(lit(s,'clinic')>0))
   p.pull=Math.max(0,p.pull-4-lit(s,'clinic'));p.fatigue=0
@@ -241,7 +242,7 @@ export function heal(s:State,id:number){
   work(s,'clinic',4,price)
   merit(s,2,'help')
   rep(s,'free',2)
-  book(s,'people','up',folk(id).n+' · помощь двора',p.injured?'Лечение ещё займёт время.':'Можно выходить.',memberLink(id))
+  book(s,'people','up',s.names[id]+' · помощь двора',p.injured?'Лечение ещё займёт время.':'Можно выходить.',memberLink(id))
 }
 export function promise(s:State,id:number){
   const p=person(s,id),g=party(s,id)
@@ -249,7 +250,7 @@ export function promise(s:State,id:number){
   requireThat(s.stamps['keep'+id]==null,'Человек уже решил дать вам время в этом сезоне.')
   meeting(s)
   const amount=Math.max(4,9+p.level-s.master.word)
-  spend(s,amount,'help','Поддержка · '+folk(id).n)
+  spend(s,amount,'help','Поддержка · '+s.names[id])
   stamp(s,'keep'+id)
   p.money+=amount
   p.wait=Math.max(0,p.wait-1)
@@ -279,7 +280,7 @@ export function leave(s:State,p:Person,why:string,fate:'left'|'dead'|'retired'='
   if(!['hired','camp'].includes(p.status))return
   const g=party(s,p.id)
   if(g&&g.type!=='house'&&fate==='left'&&!g.active&&!g.missing){
-    quitTeam(s,g,folk(p.id).n+'. '+why)
+    quitTeam(s,g,s.names[p.id]+'. '+why)
     return
   }
   if(g){
@@ -292,7 +293,7 @@ export function leave(s:State,p:Person,why:string,fate:'left'|'dead'|'retired'='
   else if(fate==='left')s.exits++
   remember(s,p,why)
   rep(s,'free',fate==='retired'?3:fate==='dead'?-10:-2)
-  book(s,'people',fate==='retired'?'story':'down',folk(p.id).n+' · '+(fate==='dead'?'запись в книге павших':fate==='retired'?'на покое':'прощание'),why,memberLink(p.id))
+  book(s,'people',fate==='retired'?'story':'down',s.names[p.id]+' · '+(fate==='dead'?'запись в книге павших':fate==='retired'?'на покое':'прощание'),why,memberLink(p.id))
 }
 export function release(s:State,id:number){
   const p=person(s,id)
@@ -325,20 +326,19 @@ export function land(s:State,g:Team,order:Order){
 }
 
 export function morale(s:State){
-  const crowd=shortage(s)
+  const crowd=shortage(s),home=restAtHome(s)
   for(const p of onBooks(s)){
     const g=party(s,p.id)
     if(!['hired','camp'].includes(p.status)||g?.active||g?.missing)continue
-    const name=folk(p.id).n
+    const name=s.names[p.id]
     const wasWounded=!!p.injured
     if(p.injured&&!did(s,'hurt'+p.id)){
       const med=lit(s,'clinic')
       p.injured=Math.max(0,p.injured-1-Number(med>=3)-Number(med>=5))
       if(!p.injured)book(s,'people','up',name+' · снова в строю','Разрешили спуск после лечения.',memberLink(p.id))
     }
-    const baths=lit(s,'bath')
-    p.fatigue=Math.max(0,p.fatigue-Number(landRank(s,'street')>=3)-Number(baths>0)-Number(spec(s,'bath')))
-    p.pull=Math.max(0,p.pull-Number(baths>=3)-Number(spec(s,'lab',2)))
+    p.fatigue=Math.max(0,p.fatigue-home.fatigue)
+    p.pull=Math.max(0,p.pull-home.pull)
     if(p.pull>=lureLimit(s)){
       if(!p.debt&&p.grace<s.t){
         leave(s,p,'Тяга глубины. Ночью у заставы остался пустой кошель. Следы ведут под камень.')
@@ -386,7 +386,7 @@ export function riverParty(s:State){
   }
   practice(s,g.members,4)
   s.teams.push(g)
-  book(s,'people','story','Речные разобрали плот','Рада привела ещё двоих. Сами выбирают, куда идти. Чтобы снаряжать их и назначать выходы, предложите договор.',teamLink(g))
+  book(s,'people','story','Речные разобрали плот',s.names[28]+' привела ещё двоих. Сами выбирают, куда идти. Чтобы снаряжать их и назначать выходы, предложите договор.',teamLink(g))
   return g
 }
 export function arrive(s:State){
@@ -395,13 +395,13 @@ export function arrive(s:State){
     if(p.status==='loose'&&s.t>=p.available+3){
       p.status='left'
       remember(s,p,'Не дождались ответа. Место занято у соседей.')
-      book(s,'people','note',folk(p.id).n+' · больше не ждёт','На переправе нашли другое дело.',memberLink(p.id))
+      book(s,'people','note',s.names[p.id]+' · больше не ждёт','На переправе нашли другое дело.',memberLink(p.id))
     }
     if(p.status!=='away'||s.t<p.available)continue
     if(!byPost.includes(p.id)&&s.trust.free+8<needRep(s,p.id))continue
     p.status='loose'
     p.available=s.t
-    book(s,'people','up',folk(p.id).n+' у ворот',folk(p.id).job+'. Готовы ждать предложения три декады.',memberLink(p.id))
+    book(s,'people','up',s.names[p.id]+' у ворот',folk(p.id).job+'. Готовы ждать предложения три декады.',memberLink(p.id))
   }
   const visitors=s.teams.some(g=>g.id>=2&&g.members.includes(16))
   const sta=person(s,16)
@@ -412,6 +412,6 @@ export function arrive(s:State){
     }
     practice(s,g.members,4)
     s.teams.push(g)
-    book(s,'people','story','Четверо у причала','Става услышала про двор. «Белые совы» ходят сами по себе. Их можно удержать на договоре.',teamLink(g))
+    book(s,'people','story','Четверо у причала','Хелва услышала про двор. «Белые совы» ходят сами по себе. Их можно удержать на договоре.',teamLink(g))
   }
 }

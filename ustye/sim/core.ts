@@ -1,5 +1,5 @@
 import type { Coin, Entry, Origin, Person, ProgressSource, Reputation, Site, State, Team, Three } from './types'
-import { folk, months, origins, starts, turns } from './data'
+import { months, origins, starts, turns } from './data'
 
 export const minmax = (x:number,lo:number,hi:number)=>Math.max(lo,Math.min(x,hi))
 export const sum = (xs:number[])=>xs.reduce((a,b)=>a+b,0)
@@ -74,7 +74,6 @@ export function rep(s:State,key:keyof Reputation,amount:number){
   s.trust[key]=minmax(s.trust[key]+amount,0,100)
 }
 export function mood(p:Person,amount:number){p.mood=minmax(p.mood+amount,0,100)}
-export const names = (ids:number[])=>ids.map(id=>folk(id).n).join(', ')
 export const deposit = (s:State)=>s.end?0:s.policy==='now'?(spec(s,'market',2)?6:12):s.policy==='audit'?3:0
 export const freeCash = (s:State)=>Math.max(0,s.cash-deposit(s))
 export function cash(s:State,amount:number,account:Coin['account'],label:string,gross=0){

@@ -109,7 +109,7 @@ export function letter(id:string){
         }).join('')}</div>
         ${note('Если не отвечать до срока · '+fallback.label.toLowerCase()+'.')}`:
         old?aside('<b>'+d10(old.turn)+' · '+old.line+'</b><br>'+m.list.find(a=>a.id===old.option)!.impact,'teal','check'):note('Письмо уже не требует ответа.')}`,
-    (available&&id==='bert'?small('open:hero.18','Берт')+small('open:site.yard','Учебный двор'):'')+
+    (available&&id==='bert'?small('open:hero.18','Бертил')+small('open:site.yard','Учебный двор'):'')+
     (available&&['milen','levy'].includes(id)?small('open:site.clinic','Смотреть лечебницу '+I('arrow',15)):'')+
     B('close',available?'Отложить':'Назад','btn soft'),'medium')
 }
@@ -151,7 +151,7 @@ function reputation(){
     <div class="paper rep-book">${h('Кто о нас слышал',small('open:gate','К воротам'))}
     ${[
       ['Крачки','Доверие 38. Готовы обсуждать сезонный договор.'],
-      ['Лада','Доверие 42. Следопытка хороша в разведке.'],
+      [s.names[13],'Доверие 42. Следопытка хороша в разведке.'],
       ['Дирр','Доверие 55. Ветеран с восточной стороны горы.'],
       ['Белые совы','В начале октября придут при 58 доверия, позднее им хватит 45. Для договора нужны 55, лечебница, жилые дворы II и место для всех.']
     ].map(([k,v])=>split('<b>'+k+'</b>',v,'fact')).join('')}</div>`

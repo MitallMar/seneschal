@@ -13,6 +13,8 @@ import { ui, s, selected } from './state'
 import { aidChoices, chancePanel, contract, rescuePanel } from './route'
 import { comparePerson } from './fitting'
 import { personalKey } from './master'
+import { kinName } from '../sim/heritage'
+import { passport } from './lineage'
 import { desire } from './locals'
 import { joinWarning, schoolRow, tiesPanel } from './training'
 import { kitPanel } from './store'
@@ -28,8 +30,8 @@ function individual(p:Person,g:Team){
   ])
   return B('open:hero.'+p.id,`<div class="row">${face(p.id,56,p.injured?'sick':'')}
     <div class="grow">
-      <b>${d.n}</b> ${rnk(p.level)} ${p.id===g.lead?I('crown',16):''}
-      <small>${d.job} · ${p.character}</small>
+      <b>${s.names[d.id]}</b> ${rnk(p.level)} ${p.id===g.lead?I('crown',16):''}
+      <small>${d.job} · ${kinName(p.id)}</small><small class="hero-nature">${p.character}</small>
       ${bar(p.xp,nextRank(p),'gold','Опыт '+p.xp+' из '+nextRank(p))}
     </div>${I('chevron',16)}</div>
     ${attrLine(p.id)}
@@ -82,7 +84,7 @@ export function teamsPage(){
       ${sub('У ворот',count(applicants().length))}
       ${applicants().map(p=>B('open:hero.'+p.id,skillRow(p.id),'rowbtn')).join('')||note('Пока никого.')}
       ${bench(s).length?sub('Резерв')+bench(s).map(p=>B('open:hero.'+p.id,skillRow(p.id),'rowbtn')).join(''):''}
-      ${small('open:people','Все знакомые '+I('arrow',15))}
+      <div class="row wraps reader-links">${small('open:people','Знакомые')}${small('open:peoples','Народы '+I('arrow',15))}</div>
     </aside>
     ${g?teamSummary(g)+'<aside class="paper orders">'+orders(g)+'</aside>':empty('Не осталось отрядов.',B('open:gate','Собрать связку','btn soft'))}</div>`
 }
@@ -116,7 +118,7 @@ export function invitations(){
        const possible=person(s,id).status==='away'&&person(s,id).available>=90
        return `<article class="invite-row">
          <div>${B('open:hero.'+id,face(id,70)+`<span class="grow">
-           <b>${d.n} ${rnk(d.rank)}</b><small>${d.job}</small>${attrLine(id)}</span>${I('chevron',14)}`,'rowbtn')}
+           <b>${s.names[d.id]} ${rnk(d.rank)}</b><small>${d.job} · ${kinName(id)}</small>${attrLine(id)}</span>${I('chevron',14)}`,'rowbtn')}
          ${note(d.habit)}</div>
          <div>
            ${split(small('open:site.'+site,places[site].n+' '+levels[initialNeed(id)]),I(ok?'check':'lock',15))}
@@ -143,20 +145,20 @@ export function gate(){
     ${sub('Резерв',count(reserve.length))}
     ${reserve.map(p=>`<div class="candidate">
       <div class="row">
-      ${B('reserve:'+p.id,`<span class="box-tick">${ui.reserve.includes(p.id)?I('check',16):''}</span>`,'toggle'+(ui.reserve.includes(p.id)?' chosen':''),'В новую связку','aria-label="Выбрать · '+folk(p.id).n+'"')}
+      ${B('reserve:'+p.id,`<span class="box-tick">${ui.reserve.includes(p.id)?I('check',16):''}</span>`,'toggle'+(ui.reserve.includes(p.id)?' chosen':''),'В новую связку','aria-label="Выбрать · '+s.names[p.id]+'"')}
       ${B('open:hero.'+p.id,skillRow(p.id),'row')}</div>${sidelines(p.id)}</div>`).join('')||note('Назначайте сюда своих людей из действующих отрядов.')}
     ${reserve.length?note('Для новой связки отметьте от 2 до 8 человек. Первый отмеченный станет старшим.'):''}
     ${crews(s).filter(g=>g.type==='house'&&idle(g)).map(g=>more(g.name+' · '+g.members.length+' чел.',
       g.members.map(id=>`<div class="candidate">${B('open:hero.'+id,skillRow(id),'row')}${sidelines(id)}</div>`).join(''))).join('')}
     ${crews(s).filter(g=>g.type==='free').map(g=>`<div class="candidate">${B('team:'+g.id,'«'+g.name+'» · '+g.members.length+' чел.','link')}${small('team:'+g.id,'Обсудить договор '+I('arrow',15))}</div>`).join('')}`,
-    B('close','Назад','link')+(reserve.length?B('form','Собрать отряд · '+ui.reserve.length,'btn primary'+(ui.reserve.length<2?' muted-btn':'')):B('go:teams','К отрядам','btn primary')),'wide')
+    small('open:peoples','Народы у переправы')+(reserve.length?B('form','Собрать отряд · '+ui.reserve.length,'btn primary'+(ui.reserve.length<2?' muted-btn':'')):B('go:teams','К отрядам','btn primary')),'wide')
 }
 export function peopleBook(){
   const present=s.folks.filter(p=>p.status!=='away')
   return modal('Знакомые · '+present.length,'Имена в книге',present.map(p=>{
     const g=party(s,p.id)
     return B('open:hero.'+p.id,skillRow(p.id)+'<span class="grow"></span><span>'+words([g?.name,status[p.status]])+'</span>'+I('chevron',17),'rowbtn')
-  }).join(''),B('close','Назад','btn soft')+B('open:gate','К воротам','btn primary'),'medium')
+  }).join(''),small('open:peoples','Народы')+B('open:gate','К воротам','btn primary'),'medium')
 }
 function training(p:Person,assigned:boolean,inHouse:boolean){
   const n=nextRank(p),d=folk(p.id)
@@ -173,7 +175,7 @@ function training(p:Person,assigned:boolean,inHouse:boolean){
     ${!capped?note('С ростом уровня +1 к выбранному навыку. На чётных ступенях +1 к силе. '+(assigned&&inHouse?'Нажмите на навык, чтобы сменить обучение.':'')):''}
     ${!capped&&assigned&&!p.injured&&party(s,p.id)?.type!=='free'?
       split('<small>Личный урок · +'+bonus+' опыта</small>',did(s,'teach'+p.id)?chip('Урок прошёл','ok'):
-        C('tutor.'+p.id+'.'+p.focus,bertTeaches(s)?'Урок Берта · бесплатно':'Наставник '+cost(lessonPrice(s),true),'btn soft sm',(bertTeaches(s)?'Без встречи. ':'За одну встречу. ')+skills[p.focus]+' · +'+bonus+' опыта.'),'lesson'):''}`
+        C('tutor.'+p.id+'.'+p.focus,bertTeaches(s)?'Урок Бертила · бесплатно':'Наставник '+cost(lessonPrice(s),true),'btn soft sm',(bertTeaches(s)?'Без встречи. ':'За одну встречу. ')+skills[p.focus]+' · +'+bonus+' опыта.'),'lesson'):''}`
 }
 function equipment(p:Person,available:boolean){
   const issue=vacancy(s,'forge')<1?'Заказы кузни заняты.':''
@@ -210,16 +212,16 @@ export function hero(id:number){
   const friends=g?.members.filter(x=>x!==id)||[]
   const isMilen=id===2&&!has(s,'milen')&&!s.t
   const canHeal=available&&(p.injured||p.fatigue||p.pull)&&!did(s,'heal'+id)&&(s.t>0||id!==2||isMilen)
-  return modal(words([d.job,named]),d.n+' · '+p.level+' ур.',
+  return modal(words([d.job,named]),s.names[d.id]+' · '+p.level+' ур.',
     `<div class="hero-intro">${face(id,122)}
-      <div>${label(p.character,d.age+' лет')}<p>${d.past}</p>${note(d.habit)}</div></div>
+      <div>${passport(id,p.character,d.age)}<p>${d.past}</p>${note(d.habit)}</div></div>
     <div class="metrics tight">${metric('Сила',p.power,'Участвует в расчёте выноса вместе со страховкой')}
       ${metric('Рост',d.grow+' / 3','Чем выше, тем больше опыта за каждое занятие и выход.')}
       ${metric('В кошельке',p.money,'Личный кошелёк на сегодня')}
       ${metric('Настроение',p.mood+'%','При настроении ниже 26 страдают путь и вынос.')}
       ${metric('Выходов',p.tours)}${metric('Глубина',levels[p.highest])}</div>
     ${p.status==='retired'?aside(has(s,'bert')==='teach'?'Учит искателей. Первый личный урок за декаду без платы и встречи. Опыт занятия +2.':'Служит у подъёма. Поиск +3, защита с запасным путём +1.','teal','xp'):comparePerson(p.id)}
-    ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Берту','btn teal sm'):''}
+    ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Бертилу','btn teal sm'):''}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}
     ${p.injured?aside('На лечении ещё до '+p.injured+' дек. Остальные могут пойти без этого человека.','warn','aid'):''}
@@ -232,7 +234,7 @@ export function hero(id:number){
     ${equipment(p,available&&g?.type!=='free')}
     ${g?tiesPanel(g.members,id):''}
     ${friends.length?more('Связи в отряде',friends.map(a=>`<div class="row friend">
-      ${face(a,31)}${small('open:hero.'+a,folk(a).n)}${bar(bond(s,id,a),4)}
+      ${face(a,31)}${small('open:hero.'+a,s.names[a])}${bar(bond(s,id,a),4)}
       <b>${Math.min(4,bond(s,id,a))} / 4</b></div>`).join('')):''}
     ${available&&own?`${sub('Распределение') }${sidelines(id,true)}
       ${p.status==='camp'&&!p.debt?small('open:leave.'+id,'Расторгнуть договор','negative'):''}`:''}

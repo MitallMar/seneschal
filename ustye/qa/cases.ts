@@ -135,7 +135,7 @@ function roles(){
   const bond=makeJob(ready,ready.teams[2]).bonus.find(x=>x.why.includes('Кому держать щит'))!
   assert.deepEqual(bond.add,[0,1,0])
   assert.equal(ready.teams[2].joint[14],2)
-  assert.ok(person(ready,14).memory.some(x=>x.text.includes('Ярк заслоняет')))
+  assert.ok(person(ready,14).memory.some(x=>x.text.includes('Ормак заслоняет')))
   let s=initial
   for(let i=0;i<3;i++)s=finish(s)
   assert.equal(crewRank(s.teams[0]),2)

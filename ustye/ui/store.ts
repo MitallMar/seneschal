@@ -36,7 +36,7 @@ function storageLine(x:Relic,g?:Team){
     <span${tip(itemTip(x))}>${item(x.good,46)}</span>
     <div class="grow">${kitTitle(x)}
       ${bar(x.left,x.max,x.left===1?'danger-bar':'')}
-      ${owner?`<small>${owner.name}${busy?' · внизу':''}</small>`:''}</div>
+      <small>${words([owner?.name,busy&&'внизу',x.source])}</small></div>
     ${!busy&&user&&user.id!==x.owner?C('equip.'+x.id+'.'+user.id,owner?'Передать':'Выдать','btn sm soft','Отряд «'+user.name+'» · '+bonus(bonusFor(x)),issue):''}
     ${owner&&!busy?IB('do:equip.'+x.id+'.store','box','Вернуть в кладовую'):''}</div>`
 }

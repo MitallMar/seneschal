@@ -1,6 +1,8 @@
+import { spent, strainNote } from './lineage'
+import { names } from '../sim/heritage'
 import type { Order, Team, Preview, Line, Three, Kind } from '../sim/types'
-import { axes, folk, levels, modes, risks, tenure } from '../sim/data'
-import { activeFolk, add3, crews, d10, did, gear, names, peak, plus, shortDate, team } from '../sim/core'
+import { axes, levels, modes, risks, tenure } from '../sim/data'
+import { activeFolk, add3, crews, d10, did, gear, peak, plus, shortDate, team } from '../sim/core'
 import { atlas, fresh, junction, longRoute, news, siteName, surveyFee, tideText, validity, weather } from '../sim/maze'
 import { demandAt, leakRisk, outsideDemand, preview, seasonSigns } from '../sim/forecast'
 import { briefWarnings, mapTrace, pocketNotes, priorAt, roadWarnings, traceHelp, trailGuide, vignette } from './below'
@@ -61,6 +63,7 @@ export function chancePanel(v:Preview,why:string,compact=false){
       ${metric('Пропажа',pct(v.risk),'Доля выходов, после которых нужен поиск. Входит в риск травмы.',v.risk?'negative':'')}
       ${metric('Добыча',v.worst===v.best?v.best:v.worst+'–'+v.best,'Стоимость до утайки и доводки. 4% в план, 6% в кассу.')}
     </div>`}
+    ${strainNote(v)}
     ${split('<small>'+(v.stop?'До случайных помех':'¹ Травма или пропажа')+'</small>',small('open:'+why,'Расчёт исходов '+I('arrow',14)),'forecast-link')}
     </div>`
 }
@@ -140,7 +143,7 @@ export function rescuePanel(g:Team){
   const late=x.deficit>0
   return `<div class="rescue">
     ${h('Вышел срок',chip(siteName(m.route),'risk'))}
-    <p>${m.trouble}. На заставе всё ещё ждут. В тяжёлом положении ${small('open:hero.'+m.patient,folk(m.patient).n)}.</p>
+    <p>${m.trouble}. На заставе всё ещё ждут. В тяжёлом положении ${small('open:hero.'+m.patient,s.names[m.patient])}.</p>
     ${split('<b>Силы поиска</b>','<b>'+x.value+' / '+x.need+'</b>') }${bar(x.value,x.need,late?'danger-bar':'')}
     ${aside(!late?'Хватает. Ожидается короткое лечение.':x.deficit>=3&&!peak(s,'clinic')?'При нынешнем составе поиска один человек погибнет.':'Опоздаем. Потребуется долгое лечение.',late?'warn':'teal','aid')}
     ${!m.extra?`<div class="stack">${C('rescue.'+g.id+'.1','Местные · +4 '+cost(8),'btn soft')}
@@ -265,9 +268,9 @@ export function odds(id:string){
   return modal('До выхода · '+g.name,siteName(j.route),
     `${v.stop?aside(v.stop,'warn','caution'):''}
     ${split('Готовность '+three(j.forecast),'Нужно '+three(climates?j.need:demandAt(j,k)))}
-    ${note(names(j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
+    ${note(names(s,j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
-    ${artHint(j)}${roadWarnings(j)}
+    ${artHint(j)}${roadWarnings(j)}${strainNote(v,true)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
     <div class="risk-list">${groups.map(x=>`<div><span>${risks[x.kind]}</span>
       ${bar(x.n,list.length,['lost','wound'].includes(x.kind)?'danger-bar':'')}<b>${pct(x.n*100/list.length)}</b></div>`).join('')}</div>
@@ -287,7 +290,7 @@ export function tale(index:number){
   return modal(words([d10(x.turn),g.name,modes[x.order].name]),siteName(x.route),
     `<div class="tale-panel">
       <div>${vignette(x.route)}
-        <div class="tale-intro"><div class="troop">${x.people.map(id=>B('open:hero.'+id,face(id,42),'round',folk(id).n)).join('')}</div>
+        <div class="tale-intro"><div class="troop">${x.people.map(id=>B('open:hero.'+id,face(id,42),'round',s.names[id])).join('')}</div>
       ${chip(risks[v.kind],['wound','lost'].includes(v.kind)?'risk':'ok')}</div></div><div>
     ${x.swap?aside('<b>Сдвиг в пути</b> · '+x.swap,'warn','wave'):''}
     ${x.approach?note(x.approach):''}
@@ -307,7 +310,7 @@ export function tale(index:number){
         row=>`<div><span>${row[0]}</span>${row.slice(1).map(z=>'<b>'+z+'</b>').join('')}</div>`).join('')}
     </div>
     ${maths(x.base,x.need,x.bonus,x.demand)}
-    ${x.gear.length?more('Расход вещей',x.gear.map(note).join('')):''}
+    ${spent(x)}${x.gear.length?more('Расход вещей',x.gear.map(note).join('')):''}
     ${x.reward?aside(x.reward,'teal','map'):''}`,
     B('close','Назад','btn soft')+(g.gone?'':B('team:'+x.team,'К отряду '+I('arrow',15),'btn primary')),'wide')
 }

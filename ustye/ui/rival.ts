@@ -1,5 +1,6 @@
+import { names } from '../sim/heritage'
 import { folk, levels } from '../sim/data'
-import { numberWord, freeCash, lit, names, person, shortDate, team } from '../sim/core'
+import { numberWord, freeCash, lit, person, shortDate, team } from '../sim/core'
 import { bidIssue, matchPrice, referral, termMet } from '../sim/rival'
 import { places, xpWork } from '../sim/shops'
 import { comparePerson } from './fitting'
@@ -12,7 +13,7 @@ export function bidNotice(review=false){
   const ready=termMet(s,b)
   const soon=s.t>=b.due
   const hard=b.people.length>1
-  const name=hard?'«'+team(s,b.source).name+'»':folk(b.id).n
+  const name=hard?'«'+team(s,b.source).name+'»':s.names[b.id]
   const text=ready?'Наши условия уже лучше':(soon?'Сегодня':'До '+shortDate(b.due))+' · '+places[b.site].n+' '+levels[b.grade]
   if(review){
     if(ready||!soon)return ''
@@ -33,13 +34,13 @@ export function otherYard(){
   const enabled=!s.end&&!b.result
   const amount=b.grade>at?xpWork.slice(Math.max(1,at),b.grade).reduce((a,c)=>a+c,0)-w.xp:0
   const fee=freeCash(s)
-  return modal('Восточный вход · '+shortDate(b.start),d.n+' · куда податься зимой',
+  return modal('Восточный вход · '+shortDate(b.start),s.names[p.id]+' · куда податься зимой',
     `<div class="hero-intro">${face(b.id,94)}
       <div>${label(d.job+' · «'+g.name+'»')}
         <p>«Там говорят, у них всё готово к зиме. А меня здесь у каждой лавки знают по имени. Вы хоть прочтите, что они предлагают».</p>
       </div></div>
       ${note('На торге соседи насчитали '+numberWord(b.proof,'удачный выход','удачных выхода','удачных выходов')+'. Столько их было в день приглашения.')}
-      ${together?aside('Связка решает вместе. Если уйдут, то все сразу. '+names(b.people)+'.','warn','group'):note('Предложение одному человеку. Остальные сохранят свои договоры.')}
+      ${together?aside('Связка решает вместе. Если уйдут, то все сразу. '+names(s,b.people)+'.','warn','group'):note('Предложение одному человеку. Остальные сохранят свои договоры.')}
       ${!enabled?aside(b.text||'Сезон закончился раньше переговоров.',b.result==='left'?'warn':'teal','scroll'):
         `${sub(region.n+' '+levels[b.grade],chip('До '+shortDate(b.due),met?'ok':'amber'))}
           ${met?aside('Условие выполнено. При расчёте согласится остаться. Подъёмные не нужны.','teal','check'):

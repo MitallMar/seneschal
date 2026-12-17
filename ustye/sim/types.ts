@@ -256,6 +256,7 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  strain:{id:number;before:number;start:number;pull:number;fatigue:number;detail:string}[]
   find?:Discovery
   found?:Resolution
   art?: Maneuver
@@ -363,6 +364,7 @@ export interface Bid {
   text?:string
 }
 export interface State {
+  names:Record<number,string>
   bid?:Bid
   deed?:Deed
   start: Start

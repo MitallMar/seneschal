@@ -1,5 +1,5 @@
 import type { Bid, State } from './types'
-import { folk, levels } from './data'
+import { levels } from './data'
 import { book, cash, dice, freeCash, idle, lit, meeting, meetLeft, merit, mood, onBooks, party,
   person, remember, rep, requireThat, shortDate, spend } from './core'
 import { leave, options } from './people'
@@ -28,7 +28,7 @@ export function scout(s:State){
   const msg='С восточного входа предлагают зимнее место. '+places[site].n+' '+levels[grade]+
     ' к '+shortDate(s.bid.due)+' или свой уговор.'+(people.length>1?' Отряд решает вместе.':'')
   remember(s,person(s,id),msg)
-  book(s,'people','story',folk(id).n+' · два места на зиму',msg,'rival')
+  book(s,'people','story',s.names[id]+' · два места на зиму',msg,'rival')
 }
 
 export const inBid=(s:State,id:number)=>!!s.bid&&!s.bid.result&&s.bid.people.includes(id)
@@ -54,7 +54,7 @@ function conclude(s:State,b:Bid,result:Bid['result'],title:string,text:string){
   b.decided=s.t
   b.text=text
   remember(s,person(s,b.id),text)
-  book(s,'people',result==='left'?'down':result==='void'?'note':'story',folk(b.id).n+' · '+title,text,'rival')
+  book(s,'people',result==='left'?'down':result==='void'?'note':'story',s.names[b.id]+' · '+title,text,'rival')
 }
 function renew(s:State,b:Bid,signed:boolean){
   for(const id of b.people){
@@ -75,7 +75,7 @@ export function negotiate(s:State,letter:boolean){
   if(letter){
     const together=b.people.length>1
     leave(s,p,together?'Старшая увела своих по вашему письму на восток.':'С рекомендательным письмом я отправляюсь на восток.')
-    cash(s,referral,'contract','За подготовку · '+folk(b.id).n)
+    cash(s,referral,'contract','За подготовку · '+s.names[b.id])
     rep(s,'free',together?11:10)
     merit(s,2,'recruit')
     conclude(s,b,'recommend','по вашему письму',
@@ -83,7 +83,7 @@ export function negotiate(s:State,letter:boolean){
   }else{
     meeting(s)
     const amount=matchPrice(s,b)
-    spend(s,amount,'contract','Зимние подъёмные · '+folk(b.id).n)
+    spend(s,amount,'contract','Зимние подъёмные · '+s.names[b.id])
     for(const [i,id] of b.people.entries())person(s,id).money+=Math.floor(amount/b.people.length)+Number(i<amount%b.people.length)
     renew(s,b,true)
     conclude(s,b,'terms','решено за столом','Гонец вернулся за гору с пустым договором. За зиму вперёд выплачено '+amount+' мон. Доверие искателей +3.')
@@ -105,7 +105,7 @@ export function weighBid(s:State){
   }else if(p.injured||g&&!idle(g)){
     if(s.t<8){
       b.due=s.t+1
-      book(s,'people','note',folk(p.id).n+' · сделка отложена','Восточный писарь будет ждать до '+shortDate(b.due)+'.','rival')
+      book(s,'people','note',s.names[p.id]+' · сделка отложена','Восточный писарь будет ждать до '+shortDate(b.due)+'.','rival')
     }else conclude(s,b,'void','лодка ушла','До ледостава переговоры так и не состоялись.')
   }else{
     leave(s,p,'Восточный двор дал на зиму лучшие условия.')

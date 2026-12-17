@@ -1,6 +1,6 @@
+import { names } from '../sim/heritage'
 import type { State } from '../sim/types'
-import { folk } from '../sim/data'
-import { activeFolk, crews, idle, names, shortDate, signed } from '../sim/core'
+import { activeFolk, crews, idle, shortDate, signed } from '../sim/core'
 import { localRights, minimumOwners, roadClaims } from '../sim/city'
 import { siteName, longRoute } from '../sim/maze'
 import { plots, townOutcome } from '../sim/plots'
@@ -31,13 +31,13 @@ function land(q:State){
     </div>
     ${note(prompt)}
     ${r.owners?more('Кто подписывает',residents(q).map(p=>B('open:hero.'+p.id,face(p.id,34)+
-      '<span class="grow">'+folk(p.id).n+'</span>'+chip(shortDate(p.stake!.turn),'ok'),'rowbtn')).join('')):''}`
+      '<span class="grow">'+q.names[p.id]+'</span>'+chip(shortDate(p.stake!.turn),'ok'),'rowbtn')).join('')):''}`
 }
 type Proof=ReturnType<typeof roadClaims>['claims'][number]
 const showProof=(p:Proof)=>{
   const {g,x,valid,staying,need}=p
   return B('open:tale.'+p.index,face(x.lead,44)+'<span class="grow"><b>'+g.name+' · '+siteName(x.route)+'</b>'+
-    '<small>'+shortDate(x.turn)+' · '+names(x.people)+'</small><small>'+
+    '<small>'+shortDate(x.turn)+' · '+names(s,x.people)+'</small><small>'+
     (g.gone?'Отряд уехал':words(['В составе осталось '+staying.length+' из '+x.people.length,'требуется '+need]))+
     '</small></span>'+chip(valid?'В зачёт':'Состав потерян',valid?'ok':'risk')+I('chevron',16),'rowbtn')
 }

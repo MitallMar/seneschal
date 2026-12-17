@@ -1,6 +1,7 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
+import { fieldDelay, riskOfCall, strain } from './strain'
 import { axes, folk, risks, turns } from './data'
-import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit, minmax,
+import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit,
   mood, peak, person, pressure, remember, rep, requireThat, spec, spend, stamp, sum, teamLink, party } from './core'
 import { batchFees, receipt } from './receipt'
 import { actual, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
@@ -64,7 +65,7 @@ export function rescue(s:State,g:Team,n:number){
 }
 function hurt(s:State,p:Person,j:Journey,severe=0){
   const help=Number(j.members.includes(11))+Number(spec(s,'clinic'))+Number(j.aid===4)
-  p.injured=Math.max(1,2+Number(atlas[j.route].tier>=5)+severe-help)
+  p.injured=Math.max(1,2+Number(atlas[j.route].tier>=5)+severe+fieldDelay(s,p.id)-help)
   p.hurt++
   s.wounded++
   stamp(s,'hurt'+p.id)
@@ -76,7 +77,7 @@ export function bringBack(s:State,g:Team,x=rescuePower(s,g)){
   const r=g.missing
   if(!r)return
   const p=person(s,r.patient)
-  const names=g.name+' · '+folk(p.id).n
+  const names=g.name+' · '+s.names[p.id]
   const route=s.routes[r.route]
   route.rescue=Math.max(0,route.rescue-1)
   g.missing=null
@@ -152,7 +153,7 @@ function totalLoot(s:State,g:Team,j:Journey,result:Trial,risk:number,offer:Refin
       if(p.debt===0){
         remember(s,p,'Третья выплата. Расписка у печи сгорела при свидетелях.')
         p.grace=s.t
-        book(s,'people','story','Тихон отдал последнюю долю','Впервые он волен решать сам, идти ли с вами дальше.',memberLink(id))
+        book(s,'people','story','Хардек отдал последнюю долю','Впервые он волен решать сам, идти ли с вами дальше.',memberLink(id))
       }
     }
   }
@@ -178,18 +179,17 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
   const success=ok?Math.floor(a.tier/2)+2:1
   const scene:string[]=[]
   const returning=result.kind!=='lost'
-  const alarm=['spore','answer'].includes(result.danger.code)
+  const alarm=riskOfCall(result.danger.code),loads:Tale['strain']=[]
   const rough=result.kind==='wound'||result.kind==='lost'
-  const relief=Number(j.supply.includes('seal'))+(j.members.includes(26)?3:2)*Number(j.supply.includes('tea'))
   const hard=j.order==='press'
   for(const id of j.members){
     const p=person(s,id)
     p.tours++
     if(ok)p.highest=Math.max(p.highest,a.tier)
-    const exposure=Number(a.tier>=4)+Number(a.tier>=6)+(alarm?2:0)+Number(id===2&&alarm)
-    p.pull=minmax(p.pull+exposure-relief,0,12)
-    const fatigue=1+Number(a.tier>3)+Number(hard)+Number(id===18||id===25)-Number(peak(s,'inn',2)&&a.tier<5)
-    p.fatigue=Math.min(8,p.fatigue+fatigue)
+    const load=strain(s,j,p,a.tier,alarm)
+    loads.push(load)
+    p.pull=load.pull
+    p.fatigue=load.fatigue
     p.condition=Math.max(0,p.condition-1-Number(rough||hard&&a.tier>4))
     if(!returning)continue
     const teacher=j.lead===0&&id===result.trainee&&id!==0
@@ -197,8 +197,8 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
     const xp=success+extra+Math.max(0,folk(id).grow-1)+Number(peak(s,'yard',2))+2*Number(teacher)
     const prev=p.level
     train(s,p,xp,'После выхода · '+a.name)
-    if(extra)scene.push(folk(id).n+' · ещё '+extra+' оп. с отрядом.')
-    if(prev!==p.level)scene.push(folk(id).n+' ↑ '+p.level)
+    if(extra)scene.push(s.names[id]+' · ещё '+extra+' оп. с отрядом.')
+    if(prev!==p.level)scene.push(s.names[id]+' ↑ '+p.level)
     mood(p,(ok?3:-4)-(hard?2:0))
     if(id===patient&&result.kind==='wound')hurt(s,p,j)
     if(id===result.trainee||ok&&p.highest===a.tier||rough){
@@ -219,7 +219,7 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
     g.failures++
     if(rough)rep(s,'free',-3)
   }
-  return scene
+  return {scene,loads}
 }
 
 function chart(s:State,g:Team,j:Journey,result:Trial){
@@ -265,7 +265,7 @@ function choosePatient(s:State,j:Journey,result:Trial){
   return j.members[n]
 }
 function describe(s:State,g:Team,j:Journey,r:Trial,patient:number){
-  const nn=folk(patient).n
+  const nn=s.names[patient]
   if(r.kind==='lost')return 'К вечеру у заставы стало тихо. На условный знак никто не ответил.'
   if(r.kind==='wound')return nn+' · травма. Пришлось оставить тяжёлые тюки, освободить руки и идти с носилками.'
   if(r.kind==='loss')return 'Старший свернул к запасной полке. Дорогу вниз не подтвердили. Голову поднять можно, показать почти нечего.'
@@ -277,7 +277,7 @@ function describe(s:State,g:Team,j:Journey,r:Trial,patient:number){
     'На знакомой двери снова нашли скол. За дверью плещется вода, хотя кто-то вчера клялся, что слышал лес.':
     'На косяке вырезан знак прежней гильдии. Принесли оттиск на мокрой глине. Этот путь теперь можно повторить.'
   if(j.order==='seek')return 'Первым на стол лёг не мешок, а лист со свежей развилкой. Кто пойдёт следом, найдёт дорогу.'
-  const lead=folk(j.lead).n
+  const lead=s.names[j.lead]
   const lines=[
     '«У входа в сухой нише два огнива. Запиши. Пригодятся ещё». Так и вписали на поле книги.',
     '«Сегодня наши вернулись первыми. У тебя каша хоть готова?» Стукнули по прилавку. Весовщик проснулся.',
@@ -294,7 +294,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   const reasons=explain(s,j,result)
   const given=worn(s,j,result)
   const pay=totalLoot(s,g,j,result,leak,offer)
-  const progress=fieldwork(s,g,j,result,p)
+  const {scene:progress,loads}=fieldwork(s,g,j,result,p)
   const found=delivered(s,j,result)
   if(found?.success){
     merit(s,3,'gear')
@@ -316,7 +316,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

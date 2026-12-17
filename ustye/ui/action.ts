@@ -2,7 +2,7 @@ import { plots } from '../sim/plots'
 import { artNames, dayName } from '../sim/master'
 import { methods } from '../sim/crews'
 import type { Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
-import { folk, modes, origins, policies, skills, talents } from '../sim/data'
+import { modes, origins, policies, skills, talents } from '../sim/data'
 import { finds } from '../sim/finds'
 import { team } from '../sim/core'
 import { siteName } from '../sim/maze'
@@ -12,7 +12,7 @@ import { requests } from '../sim/contracts'
 import { words } from './common'
 export function actionName(state:State,cmd:string){
   const [op,a,b,c]=cmd.split('.')
-  const shop=places[a as Site],title=shop?.n||'',d=folk(Number(a))?.n||''
+  const shop=places[a as Site],title=shop?.n||'',d=state.names[Number(a)]||''
   const group=team(state,Number(a))?.name||''
   switch(op){
   case 'counter':return 'Подъёмные на зиму'
@@ -35,9 +35,9 @@ export function actionName(state:State,cmd:string){
   case 'invite':return 'Гонец за искателем · '+d
   case 'hire':return 'Наём · '+d
   case 'move':return d+' → '+(Number(b)<0?'резерв':team(state,Number(b)).name)
-  case 'form':return 'Новый отряд · '+cmd.split('.').slice(1).map(x=>folk(+x)?.n).join(', ')
+  case 'form':return 'Новый отряд · '+cmd.split('.').slice(1).map(x=>state.names[+x]).join(', ')
   case 'method':return group+' · '+methods[b as Tactic].name
-  case 'lead':return group+' · ведёт '+folk(Number(b)).n
+  case 'lead':return group+' · ведёт '+state.names[Number(b)]
   case 'fire':return 'Расторгнуть договор · '+d
   case 'focus':case 'tutor':return d+' · '+(op==='focus'?'учить ':'урок · ')+skills[Number(b)]
   case 'healer':return 'Лекарь · '+d

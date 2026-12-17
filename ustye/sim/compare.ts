@@ -73,20 +73,20 @@ export function compare(s:State,choice:Team,takeOff=-1){
   }
   if(!fresh(s,path))test('crew','Сверить лист','Записать свежие сведения.',['survey.'+choice.route])
   if(choice.type==='house'){
-    for(const p of bench(s))if(!p.injured)test('crew','Позвать · '+folk(p.id).n,'Присоединится к отряду из резерва.',['move.'+p.id+'.'+id])
+    for(const p of bench(s))if(!p.injured)test('crew','Позвать · '+s.names[p.id],'Присоединится к отряду из резерва.',['move.'+p.id+'.'+id])
     if(choice.members.length<8)for(const p of s.folks.filter(p=>p.status==='loose')){
-      test('crew','Нанять · '+folk(p.id).n,folk(p.id).job+'. Подписать и ввести в состав.',['hire.'+p.id,'move.'+p.id+'.'+id])
+      test('crew','Нанять · '+s.names[p.id],folk(p.id).job+'. Подписать и ввести в состав.',['hire.'+p.id,'move.'+p.id+'.'+id])
     }
     for(const p of activeFolk(s,choice))if(p.id!==choice.lead){
       const length=list.length
-      test('crew','Сменить старшего · '+folk(p.id).n,'Примет руководство.',['lead.'+id+'.'+p.id])
+      test('crew','Сменить старшего · '+s.names[p.id],'Примет руководство.',['lead.'+id+'.'+p.id])
       if(list.length===length)continue
       const x=list.at(-1)!
       if(x.view.stop===before.stop&&x.view.job.forecast.every((n,i)=>n===before.job.forecast[i]))list.pop()
     }
   }
   for(const p of workers(s,choice)){
-    const name=folk(p.id).n
+    const name=s.names[p.id]
     if(p.pull||p.fatigue||p.injured)test('crew','Лекарь · '+name,'Снимет усталость и часть тяги.',['healer.'+p.id])
     if(!own||p.injured)continue
     if(quality(p)<p.craft)test('crew','Починить · '+name,'Личный комплект до полной прочности.',['armor.'+p.id+'.repair'])

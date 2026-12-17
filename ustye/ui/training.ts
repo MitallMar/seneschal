@@ -1,6 +1,7 @@
+import { names } from '../sim/heritage'
 import type { Journey, Team } from '../sim/types'
-import { folk, levels } from '../sim/data'
-import { activeFolk, bond, idle, names, team } from '../sim/core'
+import { levels } from '../sim/data'
+import { activeFolk, bond, idle, team } from '../sim/core'
 import { crewRank, eligible, grades, method, methodIds, methods, practiced } from '../sim/crews'
 import { threads, trained } from '../sim/links'
 import { s } from './state'
@@ -30,7 +31,7 @@ export function groupLesson(id:number){
     `${split(label('За эту осень'),'<b>'+progress(g)+'</b>')}
      ${bar(g.fame,grades[rank]??24,'gold')}
      ${note('За удачный выход дают столько опыта, на каком ярусе побывали. Упражнения или неудачный выход с возвращением дают 1. Рост на 6, 14 и 24 очках.')}
-     ${aside(full.length>1?'Приём могут выполнить вместе · '+names(full)+'.':'Приёму нужны двое со стажем в отряде. Каждому хватит двух возвращений или одной общей тренировки.',full.length>1?'teal':'warn','group')}
+     ${aside(full.length>1?'Приём могут выполнить вместе · '+names(s,full)+'.':'Приёму нужны двое со стажем в отряде. Каждому хватит двух возвращений или одной общей тренировки.',full.length>1?'teal':'warn','group')}
      ${sub('Общий приём',chip(g.tactic?'Выбран':automatic?'Решают сами':rank<2?'Со II ступени':can?'Выберите один':'Дождитесь возвращения',can?'amber':''))}
      ${automatic?note('Старшие сохраняют право выбрать свой приём даже на сезонном договоре.'):note('Выбор на весь сезон. Следующие ступени усиливают выбранный приём.')}
      ${methodIds.map(k=>{
@@ -43,7 +44,7 @@ export function groupLesson(id:number){
        </article>`
      }).join('')}
      ${sub('Кто знает сигналы')}
-     ${g.members.map(id=>B('open:hero.'+id,face(id,32)+'<b class="grow">'+folk(id).n+'</b>'+
+     ${g.members.map(id=>B('open:hero.'+id,face(id,32)+'<b class="grow">'+s.names[id]+'</b>'+
        chip(Math.min(2,g.joint[id]||0)+' / 2',full.includes(id)?'ok':'')+I('chevron',14),'rowbtn')).join('')}
      ${note('Один знакомый с приёмом человек не сможет проделать всё за остальных. При замене участников опыт отряда сохраняется.')}
      ${tiesPanel(g.members)}`,
@@ -58,7 +59,7 @@ export function tiesPanel(ids:number[],member=-1){
       const score=bond(s,...x.pair)
       return `<div class="tie">
         ${split('<b>'+x.title+'</b>',active?chip(good?'Вместе':'Связь '+score+' / '+x.need,good?'ok':'amber'):chip('Не в строю'))}
-        <div class="row wraps">${x.pair.map(id=>small('open:hero.'+id,face(id,26)+folk(id).n)).join(I('link',14))}</div>
+        <div class="row wraps">${x.pair.map(id=>small('open:hero.'+id,face(id,26)+s.names[id])).join(I('link',14))}</div>
         ${note(good?x.after:x.before+' Помогут совместные выходы и упражнения.')}
       </div>`
     }).join('')}</section>`:''

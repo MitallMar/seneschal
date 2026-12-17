@@ -1,5 +1,6 @@
 import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
-import { folk, levels, parts } from './data'
+import { helper } from './heritage'
+import { levels, parts } from './data'
 import { finds, technique, craftLesson } from './finds'
 import { landRank, openAny, usePlot } from './plots'
 import { places, qualityName, sites, wares, xpWork } from './shops'
@@ -68,7 +69,9 @@ export function work(s:State,id:Site,xp:number,value=0,visitors=1){
     rep(s,'locals',1)
     merit(s,2,'craft')
     const msg=soon(w)?'Хозяева ждут решения о специализации.':isMaker(id)?'Доступны вещи лучшего качества.':'Новое умение уже работает.'
-    book(s,'town','up',places[id].n+' · ступень '+levels[w.level],msg,siteLink(id))
+    const hand=helper(id)
+    const news=hand<0?'':w.level===2?' '+s.names[hand]+' приходит учиться.':w.level===3?' '+s.names[hand]+' берёт вторую смену. Ещё одно место для заказа.':''
+    book(s,'town','up',places[id].n+' · ступень '+levels[w.level],msg+news,siteLink(id))
   }
 }
 export function build(s:State,id:Site,grant=0,personal=true){
@@ -155,7 +158,8 @@ export function buy(s:State,good:Good,owner:number|null){
     requireThat(!issue,issue)
   }
   spend(s,a.price,'kit',wares[good].n)
-  const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n+(a.lesson?' · '+a.lesson:''):'Привоз с переправы')
+  const maker=s.street[a.site].used>0&&lit(s,a.site)>=3?helper(a.site):places[a.site].face
+  const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n+' · '+s.names[maker]+(a.lesson?' · '+a.lesson:''):'Привоз с переправы')
   if(a.home){
     s.street[a.site].used++
     work(s,a.site,3+(s.master.craft>=2?1:0),a.price)
@@ -176,13 +180,13 @@ export function outfit(s:State,id:number,upgrade:boolean){
   if(upgrade)requireThat(!repairing(s,p),'Мастер пока не может улучшить эти доспехи.')
   else requireThat(p.condition<5,'Личное снаряжение исправно.')
   const charge=upgrade?upgradePrice(p):maintenance(p)
-  spend(s,charge,'kit',(upgrade?'Новый комплект · ':'Ремонт · ')+folk(id).n)
+  spend(s,charge,'kit',(upgrade?'Новый комплект · ':'Ремонт · ')+s.names[id])
   s.street.forge.used++
   if(upgrade)p.craft++
   p.condition=5
   p.mood=minmax(p.mood+(upgrade?6:2),0,100)
   work(s,'forge',3+(s.master.craft>=2?1:0),charge)
-  book(s,'people','up',folk(id).n+' · личный комплект '+levels[p.craft],
+  book(s,'people','up',s.names[id]+' · личный комплект '+levels[p.craft],
     upgrade?'Кузня подогнала новый комплект.':'Снаряжение полностью исправно.','hero.'+id)
 }
 // Private commissions have their own working time. The owner can do one per level after
@@ -202,7 +206,7 @@ export function privateSmith(s:State){
     if(upgrade)p.craft++
     p.condition=5
     work(s,'forge',1,fee)
-    book(s,'people','note',folk(p.id).n+' · кузня за свой счёт',
+    book(s,'people','note',s.names[p.id]+' · кузня за свой счёт',
       (upgrade?'Новый личный комплект '+levels[p.craft]:'Починка до полного состояния')+' за '+fee+' мон.','hero.'+p.id)
   }
 }

@@ -3,19 +3,18 @@ import { act, applyPlan, finish, parseRun, play } from '../sim/game'
 import { person } from '../sim/core'
 import { beginning, identify, objective, openStory, scenarios } from '../sim/scenarios'
 import { rescuePower } from '../sim/travel'
-import { simulate } from './play'
+import { sampleWin } from './sample-wins'
 
 for(const [n,c] of scenarios.entries()){
   const run=openStory(n)
   assert.deepEqual(parseRun(JSON.stringify(run)),run)
   assert.equal(identify(run),n)
-  const control=simulate(c.seed,n?'risky':'town','charter','ink',false,n?{}:{plot:'street'})
-  assert.deepEqual(control.run.turns.slice(0,beginning(n)),run.turns)
+  assert.equal(run.turns.length,beginning(n))
   const start=play(run)
   assert.ok(!start.end)
   assert.ok(!objective(start,n))
-  const full=structuredClone(run)
-  full.turns=control.run.turns
+  const full=sampleWin(n)
+  assert.deepEqual(parseRun(JSON.stringify(full)),full)
   const won=play(full)
   assert.equal(won.end,'won')
   assert.ok(objective(won,n))

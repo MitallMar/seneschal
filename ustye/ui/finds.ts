@@ -1,7 +1,6 @@
 import type { Discovery, Journey, Preview, Team, Tale } from '../sim/types'
 import { act } from '../sim/game'
 import { finds, knowHow, technique } from '../sim/finds'
-import { folk } from '../sim/data'
 import { preview } from '../sim/forecast'
 import { bellFree } from '../sim/plots'
 import { siteName, weather } from '../sim/maze'
@@ -51,7 +50,7 @@ export function finding(group:number){
   const answer=j.aid?j.bonus.find(x=>x.aid)?.why||'Помощь отправлена':''
   return modal('«'+g.name+'» · '+siteName(j.route)+' · '+shortDate(j.due),a.title,
     `<div class="watch-intro">${watchArt(j.find)}
-      <div>${split(face(j.lead,38),label('Подпись · '+folk(j.lead).n))}
+      <div>${split(face(j.lead,38),label('Подпись · '+s.names[j.lead]))}
         <p>${a.message}</p>
         ${shift?note('Сдвиг · '+weather[j.savedWeather].name+' → '+s.routes[j.route].sign):''}
       </div></div>

@@ -1,6 +1,6 @@
 import type { Order, Preview } from '../sim/types'
 import { party, person } from '../sim/core'
-import { folk, modes } from '../sim/data'
+import { modes } from '../sim/data'
 import { eligibleRoster, fitting, houses } from '../sim/fitting'
 import { siteName } from '../sim/maze'
 import { B, I, aside, chip, cost, face, label, modal, note, pct, split, sub, three, tip, words } from './common'
@@ -31,7 +31,7 @@ export function fitPerson(ids:string){
     note('Временно вывести последнего человека можно в разделе состава через резерв. В полном отряде выберите, кого сменить.')+
     all.filter(x=>!x.members.includes(id)).map(g=>sub(g.name)+(g.members.length<8?
       B('replace:roster.'+id+'.'+g.id,'Добавить в состав','btn soft sm'):
-      g.members.map(n=>B('replace:roster.'+id+'.'+g.id+'.'+n,face(n,27)+folk(n).n,'btn soft sm')).join(' '))).join(''),
+      g.members.map(n=>B('replace:roster.'+id+'.'+g.id+'.'+n,face(n,27)+s.names[n],'btn soft sm')).join(' '))).join(''),
     B('close','Назад','btn soft'))
   const {g,next,removing,table,old,fresh,order,reason}=pick
   const num=out?+out:-1
@@ -39,16 +39,16 @@ export function fitPerson(ids:string){
   const c=removing?'Оставить в резерве':p.status==='loose'?'Нанять и назначить':p.status==='away'?'Ещё не здесь':'Ввести в отряд'
   const outcome=reason?chip('Только расчёт'):
     B('roster:'+ids,c+(pick.fee?' '+cost(pick.fee,!!pick.visits):''),'btn primary')
-  const lead=g.lead!==next.lead?'Теперь ведёт '+folk(next.lead).n+'.':''
-  return modal('Проба состава · '+g.name,folk(id).n+(removing?' уходит в резерв':' входит в связку'),
+  const lead=g.lead!==next.lead?'Теперь ведёт '+s.names[next.lead]+'.':''
+  return modal('Проба состава · '+g.name,s.names[id]+(removing?' уходит в резерв':' входит в связку'),
     `${all.length>1?'<div class="row wraps">'+all.map(z=>B(base(z.id,-1),z.name,'btn sm '+(g.id===z.id?'teal':'soft'))).join('')+'</div>':''}
     ${reason?aside(reason+' Расчёт с текущими умениями и состоянием вещей.','warn','info'):''}
     ${split(label('Состав после решения'),chip('Сыгранность '+old+'% → '+fresh+'%',fresh>old?'ok':fresh<old?'risk':''))}
-    <div class="row wraps test-troop">${next.members.map(k=>`<span class="row">${face(k,31)}${folk(k).n}${person(s,k).injured?I('aid',13):''}</span>`).join('')}</div>
+    <div class="row wraps test-troop">${next.members.map(k=>`<span class="row">${face(k,31)}${s.names[k]}${person(s,k).injured?I('aid',13):''}</span>`).join('')}</div>
     ${note(words([lead,pick.thin?'«'+pick.thin+'» лишатся возможности выходить.':'',next.members.some(k=>person(s,k).injured)?'Раненые пока останутся в стане.':'',next.members.length<2?'Для выхода нужен второй человек.':'']))}
     ${!removing?`${sub('Кого вывести в резерв')}
       <div class="row wraps">${g.members.length<8?B(base(g.id,-1),'Никого','btn sm '+(num===-1?'teal':'soft')):''}
-      ${g.members.map(k=>B(base(g.id,k),folk(k).n,'btn sm '+(num===k?'teal':'soft'))).join('')}</div>`:''}
+      ${g.members.map(k=>B(base(g.id,k),s.names[k],'btn sm '+(num===k?'teal':'soft'))).join('')}</div>`:''}
     ${sub('Темп для сравнения',chip('Без назначения'))}
     <div class="row wraps">${(['work','light','seek','press'] as Order[]).map(k=>B(base(g.id,num,k),modes[k].name,'btn sm '+(order===k?'teal':'soft'))).join('')}</div>
     ${note('В каждой колонке сначала успех и риск травмы или пропажи. Ниже путь, защита и вынос.')}

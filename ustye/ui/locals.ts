@@ -1,9 +1,8 @@
 import type { Person, Site } from '../sim/types'
-import { folk } from '../sim/data'
 import { onBooks, party, shortDate } from '../sim/core'
 import { options } from '../sim/people'
 import { places } from '../sim/shops'
-import { aim, capital, contribution, founders, resident, residents, wishes } from '../sim/settlers'
+import { homeStory, aim, capital, contribution, founders, resident, residents, wishes } from '../sim/settlers'
 import { s } from './state'
 import { B, I, aside, chip, face, label, modal, note, small, split, sub } from './common'
 
@@ -11,7 +10,7 @@ function card(p:Person){
   const a=aim(s,p),w=a.wanted,id=p.id
   const tell=p.stake?places[a.site].n+' · личный вклад в '+shortDate(p.stake.turn):
     w.goal+' · '+a.n+' / '+w.need+(a.ready?' · '+a.problem:'')
-  return B('open:hero.'+id,face(id,40)+`<span class="grow"><b>${folk(id).n} · ${w.name}</b>
+  return B('open:hero.'+id,face(id,40)+`<span class="grow"><b>${s.names[id]} · ${w.name}</b>
     <small>${tell}</small></span>`+I('chevron',14),'rowbtn')
 }
 export function desire(p:Person){
@@ -20,7 +19,7 @@ export function desire(p:Person){
   if(p.stake){
     return `<article class="local-goal">
       ${split(label(w.name),chip('Вклад · '+shortDate(p.stake.turn),'ok'))}
-      ${note(w.line)}
+      ${note(homeStory(s,p.id))}
       ${split(call,small('open:neighbors','Все вкладчики'))}
       ${p.status==='retired'?note('Остался жить в стане. Вклад учитывается у землемера.'):resident(p)?note('До решения об отъезде на декаду больше. Склонность к утайке ниже на 6 п.'+(p.id===2?' Пока Милен в стане и здоров, сила поиска +1.':'')):''}
     </article>`
@@ -48,7 +47,7 @@ export function invested(id:Site){
   const f=founders(s,id)
   const ready=onBooks(s).filter(p=>wishes[p.id].site===id&&!p.stake&&aim(s,p).ready)
   if(!f.length&&!ready.length)return ''
-  const who=(p:Person)=>small('open:hero.'+p.id,folk(p.id).n)
+  const who=(p:Person)=>small('open:hero.'+p.id,s.names[p.id])
   return `<div class="investments">
     ${f.length?split('<b>Вложились</b> · '+f.map(who).join(', '),small('open:neighbors','Вклады '+I('arrow',14))):''}
     ${ready.length?note('Цель близка · '+ready.map(who).join(', ')+'. Проверьте здоровье, личный кошелёк и условия.') : ''}
@@ -63,6 +62,6 @@ export function mayLeave(){
   })
   return !risk.length?'':aside('<b>На пороге отъезда</b><br>'+risk.map(p=>{
     const g=party(s,p.id)
-    return small('open:hero.'+p.id,folk(p.id).n)+(g&&g.type!=='house'?' и отряд «'+g.name+'»':'')+' · '+options(s,p).asks[0]
+    return small('open:hero.'+p.id,s.names[p.id])+(g&&g.type!=='house'?' и отряд «'+g.name+'»':'')+' · '+options(s,p).asks[0]
   }).join('<br>')+note('Если условия не улучшатся к расчёту, они могут уйти.'),'warn','group')
 }

@@ -1,3 +1,4 @@
+import { artisan } from './lineage'
 import { shortStatus } from './shorts'
 import { freeDay } from '../sim/master'
 import { knowHow, technique } from '../sim/finds'
@@ -7,7 +8,7 @@ import { builtPlot, landMessage, sitePin } from './plot'
 import { invested } from './locals'
 import { eligible } from '../sim/crews'
 import type { Site, Work } from '../sim/types'
-import { levels, parts, stages, folk } from '../sim/data'
+import { levels, parts, stages } from '../sim/data'
 import { crews, d10, deposit, did, mark, meetLeft, meetings, month, onBooks, has, opened, shortDate, xpNeed } from '../sim/core'
 import { craftSign, places, sell, sites, wares, xpWork } from '../sim/shops'
 import { batch, boostPrice, buildPrice, cap, headcount, isMaker, refinery, roomCount, shortage, smithGrade, staff,
@@ -112,7 +113,7 @@ function newsBoard(){
   if(bidNotice())alerts.push(bidNotice())
   for(const p of onBooks(s).sort((a,b)=>b.wait-a.wait)){
     const o=options(s,p)
-    if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',folk(p.id).n+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
+    if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',s.names[p.id]+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
   }
   if(figures.free<0)alerts.push(call('go:money','coin','Припасы не оплачены','Не хватает '+-figures.free+' мон.',true))
   if(landMessage())alerts.push(landMessage())
@@ -144,7 +145,7 @@ export function inbox(){
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
     crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
-    onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',folk(p.id).n,options(s,p).asks.join(' · '),p.wait>1)).join('')+
+    onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',s.names[p.id],options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
     (freeDay(s)?call('open:personal','quill','Личное участие','Свободен день в этом месяце'):'')+
     (skillsAvailable()?call('open:master','xp','Старшина','Распределить опыт'):'')+
@@ -217,12 +218,13 @@ export function site(id:Site){
     `<div class="business-head">${siteImage(id)}<div><div class="row">${I(siteIcon[id],22)}<b>${p.owner}</b></div>
       <p>${p.detail}</p>${w.level?xpWorkLine(w)+note('Помощники · '+pay.cost+' мон. за декаду.'+(pay.relief?' Ещё '+pay.relief+' платят вкладчики.':w.level<3?' На III ступени потребуется 2 мон.':'')):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
     ${w.level?`<div class="metrics tight">${metric('Работ',w.jobs)}${metric('Обслужили',w.served)}${metric('Касса хозяев',w.earned,'Сумма учтённых поступлений за услуги. Выручка принадлежит хозяевам.')}</div>`:''}
+    ${artisan(id)}
     ${aside('<b>Что даёт опыт</b><br>'+p.practice,'teal','xp')}
     ${technique(s,id)?aside('<b>'+technique(s,id)+'</b><br>'+(w.level?knowHow:'Образец ждёт открытия заведения. '+knowHow),'teal','spark'):''}
-    ${has(s,'bert')==='teach'&&id==='yard'?aside(small('open:hero.18','Берт')+' ведёт занятия. Ещё 2 опыта за обучение. Первый личный урок в декаде без платы и встречи.','teal','xp'):''}
-    ${has(s,'bert')==='watch'&&id==='office'?aside(small('open:hero.18','Берт')+' дежурит у подъёма. Поиск +3 и защита +1 с запасным путём.','teal','shield'):''}
+    ${has(s,'bert')==='teach'&&id==='yard'?aside(small('open:hero.18','Бертил')+' ведёт занятия. Ещё 2 опыта за обучение. Первый личный урок в декаде без платы и встречи.','teal','xp'):''}
+    ${has(s,'bert')==='watch'&&id==='office'?aside(small('open:hero.18','Бертил')+' дежурит у подъёма. Поиск +3 и защита +1 с запасным путём.','teal','shield'):''}
     ${invested(id)}
-    ${needs.length?note('Ждут улучшения · '+needs.map(p=>small('open:hero.'+p.id,folk(p.id).n)).join(', ')):''}
+    ${needs.length?note('Ждут улучшения · '+needs.map(p=>small('open:hero.'+p.id,s.names[p.id])).join(', ')):''}
     ${w.level&&isMaker(id)?shopAction(id):''}
     ${masterOptions(w,false)}${masterOptions(w,true)}
     ${w.level?note('Работа приносит опыт автоматически. На II и IV ступенях можно выбрать по одному направлению.'):''}
