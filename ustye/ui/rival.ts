@@ -1,3 +1,4 @@
+import { ownKey } from './homes'
 import { names } from '../sim/heritage'
 import { folk, levels } from '../sim/data'
 import { numberWord, freeCash, lit, person, shortDate, team } from '../sim/core'
@@ -48,6 +49,7 @@ export function otherYard(){
             ${at?bar(w.xp,xpWork[at],'gold'):''}
             ${B('open:site.'+b.site,'Посмотреть заведение '+I('arrow',15),'btn teal sm')}`}
           ${note('Без улучшения или уговора придётся проститься. Гонец дождётся возвращения и выписки. Если договоритесь, у вас будет ещё декада на обычные просьбы.')}
+          ${!met&&p.stake?aside('Если приглашаемый искатель купит здесь дом до срока, он тоже останется. '+ownKey(p),'teal','home'):''}
           ${!met?`${sub('Заплатить за зиму вперёд',chip('В кассе свободно '+fee))}
             ${note('Уговор снижает цену на 3 монеты за ступень. Личная поддержка снимает ещё 6. Деньги получит '+(together?'отряд.':'сам искатель.')+' Доверие искателей +3.')}
             ${C('counter','Заключить уговор '+cost(price,true),'btn primary','Погасить предложение соседей сегодня.',bidIssue(s))}`:''}

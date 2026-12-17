@@ -17,7 +17,7 @@ function audit(s:State){
   assert.equal(f.here+f.away,f.purses)
   assert.equal(f.share,sum(s.trades.map(x=>x.gross))*7/10)
   assert.equal(f.goods+f.pooled+f.invest+f.board,f.spent)
-  assert.equal(f.invest,sum(s.folks.map(p=>p.stake?.amount||0)))
+  assert.equal(f.invest-f.housing,sum(s.folks.map(p=>p.stake?.amount||0)))
   assert.equal(f.pooled,sum(s.pools.flatMap(p=>p.history.map(a=>a.price))))
   for(const x of f.rows){
     const id=x.p.id

@@ -1,5 +1,6 @@
 import { play } from '../sim/game'
 import { residents } from '../sim/settlers'
+import { homeButton, houseNotice, rooftops } from './homes'
 import { walkers } from './life'
 import { artisan } from './lineage'
 import { shortStatus } from './shorts'
@@ -99,7 +100,7 @@ export function panorama(n=NaN){
   const stamps=Array.from({length:days},(_,k)=>k)
   const title=(k:number)=>k===today?(s.end?'Итог':'Сейчас'):recordedDay(k)
   const heading=now?(q.end?(q.t===9?'Ледостав':'Закрытие двора'):d10(q.t)):!step?'Первый день':'После '+recordedDay(step)+'.'
-  const noteText=words(['Открыто '+opened(q).length+' из 10',headcount(q)+' / '+roomCount(q)+' мест',numberWord(crews(q).length,'отряд','отряда','отрядов'),numberWord(residents(q).length,'вкладчик','вкладчика','вкладчиков'),q.collected+' в план'])
+  const noteText=words(['Открыто '+opened(q).length+' из 10',headcount(q)+' / '+roomCount(q)+' мест',numberWord(crews(q).length,'отряд','отряда','отрядов'),numberWord(residents(q).length,'вкладчик','вкладчика','вкладчиков'),q.collected+' в план',rooftops(q)])
   const row=stamps.map(k=>B('replace:land.'+k,title(k),step===k?'on':'',
     k===today?'Ваш стан сегодня':k?'К вечеру '+recordedDay(k)+'.':'До первой подписи',`aria-pressed="${step===k}"`)).join('')
   return modal('Застройка · '+heading,'Устье',
@@ -157,6 +158,7 @@ function newsBoard(){
   if(figures.free<0)alerts.push(call('go:money','coin','Припасы не оплачены','Не хватает '+-figures.free+' мон.',true))
   if(word&&!openWord(s))alerts.push(word)
   if(landMessage())alerts.push(landMessage())
+  if(houseNotice())alerts.push(houseNotice())
   const schools=schoolCount()
   if(skillsAvailable())alerts.push(call('open:master','xp','Старшина · уровень '+s.master.level,'Открыть новые умения'))
   if(freeDay(s))alerts.push(call('open:personal','quill','Личное участие',s.t%3===2?'Последние десять дней месяца':'Можно выделить один день в этом месяце'))
@@ -183,7 +185,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
-    crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+promiseNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
+    crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+promiseNotice()+landMessage()+houseNotice()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',s.names[p.id],options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
@@ -196,6 +198,7 @@ export function town(){
     <section class="town-left">
     <div class="paper town-map">${painting(true)}${streetStatus()}</div>
     <div class="town-caption">${small('open:dvor',I('home',17)+' Дом у брода')} ${small('open:plot',I('scroll',16)+' Отвод земли')} <span>${s.end?s.reason:shortStatus()||'Добыча приносит вам 6 из 100. Ещё 4 идут в план гильдии.'}</span>
+    ${s.t>=3?small('open:houses','Частные дома'):''}
     ${small('open:charter','Грамота '+I('arrow',14))}</div>
     </section>
     ${newsBoard()}</div>`
@@ -258,6 +261,7 @@ export function site(id:Site){
     `<div class="business-head">${siteImage(id)}<div><div class="row">${I(siteIcon[id],22)}<b>${p.owner}</b></div>
       <p>${p.detail}</p>${w.level?xpWorkLine(w)+note('Помощники · '+pay.cost+' мон. за декаду.'+(pay.relief?' Ещё '+pay.relief+' платят вкладчики.':w.level<3?' На III ступени потребуется 2 мон.':'')):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
     ${w.level?`<div class="metrics tight">${metric('Работ',w.jobs)}${metric('Обслужили',w.served)}${metric('Касса хозяев',w.earned,'Сумма учтённых поступлений за услуги. Выручка принадлежит хозяевам.')}</div>`:''}
+    ${id==='homes'?homeButton():''}
     ${artisan(id)}
     ${aside('<b>Что даёт опыт</b><br>'+p.practice,'teal','xp')}
     ${technique(s,id)?aside('<b>'+technique(s,id)+'</b><br>'+(w.level?knowHow:'Образец ждёт открытия заведения. '+knowHow),'teal','spark'):''}

@@ -1,4 +1,5 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
+import { byOwner, openHouse, activity } from './homes'
 import { pocket } from './wallets'
 import { folk, levels, roster, skills } from './data'
 import { restAtHome } from './strain'
@@ -39,7 +40,9 @@ export function patience(s:State,p:Person){
     p.mood>=80?'хорошее настроение':'',p.stake?'личный вклад':'',landRank(s,'street')>=2?'новая улица':''
   ].filter(Boolean)
   const base=p.level>=4?2:p.level>=3?3:4
-  const extra=Math.min(help.length,2)
+  const own=!!byOwner(s,p.id)
+  const extra=Math.min(help.length,2)+Number(own)
+  if(own)help.push('свой дом')
   return {help,base,extra,limit:base+extra}
 }
 export const waitLimit = (s:State,p:Person)=>patience(s,p).limit
@@ -328,6 +331,10 @@ export function land(s:State,g:Team,order:Order){
 
 export function morale(s:State){
   const crowd=shortage(s),home=restAtHome(s)
+  const ward=openHouse(s,'oven')?onBooks(s).filter(q=>{
+    const group=party(s,q.id)
+    return q.injured>1+Number(lit(s,'clinic')>=3)+Number(lit(s,'clinic')>=5)&&!did(s,'hurt'+q.id)&&(!group||idle(group))
+  }).sort((a,b)=>b.injured-a.injured||a.id-b.id)[0]:undefined
   for(const p of onBooks(s)){
     const g=party(s,p.id)
     if(!['hired','camp'].includes(p.status)||g?.active||g?.missing)continue
@@ -336,6 +343,12 @@ export function morale(s:State){
     if(p.injured&&!did(s,'hurt'+p.id)){
       const med=lit(s,'clinic')
       p.injured=Math.max(0,p.injured-1-Number(med>=3)-Number(med>=5))
+      if(p===ward){
+        p.injured--
+        activity(s,'oven',name+' · лечение короче на декаду.')
+        remember(s,p,'Тёплая лежанка у соседей. Лечение короче на декаду.')
+        book(s,'people','up',name+' · у Большой печи','Соседи сократили лечение на декаду.','house.oven')
+      }
       if(!p.injured)book(s,'people','up',name+' · снова в строю','Разрешили спуск после лечения.',memberLink(p.id))
     }
     p.fatigue=Math.max(0,p.fatigue-home.fatigue)

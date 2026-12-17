@@ -1,4 +1,5 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
+import { searchLight, activity } from './homes'
 import { pocket } from './wallets'
 import { fieldDelay, riskOfCall, strain } from './strain'
 import { axes, folk, risks, turns } from './data'
@@ -49,7 +50,7 @@ export function rescuePower(s:State,g:Team){
   const need=4+a.tier+pressure(s).loss
   const helper=person(s,2),squad=party(s,2)
   const lantern=helper.stake&&['hired','camp'].includes(helper.status)&&!helper.injured&&!squad?.active&&!squad?.missing?1:0
-  const base=2+lantern+ferryman(s)+(has(s,'bert')==='watch'?3:0)+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
+  const base=2+searchLight(s)+lantern+ferryman(s)+(has(s,'bert')==='watch'?3:0)+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
     Number(s.master.ink>=3)*2+Number(lit(s,'clinic')>=1)+effect(s,'search')
   const value=base+r.extra
   return {base,need,value,deficit:need-value}
@@ -79,6 +80,7 @@ export function bringBack(s:State,g:Team,x=rescuePower(s,g)){
   if(!r)return
   const p=person(s,r.patient)
   const names=g.name+' · '+s.names[p.id]
+  if(searchLight(s))activity(s,'lantern',names+' · поиск +2.')
   const route=s.routes[r.route]
   route.rescue=Math.max(0,route.rescue-1)
   g.missing=null

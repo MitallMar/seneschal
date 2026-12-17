@@ -1,4 +1,5 @@
 import type { Bid, State } from './types'
+import { byOwner } from './homes'
 import { pocket } from './wallets'
 import { levels } from './data'
 import { book, cash, dice, freeCash, idle, lit, meeting, meetLeft, merit, mood, onBooks, party,
@@ -12,7 +13,7 @@ export function scout(s:State){
   if(s.bid||s.t<4||s.t>5)return
   const candidates=onBooks(s).flatMap(p=>{
     const g=party(s,p.id)
-    if(!g||!idle(g)||p.level<3||p.debt||p.injured||[14,18].includes(p.id))return []
+    if(!g||!idle(g)||byOwner(s,p.id)||p.level<3||p.debt||p.injured||[14,18].includes(p.id))return []
     const proof=s.tales.filter(x=>x.people.includes(p.id)&&['safe','touch'].includes(x.result.kind)).length
     if(proof<2)return []
     const site=options(s,p).id,grade=Math.min(4,p.level)
@@ -33,7 +34,7 @@ export function scout(s:State){
 }
 
 export const inBid=(s:State,id:number)=>!!s.bid&&!s.bid.result&&s.bid.people.includes(id)
-export const termMet=(s:State,b:Bid)=>lit(s,b.site)>=b.grade
+export const termMet=(s:State,b:Bid)=>lit(s,b.site)>=b.grade||!!byOwner(s,b.id)
 export const matchPrice=(s:State,b:Bid)=>Math.max(8,b.price-3*s.master.word-(s.stamps['keep'+b.id]!=null?6:0))
 export const referral=12
 export function bidIssue(s:State,letter=false){
@@ -101,7 +102,8 @@ export function weighBid(s:State){
   if(s.t<b.due)return
   if(termMet(s,b)){
     renew(s,b,false)
-    conclude(s,b,'stay','остаётся в Устье',places[b.site].n+' '+levels[b.grade]+
+    conclude(s,b,'stay','остаётся в Устье',byOwner(s,b.id)?
+      'Теперь здесь свой дом. Гонцу отдали письмо с отказом. Доверие искателей +6.':places[b.site].n+' '+levels[b.grade]+
       ' уже есть в стане. За тем же идти на восток незачем. Доверие искателей +6.')
   }else if(p.injured||g&&!idle(g)){
     if(s.t<8){

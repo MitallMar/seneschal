@@ -1,4 +1,5 @@
 import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
+import { privateBeds, spareBeds, byOwner, student, activity } from './homes'
 import { pocket } from './wallets'
 import { helper } from './heritage'
 import { levels, parts } from './data'
@@ -19,7 +20,7 @@ export const townSize = (s:State)=>sum(sites.map(id=>lit(s,id)))
 export const siteLink = (id:Site)=>'site.'+id
 export const buildPrice = (s:State,id:Site)=>Math.max(4,places[id].build-2*s.master.craft-(s.trust.locals>=65?2:0))
 export const boostPrice = (s:State,id:Site)=>Math.max(3,5+2*lit(s,id)-2*s.master.craft)
-export const roomCount = (s:State)=>4+(landRank(s,'street')?6:0)+2*lit(s,'inn')+2*lit(s,'homes')+
+export const roomCount = (s:State)=>privateBeds(s)+spareBeds(s)+4+(landRank(s,'street')?6:0)+2*lit(s,'inn')+2*lit(s,'homes')+
   (spec(s,'inn',2)?4:0)+(spec(s,'homes')?4:0)+effect(s,'lodging')-effect(s,'blocked')-effect(s,'ward')
 export const headcount = (s:State)=>onBooks(s).length
 export const shortage = (s:State)=>Math.max(0,headcount(s)-roomCount(s))
@@ -225,16 +226,21 @@ export function privateSmith(s:State){
 export function attend(s:State){
   const people=onBooks(s)
   const guests=people.filter(p=>!party(s,p.id)?.active&&!party(s,p.id)?.missing)
-  const room=roomCount(s)
-  const count=Math.max(0,Math.min(guests.length,room))
-  usePlot(s,count)
+  const boarders=guests.filter(p=>!byOwner(s,p.id))
+  const owners=guests.filter(p=>byOwner(s,p.id))
+  const room=roomCount(s)-privateBeds(s)
+  const count=Math.max(0,Math.min(boarders.length,room))
+  usePlot(s,count+owners.length)
+  if(spareBeds(s)&&count>room-2)activity(s,'orchard','Гостей в пристройке · '+(count-room+2)+'.')
   let rest=0,stays=0
-  for(const p of guests.slice(0,room)){
-    const rent=Math.min(2,p.money)
+  for(const p of [...boarders.slice(0,room),...owners]){
+    const rent=byOwner(s,p.id)?0:Math.min(2,p.money)
     pocket(s,p,-rent,'bed')
     stays+=rent
     if(p.fatigue>0&&lit(s,'bath')&&p.money>=1){pocket(s,p,-1,'bath');rest++}
   }
+  const apprentice=student(s)
+  if(apprentice)work(s,apprentice,2,0,1)
   if(count>0)work(s,'inn',Math.min(3,Math.ceil(count/4)),stays,count)
   const renters=Math.min(people.length,2*lit(s,'homes'))
   if(renters>0)work(s,'homes',renters>=4?2:1,0,renters)

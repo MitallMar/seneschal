@@ -521,6 +521,30 @@ async function ancestry({click,page,state,capture,autosave}){
   assert.deepEqual(await autosave(),old)
   assert.deepEqual((await state()).names,a.names)
 }
+async function homes({page,click,autosave,capture}){
+  await click('open:shorts','short:0','dismiss','open:houses')
+  const panel=page.locator('dialog'),run=await autosave(1),before=play(run)
+  assert.equal(await panel.locator('.cottage-card').count(),4)
+  assert.match(await panel.innerText(),/Покупателей · 3/)
+  await capture('private-yards')
+  await click('open:house.orchard','do:home.orchard.0')
+  const after=play(await autosave(1))
+  assert.equal(after.homes[0].who,0)
+  assert.equal(after.cash,before.cash)
+  assert.match(await panel.innerText(),/Свой кров/)
+  await capture('private-owner')
+  await click('open:pocket.0')
+  assert.match(await panel.innerText(),/Свой дом/)
+  await click('dismiss','undo')
+  assert.deepEqual(play(await autosave(1)),before)
+  await click('redo','review','seal','close','open:site.homes','open:houses','open:house.shutters','do:home.shutters.5')
+  assert.equal(play(await autosave(1)).homes.length,2)
+  await click('dismiss','review','seal','close','open:houses','open:house.shutters')
+  assert.match(await panel.innerText(),/Ученик · Жилые дворы/)
+  await page.setViewportSize({width:390,height:844})
+  await capture('private-mobile')
+  assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth))
+}
 async function merchants({start,click,state,page,capture}){
   await start()
   const modal=page.locator('dialog')
@@ -591,6 +615,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

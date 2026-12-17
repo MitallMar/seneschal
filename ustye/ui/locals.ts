@@ -3,6 +3,7 @@ import { onBooks, party, shortDate } from '../sim/core'
 import { options } from '../sim/people'
 import { places } from '../sim/shops'
 import { homeStory, aim, capital, contribution, founders, resident, residents, wishes } from '../sim/settlers'
+import { homeButton } from './homes'
 import { s } from './state'
 import { B, I, aside, chip, face, label, modal, note, small, split, sub } from './common'
 
@@ -37,6 +38,7 @@ export function neighbors(){
   const gone=s.folks.filter(p=>p.stake&&!resident(p))
   return modal('Книга землемера','Кто пускает корни',
     `${aside('Возвращаясь с добычей, люди копят на свою мечту. Если подходящее заведение открыто, они могут вложить в него '+capital+' монет. Платит сам искатель. +'+contribution+' опыта заведению до его предела, жителям +2 доверия.','teal','home')}
+     ${homeButton()}
      ${sub('Уже вложились',chip('Остаются · '+local.length,'ok'))}
      ${local.map(card).join('')||note('Первые имена внесём после расчёта.')}
      ${aspiring.length?sub('Ради чего работают')+aspiring.map(card).join(''):''}

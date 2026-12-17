@@ -1,6 +1,7 @@
 import { shortStatus } from './shorts'
 import { rightsCard } from './city'
 import { messenger } from './finds'
+import { housesEnd } from './homes'
 import { promiseNotice } from './vows'
 import { bidNotice } from './rival'
 import { actionName } from './action'
@@ -139,7 +140,7 @@ export function ending(){
       ${B('open:past.0',I('book',16)+' Разобрать решения и сыграть с другой декады','btn soft full')}
       ${B('open:land',I('town',16)+' Как росло Устье за осень','btn soft full')}
       ${s.vows.length?B('open:words',I('quill',16)+' Слово сдержано · '+s.vows.filter(v=>v.result==='kept').length+' из '+s.vows.length,'btn soft full'):''}
-      ${rightsCard()}
+      ${rightsCard()}${housesEnd()}
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>
       ${note(x.craft)}${fateOfStreet()}

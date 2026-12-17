@@ -3,6 +3,7 @@ import { folk, levels, modes, origins, skills, status, talents, tenure } from '.
 import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
+import { ownKey } from './homes'
 import { wordLink } from './vows'
 import { bertTeaches, byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
 import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options, patience } from '../sim/people'
@@ -199,7 +200,7 @@ function demands(p:Person,available:boolean){
     ${o.asks.length?aside(o.asks.join(' · ')+(party(s,p.id)?.type!=='house'&&party(s,p.id)?'. Может уйти весь отряд.':''),'warn','bed'):
     note('Здесь важно · '+places[o.id].n+'. С ростом уровня поднимутся и требования.')}
     ${o.asks.length?bar(p.wait,o.limit,'danger-bar','Чем дольше ждёт, тем ближе отъезд. Отпущенное время зависит от настроения.'):''}
-    ${more('Сколько будет ждать',note('По уровню · '+delay.base+' дек. '+(delay.help.length?'Дают дополнительное время · '+delay.help.join(', ')+'. ':'')+'Всего до двух дополнительных декад. Во время болезни, экспедиции и отсрочки обычное терпение не расходуется. Сейчас прошло '+p.wait+' из '+delay.limit+'.'))}
+    ${more('Сколько будет ждать',note('По уровню · '+delay.base+' дек. '+(delay.help.length?'Дают дополнительное время · '+delay.help.join(', ')+'. ':'')+'Условия дают до двух дополнительных декад. Свой дом даёт ещё одну сверх этого. Во время болезни, экспедиции и отсрочки обычное терпение не расходуется. Сейчас прошло '+p.wait+' из '+delay.limit+'.'))}
     <div class="row wraps">${B('open:site.'+o.id,places[o.id].n+' '+rnk(s.street[o.id].level),'link')}
       ${available&&s.stamps['keep'+p.id]==null?C('keep.'+p.id,'Дать поддержку '+cost(pr,true),'btn soft sm','Один раз. Настроение +14, на руки '+pr+', отсрочка на эту и следующую декаду.'):''}
     </div>`
@@ -225,6 +226,7 @@ export function hero(id:number){
     ${p.status==='retired'?aside(has(s,'bert')==='teach'?'Учит искателей. Первый личный урок за декаду без платы и встречи. Опыт занятия +2.':'Служит у подъёма. Поиск +3, защита с запасным путём +1.','teal','xp'):comparePerson(p.id)}
     ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Бертилу','btn teal sm'):''}
     ${s.transfers.some(x=>x.id===id)?B('open:pocket.'+id,I('coin',15)+' Личный счёт','btn soft sm'):''}
+    ${ownKey(p)}
     ${wordLink(id)}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}

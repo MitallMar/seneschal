@@ -657,3 +657,33 @@ button.full+.civic-row{margin-top:9px}
 .date-row button.on{background:#154338;color:#fff4d8;border-color:#154338}
 .pan-state{text-align:center;color:var(--soft);font-size:.92em;line-height:1.42;padding:2px 20px}
 @media (prefers-reduced-motion:reduce){.life{display:none}.panoramic [data-a="motion"],.menu-grid [data-a="motion"]{display:none}}
+
+/* Existing private dwellings on the hillside. */
+.homes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:12px 0}
+.cottage-card{overflow:hidden;background:var(--glass);text-align:left;border:1px solid var(--border);border-radius:8px;display:grid;grid-template-rows:auto 1fr}
+.cottage-card:hover,.cottage-card.settled{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.cottage-card:hover strong{color:var(--spruce)}
+.cottage-art{position:relative;display:block;width:100%;aspect-ratio:1.5;overflow:hidden;background:var(--pine)}
+.cottage-art>i{position:absolute;top:50%;left:50%;height:100%;aspect-ratio:1.5;transform:translate(-50%,-50%);background:var(--pine) var(--a-houses) no-repeat;background-size:201% 202%}
+.cottage-copy{padding:10px 13px 13px;display:grid;gap:6px;align-content:start}
+.cottage-copy strong{font:600 1.35em/1.1 var(--serif);color:var(--ink)}
+.cottage-copy .row{color:var(--spruce);font-size:.92em;min-height:26px}
+.cottage-copy small,.home-row small{display:block;line-height:1.4;margin-top:3px}
+.home-detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:18px}
+.home-detail .cottage-art{border-radius:7px}
+.home-row{padding:8px 0;border-bottom:1px solid var(--line);font-size:.95em}
+.home-row .grow{text-align:left}
+.home-row .btn{flex:none}
+@media(min-width:920px) and (max-height:1020px){
+ .pane.wide.home-register{width:min(980px,95vw)}
+ .homes-grid .cottage-card{grid-template-columns:45% 1fr;grid-template-rows:1fr;align-items:center;min-height:clamp(155px,21vh,210px)}
+ .homes-grid .cottage-card .cottage-art{height:100%;aspect-ratio:auto}
+ .homes-grid .cottage-card .cottage-art>i{min-height:145px}
+}
+@media(max-width:730px){
+ .homes-grid{grid-template-columns:1fr}
+ .home-detail{grid-template-columns:1fr;gap:12px}
+ .home-row{flex-wrap:wrap}
+ .home-row .grow{min-width:145px}
+ .cottage-art{max-width:100%;height:auto}
+}

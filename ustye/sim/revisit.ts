@@ -3,6 +3,7 @@ import { origins, policies, talents } from './data'
 import { crews, idle, requireThat, team } from './core'
 import { act, finish, maxCommands, play } from './game'
 import { mail, pending } from './stories'
+import { addresses, buyers } from './homes'
 import { poolOptions } from './pool'
 import { requestsForWord } from './vows'
 import { requests } from './contracts'
@@ -52,6 +53,10 @@ function choices(s:State,cmd:string){
     list.push(...s.routes.filter(p=>p.reveal&&p.id!==+b).map(p=>prefix+p.id+'.'+usual))
     break
   }
+  case 'home':
+    list.push(...addresses.map(k=>'home.'+k+'.'+b))
+    list.push(...buyers(s,a as typeof addresses[number]).map(p=>'home.'+a+'.'+p.id))
+    break
   case 'pool':list.push(...poolOptions(party).map(good=>'pool.'+a+'.'+good));break
   case 'vow':list.push(...requestsForWord(s).map(v=>'vow.'+v.who));break
   case 'path':list.push('path.'+a+'.'+(b==='one'?'two':'one'));break

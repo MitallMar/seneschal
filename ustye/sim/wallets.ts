@@ -2,7 +2,7 @@ import type { Person, State, Transfer, Use } from './types'
 import { requireThat, sum } from './core'
 
 export const labels:Record<Use,string>={
-  loot:'С выхода',sign:'Подъёмные при найме',winter:'Зимние подъёмные',keep:'Поддержка двора',
+  home:'Свой дом',loot:'С выхода',sign:'Подъёмные при найме',winter:'Зимние подъёмные',keep:'Поддержка двора',
   upgrade:'Новые доспехи',repair:'Ремонт',pool:'Складчина',bed:'Постой',bath:'Бани',stake:'Вклад в дело'
 }
 export function pocket(s:State,p:Person,amount:number,use:Use,ref?:number){
@@ -28,5 +28,5 @@ export function funds(s:State){
   const away=sum(rows.filter(x=>!inTown(x.p)).map(x=>x.p.money))
   const share=sum(s.tales.map(x=>x.kept)),premium=sum(s.tales.map(x=>x.bounty)),held=sum(s.teams.map(x=>x.pay))
   return {rows,first,earned,spent,purses,away,here:purses-away,share,premium,held,issued:by(x=>x.use==='loot'),
-    goods:spending('repair','upgrade'),pooled:spending('pool'),board:spending('bed','bath'),invest:spending('stake')}
+    goods:spending('repair','upgrade'),pooled:spending('pool'),board:spending('bed','bath'),invest:spending('stake','home'),housing:spending('home')}
 }

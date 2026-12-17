@@ -59,6 +59,14 @@ export interface Work {
   promoted: number
   refining: boolean
 }
+export type Address='orchard'|'shutters'|'oven'|'lantern'
+export interface Home {
+  key:Address
+  who:number
+  turn:number
+  price:number
+  help:{turn:number;text:string}[]
+}
 export interface PooledOrder {
   team:number
   good:Good
@@ -317,7 +325,7 @@ export interface Entry {
   text: string
   action?: string
 }
-export type Use='loot'|'sign'|'winter'|'keep'|'repair'|'upgrade'|'bed'|'bath'|'pool'|'stake'
+export type Use='home'|'loot'|'sign'|'winter'|'keep'|'repair'|'upgrade'|'bed'|'bath'|'pool'|'stake'
 export interface Transfer {
   turn:number
   id:number
@@ -401,6 +409,7 @@ export interface Vow {
   answer?:string
 }
 export interface State {
+  homes:Home[]
   transfers:Transfer[]
   pools:PooledOrder[]
   vows:Vow[]

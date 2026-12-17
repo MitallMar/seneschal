@@ -238,3 +238,16 @@ Bottom third: NEW character, cheerful male adult of the little people aged about
 Bottom fourth: NEW character, an adult female Issar tailor from a nocturnal lineage. Shoulder length very dark violet black hair, neat plaits and a linen lace scarf. Tanned face covered on one side at the temple and near the ear with overlapping nacre silver and purple scales, short nose, arresting large pale lilac gemstone eyes, slight sly smile. Blue embroidered coat with spools of silk on a necklace. Cool background.
 No letters or numbers anywhere. Exactly eight close portraits, painted from life, clearly legible at small size.
 ```
+
+## houses.png
+
+С опорой на `autumn.png`.
+
+```text
+Original illustrations for a fantasy village simulation about adventurous settlers buying their first home. Use the reference for painterly quality, colour palette and the setting only. Create a beautiful regular atlas of FOUR individual complete rectangular high-fidelity narrative paintings. Strictly 3:2 landscape canvas divided into a precise 2 by 2 grid. All four paintings go completely edge to edge, identical dimensions. Horizontal and vertical divisions run at the exact centre. No margins, no gutters, no captions or letters, no page crease. Treat each quarter as its own 3:2 landscape REAL ESTATE PORTRAIT. Lively, intimate, distinctive homes on four lots of the same small frontier hillside village at the woodland river. A masterful hand-painted early modern fantasy travel book with layered gouache surface, richly tactile timber, alpine and northern fantasy vernacular, sandstone and moss, charming lived-in details, convincing scale. Viewed slightly from above and near the street, like a passer-by visiting a family. Each house fills most of its frame, in its middle, full height from foundation to chimney. Small people around the doors for scale, the buildings are protagonists. Warm October in upper panels, early November thin white frost in lower panels.
+Upper left. Small sunny cottage and adjoining low lodging annex, a yellowing apple orchard, a planted sapling near a wooden fence in front, ladder against trees, baskets of red apples, dried herbs, distant river and bridge.
+Upper right. A handsome wood and stone two-story artisan cottage with very recognizable muted cobalt blue shutters, a deep covered outdoor bench and carpentry tools, apprentice with wooden mallet, two neighbours doing joinery in autumn sunshine.
+Lower left. A snug healer's home with a huge pale plastered brick outdoor bread oven in a covered porch. Lovingly stacked firewood, knitted blankets over a chair, warm light and first snow. Late afternoon.
+Lower right. Moody blue hour in first snow. A watch volunteer's narrow tall log-and-slate house under a cliff, unmistakably bright amber lantern on a tall post over the gate. Red wool mantles hanging dry, coils of rope, footprints, a light window, distant torches walking up towards the rocky entrance of the old labyrinth. Strong colour contrast, hopeful.
+No modern technology or signage. No game UI, ornate borders, inset boxes or text. Do not copy the subject matter of the source image. Deliver four equally sized, clearly discrete adjacent paintings.
+```

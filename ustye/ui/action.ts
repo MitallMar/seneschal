@@ -1,7 +1,8 @@
+import { doors } from '../sim/homes'
 import { plots } from '../sim/plots'
 import { artNames, dayName } from '../sim/master'
 import { methods } from '../sim/crews'
-import type { Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
+import type { Address, Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
 import { modes, origins, policies, skills, talents } from '../sim/data'
 import { finds } from '../sim/finds'
 import { team } from '../sim/core'
@@ -23,6 +24,7 @@ export function actionName(state:State,cmd:string){
   case 'refine':return 'Доводка · '+title
   case 'fund':return 'Наставник · '+title
   case 'path':return title+' · '+(state.street[a as Site].path==='none'?shop.branches:shop.mastery)[b==='one'?0:1][0]
+  case 'home':return doors[a as Address].name+' · '+state.names[+b]
   case 'pool':return group+' · складчина · '+wares[b as Good].n
   case 'pause':return group+' · '+(state.pools.find(x=>x.team===+a)?.paused?'возобновить':'приостановить')+' общий заказ'
   case 'buy':return wares[a as Good].n+' · заказ → '+(b==='store'?'кладовая':team(state,+b).name)

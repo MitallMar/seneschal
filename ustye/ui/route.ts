@@ -1,3 +1,4 @@
+import { searchLight } from '../sim/homes'
 import { reminderOnMap } from './vows'
 import { spent, strainNote } from './lineage'
 import { names } from '../sim/heritage'
@@ -146,6 +147,7 @@ export function rescuePanel(g:Team){
     ${h('Вышел срок',chip(siteName(m.route),'risk'))}
     <p>${m.trouble}. На заставе всё ещё ждут. В тяжёлом положении ${small('open:hero.'+m.patient,s.names[m.patient])}.</p>
     ${split('<b>Силы поиска</b>','<b>'+x.value+' / '+x.need+'</b>') }${bar(x.value,x.need,late?'danger-bar':'')}
+    ${searchLight(s)?note(small('open:house.lantern','Высокий фонарь')+' · учтено +2 к поиску'):''}
     ${aside(!late?'Хватает. Ожидается короткое лечение.':x.deficit>=3&&!peak(s,'clinic')?'При нынешнем составе поиска один человек погибнет.':'Опоздаем. Потребуется долгое лечение.',late?'warn':'teal','aid')}
     ${!m.extra?`<div class="stack">${C('rescue.'+g.id+'.1','Местные · +4 '+cost(8),'btn soft')}
     ${C('rescue.'+g.id+'.2','Старшие с лекарем · +10 '+cost(18,true),'btn primary')}</div>

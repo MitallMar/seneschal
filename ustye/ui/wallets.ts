@@ -1,4 +1,5 @@
 import type { Person, Transfer } from '../sim/types'
+import { byOwner } from '../sim/homes'
 import { funds, inTown, labels, purse } from '../sim/wallets'
 import { party, person, shortDate, team } from '../sim/core'
 import { siteName } from '../sim/maze'
@@ -14,7 +15,7 @@ export function walletButton(){
 }
 export function cashbooks(){
   const f=funds(s)
-  const sections=[['Личные вещи',f.goods],['Постой и бани',f.board],['Складчина',f.pooled],['Свои дела',f.invest]] as const
+  const sections=[['Личные вещи',f.goods],['Постой и бани',f.board],['Складчина',f.pooled],['Вклады и дома',f.invest]] as const
   const bill=line('70% учтённой добычи',f.share)+line('Разовые премии вольным за выходы',f.premium)+
     line('Остатки у старших до дележа',f.held)+line('На руки с выходов',f.issued)
   return modal('Счета · За всю осень','Деньги искателей',
@@ -27,6 +28,7 @@ export function cashbooks(){
     <div class="share-legend">${sections.map(([key,n])=>`<span><i></i>${key} <b>${n}</b></span>`).join('')}</div>
     ${note('Это продажи и вклады в заведения. В свою кассу филиал забирает только оговорённую долю семейного постоя.')}`:
       note('После возвращения люди расплатятся за постой и услуги. Об оснастке вскладчину можно договориться после первой продажи.')}
+    ${s.homes.length?small('open:houses','Из них на частные дома · '+f.housing+' мон. '+I('arrow',15)):''}
     ${s.pools.length?`<div class="row wraps">${s.pools.map(p=>B('open:pool.'+p.team,'Складчина · '+team(s,p.team).name+' '+I('chevron',14),'btn soft sm')).join('')}</div>`:''}
     ${sub('Кошельки',chip('Монеты'))}
     ${f.rows.map(x=>{
@@ -39,6 +41,7 @@ function label(p:Person,r:Transfer){
   const n=labels[r.use],x=r.ref
   if(x!=null&&r.use==='loot')return small('open:tale.'+x,n+' · '+siteName(s.tales[x].route))
   if(x!=null&&r.use==='pool')return small('open:pool.'+x,n+' · '+team(s,x).name)
+  if(r.use==='home')return small('open:house.'+byOwner(s,p.id)!.key,n)
   if(r.use==='stake'&&p.stake)return small('open:site.'+p.stake.site,n+' · '+places[p.stake.site].n)
   if(r.use==='winter')return small('open:rival',n)
   if(r.use==='upgrade'||r.use==='repair')return small('open:site.forge',n)
