@@ -126,7 +126,7 @@ export function dvor(){
        s.street.inn.level>1?'У печки спорят, где был поворот к Колоколу. Вашу старую комнату просят сдать сразу до весны.':
         'Рядом с семейным столом лежит связка ключей. На большом ещё видна старая метка отцовского ножа.'}</p>`+
       note('Здесь ночуют искатели. С частью платы за постой мать приходит к вам. Двор растёт, пока у печи есть гости.'),
-    B('open:neighbors','Кто пускает корни','link')+B('open:site.inn','Постой и развитие','btn primary'),'medium')
+    B('open:neighbors','Кто пускает корни','link')+(!s.end?B('open:erla','Совет матери','btn soft'):'')+B('open:site.inn','Постой и развитие','btn primary'),'medium')
 }
 export function streetStatus(){
   return `<div class="street-status">
@@ -171,7 +171,7 @@ function newsBoard(){
   if(contract)alerts.push(contract)
   if(s.t===0)alerts.push(call('plan:0','cave','Осмотреть ярусы','Сравните промысел и разведку'))
   return `<aside class="paper board">
-    ${h('У крыльца',small('go:letters','Письма '+count(mails.length)))}
+    ${h('У крыльца',(!s.end?small('open:erla','Совет матери','erla-small','Поговорить с Эрлой о текущих делах')+' · ':'')+small('go:letters','Письма '+count(mails.length)))}
     ${mails.length?mails.slice(0,2).map(m=>B('open:letter.'+m.id,`${face(m.face,44)}
       <span class="grow"><small>${m.from}</small><b>${m.name}</b></span>${m.due===s.t?chip('Сегодня','risk'):I('mail')}`,'rowbtn letter-btn')).join(''):
       s.t?small('open:report.'+(s.t-1),'Читать сводку за '+shortDate(s.t-1)):'<small>Пока тихо</small>'}

@@ -16,7 +16,7 @@ export function planLink(choice:Team){
   const x=changed?effectOf(s,choice):undefined
   const a=figures.likely/25
   const left=changed&&x?.view.stop?'Без выхода':x&&x.blocked>0?'Не хватает '+x.blocked+' мон.':
-    'Взнос · ≈'+coins(a)+(x&&Math.abs(x.total-a)>=.05?' → '+coins(x.total):'')
+    'Все отряды · ≈'+coins(a)+(x&&Math.abs(x.total-a)>=.05?' → '+coins(x.total):'')
   const right=goal()?'План закрыт':x?.ok||figures.dist.ok?
     percent(figures.dist.ok)+(x&&Math.abs(x.ok-figures.dist.ok)>.0001?' → '+percent(x.ok):''):'Все цели'
   return B('open:destinations.'+g.id+'.'+simpleOrder(g,choice.order),
@@ -56,7 +56,7 @@ export function destinationPage(group?:number,tempo?:Order){
           'journey-row'+(selected?' current':''),'Открыть на карте · '+siteName(x.route))
       }).join('')}
     </div>
-    ${note('Взносы в монетах. В столбце отряда средняя доля в день возвращения. Для дальних выходов цена и весы ещё могут измениться. В общий взнос входят только те, кого ждут сейчас.')}
+    ${note('Взносы в монетах. В столбце отряда средняя доля в день возвращения. Для дальних выходов условия и расчёт у весов ещё могут измениться. В общий взнос входят только те, кого ждут сейчас.')}
     ${split(label('Цель'),small('open:charter','Условия грамоты'))}
     ${note('При смене цели проводник выберет доступный путь сам. Запасной ход можно добавить на карте. Срыв включает травмы и пропажу.')}`,
     small('open:receipts','Расчёт у весов')+B('close','Закрыть','btn soft'),'wide')

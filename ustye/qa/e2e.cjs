@@ -628,6 +628,33 @@ async function proceeds({start,click,page,state,capture}){
   await click('dismiss','open:menu','title','open:shorts','short:3','plan:2','route:4','order:light','assign','review','seal','open:outcome.8')
   assert.match(await pane.innerText(),/семья потеряла бы дом/)
 }
+async function erla({page,click,autosave,state,capture}){
+  await click('setup','new','replace:erla')
+  const book=page.locator('dialog'),first=await autosave()
+  await capture('erla-autumn')
+  assert.match(await book.innerText(),/Милен на ногах/)
+  await click('replace:erla.1','replace:erla.2','replace:erla.3','replace:erla.0')
+  assert.deepEqual(await autosave(),first)
+  await click('open:letter.milen','do:reply.milen.home')
+  assert.match(await book.innerText(),/полку у двери/)
+  await click('stock:0','do:equip.1.0','go:town','open:erla')
+  assert.match(await book.innerText(),/С новой картой/)
+  await click('consider:0.2.seek')
+  assert.deepEqual((await autosave()).draft,['reply.milen.home','equip.1.0'])
+  await click('assign','go:town','open:erla')
+  assert.match(await book.innerText(),/до встречи/i)
+  await click('replace:erla.2','open:receipts','dismiss','open:menu','title','open:shorts','short:0','dismiss','open:erla')
+  assert.match(await book.innerText(),/Землемер из ставки/)
+  await capture('erla-oct')
+  await click('dismiss','open:menu','title','open:shorts','short:2','dismiss','open:erla')
+  assert.match(await book.innerText(),/поиск 7 из 10/)
+  await capture('erla-nov')
+  await click('team:0','do:rescue.0.1','go:town','open:erla')
+  assert.match(await book.innerText(),/поиск 11 из 10/)
+  await click('review','seal','open:outcome.7')
+  assert.match(await book.innerText(),/в живых · Радко/)
+  assert.equal((await state()).t,0)
+}
 async function twoWindows({context,page,start,click,state,autosave,capture}){
   await start()
   const b=await context.newPage()
@@ -691,6 +718,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
