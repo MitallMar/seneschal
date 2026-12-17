@@ -9,6 +9,7 @@ import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
 import { frame } from './below'
 import { atlas } from '../sim/maze'
+import { riverLink } from './river'
 import { walletButton } from './wallets'
 import { charges, closeCost, moneyPolicy, riskLink } from './receipts'
 import { shortReason } from './route'
@@ -78,6 +79,7 @@ export function moneyPage(){
       <div class="row wraps">${[5,10,15].map(n=>C('loan.'+n,'Взять '+n,'btn soft sm','',''+(n+1+s.debt>rule.debt?'Лимит поручительства исчерпан.':''))).join('')}</div>
       ${s.debt?`<div class="row wraps">${[5,10,99].filter(x=>x===99||x<s.debt).map(n=>C('repay.'+n,n===99?'Вернуть весь долг':'Вернуть '+n,'btn soft sm')).join('')}</div>`:''}`:''}
       ${h('Движение денег',chip(d10(paid)))}
+      ${riverLink()}
       ${transactionList(paid)}
       ${s.reports.slice(0,paid).reverse().map(x=>more(d10(x.turn)+' · '+plus(x.delta),transactionList(x.turn))).join('')}
     </aside></div>`

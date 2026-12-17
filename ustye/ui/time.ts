@@ -1,3 +1,4 @@
+import { riverLink } from './river'
 import { shortStatus } from './shorts'
 import { rightsCard } from './city'
 import { messenger } from './finds'
@@ -38,7 +39,7 @@ export function calendar(){
         }).join('')}</div>
       </article>`
     }).join('')+note('Девять равных декад по 10 дней. Итоги прошлых барок можно читать в любой момент.'),
-    B('open:charter','К грамоте','link')+B('close','Закрыть','btn primary'),'medium')
+    B('open:charter','К грамоте','link')+riverLink()+B('close','Закрыть','btn primary'),'medium')
 }
 function actionList(){
   let current=base
@@ -53,7 +54,7 @@ export function meetingsPanel(){
   return modal('На десять дней','Личные встречи',
     `<div class="meetings">${Array.from({length:meetings(s)},(_,i)=>`<span class="${i<s.master.sessions?'used':''}">${I('quill',22)}</span>`).join('')}
     <b>Свободно · ${meetLeft(s)} из ${meetings(s)}</b></div>
-    ${note('Встреча нужна для найма, части переговоров, наставника, открытия заведения и срочной помощи. Печать, покупка вещей, расстановка людей и выбор навыков её не занимают.')}
+    ${note('Встреча нужна для найма, части переговоров, наставника, открытия заведения, именного заказа и срочной помощи. Печать, покупка обычных вещей, расстановка людей и выбор навыков её не занимают.')}
     <div class="menu-grid">${B('go:letters','Письма','btn soft') }${B('go:contracts','Подряды','btn soft')}
     ${B('open:gate','Найм','btn soft')}${B('go:sites','Заведения','btn soft')}</div>
     ${small('open:changes','Как изменился план '+I('arrow',15))}
@@ -141,6 +142,7 @@ export function ending(){
         ${metric('Взнос',s.collected+' / '+s.quota)}${metric('Касса',s.cash)}${metric('Долг',s.debt)}
         ${metric('Отрядов по договору',x.reliable)}</div>
       ${B('open:past.0',I('book',16)+' Разобрать решения и сыграть с другой декады','btn soft full')}
+      ${B('open:river',I('book',16)+' Осень по декадам · кто принёс взнос','btn soft full')}
       ${B('open:land',I('town',16)+' Как росло Устье за осень','btn soft full')}
       ${s.vows.length?B('open:words',I('quill',16)+' Слово сдержано · '+s.vows.filter(v=>v.result==='kept').length+' из '+s.vows.length,'btn soft full'):''}
       ${rightsCard()}${housesEnd()}

@@ -25,6 +25,7 @@ import { actionName } from './action'
 import { city } from './city'
 import type { Address } from '../sim/types'
 import { layers } from './atlasbook'
+import { river } from './river'
 import { patrons, emblem } from './keepsake'
 import { erla } from './erla'
 import { outcome } from './result'
@@ -75,6 +76,7 @@ function overlay(key:string){
   case 'master':return master()
   case 'experience':return experience()
   case 'personal':return personal(id)
+  case 'river':return river(n,Number(arg))
   case 'calendar':return calendar()
   case 'meetings':return meetingsPanel()
   case 'reset':return reset()

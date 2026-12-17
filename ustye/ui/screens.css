@@ -795,3 +795,37 @@ button.swatch.focused{background:#1b5346;color:#ffefb9}
 .sig-lead .engraved{width:76px;height:76px}
 .sig-lead .note{margin:4px 0}
 @media(max-width:530px){.sig-lead{gap:12px}.sig-lead .engraved{width:52px;height:52px}.inset>.row:has(.engraved){flex-wrap:wrap}.inset>.row:has(.engraved)>.grow{flex:1 1 152px}}
+
+/* River ledger. Each ten-day column is a date button, including the plot itself. */
+.river-tabs{width:100%}
+.river-chart{border:1px solid var(--border);margin:14px 0 8px;padding:13px 10px 10px;background:linear-gradient(180deg,#fffdfa80,#f2e7d143);border-radius:8px}
+.river-key,.river-months{display:flex;align-items:center;justify-content:center;text-align:center;gap:22px}
+.river-key{font-size:.92em;color:var(--teal)}
+.river-key span{color:var(--copper)}
+.river-key :is(b,span):before{content:"";display:inline-block;width:19px;border-top:3px solid;margin:0 6px 3px 0}
+.river-key span:before{border-top:2px dashed}
+.river-plot{height:clamp(128px,20vh,204px);position:relative;margin:3px 0 40px 30px}
+.river-plot svg,.river-grid{position:absolute;inset:0;width:100%;height:100%}
+.river-y span{position:absolute;right:calc(100% + 4px);color:var(--muted);font-size:.79em;transform:translateY(-50%)}
+.river-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+.river-grid>*{position:relative;height:100%}
+.river-grid button:hover{background:#96552013}
+.river-grid button.on{background:#245d5215;border-radius:4px}
+.river-grid span,.river-grid i{position:absolute;background:var(--milk);width:10px;height:10px;border-radius:50%;border:2px solid #1b6658;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #fffaef}
+.river-grid i{width:8px;height:8px;border-color:#a46333;transform:translate(-50%,-50%) rotate(45deg);border-radius:1px}
+.river-grid .on span{background:var(--teal);width:13px;height:13px;border:2px solid #fff9e9;box-shadow:0 0 0 1.4px var(--teal)}
+.river-grid small{position:absolute;top:98%;left:10%;width:80%;text-align:center;line-height:1.55;border-radius:4px}
+.river-grid .on small{background:var(--pine);color:#fff7e2}
+.river-grid div small{opacity:.55}
+.river-months{position:absolute;top:calc(100% + 22px);width:100%;gap:0;color:var(--soft);font-size:.84em}
+.river-months span{width:33.33%;font-weight:600}
+.river-months span+span{border-left:1px solid var(--border)}
+.river-day{margin:19px 0 8px}
+.river-fleet>*{display:grid;text-align:right;grid-template-columns:minmax(0,1fr) 19% 19%;align-items:center;gap:8px;padding:6px 4px;width:100%}
+.river-fleet button{border-top:1px solid var(--line);border-radius:4px}
+.river-fleet button:hover{background:#8c592917}
+.river-fleet>*>:first-child{text-align:left}
+.river-fleet button small{display:block}
+.river-fleet button>b{color:var(--teal)}
+.river-fleet .meter{height:5px;margin:4px 0}
+@media(max-width:530px){.river-chart{padding:9px 3px 6px}.river-fleet>*{padding:8px 0;gap:4px}.river-plot{margin-left:24px}.river-fleet .face{display:none}.river-fleet small{font-size:.805em}.river-key{font-size:.84em;gap:10px}.river-key :is(b,span):before{width:12px}.river-tabs button{font-size:.84em;padding-inline:4px}}

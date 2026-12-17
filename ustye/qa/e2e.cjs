@@ -759,6 +759,37 @@ async function keepsake({page,click,state,autosave,capture}){
   await click('open:tale.12')
   assert.match(await pane.innerText(),/Серебряное дно/)
 }
+async function autumn({page,click,state,autosave,capture}){
+  await click('open:shorts','short:3','dismiss','go:money','open:river')
+  const original=await autosave()
+  const pane=page.locator('dialog')
+  assert.match(await pane.innerText(),/Внесли · 170/)
+  assert.equal(await pane.locator('.river-grid button').count(),8)
+  assert.equal(await pane.locator('.river-fleet button').count(),4)
+  await capture('byboats')
+  await click('replace:river.1.0')
+  assert.match(await pane.innerText(),/Внесли · 18/)
+  assert.equal(await pane.locator('.river-fleet button').count(),2)
+  await click('replace:river.6.0','replace:river.6.1')
+  const b=await state()
+  assert.match(await pane.innerText(),new RegExp('В сундуке · '+b.reports[6].cash))
+  await capture('bycash')
+  await click('replace:river.6.2')
+  await page.setViewportSize({width:375,height:812})
+  await capture('byfolk')
+  await click('replace:river.6.3')
+  await capture('byrisk')
+  const q=pane.locator('.river-fleet button').first()
+  const route=await q.getAttribute('data-a')
+  assert.ok(b.tales[Number(route.split('.')[1])].turn<=6)
+  await click(route)
+  assert.match(await pane.innerText(),/На весах/)
+  await click('close','open:report.6','close','open:land.7')
+  await page.setViewportSize({width:1366,height:768})
+  await click('dismiss','open:charter','open:river','open:past.7')
+  assert.equal(await pane.locator('select[data-story="day"]').inputValue(),'7')
+  assert.deepEqual(await autosave(),original)
+}
 async function twoWindows({context,page,start,click,state,autosave,capture}){
   await start()
   const b=await context.newPage()
@@ -822,6 +853,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,music,keepsake,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,music,keepsake,autumn,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

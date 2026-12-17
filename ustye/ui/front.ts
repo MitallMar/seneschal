@@ -2,6 +2,7 @@ import type { Start, Origin, Mode, Run } from '../sim/types'
 import { origins, starts } from '../sim/data'
 import { d10, mark, pressure, signed } from '../sim/core'
 import { play } from '../sim/game'
+import { riverLink } from './river'
 import { storyName } from './shorts'
 import { rightsCard } from './city'
 import { logo } from './icons'
@@ -110,6 +111,7 @@ export function charter(){
     }).join('')}</div>
     <p>С каждой сотни принятого товара 4 монеты идут в план, 6 остаются в кассе. ${small('go:money','Смотреть счета')}.</p>
     ${note('Суммы накопительные. За сентябрь и октябрь дают по 8 монет, если вы в срок. Недостачу разрешено нагнать. За опоздание гильдия теряет 10 доверия, владетель 5.')}
+    ${riverLink()}
     ${h('К последней барке')}
     <div class="check-list">${[
       [s.collected>=s.quota,'Взнос от '+s.quota+' монет',s.collected+' / '+s.quota],

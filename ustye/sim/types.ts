@@ -376,6 +376,9 @@ export interface Coin {
 }
 export interface Reputation { free: number; locals: number; lord: number; guild: number }
 export interface Report {
+  debt:number
+  wounded:number
+  deaths:number
   city:{keys:number;owners:number;opened:boolean;papers:boolean}
   turn: number
   cash: number
