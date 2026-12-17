@@ -1,3 +1,4 @@
+import { builtPlot, landMessage, sitePin } from './plot'
 import { invested } from './locals'
 import { eligible } from '../sim/crews'
 import type { Site, Work } from '../sim/types'
@@ -62,9 +63,10 @@ export function painting(pins:boolean){
   return `<div class="painting${ui.tags?'':' unmarked'}">
     ${art(frost?'frost':'04-stan','scene','Вид на стан и вход в лабиринт у брода')}
     ${sites.filter(activeLayer).map(id=>`<div class="art scene" style="background-image:var(--a-${frost?'frost-built':'stan-built'});clip-path:${zones[id]}"></div>`).join('')}
+    ${builtPlot()}
     ${pins?`<div class="map-tools">${IB('tags',ui.tags?'eye':'hidden',ui.tags?'Скрыть названия':'Показать названия')}
     ${IB('open:land','window','Рассмотреть панораму')}</div>
-    ${sites.map(pin).join('')}
+    ${sites.map(pin).join('')}${sitePin()}
     ${B('go:maze',I('cave',19)+' <b>Вход</b>','pin mouth','Открыть карту лабиринта','style="left:91%;top:10%"')}
     <div class="ribbon">${I('wave',16)} ${tideText[s.weather]}</div>`:''}</div>`
 }
@@ -106,6 +108,7 @@ function newsBoard(){
     if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',folk(p.id).n+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
   }
   if(figures.free<0)alerts.push(call('go:money','coin','Припасы не оплачены','Не хватает '+-figures.free+' мон.',true))
+  if(landMessage())alerts.push(landMessage())
   const schools=schoolCount()
   if(skillsAvailable())alerts.push(call('open:master','xp','Старшина · уровень '+s.master.level,'Открыть новые умения'))
   for(const g of crews(s).filter(a=>eligible(a)&&!a.active&&!a.missing))alerts.push(call('open:method.'+g.id,'group',g.name+' · новый приём','Выберите, чему учить отряд'))
@@ -131,7 +134,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
-    crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
+    landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',folk(p.id).n,options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
@@ -142,7 +145,7 @@ export function town(){
   return `<div class="town-grid">
     <section class="town-left">
     <div class="paper town-map">${painting(true)}${streetStatus()}</div>
-    <div class="town-caption">${small('open:dvor',I('home',17)+' Дом у брода')} <span>${s.end?s.reason:'Добыча приносит вам 6 из 100. Ещё 4 идут в план гильдии.'}</span>
+    <div class="town-caption">${small('open:dvor',I('home',17)+' Дом у брода')} ${small('open:plot',I('scroll',16)+' Отвод земли')} <span>${s.end?s.reason:'Добыча приносит вам 6 из 100. Ещё 4 идут в план гильдии.'}</span>
     ${small('open:charter','Грамота '+I('arrow',14))}</div>
     </section>
     ${newsBoard()}</div>`

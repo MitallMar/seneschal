@@ -3,6 +3,7 @@ import { folk, levels, modes, origins, skills, status, talents, tenure } from '.
 import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
+import { byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
 import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options } from '../sim/people'
 import { headcount, maintenance, repairing, roomCount, smithGrade, upgradePrice, vacancy } from '../sim/town'
 import { places } from '../sim/shops'
@@ -96,13 +97,42 @@ function sidelines(id:number,fromModal=false){
   const back=g?C('move.'+id+'.-1','В резерв','btn soft sm','Снять с выхода. Если отряд опустеет, он распадётся.'):''
   return `<div class="row wraps">${b}${back}${fromModal&&!g?B('open:gate','Собрать отряд','link'):''}</div>`
 }
+function summons(id:number){
+  const who=person(s,id)
+  if(who.status==='loose')return hireButton(who)
+  if(who.status!=='away')return chip(status[who.status],'ok')
+  if(who.available<90)return chip('Прибудет '+(who.available%3*10+1)+' '+['сен','окт','ноя'][Math.floor(who.available/3)],'ok')
+  const note=postTest(s,id)
+  return s.end?'':C('invite.'+id,'Послать гонца '+cost(postage(s)),'btn teal sm','Приедет через десять дней. Соглашение о найме оплачивается отдельно.',note)
+}
+export function invitations(){
+  return modal('Найм · приглашения '+sent(s).length+' / '+invitationLimit(s),'Вести с переправы',
+    `${aside('Одна грамота на приглашение. Вторая открывается на IV ступени гильдейского двора. Гонец уходит без личной встречи. В следующую декаду ищите гостя у ворот.','teal','mail')}
+     ${byPost.map(id=>{
+       const d=folk(id),min=needRep(s,id),site=d.drive,ok=s.street[site].level>=initialNeed(id)
+       const possible=person(s,id).status==='away'&&person(s,id).available>=90
+       return `<article class="invite-row">
+         <div>${B('open:hero.'+id,face(id,70)+`<span class="grow">
+           <b>${d.n} ${rnk(d.rank)}</b><small>${d.job}</small>${attrLine(id)}</span>${I('chevron',14)}`,'rowbtn')}
+         ${note(d.habit)}</div>
+         <div>
+           ${split(small('open:site.'+site,places[site].n+' '+levels[initialNeed(id)]),I(ok?'check':'lock',15))}
+           ${note('Доверие '+s.trust.free+' / '+min+' · наём '+hireCost(s,id)+' мон.')}
+           ${summons(id)}
+           ${possible&&postTest(s,id)?'<small class="negative">'+postTest(s,id)+'</small>':''}
+         </div>
+       </article>`
+     }).join('')}
+     ${note('Плата за гонца не возвращается. Доверие искателей проверят ещё раз в момент найма. Подпись займёт обычную встречу.') }`,
+    small('open:gate','К воротам')+B('close','Закрыть','btn primary'),'wide')
+}
 export function gate(){
   const people=applicants(),reserve=bench(s)
   const rooms=headcount(s)+' / '+roomCount(s)
   const extra=did(s,'intake')&&!did(s,'second')
   return modal('Найм · постой '+rooms,'У ворот',
     `${aside(extra?'В этой встрече есть ещё место для одной подписи.':'Одной личной встречи хватает на двух новичков. После найма они ждут назначения в резерве.','teal','quill')}
-    ${sub('Предлагают услуги',chip('Искатели · '+s.trust.free))}
+    ${sub('Предлагают услуги',small('open:invite',I('mail',15)+' Пригласить специалиста '+count(Math.max(0,invitationLimit(s)-sent(s).length))))}
     ${people.map(p=>`<div class="candidate">
       ${B('open:hero.'+p.id,skillRow(p.id)+`<span class="card-attr">${attrLine(p.id)}</span>`,'row grow')}
       <div class="sign-up">${hireButton(p)}
@@ -171,7 +201,8 @@ export function hero(id:number){
   const here=['camp','hired'].includes(p.status)
   const available=!s.end&&here&&(!g||idle(g))
   const own=!g||g.type==='house',visiting=p.status==='loose'
-  const named=g?g.name+' · '+(g.lead===id?'ведёт отряд':tenure[g.type]):status[p.status]
+  const remote=p.status==='away'&&byPost.includes(id)
+  const named=g?g.name+' · '+(g.lead===id?'ведёт отряд':tenure[g.type]):remote&&p.available>=90?'Ждёт приглашения':status[p.status]
   const friends=g?.members.filter(x=>x!==id)||[]
   const canHeal=available&&(p.injured||p.fatigue||p.pull)&&!did(s,'heal'+id)
   const isMilen=id===2&&!has(s,'milen')&&!s.t
@@ -189,7 +220,7 @@ export function hero(id:number){
       ${metric('Тяга глубины',p.pull+' / '+lureLimit(s),'На пределе человек может сам уйти вниз. При 5 растёт сложность защиты.',p.pull>=5?'negative':'')}
       ${canHeal?isMilen?B('open:letter.milen','К крыльцу','btn sm soft'):C('healer.'+id,'Лекарь '+cost(healCost(s,p),true),'btn sm soft','Сократит лечение, снимет усталость и часть тяги.'):''}</div>`:''}
     ${training(p,available,own)}
-    ${here||visiting||p.stake?desire(p):''}
+    ${here||visiting||p.stake||remote?desire(p):''}
     ${here||visiting?demands(p,available):''}
     ${equipment(p,available&&g?.type!=='free')}
     ${g?tiesPanel(g.members,id):''}
@@ -201,7 +232,7 @@ export function hero(id:number){
     ${p.memory.length?more('Память · '+p.memory.length,p.memory.map(x=>`<div class="memory"><small>${shortDate(x.turn)}</small><span>${x.text}</span></div>`).join(''),'',true):''}
 `,
     B('close','Назад','link')+
-    (visiting&&!s.end?hireButton(p):available&&g&&own&&g.lead!==id&&!p.injured?
+    (remote?summons(id):visiting&&!s.end?hireButton(p):available&&g&&own&&g.lead!==id&&!p.injured?
       C('lead.'+g.id+'.'+p.id,'Назначить старшим','btn teal'):g?B('team:'+g.id,'Отряд «'+g.name+'»','btn soft'):
       p.status==='camp'?B('open:gate','В резерв','btn soft'):''),'medium')
 }

@@ -128,6 +128,35 @@ async function teamGrowth({start,click,state,page,capture}){
   await page.keyboard.press('KeyY')
   assert.equal((await state()).teams[0].tactic,'mentor')
 }
+async function settlement({click,state,capture,page}){
+  await click('setup','mode:home','new','dismiss','open:site.lab','do:build.lab','dismiss','open:gate','open:invite')
+  await capture('invitations')
+  await click('do:invite.26','dismiss','review','seal','close','open:gate','do:hire.26','dismiss')
+  assert.equal((await state()).folks.find(p=>p.id===26).status,'camp')
+  for(let turn=1;turn<3;turn++)await click('review','seal','close')
+  await click('open:plot')
+  await capture('lots')
+  await click('do:plot.street','dismiss')
+  for(let turn=3;turn<6;turn++)await click('review','seal','close')
+  await page.reload()
+  await click('resume:1','open:plot')
+  let s=await state()
+  const {costLeft}=require('../sim/plots.ts')
+  const {freeCash}=require('../sim/core.ts')
+  while(freeCash(s)<costLeft(s,'street')){
+    await click('dismiss','go:money','do:loan.15','go:town','open:plot')
+    s=await state()
+  }
+  await click('do:deed','dismiss')
+  const expanded=await state()
+  assert.equal(expanded.teams.at(-1)?.name,'Речные')
+  assert.equal(expanded.deed.opening,6)
+  await capture('viewstreet')
+  await page.keyboard.press('KeyZ')
+  assert.deepEqual(await state(),s)
+  await page.keyboard.press('KeyY')
+  assert.deepEqual(await state(),expanded)
+}
 async function passiveLoss({start,click,state,autosave,page,capture}){
   await start()
   for(let i=0;i<9;i++){
@@ -247,6 +276,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,settlement,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

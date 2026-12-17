@@ -4,6 +4,7 @@ import { activeFolk, add3, crews, d10, did, gear, names, peak, plus, shortDate, 
 import { atlas, fresh, junction, longRoute, news, siteName, surveyFee, tideText, validity, weather } from '../sim/maze'
 import { demandAt, leakRisk, outsideDemand, preview, seasonSigns } from '../sim/forecast'
 import { briefWarnings, mapTrace, pocketNotes, priorAt, roadWarnings, traceHelp, trailGuide, vignette } from './below'
+import { bellFree, landRank } from '../sim/plots'
 import { artHint } from './training'
 import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
@@ -124,11 +125,12 @@ export function aidChoices(g:Team){
   if(!j)return ''
   const shift=s.routes[j.route].weather!==j.savedWeather
   return `${shift?aside('<b>Пока они были внизу</b><br>'+weather[j.savedWeather].name+' → '+s.routes[j.route].sign+'. '+weather[s.routes[j.route].weather].detail,'warn','wave'):''}
+  ${!j.aid&&bellFree(s)?aside('С вышки видно подход. Первый гонец бесплатен, без личной встречи.','teal','flag'):''}
   ${!j.aid?B('open:fit.'+g.id,I('target',16)+' Сравнить помощь','btn soft full'):''}
   ${j.aid?aside('Помощь уже в пути. Результат включён в расчёт.','teal','check'):
     `${sub('Гонец к обратному ходу',chip('Один выбор'))}<div class="aid-grid">
       ${['Лист · путь +2','Печать · защита +2','Трос · вынос +'+(s.master.ink>=3?4:2),'Чистильщики'].map((name,i)=>
-        C('signal.'+g.id+'.'+i,name+' '+cost(i===3?10:6,true),'btn soft sm',i===3?'Помогут подняться в срок даже при срыве. Возможна травма.':'Одна встреча')).join('')}</div>`}`
+        C('signal.'+g.id+'.'+i,name+' '+(bellFree(s)?'· 0':cost(i===3?10:6,true)),'btn soft sm',i===3?'Помогут подняться в срок даже при срыве. Возможна травма.':bellFree(s)?'Дежурный дозорный':'Одна встреча')).join('')}</div>`}`
 }
 export function rescuePanel(g:Team){
   if(!g.missing)return ''
@@ -178,7 +180,7 @@ function routePanel(g:Team){
     ${optionsOf(compatible.map(k=>['order:'+k,modes[k].name,modes[k].text]),'order:'+ui.mode,'modes')}
     ${note(modes[ui.mode].text)}
     ${!ground(ui.mode)?viaSelect(g):''}
-    ${far&&!free&&!ground(ui.mode)?B('spare',`<span class="box-tick">${ui.spare?I('check',15):''}</span> Запасной ход · вынос +1 ${cost(3)}`,'toggle'+(ui.spare?' chosen':''),'Снимает штраф, если перемычка закроется к возвращению.','aria-pressed="'+ui.spare+'"'):''}
+    ${far&&!free&&!ground(ui.mode)?B('spare',`<span class="box-tick">${ui.spare?I('check',15):''}</span> Запасной ход · вынос +1 ${landRank(s,'tower')>=2?'· без платы':cost(3)}`,'toggle'+(ui.spare?' chosen':''),'Снимает штраф, если перемычка закроется к возвращению.','aria-pressed="'+ui.spare+'"'):''}
     ${chancePanel(v,'odds.try')}
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}

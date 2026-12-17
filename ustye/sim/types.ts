@@ -320,7 +320,19 @@ export interface Effect {
   until: number
   amount: number
 }
+export type Plot='pier'|'tower'|'street'
+export interface Deed {
+  plot:Plot
+  ordered:number
+  paid:number
+  unlocked:number
+  opening:number
+  cost:number
+  xp:number
+  jobs:number
+}
 export interface State {
+  deed?:Deed
   start: Start
   t: number
   cash: number

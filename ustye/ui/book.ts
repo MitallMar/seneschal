@@ -158,7 +158,7 @@ const goEntry=(a:string)=>{
   if(k==='team'&&team(s,Number(v))?.gone)return 'open:people'
   if(k==='team')return 'team:'+v
   if(k==='maze')return 'inspect:'+v
-  if(['hero','site','tale','charter','master','people'].includes(k))return 'open:'+a
+  if(['hero','site','tale','charter','master','people','gate','neighbors','plot','invite'].includes(k))return 'open:'+a
   return 'go:'+k
 }
 export function eventRow(r:Entry){

@@ -47,7 +47,7 @@ export const modal=(eyebrow:string,title:string,body:string,footer='',wide='')=>
 export const face=(id:number,sz=44,cls='')=>{
   if(id<0)return `<span class="face ${cls}" style="--sz:${sz}px">${I('group')}</span>`
   const p=id%8
-  const src=id<8?'05-lica':id<16?'faces-b':'faces-c'
+  const src=id<8?'05-lica':id<16?'faces-b':id<24?'faces-c':'faces-d'
   return `<span aria-hidden="true" class="face ${cls}" style="--sz:${sz}px;background-image:var(--a-${src});background-position:${p%4*100/3}% ${Math.floor(p/4)*100}%"></span>`
 }
 export const art=(stem:string,cls='',alt='')=>`<div class="art ${cls}" style="background-image:var(--a-${stem})"${alt?' role="img" aria-label="'+esc(alt)+'"':' aria-hidden="true"'}></div>`

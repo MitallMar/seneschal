@@ -1,5 +1,6 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
 import { folk, levels, roster, skills } from './data'
+import { landRank } from './plots'
 import { teamwork } from './links'
 import { improveCrew } from './crews'
 import { places } from './shops'
@@ -17,7 +18,7 @@ export function squad(id:number,name:string,type:Tenure,members:number[],route:n
 export function growPeople():Person[]{
   return roster.map(d=>{
     const hired=[0,1,2,3,5,10].includes(d.id)
-    const available=({4:3,11:1,12:0,13:2,14:0} as Record<number,number>)[d.id]??4
+    const available=d.id>=24?99:({4:3,11:1,12:0,13:2,14:0} as Record<number,number>)[d.id]??4
     return {id:d.id,level:d.rank,xp:0,skill:[...d.skill],focus:d.focus,power:d.power,craft:d.kit,
       condition:5,character:d.base,injured:d.id===2?3:0,hurt:d.id===2?1:0,pull:0,fatigue:0,
       mood:d.id===14?46:60,wait:0,tours:0,highest:0,money:d.rank*3,title:'',memory:[],
@@ -30,7 +31,7 @@ export const lureLimit = (s:State)=>8+(peak(s,'bath',2)?2:0)
 export const lessonPrice = (s:State)=>lit(s,'yard')?3:7
 export const lessonGain = (s:State)=>4+lit(s,'yard')+(spec(s,'yard',2)?2:0)
 export const waitLimit = (s:State,p:Person)=>
-  (p.level>=4?2:p.level>=3?3:4)+Number(s.master.word>=2)+Number(spec(s,'homes',2))+Number(p.mood>=80)+Number(!!p.stake)
+  (p.level>=4?2:p.level>=3?3:4)+Number(s.master.word>=2)+Number(spec(s,'homes',2))+Number(p.mood>=80)+Number(!!p.stake)+Number(landRank(s,'street')>=2)
 export function train(s:State,p:Person,xp:number,topic=''){
   if(p.level>=8||xp<=0)return
   p.xp+=xp
@@ -63,10 +64,37 @@ export function options(s:State,p:Person){
 
 export const hireCost = (s:State,id:number)=>Math.max(1,folk(id).cost-3*s.master.word-(peak(s,'inn')?5:0))
 export const needRep = (s:State,id:number)=>Math.max(0,folk(id).trust-(s.master.word>=3?5:0))
+export const byPost=[24,25,26,27]
+export const invitationLimit=(s:State)=>lit(s,'office')>=4?2:1
+export const sent=(s:State)=>byPost.filter(id=>person(s,id).available<90)
+export const postage=(s:State)=>Math.max(3,7-s.master.word)
+export function postTest(s:State,id:number){
+  const who=person(s,id)
+  if(!byPost.includes(id)||who.status!=='away'||who.available<90)return 'Приглашение уже использовано.'
+  if(s.t>=8||s.end)return 'Не успеют к последней барке.'
+  if(sent(s).length>=invitationLimit(s))return lit(s,'office')<4?'Второе приглашение доступно со двором IV.':'Оба приглашения отправлены.'
+  if(did(s,'courier'))return 'Подвода ушла. Дождитесь следующей.'
+  const site=folk(id).drive
+  const n=initialNeed(id)
+  if(lit(s,site)<n)return 'Нужно открыть · '+places[site].n+' '+levels[n]+'.'
+  if(s.trust.free<needRep(s,id))return 'Доверие искателей '+needRep(s,id)+'.'
+  return ''
+}
+export const initialNeed=(id:number)=>Math.max(1,folk(id).rank-1)
+export function invite(s:State,id:number){
+  const issue=postTest(s,id)
+  requireThat(!issue,issue)
+  const p=person(s,id)
+  spend(s,postage(s),'contract','Гонец · '+folk(id).n)
+  stamp(s,'courier')
+  p.available=s.t+1
+  remember(s,p,'Тёплый лист с печатью гильдии. Через десять дней буду в стане.')
+  book(s,'people','story','За приглашением · '+folk(id).n,'Искателя ждут у ворот через декаду. Договор оплачивается отдельно.','gate')
+}
 export function enlist(s:State,id:number){
   const p=person(s,id)
   requireThat(p?.status==='loose','Этого человека сейчас нет среди соискателей.')
-  requireThat(id<16,'Эти люди пришли вместе. Договаривайтесь со старшей.')
+  requireThat(id<16||byPost.includes(id),'Эти люди пришли вместе. Договаривайтесь со старшей.')
   requireThat(s.trust.free>=needRep(s,id),'Пока не доверяет двору. Нужно доверие искателей '+needRep(s,id)+'.')
   requireThat(headcount(s)<roomCount(s)+2,'Люди уже живут в палатках. Освободите постой.')
   if(!did(s,'intake')||did(s,'second')){
@@ -118,13 +146,14 @@ export function captain(s:State,g:Team,id:number){
   requireThat(!person(s,id).injured,'Пока на лечении.')
   g.lead=id
 }
-export function contractFee(s:State,g:Team){return Math.max(4,(g.members.includes(16)?28:13)-3*s.master.word-(peak(s,'inn')?5:0))}
+export function contractFee(s:State,g:Team){return Math.max(4,(g.members.includes(16)?28:g.members.includes(28)?21:13)-3*s.master.word-(peak(s,'inn')?5:0))}
 export function terms(s:State,g:Team){
   const elite=g.members.includes(16)
   const needs:string[]=[]
   if(!idle(g))needs.push('Дождитесь возвращения')
   if(s.trust.free<(elite?55:38))needs.push('Доверие искателей '+(elite?55:38))
   if(shortage(s))needs.push('Ещё '+shortage(s)+' мест для ночлега')
+  if(g.members.includes(28)&&s.trust.free<58)needs.push('Доверие искателей 58')
   if(elite&&!lit(s,'clinic'))needs.push('Открытая лечебница')
   if(elite&&lit(s,'homes')<2)needs.push('Жилые дворы II')
   return needs
@@ -293,7 +322,7 @@ export function morale(s:State){
       if(!p.injured)book(s,'people','up',name+' · снова в строю','Разрешили спуск после лечения.',memberLink(p.id))
     }
     const baths=lit(s,'bath')
-    p.fatigue=Math.max(0,p.fatigue-Number(baths>0)-Number(spec(s,'bath')))
+    p.fatigue=Math.max(0,p.fatigue-Number(landRank(s,'street')>=3)-Number(baths>0)-Number(spec(s,'bath')))
     p.pull=Math.max(0,p.pull-Number(baths>=3)-Number(spec(s,'lab',2)))
     if(p.pull>=lureLimit(s)){
       if(!p.debt&&p.grace<s.t){
@@ -334,16 +363,27 @@ export function morale(s:State){
 }
 // A request at the gate is visible for three complete periods. Experienced travellers
 // check reputation before coming to the inn, so a good report can affect recruitment.
+export function riverParty(s:State){
+  if(!landRank(s,'street')||person(s,28).status!=='away')return
+  const g=squad(s.teams.length,'Речные','free',[28,29,30],s.routes[4].reveal?4:2,s.t)
+  for(const p of workers(s,g)){
+    p.status='hired';p.available=s.t;p.grace=s.t+1;p.money=15
+  }
+  practice(s,g.members,4)
+  s.teams.push(g)
+  book(s,'people','story','Речные разобрали плот','Рада привела ещё двоих. Сами выбирают, куда идти. Чтобы снаряжать их и назначать выходы, предложите договор.',teamLink(g))
+  return g
+}
 export function arrive(s:State){
   for(const p of s.folks){
-    if(p.id>=16)continue
+    if(p.id>=16&&!byPost.includes(p.id))continue
     if(p.status==='loose'&&s.t>=p.available+3){
       p.status='left'
       remember(s,p,'Не дождались ответа. Место занято у соседей.')
       book(s,'people','note',folk(p.id).n+' · больше не ждёт','На переправе нашли другое дело.',memberLink(p.id))
     }
     if(p.status!=='away'||s.t<p.available)continue
-    if(s.trust.free+8<needRep(s,p.id))continue
+    if(!byPost.includes(p.id)&&s.trust.free+8<needRep(s,p.id))continue
     p.status='loose'
     p.available=s.t
     book(s,'people','up',folk(p.id).n+' у ворот',folk(p.id).job+'. Готовы ждать предложения три декады.',memberLink(p.id))

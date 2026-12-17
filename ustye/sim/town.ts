@@ -1,5 +1,6 @@
 import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
 import { folk, levels, parts } from './data'
+import { landRank, openAny, usePlot } from './plots'
 import { places, qualityName, sites, wares, xpWork } from './shops'
 import { book, cash, crews, did, effect, gear, has, idle, lit, meeting, merit, minmax, onBooks, party,
   peak, person, pressure, rep, requireThat, spec, spend, stamp, sum, team } from './core'
@@ -15,12 +16,12 @@ export const townSize = (s:State)=>sum(sites.map(id=>lit(s,id)))
 export const siteLink = (id:Site)=>'site.'+id
 export const buildPrice = (s:State,id:Site)=>Math.max(4,places[id].build-2*s.master.craft-(s.trust.locals>=65?2:0))
 export const boostPrice = (s:State,id:Site)=>Math.max(3,5+2*lit(s,id)-2*s.master.craft)
-export const roomCount = (s:State)=>4+2*lit(s,'inn')+2*lit(s,'homes')+
+export const roomCount = (s:State)=>4+(landRank(s,'street')?6:0)+2*lit(s,'inn')+2*lit(s,'homes')+
   (spec(s,'inn',2)?4:0)+(spec(s,'homes')?4:0)+effect(s,'lodging')-effect(s,'blocked')-effect(s,'ward')
 export const headcount = (s:State)=>onBooks(s).length
 export const shortage = (s:State)=>Math.max(0,headcount(s)-roomCount(s))
 export const siteCost = (s:State)=>sum(sites.map(id=>places[id].build&&lit(s,id)?1:0))
-export const upkeep = (s:State)=>pressure(s).start+siteCost(s)+(s.t>=6?3:0)+
+export const upkeep = (s:State)=>pressure(s).start+(openAny(s)?3:0)+siteCost(s)+(s.t>=6?3:0)+
   Math.max(0,crews(s).filter(a=>a.type!=='free').length-1)*2-(peak(s,'homes',2)?3:0)+effect(s,'retainer')
 export const cap = (s:State,id:Site)=>lit(s,id)===0?0:1+Math.floor((lit(s,id)-1)/2)+
   (s.master.craft>=4?1:0)+(peak(s,id,2)&&['forge','loom'].includes(id)?2:0)
@@ -185,7 +186,8 @@ export function attend(s:State){
   const people=onBooks(s)
   const guests=people.filter(p=>!party(s,p.id)?.active&&!party(s,p.id)?.missing)
   const room=roomCount(s)
-  const count=Math.min(guests.length,room)
+  const count=Math.max(0,Math.min(guests.length,room))
+  usePlot(s,count)
   let rest=0,stays=0
   for(const p of guests.slice(0,room)){
     const rent=Math.min(2,p.money)

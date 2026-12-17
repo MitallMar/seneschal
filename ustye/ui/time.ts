@@ -1,7 +1,9 @@
+import { plots } from '../sim/plots'
+import { fateOfStreet, landReminder } from './plot'
 import { residents } from '../sim/settlers'
 import { mayLeave } from './locals'
 import { methods } from '../sim/crews'
-import type { Tactic, State, Site, Good, Order, Origin } from '../sim/types'
+import type { Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
 import { folk, levels, modes, months, origins, policies, skills, talents } from '../sim/data'
 import { d10, meetLeft, meetings, plus, pressure, shortDate, signed, team } from '../sim/core'
 import { siteName } from '../sim/maze'
@@ -40,6 +42,8 @@ export function actionName(state:State,cmd:string){
   const shop=places[a as Site],title=shop?.n||'',d=folk(Number(a))?.n||''
   const group=team(state,Number(a))?.name||''
   switch(op){
+  case 'plot':return 'Разметка · '+plots[a as Plot].title
+  case 'deed':return 'Расчёт с артелью'
   case 'build':return 'Открытие · '+title
   case 'refine':return 'Доводка · '+title
   case 'fund':return 'Наставник · '+title
@@ -52,6 +56,7 @@ export function actionName(state:State,cmd:string){
   case 'armor':return (b==='new'?'Новые доспехи · ':'Починка · ')+d
   case 'study':return 'Школа · '+origins[a as Origin].name
   case 'talent':return 'Приём · '+talents.find(x=>x.id===a)?.name
+  case 'invite':return 'Гонец за искателем · '+d
   case 'hire':return 'Наём · '+d
   case 'move':return d+' → '+(Number(b)<0?'резерв':team(state,Number(b)).name)
   case 'form':return 'Новый отряд'
@@ -121,7 +126,7 @@ export function review(){
       return B('team:'+g.id,`${face(g.lead,44)}<div class="grow"><b>${g.name} · ${expected(g)}</b><small>${extra}</small></div>
         ${v.risk||v.stop||g.missing?I('caution',18):I('chevron',16)}`,'rowbtn'+(v.stop||v.risk||g.missing?' urgent':''))
     }).join('')||aside('Некому выходить. '+small('open:gate','Собрать отряд'),'warn','caution')}
-    ${mayLeave()}
+    ${landReminder()}${mayLeave()}
     ${letters.length?sub('Без ответа случится следующее')+
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>
       <small>${m.list.at(-1)!.label}. ${m.list.at(-1)!.impact}</small></span>${I('chevron',15)}`,'rowbtn urgent')).join(''):''}
@@ -168,7 +173,7 @@ export function ending(){
         ${metric('Отрядов по договору',x.reliable)}</div>
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>
-      ${note(x.craft)}
+      ${note(x.craft)}${fateOfStreet()}
       ${small('open:neighbors','Остаются со своим вкладом · '+residents(s).length+' '+I('arrow',15))}
       <div class="metrics tight">
         ${metric('Добыча',totalGross(s))}${metric('Глубина',levels[depth(s)])}${metric('У Белой двери',x.visits)}

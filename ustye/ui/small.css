@@ -490,3 +490,14 @@
  .crew-school .split{flex-wrap:wrap;gap:3px}
  .crew-school>.chip{white-space:normal;max-width:100px}
 }
+@media (max-width:620px){
+  .invite-row{grid-template-columns:1fr;gap:4px}
+  .invite-row .rowbtn .face{width:44px;height:44px}
+}
+@media (max-width:680px){
+  .plot-card{grid-template-columns:1fr;gap:10px}
+  .plot-card.standalone{grid-template-columns:minmax(85px,30%) 1fr}
+  .plot-art{max-width:260px}
+  .plot-card .ladder{font-size:.96em}
+  .town-caption{flex-wrap:wrap}
+}

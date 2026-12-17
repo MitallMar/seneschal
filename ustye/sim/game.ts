@@ -1,9 +1,11 @@
-import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Start, State, Tactic } from './types'
+import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
 import { newSeason } from './new'
 import { build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
-import { captain, commission, enlist, form, heal, move, organize, promise, release, sign, tutor } from './people'
+import { captain, commission, enlist, invite, form, heal, move, organize, promise, release, sign, tutor, riverParty } from './people'
+import { openPlot, payPlot, reservePlot } from './plots'
+import { freePlans } from './forecast'
 import { specializeCrew } from './crews'
 import { junction, longRoute, survey } from './maze'
 import { rescue, signal } from './travel'
@@ -28,6 +30,15 @@ function execute(s:State,cmd:Cmd){
     return g
   }
   switch(op){
+  case 'plot':return reservePlot(s,a as Plot)
+  case 'deed':{
+    payPlot(s)
+    if(openPlot(s)==='street'){
+      const arrived=riverParty(s)
+      if(arrived)freePlans(s,arrived.id)
+    }
+    return
+  }
   case 'build':return build(s,a as Site)
   case 'refine':return finishing(s,a as Site)
   case 'fund':return fund(s,a as Site)
@@ -42,6 +53,7 @@ function execute(s:State,cmd:Cmd){
     s.master.talent=a
     return book(s,'office','up',talent.name,talent.note,'master')
   }
+  case 'invite':return invite(s,num(a))
   case 'hire':return enlist(s,num(a))
   case 'move':return move(s,num(a),num(b))
   case 'form':return form(s,[a,b,c,...other].filter(x=>x!==undefined).map(num))

@@ -485,3 +485,27 @@ button.toggle:hover{color:var(--teal)}
 .investments .note{margin:0}
 .investments .split,.local-goal .split{flex-wrap:wrap;gap:6px}
 .investments .split+.note{margin-top:5px}
+
+.invite-row{display:grid;grid-template-columns:1.55fr 1fr;gap:26px;align-items:center;padding:11px 0 16px}
+.invite-row+.invite-row{border-top:1px solid var(--line)}
+.invite-row .rowbtn{padding:9px 0;border:none}
+.invite-row .card-attr{font-size:.91em}
+.invite-row .note{margin:4px 0 8px}
+.invite-row .btn{width:100%}
+.invite-row .negative{display:block;margin-top:3px}
+
+.plot-card{display:grid;grid-template-columns:30% auto;gap:21px;padding:20px 0;align-items:start;border-top:1px solid var(--line)}
+.plot-card .ladder{margin:8px 0}
+.plot-card .note{margin:8px 0}
+.plot-card h3{line-height:1.04}
+.plot-card.standalone{align-items:center;padding:0 0 12px;border:0 none}
+.plot-card.standalone:has(.face){grid-template-columns:auto 1fr}
+.plot-card .split{gap:6px;flex-wrap:wrap}
+.plot-art{background-image:var(--a-rights);aspect-ratio:5/3;border-radius:8px;box-shadow:0 1px 5px #1c191431}
+.plot-speech{margin-bottom:13px}
+.plot-speech p,.plot-card p{margin:4px 0}
+.land-pin{background:#803f28ef;border-color:#efc37f}
+.land-pin.land-plan{background:#694526eb;border-style:dashed}
+.invite-row .minor{display:block;color:var(--soft);font-size:.87em;margin-top:3px}
+.plain .plot-card{grid-template-columns:1fr}
+.plain .plot-art{display:none}

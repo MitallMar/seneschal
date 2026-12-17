@@ -150,3 +150,33 @@ TOP RIGHT: A lost great underground Romanesque foundry, inside an arch of dark i
 BOTTOM LEFT: Artist standing just above the rapids of a fierce underground whitewater river flowing through naturally carved smooth pale blue limestone, enormous stone arches above. Little golden lights on a high sliver of stone path to the side. A glimmering ribbon of magical green WATER curving UP out of the frothy river into black void above. One small figure with a lamp watching. Strong diagonal perspective. Ice blue current.
 BOTTOM RIGHT: The iconic sealed ivory-white pointed arch door from the reference, extremely detailed inlaid branching brass and granite relief, on a white stone landing covered with tiny lamps on the right, at the edge of a mirror black perfectly still emerald underground lake in an immense shadowed cave. Door completely disconnected from any other building. At left a fine ethereal silver ribbon of luminous turquoise water rises UP from the night-black lake in a huge spiral, shimmering reflections, vertical scale, enigmatic, the most mysterious place under a mountain. Two tiny lanterns far apart in the mist. No sky.
 ```
+
+## rights.png
+
+С опорой на `frost-built.png`.
+
+```text
+Use case: image-edit. Retain the EXACT map, perspective, size, composition and registration of this 16:9 winter village illustration for a fixed-camera game. It MUST still be the same map. Leave every existing object and every building and road and the stone cliff and bridge exactly where they are, no cropping or zoom or recentering. Paint only THREE small new structures in these previously vacant patches. All three are needed. Match the precise original hand painted detail, muted russet bushes, lightly snow-dusted roofs, cosy warm lights and tiny medieval figures, scale and isometric perspective.
+1. In the LEFT fifth of the scene on the right bank just ABOVE THE MAIN BRIDGE (between the river and seamstress, x=14%, y=38%, pixel centre 235,350 on 1672 by 940 reference), build a tiny timber river WHARF with wooden hand hoist crane sticking out into the water, a small barge, crates and short landing pier. Clear just a couple shrubs and one evergreen to make room. Preserve the illuminated bridge below completely intact. Do not change the existing very small pier below the bridge.
+2. On the central right vacant brown brush land BETWEEN THE LARGE ORANGE TREE and the smithy and ABOVE THE APOTHECARY, just RIGHT of the main road, add a small medieval timber wooden ALARM WATCH TOWER (pixel centre around 1100,500, height about 145, width 100 on 1672 by 940 reference, x=66%, y=54%). Open wooden belfry like a fire-prevention watchtower, a visible single hanging bronze bell, a steep snowy red roof and a lantern. Not a church. Boots of one tiny guard by the ladder. Do not cover the main road or orange tree.
+3. At BOTTOM CENTRE LEFT, in the clearing directly BELOW the round archery field, between the existing bath hut and the lower road which leads to the inn, build a huddle of three tiny new timber cottages with smoking chimneys, a woodpile and a neat short fence, x=34%, y=83% (centre around 563,792). Thin snow, a few warm windows with shutters. Make sure the new homes fit in the clearing without touching the circular practice yard above or the existing bathhouse at bottom left.
+Keep all of the rest fixed, faithfully reproduce the reference in all other areas. Maintain completely full bleed landscape, do not add any text, arrows, icons, lines, numbers, border, letters, pointers, decorations or overlays.
+```
+
+## faces-d.png
+
+С опорой на `faces-c.png`.
+
+```text
+Use case: stylized-concept. A NEW portrait sheet in the world of the attached image. Match the precise style and character framing of that set, but all 8 people must be DIFFERENT NEW CHARACTERS. Original mature medieval fantasy faces for a Slavic borderland RPG. 8 detailed head and shoulder busts, two rows by four equal square panels regular 4x2, landscape 2:1 full bleed, EXACTLY aligned equal square cells, no lines, borders or gaps, no writing. Faces in three-quarter views in varied directions, heads centred in the middle of their own tiles. Distinct dominant colours and silhouettes. Soft desaturated parchment, warm caramel or cool grey blue backgrounds for each. All portraits adults. Warm naturalistic gouache, expressive eyes, slight ink strokes. No modern objects, no logo. Strictly follow order. Top row left to right:
+1 Slim woman 29, ash-blonde bowl-cut cropped hair under dark blue fisherman's round wool cap with a white fur band, aquiline nose, warm freckles, small round copper earrings and a thick red rope coiled over her shoulder. Cautious half-smile.
+2 Powerfully built 39-year-old dark brown skinned man with short dark curly hair shaved at the sides, an even trimmed beard with copper ring, a broad, bent classical nose, golden-brown eyes, steel lamellar armour over a mustard-coloured cloak, amused expression.
+3 Narrow-shouldered 25-year-old apothecary, male, youthful clean-shaven smiling face, long mousy blond curls cut square at chin and sly green eyes. High green collar over a leather vest, hanging brass vial.
+4 Harsh middle-aged woman 41, warm olive complexion, black hair with silver strands escaping a high wide saffron turban-like headwrap, grey calculating eyes, wine red scarf, old ink stains on raised fingertips.
+Bottom row left to right:
+5 A weathered senior 43-year-old woman with dark copper hair tied off her face, a plum birthmark on one cheek, wears a heavy teal cloak, tiny crossed white embroidered oars at her neck. Patient leader.
+6 Young 28-year-old ferryman, angular, short auburn beard and long hair tucked under a broad woven straw hat, with a scar over his lip, wet slate blue linen and a red cord.
+7 A thoughtful east Eurasian 35-year-old woman in a faded green rain hood, straight raven-black blunt fringe, alert dark almond eyes, thin bone needles pinned to her tunic. A string of tiny white shell beads and a single conch earring.
+8 The old official surveyor aged 60, completely white moustache and sideburns over a round chin, wrinkled cheeks, receding hairline, wearing a dark oxblood red bureaucrat coat with a brass clasp and a matching folded cap, a roll of pale vellum over one shoulder, frowning.
+No text, no decorations. Keep exactly eight clear and distinct portraits in two neat rows of four.
+```

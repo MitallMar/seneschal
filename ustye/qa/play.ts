@@ -1,9 +1,11 @@
 // Automated managers read published forecasts only. No calling actual(), peeking at
 // future cards or reloading a turn. Used for regression and range finding, not fun metrics.
-import type { Cmd, Mode, Order, Origin, Run, Site, Team } from '../sim/types'
+import type { Cmd, Mode, Order, Origin, Plot, Run, Site, Tactic, Team } from '../sim/types'
 import { defaults, newRun, newSeason } from '../sim/new'
 import { act, finish } from '../sim/game'
 import { bench, crews, freeCash, gear, idle, lit, meetLeft, onBooks, party, person, team } from '../sim/core'
+import { eligible } from '../sim/crews'
+import { bellFree, costLeft } from '../sim/plots'
 import { chance, preview } from '../sim/forecast'
 import { options } from '../sim/people'
 import { soon, vacancy } from '../sim/town'
@@ -12,7 +14,8 @@ import { atlas } from '../sim/maze'
 import { completed } from '../sim/forecast'
 export type Style = 'pass'|'depth'|'town'|'league'|'quick'|'risky'
 export const styles:Style[]=['pass','quick','town','league','depth','risky']
-export function simulate(seed:string,style:Style,mode:Mode='charter',origin:Origin='ink',log=false){
+export interface Variant { plot?:Plot; tactic?:Tactic }
+export function simulate(seed:string,style:Style,mode:Mode='charter',origin:Origin='ink',log=false,variant:Variant={}){
   const init={...defaults,seed,origin,mode}
   const run:Run=newRun(init)
   let s=newSeason(init)
@@ -27,6 +30,7 @@ export function simulate(seed:string,style:Style,mode:Mode='charter',origin:Orig
     }catch{ return false }
   }
   function growth(){
+    if(variant.tactic)for(const g of crews(s))if(eligible(g)&&idle(g))go('method.'+g.id+'.'+variant.tactic)
     if(!s.master.talent&&s.master.level>=3)go('talent.'+(deep?'pilot':town?'trade':'coach'))
     const preferences=deep?['ink','craft','word']:town?['craft','ink','word']:['word','ink','craft']
     for(let n=0;n<10&&s.master.points;n++){
@@ -53,6 +57,14 @@ export function simulate(seed:string,style:Style,mode:Mode='charter',origin:Orig
     return false
   }
   function economics(){
+    if(variant.plot){
+      if(s.t>=3&&s.t<=5&&!s.deed)go('plot.'+variant.plot)
+      if(s.t===6&&s.deed&&s.deed.paid<0){
+        if(freeCash(s)<costLeft(s,s.deed.plot)+10&&s.policy!=='normal')go('weight.normal')
+        if(freeCash(s)<costLeft(s,s.deed.plot)+10)go('loan.15')
+        go('deed')
+      }
+    }
     if(town)for(const id of ['forge','loom','lab'] as Site[]){
       if(lit(s,id)>=2&&!s.street[id].refining)go('refine.'+id)
     }
@@ -106,7 +118,7 @@ export function simulate(seed:string,style:Style,mode:Mode='charter',origin:Orig
     if(g.active){
       const p=preview(s,g)
       const weak=p.trials.slice().sort((x,y)=>x.gap-y.gap)[0].weak
-      if(p.clear<100&&meetLeft(s)&&freeCash(s)>8)go('signal.'+id+'.'+weak)
+      if(p.clear<100&&(bellFree(s)||meetLeft(s)&&freeCash(s)>8))go('signal.'+id+'.'+weak)
       return
     }
     if(!idle(g)||g.type==='free')return

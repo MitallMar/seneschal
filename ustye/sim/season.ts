@@ -3,7 +3,8 @@ import { months, turns } from './data'
 import { book, cash, crews, freeCash, gain, mark, merit, onBooks, posted, pressure, rep,
   requireThat, signed, spend, sum } from './core'
 import { attend, privateSmith, roomCount, upkeep } from './town'
-import { arrive, morale } from './people'
+import { openPlot, visitSurveyor } from './plots'
+import { arrive, morale, riverParty } from './people'
 import { remake } from './maze'
 import { freePlans } from './forecast'
 import { runTrips } from './travel'
@@ -111,6 +112,8 @@ export function close(s:State){
   }
   remake(s)
   lateNews(s)
+  visitSurveyor(s)
+  if(openPlot(s)==='street')riverParty(s)
   arrive(s)
   freePlans(s)
 }

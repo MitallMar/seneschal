@@ -2,7 +2,8 @@ import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, 
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
-import { atlas, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
+import { landRank } from './plots'
+import { atlas, drawWeather, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
 import { threadLines } from './links'
 import { addLoad, method, protect } from './crews'
 import { lureLimit } from './people'
@@ -54,7 +55,16 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   if(ids.includes(12)&&p.weather==='crack')give('Ярк держит осыпь',0,1,1)
   if(ids.includes(17)&&p.permanent)give('Эрин читает свод',1,0,0)
   if(ids.includes(19)&&p.weather==='mist')give('Злата знает спору',0,1,0)
+  if(ids.includes(24)&&a.parent.length>=2)give('Неда проверяет узлы',0,0,1)
+  if(ids.includes(25)&&order==='press')give('Панцирь Оста',0,1,0)
+  if(ids.includes(27)&&p.permanent)give('Терна читает надписи',1,0,0)
+  if(weather[p.weather].wet){
+    if(ids.includes(28))give('Рада следит за уровнем воды',1,0,0)
+    if(ids.includes(29))give('Глин идёт по дну',0,0,1)
+    if(ids.includes(30))give('Лэй проверяет воздух',0,1,0)
+  }
   if(peak(s,'lab',2)&&p.weather==='mist')give('Книга составов',0,1,0)
+  if(landRank(s,'tower')===3&&a.tier>=4)give('Перила дозорных',0,0,1)
   if(peak(s,'office')&&p.permanent)give('Школа проводников',1,0,0)
   if(s.master.talent==='pilot'&&a.tier>=4&&g.type!=='free')give('Нижний ход',0,1,1)
   for(const item of gear(s,g)){
@@ -65,22 +75,23 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   return {lines,total,lead}
 }
 
-export const outsideDemand = (s:State)=>Math.max(0,3200-s.grain)
+export const outsideDemand = (s:State)=>Math.max(0,3200+(landRank(s,'pier')?1800:0)-s.grain)
 export function price(s:State,route:number,order:Order,ids:number[],others:number){
   const a=atlas[route],path=s.routes[route]
   const stretch=[.40,.60,.80,1][path.richness]
   const crowd=1/(1+others*.44)
   const plain=a.tier<=3&&outsideDemand(s)<=0
   const size=ids.length>=6?1.12:ids.length<=2&&a.tier>3?.8:1
+  const mooring=a.tier<=3?Math.max(0,landRank(s,'pier')-1)*50:0
   const scout=ids.includes(13)&&order==='seek'?50:0
   const bonus=effect(s,'buyer')&&a.tier>=4?50:0
   const ore=effect(s,'ironprice')&&[3,5].includes(route)?100:0
-  return Math.max(50,adj(a.price*stretch*crowd*size*modes[order].loot/100*(plain?.5:1))+scout+bonus+ore)
+  return Math.max(50,adj(a.price*stretch*crowd*size*modes[order].loot/100*(plain?.5:1))+scout+bonus+ore+mooring)
 }
-export function supplyCost(g:Team){
+export function supplyCost(s:State,g:Team){
   if(g.active||g.missing||g.type==='free'||['rest','train'].includes(g.order))return 0
   const n=atlas[g.route].tier
-  return (n<4?0:n===4?1:n===5?3:5)+(g.backup&&n>=5?3:0)
+  return (n<4?0:n===4?1:n===5?3:5)+(g.backup&&n>=5&&landRank(s,'tower')<2?3:0)
 }
 export function makeJob(s:State,g:Team,others=0):Journey{
   const path=s.routes[g.route],a=atlas[g.route]
@@ -114,7 +125,8 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   if(g.backup&&a.tier>=5&&g.type!=='free')give('Запасной путь',0,0,1)
   const due=s.t+waitTime(n)-1
   const changing=due>s.t&&canMove(s,path,due)
-  const signs=changing?a.weather.filter(w=>w!==path.weather):[path.weather]
+  const tower=landRank(s,'tower')
+  const signs=changing?tower?[drawWeather(s,path,due)]:a.weather.filter(w=>w!==path.weather):[path.weather]
   const base=demand.reduce((acc,x)=>add3(acc,x.add),[0,0,0] as Three)
   const trails=traceFor(s,n,via?.id??-1)
   const echo=echoOf(s,n,stats.lead??g.lead,via?.id??-1)
@@ -122,7 +134,7 @@ export function makeJob(s:State,g:Team,others=0):Journey{
     paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:price(s,n,g.order,people,others),caution:others,
     detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
-    signs,danger:changing?'В пути ожидается сдвиг':'',base:a.price,fee:supplyCost(g)}
+    signs,danger:changing?tower?'По удару колокола · '+weather[signs[0]].name:'В пути ожидается сдвиг':'',base:a.price,fee:supplyCost(s,g)}
 }
 export const demandAt = (j:Journey,climate:string)=>add3(j.need,weather[climate].mod)
 export const seasonSigns = (s:State,j:Journey)=>s.t>=j.due&&j.turn!==s.t?[s.routes[j.route].weather]:j.signs
@@ -226,8 +238,9 @@ export function preview(s:State,g:Team):Preview{
   return {job,trials,stop,hold,caution,clear:pct(completed),injured:pct(harmful),risk:danger,worst:Math.min(...volume),best:Math.max(...volume),pressure,rivals}
 }
 
-export function freePlans(s:State){
+export function freePlans(s:State,only?:number){
   for(const g of crews(s)){
+    if(only!==undefined&&g.id!==only)continue
     if(g.type!=='free'||g.active||g.missing||g.agency)continue
     let best=-1,route=0,mode:Order='rest'
     const list=activeFolk(s,g)

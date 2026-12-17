@@ -41,10 +41,10 @@ export function roadWarnings(j:Journey){
 export function briefWarnings(j:Journey){
   const marks=j.trails.map(t=>traceLabel[t.code])
   if(j.echo)marks.push(j.echo.card.name)
-  if(j.danger)marks.push('Ожидается сдвиг')
+  if(j.danger)marks.push(j.signs.length===1?j.danger:'Ожидается сдвиг')
   if(!marks.length)return ''
   const severity=j.echo?.move==='repeat'||j.trails.some(t=>t.code==='noise')||!!j.danger
-  return more(marks.join(' · '),(j.danger?note('До возвращения ход изменится. В расчёте учтены разные варианты.'):'')+
+  return more(marks.join(' · '),(j.danger?note(j.signs.length===1?'Дозор услышал, как изменится ход. Прогноз уже учитывает сдвиг.':'До возвращения ход изменится. В расчёте учтены разные варианты.'):'')+
     roadWarnings(j),'prior-note'+(severity?' risk':''))
 }
 export function pocketNotes(x:Tale){

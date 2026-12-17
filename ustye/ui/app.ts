@@ -11,11 +11,12 @@ import { B, aside, modal, note } from './common'
 import { front, charter, guide, introduction, menu, overwrite, slotPane } from './front'
 import { header, town, inbox, site, panorama, dvor } from './town'
 import { maze, atlasHelp, place, odds, tale, makeOrders } from './route'
-import { master, teamsPage, gate, hero, leaveCheck, peopleBook } from './people'
+import { master, teamsPage, gate, invitations, hero, leaveCheck, peopleBook } from './people'
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
 import { neighbors } from './locals'
+import { landOffice } from './plot'
 import { groupLesson } from './training'
 import { fullView } from './below'
 import { fitting, evaluation, changesPane } from './compare'
@@ -57,6 +58,8 @@ function overlay(key:string){
   case 'dvor':return dvor()
   case 'inbox':return inbox()
   case 'gate':return gate()
+  case 'invite':return invitations()
+  case 'plot':return landOffice()
   case 'method':return groupLesson(n)
   case 'neighbors':return neighbors()
   case 'hero':return hero(n)

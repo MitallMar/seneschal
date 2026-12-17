@@ -5,6 +5,7 @@ import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, me
 import { actual, chance, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
 import { annotate, atlas, nextPlaces, reveal, siteName, weather } from './maze'
 import { land, leave, memberLink, train } from './people'
+import { landRank, bellFree } from './plots'
 import { teamwork } from './links'
 import { improveCrew, lesson } from './crews'
 import { leaveTrace } from './traces'
@@ -15,8 +16,12 @@ export function signal(s:State,g:Team,index:number){
   const j=g?.active
   requireThat(j&&j.due===s.t,'Помощь можно послать к выходу дальней группы.')
   requireThat([0,1,2,3].includes(index)&&!j.aid,'Гонец может доставить одну вещь.')
-  meeting(s)
-  spend(s,index===3?10:6,'help','Навстречу · '+g.name)
+  if(bellFree(s))stamp(s,'firstBell')
+  else {
+    meeting(s)
+    spend(s,index===3?10:6,'help','Навстречу · '+g.name)
+  }
+  s.stamps['aids'+s.t]=(s.stamps['aids'+s.t]||0)+1
   const value=direction(index,index===2&&s.master.ink>=3?4:2)
   const action=['Лист обхода','Новая печать','Вторая верёвка','Чистильщики у развилки'][index]
   j.aid=index+1
@@ -33,7 +38,7 @@ export function rescuePower(s:State,g:Team){
   const need=4+a.tier+pressure(s).loss
   const helper=person(s,2),squad=party(s,2)
   const lantern=helper.stake&&['hired','camp'].includes(helper.status)&&!helper.injured&&!squad?.active&&!squad?.missing?1:0
-  const base=2+lantern+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
+  const base=2+lantern+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
     Number(s.master.ink>=3)*2+Number(lit(s,'clinic')>=1)+effect(s,'search')
   const value=base+r.extra
   return {base,need,value,deficit:need-value}
@@ -44,6 +49,7 @@ export function rescue(s:State,g:Team,n:number){
   if(n===2)meeting(s)
   const price=n===1?8:18
   spend(s,price,'help','Дальний поиск · '+g.name)
+  s.stamps['aids'+s.t]=(s.stamps['aids'+s.t]||0)+1
   g.missing.extra=n===1?4:10
   book(s,'road','up','На вынос · '+g.name,'Посланы '+(n===1?'местные проводники':'старшие чистильщики с лекарем')+'.',teamLink(g))
 }
@@ -161,7 +167,7 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
   const returning=result.kind!=='lost'
   const alarm=['spore','answer'].includes(result.danger.code)
   const rough=result.kind==='wound'||result.kind==='lost'
-  const relief=Number(j.supply.includes('seal'))+2*Number(j.supply.includes('tea'))
+  const relief=Number(j.supply.includes('seal'))+(j.members.includes(26)?3:2)*Number(j.supply.includes('tea'))
   const hard=j.order==='press'
   for(const id of j.members){
     const p=person(s,id)
@@ -169,7 +175,7 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
     if(ok)p.highest=Math.max(p.highest,a.tier)
     const exposure=Number(a.tier>=4)+Number(a.tier>=6)+(alarm?2:0)+Number(id===2&&alarm)
     p.pull=minmax(p.pull+exposure-relief,0,12)
-    const fatigue=1+Number(a.tier>3)+Number(hard)+Number(id===18)-Number(peak(s,'inn',2)&&a.tier<5)
+    const fatigue=1+Number(a.tier>3)+Number(hard)+Number(id===18||id===25)-Number(peak(s,'inn',2)&&a.tier<5)
     p.fatigue=Math.min(8,p.fatigue+fatigue)
     p.condition=Math.max(0,p.condition-1-Number(rough||hard&&a.tier>4))
     if(!returning)continue
