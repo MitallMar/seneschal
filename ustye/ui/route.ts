@@ -1,3 +1,5 @@
+import { air } from './cavern'
+import { climateBars, shiftNote } from './atlasbook'
 import { cargo, other, keyChange } from './cargo'
 import { searchLight } from '../sim/homes'
 import { reminderOnMap } from './vows'
@@ -66,7 +68,7 @@ export function chancePanel(v:Preview,why:string,compact=false){
       ${metric('Пропажа',pct(v.risk),'Доля выходов, после которых нужен поиск. Входит в риск травмы.',v.risk?'negative':'')}
       ${metric('Добыча',v.worst===v.best?v.best:v.worst+'–'+v.best,'Стоимость до утайки и доводки. 4% в план, 6% в кассу.')}
     </div>`}
-    ${strainNote(v)}
+    ${strainNote(v)}${shiftNote(v,why)}
     ${split('<small>'+(v.stop?'До случайных помех':'¹ Травма или пропажа')+'</small>',small('open:'+why,'Расчёт исходов '+I('arrow',14)),'forecast-link')}
     </div>`
 }
@@ -96,9 +98,10 @@ function mapImage(g?:Team){
     if(d.id===7&&p===5)path='M15 80C34 93 71 91 82 80'
     return `<path class="${!known?'unseen':blocked?'shut':near?'near':'known'}" d="${path}"/>`
   })).join('')
-  return `<div class="dungeon"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+  return `<div class="dungeon">${air()}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
     ${atlas.map(a=>mapLabel(a.id)).join('')}
     <div class="ribbon">${I('wave',16)} ${tideText[s.weather]}</div>
+    ${B('open:layers.'+ui.route,I('book',16)+' Сверка листов','layer-btn','Сопоставить прежние сведения с последней картой')}
     ${IB('open:atlas','info','Как читать карту','map-info')}</div>`
 }
 function mapStrip(){
@@ -239,6 +242,7 @@ export function place(id:number){
     `${vignette(id,'vista')}<p>${a.text}</p>
     ${aside('<b>'+v.name+'</b> · '+(bonus(v.mod)||'без прибавок к сложности')+'<br>'+v.detail,'teal','wave')}
     <div class="metrics tight">${metric('Запас',[40,60,80,100][p.richness]+'%') }${metric('Выходов',p.runs)}${metric('Сдвигов',p.shifted)}${metric('Отчётов',p.reports)}</div>
+    ${s.t?small('open:layers.'+id,I('book',14)+' Сверка листов · как менялся участок'):''}
     ${priorAt(id)}
     ${sub(news(s,p),chip(p.permanent?'Чернила':'Уголь',p.permanent?'ok':''))}
     ${note(p.seen<0?'Устный рассказ, пока без точных меток.':'Последняя сверка · '+d10(p.seen)+' · '+p.witness)}
@@ -274,6 +278,7 @@ export function odds(id:string){
     ${split('Готовность '+three(j.forecast),'Нужно '+three(climates?j.need:demandAt(j,k)))}
     ${note(names(s,j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
+    ${climateBars(v)}
     ${cargo(j.quote)}
     ${artHint(j)}${roadWarnings(j)}${strainNote(v,true)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
@@ -294,7 +299,7 @@ export function tale(index:number){
   const x=s.tales[index],v=x.result,a=v.danger,g=team(s,x.team)
   return modal(words([d10(x.turn),g.name,modes[x.order].name]),siteName(x.route),
     `<div class="tale-panel">
-      <div>${vignette(x.route)}
+      <div>${vignette(x.route,'narrow',v.climate)}
         <div class="tale-intro"><div class="troop">${x.people.map(id=>B('open:hero.'+id,face(id,42),'round',s.names[id])).join('')}</div>
       ${chip(risks[v.kind],['wound','lost'].includes(v.kind)?'risk':'ok')}</div></div><div>
     ${x.swap?aside('<b>Сдвиг в пути</b> · '+x.swap,'warn','wave'):''}
@@ -305,6 +310,7 @@ export function tale(index:number){
     </div></div>
     <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
     ${cargo(x.quote,x)}
+    ${small('open:layers.'+x.route+'.'+x.begun,I('map',14)+' Сравнить лист при выходе с последним')}
     ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
     ${v.wagons?note('К сигналу с вышки подошли подводы. Принято на '+v.wagons+' больше.'):''}
     ${artifact(x)}

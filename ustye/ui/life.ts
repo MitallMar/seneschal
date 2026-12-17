@@ -1,4 +1,5 @@
 import type { State } from '../sim/types'
+import { caveStream } from './cavern'
 import { lineUp } from '../sim/travel'
 
 type Pen=CanvasRenderingContext2D
@@ -245,10 +246,10 @@ function draw(t:number){
 export function attachLife(){
   cancelAnimationFrame(frame)
   const open=document.querySelector('dialog[open]')
-  const el=(open||document).querySelector<HTMLCanvasElement>('.painting .life')||undefined
+  const el=(open||document).querySelector<HTMLCanvasElement>('.painting .life,.weather-surface')||undefined
   if(el!==canvas){
     canvas=el
-    paint=canvas?stream(canvas):undefined
+    paint=canvas?canvas.classList.contains('weather-surface')?caveStream(canvas):stream(canvas):undefined
     last=0
   }
   if(canvas&&paint&&!limited.matches&&!document.hidden)frame=requestAnimationFrame(draw)

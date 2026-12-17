@@ -24,6 +24,7 @@ import { openStory } from '../sim/scenarios'
 import { actionName } from './action'
 import { city } from './city'
 import type { Address } from '../sim/types'
+import { layers } from './atlasbook'
 import { erla } from './erla'
 import { outcome } from './result'
 import { house, houses } from './homes'
@@ -88,6 +89,7 @@ function overlay(key:string){
   case 'land':return panorama(n)
   case 'dvor':return dvor()
   case 'erla':return erla(n)
+  case 'layers':return layers(n,Number(arg))
   case 'inbox':return inbox()
   case 'gate':return gate()
   case 'invite':return invitations()

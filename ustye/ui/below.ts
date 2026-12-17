@@ -3,6 +3,7 @@ import { levels, modes, risks, turns } from '../sim/data'
 import { shortDate, team } from '../sim/core'
 import { atlas, siteName, waitTime } from '../sim/maze'
 import { echoRule, traceAt, traceLabel, traceRule, trailNotes } from '../sim/traces'
+import { localAir } from './cavern'
 import { s } from './state'
 import { B, I, aside, bonus, chip, modal, more, note, small, split, sub } from './common'
 
@@ -11,8 +12,8 @@ export function frame(id:number){
   const ratio=upper?1.7778:n<2?1.452:1.248
   return `<span class="frame" style="aspect-ratio:${ratio};background-image:var(--a-${upper?'upper':'lower'});background-position:${n%2?99:1}% ${n<2?1:99}%"></span>`
 }
-export function vignette(id:number,mode='narrow'){
-  return B('open:view.'+id,frame(id)+'<em>'+I('window',16)+'</em>','vignette '+mode,'Рассмотреть участок','aria-label="Рассмотреть · '+atlas[id].name+'"')
+export function vignette(id:number,mode='narrow',condition=s.routes[id].weather){
+  return B('open:view.'+id,frame(id)+localAir(condition,id)+'<em>'+I('window',16)+'</em>','vignette '+mode,'Рассмотреть участок','aria-label="Рассмотреть · '+atlas[id].name+'"')
 }
 export function fullView(id:number){
   const a=atlas[id]

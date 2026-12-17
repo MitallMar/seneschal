@@ -655,6 +655,52 @@ async function erla({page,click,autosave,state,capture}){
   assert.match(await book.innerText(),/в живых · Радко/)
   assert.equal((await state()).t,0)
 }
+async function layers({page,click,autosave,capture}){
+  await click('open:shorts','short:1','plan:0')
+  const first=await autosave()
+  const overlay=page.locator('.dungeon canvas.weather-surface')
+  const picture=()=>overlay.evaluate(el=>{
+    const d=el.getContext('2d').getImageData(0,0,el.width,el.height).data
+    let x=0
+    for(let i=3;i<d.length;i+=40)x+=d[i]
+    return x
+  })
+  const before=await picture()
+  await page.waitForTimeout(360)
+  assert.ok(before>120)
+  assert.notEqual(await picture(),before)
+  assert.match(await page.locator('.shift-note').first().innerText(),/от 60% до 80%/)
+  const pane=page.locator('dialog')
+  await capture('door-atlas')
+  await click('open:layers.7')
+  assert.match(await pane.innerText(),/Погасли светочи/)
+  assert.match(await pane.innerText(),/Холодный горн · закрыт/)
+  assert.equal(await pane.locator('[data-a="replace:layers.7.3"]').count(),0)
+  assert.equal(await pane.locator('canvas').getAttribute('data-sky'),'night')
+  await capture('compare-charts')
+  await click('replace:layers.7.6')
+  assert.equal(await pane.locator('canvas').getAttribute('data-sky'),'rise')
+  await page.setViewportSize({width:375,height:812})
+  await capture('small-chart')
+  await click('replace:layers.7.4')
+  assert.match(await pane.innerText(),/Серебряное дно/)
+  await page.setViewportSize({width:1366,height:768})
+  await click('dismiss','open:odds.try')
+  assert.equal(await pane.locator('.weather-line:not(.excluded)').count(),5)
+  assert.equal(await pane.locator('.weather-line.excluded').count(),1)
+  await capture('conditionals')
+  await click('dismiss','open:menu','motion','dismiss')
+  const still=await picture()
+  await page.waitForTimeout(290)
+  assert.equal(await picture(),still)
+  await click('open:menu','motion','dismiss')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.waitForTimeout(150)
+  const still2=await picture()
+  await page.waitForTimeout(160)
+  assert.equal(await picture(),still2)
+  assert.deepEqual(await autosave(),first)
+}
 async function twoWindows({context,page,start,click,state,autosave,capture}){
   await start()
   const b=await context.newPage()
@@ -718,6 +764,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
