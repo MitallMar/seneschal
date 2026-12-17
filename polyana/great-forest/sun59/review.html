@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Великий Лес · Солнце и первое кольцо</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1480px;padding:24px clamp(14px,3vw,60px);background:#101915;color:#f8f6ea;font:16px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+small{color:#c4cfb5;letter-spacing:1.5px}h1{font-size:clamp(24px,3vw,39px);line-height:1.2;margin:5px 0}h2{font-size:19px;margin:6px 0}
+p{color:#cbd2c8;margin:10px 0}a,button,select{background:#1c2a23;color:inherit;padding:8px 11px;font:inherit;border:1px solid #536359;border-radius:8px;text-decoration:none;cursor:pointer}
+a:hover,button:hover{border-color:#dbe5b0}button[aria-pressed=true]{background:#e8eab9;color:#142118;border-color:#e8eab9}
+nav{justify-content:flex-start;gap:6px}#tools{margin:18px 0 12px}
+main{display:grid;grid-template-columns: minmax(0,2fr) minmax(300px,1fr);gap:22px;align-items:start}
+#stage{aspect-ratio:2046/1280;position:relative;margin:10px 0 0;background:#0d110f;overflow:hidden;border-radius:10px}
+img{position:absolute;inset:0;width:100%;height:100%}#comp{clip-path:inset(0 0 0 50%)}
+#bar{position:absolute;inset:0 0 0 50%;border-left:2px solid #faf5cabb}
+#stage span{position:absolute;top:8px;left:8px;background:#0c170fda;padding:5px 9px;border-radius:6px;font-size:14px}
+#stage span:last-of-type{left:auto;right:8px}input{width:100%;accent-color:#e9df94;cursor:ew-resize}
+aside{background:#19251f;border-radius:12px;padding:14px}canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation}
+#count,#pick{color:#ffdc91}#pick{min-height:44px;font-size:14px}#delta{font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;font-size:15px;padding:8px;border-bottom:1px solid #39483e}
+th:first-child,td:first-child{text-align:left}th{color:#cad9b6;font-weight:500}tr.now{background:#2c3b2e}
+footer{padding:10px 0 20px;font-size:14px;color:#cad2c8}.scroll{overflow-x:auto}#mapnote{font-size:14px}
+@media(max-width:940px){main{grid-template-columns:1fr}aside{max-width:500px;margin:auto}body{font-size:14px}button,a,select{padding:6px 8px}td,th{font-size:13px}}
+</style>
+<header><div><small>ВЕЛИКИЙ ЛЕС　 /　 ПОЛЯНА　 ·　 17.12.2026</small><h1>Солнце и первое кольцо</h1></div>
+<nav><a href="Compare.mp4">▶ Проезд у травы</a><a href="trees.csv">Таблица деревьев</a></nav></header>
+<p>Во всех пробах сохранили расстановку леса. Меняли, какие деревья первого кольца могут отбрасывать тени. Высота солнца 9°, азимут лучей в координатах карты 110°.</p>
+<div id="tools" class="row"><label>Проба　<select id="trial"></select></label><span id="count"></span></div>
+<main><section><div class="row"><nav id="views"><button>Стоянка</button><button>У травы</button><button>Берег</button><button>Возврат</button></nav>
+<select id="moment" aria-label="Момент проезда"><option>До движения</option><option>После движения</option><option>Ещё 8 кадров</option></select></div>
+<div id="stage"><img id="base" alt="Исходный лес"><img id="comp" alt="Выбранная проба"><div id="bar"></div><span>Исходный</span><span id="badge">Проба</span></div>
+<input type="range" id="split" min="0" max="100" value="50" aria-label="Граница сравнения">
+<div class="row"><a id="openA" target="_blank">Исходник ↗</a><a id="openB" target="_blank">Проба ↗</a></div>
+<p id="delta"></p><h2>Время на выбранном участке, мс</h2>
+<div class="scroll"><table><thead><tr><th>Вариант</th><th>GPU</th><th>Тени</th><th>Кадр</th><th>GPU p95</th></tr></thead><tbody id="stats"></tbody></table></div>
+</section>
+<aside><h2>Вид сверху　·　радиус 150 м</h2><canvas id="map" width="840" height="840" aria-label="Карта деревьев"></canvas>
+<p id="mapnote">Жёлтые точки отбрасывают тени в выбранной пробе. Серые деревья видны без теней. Нажмите на дерево, чтобы посмотреть расчётную длину тени.</p>
+<div id="pick"></div><p id="method"></p></aside></main>
+<footer><p>Слева второй исходный запуск. Повторы исходника показывают разброс времени и яркости при неизменных параметрах. В таблице медианы по 96 кадрам Play, 2046 × 1280. Построение теней входит во время GPU. Запись ролика исключена.</p>
+<p>Карта показывает консервативный расчёт по габаритам кроны до отметки −3 м и запасу на солнечный диск. Светлая линия показывает возможное направление и длину тени. Фактическое затенение зависит от просветов в ветках, других деревьев и рельефа. Область привязана к центру карты.</p></footer>
+<script src="data.js"></script><script>
+const el=id=>document.getElementById(id), buttons=Array.from(document.querySelectorAll('#views button'))
+const modes={
+ MovieArc:['75 м и сектор у травы',15,75,'Сохранены тени для зоны 75 м и дальнего плана в направлении камеры у травы.'],
+ Near:['Зона 40 м',12,40,'Габариты деревьев и световой луч проверены для круга 40 м. Смотрите дальние кроны на просвет.'],
+ Wide:['Зона 75 м',13,75,'Увеличенная зона охватывает больше получателей теней.'],
+ Views:['Зона 40 м и четыре вида',14,40,'Включены также возможные тени вдоль четырёх направлений маршрута.'],
+ NoRing:['Без теней кольца',-1,0,'Диагностика предельного эффекта. Все деревья остаются видимыми.'],
+ Base:['Исходник · первый запуск',-2,0,'Те же параметры в другом запуске игры.'],
+ MovieRef:['Исходник · третий запуск',-2,0,'Ещё один повтор без изменения теней.'],
+ Again:['Исходник · второй запуск',-2,0,'Этот кадр всегда слева.']}
+const runs=data.runs,trees=data.trees,fmt=x=>x.toFixed(2).replace('.',',')
+let view=1,pick=trees.find(t=>t[12]&&Math.hypot(t[2],t[3])>130)
+const scale=2.52,coord=t=>[420+t[2]*scale,420-t[3]*scale]
+function map(key){
+ const ctx=el('map').getContext('2d'),[title,k,r,method]=modes[key],keep=t=>k===-2||Boolean(t[k])
+ const dot=(x,y,n,col,fill)=>{ctx.beginPath();ctx.arc(x,y,n,0,Math.PI*2);if(fill){ctx.fillStyle=col;ctx.fill()}else{ctx.strokeStyle=col;ctx.stroke()}}
+ ctx.clearRect(0,0,840,840);ctx.lineWidth=2
+ for(let r0 of [50,100,150])dot(420,420,r0*scale,'#4c6052')
+ if(r){dot(420,420,r*scale,'#35554275',true);dot(420,420,r*scale,'#97c3ac')}
+ for(let t of trees)dot(...coord(t),keep(t)?4:3.3,keep(t)?'#f2c56e':'#788780',true)
+ const [x,y]=coord(pick),dx=data.dir[0],dy=data.dir[1],len=pick[9]*scale/Math.hypot(dx,dy)
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+len*dx,y-len*dy);ctx.strokeStyle='#fffbda';ctx.lineWidth=4;ctx.stroke()
+ dot(x,y,11,'#ffffff');dot(420,420,7,'#ffffff',true)
+ ctx.fillStyle='#efeeda';ctx.font='25px Segoe UI';ctx.fillText('+Y ↑',12,34);ctx.fillText('+X →',752,826)
+ el('count').textContent=trees.filter(keep).length.toLocaleString('ru')+' из 1 226 деревьев с тенями'
+ el('method').textContent=method
+ el('pick').textContent=(pick[0].includes('Spruce')?'Ель':'Сосна')+' '+pick[0].slice(-1)+' № '+pick[1]+' · '+(keep(pick)?'с тенью':'без тени')+' · '+fmt(Math.hypot(pick[2],pick[3]))+' м от центра · расчётная длина до '+fmt(pick[9])+' м'
+}
+function show(){
+ const key=el('trial').value,n=el('moment').selectedIndex
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)))
+ const a=runs.Again[view].shots[n],b=runs[key][view].shots[n]
+ el('base').src=el('openA').href=a[0];el('comp').src=el('openB').href=b[0]
+ el('badge').textContent=modes[key][0]
+ el('delta').textContent='Разница яркости более 15 из 255 у '+fmt(b[2])+'% пикселей. Ползунок меняет границу сравнения.'
+ el('stats').innerHTML=Object.keys(modes).filter(k=>runs[k]).map(k=>{
+ const r=runs[k][view]
+ return '<tr class="'+(k===key?'now':'')+'"><td>'+modes[k][0]+'</td>'+[r.gpu,r.shadow,r.frame,r.p95].map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>'
+ }).join('')
+ map(key)
+}
+for(const k of Object.keys(modes))if(runs[k])el('trial').add(new Option(modes[k][0],k))
+el('map').onclick=e=>{
+ const b=el('map').getBoundingClientRect(),x=(e.clientX-b.left)*840/b.width,y=(e.clientY-b.top)*840/b.height
+ const dist=t=>Math.hypot(coord(t)[0]-x,coord(t)[1]-y)
+ pick=trees.reduce((p,t)=>dist(t)<dist(p)?t:p);map(el('trial').value)
+}
+buttons.forEach((b,i)=>b.onclick=()=>{view=i;show()})
+el('moment').onchange=el('trial').onchange=show
+el('split').oninput=()=>{let x=el('split').value+'%';el('bar').style.left=x;el('comp').style.clipPath='inset(0 0 0 '+x+')'}
+show()
+</script></html>
