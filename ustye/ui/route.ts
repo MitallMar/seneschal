@@ -9,6 +9,7 @@ import { artHint } from './training'
 import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
 import { rescuePower } from '../sim/travel'
+import { artifact, messenger } from './finds'
 import { planLink } from './routes'
 import { s, ui, selected } from './state'
 import { B, C, I, IB, aside, bar, bonus, chip, cost, empty, expected, face, h, item, metric,
@@ -125,7 +126,7 @@ export function aidChoices(g:Team){
   const j=g.active
   if(!j)return ''
   const shift=s.routes[j.route].weather!==j.savedWeather
-  return `${shift?aside('<b>Пока они были внизу</b><br>'+weather[j.savedWeather].name+' → '+s.routes[j.route].sign+'. '+weather[s.routes[j.route].weather].detail,'warn','wave'):''}
+  return `${messenger(g)}${shift?aside('<b>Пока они были внизу</b><br>'+weather[j.savedWeather].name+' → '+s.routes[j.route].sign+'. '+weather[s.routes[j.route].weather].detail,'warn','wave'):''}
   ${!j.aid&&bellFree(s)?aside('С вышки видно подход. Первый гонец бесплатен, без личной встречи.','teal','flag'):''}
   ${!j.aid?B('open:fit.'+g.id,I('target',16)+' Сравнить помощь','btn soft full'):''}
   ${j.aid?aside('Помощь уже в пути. Результат включён в расчёт.','teal','check'):
@@ -296,6 +297,8 @@ export function tale(index:number){
     </div></div>
     <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
     ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
+    ${v.wagons?note('К сигналу с вышки подошли подводы. Принято на '+v.wagons+' больше.'):''}
+    ${artifact(x)}
     ${pocketNotes(x)}
     ${x.reasons.length?showReasons(index):''}
     <div class="math-list">

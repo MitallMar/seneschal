@@ -156,7 +156,11 @@ function reputation(){
     ].map(([k,v])=>split('<b>'+k+'</b>',v,'fact')).join('')}</div>`
 }
 const goEntry=(a:string)=>{
-  const [k,v]=a.split('.')
+  const [k,v,t]=a.split('.')
+  if(k==='finding'){
+    const n=s.tales.findIndex(x=>x.team===Number(v)&&x.turn===Number(t))
+    return n<0?'open:finding.'+v:'open:tale.'+n
+  }
   if(k==='team'&&team(s,Number(v))?.gone)return 'open:people'
   if(k==='team')return 'team:'+v
   if(k==='maze')return 'inspect:'+v

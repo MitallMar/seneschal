@@ -24,8 +24,8 @@ export const plots:Record<Plot,Survey>={
     why:'По ударам колокола смену хода слышно раньше, чем об этом узнают у входа.',
     materials:'за удачный выход на IV после разметки. Поход на V или VI в случае успеха считается за два.',
     practice:'+1 за возвращение с IV и глубже, +2 за помощь гонца или оплаченный поиск.',
-    effect:['До дальнего выхода виден предстоящий сдвиг. Поиск +2. Первый гонец каждой декады бесплатен, без встречи.',
-      'Бесплатный запасной ход для своих и договорных отрядов.',
+    effect:['Заранее виден сдвиг. Поиск +2. Первый гонец бесплатен, без встречи. При чистом успехе с IV и глубже подводы увезут на 100 больше.',
+      'Бесплатный запасной ход для своих и договорных отрядов. Подводы увезут на 150 больше.',
       'Дозорные выставили перила. Вынос +1 на IV и глубже.'],
     home:'Когда в Устье ударили в первый раз, с другого берега ответили ложкой по котелку. Теперь даже в темноте слышно, сколько человек ждать к ужину.'},
   street:{title:'Три избы за баней',price:96,
@@ -43,6 +43,7 @@ export const savings=8
 export const maxParts=5
 export const landGrade=(xp:number)=>xp<3?1:xp<7?2:3
 export const landRank=(s:State,k:Plot)=>s.deed?.plot===k&&s.deed.opening>=0?landGrade(s.deed.xp):0
+export const wagonValue=(s:State,route:number)=>route<4?0:[0,100,150,150][landRank(s,'tower')]
 export const openAny=(s:State)=>!!s.deed&&s.deed.opening>=0
 export const bellFree=(s:State)=>!!landRank(s,'tower')&&!did(s,'firstBell')
 export function gathered(s:State,k:Plot){

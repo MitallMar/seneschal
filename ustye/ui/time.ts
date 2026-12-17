@@ -1,3 +1,4 @@
+import { messenger } from './finds'
 import { bidNotice } from './rival'
 import { plots } from '../sim/plots'
 import { fateOfStreet, landReminder } from './plot'
@@ -73,7 +74,8 @@ export function actionName(state:State,cmd:string){
   case 'via':return group+' · смена подхода'
   case 'backup':return group+' · запасной путь'
   case 'sign':return 'Договор · '+group
-  case 'signal':case 'rescue':return 'Помощь · '+group
+  case 'signal':return (Number(b)>=4?'Ответ гонцу · ':'Помощь · ')+group
+  case 'rescue':return 'Помощь · '+group
   case 'survey':return 'Сверка · '+siteName(Number(a))
   case 'weight':return 'Весы · '+policies[a as State['policy']].name
   case 'agree':return 'Подряд · '+requests.find(x=>x.id===a)?.title
@@ -129,6 +131,7 @@ export function review(){
       return B('team:'+g.id,`${face(g.lead,44)}<div class="grow"><b>${g.name} · ${expected(g)}</b><small>${extra}</small></div>
         ${v.risk||v.stop||g.missing?I('caution',18):I('chevron',16)}`,'rowbtn'+(v.stop||v.risk||g.missing?' urgent':''))
     }).join('')||aside('Некому выходить. '+small('open:gate','Собрать отряд'),'warn','caution')}
+    ${routes.map(r=>messenger(r.g,true)).join('')}
     ${bidNotice(true)}${landReminder()}${mayLeave()}
     ${letters.length?sub('Без ответа случится следующее')+
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>

@@ -48,7 +48,7 @@ function goodCard(k:Good,g?:Team){
     <div class="row">${item(k,66)}<div class="grow"><h4>${p.n}</h4>
     <div class="row wraps">${rnk(x.quality)} <b>${bonus(value)}</b> <small>${x.max} вых.</small></div>
     ${small('open:site.'+x.site,x.home?place.n+' · '+vacancy(s,x.site)+' своб.':'Привоз · открыть местную '+(x.site==='lab'?'лавку':'портняжную'))}</div></div>
-    ${note(p.detail)}${x.quality>=3?aside(edge(k,x.quality),'teal','spark'):''}
+    ${x.lesson?chip(x.lesson,'ok'):''}${note(p.detail)}${x.quality>=3?aside(edge(k,x.quality),'teal','spark'):''}
     <div class="row wrap-actions">
       ${user?C('buy.'+k+'.'+user.id,'Отряду '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
       ${C('buy.'+k+'.store','На склад '+cost(x.price),'btn soft sm grow','Купить в кладовую',x.reason)}

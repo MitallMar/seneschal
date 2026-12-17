@@ -26,6 +26,7 @@ export function explain(s:State,j:Journey,result:Trial){
     const reason=compare(result,alt,entry.why,totalWith(entry.add,boost))
     if(reason)out.push(reason)
   }
+  if(result.wagons)out.push({factor:'Подводы по сигналу дозора',add:[0,0,0],kind:result.kind,amount:result.harvest-result.wagons,benefit:result.wagons})
   if(j.art){
     const alt=trial(s,{...j,art:undefined},result.danger,result.climate)
     const boost=result.boosts.find(b=>b.tactic)

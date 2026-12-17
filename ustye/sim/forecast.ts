@@ -2,7 +2,8 @@ import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, 
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
-import { landRank } from './plots'
+import { findOption } from './finds'
+import { landRank, wagonValue } from './plots'
 import { atlas, drawWeather, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
 import { threadLines } from './links'
 import { addLoad, method, protect } from './crews'
@@ -188,9 +189,11 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
   if(harvest<=0&&kind==='safe')kind='empty'
   const salvage=kind==='safe'||kind==='touch'?recovered(j):0
   const extraLoad=kind==='safe'?addLoad(j):0
-  harvest+=salvage+extraLoad
+  const recovery=kind==='safe'||kind==='touch'?findOption(j)?.cargo||0:0
+  const wagons=kind==='safe'?wagonValue(s,j.route):0
+  harvest+=salvage+extraLoad+recovery+wagons
   const trainee=j.members.reduce((a,id)=>a<0||person(s,a).level>person(s,id).level?id:a,-1)
-  return {boosts,salvage,extraLoad,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
+  return {boosts,salvage,extraLoad,recovery,wagons,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
 }
 export const completed = (o:Trial)=>['safe','touch'].includes(o.kind)
 export const harmful = (o:Trial)=>['lost','wound'].includes(o.kind)

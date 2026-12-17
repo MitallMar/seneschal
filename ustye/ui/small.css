@@ -519,3 +519,17 @@
   .journey-row span{overflow-wrap:anywhere}
   .route-totals{font-size:12px;padding-inline:7px}
 }
+
+@media(max-width:725px){
+  .watch-grid{grid-template-columns:1fr}
+  .watch-intro{gap:12px}
+  .watch-intro p{font-size:1.02em}
+  .watch-choice{padding:10px}
+}
+@media(max-width:540px){
+  .watch-intro{display:block}
+  .watch-intro .watch-art{max-width:320px;margin:0 auto 10px}
+  .watch-intro .face{--sz:28px!important}
+  .watch-mail .thumb{width:56px}
+  .watch-score{font-size:12px;padding:7px}
+}

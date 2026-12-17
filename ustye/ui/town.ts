@@ -1,3 +1,5 @@
+import { knowHow, technique } from '../sim/finds'
+import { messenger } from './finds'
 import { bidNotice } from './rival'
 import { builtPlot, landMessage, sitePin } from './plot'
 import { invested } from './locals'
@@ -101,7 +103,8 @@ function newsBoard(){
   const alerts=[] as string[]
   for(const g of crews(s)){
     if(g.missing)alerts.push(call('team:'+g.id,'aid','Не вернулись · '+g.name,'Решите вопрос с поиском сегодня',true))
-    if(g.active&&g.active.savedWeather!==s.routes[g.route].weather)
+    if(g.active?.find&&!g.active.aid)alerts.push(messenger(g,true))
+    else if(g.active&&g.active.savedWeather!==s.routes[g.route].weather)
       alerts.push(call('plan:'+g.id,'caution','Сдвиг · '+g.name,g.active.aid?'Гонец отправлен':'Можно послать помощь к выходу',!g.active.aid))
   }
   if(bidNotice())alerts.push(bidNotice())
@@ -136,7 +139,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
-    bidNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
+    crews(s).map(g=>messenger(g,true)).join('')+bidNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',folk(p.id).n,options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
@@ -211,6 +214,7 @@ export function site(id:Site){
       <p>${p.detail}</p>${w.level?xpWorkLine(w)+note('Помощники · '+pay.cost+' мон. за декаду.'+(pay.relief?' Ещё '+pay.relief+' платят вкладчики.':w.level<3?' На III ступени потребуется 2 мон.':'')):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
     ${w.level?`<div class="metrics tight">${metric('Работ',w.jobs)}${metric('Обслужили',w.served)}${metric('Касса хозяев',w.earned,'Сумма учтённых поступлений за услуги. Выручка принадлежит хозяевам.')}</div>`:''}
     ${aside('<b>Что даёт опыт</b><br>'+p.practice,'teal','xp')}
+    ${technique(s,id)?aside('<b>'+technique(s,id)+'</b><br>'+(w.level?knowHow:'Образец ждёт открытия заведения. '+knowHow),'teal','spark'):''}
     ${invested(id)}
     ${needs.length?note('Ждут улучшения · '+needs.map(p=>small('open:hero.'+p.id,folk(p.id).n)).join(', ')):''}
     ${w.level&&isMaker(id)?shopAction(id):''}

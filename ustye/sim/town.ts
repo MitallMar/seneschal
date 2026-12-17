@@ -1,5 +1,6 @@
 import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
 import { folk, levels, parts } from './data'
+import { finds, technique, craftLesson } from './finds'
 import { landRank, openAny, usePlot } from './plots'
 import { places, qualityName, sites, wares, xpWork } from './shops'
 import { book, cash, crews, did, effect, gear, has, idle, lit, meeting, merit, minmax, onBooks, party,
@@ -80,6 +81,8 @@ export function build(s:State,id:Site,grant=0,personal=true){
   w.began=s.t
   w.promoted=s.t
   if(peak(s,'homes'))work(s,id,4,0,0)
+  const received=s.tales.filter(x=>x.found?.success&&x.found.reply===5&&finds[x.found.find].workshop===id).length
+  if(received)work(s,id,craftLesson*received,0,0)
   if(id==='lab'&&has(s,'request0')==='moss'&&has(s,'paid0')==='win')work(s,id,5,0,0)
   rep(s,'locals',4)
   merit(s,3)
@@ -109,11 +112,12 @@ export function specialize(s:State,id:Site,which:Choice){
 export function supply(s:State,g:Good){
   const site=parts[g],home=lit(s,site)>0
   const w=wares[g]
-  const quality=home?lit(s,site)+Number(spec(s,site,w.branch)):1
-  const max=home?w.max+Math.floor((quality-1)/2)+(s.master.craft>=3?1:0)+(peak(s,site)?site==='lab'?1:2:0):Math.max(1,w.max-1)
+  const lesson=home?technique(s,site):''
+  const quality=home?Math.min(6,lit(s,site)+Number(spec(s,site,w.branch))+Number(!!lesson)):1
+  const max=home?w.max+Number(!!lesson)+Math.floor((quality-1)/2)+(s.master.craft>=3?1:0)+(peak(s,site)?site==='lab'?1:2:0):Math.max(1,w.max-1)
   const price=home?w.base+Math.max(0,quality-2):w.base+5
   const reason=home?vacancy(s,site)<=0?'Больше заказов до следующей декады не примут.':'':did(s,'cart')?'Подвода с переправы уже занята.':''
-  return {site,home,quality,max,price,reason}
+  return {site,home,quality,max,price,reason,lesson}
 }
 export const bonusFor = (x:{quality:number;good:Good})=>
   wares[x.good].mod.map(v=>v*(1+Math.floor(x.quality/2))) as Three
@@ -151,7 +155,7 @@ export function buy(s:State,good:Good,owner:number|null){
     requireThat(!issue,issue)
   }
   spend(s,a.price,'kit',wares[good].n)
-  const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n:'Привоз с переправы')
+  const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n+(a.lesson?' · '+a.lesson:''):'Привоз с переправы')
   if(a.home){
     s.street[a.site].used++
     work(s,a.site,3+(s.master.craft>=2?1:0),a.price)

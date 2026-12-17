@@ -263,7 +263,20 @@ async function season({start,click,state,page,capture,autosave}){
       case 'loan':case 'repay':case 'weight':await click('go:money',d);break
       case 'signal':case 'rescue':
         await click('go:maze','pick:'+a)
-        if(turn===7)await capture('changing-depth')
+        if([5,7].includes(turn)){
+          const before=await state()
+          await click('open:finding.'+a)
+          await capture(turn===5?'lamp-message':'island-message')
+          if(turn===5){
+            await click('do:signal.'+a+'.5','dismiss')
+            assert.equal((await state()).teams[+a].active.aid,6)
+            await page.keyboard.press('KeyZ')
+            assert.deepEqual(await state(),before)
+          }else{
+            await click('close')
+            await capture('changing-depth')
+          }
+        }
         await click(d)
         break
       case 'order':{

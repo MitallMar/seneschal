@@ -16,6 +16,7 @@ import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
 import { neighbors } from './locals'
+import { finding } from './finds'
 import { destinationPage } from './routes'
 import { scaleSheet } from './receipts'
 import { fitPerson, rosterChoice } from './fitting'
@@ -65,6 +66,7 @@ function overlay(key:string){
   case 'inbox':return inbox()
   case 'gate':return gate()
   case 'invite':return invitations()
+  case 'finding':return finding(n)
   case 'roster':return fitPerson(key.slice(7))
   case 'rival':return otherYard()
   case 'plot':return landOffice()

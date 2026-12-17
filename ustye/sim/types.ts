@@ -165,7 +165,15 @@ export interface Echo {
   move:'cross'|'repeat'|'answer'
   card:Danger
 }
+export type Discovery='steel'|'silver'|'lamp'|'islet'
+export interface Resolution {
+  find:Discovery
+  reply:4|5
+  success:boolean
+  text:string
+}
 export interface Journey {
+  find?:Discovery
   art?: Maneuver
   trails: Trace[]
   echo?:Echo
@@ -219,6 +227,8 @@ export interface Trial {
   gain: number
   salvage: number
   extraLoad: number
+  recovery?:number
+  wagons?:number
 }
 export interface Preview {
   job: Journey
@@ -242,6 +252,8 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  find?:Discovery
+  found?:Resolution
   art?: Maneuver
   lead:number
   via:number

@@ -7,6 +7,7 @@ import { openPlot, visitSurveyor } from './plots'
 import { arrive, morale, riverParty } from './people'
 import { remake } from './maze'
 import { freePlans } from './forecast'
+import { onWatch } from './finds'
 import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
 import { settleIn } from './settlers'
@@ -113,6 +114,7 @@ export function close(s:State){
     book(s,'money','note','Весы вернулись к обычной записи','На прежние условия нет свободного серебра.','money')
   }
   remake(s)
+  onWatch(s)
   lateNews(s)
   visitSurveyor(s)
   if(openPlot(s)==='street')riverParty(s)

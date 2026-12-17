@@ -10,24 +10,32 @@ import { landRank, bellFree } from './plots'
 import { teamwork } from './links'
 import { improveCrew, lesson } from './crews'
 import { leaveTrace } from './traces'
+import { craftLesson, delivered, ferryman, finds } from './finds'
 import { explain } from './reasons'
 import { batch, itemName, work } from './town'
 
 export function signal(s:State,g:Team,index:number){
   const j=g?.active
   requireThat(j&&j.due===s.t,'Помощь можно послать к выходу дальней группы.')
-  requireThat([0,1,2,3].includes(index)&&!j.aid,'Гонец может доставить одну вещь.')
+  const special=j.find&&index>=4?finds[j.find].offers[index-4]:undefined
+  requireThat(([0,1,2,3].includes(index)||special)&&!j.aid,'На обратном пути можно послать только одного гонца.')
+  const prior=special&&g.type!=='house'?preview(s,g):null
   if(bellFree(s))stamp(s,'firstBell')
   else {
     meeting(s)
-    spend(s,index===3?10:6,'help','Навстречу · '+g.name)
+    spend(s,special?.price??(index===3?10:6),'help','Навстречу · '+g.name)
   }
   s.stamps['aids'+s.t]=(s.stamps['aids'+s.t]||0)+1
-  const value=direction(index,index===2&&s.master.ink>=3?4:2)
-  const action=['Лист обхода','Новая печать','Вторая верёвка','Чистильщики у развилки'][index]
+  const value=special?.change||direction(index,index===2&&s.master.ink>=3?4:2)
+  const action=special?.label||['Лист обхода','Новая печать','Вторая верёвка','Чистильщики у развилки'][index]
   j.aid=index+1
   j.forecast=add3(j.forecast,value)
   j.bonus.push({why:action,add:value,aid:true})
+  if(prior){
+    const changed=preview(s,g)
+    if(g.type==='free')requireThat(changed.injured<=prior.injured&&changed.risk<=prior.risk,'Вольные не станут повышать риск травмы или пропажи ради просьбы двора.')
+    else requireThat(changed.risk<=Math.max(prior.risk,10)&&changed.injured<=Math.max(prior.injured,20),'По договору могут принять риск травмы до 20%, пропажи до 10%.')
+  }
   work(s,'office',2)
   merit(s,1)
   book(s,'road','up','Помощь доставят на обратном пути',g.name+' · '+action+'.',teamLink(g))
@@ -39,7 +47,7 @@ export function rescuePower(s:State,g:Team){
   const need=4+a.tier+pressure(s).loss
   const helper=person(s,2),squad=party(s,2)
   const lantern=helper.stake&&['hired','camp'].includes(helper.status)&&!helper.injured&&!squad?.active&&!squad?.missing?1:0
-  const base=2+lantern+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
+  const base=2+lantern+ferryman(s)+(landRank(s,'tower')?2:0)+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
     Number(s.master.ink>=3)*2+Number(lit(s,'clinic')>=1)+effect(s,'search')
   const value=base+r.extra
   return {base,need,value,deficit:need-value}
@@ -287,6 +295,12 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   const given=worn(s,j,result)
   const pay=totalLoot(s,g,j,result,leak,offer)
   const progress=fieldwork(s,g,j,result,p)
+  const found=delivered(s,j,result)
+  if(found?.success){
+    merit(s,3)
+    const shop=finds[found.find].workshop
+    if(shop&&found.reply===5)work(s,shop,craftLesson)
+  }
   const message=chart(s,g,j,result)
   g.active=null
   g.agency=0
@@ -302,7 +316,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}
