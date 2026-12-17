@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Великий Лес · Вода</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:36px 4vw 56px;max-width:1450px;background:#111510;color:#ede9d9;font:17px/1.5 system-ui}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{font-size:13px;letter-spacing:2px;color:#c3b585;text-transform:uppercase}h1{font:normal clamp(30px,5vw,54px) Georgia,serif;margin:8px 0 18px}
+p{max-width:74ch;color:#bbbfb1}a{color:#daca96;text-underline-offset:4px}button{background:#242a21;color:inherit;font:inherit;border:1px solid #48513f;padding:8px 15px;cursor:pointer;border-radius:4px}
+button[aria-pressed=true]{color:#111510;background:#dbcd99}button:hover{border-color:#e4d59c}
+nav{display:flex;gap:8px;flex-wrap:wrap}.stage{position:relative;overflow:hidden;aspect-ratio:16/9;margin:15px 0;background:#050704;--split:46%}
+img,video{display:block;width:100%}.stage img{position:absolute;inset:0}.stage #base{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.line{position:absolute;left:var(--split);width:2px;height:100%;background:#fffadf;pointer-events:none}
+input{width:100%;accent-color:#dbcd99;margin:0}#split{position:absolute;inset:0;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.stage:focus-within{outline:2px solid #e8dbab}.handle{position:absolute;top:50%;left:var(--split);transform:translate(-50%,-50%);background:#fffadf;border-radius:24px;padding:2px 9px;color:#181d14;pointer-events:none}
+label{display:flex;gap:14px;align-items:center;flex:1;min-width:170px}output{white-space:nowrap}h2{font:normal 30px Georgia,serif;margin:38px 0 12px}
+video{max-width:100%;background:#090a07}footer{margin-top:32px;border-top:1px solid #434638;padding-top:16px;color:#b9bca8;font-size:14px}
+</style>
+<header><small>Великий Лес · 17 декабря 2026</small><small>MRQ · Поляна · 30 к/с</small></header>
+<h1>Ряска у берега</h1>
+<p>Слева исходный кадр. Справа выбранная проба. Потяните разделитель, чтобы рассмотреть островок за стволом и ближний край ряски.</p>
+<nav><button data-tag="OliveBank">Только оттенок</button><button data-tag="Shape">Только контур</button><button data-tag="OliveShape" aria-pressed="true">Оттенок и контур</button></nav>
+<div class="stage" id="stage"><img id="trial" alt="Проба"><img id="base" alt="Исходный кадр"><span class="line"></span><span class="handle">↔</span><input id="split" type="range" min="0" max="100" value="46" aria-label="Разделитель"></div>
+<div class="bar"><a id="openBase">Исходник PNG</a><label><input id="frame" type="range" min="0" max="119" value="2" aria-label="Номер кадра"><output id="num"></output></label><a id="openTrial">Проба PNG</a></div>
+<h2>Сравнение в движении</h2>
+<video src="Compare.mp4" controls loop muted playsinline preload="metadata"></video>
+<h2>Болото до изменений</h2>
+<p>0:00 · с берега　 0:04 · над водой　 0:09 · у камыша</p>
+<video src="Swamp.mp4" controls muted playsinline preload="metadata"></video>
+<footer>Камеры неподвижны. Дубли отрендерены отдельно, поэтому рябь и блики могут различаться. Проба действует только в тестовом процессе. Для отдельной проверки контура доступны пять кадров.</footer>
+<script>
+const el=id=>document.getElementById(id);
+let tag='OliveShape';
+function show(){
+  const f=el('frame');
+  f.max=tag==='Shape'?4:119;
+  if(+f.value>+f.max) f.value=2;
+  const s='/Water.'+String(f.value).padStart(4,'0')+'.png';
+  el('num').textContent=(+f.value+1)+' / '+(+f.max+1);
+  el('openBase').href=el('base').src='Bank'+s;
+  el('openTrial').href=el('trial').src=tag+s;
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>{
+  tag=btn.dataset.tag;
+  for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===btn));
+  show();
+};
+el('split').oninput=e=>el('stage').style.setProperty('--split',e.target.value+'%');
+el('frame').oninput=show;
+show();
+</script></html>
