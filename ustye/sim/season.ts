@@ -10,6 +10,7 @@ import { freePlans } from './forecast'
 import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
 import { settleIn } from './settlers'
+import { scout, weighBid } from './rival'
 import { collect } from './contracts'
 
 export function borrow(s:State,amount:number){
@@ -88,6 +89,7 @@ export function close(s:State){
   collect(s)
   reckon(s)
   settleIn(s)
+  weighBid(s)
   morale(s)
   cash(s,-base,'upkeep','Содержание стана')
   s.master.wages+=base
@@ -115,5 +117,6 @@ export function close(s:State){
   visitSurveyor(s)
   if(openPlot(s)==='street')riverParty(s)
   arrive(s)
+  scout(s)
   freePlans(s)
 }

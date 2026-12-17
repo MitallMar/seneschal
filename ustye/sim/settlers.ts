@@ -105,7 +105,7 @@ export function settleIn(s:State){
     const capped=lit(s,a.site)>=5
     work(s,a.site,contribution,capital)
     const line=places[a.site].n+' · личный вклад '+capital+' мон.'+(capped?'':' Опыт +'+contribution+'.')+
-      ' До отъезда ещё одна декада в запасе.'
+      ' Вклад помогает удержать человека в стане.'
     remember(s,p,a.wanted.line+' '+line)
     book(s,'people','story',folk(p.id).n+' · '+a.wanted.name,a.wanted.line+' '+line,'hero.'+p.id)
   }

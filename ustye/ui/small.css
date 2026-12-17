@@ -501,3 +501,13 @@
   .plot-card .ladder{font-size:.96em}
   .town-caption{flex-wrap:wrap}
 }
+@media(max-width:620px){
+  .trylist{padding:0 5px}
+  .trylist>div>*:first-child{font-size:12px;overflow-wrap:anywhere}
+  .trylist>div{grid-template-columns:minmax(0,1.1fr) repeat(2, minmax(0,1fr));gap:4px}
+  .trylist .try-chance>b{font-size:12px;gap:6px}
+  .trylist .axis svg{display:none}
+  .trylist .three{font-size:11px;gap:5px}
+  .trylist .axis+.axis:before{content:'/';color:var(--line)}
+  .trylist>div.same-road{padding:9px 5px;margin:0 -5px}
+}

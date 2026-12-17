@@ -509,3 +509,14 @@ button.toggle:hover{color:var(--teal)}
 .invite-row .minor{display:block;color:var(--soft);font-size:.87em;margin-top:3px}
 .plain .plot-card{grid-template-columns:1fr}
 .plain .plot-art{display:none}
+
+.test-troop{gap:7px 18px;font-size:13px;margin:9px 0}
+.test-troop .row{gap:5px}
+.trylist{margin:17px 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.trylist>div{display:grid;grid-template-columns:1.04fr 1fr 1fr;align-items:center;padding:9px 0;text-align:center;gap:4px}
+.trylist>div+div{border-top:1px solid var(--line)}
+.trylist>div>*:first-child{text-align:left;font-size:14px}
+.trylist small{display:block}
+.trylist>div.same-road{background:rgba(34,116,94,.08);margin:0 -12px;padding:9px 12px}
+.trylist .try-chance>b{display:flex;justify-content:center;gap:13px;font-size:15px;font-variant-numeric:tabular-nums}
+.trylist .colwide{grid-column:1/-1;color:var(--red)}

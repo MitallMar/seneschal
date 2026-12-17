@@ -1,3 +1,4 @@
+import { bidNotice } from './rival'
 import { builtPlot, landMessage, sitePin } from './plot'
 import { invested } from './locals'
 import { eligible } from '../sim/crews'
@@ -103,6 +104,7 @@ function newsBoard(){
     if(g.active&&g.active.savedWeather!==s.routes[g.route].weather)
       alerts.push(call('plan:'+g.id,'caution','Сдвиг · '+g.name,g.active.aid?'Гонец отправлен':'Можно послать помощь к выходу',!g.active.aid))
   }
+  if(bidNotice())alerts.push(bidNotice())
   for(const p of onBooks(s).sort((a,b)=>b.wait-a.wait)){
     const o=options(s,p)
     if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',folk(p.id).n+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
@@ -134,7 +136,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
-    landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
+    bidNotice()+landMessage()+crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',folk(p.id).n,options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+

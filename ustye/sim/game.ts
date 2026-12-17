@@ -9,6 +9,7 @@ import { freePlans } from './forecast'
 import { specializeCrew } from './crews'
 import { junction, longRoute, survey } from './maze'
 import { rescue, signal } from './travel'
+import { negotiate } from './rival'
 import { agree } from './contracts'
 import { reply } from './stories'
 import { borrow, close, repay } from './season'
@@ -30,6 +31,8 @@ function execute(s:State,cmd:Cmd){
     return g
   }
   switch(op){
+  case 'counter':return negotiate(s,false)
+  case 'reference':return negotiate(s,true)
   case 'plot':return reservePlot(s,a as Plot)
   case 'deed':{
     payPlot(s)

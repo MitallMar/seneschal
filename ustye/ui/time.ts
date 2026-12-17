@@ -1,3 +1,4 @@
+import { bidNotice } from './rival'
 import { plots } from '../sim/plots'
 import { fateOfStreet, landReminder } from './plot'
 import { residents } from '../sim/settlers'
@@ -42,6 +43,8 @@ export function actionName(state:State,cmd:string){
   const shop=places[a as Site],title=shop?.n||'',d=folk(Number(a))?.n||''
   const group=team(state,Number(a))?.name||''
   switch(op){
+  case 'counter':return 'Подъёмные на зиму'
+  case 'reference':return 'Рекомендация соседям'
   case 'plot':return 'Разметка · '+plots[a as Plot].title
   case 'deed':return 'Расчёт с артелью'
   case 'build':return 'Открытие · '+title
@@ -126,7 +129,7 @@ export function review(){
       return B('team:'+g.id,`${face(g.lead,44)}<div class="grow"><b>${g.name} · ${expected(g)}</b><small>${extra}</small></div>
         ${v.risk||v.stop||g.missing?I('caution',18):I('chevron',16)}`,'rowbtn'+(v.stop||v.risk||g.missing?' urgent':''))
     }).join('')||aside('Некому выходить. '+small('open:gate','Собрать отряд'),'warn','caution')}
-    ${landReminder()}${mayLeave()}
+    ${bidNotice(true)}${landReminder()}${mayLeave()}
     ${letters.length?sub('Без ответа случится следующее')+
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>
       <small>${m.list.at(-1)!.label}. ${m.list.at(-1)!.impact}</small></span>${I('chevron',15)}`,'rowbtn urgent')).join(''):''}

@@ -331,7 +331,22 @@ export interface Deed {
   xp:number
   jobs:number
 }
+export interface Bid {
+  id:number
+  start:number
+  due:number
+  site:Site
+  grade:number
+  price:number
+  source:number
+  people:number[]
+  proof:number
+  result:''|'stay'|'terms'|'left'|'recommend'|'void'
+  decided?:number
+  text?:string
+}
 export interface State {
+  bid?:Bid
   deed?:Deed
   start: Start
   t: number

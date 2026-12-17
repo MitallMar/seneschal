@@ -4,7 +4,7 @@ import { landRank } from './plots'
 import { teamwork } from './links'
 import { improveCrew } from './crews'
 import { places } from './shops'
-import { activeFolk, book, cash, did, has, idle, lit, meeting, merit, mood, onBooks, party,
+import { activeFolk, book, cash, did, idle, lit, meeting, merit, mood, onBooks, party,
   peak, person, practice, remember, rep, requireThat, spec, spend, stamp, team, teamLink, workers } from './core'
 import { headcount, roomCount, shortage, work } from './town'
 
@@ -30,8 +30,16 @@ export const nextRank = (p:Person)=>7+3*p.level
 export const lureLimit = (s:State)=>8+(peak(s,'bath',2)?2:0)
 export const lessonPrice = (s:State)=>lit(s,'yard')?3:7
 export const lessonGain = (s:State)=>4+lit(s,'yard')+(spec(s,'yard',2)?2:0)
-export const waitLimit = (s:State,p:Person)=>
-  (p.level>=4?2:p.level>=3?3:4)+Number(s.master.word>=2)+Number(spec(s,'homes',2))+Number(p.mood>=80)+Number(!!p.stake)+Number(landRank(s,'street')>=2)
+export function patience(s:State,p:Person){
+  const help=[
+    s.master.word>=2?'уговор старшины':'',spec(s,'homes',2)?'жилые дворы':'',
+    p.mood>=80?'хорошее настроение':'',p.stake?'личный вклад':'',landRank(s,'street')>=2?'новая улица':''
+  ].filter(Boolean)
+  const base=p.level>=4?2:p.level>=3?3:4
+  const extra=Math.min(help.length,2)
+  return {help,base,extra,limit:base+extra}
+}
+export const waitLimit = (s:State,p:Person)=>patience(s,p).limit
 export function train(s:State,p:Person,xp:number,topic=''){
   if(p.level>=8||xp<=0)return
   p.xp+=xp
@@ -59,20 +67,21 @@ export function options(s:State,p:Person){
   if(p.mood<29)asks.push('Отношение к двору хотя бы 29')
   if(p.id===4&&p.training>1&&!p.tours)asks.push('Работа в глубине')
   const limit=waitLimit(s,p)
-  return {id,rank,need,asks,limit,left:Math.max(0,limit-p.wait),grace:Math.max(0,p.grace-s.t+1)}
+  const offer=s.bid?.people.includes(p.id)&&!s.bid.result?s.bid.due:-1
+  return {id,rank,need,asks,limit,left:Math.max(0,limit-p.wait),grace:Math.max(0,Math.max(p.grace,offer)-s.t+1)}
 }
 
 export const hireCost = (s:State,id:number)=>Math.max(1,folk(id).cost-3*s.master.word-(peak(s,'inn')?5:0))
 export const needRep = (s:State,id:number)=>Math.max(0,folk(id).trust-(s.master.word>=3?5:0))
 export const byPost=[24,25,26,27]
-export const invitationLimit=(s:State)=>lit(s,'office')>=4?2:1
+export const invitationLimit=(s:State)=>(lit(s,'office')>=4?2:1)+Number(s.bid?.result==='recommend')
 export const sent=(s:State)=>byPost.filter(id=>person(s,id).available<90)
 export const postage=(s:State)=>Math.max(3,7-s.master.word)
 export function postTest(s:State,id:number){
   const who=person(s,id)
   if(!byPost.includes(id)||who.status!=='away'||who.available<90)return 'Приглашение уже использовано.'
   if(s.t>=8||s.end)return 'Не успеют к последней барке.'
-  if(sent(s).length>=invitationLimit(s))return lit(s,'office')<4?'Второе приглашение доступно со двором IV.':'Оба приглашения отправлены.'
+  if(sent(s).length>=invitationLimit(s))return lit(s,'office')<4?'Второе приглашение доступно со двором IV.':'Все приглашения отправлены.'
   if(did(s,'courier'))return 'Подвода ушла. Дождитесь следующей.'
   const site=folk(id).drive
   const n=initialNeed(id)
@@ -218,7 +227,7 @@ export function heal(s:State,id:number){
   requireThat(p&&['camp','hired'].includes(p.status)&&(!g||idle(g)),'Человек не в стане.')
   requireThat(p.injured>0||p.pull>0||p.fatigue>0,'Недомоганий нет.')
   requireThat(!did(s,'heal'+id),'Уже приняли сегодня.')
-  requireThat(id!==2||has(s,'milen')||s.t>0,'Сначала решите, как помочь Милену у крыльца.')
+  requireThat(id!==2||s.t>0,'До 10 сентября за Миленом уже ухаживают. Снова пригласить лекаря можно после первой декады.')
   meeting(s)
   const price=healCost(s,p)
   spend(s,price,'help','Лечение · '+folk(id).n)
@@ -249,6 +258,10 @@ export function promise(s:State,id:number){
 }
 export function quitTeam(s:State,g:Team,why:string){
   if(g.gone)return
+  if(g.agency&&!g.active){
+    cash(s,g.agency,'contract','Возврат премии при отъезде · '+g.name)
+    g.agency=0
+  }
   g.gone=why
   g.active=null
   g.missing=null
@@ -296,7 +309,7 @@ export function land(s:State,g:Team,order:Order){
     const strongRest=!studying||peak(s,'yard')
     p.fatigue=Math.max(0,p.fatigue-(strongRest?6:1))
     p.pull=Math.max(0,p.pull-(strongRest?(spec(s,'clinic',2)?5:3):1))
-    if(p.injured&&!studying&&p.id!==2)p.injured=Math.max(0,p.injured-1)
+    if(p.injured&&!studying&&(p.id!==2||p.hurt>1))p.injured=Math.max(0,p.injured-1)
     if(!studying)mood(p,3)
   }
   if(studying&&ids.length>=2){

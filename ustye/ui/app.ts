@@ -16,6 +16,8 @@ import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
 import { neighbors } from './locals'
+import { fitPerson, rosterChoice } from './fitting'
+import { otherYard } from './rival'
 import { landOffice } from './plot'
 import { groupLesson } from './training'
 import { fullView } from './below'
@@ -59,6 +61,8 @@ function overlay(key:string){
   case 'inbox':return inbox()
   case 'gate':return gate()
   case 'invite':return invitations()
+  case 'roster':return fitPerson(key.slice(7))
+  case 'rival':return otherYard()
   case 'plot':return landOffice()
   case 'method':return groupLesson(n)
   case 'neighbors':return neighbors()
@@ -175,7 +179,7 @@ function mutate(cmd:string){
   }else if(op==='fire'){
     ui.modals=ui.modals.filter(x=>!x.startsWith('leave.')&&!x.startsWith('hero.'))
   }else if(['order','sign'].includes(op))pickTeam(+a)
-  else if(op==='move'&&!selected())pickTeam()
+  else if((op==='move'||op==='reference')&&!selected())pickTeam()
   const xp=s.master.level-prior.master.level
   if(xp>0)message+=' · уровень старшины '+s.master.level
 }
@@ -296,6 +300,14 @@ function doAction(key:string){
   case 'via':ui.via=n;break
   case 'spare':ui.spare=!ui.spare;break
   case 'assign':assign();break
+  case 'roster':{
+    const pick=rosterChoice(v)
+    if(!pick||pick.reason)throw Error(pick?.reason||'Нет свободного места.')
+    plan(pick.commands)
+    message='Изменён состав · '+pick.g.name
+    openTeam(pick.g.id)
+    break
+  }
   case 'change':swap('fit.'+v);break
   case 'fit':{
     const [id,drop,index]=v.split('.').map(Number)

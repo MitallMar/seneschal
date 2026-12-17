@@ -63,11 +63,10 @@ function hurt(s:State,p:Person,j:Journey,severe=0){
   mood(p,-9)
   work(s,'clinic',2,3)
 }
-export function bringBack(s:State,g:Team){
+export function bringBack(s:State,g:Team,x=rescuePower(s,g)){
   const r=g.missing
   if(!r)return
   const p=person(s,r.patient)
-  const x=rescuePower(s,g)
   const names=g.name+' · '+folk(p.id).n
   const route=s.routes[r.route]
   route.rescue=Math.max(0,route.rescue-1)
@@ -339,11 +338,12 @@ export function runTrips(s:State){
   const list=lineUp(s)
   const {fees}=ledger(s,list)
   requireThat(freeCash(s)>=fees,'Запас на дальние выходы · '+fees+' м. Поменяйте распоряжения или освободите залог.')
+  const search=list.map(r=>r.g.missing?rescuePower(s,r.g):undefined)
   const returns=list.map(r=>r.due?actual(s,r.view.job):null)
   for(const [i,row] of list.entries()){
     const {g,view}=row
     const j=view.job
-    if(g.missing){bringBack(s,g);continue}
+    if(g.missing){bringBack(s,g,search[i]);continue}
     if(view.hold){land(s,g,g.order);continue}
     if(view.stop){
       if(g.agency)cash(s,g.agency,'contract','Возврат премии · '+g.name)

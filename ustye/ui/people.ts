@@ -4,12 +4,13 @@ import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
 import { byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
-import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options } from '../sim/people'
+import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options, patience } from '../sim/people'
 import { headcount, maintenance, repairing, roomCount, smithGrade, upgradePrice, vacancy } from '../sim/town'
 import { places } from '../sim/shops'
 import { siteName } from '../sim/maze'
 import { ui, s, selected } from './state'
 import { aidChoices, chancePanel, contract, rescuePanel } from './route'
+import { comparePerson } from './fitting'
 import { desire } from './locals'
 import { joinWarning, schoolRow, tiesPanel } from './training'
 import { kitPanel } from './store'
@@ -107,7 +108,7 @@ function summons(id:number){
 }
 export function invitations(){
   return modal('Найм · приглашения '+sent(s).length+' / '+invitationLimit(s),'Вести с переправы',
-    `${aside('Одна грамота на приглашение. Вторая открывается на IV ступени гильдейского двора. Гонец уходит без личной встречи. В следующую декаду ищите гостя у ворот.','teal','mail')}
+    `${aside('Гильдия дала одно приглашение. Ещё по одному можно получить на IV ступени двора и за рекомендацию на восток. Гонец уходит без личной встречи. В следующую декаду ищите гостя у ворот.','teal','mail')}
      ${byPost.map(id=>{
        const d=folk(id),min=needRep(s,id),site=d.drive,ok=s.street[site].level>=initialNeed(id)
        const possible=person(s,id).status==='away'&&person(s,id).available>=90
@@ -118,7 +119,7 @@ export function invitations(){
          <div>
            ${split(small('open:site.'+site,places[site].n+' '+levels[initialNeed(id)]),I(ok?'check':'lock',15))}
            ${note('Доверие '+s.trust.free+' / '+min+' · наём '+hireCost(s,id)+' мон.')}
-           ${summons(id)}
+           ${summons(id)} ${comparePerson(id,'link')}
            ${possible&&postTest(s,id)?'<small class="negative">'+postTest(s,id)+'</small>':''}
          </div>
        </article>`
@@ -185,13 +186,14 @@ function equipment(p:Person,available:boolean){
     </div>`:''}`
 }
 function demands(p:Person,available:boolean){
-  const o=options(s,p),pr=9+p.level-s.master.word
+  const o=options(s,p),pr=9+p.level-s.master.word,delay=patience(s,p)
   const tell=o.asks.length?(o.grace?'Даёт время · '+o.grace+' дек.':p.injured?'Отложено до выписки':p.debt?'Пока на расписке':'До решения · '+o.left+' дек.'):'Условия устраивают'
   const headline=o.asks.length?'Может уйти':'Запросы к стану'
   return `${sub(headline,chip(tell,!o.asks.length?'ok':o.left<=2?'risk':'amber'))}
     ${o.asks.length?aside(o.asks.join(' · ')+(party(s,p.id)?.type!=='house'&&party(s,p.id)?'. Может уйти весь отряд.':''),'warn','bed'):
     note('Здесь важно · '+places[o.id].n+'. С ростом уровня поднимутся и требования.')}
     ${o.asks.length?bar(p.wait,o.limit,'danger-bar','Чем дольше ждёт, тем ближе отъезд. Отпущенное время зависит от настроения.'):''}
+    ${more('Сколько будет ждать',note('По уровню · '+delay.base+' дек. '+(delay.help.length?'Дают дополнительное время · '+delay.help.join(', ')+'. ':'')+'Всего до двух дополнительных декад. Во время болезни, экспедиции и отсрочки обычное терпение не расходуется. Сейчас прошло '+p.wait+' из '+delay.limit+'.'))}
     <div class="row wraps">${B('open:site.'+o.id,places[o.id].n+' '+rnk(s.street[o.id].level),'link')}
       ${available&&s.stamps['keep'+p.id]==null?C('keep.'+p.id,'Дать поддержку '+cost(pr,true),'btn soft sm','Один раз. Настроение +14, на руки '+pr+', отсрочка на эту и следующую декаду.'):''}
     </div>`
@@ -204,8 +206,8 @@ export function hero(id:number){
   const remote=p.status==='away'&&byPost.includes(id)
   const named=g?g.name+' · '+(g.lead===id?'ведёт отряд':tenure[g.type]):remote&&p.available>=90?'Ждёт приглашения':status[p.status]
   const friends=g?.members.filter(x=>x!==id)||[]
-  const canHeal=available&&(p.injured||p.fatigue||p.pull)&&!did(s,'heal'+id)
   const isMilen=id===2&&!has(s,'milen')&&!s.t
+  const canHeal=available&&(p.injured||p.fatigue||p.pull)&&!did(s,'heal'+id)&&(s.t>0||id!==2||isMilen)
   return modal(words([d.job,named]),d.n+' · '+p.level+' ур.',
     `<div class="hero-intro">${face(id,122)}
       <div>${label(p.character,d.age+' лет')}<p>${d.past}</p>${note(d.habit)}</div></div>
@@ -214,6 +216,8 @@ export function hero(id:number){
       ${metric('В кошельке',p.money,'Личный кошелёк на сегодня')}
       ${metric('Настроение',p.mood+'%','При настроении ниже 26 страдают путь и вынос.')}
       ${metric('Выходов',p.tours)}${metric('Глубина',levels[p.highest])}</div>
+    ${comparePerson(p.id)}
+    ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}
     ${p.injured?aside('На лечении ещё до '+p.injured+' дек. Остальные могут пойти без этого человека.','warn','aid'):''}
     ${here?`<div class="condition">${metric('Усталость',p.fatigue+' / 6','При 6 не выйдет на промысел. Передышка и баня помогут.',p.fatigue>=4?'negative':'')}

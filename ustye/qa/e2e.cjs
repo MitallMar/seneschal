@@ -128,6 +128,31 @@ async function teamGrowth({start,click,state,page,capture}){
   await page.keyboard.press('KeyY')
   assert.equal((await state()).teams[0].tactic,'mentor')
 }
+async function rival({click,state,start,autosave,capture,page}){
+  await start()
+  const initial=await state()
+  await click('open:gate','open:hero.12','open:roster.12.0','replace:roster.12.0.1.work')
+  await capture('fitswap')
+  await click('roster:12.0.1.work')
+  assert.deepEqual((await state()).teams[0].members,[0,2,3,12])
+  assert.deepEqual((await autosave()).draftSlices,[3])
+  await page.keyboard.press('KeyZ')
+  assert.deepEqual(await state(),initial)
+  for(let turn=0;turn<4;turn++)await click('review','seal','close')
+  const prior=await state()
+  await click('go:town','open:rival')
+  await capture('rival')
+  await click('do:reference','dismiss')
+  assert.equal((await state()).bid.result,'recommend')
+  await page.keyboard.press('KeyZ')
+  assert.deepEqual(await state(),prior)
+  await click('open:rival','do:counter','dismiss')
+  assert.equal((await state()).bid.result,'terms')
+  await page.keyboard.press('KeyZ')
+  await click('open:rival','open:site.yard','do:build.yard','do:fund.yard','dismiss','go:teams','team:0','do:order.0.1.train','review','seal','close')
+  await click('open:site.yard','do:fund.yard','dismiss','go:teams','team:0','do:order.0.1.train','review','seal','close')
+  assert.equal((await state()).bid.result,'stay')
+}
 async function settlement({click,state,capture,page}){
   await click('setup','mode:home','new','dismiss','open:site.lab','do:build.lab','dismiss','open:gate','open:invite')
   await capture('invitations')
@@ -276,6 +301,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,settlement,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,rival,settlement,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
