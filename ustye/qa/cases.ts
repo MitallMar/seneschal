@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { addLoad, crewRank, lesson, method, protect } from '../sim/crews'
+import { aim, capital, settleIn } from '../sim/settlers'
 import { compare, readyAs } from '../sim/compare'
 import { freeCash, gear, meetLeft, person } from '../sim/core'
 import { deck, makeJob, preview, trial } from '../sim/forecast'
@@ -123,8 +125,56 @@ function marks(){
     assert.equal(deck(first,{...j,echo,route:7},'mist').filter(c=>c===echo.card).length,2)
   }
 }
+function roles(){
+  const initial=newSeason()
+  assert.throws(()=>act(initial,'method.0.relay'))
+  const pair=applyPlan(initial,['hire.12','hire.14','form.12.14'])
+  const weak=makeJob(pair,pair.teams[2]).bonus.find(x=>x.why.includes('Кому держать щит'))!
+  assert.deepEqual(weak.add,[0,-1,0])
+  const ready=finish(act(pair,'order.2.0.train'))
+  const bond=makeJob(ready,ready.teams[2]).bonus.find(x=>x.why.includes('Кому держать щит'))!
+  assert.deepEqual(bond.add,[0,1,0])
+  assert.equal(ready.teams[2].joint[14],2)
+  assert.ok(person(ready,14).memory.some(x=>x.text.includes('Ярк заслоняет')))
+  let s=initial
+  for(let i=0;i<3;i++)s=finish(s)
+  assert.equal(crewRank(s.teams[0]),2)
+  assert.ok(s.teams[1].tactic)
+  assert.throws(()=>act(s,'method.1.pack'))
+  for(const k of ['pack','mentor','relay']){
+    const t=act(s,'method.0.'+k),g=t.teams[0]
+    assert.throws(()=>act(t,'method.0.pack'))
+    assert.ok(method(g,[0,1]))
+    assert.ok(!method(g,[0,12]))
+    const a=makeJob(t,g)
+    switch(k){
+    case 'pack':assert.equal(addLoad(a),50);assert.equal(addLoad({...a,caution:1}),0);break
+    case 'mentor':assert.equal(lesson(a,2,2),3);assert.equal(lesson(a,0,2),0);break
+    case 'relay':{
+      assert.equal(protect(a.art,-1),0)
+      assert.equal(protect(a.art,-2),1)
+      g.fame=24
+      assert.equal(protect(method(g,[0,1]),-4),2)
+      break
+    }
+    }
+  }
+  const p=person(initial,5)
+  p.money=100
+  assert.ok(aim(initial,p).ready)
+  const cash=initial.cash
+  settleIn(initial)
+  assert.equal(p.money,100-capital)
+  assert.equal(p.stake?.site,'homes')
+  assert.equal(initial.street.homes.xp,4)
+  assert.equal(initial.cash,cash)
+  const same=structuredClone(initial)
+  settleIn(initial)
+  assert.deepEqual(initial,same)
+}
+roles()
 marks()
 fitting()
 grade()
 terms()
-console.log('OK · compared preparations, linked commands, masterwork, local comparison, contracts, retention, trail, echoes')
+console.log('OK · compared preparations, linked commands, masterwork, local comparison, contracts, retention, trail, echoes, group growth, bonds, settlers')

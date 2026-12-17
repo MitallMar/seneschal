@@ -1,5 +1,7 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
 import { folk, levels, roster, skills } from './data'
+import { teamwork } from './links'
+import { improveCrew } from './crews'
 import { places } from './shops'
 import { activeFolk, book, cash, did, has, idle, lit, meeting, merit, mood, onBooks, party,
   peak, person, practice, remember, rep, requireThat, spec, spend, stamp, team, teamLink, workers } from './core'
@@ -8,7 +10,7 @@ import { headcount, roomCount, shortage, work } from './town'
 export const memberLink = (id:number)=>'hero.'+id
 export const secondNames=['Ветры','Ольхи','Берестяные','Первый снег','Свой круг','Перевал','Волчья ягода','Ступени','Свеча']
 export function squad(id:number,name:string,type:Tenure,members:number[],route:number,t=0):Team{
-  return {id,name,type,members,lead:members[0],route,order:'work',via:-1,backup:false,repeat:true,progress:0,fame:0,failures:0,pay:0,
+  return {id,name,type,members,lead:members[0],route,order:'work',via:-1,backup:false,repeat:true,progress:0,fame:0,joint:{},tactic:'',failures:0,pay:0,
     gross:0,visits:[],joined:t,agency:0,
     active:null,missing:null,gone:''}
 }
@@ -27,7 +29,8 @@ export const nextRank = (p:Person)=>7+3*p.level
 export const lureLimit = (s:State)=>8+(peak(s,'bath',2)?2:0)
 export const lessonPrice = (s:State)=>lit(s,'yard')?3:7
 export const lessonGain = (s:State)=>4+lit(s,'yard')+(spec(s,'yard',2)?2:0)
-export const waitLimit = (s:State,p:Person)=>4+(s.master.word>=2?1:0)+(spec(s,'homes',2)?1:0)+(p.mood>=76?1:0)
+export const waitLimit = (s:State,p:Person)=>
+  (p.level>=4?2:p.level>=3?3:4)+Number(s.master.word>=2)+Number(spec(s,'homes',2))+Number(p.mood>=80)+Number(!!p.stake)
 export function train(s:State,p:Person,xp:number,topic=''){
   if(p.level>=8||xp<=0)return
   p.xp+=xp
@@ -40,7 +43,7 @@ export function train(s:State,p:Person,xp:number,topic=''){
     if(p.level===8)p.xp=0
     p.title=['','Подручный','Ходок','Ветеран','Старший ходок','Знаток','Мастер','Ведущий','Легенда'][p.level]
     remember(s,p,'Ступень '+p.level+'. '+line)
-    p.grace=Math.max(p.grace,s.t)
+    if(!p.wait)p.grace=Math.max(p.grace,s.t)
     book(s,'people','up',folk(p.id).n+' · уровень '+p.level,line+'. Запросы к городу выросли.',memberLink(p.id))
     merit(s,1)
   }
@@ -268,7 +271,8 @@ export function land(s:State,g:Team,order:Order){
     if(!studying)mood(p,3)
   }
   if(studying&&ids.length>=2){
-    practice(s,ids,spec(s,'yard')?3:2)
+    teamwork(s,ids,spec(s,'yard')?3:2)
+    improveCrew(s,g,ids,1,true)
     work(s,'yard',3,ids.length,ids.length)
   }
   book(s,'people','note','«'+g.name+'» · '+(studying?'тренировка':'передышка'),

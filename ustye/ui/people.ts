@@ -9,6 +9,8 @@ import { places } from '../sim/shops'
 import { siteName } from '../sim/maze'
 import { ui, s, selected } from './state'
 import { aidChoices, chancePanel, contract, rescuePanel } from './route'
+import { desire } from './locals'
+import { joinWarning, schoolRow, tiesPanel } from './training'
 import { kitPanel } from './store'
 import { B, C, I, IB, applicants, aside, attrLine, bar, chip, cost, count, empty, esc, face, h, label, metric,
   modal, more, note, pct, rnk, shortTeam, skillRow, small, split, sub, words } from './common'
@@ -18,7 +20,7 @@ function individual(p:Person,g:Team){
   const status=words([
     p.injured&&'Лечение · '+p.injured+' дек.'||'',
     p.pull>=5&&'Сильная тяга', p.fatigue>=4&&'Усталость '+p.fatigue,
-    o.asks.length?(o.left<=2?'Уйдёт через '+o.left+' дек.':o.asks[0].replace(' (есть —)',' · нет в стане')):'',p.debt?'По расписке':''
+    o.asks.length?(o.left<=2&&!o.grace&&!p.injured&&!p.debt?'До отъезда · '+o.left+' дек.':o.asks[0].replace(' (есть —)',' · нет в стане')):'',p.debt?'По расписке':''
   ])
   return B('open:hero.'+p.id,`<div class="row">${face(p.id,56,p.injured?'sick':'')}
     <div class="grow">
@@ -43,6 +45,7 @@ function teamSummary(g:Team){
       ${metric('Сыгранность',pct(score),'По здоровым людям. От 35% легче вынос, от 75% прибавка ко всем трём качествам.')}
       ${metric('Выручка',g.gross)}${metric('Глубина',levels[g.progress])}
     </div>
+    ${schoolRow(g)}${joinWarning(g)}
     <div class="roster">${workers(s,g).map(p=>individual(p,g)).join('')}</div>
     ${score<35?aside('Связка впервые в таком составе. Вынос −1. Общие упражнения и выходы укрепят доверие.','warn','link'):''}
     ${kitPanel(g)}${partyHistory(g)}
@@ -153,7 +156,7 @@ function equipment(p:Person,available:boolean){
 }
 function demands(p:Person,available:boolean){
   const o=options(s,p),pr=9+p.level-s.master.word
-  const tell=o.asks.length?(o.grace?'Даёт время · '+o.grace+' дек.':p.injured?'Отложено до выписки':p.debt?'Пока на расписке':'До решения · '+o.left+' дек.'):'Доволен условиями'
+  const tell=o.asks.length?(o.grace?'Даёт время · '+o.grace+' дек.':p.injured?'Отложено до выписки':p.debt?'Пока на расписке':'До решения · '+o.left+' дек.'):'Условия устраивают'
   const headline=o.asks.length?'Может уйти':'Запросы к стану'
   return `${sub(headline,chip(tell,!o.asks.length?'ok':o.left<=2?'risk':'amber'))}
     ${o.asks.length?aside(o.asks.join(' · ')+(party(s,p.id)?.type!=='house'&&party(s,p.id)?'. Может уйти весь отряд.':''),'warn','bed'):
@@ -186,8 +189,10 @@ export function hero(id:number){
       ${metric('Тяга глубины',p.pull+' / '+lureLimit(s),'На пределе человек может сам уйти вниз. При 5 растёт сложность защиты.',p.pull>=5?'negative':'')}
       ${canHeal?isMilen?B('open:letter.milen','К крыльцу','btn sm soft'):C('healer.'+id,'Лекарь '+cost(healCost(s,p),true),'btn sm soft','Сократит лечение, снимет усталость и часть тяги.'):''}</div>`:''}
     ${training(p,available,own)}
+    ${here||visiting||p.stake?desire(p):''}
     ${here||visiting?demands(p,available):''}
     ${equipment(p,available&&g?.type!=='free')}
+    ${g?tiesPanel(g.members,id):''}
     ${friends.length?more('Связи в отряде',friends.map(a=>`<div class="row friend">
       ${face(a,31)}${small('open:hero.'+a,folk(a).n)}${bar(bond(s,id,a),4)}
       <b>${Math.min(4,bond(s,id,a))} / 4</b></div>`).join('')):''}

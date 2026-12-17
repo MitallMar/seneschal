@@ -1,10 +1,12 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
 import { axes, folk, risks, turns } from './data'
 import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit, minmax,
-  mood, peak, person, practice, pressure, remember, rep, requireThat, spec, spend, stamp, sum, teamLink } from './core'
+  mood, peak, person, pressure, remember, rep, requireThat, spec, spend, stamp, sum, teamLink, party } from './core'
 import { actual, chance, completed, demandAt, direction, harmful, leakRisk, preview } from './forecast'
 import { annotate, atlas, nextPlaces, reveal, siteName, weather } from './maze'
 import { land, leave, memberLink, train } from './people'
+import { teamwork } from './links'
+import { improveCrew, lesson } from './crews'
 import { leaveTrace } from './traces'
 import { explain } from './reasons'
 import { batch, itemName, work } from './town'
@@ -29,7 +31,9 @@ export function rescuePower(s:State,g:Team){
   if(!r)return {base:0,need:0,value:0,deficit:0}
   const a=atlas[r.route]
   const need=4+a.tier+pressure(s).loss
-  const base=2+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
+  const helper=person(s,2),squad=party(s,2)
+  const lantern=helper.stake&&['hired','camp'].includes(helper.status)&&!helper.injured&&!squad?.active&&!squad?.missing?1:0
+  const base=2+lantern+Math.floor(lit(s,'office')/2)+2*Number(spec(s,'office',2))+Number(s.routes[r.route].permanent)+
     Number(s.master.ink>=3)*2+Number(lit(s,'clinic')>=1)+effect(s,'search')
   const value=base+r.extra
   return {base,need,value,deficit:need-value}
@@ -170,9 +174,11 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
     p.condition=Math.max(0,p.condition-1-Number(rough||hard&&a.tier>4))
     if(!returning)continue
     const teacher=j.lead===0&&id===result.trainee&&id!==0
-    const xp=success+Math.max(0,folk(id).grow-1)+Number(peak(s,'yard',2))+2*Number(teacher)
+    const extra=lesson(j,id,result.trainee)
+    const xp=success+extra+Math.max(0,folk(id).grow-1)+Number(peak(s,'yard',2))+2*Number(teacher)
     const prev=p.level
     train(s,p,xp,'После выхода · '+a.name)
+    if(extra)scene.push(folk(id).n+' · ещё '+extra+' оп. с отрядом.')
     if(prev!==p.level)scene.push(folk(id).n+' ↑ '+p.level)
     mood(p,(ok?3:-4)-(hard?2:0))
     if(id===patient&&result.kind==='wound')hurt(s,p,j)
@@ -180,10 +186,13 @@ function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
       remember(s,p,siteName(j.route)+' · '+result.danger.name+'. '+risks[result.kind]+' · +'+xp+' опыта'+(teacher?' с помощью Радко.':'.'))
     }
   }
-  if(returning)practice(s,j.members,1)
+  if(returning){
+    const tutorial=j.art?.type==='mentor'&&j.art.rank>=3
+    teamwork(s,j.members,tutorial?2:1)
+    improveCrew(s,g,j.members,ok?a.tier:1)
+  }
   if(ok){
     g.progress=Math.max(g.progress,a.tier)
-    g.fame+=a.tier
     if(!g.visits.includes(j.route))g.visits.push(j.route)
     rep(s,'free',a.tier>=4?2:1)
     merit(s,a.tier>=4?3:2)
@@ -282,8 +291,8 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
-    gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
+  const tale:Tale={art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+    tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}
   s.tales.push(tale)

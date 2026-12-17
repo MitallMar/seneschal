@@ -484,3 +484,9 @@
   .trace-icon{width:17px;height:17px;left:-9px}
 }
 @media(max-height:520px){.pane.landscape,.pane.landscape.lower{width:min(90vw,670px)}}
+
+@media (max-width:480px){
+ .crew-school{gap:4px;padding:8px 7px;font-size:.875em}
+ .crew-school .split{flex-wrap:wrap;gap:3px}
+ .crew-school>.chip{white-space:normal;max-width:100px}
+}

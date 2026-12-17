@@ -1,4 +1,7 @@
-import type { State, Site, Good, Order, Origin } from '../sim/types'
+import { residents } from '../sim/settlers'
+import { mayLeave } from './locals'
+import { methods } from '../sim/crews'
+import type { Tactic, State, Site, Good, Order, Origin } from '../sim/types'
 import { folk, levels, modes, months, origins, policies, skills, talents } from '../sim/data'
 import { d10, meetLeft, meetings, plus, pressure, shortDate, signed, team } from '../sim/core'
 import { siteName } from '../sim/maze'
@@ -52,6 +55,7 @@ export function actionName(state:State,cmd:string){
   case 'hire':return 'Наём · '+d
   case 'move':return d+' → '+(Number(b)<0?'резерв':team(state,Number(b)).name)
   case 'form':return 'Новый отряд'
+  case 'method':return group+' · '+methods[b as Tactic].name
   case 'lead':return group+' · ведёт '+folk(Number(b)).n
   case 'fire':return 'Расторгнуть договор · '+d
   case 'focus':case 'tutor':return d+' · '+(op==='focus'?'учить ':'урок · ')+skills[Number(b)]
@@ -117,6 +121,7 @@ export function review(){
       return B('team:'+g.id,`${face(g.lead,44)}<div class="grow"><b>${g.name} · ${expected(g)}</b><small>${extra}</small></div>
         ${v.risk||v.stop||g.missing?I('caution',18):I('chevron',16)}`,'rowbtn'+(v.stop||v.risk||g.missing?' urgent':''))
     }).join('')||aside('Некому выходить. '+small('open:gate','Собрать отряд'),'warn','caution')}
+    ${mayLeave()}
     ${letters.length?sub('Без ответа случится следующее')+
       letters.map(m=>B('open:letter.'+m.id,`${face(m.face,34)}<span class="grow"><b>${m.name}</b>
       <small>${m.list.at(-1)!.label}. ${m.list.at(-1)!.impact}</small></span>${I('chevron',15)}`,'rowbtn urgent')).join(''):''}
@@ -164,6 +169,7 @@ export function ending(){
       ${h(x.keys===2?'Две связки ключей':x.keys===1?'Одна связка ключей':'На ближних жилах')}
       <p>${x.road}</p>
       ${note(x.craft)}
+      ${small('open:neighbors','Остаются со своим вкладом · '+residents(s).length+' '+I('arrow',15))}
       <div class="metrics tight">
         ${metric('Добыча',totalGross(s))}${metric('Глубина',levels[depth(s)])}${metric('У Белой двери',x.visits)}
         ${metric('Старшина',s.master.level+' ур.')}</div>

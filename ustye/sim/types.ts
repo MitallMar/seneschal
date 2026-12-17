@@ -2,6 +2,8 @@
 export type Mode = 'home' | 'charter' | 'iron'
 export type Origin = 'ink' | 'word' | 'craft'
 export type Order = 'work' | 'light' | 'seek' | 'press' | 'rest' | 'train'
+export type Tactic = 'relay'|'pack'|'mentor'
+export interface Maneuver { type:Tactic; rank:number }
 export type Tenure = 'house' | 'guest' | 'free'
 export type Filter = 'money' | 'people' | 'town' | 'road' | 'office'
 export type Site = 'office' | 'inn' | 'homes' | 'market' | 'forge' | 'loom' | 'lab' | 'clinic' | 'yard' | 'bath'
@@ -89,6 +91,7 @@ export interface Person {
   debt: number
   training: number
   grace: number
+  stake?:{site:Site;turn:number;amount:number}
 }
 export interface Memory { turn: number; text: string }
 export interface Team {
@@ -104,6 +107,8 @@ export interface Team {
   repeat: boolean
   progress: number
   fame: number
+  joint: Record<number,number>
+  tactic: ''|Tactic
   failures: number
   pay: number
   gross: number
@@ -141,6 +146,7 @@ export interface Path {
 export interface Line {
   item?: Good
   trace?: number
+  tactic?: boolean
   aid?: boolean
   why: string
   add: Three
@@ -160,6 +166,7 @@ export interface Echo {
   card:Danger
 }
 export interface Journey {
+  art?: Maneuver
   trails: Trace[]
   echo?:Echo
   team: number
@@ -211,6 +218,7 @@ export interface Trial {
   guarded: boolean
   gain: number
   salvage: number
+  extraLoad: number
 }
 export interface Preview {
   job: Journey
@@ -234,6 +242,7 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  art?: Maneuver
   lead:number
   via:number
   left?:Trace
@@ -247,6 +256,7 @@ export interface Tale {
   result: Trial
   people: number[]
   gear: string[]
+  tools: Good[]
   weather: string
   base: Three
   need: Three

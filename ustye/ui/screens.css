@@ -465,3 +465,23 @@ button.toggle:hover{color:var(--teal)}
 .prior-note.risk summary{background:#a1402012;color:#8f361e}
 .planner .assign{position:sticky;bottom:7px;z-index:5;background:var(--paper,#faf3e6);border-radius:8px;padding:4px;box-shadow:0 1px 5px #34200931}
 .planner .assign .btn{min-height:41px}
+
+.crew-school{width:100%;margin:12px 0;padding:9px 13px;border:1px solid var(--line);border-radius:8px;font-size:.925em;background:#6c6d4907}
+.crew-school .meter{margin-top:5px;height:4px}
+.crew-school.ready{border-color:#a8642a99;background:#ffdd7d2b}
+.crew-school:hover{background:#ffdf942e;border-color:#88442391}
+.crew-school .grow{padding-right:7px}
+.school.picked{background:#e5efdf77;border-color:#1b504750}
+.ties{margin-top:14px;display:grid;gap:8px}
+.tie{padding:10px 12px;border-radius:7px;border:1px solid var(--line);background:#fffaf37d}
+.tie .row{margin-top:5px}
+.tie .row svg{color:var(--copper)}
+.tie .link{display:flex;align-items:center;gap:6px}
+.tie p{margin:4px 0 0}
+
+.local-goal,.investments{margin-block:14px;padding:13px 15px;border-radius:8px;background:#dbae4d11;border:1px solid #aa743738}
+.local-goal .label{line-height:1.55}
+.local-goal p{margin-block:6px}
+.investments .note{margin:0}
+.investments .split,.local-goal .split{flex-wrap:wrap;gap:6px}
+.investments .split+.note{margin-top:5px}

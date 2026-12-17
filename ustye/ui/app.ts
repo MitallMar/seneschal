@@ -15,6 +15,8 @@ import { master, teamsPage, gate, hero, leaveCheck, peopleBook } from './people'
 import { supplyPage } from './store'
 import { bookPage, letter, moneyPage } from './book'
 import { calendar, meetingsPanel, report, reset, review, ending, actionName } from './time'
+import { neighbors } from './locals'
+import { groupLesson } from './training'
 import { fullView } from './below'
 import { fitting, evaluation, changesPane } from './compare'
 import { cue, audioToggle } from './sound'
@@ -55,6 +57,8 @@ function overlay(key:string){
   case 'dvor':return dvor()
   case 'inbox':return inbox()
   case 'gate':return gate()
+  case 'method':return groupLesson(n)
+  case 'neighbors':return neighbors()
   case 'hero':return hero(n)
   case 'leave':return leaveCheck(n)
   case 'people':return peopleBook()

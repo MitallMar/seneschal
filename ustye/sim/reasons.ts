@@ -1,6 +1,7 @@
 import type { State, Journey, Trial, Influence, Kind, Line, Three } from './types'
 import { add3, diff3 } from './core'
 import { trial } from './forecast'
+import { methods } from './crews'
 import { traceLabel } from './traces'
 import { weather } from './maze'
 
@@ -24,6 +25,12 @@ export function explain(s:State,j:Journey,result:Trial){
     const boost=entry.item?result.boosts.filter(b=>b.item===entry.item):[]
     const reason=compare(result,alt,entry.why,totalWith(entry.add,boost))
     if(reason)out.push(reason)
+  }
+  if(j.art){
+    const alt=trial(s,{...j,art:undefined},result.danger,result.climate)
+    const boost=result.boosts.find(b=>b.tactic)
+    const change=compare(result,alt,methods[j.art.type].name,boost?.add||[0,0,0])
+    if(change)out.push(change)
   }
   for(const a of j.trails){
     const copy={...j,trails:j.trails.filter(t=>t!==a)}

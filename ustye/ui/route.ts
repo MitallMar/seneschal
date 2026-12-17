@@ -4,6 +4,7 @@ import { activeFolk, add3, crews, d10, did, gear, names, peak, plus, shortDate, 
 import { atlas, fresh, junction, longRoute, news, siteName, surveyFee, tideText, validity, weather } from '../sim/maze'
 import { demandAt, leakRisk, outsideDemand, preview, seasonSigns } from '../sim/forecast'
 import { briefWarnings, mapTrace, pocketNotes, priorAt, roadWarnings, traceHelp, trailGuide, vignette } from './below'
+import { artHint } from './training'
 import { totalWith } from '../sim/reasons'
 import { contractFee, offerCost, terms } from '../sim/people'
 import { rescuePower } from '../sim/travel'
@@ -261,7 +262,7 @@ export function odds(id:string){
     ${split('Готовность '+three(j.forecast),'Нужно '+three(climates?j.need:demandAt(j,k)))}
     ${note(names(j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
-    ${roadWarnings(j)}
+    ${artHint(j)}${roadWarnings(j)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
     <div class="risk-list">${groups.map(x=>`<div><span>${risks[x.kind]}</span>
       ${bar(x.n,list.length,['lost','wound'].includes(x.kind)?'danger-bar':'')}<b>${pct(x.n*100/list.length)}</b></div>`).join('')}</div>
@@ -286,7 +287,7 @@ export function tale(index:number){
     ${x.swap?aside('<b>Сдвиг в пути</b> · '+x.swap,'warn','wave'):''}
     ${x.approach?note(x.approach):''}
     <h3>${a.name}</h3><p>${a.text} ${x.narrative}</p>${a.clue?note(a.clue):''}
-    ${aside(x.turnBack+' '+(v.guarded?'Сработала страховка. ':'')+(v.gain?'Чехлы сохранили товар на '+v.gain+'. ':'')+(v.salvage?'Нашли тюки на '+v.salvage+'.':''),
+    ${aside(x.turnBack+' '+(v.guarded?'Сработала страховка. ':'')+(v.gain?'Чехлы сохранили товар на '+v.gain+'. ':'')+(v.salvage?'Нашли тюки на '+v.salvage+'. ':'')+(v.extraLoad?'Вторая ходка · товар ещё на '+v.extraLoad+'.':''),
       v.gap<0?'warn':'teal','target')}
     </div></div>
     <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>

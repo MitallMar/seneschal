@@ -110,6 +110,24 @@ async function preparations({start,page,state,autosave,click,capture}){
   assert.equal(s.teams[0].route,3)
   assert.equal(s.kit.find(x=>x.id===3).owner,0)
 }
+async function teamGrowth({start,click,state,page,capture}){
+  await start()
+  await click('open:gate','do:hire.12','do:hire.14','form','open:method.2')
+  await capture('pair-lesson')
+  assert.match(await page.locator('dialog').innerText(),/Кому держать щит/)
+  await click('dismiss','do:order.2.0.train','review','seal','close')
+  assert.equal((await state()).teams[2].joint[14],2)
+  await click('review','seal','close','review','seal','close','open:neighbors')
+  await capture('settlers')
+  await click('dismiss','go:teams','team:0','open:method.0')
+  await capture('method')
+  await click('do:method.0.mentor','dismiss')
+  assert.equal((await state()).teams[0].tactic,'mentor')
+  await page.keyboard.press('KeyZ')
+  assert.equal((await state()).teams[0].tactic,'')
+  await page.keyboard.press('KeyY')
+  assert.equal((await state()).teams[0].tactic,'mentor')
+}
 async function passiveLoss({start,click,state,autosave,page,capture}){
   await start()
   for(let i=0;i<9;i++){
@@ -229,6 +247,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

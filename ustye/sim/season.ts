@@ -8,6 +8,7 @@ import { remake } from './maze'
 import { freePlans } from './forecast'
 import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
+import { settleIn } from './settlers'
 import { collect } from './contracts'
 
 export function borrow(s:State,amount:number){
@@ -85,6 +86,7 @@ export function close(s:State){
   attend(s)
   collect(s)
   reckon(s)
+  settleIn(s)
   morale(s)
   cash(s,-base,'upkeep','Содержание стана')
   s.master.wages+=base

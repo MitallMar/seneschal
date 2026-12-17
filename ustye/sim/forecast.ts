@@ -1,8 +1,10 @@
 import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, Three, Trial } from './types'
 import { folk, levels, modes, turns } from './data'
-import { activeFolk, add3, bond, crews, dice, diff3, effect, gear, harmony, has,
+import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
 import { atlas, canMove, deckFor, fresh, junction, tide, waitTime, weather } from './maze'
+import { threadLines } from './links'
+import { addLoad, method, protect } from './crews'
 import { lureLimit } from './people'
 import { bonusFor } from './town'
 import { echoOf, recovered, traceFor, traceLabel, trailBenefit } from './traces'
@@ -45,7 +47,7 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
   const a=atlas[route],p=s.routes[route]
   if(lead===4&&a.tier>=4)give('Дирр выбирает ход',1,0,0)
   if(skill>=4)give('Опыт старшего',0,1,0)
-  if(ids.includes(1)&&ids.includes(3)&&bond(s,1,3)>0)give('Ярина и Вела',0,0,1)
+  for(const x of threadLines(s,ids,order,a.tier,p.weather,!!weather[p.weather].wet))give(x.why,...x.add)
   if(ids.includes(1)&&g.visits.includes(route))give('Ярина узнаёт место',1,0,0)
   if(ids.includes(2)&&has(s,'milen')==='school')give('Урок столичной школы',0,1,0)
   if(ids.includes(10)&&weather[p.weather].wet)give('Левко знает воду',0,0,1)
@@ -116,7 +118,7 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   const base=demand.reduce((acc,x)=>add3(acc,x.add),[0,0,0] as Three)
   const trails=traceFor(s,n,via?.id??-1)
   const echo=echoOf(s,n,stats.lead??g.lead,via?.id??-1)
-  return {trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
+  return {art:method(g,people),trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
     paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:price(s,n,g.order,people,others),caution:others,
     detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
@@ -147,6 +149,13 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
     boosts.push({why:traceLabel[trail.code]+' · '+atlas[trail.route].name,add,trace:trail.route})
     ready=add3(ready,add)
   }
+  const before=diff3(ready,demandAt(j,climate))
+  const bonus=protect(j.art,Math.min(...before))
+  if(bonus){
+    const add=direction(before.indexOf(Math.min(...before)),bonus)
+    ready=add3(ready,add)
+    boosts.push({why:'Перехват',add,tactic:true})
+  }
   const diff=diff3(ready,demandAt(j,climate))
   const gap=Math.min(...diff)
   const weak=diff.indexOf(gap) as Axis
@@ -165,9 +174,10 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
   }
   if(harvest<=0&&kind==='safe')kind='empty'
   const salvage=kind==='safe'||kind==='touch'?recovered(j):0
-  harvest+=salvage
+  const extraLoad=kind==='safe'?addLoad(j):0
+  harvest+=salvage+extraLoad
   const trainee=j.members.reduce((a,id)=>a<0||person(s,a).level>person(s,id).level?id:a,-1)
-  return {boosts,salvage,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
+  return {boosts,salvage,extraLoad,kind,danger,climate,diff,gap,weak,harvest:Math.max(0,harvest),trainee,guarded,gain:wetCase?50:0}
 }
 export const completed = (o:Trial)=>['safe','touch'].includes(o.kind)
 export const harmful = (o:Trial)=>['lost','wound'].includes(o.kind)
@@ -193,7 +203,7 @@ export function shortfall(s:State,g:Team,j:Journey){
   if(j.members.some(id=>person(s,id).pull>=lureLimit(s)))return 'Тяга глубины стала опасной. Нужен отдых или лекарь.'
   if(g.type==='guest'&&j.order==='press')return leader+' не рискует сверх договора.'
   if(g.type!=='house'&&worst<0)return leader+' не пойдёт. '+note+'.'
-  if(worst<-(g.lead===0?1:2))return leader+' требует лучшей подготовки. '+note+'.'
+  if(worst<-(j.lead===0?1:2))return leader+' требует лучшей подготовки. '+note+'.'
   return ''
 }
 export const running = (g:Team)=>!g.gone&&!g.missing&&!g.active&&!['rest','train'].includes(g.order)
@@ -240,7 +250,7 @@ export function freePlans(s:State){
   }
 }
 export function leakRisk(s:State,j:Journey){
-  const trouble=j.members.length?Math.max(...j.members.map(id=>folk(id).bend)):0
+  const trouble=j.members.length?Math.max(0,...j.members.map(id=>folk(id).bend-(person(s,id).stake?6:0))):0
   const anxious=j.members.some(id=>person(s,id).mood<45||person(s,id).money<2)
   const base=(j.method==='free'?9:2)+trouble+(anxious?7:0)
   const policy=s.policy==='now'?24:s.policy==='audit'?35:0

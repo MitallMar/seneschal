@@ -1,3 +1,5 @@
+import { invested } from './locals'
+import { eligible } from '../sim/crews'
 import type { Site, Work } from '../sim/types'
 import { levels, parts, stages, folk } from '../sim/data'
 import { crews, d10, deposit, did, mark, meetLeft, meetings, month, onBooks, opened, shortDate, xpNeed } from '../sim/core'
@@ -78,7 +80,7 @@ export function dvor(){
        s.street.inn.level>1?'У печки спорят, где был поворот к Колоколу. Вашу старую комнату просят сдать сразу до весны.':
         'Рядом с семейным столом лежит связка ключей. На большом ещё видна старая метка отцовского ножа.'}</p>`+
       note('Здесь ночуют искатели. С частью платы за постой мать приходит к вам. Двор растёт, пока у печи есть гости.'),
-    B('open:charter','Читать грамоту','link')+B('open:site.inn','Постой и развитие','btn primary'),'medium')
+    B('open:neighbors','Кто пускает корни','link')+B('open:site.inn','Постой и развитие','btn primary'),'medium')
 }
 export function streetStatus(){
   return `<div class="street-status">
@@ -101,11 +103,12 @@ function newsBoard(){
   }
   for(const p of onBooks(s).sort((a,b)=>b.wait-a.wait)){
     const o=options(s,p)
-    if(o.asks.length&&p.wait>1&&o.left<3)alerts.push(call('open:hero.'+p.id,'bed',folk(p.id).n+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
+    if(o.asks.length&&p.wait>0&&o.left<3&&!o.grace&&!p.injured&&!p.debt)alerts.push(call('open:hero.'+p.id,'bed',folk(p.id).n+' может уйти',o.asks[0]+' · осталось '+o.left+' дек.',true))
   }
   if(figures.free<0)alerts.push(call('go:money','coin','Припасы не оплачены','Не хватает '+-figures.free+' мон.',true))
   const schools=schoolCount()
   if(skillsAvailable())alerts.push(call('open:master','xp','Старшина · уровень '+s.master.level,'Открыть новые умения'))
+  for(const g of crews(s).filter(a=>eligible(a)&&!a.active&&!a.missing))alerts.push(call('open:method.'+g.id,'group',g.name+' · новый приём','Выберите, чему учить отряд'))
   if(schools)alerts.push(call('go:sites','tools','Мастера ждут решения','Выбрать специализации · '+schools))
   if(shortage(s))alerts.push(call('open:site.homes','bed','Люди спят в палатках','Мест не хватает · '+shortage(s),true))
   if(s.t===0&&!s.kit.some(x=>x.owner!=null))alerts.push(call('go:stock','bag','Раздать снаряжение','В кладовой уже есть вещи · '+s.kit.length))
@@ -120,7 +123,7 @@ function newsBoard(){
       s.t?small('open:report.'+(s.t-1),'Читать сводку за '+shortDate(s.t-1)):'<small>Пока тихо</small>'}
     ${s.end?B('open:ending','Узнать судьбу двора','btn primary full'):alerts.slice(0,4).join('')}
     ${mails.length>2||alerts.length>4?small('open:inbox','Все известия '+I('arrow',14)):''}
-    ${sub('Отряды',small('open:gate','Найм '+count(applicants().length)))}
+    ${sub('Отряды',small('open:neighbors','Цели людей')+' · '+small('open:gate','Найм '+count(applicants().length)))}
     ${crews(s).map(g=>shortTeam(g)).join('')||note('Крыльцо пусто. Пора собрать отряд.')}
     </aside>`
 }
@@ -128,6 +131,7 @@ export function inbox(){
   const m=pending(s)
   return modal('Двор · Известия','У крыльца',
     m.map(x=>call('open:letter.'+x.id,'mail',x.name,x.from,x.due===s.t)).join('')+
+    crews(s).filter(eligible).map(g=>call('open:method.'+g.id,'group',g.name,'Общий приём')).join('')+
     crews(s).map(g=>shortTeam(g)).join('')+
     onBooks(s).filter(p=>options(s,p).asks.length).map(p=>call('open:hero.'+p.id,'group',folk(p.id).n,options(s,p).asks.join(' · '),p.wait>1)).join('')+
     sites.filter(id=>soon(s.street[id])).map(id=>call('open:site.'+id,'tools',places[id].n,'Пора выбрать специализацию')).join('')+
@@ -201,6 +205,7 @@ export function site(id:Site){
       <p>${p.detail}</p>${w.level?xpWorkLine(w):note('Нужно '+buildPrice(s,id)+' монет и одна встреча. Содержание +1 мон. за декаду.')}</div></div>
     ${w.level?`<div class="metrics tight">${metric('Работ',w.jobs)}${metric('Обслужили',w.served)}${metric('Касса хозяев',w.earned,'Сумма учтённых поступлений за услуги. Выручка принадлежит хозяевам.')}</div>`:''}
     ${aside('<b>Что даёт опыт</b><br>'+p.practice,'teal','xp')}
+    ${invested(id)}
     ${needs.length?note('Ждут улучшения · '+needs.map(p=>small('open:hero.'+p.id,folk(p.id).n)).join(', ')):''}
     ${w.level&&isMaker(id)?shopAction(id):''}
     ${masterOptions(w,false)}${masterOptions(w,true)}

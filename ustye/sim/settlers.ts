@@ -1,0 +1,92 @@
+import type { Person, Site, State, Tale } from './types'
+import { folk } from './data'
+import { book, lit, mood, onBooks, party, remember, rep } from './core'
+import { places } from './shops'
+import { work } from './town'
+
+interface PromiseOfHome {
+  name:string
+  site:Site
+  goal:string
+  need:number
+  value:(s:State,p:Person,tales:Tale[])=>number
+  line:string
+}
+const different=(t:Tale[])=>new Set(t.map(v=>v.route)).size
+const target=(name:string,site:Site,goal:string,need:number,fn:PromiseOfHome['value'],line:string):PromiseOfHome=>
+  ({name,site,goal,need,value:fn,line})
+// Each aim refers to actual entries in the chronicle, not to an arbitrary dice roll.
+export const wishes:Record<number,PromiseOfHome>={
+  0:target('Один пойдёт за двоих','yard','Вести три удачных выхода',3,
+    (_,p,x)=>x.filter(v=>v.lead===p.id).length,
+    '«Прежде я думал, кто из них выдержит. Теперь думаю, кому первому доверить вести». У колодца появился учебный подъём.'),
+  1:target('Вписать своё имя в свод','office','Вернуться с трёх разных участков',3,(_,__,x)=>different(x),
+    'Между страницами отцовского свода вшили тетрадь. У всех новых чертежей одна подпись.'),
+  2:target('Второй огонь','clinic','Два удачных выхода после болезни',2,(_,__,x)=>x.length,
+    'Милен принёс лекарю второй фонарь. Отдал с условием, что сам пойдёт с ним, если кого-нибудь придётся искать.'),
+  3:target('Крючья для левшей','forge','Два раза выйти с крючьями',2,(_,__,x)=>x.filter(v=>v.tools.includes('rope')).length,
+    'Дарья долго смотрела, как Вела вяжет узел левой рукой. К вечеру у горна лежал новый образец.'),
+  4:target('Дойти с запада','lab','Увидеть Белую дверь',1,(_,__,x)=>Number(x.some(v=>v.route===7)),
+    'Дирр принёс склянку озёрной воды с другого берега. Осип ещё не знал, что она поднимается по стеклу.'),
+  5:target('Четыре саженца','homes','Заработать и отложить 90 монет',90,(_,p)=>p.money,
+    'На снегу четыре темнеющие лунки. Ива говорит, что это не столбы под навес, а будущие яблони.'),
+  10:target('Баня на сваях','bath','Дважды вернуться с мокрых ходов',2,
+    (_,__,x)=>x.filter(t=>['rise','lost','dew'].includes(t.result.climate)).length,
+    'Левко пригнал к пристани старую лодку. Вымыл её дочиста и отвёл под купель.'),
+  11:target('Первый выпуск','clinic','Вернуться из похода вместе с Миленом',1,
+    (_,__,x)=>Number(x.some(t=>t.people.includes(2))),
+    'Первый урок прошёл на крыльце. Аша раздала тряпки. «Перевязывать тёмной ночью будете. Глаза закройте».'),
+  12:target('Шлем впору','forge','Получить личное снаряжение III',3,(_,p)=>p.craft,
+    'Старый котёл всё-таки пригодился. В него Ярк поставил срезанные у заставы ветки с рябиной.'),
+  13:target('Новая тропа','loom','Побывать в двух разведках',2,(_,__,x)=>x.filter(t=>t.order==='seek').length,
+    'Лада показала Руже, как завязывать цветные нити вместо узлов. Читать такую карту можно и на ощупь.'),
+  14:target('Кладка без долга','inn','Заработать свободу тремя выплатами',3,(_,p)=>3-p.debt,
+    'Первый камень в своей печи Тихон уложил без помощников. Второй понесли вместе.'),
+  16:target('Четыре кольца','homes','Два успеха не менее чем вчетвером с IV или глубже',2,
+    (_,__,x)=>x.filter(t=>t.route>=4&&t.people.length>=4).length,
+    'Става сняла с пояса четыре кольца. Теперь на них по ключу от комнаты у восточного окна.'),
+  17:target('Подслушать ход','office','Два успеха на разных ярусах с IV и глубже',2,
+    (_,__,x)=>new Set(x.filter(t=>t.route>=4).map(t=>[4,5,5,6][t.route-4])).size,
+    'В архиве появился лист без единой буквы. Эрин стучит ногтем по прорезям и слушает.'),
+  18:target('К зиме снять латы','yard','Принести товар трижды вместе с отрядом',3,
+    (_,__,x)=>x.filter(t=>t.gross>0).length,
+    'Берт прибил к стене учебного двора щит. «С весны я занимать у вас постель не стану. А днём ещё увидимся».'),
+  19:target('Медный орех','lab','Взять образец в Саду или на V–VI',1,
+    (_,__,x)=>Number(x.some(t=>t.route===2||t.route>=5)),
+    'Под лампой Злата расколола орех. Одну половинку отложила себе. Вторую доверила Осипу.')
+}
+export const capital=12
+export const contribution=4
+export const resident=(p:Person)=>!!p.stake&&['hired','camp','retired'].includes(p.status)
+export const residents=(s:State)=>s.folks.filter(resident)
+export const founders=(s:State,id:Site)=>s.folks.filter(p=>p.stake?.site===id)
+export function aim(s:State,p:Person){
+  const wanted=wishes[p.id]
+  const x=s.tales.filter(t=>t.people.includes(p.id)&&(t.result.kind==='safe'||t.result.kind==='touch'))
+  const n=p.stake?wanted.need:Math.min(wanted.need,wanted.value(s,p,x))
+  const ready=n>=wanted.need
+  const site=wanted.site
+  const atHome=lit(s,site)>0
+  const problem=!ready?wanted.goal:!atHome?'Нужно открыть · '+places[site].n:
+    p.money<capital+3?'Нужно накопить '+(capital+3)+' мон.':p.injured?'После выписки':'Готово к расчёту'
+  return {wanted,n,ready,site,atHome,problem}
+}
+export function settleIn(s:State){
+  for(const p of onBooks(s)){
+    const g=party(s,p.id)
+    if(p.stake||p.injured||p.money<capital+3||g?.active||g?.missing)continue
+    const a=aim(s,p)
+    if(!a.ready||!a.atHome)continue
+    p.stake={site:a.site,turn:s.t,amount:capital}
+    p.money-=capital
+    p.wait=Math.max(0,p.wait-1)
+    mood(p,6)
+    rep(s,'locals',2)
+    const capped=lit(s,a.site)>=5
+    work(s,a.site,contribution,capital)
+    const line=places[a.site].n+' · личный вклад '+capital+' мон.'+(capped?'':' Опыт +'+contribution+'.')+
+      ' До отъезда ещё одна декада в запасе.'
+    remember(s,p,a.wanted.line+' '+line)
+    book(s,'people','story',folk(p.id).n+' · '+a.wanted.name,a.wanted.line+' '+line,'hero.'+p.id)
+  }
+}

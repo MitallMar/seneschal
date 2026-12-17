@@ -1,9 +1,10 @@
-import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Start, State } from './types'
+import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
 import { newSeason } from './new'
 import { build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
 import { captain, commission, enlist, form, heal, move, organize, promise, release, sign, tutor } from './people'
+import { specializeCrew } from './crews'
 import { junction, longRoute, survey } from './maze'
 import { rescue, signal } from './travel'
 import { agree } from './contracts'
@@ -44,6 +45,7 @@ function execute(s:State,cmd:Cmd){
   case 'hire':return enlist(s,num(a))
   case 'move':return move(s,num(a),num(b))
   case 'form':return form(s,[a,b,c,...other].filter(x=>x!==undefined).map(num))
+  case 'method':return specializeCrew(s,group(),b as Tactic)
   case 'lead':return captain(s,group(),num(b))
   case 'fire':return release(s,num(a))
   case 'focus':{
