@@ -1,0 +1,111 @@
+# Иллюстрации для «Устья»
+
+Встроенный ImageGen. Оригиналы PNG лежат в `C:/Polyana/Ustye/art`. Пять работ первого этапа и их запросы сохранены [отдельно](../docs/design/filial/art.md). Ниже — полные запросы дополнительных листов прототипа. Сборка использует WebP и разметку игрового интерфейса. Цвета и детали разных иллюстраций могут слегка расходиться.
+
+## stan-built.png
+
+С опорой на `04-stan.png`.
+
+```text
+Use case: precise-object-edit. Create a registered game map layer of the supplied original gouache village. Keep composition EXACTLY LOCKED. SAME full-bleed very wide 16:9 canvas, same overhead camera, scale, crop. Preserve all existing terrain, rocks, grassy slopes, shapes of the river, bridge, cave and trees, house edges, ochre paths, inn, hamlet, well, lanterns and their EXACT PIXEL LOCATIONS. NO change in weather or art style. This will be composited with the original plate in a living strategy game. Preserve the open space and trails between structures; NO larger town, no streets.
+Illustrate these SMALL isolated new WORKPLACES built one month later in the existing bare patches. All objects are small, and kept separated by plenty of grass. All are the scale of that one existing small cabin on the upper right. X,Y below are position percentages relative to the upper LEFT corner.
+1) At (29%,43%) alongside the horizontal road, just above the path halfway between bridge and yellow tree, a tiny tailor's workshop, linen awning, a few blue and madder red fabrics.
+2) At (43%,43%) in a different clearing immediately left of the central amber tree and ABOVE the road, three small adjoining cream striped stalls with barrels, low scales.
+3) At (33%,69%) on a grass field BELOW that road and left of the inn, a low oval fenced practice yard with sparring dummies, bow targets and two tiny people.
+4) At (22%,76%) close to the little jetty at bottom left, small timber bath house emitting thin white smoke.
+5) At (80%,45%) above the stump below the cave, a dark shingle blacksmith workshop with two stone chimneys and forge glow visible under open eaves.
+6) At (75%,74%) in clearing on right of the original inn, a little apothecary cottage with distinctive turquoise roof, four medicinal herb plots and stacked copper pots.
+7) At (91%,64%) in the far right clearing beyond the apothecary, an ivory canvas field clinic, with a pennant decorated with a single green leaf and some small waiting benches, NO cross.
+Also modestly add 2 or 3 log dwellings beside existing farms at top, and a lean-to veranda on the inn and on the red-pennant guild office. A few people, freshly split logs near workshops, a cart near market. Thumb-sized believable frontier buildings. Keep the environment largely wild. No lettering, no decorative frame, no symbols, no labels, no UI. SINGLE consistent image.
+```
+
+## faces-b.png
+
+С опорой на `05-lica.png`.
+
+```text
+Use case: stylized-concept. A SECOND game character sheet, using this supplied authentic reference only as a guide to match the precise painterly style, brush pen lines, human proportions, framing and grid. The characters must all be NEW and visibly different from each other. Original mature medieval fantasy faces for a Slavic borderland RPG. 8 detailed head and shoulder busts, two rows by four equal square panels regular 4x2, landscape 2:1 full bleed, EXACTLY aligned equal square cells as reference, no lines, no borders or gaps, no writing. Heads centred in their own squares facing three-quarters in varied directions. Clearly different dominant colours and silhouettes. Soft desaturated parchment or grey blue backgrounds for each. All portraits adults. Warm naturalistic gouache, expressive eyes, slight ink strokes. No modern objects, no logo. Top row, strictly left to right:
+1 a thoughtful clean-shaven young guild clerk, 25, russet wavy neat hair, green eyes, dark teal standing collar with bronze clasp, cream undershirt, slight wry smile.
+2 a very alert young guild mistress, 26, black hair pinned up with a carved comb, dark green embroidered dress with ivory collar and red scarf, clever brown eyes, calm smile.
+3 a big cheerful pale straw-blond ferryman, stubbled, about 25, round snub nose, sunburn, blue cap, saffron scarf around sturdy brown neck guard, coiled rope over his shoulder.
+4 a healer of forty, dark brown skin, close grey curls, cream wool hood, fine green embroidered edging; herb sprig at shoulder.
+Bottom row strictly left to right:
+5 a huge stoic handsome friendly orc man, 36, muted olive ash skin with small lower tusks, auburn trimmed chin beard, broad jaw, tied-back braids, heavy leather collar, copper earring.
+6 a sly wiry short-haired ash blonde woman scout, 33, one thin pale scar above eyebrow, ink-blue scarf, small red earring, a sideways appraising look.
+7 a strong gaunt, brooding man in his late thirties, cropped black hair, sallow cheeks, sharp nose, stubble, patched burgundy leather armor, thin old bruise on a cheek.
+8 a 45 year old woman blacksmith with tanned ruddy complexion, wild red curls streaked with silver tied back with wide soot-coloured linen band, furrowed cheeks, merriment and soot in the corners of her eyes, dark leather smith apron over a russet tunic.
+Eight portraits only. Strong independent memorable faces and physical distinction at thumbnail size.
+```
+
+## faces-c.png
+
+С опорой на `05-lica.png`.
+
+```text
+Use case: stylized-concept. A SECOND game character sheet, using this supplied authentic reference only as a guide to match the precise painterly style, brush pen lines, human proportions, framing and grid. The characters must all be NEW and visibly different from each other. Original mature medieval fantasy faces for a Slavic borderland RPG. 8 detailed head and shoulder busts, two rows by four equal square panels regular 4x2, landscape 2:1 full bleed, EXACTLY aligned equal square cells as reference, no lines, no borders or gaps, no writing. Heads centred in their own squares facing three-quarters in varied directions. Clearly different dominant colours and silhouettes. Soft desaturated parchment or grey blue backgrounds for each. All portraits adults. Warm naturalistic gouache, expressive eyes, slight ink strokes. No modern objects, no logo. Top row, strictly left to right:
+1 a bold experienced 48-year-old captain, a weathered woman, white ash-brown hair thick paired braids, hawk-like nose, pelt over blue-green mail, one tiny brass whistle at her neck, a cut through an eyebrow.
+2 an unusually tall narrow-faced male scout of 32 with eastern steppe features, high cheekbones, thin black moustache, dark olive felt hood pinned with a hawk feather, distant cautious look.
+3 a bald heavily built warrior of 45, dark copper skin and heavy black beard salted with grey, solemn eyes, copper medallion over blackened chainmail and ochre leather.
+4 a middle aged herbalist with hazel eyes, long cinnamon curls layered over a dark carmine cloak with brass acorn clasp and stem of glowing mint, a wry knowing smile.
+Bottom row strictly left to right:
+5 a wealthy river merchant, 53-year-old shrewd well fed man with auburn pointed beard, violet wool merchant cap and open fur-trimmed cloak. Mischievous knowing smile.
+6 a severe older woman notary of the local lord, 61, pale cool hair coiled beneath a dark wine hat with silver chain, steel blue eyes, pale high linen collar.
+7 an earnest old alchemist, 64, thin, warm sienna skin, grey receding wisps of hair, long pale beard, round bronze-framed medieval spectacles at the tip of his nose, dark teal collar.
+8 a kindly stocky innkeeper mother in her fifties, grey russet locks escaping a faded golden kerchief, broad face, serious and affectionate, weathered rose waistcoat over rough linen.
+All 8 complete separate square portraits. No modern objects or lettering, all characters distinct from supplied sheet.
+```
+
+## depths.png
+
+По описанию.
+
+```text
+Use case: stylized-concept. A masterful hand painted cutaway map illustration for an original medieval fantasy game, full bleed 4:3 landscape image, no text, NO UI. A fantastically old, natural, mossy limestone labyrinth seen SIDE ON as if we are looking through an opening in the mountain. Beautiful atmospheric blue-green and muted teal low key gouache, broken ink strokes, sparkling water, copper pipes, left by a lost civilisation. The picture should feel like a real immense hidden mountain world under the surface. Dark, high contrast, with little warm golden torches in the distance like fireflies. No frame. A narrow surface strip in the top left with amber trees and a tiny autumn wooden shed with a dark red pennant. A warm descending cut-stone stair spirals from it. Organise the composition as large rock voids and shelf like caverns separated by dark rock, connected by chasms and little remnants of broken bridges. Clearly travel down from UPPER LEFT to LOWER RIGHT. Top-middle: enormous wheel of old weathered rock deep in the mountain wall, a few real iron lamps, an old aqueduct. Middle left: a glorious underground green moss shelf in a cave with old golden reflections. Middle right: a great underground bronze bell fallen on its side and ruined stone arches. Faint icy waterfall flows between them to the central large buried hall, crumbled arches and empty niches. A few deep copper red forges in the dark at lower left. In the lower right the most mysterious place: inky teal lake in a huge cavern and an ornate ANCIENT PALE STONE door on a rock shelf at the water's edge with many little distant candles. An impossible glimmering ribbon of pale green water winding UP from that lake towards the ceiling. Small scale, winding stairs barely visible, a tiny party of human silhouettes suggests scale but no large figures. Dark stone between caverns for additional game symbols to be laid over separately, strong vignette. Cohesive beautiful game environment. No floating islands. Absolutely NO characters close up, titles, interface, written runes, numerals, icons, words, circles, captions, marks, white background, bright giant crystals, cutaway black lines, arrows, map decorations, borders or dividers. One seamless fantasy artwork filling the frame.
+```
+
+## business.png
+
+С опорой на `stan-built.png`.
+
+```text
+Use case: stylized-concept. A single full-bleed illustration atlas with exactly NINE separate individual landscape paintings. Three columns of THREE equally sized images edge to edge, THREE rows. One regular 3x3 grid. Whole canvas wide 3:2, each small tile is 3:2. They meet EXACTLY at thirds of width and height, absolutely NO margins gutter or lines. Use the reference solely to match style: finely inked gouache storybook world of autumn, Central and Eastern European LOW fantasy village, exquisite considered brushstrokes, tungsten firelight, burnt sienna, ocher, muted teal. Environment vignettes for a guild economy strategy game. A close, medium scale detail inside each business. Interesting foreground objects, beautiful light. No large human faces. A few indistinct adults doing work at small scale are welcome. Each painting reads separately at small scale. Each uses its own composition, distinct colours. No writing or UI.
+Row 1 left to right:
+A blacksmith workshop with hot ORANGE axe-shaped bloom on a large anvil, pliers, glowing charcoal, rim light.
+An apothecary workbench with large TEAL glass alchemical flask, steam and dried herbs in a bottle-green timber room.
+A tailor's stone-arched workshop with a prominent MADDER RED coat draped beside a rack of leather ropes and cream cloth.
+Row 2 left to right:
+An ivory field clinic with an open window on birch trees, stacked clean bandages, steaming kettle and bed.
+A colourful open-air medieval market with a large brass balance scale, stones and baskets beneath striped canvas awnings.
+A trampled outdoor training yard with archery target, racks of wooden swords, sparring dummies, yellow autumn leaves.
+Row 3 left to right:
+A riverbank bathhouse deck at twilight, steaming water in a big wooden tub, fir boughs, lanterns.
+The inn's common room, early evening. Central rustic cauldron on hearth, stew, bread, candles, travellers.
+A guild office with quill, inkwell, rolls of maps and open blank ledger, striking scarlet vertical banner bearing a simple thin ivory knotted loop behind.
+ALL NINE, THREE ACROSS. Absolutely no symbols except pennant knot, no captions. No UI, no lettering.
+```
+
+## goods.png
+
+С опорой на `business.png`.
+
+```text
+Use case: stylized-concept. A production inventory atlas of EXACTLY SIX individual square still-life illustrations in two rows of three equal cells exactly edge to edge, full bleed 3:2 landscape. Match the gorgeous painted woodcut gouache from the supplied workshop reference in the same early medieval eastern borderland. Each square has one distinct boldly lit still-life object on a simple weathered dark walnut table in shadow, warm firelight slightly rim lit from top left. Natural scale and rich, painterly material, readable silhouttes, ochre, brass and turquoise highlights. Centered in each square with around 12 percent breathing space on all sides. No dividing bars, borders, written words, runes, numbers, watermark or UI. Do not mix up items. Single clear inventory icon in each.
+TOP row, left to right:
+1 a coiled tan climbing rope with a weighty iron grappling hook on top, silver rim light on the steel.
+2 a single leafy double-edged short iron sword, bright polished slightly patterned silver blade, brown wrapped hilt, tiny bronze crossguard. Tip points up to the right, whole sword diagonal, no hook.
+3 a brown weatherproof waxed leather expedition holdall bag fastened with two bands and brass buckles, rainwater droplets.
+BOTTOM row, left to right:
+4 a plaited length of crimson, golden and green thin cord looped neatly and set with small ivory guide-toggles along its length, unmistakably red and white, no metal hooks.
+5 a rich golden-amber resin talisman oval mounted in brass, with organic amber sunlight inside, pierced with a small leather loop, resting on a dark blue cloth. NO lettering, small natural air bubbles.
+6 a beautiful round teal glass potion bottle stopped with cork and tied with linen around the neck, glowing pale mint green liquid, a single white flower at its side.
+Three columns, two rows, six objects completely independent. No depictions of people. Beautiful antique museum quality.
+```
+
+## threshold.png
+
+С опорой на `04-stan.png`.
+
+```text
+Use case: stylized-concept. A lavish, evocative title-screen painting for an original guild management game. One full-bleed very wide 16:9 horizontal landscape, absolutely NO titles, text or UI. Painterly gouache over thin ink lines, grounded atmospheric painterly historical realism, authentic early medieval Central European material culture, extraordinary disciplined lighting, rich natural textures and silhouette. Use attached map as the exact reference for the red pennant, amber birches, three tiny timber houses, cliff and dark hole, chilly river. Change the viewpoint utterly, to HUMAN desk height.
+You are sitting inside the dark wooden office where the guild register is kept. The LEFT THIRD of the picture is shadow, a near black green wall of the room and shelving, faint bundles of folders, no picture frames. Compose all important detail on the RIGHT two thirds. In the lower RIGHT foreground a warm oil lantern illuminates a scarred oak desk, beautiful OPEN cream parchment accounting ledger with a few indistinct ruled lines and NO legible lettering, three dull uneven silver coins, brass ink bottle, red wax on a folded deed with linen twine, a quill, a tiny uncut translucent sea green stone, hanging ring of keys. In strong contrast, beyond the desk a wide open timber window shows a lush cool early autumn valley on a hillside in late afternoon. Golden trees, soft blue river, small comfortable tavern with warm windows, single forked red flag bearing a thin ivory climbing loop. On the right middle ground TWO tired adult adventurers in travel cloaks with backpacks LEAD A THIRD young adult, exhausted but alive, supporting his arm over the shoulder, towards this door. No wounds or blood. In the upper RIGHT distance dominating much of the view a mossy limestone cliff with a low ancient irregular opening HALF HIDDEN IN SHADOW, one faint turquoise glimmer, stairs with two burning torches. Scale is grounded human. No city or castle. Contrast cool outdoor light with the rich warm edges on the desk. A quiet intimate moment, capturing the responsibility and anticipation of someone's return. Very strong composition. No modern objects, no magic symbols, no dramatic monsters or giant weapons. Single coherent painting, keep the left space shadowed and uncluttered for the game's own lettering later.
+```

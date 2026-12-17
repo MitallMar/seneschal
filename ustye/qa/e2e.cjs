@@ -1,0 +1,203 @@
+require('tsx/cjs')
+const assert=require('node:assert/strict')
+const {visit,game}=require('./browser.cjs')
+const {simulate}=require('./play.ts')
+const {play,parseRun}=require('../sim/game.ts')
+const {legacy}=require('../sim/epilogue.ts')
+const {defaults}=require('../sim/new.ts')
+
+const captures=process.argv.includes('--shots')
+async function runCase(test,options={}){
+  const u=await visit(options)
+  const {page,check,browser}=u
+  const hint=()=>page.locator('#hint').textContent()
+  const capture=async name=>{if(captures)await u.shot(name)}
+  const click=async(...steps)=>{
+    for(const step of steps){
+      await u.click(step)
+      const error=await page.locator('#hint.notice.error').count()
+      if(error)assert.fail('Click '+step+': '+await hint())
+    }
+  }
+  const autosave=async(id=1)=>parseRun(await page.evaluate(k=>localStorage.getItem('ustye.autumn.1.slot.'+k),id))
+  const state=async()=>play(await autosave())
+  try{
+    await test({...u,click,autosave,state,hint,capture})
+    await check()
+    console.log('OK · '+test.name)
+  }catch(e){
+    console.error('Screen after failure:',(await u.read()).slice(-950))
+    console.error('Notification:',await hint())
+    throw e
+  }finally{await browser.close()}
+}
+async function actions({page,start,click,state,autosave,check,hint}){
+  await start()
+  await click('open:letter.milen','open:site.clinic','do:build.clinic','close','do:reply.milen.ward')
+  let s=await state()
+  assert.equal(s.street.clinic.xp,4)
+  assert.equal(s.folks.find(p=>p.id===2).injured,1)
+  await click('open:site.forge','do:fund.forge','dismiss')
+  await page.keyboard.press('KeyZ')
+  s=await state()
+  assert.equal(s.street.forge.xp,0)
+  await click('open:gate','do:hire.12','do:hire.14','form')
+  s=await state()
+  assert.equal(s.master.sessions,2)
+  assert.deepEqual(s.teams[2].members,[12,14])
+  await click('open:hero.12','do:focus.12.0','dismiss','go:money','do:loan.10','do:repay.99')
+  s=await state()
+  assert.equal(s.debt,0)
+  assert.equal(s.folks.find(p=>p.id===12).focus,0)
+  const r=await autosave()
+  await click('open:menu','open:slots','copy:2')
+  assert.deepEqual(await autosave(2),r)
+  const dl=page.waitForEvent('download')
+  await click('download')
+  const download=await dl
+  const file=await download.createReadStream()
+  const buf=[]
+  for await(const part of file)buf.push(part)
+  const data=Buffer.concat(buf)
+  assert.deepEqual(parseRun(data.toString('utf8')),r)
+  await click('dismiss','open:meetings','open:reset','reset')
+  assert.equal((await autosave()).draft.length,0)
+  await click('open:menu','open:slots')
+  await page.locator('#import').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')})
+  await page.locator('#hint.notice.error').waitFor()
+  assert.match(await hint(),/Не удалось/)
+  assert.equal((await autosave()).draft.length,0)
+  await page.locator('#import').setInputFiles({name:'Autumn.json',mimeType:'application/json',buffer:data})
+  await page.locator('dialog').waitFor({state:'hidden'})
+  assert.deepEqual(await autosave(3),r)
+  await page.reload()
+  await click('resume:3')
+  assert.deepEqual(play(await autosave(3)),s)
+  await click('open:menu','open:slots','copy:4','dismiss','open:menu','setup','origin:word','portrait:9','new',
+    'choose:2','replace')
+  const a=await autosave(2)
+  assert.equal(a.start.portrait,9)
+  assert.equal(a.start.origin,'word')
+  assert.deepEqual(await autosave(4),r)
+  await check()
+}
+async function passiveLoss({start,click,state,autosave,page,capture}){
+  await start()
+  for(let i=0;i<9;i++){
+    await click('review','seal')
+    const s=await state()
+    assert.equal(s.t,i+1)
+    if(s.end){
+      assert.equal(s.end,'lost')
+      await click('open:ending')
+      assert.match(await page.locator('#modalHead').innerText(),/откупщик/)
+      await capture('loss')
+      await click('retry')
+      assert.equal((await autosave(2)).turns.length,0)
+      assert.equal((await state()).end,'lost')
+      return
+    }
+    await click('close')
+  }
+  assert.fail('Season did not end')
+}
+async function season({start,click,state,page,capture,autosave}){
+  const model=simulate(defaults.seed,'risky')
+  assert.equal(model.won,true)
+  const plan=model.run.turns
+  await start()
+  for(let turn=0;turn<plan.length;turn++){
+    if(turn===3){
+      await page.goto(game)
+      await click('resume:1')
+    }
+    // A survey can clear a refusal. Do it just before assigning the route.
+    const steps=plan[turn].slice()
+    for(let i=0;i<steps.length-1;i++){
+      if(steps[i].startsWith('order.')&&steps[i+1].startsWith('survey.')){
+        [steps[i],steps[i+1]]=[steps[i+1],steps[i]]
+        i++
+      }
+    }
+    for(const cmd of steps){
+      const [op,a,b,c]=cmd.split('.')
+      const d='do:'+cmd
+      switch(op){
+      case 'reply':await click('go:book','go:letters','open:letter.'+a,d);break
+      case 'agree':await click('go:book','go:contracts',d);break
+      case 'build':case 'path':case 'fund':
+        await click('go:town','open:site.'+a,d)
+        if(cmd==='path.clinic.one')await capture('branch')
+        await click('dismiss')
+        break
+      case 'study':case 'talent':await click('open:master',d,'dismiss');break
+      case 'hire':await click('open:gate',d,'dismiss');break
+      case 'form':await click('open:gate','form');break
+      case 'equip':case 'buy':
+        await click('go:store','shelf:goods','pick:'+b,d)
+        break
+      case 'loan':case 'repay':case 'weight':await click('go:money',d);break
+      case 'signal':case 'rescue':
+        await click('go:maze','pick:'+a)
+        if(turn===7)await capture('changing-depth')
+        await click(d)
+        break
+      case 'order':{
+        await click('go:maze','pick:'+a,'route:'+b,'order:'+c)
+        if(b==='7'&&turn===6)await capture('prepare-vi')
+        if(await page.locator('[data-a="assign"]').count())await click('assign')
+        else{
+          const x=(await state()).teams[+a]
+          assert.ok(x.order===c&&x.route===+b,'Cannot assign '+cmd+' at turn '+turn)
+        }
+        break
+      }
+      case 'survey':
+        await click('go:maze','pick:0','route:'+a,'open:path.'+a,d,'dismiss')
+        break
+      default:assert.fail('No visible path for '+cmd)
+      }
+    }
+    if(turn===7)await capture('november')
+    await click('review','seal')
+    const s=await state()
+    const expected=play({...model.run,turns:plan.slice(0,turn+1)})
+    assert.equal(s.t,turn+1)
+    assert.equal(s.collected,expected.collected,'plan '+turn)
+    assert.equal(s.cash,expected.cash,'cash '+turn)
+    console.log('Turn',s.t,'·',s.collected,'/',s.quota,'·',s.cash)
+    if(turn===7){
+      const t=s.tales.findIndex(x=>x.route===7&&x.turn===turn)
+      assert.ok(t>=0)
+      await click('open:tale.'+t)
+      await capture('return-vi')
+      await click('close')
+    }
+    if(!s.end)await click('close')
+  }
+  const s=await state()
+  assert.equal(s.end,'won')
+  assert.ok(legacy(s).visits>=2)
+  assert.ok(s.tales.some(x=>x.route===7&&x.swap))
+  await click('open:ending')
+  await capture('win')
+  const before=await autosave()
+  await page.reload()
+  await click('resume:1')
+  assert.match(await page.locator('#modalHead').innerText(),/Ключ/)
+  assert.deepEqual(await autosave(),before)
+}
+async function withoutStorage({page,click}){
+  await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get:()=>{throw Error('Storage disabled')}})})
+  await page.reload()
+  await click('setup','new','dismiss','review','seal','close','open:menu')
+  assert.match(await page.locator('dialog').innerText(),/Запись заблокирована/)
+  const dl=page.waitForEvent('download')
+  await click('download')
+  assert.match((await dl).suggestedFilename(),/\.json$/)
+}
+async function main(){
+  const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
+  for(const test of [actions,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+}
+main().catch(e=>{console.error(e);process.exitCode=1})
