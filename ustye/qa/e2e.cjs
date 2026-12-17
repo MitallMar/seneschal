@@ -604,6 +604,30 @@ async function trust({start,click,state,page,capture}){
   assert.match(await dialog.innerText(),/Одно обещание в месяц/)
   await click('dismiss')
 }
+async function proceeds({start,click,page,state,capture}){
+  await start()
+  const pane=page.locator('dialog')
+  await click('open:letter.milen','open:site.clinic','do:build.clinic','close','do:reply.milen.ward','go:stock','do:equip.1.0','do:equip.2.0',
+    'plan:0','route:2','order:light','open:odds.try')
+  await pane.locator('.cargo summary').click()
+  assert.match(await pane.innerText(),/Цена до встречи · 150/)
+  assert.match(await pane.innerText(),/на 200 до встречи/)
+  await click('close','assign','review','seal')
+  assert.match(await pane.innerText(),/в план пошло бы 16 вместо 12/)
+  await click('open:outcome.0')
+  await capture('consequence')
+  assert.match(await pane.innerText(),/до встречи 150 вместо 250/)
+  assert.match(await pane.innerText(),/Кто чему научился/)
+  await click('close','open:tale.1')
+  await pane.locator('.cargo summary').click()
+  assert.match(await pane.innerText(),/Искателям 105 · владетелю 30 · в план 6 · двору 9/)
+  await capture('cargo')
+  assert.equal((await state()).collected,12)
+  await click('dismiss','open:menu','title','open:shorts','short:2','team:0','do:rescue.0.1','review','seal','open:outcome.7')
+  assert.match(await pane.innerText(),/Благодаря вам в живых · Радко/)
+  await click('dismiss','open:menu','title','open:shorts','short:3','plan:2','route:4','order:light','assign','review','seal','open:outcome.8')
+  assert.match(await pane.innerText(),/семья потеряла бы дом/)
+}
 async function withoutStorage({page,click}){
   await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get:()=>{throw Error('Storage disabled')}})})
   await page.reload()
@@ -615,6 +639,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

@@ -26,6 +26,18 @@ export function explain(s:State,j:Journey,result:Trial){
     const reason=compare(result,alt,entry.why,totalWith(entry.add,boost))
     if(reason)out.push(reason)
   }
+  // Removing the other crew also restores the novice pack technique. Do not
+  // combine this test with changing the reserves or the price of surface goods.
+  const offer=j.quote
+  const priceEffect=(when:boolean,claim:number,why:string,caution=j.caution)=>{
+    if(!when)return
+    const alt=trial(s,{...j,claim,caution},result.danger,result.climate)
+    const change=compare(result,alt,why,[0,0,0])
+    if(change)out.push(change)
+  }
+  priceEffect(offer.others>0,offer.alone,'Спор за жилу',0)
+  priceEffect(offer.full!==j.claim,offer.full,'Истощённый участок')
+  priceEffect(offer.unsold!==j.claim,offer.unsold,'Купцы насытились')
   if(result.wagons)out.push({factor:'Подводы по сигналу дозора',add:[0,0,0],kind:result.kind,amount:result.harvest-result.wagons,benefit:result.wagons})
   if(j.art){
     const alt=trial(s,{...j,art:undefined},result.danger,result.climate)

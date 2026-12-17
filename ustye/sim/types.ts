@@ -199,7 +199,25 @@ export interface Resolution {
   success:boolean
   text:string
 }
+export interface PriceNote {
+  starting:number
+  richness:number
+  others:number
+  size:number
+  demand:number
+  tempo:number
+  scout:number
+  bonus:number
+  ore:number
+  mooring:number
+  basic:number
+  claim:number
+  alone:number
+  full:number
+  unsold:number
+}
 export interface Journey {
+  quote:PriceNote
   find?:Discovery
   art?: Maneuver
   trails: Trace[]
@@ -279,6 +297,7 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  quote:PriceNote
   bounty:number
   strain:{id:number;before:number;start:number;pull:number;fatigue:number;detail:string}[]
   find?:Discovery

@@ -320,7 +320,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={bounty:j.paid,strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={quote:j.quote,bounty:j.paid,strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

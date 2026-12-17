@@ -6,7 +6,7 @@ import { echoRule, traceAt, traceLabel, traceRule, trailNotes } from '../sim/tra
 import { s } from './state'
 import { B, I, aside, bonus, chip, modal, more, note, small, split, sub } from './common'
 
-function frame(id:number){
+export function frame(id:number){
   const upper=id<4,n=id%4
   const ratio=upper?1.7778:n<2?1.452:1.248
   return `<span class="frame" style="aspect-ratio:${ratio};background-image:var(--a-${upper?'upper':'lower'});background-position:${n%2?99:1}% ${n<2?1:99}%"></span>`

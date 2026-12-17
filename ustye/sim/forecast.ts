@@ -1,4 +1,4 @@
-import type { Axis, Danger, Journey, Line, Order, Person, Preview, State, Team, Three, Trial } from './types'
+import type { Axis, Danger, Journey, Line, Order, Person, Preview, PriceNote, State, Team, Three, Trial } from './types'
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
@@ -87,7 +87,7 @@ export function numbers(s:State,g:Team,ids:number[],route:number,order:Order){
 
 export const capacity=(s:State)=>3200+(landRank(s,'pier')?1800:0)
 export const outsideDemand = (s:State)=>Math.max(0,capacity(s)-s.grain)
-export function price(s:State,route:number,order:Order,ids:number[],others:number){
+export function quote(s:State,route:number,order:Order,ids:number[],others:number):PriceNote{
   const a=atlas[route],path=s.routes[route]
   const stretch=[.40,.60,.80,1][path.richness]
   const crowd=1/(1+others*.44)
@@ -97,7 +97,17 @@ export function price(s:State,route:number,order:Order,ids:number[],others:numbe
   const scout=ids.includes(13)&&order==='seek'?50:0
   const bonus=effect(s,'buyer')&&a.tier>=4?50:0
   const ore=effect(s,'ironprice')&&[3,5].includes(route)?100:0
-  return Math.max(50,adj(a.price*stretch*crowd*size*modes[order].loot/100*(plain?.5:1))+scout+bonus+ore+mooring)
+  const tempo=modes[order].loot,demand=plain?.5:1
+  const basic=(rich=stretch,shared=crowd,market=demand)=>adj(a.price*rich*shared*size*tempo/100*market)
+  const total=(n:number)=>Math.max(50,n+scout+bonus+ore+mooring)
+  const base=basic(),claim=total(base)
+  return {starting:a.price,richness:stretch,others,size,demand,tempo,scout,bonus,ore,mooring,basic:base,claim,
+    alone:others?total(basic(stretch,1)):claim,
+    full:stretch===1?claim:total(basic(1)),
+    unsold:plain?total(basic(stretch,crowd,1)):claim}
+}
+export function price(s:State,route:number,order:Order,ids:number[],others:number){
+  return quote(s,route,order,ids,others).claim
 }
 export function supplyCost(s:State,g:Team){
   if(g.active||g.missing||g.type==='free'||['rest','train'].includes(g.order))return 0
@@ -144,8 +154,9 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   const base=demand.reduce((acc,x)=>add3(acc,x.add),[0,0,0] as Three)
   const trails=traceFor(s,n,via?.id??-1)
   const echo=echoOf(s,n,stats.lead??g.lead,via?.id??-1)
-  return {art:method(g,people),trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
-    paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:price(s,n,g.order,people,others),caution:others,
+  const value=quote(s,n,g.order,people,others)
+  return {quote:value,art:method(g,people),trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
+    paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:value.claim,caution:others,
     detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
     signs,danger:changing?tower?'По удару колокола · '+weather[signs[0]].name:'В пути ожидается сдвиг':'',base:a.price,fee:supplyCost(s,g)}

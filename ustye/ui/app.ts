@@ -24,6 +24,7 @@ import { openStory } from '../sim/scenarios'
 import { actionName } from './action'
 import { city } from './city'
 import type { Address } from '../sim/types'
+import { outcome } from './result'
 import { house, houses } from './homes'
 import { cashbook, cashbooks } from './wallets'
 import { sharedOrders } from './pool'
@@ -96,6 +97,7 @@ function overlay(key:string){
   case 'neighbors':return neighbors()
   case 'houses':return houses(n)
   case 'house':return house(id as Address,Number(arg))
+  case 'outcome':return outcome(n)
   case 'pocket':return cashbook(n)
   case 'wallets':return cashbooks()
   case 'pool':return sharedOrders(n,arg)

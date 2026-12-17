@@ -117,14 +117,16 @@ function checkTarget(a:State,b:State,cmd:string){
     requireThat(left&&right&&left.name===right.name&&left.joined===right.joined,
       'На этот день отряд «'+(left?.name||'')+'» оказался в другом составе при дворе или ещё не появился.')
   }
-  if(['order','backup','via','offer','signal','rescue','sign','lead','method'].includes(op))crew(+n)
+  if(['order','backup','via','offer','signal','rescue','sign','lead','method','pool','pause'].includes(op))crew(+n)
   if(['move','buy','equip'].includes(op))crew(+k)
   if(op==='day'&&n==='word')crew(+k)
   if(op==='day'&&n==='craft'||op==='equip'){
     const id=op==='equip'?+n:+k
     const x=a.kit.find(v=>v.id===id),y=b.kit.find(v=>v.id===id)
-    requireThat(x&&y&&x.good===y.good&&x.made===y.made,'Той же вещи к этому сроку уже нет.')
+    requireThat(x&&y&&x.good===y.good&&x.made===y.made&&x.shared===y.shared&&(!x.shared||x.owner===y.owner),'Той же вещи к этому сроку уже нет.')
   }
+  if(op==='vow')requireThat(requestsForWord(a).find(x=>x.who===+n)?.other===requestsForWord(b).find(x=>x.who===+n)?.other,'После перемен просят о другом ведущем.')
+  if(op==='pause')requireThat(a.pools.find(x=>x.team===+n)?.good===b.pools.find(x=>x.team===+n)?.good,'Этот отряд теперь заказывает другую оснастку.')
   if(op==='counter'||op==='reference')requireThat(a.bid?.id===b.bid?.id,'У соседей другой кандидат.')
   if(op==='signal'&&+k>=4)requireThat(team(a,+n).active?.find===team(b,+n).active?.find,'На этот раз в донесении другая находка.')
 }

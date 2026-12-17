@@ -1,5 +1,6 @@
 import type { State } from '../sim/types'
 import { levels, risks, status } from '../sim/data'
+import { doors, byOwner } from '../sim/homes'
 import { d10, onBooks, person, plus, shortDate, signed, sum, team } from '../sim/core'
 import { siteName } from '../sim/maze'
 import { places, sites } from '../sim/shops'
@@ -37,6 +38,9 @@ function comparison({original:a,altered:b}:Parallel){
     ['Доверие жителей',a.trust.locals,b.trust.locals],['Ступень старшины',a.master.level,b.master.level],
     ['Опыт старшины',sum(a.master.history.map(x=>x.value)),sum(b.master.history.map(x=>x.value))],
     ['Вкладчики',a.reports.at(-1)!.city.owners,b.reports.at(-1)!.city.owners],
+    ['Собственные дома',a.homes.length,b.homes.length],
+    ['Слово сдержано',a.vows.filter(w=>w.result==='kept').length,b.vows.filter(w=>w.result==='kept').length],
+    ['Общие заказы',sum(a.pools.map(z=>z.history.length)),sum(b.pools.map(z=>z.history.length))],
     ['Связки ключей',a.reports.at(-1)!.city.keys,b.reports.at(-1)!.city.keys]
   ]
   return '<div class="comparison-table rewind-changes"><div><b>К этому дню</b><b>Было</b><b>Стало бы</b><b>Разница</b></div>'+
@@ -49,7 +53,10 @@ function peopleAndSites({original:a,altered:b}:Parallel){
     const q=person(b,p.id)
     if(p.status!==q.status)rows.push(split(s.names[p.id],status[p.status]+' → '+status[q.status],'fact'))
     else{
+      const home=(v:State)=>{const x=byOwner(v,p.id);return x?doors[x.key].name:'без дома'}
       const changed=words([
+        home(a)!==home(b)?home(a)+' → '+home(b):'',
+        p.money!==q.money?'монеты '+p.money+' → '+q.money:'',
         p.tours!==q.tours?'выходы '+p.tours+' → '+q.tours:'',
         p.level!==q.level?'уровень '+p.level+' → '+q.level:'',
         p.injured!==q.injured?'лечение '+p.injured+' → '+q.injured+' дек.':'',

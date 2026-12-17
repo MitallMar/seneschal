@@ -1,6 +1,7 @@
 import { shortStatus } from './shorts'
 import { rightsCard } from './city'
 import { messenger } from './finds'
+import { snapshot, outcomeButton } from './result'
 import { housesEnd } from './homes'
 import { promiseNotice } from './vows'
 import { bidNotice } from './rival'
@@ -105,7 +106,8 @@ export function report(t:number){
   if(!r)return calendar()
   const now=r.turn===s.t-1
   const lines=byTurn(t).filter(x=>!x.action?.startsWith('tale.'))
-  const important=lines.filter(x=>x.tone!=='note'||x.action==='letters').sort((a,b)=>{
+  const fresh=snapshot(t).fresh.filter(x=>!x.action?.startsWith('tale.'))
+  const important=fresh.filter(x=>x.tone!=='note'||x.action==='letters').sort((a,b)=>{
     const score=(r:typeof a)=>r.action?.startsWith('vow.')?5:r.tone==='down'?4:r.action==='city'?3:r.tone==='story'?2:r.action==='charter'?1:0
     return score(b)-score(a)
   })
@@ -118,6 +120,7 @@ export function report(t:number){
       ${metric('С начала осени',r.levy+' / '+r.quota)}${metric('Касса',r.cash+' '+tally(r.delta))}</div>
     ${r.seal?aside(r.seal==='yes'?'Месячный срок выдержан.'+(t<8?' Премия 8 монет.':''):
       t<8?'Срок пропущен. Ещё можно наверстать.':'План не выполнен.',r.seal==='yes'?'teal':'warn','flag'):''}
+    ${outcomeButton(t)}
     ${tales?sub('Вести из лабиринта','<small>Откройте рассказ</small>')+tales:''}
     ${now&&t===0?promiseNotice():''}
     ${upcoming.length?sub('Утром у крыльца')+upcoming.slice(0,3).map(eventRow).join(''):''}

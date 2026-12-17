@@ -1,3 +1,4 @@
+import { cargo, other, keyChange } from './cargo'
 import { searchLight } from '../sim/homes'
 import { reminderOnMap } from './vows'
 import { spent, strainNote } from './lineage'
@@ -194,7 +195,7 @@ function routePanel(g:Team){
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}
       ${briefWarnings(j)}
-      ${v.rivals.length?note('Спор за жилу · '+v.rivals.join(', ')+'. Добычи станет меньше.'):''}
+      ${v.rivals.length?note('Спор за жилу · '+v.rivals.join(', ')+'. '+(j.quote.alone>j.quote.claim?'До встречи '+j.claim+' вместо '+j.quote.alone+'.':'После округления цена та же.')):''}
       ${split('Ждём '+shortDate(j.due),'Припасы '+cost(j.fee))}
       ${!free?split('<span class="row">'+(gear(s,g).map(x=>item(x.good,24)).join('')||I('bag',18))+' '+gear(s,g).length+' / 3</span>',
         small('open:fit.'+g.id,I('target',16)+' Сравнить подготовку')):note('Вольные решают сами. Премию вернут при отказе у входа.')}</div>`:''}
@@ -273,6 +274,7 @@ export function odds(id:string){
     ${split('Готовность '+three(j.forecast),'Нужно '+three(climates?j.need:demandAt(j,k)))}
     ${note(names(s,j.members)+(climates?'. Требования до смены состояния. Меняющиеся условия ниже.':'. '+weather[k].name+'.'))}
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
+    ${cargo(j.quote)}
     ${artHint(j)}${roadWarnings(j)}${strainNote(v,true)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
     <div class="risk-list">${groups.map(x=>`<div><span>${risks[x.kind]}</span>
@@ -302,6 +304,7 @@ export function tale(index:number){
       v.gap<0?'warn':'teal','target')}
     </div></div>
     <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
+    ${cargo(x.quote,x)}
     ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
     ${v.wagons?note('К сигналу с вышки подошли подводы. Принято на '+v.wagons+' больше.'):''}
     ${artifact(x)}
@@ -318,9 +321,7 @@ export function tale(index:number){
     B('close','Назад','btn soft')+(g.gone?'':B('team:'+x.team,'К отряду '+I('arrow',15),'btn primary')),'wide')
 }
 export function shortReason(index:number){
-  const x=s.tales[index],z=x.reasons[0]
-  if(!z)return ''
-  return z.factor+' · '+(z.benefit>0?'помогло':'помешало')+'. Без этого эффекта — '+risks[z.kind].toLowerCase()+', товар на '+z.amount+'.'
+  return keyChange(s.tales[index])
 }
 function showReasons(index:number){
   const x=s.tales[index]
@@ -329,7 +330,7 @@ function showReasons(index:number){
     ${x.reasons.map(z=>`<div class="comparison">
       <span class="${z.benefit>0?'positive':'negative'}">${I(z.benefit>0?'check':'caution',16)} ${z.factor}
         <small>${bonus(z.add)||'Стоимость груза'}</small>
-      </span><span>${z.factor==='Смена хода'?'При старом ходе':'Без эффекта'} · ${risks[z.kind].toLowerCase()}<small>Товар на ${z.amount}</small></span></div>`).join('')}
+      </span><span>${other(z)} · ${risks[z.kind].toLowerCase()}<small>Товар на ${z.amount}</small></span></div>`).join('')}
     ${note('В той же встрече убираем по одному эффекту. Маршрут, темп, люди и случайность остаются прежними. Разницы между строками не складываются.')}
     </section>`
 }

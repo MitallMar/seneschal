@@ -7,6 +7,8 @@ import { siteName } from '../sim/maze'
 import { capacity, outsideDemand } from '../sim/forecast'
 import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
+import { frame } from './below'
+import { atlas } from '../sim/maze'
 import { walletButton } from './wallets'
 import { charges, closeCost, moneyPolicy, riskLink } from './receipts'
 import { shortReason } from './route'
@@ -181,10 +183,11 @@ export function byTurn(t:number,filter='all'){
 export function talesOf(t:number){
   return s.tales.map((x,i)=>{
     if(x.turn!==t)return ''
-    return B('open:tale.'+i,`<div class="grow">
+    const remark=x.result.danger.code==='quiet'&&x.result.kind==='safe'?atlas[x.route].stock:x.result.danger.name
+    return B('open:tale.'+i,`<span class="return-place">${frame(x.route)}</span><div class="grow">
       <small>${team(s,x.team).name} · ${siteName(x.route)}</small>
-      <b>${x.result.danger.name}</b> ${chip(risks[x.result.kind],['lost','wound'].includes(x.result.kind)?'risk':'')}
-      <small>${words([x.swap,x.turnBack.replace(/\.$/,''),'На весах '+x.gross])}</small>${x.reasons.length&&x.result.kind!=='safe'?'<small class="turn-insight">'+shortReason(i)+'</small>':''}</div>
+      <b>${remark}</b> ${chip(risks[x.result.kind],['lost','wound'].includes(x.result.kind)?'risk':'')}
+      <small>${words([x.swap,x.turnBack.replace(/\.$/,''),'На весах '+x.gross])}</small>${x.reasons.length?'<small class="turn-insight">'+shortReason(i)+'</small>':''}</div>
       <span class="return-share"><b>+${x.receipt}</b><small>в план</small></span>${I('chevron',17)}`,
       'rowbtn tale-row','Читать, что случилось в походе')
   }).join('')

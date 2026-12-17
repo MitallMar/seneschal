@@ -687,3 +687,18 @@ button.full+.civic-row{margin-top:9px}
  .home-row .grow{min-width:145px}
  .cottage-art{max-width:100%;height:auto}
 }
+
+.cargo .split{gap:12px;padding:4px 1px}
+.cargo .split>div:last-child{white-space:nowrap}
+.result-button{margin-top:12px;padding:12px 13px;border:1px solid #acc1b4;background:#d6e5d97d;border-radius:7px;color:var(--spruce)}
+.result-button:hover{background:#d6e5d9}
+.result-button small{color:inherit}
+.return-place{display:flex;width:88px;height:58px;overflow:hidden;align-items:center;justify-content:center;flex:none;border-radius:5px}
+.return-place .frame{min-width:120%;flex:none}
+.plain .return-place{display:none}
+@media(max-width:580px){
+ .return-place{width:50px;height:51px}
+ .return-place .frame{min-width:190%}
+ .effect-table>div:first-child{font-size:.77em}
+}
+@media(max-width:395px){.return-place{display:none}}
