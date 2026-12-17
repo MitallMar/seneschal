@@ -102,17 +102,6 @@ export const copySave=(id:number)=>{
   if(getSlot(id)!=null)throw Error('Эта ячейка занята.')
   write(slotKey(id),JSON.stringify(run))
 }
-export function legacySlots(){
-  try{return slots.filter(id=>!!localStorage.getItem('ustye.autumn.1.slot.'+id))}
-  catch{return []}
-}
-export function exportLegacy(id:number){
-  const raw=localStorage.getItem('ustye.autumn.1.slot.'+id)
-  if(!raw||raw.length>300000)throw Error('Запись прежнего выпуска недоступна.')
-  const r=JSON.parse(raw)
-  if(r.version!==1||!Array.isArray(r.turns)||!r.start?.name)throw Error('Повреждённая запись.')
-  download(r)
-}
 export const emptySlot=()=>slots.find(id=>!read(slotKey(id)))||0
 const last=Number(read('last'))
 ui.slot=slots.includes(last)?last:1
@@ -145,14 +134,14 @@ export function save(){
 export function warnClose(){
   return transient.size>0
 }
-export function loadRun(source:Run,slot:number,resume=false){
+export function loadRun(source:Run,slot:number,resume=false,rewind=false){
   const start=play(source,false)
   const current=applyPlan(start,source.draft)
   run=structuredClone(source)
   ui.redo=[]
   ui.slot=slot
   ui.relocated=0
-  lastText=read(slotKey(slot))
+  if(!rewind)lastText=read(slotKey(slot))
   base=start;s=current
   ui.reserve=[];ui.history=-1;ui.filter='all';ui.chapter='letters';ui.shelf='goods'
   ui.pendingImport=null;ui.startOver=false;ui.chooseSlot=0

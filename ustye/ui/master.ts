@@ -1,4 +1,5 @@
 import type { Origin, Preview, ProgressSource } from '../sim/types'
+import { evening } from './insight'
 import { origins } from '../sim/data'
 import { activeFolk, d10, harmony, month, shortDate, sum, team, xpNeed } from '../sim/core'
 import { arts, artNames, bonusDay, dayBlock, dayName, freeDay, personalDay, targets, usedDay, xpNames } from '../sim/master'
@@ -51,6 +52,7 @@ function dayRow(art:Origin,id:number){
   if(!block){
     const future=structuredClone(s)
     personalDay(future,art,id)
+    if(g)outcomes.push(evening(s,future,g.id))
     if(x||g)outcomes.push(future.master.days.at(-1)!.text)
     const compare=(teamID:number)=>{
       const before=dayOutcome(preview(s,team(s,teamID))),after=dayOutcome(preview(future,team(future,teamID)))
@@ -81,7 +83,7 @@ export function personal(id?:string){
     note(lines[art])+
     (!s.master[art]?aside('Сначала освойте первую ступень. '+small('open:master','Умения старшины'),'warn'):
       opts.length?note('Нажмите на строку, чтобы выбрать. Для назначенных походов цифры до и после показывают успех / травму или пропажу / только пропажу.')+
-        opts.map(n=>dayRow(art,n)).join(''):empty('Сейчас подходящих целей нет.')):!s.end?aside('На этот месяц день уже занят.'+(s.t<6?' С первого числа снова можно выбрать любую освоенную школу.':''),'teal','check'):'')+
+        opts.map(n=>dayRow(art,n)).join(''):empty('Сейчас подходящих целей нет.')):!s.end?aside(s.master.level<4?'Личное участие откроется на IV уровне.':'На этот месяц день уже занят.'+(s.t<6?' С первого числа снова можно выбрать любую освоенную школу.':''),'teal','check'):'')+
     (past.length?sub('На что ушло время')+past.map(d=>split('<b>'+artNames[d.art]+'</b> · '+d.name,chip(shortDate(d.turn)))+note(d.text)).join(''):''),
     B('close','Вернуться','btn primary'),'medium')
 }

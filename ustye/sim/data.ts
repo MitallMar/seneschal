@@ -1,6 +1,6 @@
 import type { Axis, Good, Order, Origin, Site, Three } from './types'
 
-export const version = 2
+export const version = 3
 export const turns = 9
 export const months = ['Сентябрь', 'Октябрь', 'Ноябрь']
 export const stages = ['Первая осень', 'По высокой воде', 'Перед ледоставом']

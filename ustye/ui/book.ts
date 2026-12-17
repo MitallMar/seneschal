@@ -9,11 +9,12 @@ import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
 import { frame } from './below'
 import { atlas } from '../sim/maze'
+import { cargoPlan, cashPlan } from './insight'
 import { riverLink } from './river'
 import { walletButton } from './wallets'
 import { charges, closeCost, moneyPolicy, riskLink } from './receipts'
 import { shortReason } from './route'
-import { s, ui, figures, routes } from './state'
+import { s, ui, figures, routes, run } from './state'
 import { B, C, I, IB, aside, bar, chip, count, empty, face, h, label, metric, modal, more, note, optionsOf, pct,
   small, split, sub, tally, words } from './common'
 const bill=(text:string,n:number)=>split(text,'<b>'+tally(n)+'</b>','fact')
@@ -38,7 +39,7 @@ export function forecasts(){
     </div>
     ${label('Взнос к концу месяца',s.collected+' / '+q)}${bar(s.collected,q,'','Светлая часть · ожидаемое поступление',forecast)}
     ${note('После рейсов и содержания около '+plus(delta)+' мон. Подряды, постой, месячные премии, особые сборы и долги считаются отдельно.') }
-    ${riskLink()}
+    ${cargoPlan()}${riskLink()}
     ${s.t%3===2&&s.collected+Math.floor(figures.high/25)<q?aside(s.t===8?'Даже верхней оценки не хватает до последней барки. Проверьте цели и темп.':'При таких выходах срок месяца не удержать. Позднее можно восполнить недобор.','warn','caution'):''}`
 }
 export function moneyPage(){
@@ -71,11 +72,13 @@ export function moneyPage(){
       <div class="metrics tight">${metric('В сундуке',s.cash)}${metric('Занято у весов',s.end?0:deposit(s))}
        ${metric('Долг',s.debt+' / '+rule.debt,'Предел поручительства',s.debt?'negative':'')}</div>
       ${!s.end?`${sub('До печати')}
+      ${cashPlan()}
       ${bill('На выходы',-figures.fees)}${more('Содержание · −'+upkeep(s),charges())}
       ${s.policy==='audit'?bill('Второй весовщик',-3):''}
       ${obligations()}
       ${sub('Аванс гильдии',chip('Покрытий подряд · '+s.overdue+'/3',s.overdue?'risk':''))}
       ${note('За каждый аванс к долгу добавится 1 монета. Недостачу при расчёте покроют автоматически. К последней барке долг спишут из кассы.')}
+      ${run.school&&!run.school.off&&s.debt+6<=rule.debt?B('sampleLoan','Проба аванса 5 · без подписи','btn soft sm'):''}
       <div class="row wraps">${[5,10,15].map(n=>C('loan.'+n,'Взять '+n,'btn soft sm','',''+(n+1+s.debt>rule.debt?'Лимит поручительства исчерпан.':''))).join('')}</div>
       ${s.debt?`<div class="row wraps">${[5,10,99].filter(x=>x===99||x<s.debt).map(n=>C('repay.'+n,n===99?'Вернуть весь долг':'Вернуть '+n,'btn soft sm')).join('')}</div>`:''}`:''}
       ${h('Движение денег',chip(d10(paid)))}

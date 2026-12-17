@@ -1,3 +1,7 @@
+import { inspectOrder, confirmOrder, orderSheet, toggleChecking } from './intent'
+import { schoolRun } from '../sim/school'
+import { lesson } from './lessons'
+import { examRetry, handbook, leaveSchool, lessonPane, lightStep, observedStep, schoolAction, schoolBar } from './school'
 import { defaultSignature, otherSignature } from '../sim/heritage'
 import type { Start, Site, Order, Run } from '../sim/types'
 import { defaults } from '../sim/new'
@@ -7,7 +11,7 @@ import { longRoute } from '../sim/maze'
 import { pending } from '../sim/stories'
 import { ui, s, run, routes, selected, dialog, app, hint, pop, file, top, openDialog, swap,
   go, pickTeam, clear, rememberUI, createSeason, separateSlot, loadRun, getSlot, emptySlot, download, plan, undo, redo,
-  nextTurn, notify, copySave, temporary, exportLegacy, proposeSlot, canReplace, exportRaw, warnClose, type Screen, type Chapter, type Shelf } from './state'
+  nextTurn, notify, copySave, temporary, proposeSlot, canReplace, exportRaw, warnClose, type Screen, type Chapter, type Shelf } from './state'
 import { B, aside, modal, note } from './common'
 import { front, charter, guide, introduction, menu, overwrite, slotPane } from './front'
 import { header, town, inbox, site, panorama, dvor } from './town'
@@ -60,6 +64,11 @@ assets.art={}
 function overlay(key:string){
   const [name,id,arg]=key.split('.'),n=Number(id)
   switch(name){
+  case 'intent':return orderSheet()
+  case 'lesson':return lessonPane()
+  case 'handbook':return handbook()
+  case 'examRetry':return examRetry()
+  case 'leaveSchool':return leaveSchool()
   case 'slots':return slotPane()
   case 'shorts':return samples()
   case 'brief':return briefing()
@@ -130,7 +139,7 @@ function overlay(key:string){
 function page(){
   if(ui.page!=='game')return front()
   const main={town,teams:teamsPage,maze,store:supplyPage,money:moneyPage,book:bookPage}[ui.screen]()
-  return `<div class="dock">${header()}</div><main class="shell content page-${ui.screen}">${ui.relocated?aside('В другой вкладке изменилась ячейка '+ui.relocated+'. Оба варианта оставлены. Теперь вы в ячейке '+ui.slot+'. '+B('relocated','Понятно','link'),'teal','book'):''}${temporary(ui.slot)?aside('Автозапись недоступна. Перед закрытием скачайте партию. '+B('download','Скачать','link'),'warn'):''}${main}</main>`
+  return `<div class="dock">${header()}${schoolBar()}</div><main class="shell content page-${ui.screen}">${ui.relocated?aside('В другой вкладке изменилась ячейка '+ui.relocated+'. Оба варианта оставлены. Теперь вы в ячейке '+ui.slot+'. '+B('relocated','Понятно','link'),'teal','book'):''}${temporary(ui.slot)?aside('Автозапись недоступна. Перед закрытием скачайте партию. '+B('download','Скачать','link'),'warn'):''}${main}</main>`
 }
 let lastPage='',lastDialog='',lastView=''
 const savedPosition=new Map<string,number>()
@@ -176,11 +185,12 @@ function render(){
   mountPan()
   lastView=view;lastDialog=k
   window.scrollTo(0,same?y:0)
+  lightStep()
 }
 let message=''
 function completeStart(r:Run|null,id:number,resume=false){
   clear()
-  if(r){loadRun(r,id,resume);if(freshBrief())openDialog('brief')}
+  if(r){loadRun(r,id,resume);if(freshBrief())openDialog('brief');else if(lesson()&&!r.school?.folded)schoolAction('teach','open')}
   else{
     createSeason(id)
     if(ui.welcome){ui.welcome=false;rememberUI();openDialog('intro')}
@@ -287,6 +297,9 @@ function doAction(key:string){
   }
   case 'retry':
     ui.setup={...s.start};ui.startOver=true;ui.pendingImport=null;writeNew();break
+  case 'school':ui.pendingImport=schoolRun();ui.startOver=false;writeNew();break
+  case 'answer':case 'teach':schoolAction(op,v);break
+  case 'explain':toggleChecking();break
   case 'short':ui.pendingImport=openStory(n);ui.startOver=false;writeNew();break
   case 'new':
     if(!ui.setup.name||!ui.setup.seed)throw Error('Впишите имя старшины и название осени.')
@@ -306,7 +319,6 @@ function doAction(key:string){
   }
   case 'import':file.value='';file.click();return false
   case 'relocated':ui.relocated=0;break
-  case 'old':exportLegacy(n);break
   case 'raw':exportRaw(n);break
   case 'copy':{
     const prev=ui.slot
@@ -428,7 +440,17 @@ function dispatch(key:string){
     message=''
     hint.className=''
     syncField()
-    if(doAction(key))render()
+    const step=lesson()
+    if(key==='commitOrder')key=confirmOrder()
+    else if(inspectOrder(key,key==='sampleLoan')){
+      if(step?.id==='advance'&&step.target===key)observedStep(step,key)
+      render()
+      return
+    }
+    if(doAction(key)){
+      observedStep(step,key)
+      render()
+    }
     if(message)notify(message)
     cue(key.split(':')[0])
   }catch(err){
@@ -499,7 +521,7 @@ file.addEventListener('change',async()=>{
   if(!f)return
   try{
     if(f.size>300000)throw Error('Размер файла превышает 300 КБ.')
-    ui.pendingImport=parseRun(await f.text())
+    ui.pendingImport=parseRun(await f.text(),true)
     ui.startOver=false
     writeNew()
     render()

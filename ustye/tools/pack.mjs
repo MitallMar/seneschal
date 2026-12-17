@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const input=name=>read(join(root,name),'utf8')
-const [dest,output='Устье.html',format='webp']=process.argv.slice(2)
+const [dest,output='Устье-03.html',format='webp']=process.argv.slice(2)
 if(!dest||!/^[^\\/]+\.html$/i.test(output))throw Error('node tools/pack.mjs <directory> [filename.html] [webp|png|plain]')
 if(!['webp','png','plain'].includes(format))throw Error('Use webp, png or plain')
 const out=resolve(dest)
@@ -26,7 +26,7 @@ for(const stem of format==='plain'?[]:sources){
   art[stem]=data.toString('base64')
 }
 const js=bundle.outputFiles[0].text
-const css=['theme','screens','small'].map(n=>input('ui/'+n+'.css')).join('\n')
+const css=['theme','screens','small','school'].map(n=>input('ui/'+n+'.css')).join('\n')
 const html=input('ui/index.html')
   .replace('<style></style>',()=>'<style>'+css+'</style>')
   .replace('/*ASSETS*/',()=>'window.USTYE={codec:"'+format+'",art:'+JSON.stringify(art)+'}')

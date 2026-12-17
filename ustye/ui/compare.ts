@@ -1,4 +1,6 @@
 import type { State, Preview } from '../sim/types'
+import { evening } from './insight'
+import { act } from '../sim/game'
 import { compare, type PlanOption } from '../sim/compare'
 import { freeCash, gear, meetLeft, plus, team } from '../sim/core'
 import { modes } from '../sim/data'
@@ -19,10 +21,12 @@ function compareLine(before:Preview,x:PlanOption,index:number,id:number,drop:num
   const p=before.stop
   const trend=v.stop?'':p?'gain':v.clear>before.clear||v.injured<before.injured?'gain':v.clear<before.clear?'decline':''
   const value=x.commands[0].startsWith('day.')?'Личный день':words([x.visit>0&&I('quill',14)+' '+x.visit,x.fee&&x.fee+' мон.'||''])||'Без платы'
+  const word=x.commands[0].startsWith('day.word.')
+  const impact=word?evening(s,act(s,x.commands[0]),id):''
   return B('fit:'+id+'.'+drop+'.'+index,
     `<div class="change-desc">
        ${x.item?item(x.item,34):I(x.group==='aid'?'aid':'group',22)}
-       <span><b>${x.title}</b><small>${x.details}</small></span></div>
+       <span><b>${x.title}</b><small>${x.details}</small>${impact?'<small>'+impact+'</small>':''}</span></div>
      <div class="fit-score">
        <div>${chances(v)}</div>
        <small>${v.job.forecast.map((n,i)=>changes(before.job.forecast[i],n)).join(' / ')}</small>

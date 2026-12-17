@@ -7,6 +7,7 @@ import { give, newStreet } from './town'
 import { preparePaths, tide } from './maze'
 import { freePlans } from './forecast'
 
+export const schoolSeed='Речной дозор 114'
 export const defaults: Start={seed:'Холодная',name:defaultSignature(8),portrait:8,mode:'charter',origin:'ink'}
 export const newRun = (start:Start=defaults):Run=>({version,start:{...start},turns:[],draft:[]})
 

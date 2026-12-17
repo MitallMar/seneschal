@@ -1,5 +1,6 @@
 import type { Good, Relic, Team } from '../sim/types'
 import { gear, idle, team } from '../sim/core'
+import { spendNote } from './insight'
 import { purchaseLink } from './pool'
 import { siteName } from '../sim/maze'
 import { parts } from '../sim/data'
@@ -46,14 +47,22 @@ function storageLine(x:Relic,g?:Team){
 function goodCard(k:Good,g?:Team){
   const user=target(g),p=wares[k],x=supply(s,k),place=places[parts[k]]
   const issue=user?fits(s,user,k):''
+  const stock=s.kit.filter(a=>a.owner===null&&a.good===k&&a.left>0&&!a.shared)
+  const issued=s.kit.find(a=>a.owner===g?.id&&a.good===k&&a.left>0)
   const value=bonusFor({...x,good:k})
   return `<article class="paper product">
     <div class="row">${item(k,66)}<div class="grow"><h4>${p.n}</h4>
     <div class="row wraps">${rnk(x.quality)} <b>${bonus(value)}</b> <small>${x.max} вых.</small></div>
     ${small('open:site.'+x.site,x.home?place.n+' · '+vacancy(s,x.site)+' своб.':'Привоз · открыть местную '+(x.site==='lab'?'лавку':'портняжную'))}</div></div>
     ${x.lesson?chip(x.lesson,'ok'):''}${note(p.detail)}${x.quality>=3?aside(edge(k,x.quality),'teal','spark'):''}
+    ${issued?note('Уже выдано · '+qualityName[issued.quality]+' · осталось '+issued.left+' из '+issued.max):''}
+    ${stock.length?`<div class="stock-offer"><b>В кладовой · ${stock.length} шт.</b>
+      ${stock.map(a=>`<div><small>${qualityName[a.quality]} ${rnk(a.quality)} · ${a.left} из ${a.max} вых. · ${bonus(bonusFor(a))}</small>
+      ${user&&!s.end?C('equip.'+a.id+'.'+user.id,'Выдать бесплатно · '+user.name,'btn teal sm full','',fits(s,user,k,a.id)):''}</div>`).join('')}
+      <small>Новый заказ · ${qualityName[x.quality]} · ${x.max} вых. · ${x.price} мон.</small></div>`:''}
+    ${!s.end?(x.reason?note(x.reason+(stock.length?' Запас можно выдать без заказа.':'')):spendNote(x.price)):''}
     <div class="row wrap-actions">
-      ${user&&!s.end?C('buy.'+k+'.'+user.id,'Отряду '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
+      ${user&&!s.end?C('buy.'+k+'.'+user.id,'Купить '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
       ${s.end?note('Цена · '+x.price+' мон.'):C('buy.'+k+'.store','На склад '+cost(x.price),'btn soft sm grow','Купить в кладовую',x.reason)}
     </div></article>`
 }

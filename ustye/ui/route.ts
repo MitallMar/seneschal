@@ -1,3 +1,4 @@
+import { routeCost } from './insight'
 import { air } from './cavern'
 import { climateBars, shiftNote } from './atlasbook'
 import { emblemsOnRoad } from './keepsake'
@@ -25,8 +26,8 @@ import { B, C, I, IB, aside, bar, bonus, chip, cost, empty, expected, face, h, i
 
 export function chooseTeam(){
   return `<div class="picker">${crews(s).map(g=>
-    B('pick:'+g.id,face(g.lead,34)+'<span><b>'+g.name+'</b><small>'+expected(g)+'</small></span>',
-      'pick-team'+(g.id===ui.selected?' chosen':''),tenure[g.type])).join('')}
+    B('pick:'+g.id,face(g.lead,34)+'<span><b>'+g.name+'</b><small>'+tenure[g.type]+' · '+expected(g)+'</small></span>',
+      'pick-team '+g.type+(g.id===ui.selected?' chosen':''),tenure[g.type])).join('')}
     ${IB('open:gate','plus','Найм и сбор связки','soft')}</div>`
 }
 const ground=(order:Order)=>order==='train'||order==='rest'
@@ -192,9 +193,11 @@ function routePanel(g:Team){
       ${far?chip('20 дней','amber'):chip('10 дней')}</div>`:''}
     ${optionsOf(compatible.map(k=>['order:'+k,modes[k].name,modes[k].text]),'order:'+ui.mode,'modes')}
     ${note(modes[ui.mode].text)}
+    ${free&&change?note('Уговор на один рейс. Премию списывают сразу. Встреча не нужна.'):''}
     ${!ground(ui.mode)?viaSelect(g):''}
     ${far&&!free&&!ground(ui.mode)?B('spare',`<span class="box-tick">${ui.spare?I('check',15):''}</span> Запасной ход · вынос +1 ${landRank(s,'tower')>=2?'· без платы':cost(3)}`,'toggle'+(ui.spare?' chosen':''),'Снимает штраф, если перемычка закроется к возвращению.','aria-pressed="'+ui.spare+'"'):''}
     ${reminderOnMap(g,v)}${chancePanel(v,'odds.try')}
+    ${routeCost(copy,v)}
     ${planLink(copy)}
     ${!v.hold?`<div class="route-info">
       ${j.approach?note(j.approach):''}

@@ -6,7 +6,7 @@ import { sellHome } from './homes'
 import { joinPool, pauseOrder } from './pool'
 import { vow } from './vows'
 import { personalDay } from './master'
-import { newSeason } from './new'
+import { newSeason, schoolSeed } from './new'
 import { work, build, buy, finishing, fund, kitTo, outfit, specialize } from './town'
 import { captain, commission, enlist, invite, form, heal, move, organize, promise, release, sign, tutor, riverParty } from './people'
 import { openPlot, payPlot, reservePlot } from './plots'
@@ -147,10 +147,10 @@ export function play(r:Run,includeDraft=true){
   return includeDraft?applyPlan(s,r.draft):s
 }
 export const labelSafe = (raw:string)=>String(raw||'').trim().normalize('NFC').replace(/[^\p{L}\p{M}0-9 _'’.-]/gu,'').slice(0,32)
-export function parseRun(raw:string):Run{
+export function parseRun(raw:string,manualImport=false):Run{
   requireThat(raw.length<=300000,'Файл слишком велик.')
   const source:Run=JSON.parse(raw)
-  requireThat(source?.version===version,'Сохранение относится к другому выпуску.')
+  requireThat(source?.version===version||manualImport&&source?.version===2,'Сохранение относится к другому выпуску.')
   const x:Start=source.start
   requireThat(x&&typeof x.origin==='string'&&typeof x.mode==='string'&&Object.hasOwn(origins,x.origin)&&Object.hasOwn(starts,x.mode)&&
     [8,9].includes(x.portrait)&&x.name&&x.name===labelSafe(x.name)&&x.seed&&x.seed===labelSafe(x.seed),'Повреждена запись о старшине.')
@@ -165,6 +165,14 @@ export function parseRun(raw:string):Run{
   const clean:Run={version,start:{name,seed,origin,mode,portrait},turns:source.turns,draft:source.draft}
   if(slices)clean.draftSlices=slices
   if(typeof source.story==='number'&&Number.isInteger(source.story)&&source.story>=0&&source.story<=3)clean.story=source.story
+  const school=source.school
+  if(source.version===version&&school&&seed===schoolSeed&&mode==='charter'&&origin==='ink'&&
+    clean.story===undefined&&Array.isArray(school.marks)&&school.marks.length<=96&&
+      school.marks.every(key=>typeof key==='string'&&/^[a-z0-9-]{1,28}$/.test(key))){
+    clean.school={marks:[...new Set(school.marks)],folded:school.folded===true,off:school.off===true}
+    const p=school.previous
+    if(Array.isArray(p)&&p.length===4&&p.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=100000))clean.school.previous=p
+  }
   play(clean)
   return clean
 }

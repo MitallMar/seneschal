@@ -1,3 +1,4 @@
+import { cashPlan, contractReminder } from './insight'
 import { riverLink } from './river'
 import { shortStatus } from './shorts'
 import { rightsCard } from './city'
@@ -71,7 +72,7 @@ export function review(){
   const blocked=figures.free<0
   return modal('Перед печатью · '+(s.t+1)+' из 9',d10(s.t),
     `${s.t===8?aside('Последняя барка. После расчёта спишут долг и проверят условия грамоты. Каждый пропавший отряд потребует зимнего поиска за 18 монет сверх первого взноса.','warn','snow'):''}
-    ${undecided()}${forecasts()}
+    ${undecided()}${contractReminder()}${forecasts()}${cashPlan()}
     ${run.draft.length?small('open:changes','Сравнить с началом декады '+I('arrow',15)):''}
     ${blocked?aside('На припасы не хватает '+-figures.free+' монет. '+small('go:money','К авансам и весам'),'warn','coin'):''}
     ${obligations()}

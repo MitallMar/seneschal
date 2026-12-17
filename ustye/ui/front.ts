@@ -5,12 +5,13 @@ import { play } from '../sim/game'
 import { riverLink } from './river'
 import { storyName } from './shorts'
 import { rightsCard } from './city'
+import { checking } from './intent'
 import { logo } from './icons'
-import { ui, s, legacySlots, temporary, warnClose, getSlot, emptySlot, slots, run } from './state'
+import { ui, s, temporary, warnClose, getSlot, emptySlot, slots, run } from './state'
 import { B, I, IB, esc, small, face, note, modal, optionsOf, bar, label, chip, h, aside, metric, split, more, words } from './common'
 
 export const audioKey=()=>IB('audio',ui.audio?'audio':'mute',ui.audio?'Выключить звуки':'Включить звуки','audio')
-const slotText=(r:Run)=>r.start.name+' · '+(r.turns.length===9?'Ледостав':d10(r.turns.length))
+const slotText=(r:Run)=>(r.school?'Учебная · ':'')+r.start.name+' · '+(r.turns.length===9?'Ледостав':d10(r.turns.length))
 const returnBtn=()=>ui.page==='title'?B('close','Закрыть','ghost'):B('dismiss','Вернуться','ghost')
 const brands=`<div class="crest">${logo}<i></i><span>Гильдия искателей</span></div>`
 const subtitle=(a:Start)=>words([origins[a.origin].name,starts[a.mode].title,'Осень «'+esc(a.seed)+'»'])
@@ -41,32 +42,30 @@ export function front(){
       <p>Три месяца, чтобы отстоять семейный дом и получить право заложить город у входа в лабиринт.</p>
       <nav>
       ${slot?B('resume:'+ui.slot,`<span><b>${slot.turns.length===9?'Итоги осени':'Продолжить'}</b><small>${esc(slotText(slot))}</small></span>${I('arrow',22)}`,'btn primary large'):''}
+      ${B('school',face(23,40)+'<span><b>Первый месяц старшины</b><small>Обучение с Эрлой · 8 уроков · 35–45 мин</small></span>'+I('arrow',18),'school-start')}
       ${B('setup',slot?I('quill',19)+' Новая игра':'Начать осень '+I('arrow',22),slot?'front-link':'btn primary large')}
       ${B('open:shorts',I('clock',19)+' Короткие партии','front-link')}
       ${B('open:slots',I('book',19)+' Сохранения','front-link')}
       ${B('open:guide',I('help',19)+' Как играть','front-link')}
       </nav>
       ${warnClose()?note('Есть временные записи. Скачайте их в «Сохранениях» перед закрытием вкладки.'):''}
-      <div class="front-bottom">Первая осень <span>◆</span> Игровая проба <span>◆</span> 90 дней</div>
+      <div class="front-bottom">Выпуск 03 <span>◆</span> Игровая проба <span>◆</span> 90 дней</div>
       </section>`}
   </main>`
 }
 const subHeading=(text:string)=>`<h4 class="subfront">${text}</h4>`
 export function slotPane(){
-  const old=legacySlots()
   const selecting=ui.startOver||ui.pendingImport!=null
   return modal('Книги старшин',selecting?'Куда записать осень':'Сохранения',
-    (old.length&&!selecting?aside('Записи первого выпуска можно скачать и продолжить в «Версии / 01 / Устье.html».<br>'+
-      old.map(id=>B('old:'+id,I('save',14)+' Ячейка '+id,'link')).join(' · '),'teal','book'):'')+
     (ui.storage?'':aside('Браузер закрыл доступ к постоянной записи. Скачайте партию в файл, прежде чем закрыть страницу.','warn','caution'))+
     (selecting?note('Свободное место можно занять сразу. Перед заменой старой партии можно скачать её копию.'):
-    note('Распоряжения и итоги записываются сразу. В другом браузере или после переезда файла откройте сохранение из JSON.'))+
+    note('Распоряжения и итоги записываются сразу. В другом браузере или после переезда файла откройте сохранение из JSON. Запись 02 можно вручную открыть как копию по правилам 03.'))+
     slots.map(id=>{
       const slot=getSlot(id),here=ui.slot===id&&ui.page==='game'
       const state=slot?play(slot):null
       return `<div class="slot row"><b class="slot-id">${id}</b>${slot&&state?`${face(slot.start.portrait)}
         <span class="grow"><b>${esc(slot.start.name)} · ${state.end?(state.end==='won'?'Дом сохранён':'Грамота отозвана'):d10(state.t)}</b>
-        ${here?chip('Здесь','ok'):''}${temporary(id)?chip('До закрытия','amber'):''}<small>${words([storyName(slot),subtitle(slot.start)])}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
+        ${here?chip('Здесь','ok'):''}${temporary(id)?chip('До закрытия','amber'):''}<small>${words([slot.school&&'Учебная',storyName(slot),subtitle(slot.start)])}</small><small>План ${state.collected} / ${state.quota} · Касса ${state.cash} · Уровень ${state.master.level}</small></span>
         ${IB('download:'+id,'save','Скачать сохранение')}`:`<span class="grow">${slot===false?'Запись недоступна '+B('raw:'+id,'Скачать оригинал','link'):'Свободно'}</span>`}
         ${selecting?B('choose:'+id,slot==null?'Записать':'Заменить','btn soft'):
           slot?B('resume:'+id,'Открыть','btn soft'):ui.page==='game'&&slot==null?B('copy:'+id,'Сделать копию','btn soft'):''}
@@ -94,6 +93,7 @@ export function menu(){
     ${B('open:sounds',I(ui.audio?'audio':'mute')+' Музыка и звуки','btn soft')}
     ${B('full',I('window')+' Во весь экран','btn soft')}
     ${B('compact',I('eye')+(ui.compact?' Крупнее текст':' Компактнее текст'),'btn soft')}
+    ${B('explain',I('book')+(checking()?' Расчёт до приказа · вкл.':' Расчёт до приказа · выкл.'),'btn soft')}
     ${B('motion',I(ui.motion?'pause':'play')+(ui.motion?' Остановить движение':' Оживить стан'),'btn soft')}
     ${B('open:land',I('town')+' Стан по декадам','btn soft')}
     ${B('setup',I('quill')+' Новая игра','btn soft')}</div>
@@ -128,6 +128,7 @@ export function guide(){
   const start=ui.page==='game'
   return modal('Короткая памятка','Как прожить первую осень',
     `<p>Вы старшина у нового входа. За девять декад нужно принять достаточно добычи, расплатиться и оставить у себя хотя бы один отряд по договору.</p>
+    ${B('open:handbook',I('book',22)+' Справочник старшины · восемь уроков','btn teal full')}
     ${start&&!s.end?B('open:erla',face(23,37)+'<span class="grow"><b>Поговорить с Эрлой</b><small>Совет по вашей партии. Бесплатно и без приказов.</small></span>'+I('chevron',15),'rowbtn erla-link'):''}
     <div class="guide-steps">
     ${[

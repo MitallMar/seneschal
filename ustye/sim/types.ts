@@ -22,6 +22,7 @@ export interface Start {
 }
 export type Cmd = string
 export interface Run {
+  school?:{marks:string[],folded:boolean,off:boolean,previous?:number[]}
   story?:number
   version: number
   start: Start
