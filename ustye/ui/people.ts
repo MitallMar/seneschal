@@ -224,6 +224,7 @@ export function hero(id:number){
       ${metric('Выходов',p.tours)}${metric('Глубина',levels[p.highest])}</div>
     ${p.status==='retired'?aside(has(s,'bert')==='teach'?'Учит искателей. Первый личный урок за декаду без платы и встречи. Опыт занятия +2.':'Служит у подъёма. Поиск +3, защита с запасным путём +1.','teal','xp'):comparePerson(p.id)}
     ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Бертилу','btn teal sm'):''}
+    ${s.transfers.some(x=>x.id===id)?B('open:pocket.'+id,I('coin',15)+' Личный счёт','btn soft sm'):''}
     ${wordLink(id)}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}

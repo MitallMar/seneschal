@@ -7,6 +7,7 @@ import { siteName } from '../sim/maze'
 import { capacity, outsideDemand } from '../sim/forecast'
 import { totalGross } from '../sim/season'
 import { upkeep } from '../sim/town'
+import { walletButton } from './wallets'
 import { charges, closeCost, moneyPolicy, riskLink } from './receipts'
 import { shortReason } from './route'
 import { s, ui, figures, routes } from './state'
@@ -46,6 +47,7 @@ export function moneyPage(){
     ${h('Приёмка',chip('За осень · '+total))}
     <div class="shares"><div style="width:70%">70</div><div style="width:20%">20</div><div style="width:6%">6</div><div style="width:4%">4</div></div>
     <div class="share-legend">${['Искатели','Владетель','Касса двора','Взнос гильдии'].map((k,i)=>`<span><i></i>${k} <b>${[total*.7,s.toll,total*.06,s.collected][i].toFixed(0)}</b></span>`).join('')}</div>
+    ${walletButton()}
     ${!s.end?`${h('К этой барке',IB('review','scroll','Сверить выходы'))}
       ${forecasts()}
       ${routes.map(r=>B('team:'+r.g.id,`<div class="grow"><b>${r.g.name}</b> · ${r.view.hold||siteName(r.g.route)}
@@ -165,7 +167,7 @@ const goEntry=(a:string)=>{
   if(k==='team'&&team(s,Number(v))?.gone)return 'open:people'
   if(k==='team')return 'team:'+v
   if(k==='maze')return 'inspect:'+v
-  if(['hero','site','tale','charter','city','master','people','gate','neighbors','plot','invite','rival','vow'].includes(k))return 'open:'+a
+  if(['hero','site','tale','charter','city','master','people','gate','neighbors','plot','invite','rival','vow','pool'].includes(k))return 'open:'+a
   return 'go:'+k
 }
 export function eventRow(r:Entry){

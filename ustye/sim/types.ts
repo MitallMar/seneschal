@@ -59,7 +59,22 @@ export interface Work {
   promoted: number
   refining: boolean
 }
+export interface PooledOrder {
+  team:number
+  good:Good
+  start:number
+  paused:boolean
+  history:{
+    turn:number
+    serial:number
+    quality:number
+    life:number
+    price:number
+    fees:{id:number;paid:number;left:number}[]
+  }[]
+}
 export interface Relic {
+  shared?:boolean
   id: number
   good: Good
   quality: number
@@ -256,6 +271,7 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  bounty:number
   strain:{id:number;before:number;start:number;pull:number;fatigue:number;detail:string}[]
   find?:Discovery
   found?:Resolution
@@ -300,6 +316,14 @@ export interface Entry {
   title: string
   text: string
   action?: string
+}
+export type Use='loot'|'sign'|'winter'|'keep'|'repair'|'upgrade'|'bed'|'bath'|'pool'|'stake'
+export interface Transfer {
+  turn:number
+  id:number
+  use:Use
+  amount:number
+  ref?:number
 }
 export interface Coin {
   turn: number
@@ -377,6 +401,8 @@ export interface Vow {
   answer?:string
 }
 export interface State {
+  transfers:Transfer[]
+  pools:PooledOrder[]
   vows:Vow[]
   names:Record<number,string>
   bid?:Bid

@@ -1,4 +1,5 @@
 import type { Person, Site, State, Tale } from './types'
+import { pocket } from './wallets'
 import { book, lit, mood, onBooks, party, remember, rep } from './core'
 import { places } from './shops'
 import { work } from './town'
@@ -97,7 +98,7 @@ export function settleIn(s:State){
     const a=aim(s,p)
     if(!a.ready||!a.atHome)continue
     p.stake={site:a.site,turn:s.t,amount:capital}
-    p.money-=capital
+    pocket(s,p,-capital,'stake')
     p.wait=Math.max(0,p.wait-1)
     mood(p,6)
     rep(s,'locals',2)

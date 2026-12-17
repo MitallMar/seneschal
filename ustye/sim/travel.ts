@@ -1,4 +1,5 @@
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
+import { pocket } from './wallets'
 import { fieldDelay, riskOfCall, strain } from './strain'
 import { axes, folk, risks, turns } from './data'
 import { add3, book, cash, crews, d10, dice, did, effect, freeCash, has, lit, meeting, merit,
@@ -147,7 +148,7 @@ function totalLoot(s:State,g:Team,j:Journey,result:Trial,risk:number,offer:Refin
   g.pay=(kept+j.paid+g.pay)%j.members.length
   for(const id of j.members){
     const p=person(s,id)
-    p.money+=split
+    pocket(s,p,split,'loot',s.tales.length)
     if(p.debt&&split>0){
       p.debt--
       if(p.debt===0){
@@ -168,7 +169,8 @@ function worn(s:State,j:Journey,result:Trial){
     x.left=Math.max(0,x.left-1-stress)
     const title=itemName(x)
     lines.push(title+' · '+(x.left?x.left+' из '+x.max:'израсходовано'))
-    if(!x.left)book(s,'town','note',title+' · замена','Вещь израсходована. Отряду «'+s.teams[j.team].name+'» может понадобиться новая.','stock')
+    if(!x.left)book(s,'town','note',title+' · замена',x.shared?'Израсходована общая вещь отряда «'+s.teams[j.team].name+'». Проверьте складчину.':
+      'Вещь израсходована. Отряду «'+s.teams[j.team].name+'» может понадобиться новая.',x.shared?'pool.'+j.team:'stock')
   }
   s.kit=s.kit.filter(x=>x.left>0)
   return lines
@@ -316,7 +318,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={bounty:j.paid,strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

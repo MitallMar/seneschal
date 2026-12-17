@@ -1,6 +1,7 @@
 import type { Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
+import { joinPool, pauseOrder } from './pool'
 import { vow } from './vows'
 import { personalDay } from './master'
 import { newSeason } from './new'
@@ -48,6 +49,8 @@ function execute(s:State,cmd:Cmd){
   case 'refine':return finishing(s,a as Site)
   case 'fund':return fund(s,a as Site)
   case 'path':return specialize(s,a as Site,b as Choice)
+  case 'pool':return joinPool(s,group(),b as Good)
+  case 'pause':return pauseOrder(s,group())
   case 'buy':return buy(s,a as Good,owner(b))
   case 'equip':return kitTo(s,num(a),owner(b))
   case 'armor':return outfit(s,num(a),b==='new')

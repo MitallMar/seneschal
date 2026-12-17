@@ -1,4 +1,5 @@
 import type { Axis, Order, Person, State, Team, Tenure } from './types'
+import { pocket } from './wallets'
 import { folk, levels, roster, skills } from './data'
 import { restAtHome } from './strain'
 import { landRank } from './plots'
@@ -7,7 +8,7 @@ import { improveCrew } from './crews'
 import { places } from './shops'
 import { activeFolk, book, cash, did, has, idle, lit, meeting, merit, mood, onBooks, party,
   peak, person, practice, remember, rep, requireThat, spec, spend, stamp, team, teamLink, workers } from './core'
-import { headcount, roomCount, shortage, work } from './town'
+import { headcount, returnKit, roomCount, shortage, work } from './town'
 
 export const memberLink = (id:number)=>'hero.'+id
 export const secondNames=['Ветры','Ольхи','Берестяные','Первый снег','Свой круг','Перевал','Волчья ягода','Ступени','Свеча']
@@ -116,7 +117,7 @@ export function enlist(s:State,id:number){
   spend(s,hireCost(s,id),'contract','Наём · '+s.names[id])
   p.status='camp'
   p.grace=s.t+1
-  p.money+=Math.floor(hireCost(s,id)/2)
+  pocket(s,p,Math.floor(hireCost(s,id)/2),'sign')
   merit(s,2,'recruit')
   remember(s,p,'Подписан договор с новым двором.')
   book(s,'people','up',s.names[id]+' в резерве','Можно собрать новую связку или усилить действующую.',memberLink(id))
@@ -133,7 +134,7 @@ export function move(s:State,id:number,to:number){
     if(g.lead===id)g.lead=g.members[0]??-1
     if(!g.members.length){
       g.gone='Распущен'
-      for(const x of s.kit)if(x.owner===g.id)x.owner=null
+      returnKit(s,g)
     }
   }
   if(dst){
@@ -252,7 +253,7 @@ export function promise(s:State,id:number){
   const amount=Math.max(4,9+p.level-s.master.word)
   spend(s,amount,'help','Поддержка · '+s.names[id])
   stamp(s,'keep'+id)
-  p.money+=amount
+  pocket(s,p,amount,'keep')
   p.wait=Math.max(0,p.wait-1)
   p.grace=s.t+1
   mood(p,14)
@@ -272,7 +273,7 @@ export function quitTeam(s:State,g:Team,why:string){
     if(p.status==='hired'){p.status='left';s.exits++}
     remember(s,p,why)
   }
-  for(const r of s.kit)if(r.owner===g.id)r.owner=null
+  returnKit(s,g)
   book(s,'people','down','«'+g.name+'» покидают двор',why,'people')
   rep(s,'free',-3)
 }

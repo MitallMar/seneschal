@@ -23,6 +23,8 @@ export function actionName(state:State,cmd:string){
   case 'refine':return 'Доводка · '+title
   case 'fund':return 'Наставник · '+title
   case 'path':return title+' · '+(state.street[a as Site].path==='none'?shop.branches:shop.mastery)[b==='one'?0:1][0]
+  case 'pool':return group+' · складчина · '+wares[b as Good].n
+  case 'pause':return group+' · '+(state.pools.find(x=>x.team===+a)?.paused?'возобновить':'приостановить')+' общий заказ'
   case 'buy':return wares[a as Good].n+' · заказ → '+(b==='store'?'кладовая':team(state,+b).name)
   case 'equip':{
     const x=state.kit.find(x=>x.id===Number(a))

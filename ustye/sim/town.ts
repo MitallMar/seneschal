@@ -1,4 +1,5 @@
 import type { Choice, Good, Person, Relic, Site, State, Team, Three, Work } from './types'
+import { pocket } from './wallets'
 import { helper } from './heritage'
 import { levels, parts } from './data'
 import { finds, technique, craftLesson } from './finds'
@@ -133,7 +134,7 @@ export const fits = (s:State,g:Team,good:Good,id=-1)=>{
   if(carrying.some(x=>x.good===good))return 'Этот предмет уже есть.'
   return ''
 }
-export function give(s:State,good:Good,quality:number,max:number,owner:number|null,source:string){
+export function give(s:State,good:Good,quality:number,max:number,owner:number|null,source:string):Relic{
   const r={id:++s.serial,good,quality,left:max,max,owner,made:s.t,source}
   s.kit.push(r)
   return r
@@ -141,6 +142,7 @@ export function give(s:State,good:Good,quality:number,max:number,owner:number|nu
 export function kitTo(s:State,id:number,who:number|null){
   const x=s.kit.find(a=>a.id===id)
   requireThat(x&&x.left>0,'Вещь изношена.')
+  requireThat(!x.shared,'Вещь куплена вскладчину и принадлежит отряду.')
   requireThat(x.owner===null||idle(team(s,x.owner)),'Вещь унесли в глубину.')
   requireThat(who===null||team(s,who),'Не указан отряд.')
   const issue=who===null?'':fits(s,team(s,who),x.good,x.id)
@@ -158,13 +160,23 @@ export function buy(s:State,good:Good,owner:number|null){
     requireThat(!issue,issue)
   }
   spend(s,a.price,'kit',wares[good].n)
+  makeKit(s,good,owner,a)
+}
+// Called only after capacity, ownership and payment have been settled.
+export function makeKit(s:State,good:Good,owner:number|null,a:ReturnType<typeof supply>,shared=false){
   const maker=s.street[a.site].used>0&&lit(s,a.site)>=3?helper(a.site):places[a.site].face
   const x=give(s,good,a.quality,a.max,owner,a.home?places[a.site].n+' · '+s.names[maker]+(a.lesson?' · '+a.lesson:''):'Привоз с переправы')
+  if(shared)x.shared=true
   if(a.home){
     s.street[a.site].used++
     work(s,a.site,3+(s.master.craft>=2?1:0),a.price)
   }else stamp(s,'cart')
-  book(s,'town','note',wares[good].n+' · '+levels[a.quality],x.source+' → '+(owner===null?'кладовая':team(s,owner).name)+' на '+a.max+' вых.','stock')
+  if(!shared)book(s,'town','note',wares[good].n+' · '+levels[a.quality],x.source+' → '+(owner===null?'кладовая':team(s,owner).name)+' на '+a.max+' вых.','stock')
+  return x
+}
+export function returnKit(s:State,g:Team){
+  s.kit=s.kit.filter(x=>x.owner!==g.id||!x.shared)
+  for(const x of s.kit)if(x.owner===g.id)x.owner=null
 }
 
 export const smithGrade = (s:State)=>Math.min(6,1+lit(s,'forge'))
@@ -202,7 +214,7 @@ export function privateSmith(s:State){
     const fee=upgrade?upgradePrice(p):maintenance(p)
     if((!repair&&!upgrade)||p.money<fee)continue
     slots--
-    p.money-=fee
+    pocket(s,p,-fee,upgrade?'upgrade':'repair')
     if(upgrade)p.craft++
     p.condition=5
     work(s,'forge',1,fee)
@@ -219,9 +231,9 @@ export function attend(s:State){
   let rest=0,stays=0
   for(const p of guests.slice(0,room)){
     const rent=Math.min(2,p.money)
-    p.money-=rent
+    pocket(s,p,-rent,'bed')
     stays+=rent
-    if(p.fatigue>0&&lit(s,'bath')&&p.money>=1){p.money--;rest++}
+    if(p.fatigue>0&&lit(s,'bath')&&p.money>=1){pocket(s,p,-1,'bath');rest++}
   }
   if(count>0)work(s,'inn',Math.min(3,Math.ceil(count/4)),stays,count)
   const renters=Math.min(people.length,2*lit(s,'homes'))

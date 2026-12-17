@@ -23,6 +23,8 @@ import { samples, briefing, freshBrief } from './shorts'
 import { openStory } from '../sim/scenarios'
 import { actionName } from './action'
 import { city } from './city'
+import { cashbook, cashbooks } from './wallets'
+import { sharedOrders } from './pool'
 import { conversation, wordLedger } from './vows'
 import { peoples, residentCard } from './lineage'
 import { neighbors } from './locals'
@@ -90,6 +92,9 @@ function overlay(key:string){
   case 'plot':return landOffice()
   case 'method':return groupLesson(n)
   case 'neighbors':return neighbors()
+  case 'pocket':return cashbook(n)
+  case 'wallets':return cashbooks()
+  case 'pool':return sharedOrders(n,arg)
   case 'vow':return conversation(n)
   case 'words':return wordLedger()
   case 'peoples':return peoples()

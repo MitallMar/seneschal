@@ -52,7 +52,7 @@ export function fitting(id:number,drop=-1){
     `${fixed}
     ${carried.length?`${sub(noSlot?'Выберите вещь для замены':'Что оставить в кладовой',drop>=0?small('change:'+id+'.-1','Сбросить'):'')}
       <div class="row wraps exchange">
-        ${carried.map(x=>B('change:'+id+'.'+(x.id===drop?-1:x.id),item(x.good,31)+' '+wares[x.good].n,'btn soft sm'+(drop===x.id?' chosen':''))).join('')}
+        ${carried.map(x=>x.shared?chip(wares[x.good].n+' · складчина','ok'):B('change:'+id+'.'+(x.id===drop?-1:x.id),item(x.good,31)+' '+wares[x.good].n,'btn soft sm'+(drop===x.id?' chosen':''))).join('')}
       </div>`:''}
     ${list.length?`<p class="note">Нажмите на строку, чтобы применить и оплатить одно изменение. Старший может согласиться и на опасный выход.</p>
       ${sub(gains.length?before.stop?'Получат согласие старшего':'Выше успех или ниже риск':'Доступные меры','<small>Успех / срыв</small>')}

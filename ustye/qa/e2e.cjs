@@ -521,6 +521,39 @@ async function ancestry({click,page,state,capture,autosave}){
   assert.deepEqual(await autosave(),old)
   assert.deepEqual((await state()).names,a.names)
 }
+async function merchants({start,click,state,page,capture}){
+  await start()
+  const modal=page.locator('dialog')
+  await click('review','seal','close','team:1','open:pool.1')
+  const s=await state()
+  assert.match(await modal.innerText(),/Вольные сами выбрали/)
+  assert.match(await modal.innerText(),/88 − 4 = 84/)
+  await capture('shared-order')
+  await click('do:pool.1.rope')
+  const next=await state()
+  assert.equal(next.pools.length,1)
+  assert.equal(next.cash,s.cash)
+  assert.equal(next.pools[0].history[0].price,7)
+  await click('do:pause.1')
+  assert.match(await modal.innerText(),/Новые заказы приостановлены/)
+  await click('do:pause.1','dismiss','team:0','open:pool.0','replace:pool.0.iron')
+  assert.match(await modal.innerText(),/Больше заказов/)
+  await click('dismiss','review','seal','close','go:money','open:wallets')
+  assert.match(await modal.innerText(),/Складчина\s*7/)
+  await capture('wallets')
+  await click('open:pocket.10')
+  assert.match(await modal.innerText(),/Складчина · Крачки/)
+  await capture('boats-money')
+  await click('open:pool.1','dismiss','review','seal','close','review','seal','close','team:1','open:pool.1')
+  const end=await state()
+  assert.deepEqual(end.pools[0].history.map(x=>x.quality),[1,2])
+  assert.match(await modal.innerText(),/14 мон./)
+  await capture('shared-renew')
+  await page.setViewportSize({width:390,height:844})
+  await click('dismiss','go:money','open:wallets','open:pocket.10')
+  await capture('wallet-mobile')
+  assert.equal(await modal.evaluate(e=>e.scrollWidth<=e.clientWidth),true)
+}
 async function trust({start,click,state,page,capture}){
   await start()
   const dialog=page.locator('dialog')
@@ -558,6 +591,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,season,passiveLoss,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

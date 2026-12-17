@@ -1,5 +1,6 @@
 import type { Good, Relic, Team } from '../sim/types'
 import { gear, idle, team } from '../sim/core'
+import { purchaseLink } from './pool'
 import { siteName } from '../sim/maze'
 import { parts } from '../sim/data'
 import { craftBoost, craftSign, sell, places, wares, qualityName } from '../sim/shops'
@@ -15,18 +16,19 @@ const target=(g?:Team)=>g&&g.type!=='free'&&idle(g)?g:undefined
 const kitTitle=(x:Relic)=>`<span class="relic-title"><b>${wares[x.good].n}</b> ${rnk(x.quality)}
   <small>${bonus(bonusFor(x))} · ${x.left} из ${x.max} вых.</small></span>`
 const edge=(good:Good,quality:number)=>quality>=3?craftSign[good].label+' · '+bonus(craftBoost(good,quality))+'. '+craftSign[good].why:''
-const itemTip=(x:Relic)=>words([x.source,qualityName[x.quality]+' качество',wares[x.good].detail,edge(x.good,x.quality)])
+const itemTip=(x:Relic)=>words([x.shared&&'Куплено вскладчину',x.source,qualityName[x.quality]+' качество',wares[x.good].detail,edge(x.good,x.quality)])
 
 export function kitPanel(g:Team){
   const k=gear(s,g)
-  if(g.type==='free')return aside('Вольные ходят со своими вещами. Для снабжения от имени гильдии нужен сезонный договор.','teal','bag')
+  if(g.type==='free')return (k.length?`<div class="row shop-product">${item(k[0].good,44)}${kitTitle(k[0])}</div>`:
+    aside('Вольные ходят со своими вещами. Для снабжения от имени гильдии нужен сезонный договор.','teal','bag'))+purchaseLink(g)
   return `${sub('Оснастка · '+k.length+' / 3',ui.screen==='store'?small('open:fit.'+g.id,'Сравнить '+I('arrow',14)):small('stock:'+g.id,'Все вещи '+I('arrow',14)))}
     <div class="pack-slots">${[0,1,2].map(n=>{
       const x=k[n]
       return x?`<div class="packed"${tip(itemTip(x))}>${item(x.good,42)}${kitTitle(x)}
-        ${idle(g)&&!s.end?IB('do:equip.'+x.id+'.store','close','Вернуть в кладовую','',16):''}</div>`:
+        ${idle(g)&&!s.end&&!x.shared?IB('do:equip.'+x.id+'.store','close','Вернуть в кладовую','',16):''}</div>`:
         B('stock:'+g.id,I('plus',18)+' Свободно','slot-empty')
-    }).join('')}</div>`
+    }).join('')}</div>${purchaseLink(g)}`
 }
 function storageLine(x:Relic,g?:Team){
   const user=target(g),owner=x.owner==null?null:team(s,x.owner)
@@ -37,8 +39,9 @@ function storageLine(x:Relic,g?:Team){
     <div class="grow">${kitTitle(x)}
       ${bar(x.left,x.max,x.left===1?'danger-bar':'')}
       <small>${words([owner?.name,busy&&'внизу',x.source])}</small></div>
-    ${!busy&&user&&user.id!==x.owner?C('equip.'+x.id+'.'+user.id,owner?'Передать':'Выдать','btn sm soft','Отряд «'+user.name+'» · '+bonus(bonusFor(x)),issue):''}
-    ${owner&&!busy?IB('do:equip.'+x.id+'.store','box','Вернуть в кладовую'):''}</div>`
+    ${x.shared?small('open:pool.'+x.owner,'Складчина'):''}
+    ${!x.shared&&!s.end&&!busy&&user&&user.id!==x.owner?C('equip.'+x.id+'.'+user.id,owner?'Передать':'Выдать','btn sm soft','Отряд «'+user.name+'» · '+bonus(bonusFor(x)),issue):''}
+    ${owner&&!busy&&!s.end&&!x.shared?IB('do:equip.'+x.id+'.store','box','Вернуть в кладовую'):''}</div>`
 }
 function goodCard(k:Good,g?:Team){
   const user=target(g),p=wares[k],x=supply(s,k),place=places[parts[k]]
@@ -50,8 +53,8 @@ function goodCard(k:Good,g?:Team){
     ${small('open:site.'+x.site,x.home?place.n+' · '+vacancy(s,x.site)+' своб.':'Привоз · открыть местную '+(x.site==='lab'?'лавку':'портняжную'))}</div></div>
     ${x.lesson?chip(x.lesson,'ok'):''}${note(p.detail)}${x.quality>=3?aside(edge(k,x.quality),'teal','spark'):''}
     <div class="row wrap-actions">
-      ${user?C('buy.'+k+'.'+user.id,'Отряду '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
-      ${C('buy.'+k+'.store','На склад '+cost(x.price),'btn soft sm grow','Купить в кладовую',x.reason)}
+      ${user&&!s.end?C('buy.'+k+'.'+user.id,'Отряду '+cost(x.price),'btn teal sm grow','Сразу выдать · '+user.name,x.reason||issue):''}
+      ${s.end?note('Цена · '+x.price+' мон.'):C('buy.'+k+'.store','На склад '+cost(x.price),'btn soft sm grow','Купить в кладовую',x.reason)}
     </div></article>`
 }
 function supplyScreen(){

@@ -1,4 +1,5 @@
 import type { Bid, State } from './types'
+import { pocket } from './wallets'
 import { levels } from './data'
 import { book, cash, dice, freeCash, idle, lit, meeting, meetLeft, merit, mood, onBooks, party,
   person, remember, rep, requireThat, shortDate, spend } from './core'
@@ -84,7 +85,7 @@ export function negotiate(s:State,letter:boolean){
     meeting(s)
     const amount=matchPrice(s,b)
     spend(s,amount,'contract','Зимние подъёмные · '+s.names[b.id])
-    for(const [i,id] of b.people.entries())person(s,id).money+=Math.floor(amount/b.people.length)+Number(i<amount%b.people.length)
+    for(const [i,id] of b.people.entries())pocket(s,person(s,id),Math.floor(amount/b.people.length)+Number(i<amount%b.people.length),'winter')
     renew(s,b,true)
     conclude(s,b,'terms','решено за столом','Гонец вернулся за гору с пустым договором. За зиму вперёд выплачено '+amount+' мон. Доверие искателей +3.')
   }

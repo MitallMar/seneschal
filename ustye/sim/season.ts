@@ -11,6 +11,7 @@ import { onWatch } from './finds'
 import { runTrips } from './travel'
 import { closeMail, lateNews, reckon } from './stories'
 import { settleIn } from './settlers'
+import { fillOrders } from './pool'
 import { weighWords } from './vows'
 import { scout, weighBid } from './rival'
 import { recordCity } from './city'
@@ -123,6 +124,7 @@ export function close(s:State){
   visitSurveyor(s)
   if(openPlot(s)==='street')riverParty(s)
   arrive(s)
+  fillOrders(s)
   scout(s)
   freePlans(s)
 }

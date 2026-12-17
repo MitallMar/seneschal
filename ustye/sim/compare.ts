@@ -50,7 +50,7 @@ export function compare(s:State,choice:Team,takeOff=-1){
   const picked=gear(s,choice)
   if(!idle(choice)||before.hold)return {before,list,carried:picked}
   const own=choice.type!=='free'
-  const out=picked.find(x=>x.id===takeOff)
+  const out=picked.find(x=>x.id===takeOff&&!x.shared)
   const prefix=out?['equip.'+out.id+'.store']:[]
   const swap=out?'Вернуть «'+wares[out.good].n+'» и ':''
   if(own&&(!out||out.owner===id)&&picked.length-prefix.length<3){
