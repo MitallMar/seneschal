@@ -25,6 +25,7 @@ import { actionName } from './action'
 import { city } from './city'
 import type { Address } from '../sim/types'
 import { layers } from './atlasbook'
+import { patrons, emblem } from './keepsake'
 import { erla } from './erla'
 import { outcome } from './result'
 import { house, houses } from './homes'
@@ -89,6 +90,8 @@ function overlay(key:string){
   case 'site':return site(id as Site)
   case 'land':return panorama(n)
   case 'dvor':return dvor()
+  case 'emblem':return emblem(n,Number(arg))
+  case 'patrons':return patrons(id)
   case 'erla':return erla(n)
   case 'layers':return layers(n,Number(arg))
   case 'inbox':return inbox()

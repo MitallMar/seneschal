@@ -1,5 +1,6 @@
 import { air } from './cavern'
 import { climateBars, shiftNote } from './atlasbook'
+import { emblemsOnRoad } from './keepsake'
 import { cargo, other, keyChange } from './cargo'
 import { searchLight } from '../sim/homes'
 import { reminderOnMap } from './vows'
@@ -280,6 +281,7 @@ export function odds(id:string){
     ${maths(j.forecast,climates?j.need:demandAt(j,k),j.bonus,climates?j.demand:[...j.demand,{why:weather[k].name,add:weather[k].mod}])}
     ${climateBars(v)}
     ${cargo(j.quote)}
+    ${emblemsOnRoad(j)}
     ${artHint(j)}${roadWarnings(j)}${strainNote(v,true)}
     ${sub('Чем может закончиться',chip(list.length+' вариантов'))}
     <div class="risk-list">${groups.map(x=>`<div><span>${risks[x.kind]}</span>
@@ -310,6 +312,7 @@ export function tale(index:number){
     </div></div>
     <div class="metrics tight">${metric('На весах',x.gross)}${metric('Людям',x.kept)}${metric('В план',plus(x.receipt))}${metric('В кассу',plus(x.gross*.06))}</div>
     ${cargo(x.quote,x)}
+    ${emblemsOnRoad(x)}
     ${small('open:layers.'+x.route+'.'+x.begun,I('map',14)+' Сравнить лист при выходе с последним')}
     ${x.clue?aside(x.clue,'warn','coin'):''}${x.refining?note(x.refining):''}
     ${v.wagons?note('К сигналу с вышки подошли подводы. Принято на '+v.wagons+' больше.'):''}

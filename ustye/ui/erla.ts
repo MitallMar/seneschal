@@ -151,7 +151,7 @@ export function erla(tab=0){
   const panel=Math.min(2,Math.floor(s.t/3))
   const last=run.turns.length-1
   return modal('Семейный двор · '+d10(s.t),'За столом с Эрлой',
-    `<div class="erla-art" role="img" aria-label="Эрла за семейным столом" style="background-position:50% ${panel*50}%"></div>
+    `${B('open:from.23',face(23,78)+'<span><b>Эрла</b><small>'+['Мать · двор у брода','Мать · время большой воды','Мать · перед ледоставом'][panel]+'</small></span>'+I('chevron',17),'erla-art erla-month-'+panel,'Откуда родом Эрла')}
     ${optionsOf(captions.map((t,i)=>['replace:erla.'+i,t]),'replace:erla.'+tab,'erla-tabs')}
     <div class="erla-body">${page}</div>
     ${tab===0?split('<small>Разговор с матерью бесплатный</small>',small('open:meetings','Встреч осталось · '+x.meetings)) :''}`,

@@ -1,3 +1,4 @@
+import { wear } from './keepsake'
 import type { Journey, Person, Preview, State, Tale, Team, Trial } from './types'
 import { searchLight, activity } from './homes'
 import { pocket } from './wallets'
@@ -181,7 +182,7 @@ function worn(s:State,j:Journey,result:Trial){
 function fieldwork(s:State,g:Team,j:Journey,result:Trial,patient:number){
   const a=atlas[j.route],ok=completed(result)
   const success=ok?Math.floor(a.tier/2)+2:1
-  const scene:string[]=[]
+  const scene:string[]=wear(s,j,result)
   const returning=result.kind!=='lost'
   const alarm=riskOfCall(result.danger.code),loads:Tale['strain']=[]
   const rough=result.kind==='wound'||result.kind==='lost'
@@ -320,7 +321,7 @@ function settle(s:State,g:Team,j:Journey,result:Trial,leak:number,offer:Refineme
   if(shifted||result.danger.mod.some(n=>n<0))s.surprises++
   const deficit=result.gap<0?axes[result.weak]+' · не хватило '+(-result.gap)+'.':'Все три условия выполнены.'
   const dest=weather[result.climate]
-  const tale:Tale={quote:j.quote,bounty:j.paid,strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
+  const tale:Tale={emblems:j.emblems,quote:j.quote,bounty:j.paid,strain:loads,found,find:j.find,art:j.art,lead:j.lead,via:j.via,trails:j.trails,echo:j.echo,left:leaveTrace(j,result),reasons,team:j.team,turn:s.t,route:j.route,begun:j.turn,result,people:j.members.slice(),
     tools:j.supply,gear:given,weather:dest.name,base:j.forecast,need:demandAt(j,result.climate),bonus:j.bonus,
     demand:[...j.demand,{why:dest.name,add:dest.mod}],...pay,turnBack:deficit,narrative,
     reward:[message,...progress].filter(Boolean).join(' '),swap,approach:j.approach,order:j.order}

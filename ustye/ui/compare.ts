@@ -28,7 +28,7 @@ function compareLine(before:Preview,x:PlanOption,index:number,id:number,drop:num
        <small>${v.job.forecast.map((n,i)=>changes(before.job.forecast[i],n)).join(' / ')}</small>
      </div>
      <div class="take"><b>${value}</b>${I('chevron',14)}</div>`,'fit-row '+trend,
-     v.stop||'Применить только эту меру. Успех '+pct(v.clear)+' · срыв '+pct(v.injured)+' · потеря связи '+pct(v.risk)+'.')
+     v.stop||'Применить только эту меру. Успех '+pct(v.clear)+' · срыв '+pct(v.injured)+' · в том числе потеря связи '+pct(v.risk)+'.')
 }
 export function evaluation(id:number,drop:number){
   const g=team(s,id)
@@ -47,7 +47,7 @@ export function fitting(id:number,drop=-1){
   const rest=sorted.filter(({x})=>!improves(x.view))
   const rows=(r:typeof sorted)=>r.map(({x,i})=>compareLine(before,x,i,id,drop)).join('')
   const fixed=aside(`<b>Сейчас</b> · ${three(j.forecast)} · ${before.stop||before.hold||
-    'успех '+pct(before.clear)+', срыв '+pct(before.injured)+', потеря связи '+pct(before.risk)}`,'teal')
+    'успех '+pct(before.clear)+', срыв '+pct(before.injured)+', в том числе потеря связи '+pct(before.risk)}`,'teal')
   return modal(words([g.name,siteName(j.route),modes[j.order].name]),g.active?'Помощь в пути':'Сравнить подготовку',
     `${fixed}
     ${carried.length?`${sub(noSlot?'Выберите вещь для замены':'Что оставить в кладовой',drop>=0?small('change:'+id+'.-1','Сбросить'):'')}
@@ -61,6 +61,7 @@ export function fitting(id:number,drop=-1){
     ${note('В списке только доступные сейчас меры. Нижняя строка чисел показывает путь, защиту и вынос. При отказе старший не начнёт выход. Прогноз не учитывает последующих изменений.')}`,
     split('<b>'+freeCash(s)+' мон.</b>','Встреч · '+meetLeft(s))+
     (g.active?'':small('stock:'+g.id,'Кладовая'))+
+    (g.type==='free'?'':small('open:patrons.'+id,'Именные вещи'))+
     B('close',g.active?'К гонцу':'Вернуться','btn primary'),'wide')
 }
 const basic=(world:State)=>{

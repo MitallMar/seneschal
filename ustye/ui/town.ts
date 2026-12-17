@@ -1,3 +1,4 @@
+import { stampLink } from './keepsake'
 import { play } from '../sim/game'
 import { residents } from '../sim/settlers'
 import { homeButton, houseNotice, rooftops } from './homes'
@@ -231,6 +232,7 @@ function shopAction(id:Site){
       return `<div class="row shop-product">${item(k,42)}<span class="grow"><b>${wares[k].n}</b> ${rnk(a.quality)}<small>${a.max} вых. · ${wares[k].detail}</small></span>
         ${C('buy.'+k+'.store','На склад '+cost(a.price),'btn soft sm','Заказать в кладовую',a.reason)}</div>`
     }).join('')}
+    ${stampLink(id)}
     ${more('Свойства вещей III и V ступеней',goods.map(k=>note('<b>'+craftSign[k].label+' · '+wares[k].n+'.</b> '+craftSign[k].why+' На III ступени +1, на V +2 к профильному качеству.')).join(''))}
     ${id==='forge'?note('Личные комплекты до '+levels[smithGrade(s)]+' ступени. Заказы на ремонт и подгонку принимают в карточке человека.'):''}
     ${x?`<div class="process">

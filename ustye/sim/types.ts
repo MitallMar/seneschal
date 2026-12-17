@@ -170,7 +170,20 @@ export interface Path {
   runs: number
   shifted: number
 }
+export type Engraver='forge'|'loom'|'lab'
+export interface Emblem {
+  owner:number
+  site:Engraver
+  route:number
+  report:number
+  maker:number
+  turn:number
+  quality:number
+  uses:number
+  helped:number
+}
 export interface Line {
+  owner?: number
   item?: Good
   trace?: number
   tactic?: boolean
@@ -217,6 +230,7 @@ export interface PriceNote {
   unsold:number
 }
 export interface Journey {
+  emblems:Emblem[]
   quote:PriceNote
   find?:Discovery
   art?: Maneuver
@@ -297,6 +311,7 @@ export interface Influence {
   benefit:number
 }
 export interface Tale {
+  emblems:Emblem[]
   quote:PriceNote
   bounty:number
   strain:{id:number;before:number;start:number;pull:number;fatigue:number;detail:string}[]
@@ -428,6 +443,7 @@ export interface Vow {
   answer?:string
 }
 export interface State {
+  emblems:Emblem[]
   homes:Home[]
   transfers:Transfer[]
   pools:PooledOrder[]

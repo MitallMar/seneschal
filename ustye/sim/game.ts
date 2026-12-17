@@ -1,6 +1,7 @@
-import type { Address, Axis, Choice, Cmd, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
+import type { Address, Axis, Choice, Cmd, Engraver, Good, Order, Origin, Run, Site, Plot, Start, State, Tactic } from './types'
 import { origins, policies, starts, talents, turns, version } from './data'
 import { book, deposit, idle, person, requireThat, study, team } from './core'
+import { engrave } from './keepsake'
 import { sellHome } from './homes'
 import { joinPool, pauseOrder } from './pool'
 import { vow } from './vows'
@@ -58,6 +59,7 @@ function execute(s:State,cmd:Cmd){
   case 'pause':return pauseOrder(s,group())
   case 'buy':return buy(s,a as Good,owner(b))
   case 'equip':return kitTo(s,num(a),owner(b))
+  case 'engrave':return engrave(s,num(a),b as Engraver,num(c))
   case 'armor':return outfit(s,num(a),b==='new')
   case 'day':return personalDay(s,a as Origin,num(b))
   case 'study':return study(s,a as Origin)

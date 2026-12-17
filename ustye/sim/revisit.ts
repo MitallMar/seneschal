@@ -7,6 +7,7 @@ import { addresses, buyers } from './homes'
 import { poolOptions } from './pool'
 import { requestsForWord } from './vows'
 import { requests } from './contracts'
+import { artisans, sources } from './keepsake'
 import { plotIds } from './plots'
 
 export interface Pivot {
@@ -57,6 +58,7 @@ function choices(s:State,cmd:string){
     list.push(...addresses.map(k=>'home.'+k+'.'+b))
     list.push(...buyers(s,a as typeof addresses[number]).map(p=>'home.'+a+'.'+p.id))
     break
+  case 'engrave':list.push(...artisans.flatMap(shop=>sources(s,+a).map(x=>'engrave.'+a+'.'+shop+'.'+x.route)));break
   case 'pool':list.push(...poolOptions(party).map(good=>'pool.'+a+'.'+good));break
   case 'vow':list.push(...requestsForWord(s).map(v=>'vow.'+v.who));break
   case 'path':list.push('path.'+a+'.'+(b==='one'?'two':'one'));break

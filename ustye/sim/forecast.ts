@@ -2,6 +2,7 @@ import type { Axis, Danger, Journey, Line, Order, Person, Preview, PriceNote, St
 import { folk, levels, modes, turns } from './data'
 import { activeFolk, add3, crews, dice, diff3, effect, gear, harmony, has,
   peak, person, sum } from './core'
+import { carried, personalHelp } from './keepsake'
 import { rewarded, refusing } from './vows'
 import { crowdedPair } from './strain'
 import { roots } from './heritage'
@@ -155,7 +156,7 @@ export function makeJob(s:State,g:Team,others=0):Journey{
   const trails=traceFor(s,n,via?.id??-1)
   const echo=echoOf(s,n,stats.lead??g.lead,via?.id??-1)
   const value=quote(s,n,g.order,people,others)
-  return {quote:value,art:method(g,people),trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
+  return {emblems:carried(s,people),quote:value,art:method(g,people),trails,echo,team:g.id,members:people,lead:stats.lead??g.lead,ids:cart.map(x=>x.id),turn:s.t,due,route:n,order:g.order,
     paid:g.agency,forecast:stats.total,bonus,need:base,demand,claim:value.claim,caution:others,
     detail:ready?'fresh':path.permanent?'ink':'rumour',supply:cart.map(x=>x.good),materials:Object.fromEntries(cart.map(x=>[x.good,x.quality])),method:g.type,aid:0,savedWeather:path.weather,
     via:via?.id??-1,approach:via?via.label+' · '+via.state+(g.backup&&a.tier>=5?' · оставлен запасной путь':''):'',
@@ -178,6 +179,10 @@ export function trial(s:State,j:Journey,danger:Danger,climate:string):Trial{
     const add=craftBoost(good,level)
     boosts.push({why:craftSign[good].label,add,item:good})
     ready=add3(ready,add)
+  }
+  for(const fitted of personalHelp(s,j,danger,climate)){
+    boosts.push(fitted)
+    ready=add3(ready,fitted.add)
   }
   for(const trail of j.trails){
     const help=trailBenefit(j,trail,danger)

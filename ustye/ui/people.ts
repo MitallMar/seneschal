@@ -4,6 +4,7 @@ import { activeFolk, bench, bond, crews, did, harmony, has, idle, party, person,
   shortDate, workers, xpNeed } from '../sim/core'
 import { preview, quality } from '../sim/forecast'
 import { ownKey } from './homes'
+import { badge } from './keepsake'
 import { wordLink } from './vows'
 import { bertTeaches, byPost, initialNeed, invitationLimit, postTest, postage, sent } from '../sim/people'
 import { healCost, hireCost, lessonGain, lessonPrice, lureLimit, needRep, nextRank, options, patience } from '../sim/people'
@@ -227,6 +228,7 @@ export function hero(id:number){
     ${id===18&&pending(s).some(m=>m.id==='bert')?B('open:letter.bert','Щит у порога · ответить Бертилу','btn teal sm'):''}
     ${s.transfers.some(x=>x.id===id)?B('open:pocket.'+id,I('coin',15)+' Личный счёт','btn soft sm'):''}
     ${ownKey(p)}
+    ${badge(p)}
     ${wordLink(id)}
     ${s.bid?.people.includes(id)?B('open:rival',I('mail',15)+(s.bid.result?' Зимний уговор':' Зовут на восток · до '+shortDate(s.bid.due)),'btn teal sm'):''}
     ${p.debt?aside('По расписке осталось выплат · '+p.debt+'. Каждое возвращение с заработком снимает одну.','teal','scroll'):''}

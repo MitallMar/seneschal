@@ -71,7 +71,14 @@
 .mixer input[type=range]{appearance:auto;background:none;border:0;border-radius:0;padding:0;width:100%;height:24px;min-width:0;accent-color:var(--spruce);cursor:pointer}
 .mixer output{text-align:right;font-size:.95em;color:var(--spruce)}
 @media(max-width:500px){.mixer label{grid-template-columns:6.4em 1fr 2.7em;gap:7px}}
-.erla-art{background:var(--a-01-dvor) center/cover no-repeat;aspect-ratio:3.18;border-radius:7px;margin:0 0 15px}
+.erla-art{--erla-scene:var(--a-01-dvor);display:flex;align-items:end;gap:12px;width:100%;padding:20px;aspect-ratio:3.7;text-shadow:0 1px 5px #0f1919;color:#fff4db;text-align:left;background:linear-gradient(32deg,#0e2423f2,#14211fa3 27%,transparent 61%),var(--erla-scene) center 56%/cover no-repeat;border-radius:7px;margin:0 0 15px}
+.erla-art.erla-month-1{--erla-scene:var(--a-02-dvor);background-position:0 0,center 61%}
+.erla-art.erla-month-2{--erla-scene:var(--a-frost);background-position:0 0,right 28%;background-size:cover,138% auto}
+.erla-art b{display:block;font:1.75em var(--serif)}
+.erla-art small{display:block;color:#ffefcd;margin:3px 0 10px}
+.erla-art svg{margin:0 0 12px -4px}
+.erla-art:hover .face{outline:2px solid #fff0cb;outline-offset:3px}
+@media(max-width:540px){.erla-art{padding:10px 12px;gap:8px;aspect-ratio:2.9;background-color:#314038}.erla-art .face{width:53px;height:53px}.erla-art b{font-size:1.38em}.erla-art small{font-size:.84em;margin-bottom:3px}.erla-art svg{margin-bottom:5px}}
 .plain .erla-art{display:none}
 .erla-tabs{width:100%}
 .erla-body{margin:14px 0}
@@ -778,3 +785,13 @@ button.swatch.focused{background:#1b5346;color:#ffefb9}
   .layer-btn svg{width:14px;height:14px}
   .chart-picture{height:125px}
 }
+
+/* Impressions on privately fitted equipment */
+.engraved{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;flex:none;color:#f4cd8a;background:radial-gradient(ellipse at 42% 25%,#765331,#402b1d 68%,#24160f);border:1px solid currentColor;box-shadow:inset 0 0 0 2px #19140fc4,inset 0 0 0 3px #eac57b55,0 2px 6px #100f0e66}
+.engraved svg{width:73%;height:73%;filter:drop-shadow(0 1px 1px #20160c)}
+.token-lab{color:#a1e5d7;background:radial-gradient(ellipse at 42% 25%,#456e69,#1f3938 68%,#122423)}
+.token-loom{color:#efbca9;background:radial-gradient(ellipse at 42% 25%,#93564a,#542d27 68%,#321e1e)}
+.sig-lead{display:flex;gap:18px;align-items:center;margin:10px 0 16px}
+.sig-lead .engraved{width:76px;height:76px}
+.sig-lead .note{margin:4px 0}
+@media(max-width:530px){.sig-lead{gap:12px}.sig-lead .engraved{width:52px;height:52px}.inset>.row:has(.engraved){flex-wrap:wrap}.inset>.row:has(.engraved)>.grow{flex:1 1 152px}}

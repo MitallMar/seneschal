@@ -1,8 +1,9 @@
+import { etched } from '../sim/keepsake'
 import { doors } from '../sim/homes'
 import { plots } from '../sim/plots'
 import { artNames, dayName } from '../sim/master'
 import { methods } from '../sim/crews'
-import type { Address, Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
+import type { Engraver, Address, Plot, Tactic, State, Site, Good, Order, Origin } from '../sim/types'
 import { modes, origins, policies, skills, talents } from '../sim/data'
 import { finds } from '../sim/finds'
 import { team } from '../sim/core'
@@ -32,6 +33,7 @@ export function actionName(state:State,cmd:string){
     const x=state.kit.find(x=>x.id===Number(a))
     return (x?wares[x.good].n:'Оснастка')+' → '+(b==='store'?'кладовая':team(state,Number(b)).name)
   }
+  case 'engrave':return d+' · '+etched(b as Engraver,+c)
   case 'armor':return (b==='new'?'Новые доспехи · ':'Починка · ')+d
   case 'day':return artNames[a as Origin]+' · '+dayName(state,a as Origin,+b)
   case 'study':return 'Школа · '+origins[a as Origin].name

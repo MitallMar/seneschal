@@ -725,6 +725,40 @@ async function music({start,page,autosave,click,capture}){
   assert.equal(await meter.inputValue(),'60')
   assert.deepEqual(await autosave(),original)
 }
+async function keepsake({page,click,state,autosave,capture}){
+  await click('open:shorts','short:1','dismiss','team:0','open:hero.1','open:emblem.1')
+  const pane=page.locator('dialog')
+  assert.match(await pane.innerText(),/86% \/ 4% \/ 0%/)
+  const before=await autosave()
+  await capture('lens')
+  await click('replace:emblem.1.4')
+  assert.match(await pane.innerText(),/80% \/ 12% \/ 4%/)
+  await page.setViewportSize({width:375,height:812})
+  await capture('small-lens')
+  await click('replace:emblem.1.7')
+  await page.setViewportSize({width:1366,height:768})
+  assert.deepEqual(await autosave(),before)
+  await click('do:engrave.1.lab.7')
+  assert.match(await pane.innerText(),/Мастер · Лотис/)
+  await capture('signed-lens')
+  await click('dismiss','go:town','open:site.lab','open:patrons.lab','open:emblem.1')
+  assert.equal((await state()).emblems[0].maker,22)
+  await page.reload()
+  await click('resume:1','review','seal','close','review','seal')
+  const s=await state()
+  const t=s.tales.findIndex(x=>x.emblems.length)
+  assert.equal(s.tales[t].result.kind,'safe')
+  assert.equal(s.tales[t].gross,650)
+  await click('open:tale.'+t)
+  const details=pane.locator('details').filter({hasText:'Именные вещи'}).last()
+  await details.locator('summary').first().click()
+  await click('open:emblem.1')
+  assert.match(await pane.innerText(),/Срабатываний · 1/)
+  assert.match(await pane.innerText(),/Вторая дверь/)
+  await capture('lens-history')
+  await click('open:tale.12')
+  assert.match(await pane.innerText(),/Серебряное дно/)
+}
 async function twoWindows({context,page,start,click,state,autosave,capture}){
   await start()
   const b=await context.newPage()
@@ -788,6 +822,6 @@ async function withoutStorage({page,click}){
 }
 async function main(){
   const requested=process.argv.find(a=>a.startsWith('--only='))?.slice(7)
-  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,music,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
+  for(const test of [actions,preparations,teamGrowth,tradeForecast,rival,settlement,alternative,shorts,ancestry,panorama,trust,merchants,homes,proceeds,season,passiveLoss,erla,layers,music,keepsake,twoWindows,withoutStorage])if(!requested||test.name===requested)await runCase(test)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

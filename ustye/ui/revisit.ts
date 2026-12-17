@@ -38,6 +38,7 @@ function comparison({original:a,altered:b}:Parallel){
     ['Доверие жителей',a.trust.locals,b.trust.locals],['Ступень старшины',a.master.level,b.master.level],
     ['Опыт старшины',sum(a.master.history.map(x=>x.value)),sum(b.master.history.map(x=>x.value))],
     ['Вкладчики',a.reports.at(-1)!.city.owners,b.reports.at(-1)!.city.owners],
+    ['Именные вещи',a.emblems.length,b.emblems.length],
     ['Собственные дома',a.homes.length,b.homes.length],
     ['Слово сдержано',a.vows.filter(w=>w.result==='kept').length,b.vows.filter(w=>w.result==='kept').length],
     ['Общие заказы',sum(a.pools.map(z=>z.history.length)),sum(b.pools.map(z=>z.history.length))],

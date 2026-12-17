@@ -39,6 +39,12 @@ export function explain(s:State,j:Journey,result:Trial){
   priceEffect(offer.full!==j.claim,offer.full,'Истощённый участок')
   priceEffect(offer.unsold!==j.claim,offer.unsold,'Купцы насытились')
   if(result.wagons)out.push({factor:'Подводы по сигналу дозора',add:[0,0,0],kind:result.kind,amount:result.harvest-result.wagons,benefit:result.wagons})
+  for(const fitted of result.boosts.filter(b=>b.owner!==undefined)){
+    const without={...j,emblems:j.emblems.filter(e=>e.owner!==fitted.owner)}
+    const alt=trial(s,without,result.danger,result.climate)
+    const change=compare(result,alt,fitted.why,fitted.add)
+    if(change)out.push(change)
+  }
   if(j.art){
     const alt=trial(s,{...j,art:undefined},result.danger,result.climate)
     const boost=result.boosts.find(b=>b.tactic)
