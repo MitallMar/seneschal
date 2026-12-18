@@ -2,6 +2,7 @@ extends Node3D
 const Field=preload("res://field.gd")
 const Terrain=preload("res://terrain.gd")
 const Party=preload("res://party/party.gd")
+const Selection=preload("res://party/selection.gd")
 var party:Party
 var trial:=false
 var bar:=HBoxContainer.new()
@@ -31,10 +32,13 @@ var orders:=preload("res://party/orders.gd").new()
 var follow:=true
 var pressed_at:=Vector2.INF
 var dragged:=false
+var right_at:=Vector2.INF
+var right_dragged:=false
 var notice:=0.
 var paused_badge:=Label.new()
 var controls:=HBoxContainer.new()
 var buttons:Array[Button]=[]
+var marquee:=Selection.new()
 const NAMES:=["Страж","Разведчик","Маг","Весь отряд"]
 
 func _ready():
@@ -100,7 +104,9 @@ func load_map(path:String):
 
 func set_trial(on:bool):
 	trial=on
-	pressed_at=Vector2.INF
+	_cancel_box()
+	right_at=Vector2.INF
+	right_dragged=false
 	controls.visible=on
 	orders.visible=on
 	paused_badge.visible=on and party.march.paused
@@ -116,7 +122,7 @@ func set_trial(on:bool):
 		route_btn.button_pressed=false
 		rock_btn.button_pressed=true
 		home_party()
-		hint.text="ЛКМ   идти / выбрать     Shift   очередь     X   стоп     WASD   сдвиг     ПКМ   вращать     F   следовать     B   берег     Tab   лаборатория     F1   интерфейс"
+		hint.text="ЛКМ идти / выбрать   рамка ЛКМ — отряд   СКМ / WASD сдвиг   Shift очередь   X стоп   ПКМ вращать   F следовать   B берег   Tab лаборатория   F1 интерфейс"
 		orders.queue_redraw()
 	else:
 		info.text=lab_info
@@ -188,12 +194,22 @@ func _pose():
 	camera.size=span
 	if trial:
 		party.sync(camera)
-		var name_text:String=NAMES[3 if party.all else party.chosen]
-		info.text="%s   ·   %s   ·   C  контуры %s"%[name_text,"Слежение" if follow else "Обзор","вкл" if party.enabled else "выкл"]
-		for i in 4: buttons[i].set_pressed_no_signal(i==(3 if party.all else party.chosen))
-		buttons[4].text="Пробел   Продолжить" if party.march.paused else "Пробел   Пауза"
-		paused_badge.visible=party.march.paused
-		orders.queue_redraw()
+		_sync_ui()
+
+func _selection_text()->String:
+	if party.all: return NAMES[3]
+	var names:=PackedStringArray()
+	for i in party.ids(): names.append(NAMES[i])
+	return ", ".join(names)
+
+func _sync_ui():
+	info.text="%s   ·   %s   ·   C  контуры %s"%[_selection_text(),"Слежение" if follow else "Обзор","вкл" if party.enabled else "выкл"]
+	var ids_now:Array=party.ids()
+	var key:=3 if party.all else (party.chosen if ids_now.size()==1 else -1)
+	for i in 4: buttons[i].set_pressed_no_signal(i==key)
+	buttons[4].text="Пробел   Продолжить" if party.march.paused else "Пробел   Пауза"
+	paused_badge.visible=party.march.paused
+	orders.queue_redraw()
 
 func _pan(v:Vector2):
 	if not v.is_zero_approx(): follow=false
@@ -255,6 +271,80 @@ func _order_at(at:Vector2,append:bool,can_select:bool):
 	notice=1.6
 	orders.queue_redraw()
 
+func _select_box(box:Rect2):
+	var feet:Array[Vector2]=[]
+	var heads:Array[Vector2]=[]
+	for actor in party.actors:
+		feet.append(camera.unproject_position(actor.position))
+		heads.append(camera.unproject_position(actor.position+Vector3.UP*1.8))
+	var picked:Array=Selection.heroes(box,feet,heads)
+	# Prefer the picked hero nearest the view as the new anchor, so the camera
+	# stays put even when the previous anchor was not inside the marquee.
+	picked.sort_custom(func(a,b): return party.actors[a].position.distance_squared_to(focus)<party.actors[b].position.distance_squared_to(focus))
+	if picked.is_empty() or not party.pick(picked): return
+	follow=false
+	warning.text=""
+	_sync_ui()
+
+func _cancel_box():
+	pressed_at=Vector2.INF
+	dragged=false
+	marquee.cancel()
+
+func _on_hud(at:Vector2)->bool:
+	for node in hud.get_children():
+		if node!=orders and node!=marquee and _hud_hit(node,at): return true
+	return false
+
+func _hud_hit(node:Node,at:Vector2)->bool:
+	if node is Control:
+		if not node.is_visible_in_tree(): return false
+		if node.get_global_rect().has_point(at): return true
+	for child in node.get_children():
+		if _hud_hit(child,at): return true
+	return false
+
+func _notification(what:int):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_cancel_box()
+		right_at=Vector2.INF
+		right_dragged=false
+
+# Exploration pointer: LMB click or marquee; any other button cancels a pending drag.
+func _input(e):
+	if not trial or not party: return
+	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			if pressed_at!=Vector2.INF or _on_hud(e.position): return
+			pressed_at=e.position
+			dragged=false
+			right_at=Vector2.INF
+			right_dragged=false
+			marquee.begin(e.position)
+			get_viewport().set_input_as_handled()
+		elif pressed_at!=Vector2.INF:
+			var start:=pressed_at
+			var end:Vector2=e.position
+			var append:bool=e.shift_pressed
+			var boxed:=dragged or start.distance_to(end)>=Selection.DRAG_THRESHOLD
+			pressed_at=Vector2.INF
+			dragged=false
+			get_viewport().set_input_as_handled()
+			if boxed:
+				marquee.drag(end)
+				_select_box(marquee.finish())
+			else:
+				marquee.cancel()
+				_order_at(end,append,not append)
+	elif e is InputEventMouseMotion and pressed_at!=Vector2.INF:
+		if not dragged and pressed_at.distance_to(e.position)<Selection.DRAG_THRESHOLD: return
+		dragged=true
+		marquee.drag(e.position)
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton and pressed_at!=Vector2.INF and e.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE,MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		_cancel_box()
+		get_viewport().set_input_as_handled()
+
 func _process(delta):
 	if notice>0.:
 		notice-=delta
@@ -312,14 +402,14 @@ func _unhandled_input(e):
 		if e.keycode>=KEY_1 and e.keycode<=KEY_6 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
-	if trial and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+	if trial and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_RIGHT:
 		if e.pressed:
-			pressed_at=e.position
-			dragged=false
-		else:
-			if not dragged and pressed_at.distance_to(e.position)<6.:
-				_order_at(e.position,e.shift_pressed,e.button_index==MOUSE_BUTTON_LEFT and not e.shift_pressed)
-			pressed_at=Vector2.INF
+			right_at=e.position
+			right_dragged=false
+		elif right_at!=Vector2.INF:
+			if not right_dragged and right_at.distance_to(e.position)<Selection.DRAG_THRESHOLD:
+				_order_at(e.position,e.shift_pressed,false)
+			right_at=Vector2.INF
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		_free_view()
@@ -329,15 +419,15 @@ func _unhandled_input(e):
 		if trial and follow: _pose()
 		else: _pan((e.position-screen*.5)*(old-span)/screen.y)
 	if e is InputEventMouseMotion:
-		if trial and pressed_at!=Vector2.INF:
-			if pressed_at.distance_to(e.position)<6. and not dragged: return
-			dragged=true
+		if trial and right_at!=Vector2.INF:
+			if right_at.distance_to(e.position)<Selection.DRAG_THRESHOLD and not right_dragged: return
+			right_dragged=true
 		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			_free_view()
 			angle-=e.relative.x*.3
 			tilt=clampf(tilt+e.relative.y*.24,25 if trial else 24,65 if trial else 89)
 			_pose()
-		elif e.button_mask & (MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_MIDDLE):
+		elif e.button_mask & (MOUSE_BUTTON_MASK_MIDDLE if trial else (MOUSE_BUTTON_MASK_MIDDLE|MOUSE_BUTTON_MASK_LEFT)):
 			_free_view()
 			_pan(-e.relative*span/get_viewport().get_visible_rect().size.y)
 
@@ -357,6 +447,8 @@ func _ui():
 	orders.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	hud.add_child(orders)
 	orders.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(marquee)
+	marquee.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	controls.grow_vertical=Control.GROW_DIRECTION_BEGIN
 	controls.offset_left=18

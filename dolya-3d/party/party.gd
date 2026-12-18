@@ -1,5 +1,6 @@
 extends Node3D
 const MODELS=[preload("res://party/guard.glb"),preload("res://party/scout.glb"),preload("res://party/mage.glb")]
+const Selection=preload("res://party/selection.gd")
 var sight:=preload("res://party/sight.gd").new()
 var viewport:=SubViewport.new()
 var eye:=Camera3D.new()
@@ -9,6 +10,7 @@ var actors:Array[Node3D]=[]
 var proxies:Array[Node3D]=[]
 var rings:Array[MeshInstance3D]=[]
 var all:=true
+var picked:=[true,true,true]
 var march:=preload("res://party/march.gd").new()
 var ring:=MeshInstance3D.new()
 var chosen:=0
@@ -69,7 +71,7 @@ func setup(world,cam:Camera3D):
 	gold.albedo_color=Color("ffcc60")
 	ring.material_override=gold
 	add_child(ring)
-	outline.shader=preload("res://party/outline.gdshader")
+	outline.shader=Selection.outline_shader()
 	outline.set_shader_parameter("actors",viewport.get_texture())
 	outline.render_priority=10
 	screen.mesh=QuadMesh.new()
@@ -90,18 +92,45 @@ func setup(world,cam:Camera3D):
 	select(-1)
 
 func select(index:int):
-	all=index<0
-	chosen=maxi(index,0)
+	picked=[false,false,false]
+	if index<0:
+		picked=[true,true,true]
+		chosen=0
+	else:
+		chosen=clampi(index,0,2)
+		picked[chosen]=true
+	_apply()
+
+# Keep a non-empty subset from the marquee. Returns whether the selection changed.
+func pick(ids_now:Array)->bool:
+	var wanted:=[false,false,false]
+	for i in ids_now:
+		if i>=0 and i<3: wanted[i]=true
+	if not wanted.has(true) or wanted==picked: return false
+	picked=wanted
+	if not picked[chosen]:
+		for i in 3:
+			if picked[i]:
+				chosen=i
+				break
+	_apply()
+	return true
+
+func _apply():
+	all=picked[0] and picked[1] and picked[2]
 	refresh()
-	outline.set_shader_parameter("selected",0. if all else .25*(index+1))
+	outline.set_shader_parameter("selected",Vector4(1. if all else 0.,1. if picked[0] else 0.,1. if picked[1] else 0.,1. if picked[2] else 0.))
 
 func ids()->Array:
-	return [0,1,2] if all else [chosen]
+	var selected:=[]
+	for i in 3:
+		if picked[i]: selected.append(i)
+	return selected
 
 func refresh():
 	var center:=Vector3.ZERO
 	for i in 3:
-		rings[i].visible=all or i==chosen
+		rings[i].visible=picked[i]
 		rings[i].position=actors[i].position+Vector3.UP*.075
 		center+=actors[i].position/3.
 	if not all or center.distance_to(actors[0].position)>9.:
