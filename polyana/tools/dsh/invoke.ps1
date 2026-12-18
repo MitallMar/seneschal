@@ -7,7 +7,9 @@ param(
     [Parameter(Mandatory, ParameterSetName='Check')]
     [switch]$Check,
     [Parameter(Mandatory, ParameterSetName='Run')]
-    [string]$TaskFile
+    [string]$TaskFile,
+    [Parameter(ParameterSetName='Run')]
+    [string]$TaskName
 )
 $ErrorActionPreference = 'Stop'
 $cli = Join-Path $env:LOCALAPPDATA 'Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd'
@@ -35,8 +37,11 @@ if ($Check) {
 $task = Get-Content -LiteralPath $TaskFile -Raw -Encoding utf8
 if ([string]::IsNullOrWhiteSpace($task)) { throw 'Empty task' }
 $work = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("seneschal-dsh-" + [guid]::NewGuid()))
+if (!$TaskName) { $TaskName = [IO.Path]::GetFileNameWithoutExtension($TaskFile) }
 if (Test-Path -LiteralPath 'C:/Polyana/Tools/Seneschal/DeepSeek/profile/AGENTS.md') {
-    & (Join-Path $PSScriptRoot 'prepare-worker.ps1') -Workspace $work.FullName
+    & (Join-Path $PSScriptRoot 'prepare-worker.ps1') -Workspace $work.FullName -TaskName $TaskName
+} else {
+    & python -B -X utf8 "$PSScriptRoot/meter.py" register $work.FullName $TaskName
 }
 Push-Location -LiteralPath $work.FullName
 try {
@@ -44,5 +49,9 @@ try {
     $code = $LASTEXITCODE
 } finally {
     Pop-Location
+    try {
+        & python -B -X utf8 "$PSScriptRoot/meter.py" sync | Out-Null
+        if ($LASTEXITCODE) { Write-Warning 'DeepSeek meter sync pending' }
+    } catch { Write-Warning 'DeepSeek meter sync pending' }
 }
 exit $code

@@ -1,0 +1,53 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Сенешаль · DeepSeek</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw;background:#10171e;color:#eef6fa;font:15px Segoe UI,sans-serif}
+header,section,nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center}header{justify-content:space-between}
+h1{font-size:30px;font-weight:600}small,p,th{color:#a7bac8}small{font-size:14px}
+article,input,select,button{padding:12px 16px;border:1px solid #334455;background:#192531;border-radius:10px;color:inherit;font:inherit}
+article{flex:auto;min-width:170px}b{display:block;color:#77dfc6;font-size:26px;margin-top:8px;font-weight:600}
+nav{margin:24px 0}button{cursor:pointer;color:#77dfc6}div{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;padding:13px 10px;border-bottom:1px solid #2a3845}td:first-child,th:first-child{text-align:left}
+td small{display:block;font-size:12px;margin-top:4px}tr:hover{background:#192531}em{color:#ffcb86;font-style:normal}p{line-height:1.55;max-width:1000px}
+</style>
+<header><h1>Сенешаль · Задания DeepSeek</h1><small>Сбор от @@TIME@@ · локальное время</small></header>
+<section></section>
+<nav><input placeholder="Задание или тред" type=search><select id="range"><option value="0">Всё время</option><option value="1">Сегодня</option><option value="7">За 7 дней</option><option value="30">За 30 дней</option></select><select id="route"><option value="">Все маршруты</option></select><button>Скачать CSV</button></nav>
+<div><table><thead></thead><tbody></tbody></table></div>
+<p>Кэш считается от известного входа. Время работы суммируется без пауз между обращениями. Статус показывает завершение последнего обращения к модели. Звёздочка означает неполные данные. Оценка в долларах учитывает только распознанные токены с известным тарифом. Праздники КНР и возможные перенаправления провайдера не учтены.</p>
+<small>Журналов в ожидании повторного чтения · @@ERRORS@@</small>
+<script>
+const data=@@DATA@@
+const el=s=>document.querySelector(s), num=n=>n.toLocaleString('ru-RU')
+const percent=r=>r.cached+r.fresh?(100*r.cached/(r.cached+r.fresh)).toFixed(1)+'%':'—'
+const usd=r=>r.nano||!r.partial?'$'+(r.nano/1e9).toFixed(6):'—'
+const duration=r=>Math.floor(r.ms/60000)+' мин '+Math.floor(r.ms/1000%60)+' с'
+const status={completed:'Готово',failed:'Ошибка',incomplete:'Нет финала'}
+const heads=['Задание','Маршрут','Обращения','Шаги','Время','Всего','Новый вход','Кэш','Доля','Выход','Неизвестно','Оценка','Статус']
+const tr=el('thead').insertRow()
+for(const h of heads) tr.appendChild(document.createElement('th')).textContent=h
+for(const r of new Set(data.map(x=>x.route))) el('#route').add(new Option(r,r))
+let rows
+function render(){
+ const days=+el('#range').value, start=new Date()
+ start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1)
+ rows=data.filter(x=>(!days||x.start>=start)&&(!el('#route').value||x.route===el('#route').value)&&
+ (x.name+' '+x.thread+' '+x.id).toLowerCase().includes(el('input').value.toLowerCase()))
+ const t={};for(const k of ['total','fresh','cached','ms','nano','partial'])t[k]=rows.reduce((s,x)=>s+x[k],0)
+ el('section').replaceChildren()
+ for(const [name,value] of [['Заданий',rows.length],['Токенов',num(t.total)],['Из кэша',num(t.cached)+' · '+percent(t)],['Время работы',duration(t)],['Оценка расходов',usd(t)+(t.partial?' *':'')]]){
+ const a=document.createElement('article');a.textContent=name;a.appendChild(document.createElement('b')).textContent=value;el('section').append(a)}
+ el('tbody').replaceChildren()
+ for(const r of rows){
+ const row=el('tbody').insertRow()
+ for(const v of [r.name,r.route,r.runs,r.steps,duration(r),num(r.total),num(r.fresh),num(r.cached),percent(r),num(r.output),num(r.unknown),usd(r)+(r.partial?' *':''),status[r.status]]){
+ row.insertCell().textContent=v}
+ row.cells[0].appendChild(document.createElement('small')).textContent=r.when+' · тред '+r.thread+' · '+r.id
+ if(r.partial) row.lastChild.style.color='#ffcb86'
+ }}
+document.oninput=render;render()
+el('button').onclick=()=>{
+ const lines=[['Дата','Тред','Код',...heads.map(h=>h==='Время'?'Секунды':h),'Неполно'],...rows.map(r=>[r.when,r.thread,r.id,r.name,r.route,r.runs,r.steps,r.ms/1000,r.total,r.fresh,r.cached,percent(r),r.output,r.unknown,r.nano||!r.partial?r.nano/1e9:'',status[r.status],+r.partial])]
+ const quote=v=>'"'+String(v).replace(/^[\s=+@-]/,"'$&").replaceAll('"','""')+'"'
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(';')).join('\r\n')],{type:'text/csv'}))
+ a.download='deepseek.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script></html>

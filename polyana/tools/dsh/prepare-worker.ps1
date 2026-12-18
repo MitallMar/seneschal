@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Workspace)
+param([Parameter(Mandatory)][string]$Workspace, [string]$TaskName)
 $ErrorActionPreference='Stop'
 $source='C:/Polyana/Tools/Seneschal/DeepSeek/profile'
 $dest=(Resolve-Path -LiteralPath $Workspace).Path
@@ -10,3 +10,10 @@ foreach($item in $items){
 foreach($item in $items){
     Copy-Item -LiteralPath (Join-Path $source $item) -Destination $dest -Recurse
 }
+
+if (!$TaskName) {
+    $TaskName = Split-Path $dest -Leaf
+    if ($TaskName -eq 'worker') { $TaskName = Split-Path (Split-Path $dest -Parent) -Leaf }
+}
+& python -B -X utf8 "$PSScriptRoot/meter.py" register $dest $TaskName
+if ($LASTEXITCODE) { Write-Warning 'DeepSeek meter registration failed' }
