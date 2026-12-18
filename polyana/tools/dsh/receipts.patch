@@ -1,0 +1,361 @@
+--- a/plugin/lib/notifications.js
++++ b/plugin/lib/notifications.js
+@@ -1,5 +1,6 @@
+ import fs from 'node:fs'
+ import path from 'node:path'
++import { randomUUID } from 'node:crypto'
+ import { spawnSync } from 'node:child_process'
+ import {
+   ensureDir,
+@@ -514,6 +515,87 @@
+   return null
+ }
+
++function validateCodexQueueRemote(value) {
++  if (process.platform !== 'win32') {
++    return { ok: false, message: 'codexQueueRemote is supported only on Windows.' }
++  }
++  if (typeof value !== 'string' || !value.startsWith('unix://')) {
++    return { ok: false, message: 'codexQueueRemote must be a unix://C:/.../name.sock address.' }
++  }
++  const local = value.slice('unix://'.length)
++  if (!local || !/^[A-Za-z]:\//.test(local) || local.includes('\\') || local.includes('..')) {
++    return { ok: false, message: 'codexQueueRemote must contain a local absolute Windows path without "..".' }
++  }
++  if (/^[A-Za-z]:\/\//.test(local) || local.startsWith('//')) {
++    return { ok: false, message: 'codexQueueRemote must not be a network path.' }
++  }
++  const segments = local.slice(3).split('/')
++  const invalidSegment = segments.some((segment) => !segment || segment === '.' || segment === '..'
++    || /[\\/:*?"<>|\u0000-\u001F]/.test(segment))
++  if (invalidSegment) {
++    return { ok: false, message: 'codexQueueRemote must contain a normalized local Windows path.' }
++  }
++  if (!segments[segments.length - 1].endsWith('.sock') || segments[segments.length - 1] === '.sock') {
++    return { ok: false, message: 'codexQueueRemote must name a .sock endpoint.' }
++  }
++  return { ok: true, value }
++}
++
++const CODEX_QUEUE_STDERR_LIMIT = 8192
++const CODEX_QUEUE_STDERR_PREFIX = '.codex-queue-stderr-'
++
++function openCodexQueueStderr(root) {
++  const file = path.join(root, `${CODEX_QUEUE_STDERR_PREFIX}${process.pid}-${randomUUID()}.tmp`)
++  let fd = null
++  try {
++    fd = fs.openSync(file, 'wx+', 0o600)
++    let info = null
++    try { info = fs.fstatSync(fd) } catch { info = null }
++    return { ok: true, file, fd, info, closed: false }
++  } catch (error) {
++    if (fd !== null) { try { fs.closeSync(fd) } catch { /* best effort */ } }
++    return { ok: false, error }
++  }
++}
++
++function readCodexQueueStderr(fd) {
++  const chunks = []
++  let offset = 0
++  const buffer = Buffer.allocUnsafe(Math.min(1024, CODEX_QUEUE_STDERR_LIMIT))
++  try {
++    while (offset < CODEX_QUEUE_STDERR_LIMIT) {
++      const want = Math.min(buffer.length, CODEX_QUEUE_STDERR_LIMIT - offset)
++      const n = fs.readSync(fd, buffer, 0, want, offset)
++      if (!n) break
++      chunks.push(Buffer.from(buffer.subarray(0, n)))
++      offset += n
++    }
++  } catch { /* stderr is diagnostic only */ }
++  return Buffer.concat(chunks).toString('utf8')
++}
++
++function cleanupCodexQueueStderr(capture) {
++  if (!capture) return
++  if (!capture.closed && capture.fd !== null) {
++    try { fs.closeSync(capture.fd) } catch { /* best effort */ }
++    capture.closed = true
++  }
++  try {
++    const current = fs.lstatSync(capture.file)
++    if (current.isSymbolicLink() || !current.isFile()) return
++    if (capture.info && (current.dev !== capture.info.dev || current.ino !== capture.info.ino)) return
++    fs.rmSync(capture.file, { force: true })
++  } catch { /* only our own temporary file is ever removed */ }
++}
++
++function classifyResumeStatus(resumeRequested, stderrText) {
++  if (!resumeRequested) return 'not_requested'
++  const text = String(stderrText || '')
++  if (!text.trim()) return 'requested'
++  if (/already has an active writer/i.test(text)) return 'active_writer'
++  return 'warning'
++}
++
+ function deliverLocalFile(bridge, record, target, destination) {
+   const root = bridge.store.root
+   const inboxRootPath = inboxRoot(root)
+@@ -638,6 +720,16 @@
+     failRecord(bridge, record, 'CODEX_CLI_NOT_FOUND', 'codex executable was not found as codex.exe; set CODEX_DSH_BRIDGE_CODEX_BIN to the installed binary. No shell fallback is used.', true)
+     return
+   }
++  const resumeRequested = target.resume === true
++  let remote = null
++  if (resumeRequested && bridge.config?.codexQueueRemote !== undefined && bridge.config?.codexQueueRemote !== null) {
++    const validated = validateCodexQueueRemote(bridge.config.codexQueueRemote)
++    if (!validated.ok) {
++      failRecord(bridge, record, 'CODEX_QUEUE_REMOTE_INVALID', validated.message, false)
++      return
++    }
++    remote = validated.value
++  }
+   const prefixArgs = Array.isArray(bridge.config?.codexQueuePrefixArgs)
+     ? bridge.config.codexQueuePrefixArgs.map((value) => String(value))
+     : []
+@@ -646,8 +738,14 @@
+     'queue',
+     '--thread', record.thread_id,
+     '--message', buildCodexQueueMessage(record.payload),
+-    ...(target.resume === true ? ['--resume'] : []),
++    ...(resumeRequested ? ['--resume'] : []),
++    ...(resumeRequested && remote !== null ? ['--remote', remote] : []),
+   ]
++  const capture = openCodexQueueStderr(root)
++  if (!capture.ok) {
++    failRecord(bridge, record, 'CODEX_QUEUE_STDERR_SETUP_FAILED', safeErrorMessage(capture.error, 500), true)
++    return
++  }
+   record.attempts = Number(record.attempts || 0) + 1
+   record.last_attempt_at = nowIso()
+   record.status = 'attempting'
+@@ -655,13 +753,20 @@
+   record.last_error = null
+   saveRecord(root, record)
+   const timeoutMs = target.timeout_ms || Math.max(1000, Math.min(60000, Number(bridge.config?.notificationCommandTimeoutMs) || 15000))
+-  const run = spawnSync(command, args, {
+-    shell: false,
+-    windowsHide: true,
+-    timeout: timeoutMs,
+-    env: childEnv(),
+-    stdio: 'ignore',
+-  })
++  let run
++  let stderrText = ''
++  try {
++    run = spawnSync(command, args, {
++      shell: false,
++      windowsHide: true,
++      timeout: timeoutMs,
++      env: childEnv(),
++      stdio: ['ignore', 'ignore', capture.fd],
++    })
++    stderrText = readCodexQueueStderr(capture.fd)
++  } finally {
++    cleanupCodexQueueStderr(capture)
++  }
+   if (run.error) {
+     const code = String(run.error.code || '')
+     if (code === 'ENOENT' || code === 'EACCES') {
+@@ -683,6 +788,7 @@
+     return
+   }
+   if (run.status === 0) {
++    const resumeStatus = classifyResumeStatus(resumeRequested, stderrText)
+     record.status = 'delivered'
+     record.delivered_at = nowIso()
+     record.next_attempt_at = null
+@@ -692,9 +798,11 @@
+       adapter: 'codex_queue',
+       command: path.basename(command),
+       exit_code: 0,
++      queued: true,
+       wake_verified: false,
++      resume_status: resumeStatus,
+       delivered_at: record.delivered_at,
+-      note: 'Documented public CLI codex queue accepted the command. This environment did not verify that an existing Desktop thread woke or that a model turn consumed the message.',
++      note: 'Documented public CLI codex queue accepted the command with exit code 0 (queued). This environment did not verify that an existing Desktop thread woke or that a model turn consumed the message.',
+     }
+     saveRecord(root, record)
+     syncNotificationSummary(bridge, record)
+--- a/tests/notification_checks.mjs
++++ b/tests/notification_checks.mjs
+@@ -19,6 +19,7 @@
+ const FAKE = path.join(HERE, 'v12_fake_codex_queue.mjs')
+ const FAKE_LOG = path.join(RUN, 'fake_codex_queue.jsonl')
+ const FAKE_MODE = path.join(RUN, 'fake_codex_queue.mode')
++const REMOTE_SOCK = 'unix://C:/synthetic-bridge/run/codex.sock'
+ fs.mkdirSync(RESULTS, { recursive: true })
+ fs.mkdirSync(path.join(RUN, 'state'), { recursive: true })
+ fs.writeFileSync(FAKE_MODE, 'ok', 'utf8')
+@@ -71,6 +72,7 @@
+     { thread_id: 'thread-synthetic-c', adapter: 'local_file', enabled: true, notify_on_waiting: true },
+     { thread_id: 'thread-synthetic-d', adapter: 'codex_queue', enabled: true, resume: true, allow_real_message: true, notify_on_waiting: false },
+     { thread_id: 'thread-synthetic-e', adapter: 'codex_queue', enabled: true, resume: false, allow_real_message: false, notify_on_waiting: false },
++    { thread_id: 'thread-synthetic-f', adapter: 'codex_queue', enabled: true, resume: false, allow_real_message: true, notify_on_waiting: false },
+   ]
+ }
+ function bindingFor(threadId, adapter = 'local_file') {
+@@ -83,7 +85,7 @@
+     thread_id: threadId,
+     adapter,
+     destination,
+-    notify_on_waiting: threadId !== 'thread-synthetic-d' && threadId !== 'thread-synthetic-e',
++    notify_on_waiting: !['thread-synthetic-d', 'thread-synthetic-e', 'thread-synthetic-f'].includes(threadId),
+     policy_digest: 'synthetic-test-digest',
+     bound_at: new Date().toISOString(),
+   }
+@@ -177,7 +179,7 @@
+ }
+
+ let bridge = null
+-async function startBridge() {
++async function startBridge(configOverrides = {}) {
+   bridge = createBridge(makeContext(), {
+     stateDir: STATE,
+     pollMs: 50,
+@@ -186,6 +188,7 @@
+     notificationCommandTimeoutMs: 5000,
+     codexQueueCommand: process.execPath,
+     codexQueuePrefixArgs: [FAKE, FAKE_LOG, FAKE_MODE],
++    ...configOverrides,
+   })
+   await bridge.start()
+ }
+@@ -233,6 +236,15 @@
+ function fakeCalls() {
+   if (!fs.existsSync(FAKE_LOG)) return []
+   return fs.readFileSync(FAKE_LOG, 'utf8').split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line))
++}
++function stderrTempFiles() {
++  return fs.readdirSync(STATE).filter((name) => name.startsWith('.codex-queue-stderr-'))
++}
++function setJobSuppliedRemote(job, remote) {
++  const requestPath = path.join(job.jobDir, 'request.json')
++  const request = readJson(requestPath)
++  request.codexQueueRemote = remote
++  writeJson(requestPath, request)
+ }
+
+ let failed = 0
+@@ -367,8 +379,10 @@
+   const callsAfterD1 = fakeCalls()
+   const argv = callsAfterD1[0]?.argv || []
+   check('codex_queue adapter invokes fixed argv: queue --thread --message --resume', argv[0] === 'queue' && argv[1] === '--thread' && argv[2] === 'thread-synthetic-d' && argv[3] === '--message' && argv[5] === '--resume' && callsAfterD1.length === 1)
++  check('codex_queue without configured remote keeps compatible argv without --remote', argv.length === 6 && !argv.includes('--remote'))
+   check('codex_queue message carries only minimal id/status/result summary, no task/answer text', argv[4]?.includes(d1.jobId) && argv[4]?.includes('status=succeeded') && !argv[4]?.includes('SYNTHETIC_TASK_TEXT_DO_NOT_LEAK') && !argv[4]?.includes('answer'))
+   check('codex_queue receipt records wake_verified:false', rd1.receipt?.adapter === 'codex_queue' && rd1.receipt.wake_verified === false)
++  check('codex_queue exit 0 means queued with resume_status requested', rd1.receipt?.queued === true && rd1.receipt?.resume_status === 'requested' && rd1.receipt?.exit_code === 0)
+   await stopBridge()
+   await startBridge()
+   await sleep(400)
+@@ -406,6 +420,91 @@
+   await waitTerminal(e1.jobId)
+   const re1 = await waitAnyRecord(e1.jobId, (r) => r.status === 'failed', 'failed unauthorized wake')
+   check('codex_queue without allow_real_message fails WAKE_NOT_AUTHORIZED without invoking the CLI', re1.last_error?.code === 'WAKE_NOT_AUTHORIZED' && !fakeCalls().some((call) => call.argv?.includes('thread-synthetic-e')))
++
++  // 8d. Invalid trusted codexQueueRemote is refused before any CLI invocation, never read from the job.
++  await stopBridge()
++  const invalidRemotes = [
++    'http://C:/synthetic-bridge/run/codex.sock',
++    'unix://C:/synthetic-bridge/../run/codex.sock',
++    'unix:////server/share/codex.sock',
++    'unix://C:relative/codex.sock',
++    'unix://C:/synthetic-bridge/run/codex.json',
++  ]
++  const invalidRemoteResults = []
++  for (let i = 0; i < invalidRemotes.length; i += 1) {
++    await startBridge({ codexQueueRemote: invalidRemotes[i] })
++    const callsBefore = fakeCalls().length
++    const badRemoteJob = createJob({ key: `v12-remote-invalid-${i}`, threadId: 'thread-synthetic-d', adapter: 'codex_queue' })
++    setJobSuppliedRemote(badRemoteJob, REMOTE_SOCK)
++    await waitTerminal(badRemoteJob.jobId)
++    const badRemoteRecord = await waitAnyRecord(badRemoteJob.jobId, (r) => r.status === 'failed', 'failed invalid remote')
++    invalidRemoteResults.push({
++      ok: badRemoteRecord.last_error?.code === 'CODEX_QUEUE_REMOTE_INVALID'
++        && fakeCalls().length === callsBefore
++        && !fakeCalls().some((call) => call.argv?.includes(badRemoteJob.jobId)),
++      code: badRemoteRecord.last_error?.code || null,
++    })
++    await stopBridge()
++  }
++  check('invalid codexQueueRemote values are refused before sending, even when the job supplies a valid-looking value', invalidRemoteResults.every((item) => item.ok), invalidRemoteResults.map((item) => item.code || 'none').join(','))
++  check('refused invalid-remote attempts leave no stderr capture files', stderrTempFiles().length === 0)
++
++  // 8e. Valid trusted codexQueueRemote is passed only at resume, as separate --remote and address argv.
++  await startBridge({ codexQueueRemote: REMOTE_SOCK })
++  fs.writeFileSync(FAKE_MODE, 'ok', 'utf8')
++  const callsBeforeRemote = fakeCalls().length
++  const d3 = createJob({ key: 'v12-d3-queue-remote', threadId: 'thread-synthetic-d', adapter: 'codex_queue' })
++  setJobSuppliedRemote(d3, 'unix://C:/untrusted-job/job.sock')
++  await waitTerminal(d3.jobId)
++  const rd3 = await waitDelivered(d3.jobId)
++  const d3Argv = fakeCalls()[callsBeforeRemote]?.argv || []
++  check('trusted codexQueueRemote adds --remote and address as separate argv at resume, never from the job', fakeCalls().length === callsBeforeRemote + 1 && d3Argv[5] === '--resume' && d3Argv[6] === '--remote' && d3Argv[7] === REMOTE_SOCK && d3Argv.length === 8 && !d3Argv.includes('unix://C:/untrusted-job/job.sock'))
++  check('remote resume exit 0 receipt is queued with resume_status requested and wake_verified:false', rd3.receipt?.queued === true && rd3.receipt?.resume_status === 'requested' && rd3.receipt?.wake_verified === false)
++
++  const callsBeforeNoResume = fakeCalls().length
++  const fq1 = createJob({ key: 'v12-f1-queue-no-resume', threadId: 'thread-synthetic-f', adapter: 'codex_queue' })
++  await waitTerminal(fq1.jobId)
++  const rf1q = await waitDelivered(fq1.jobId)
++  const f1Argv = fakeCalls()[callsBeforeNoResume]?.argv || []
++  check('codexQueueRemote is not passed when resume is not requested', fakeCalls().length === callsBeforeNoResume + 1 && f1Argv.length === 5 && !f1Argv.includes('--resume') && !f1Argv.includes('--remote') && rf1q.receipt?.resume_status === 'not_requested' && rf1q.receipt?.wake_verified === false)
++
++  // 8f. Exit 0 with active-writer stderr is still queued once; stderr text is neither stored nor retried.
++  fs.writeFileSync(FAKE_MODE, 'active_writer', 'utf8')
++  const callsBeforeActive = fakeCalls().length
++  const d4 = createJob({ key: 'v12-d4-active-writer', threadId: 'thread-synthetic-d', adapter: 'codex_queue' })
++  await waitTerminal(d4.jobId)
++  const rd4 = await waitDelivered(d4.jobId)
++  const d4Text = JSON.stringify(rd4)
++  check('active-writer stderr yields delivered resume_status active_writer with wake_verified:false', rd4.receipt?.resume_status === 'active_writer' && rd4.receipt?.wake_verified === false && rd4.receipt?.queued === true)
++  check('active-writer stderr text is not persisted in the receipt or record', !d4Text.includes('SYNTHETIC_ACTIVE_WRITER_CANARY_DO_NOT_STORE') && !d4Text.includes('resume request was queued') && !Object.prototype.hasOwnProperty.call(rd4.receipt || {}, 'stderr'))
++  await sleep(500)
++  check('active-writer stderr does not trigger automatic retry', fakeCalls().length === callsBeforeActive + 1)
++
++  // 8g. Other non-empty stderr becomes resume_status warning, is not stored and is never retried.
++  fs.writeFileSync(FAKE_MODE, 'warning', 'utf8')
++  const callsBeforeWarning = fakeCalls().length
++  const d5 = createJob({ key: 'v12-d5-stderr-warning', threadId: 'thread-synthetic-d', adapter: 'codex_queue' })
++  await waitTerminal(d5.jobId)
++  const rd5 = await waitDelivered(d5.jobId)
++  const d5Text = JSON.stringify(rd5)
++  check('other non-empty stderr yields delivered resume_status warning with wake_verified:false', rd5.receipt?.resume_status === 'warning' && rd5.receipt?.wake_verified === false && rd5.receipt?.queued === true)
++  check('warning stderr content and synthetic secret are not persisted', !d5Text.includes('SYNTHETIC_STDERR_CANARY_DO_NOT_STORE') && !d5Text.includes('synthetic-secret-value') && !Object.prototype.hasOwnProperty.call(rd5.receipt || {}, 'stderr'))
++  await sleep(500)
++  check('warning stderr does not trigger automatic retry', fakeCalls().length === callsBeforeWarning + 1)
++  check('temporary stderr capture files are cleaned up after warning', stderrTempFiles().length === 0)
++
++  fs.writeFileSync(FAKE_MODE, 'warning_long', 'utf8')
++  const d6 = createJob({ key: 'v12-d6-stderr-warning-long', threadId: 'thread-synthetic-d', adapter: 'codex_queue' })
++  await waitTerminal(d6.jobId)
++  const rd6 = await waitDelivered(d6.jobId)
++  check('large stderr is handled with a bounded read, classified as warning and not persisted', rd6.receipt?.resume_status === 'warning' && rd6.receipt?.wake_verified === false && !JSON.stringify(rd6).includes('SYNTHETIC_STDERR_LONG_CANARY_DO_NOT_STORE') && stderrTempFiles().length === 0)
++  const callsAfterWarnings = fakeCalls().length
++  await stopBridge()
++  await startBridge({ codexQueueRemote: REMOTE_SOCK })
++  await sleep(400)
++  check('restart after stderr warnings neither retries nor duplicates delivered notifications', fakeCalls().length === callsAfterWarnings && readJson(path.join(STATE, 'notify', 'outbox', `${rd5.notification_id}.json`)).status === 'delivered' && readJson(path.join(STATE, 'notify', 'outbox', `${rd6.notification_id}.json`)).status === 'delivered')
++  check('no temporary stderr capture files remain after restarts', stderrTempFiles().length === 0)
++  fs.writeFileSync(FAKE_MODE, 'ok', 'utf8')
+
+   // 9. Old v1.1-style job without a binding produces no notification.
+   const outboxCountBeforePlain = outboxFiles().length
+--- a/tests/v12_fake_codex_queue.mjs
++++ b/tests/v12_fake_codex_queue.mjs
+@@ -18,5 +18,16 @@
+     }) + '\n', 'utf8')
+   }
+ } catch { /* the bridge records a spawn/IO failure if the log cannot be written */ }
++let stderrText = ''
++if (mode === 'active_writer') {
++  stderrText = 'Synthetic fake CLI: the thread already has an active writer; SYNTHETIC_ACTIVE_WRITER_CANARY_DO_NOT_STORE; resume request was queued.\n'
++} else if (mode === 'warning') {
++  stderrText = 'Synthetic fake CLI warning: SYNTHETIC_STDERR_CANARY_DO_NOT_STORE token=synthetic-secret-value\n'
++} else if (mode === 'warning_long') {
++  stderrText = 'Synthetic fake CLI warning: SYNTHETIC_STDERR_LONG_CANARY_DO_NOT_STORE ' + 'x'.repeat(20000) + '\n'
++}
++if (stderrText) {
++  try { fs.writeSync(2, stderrText) } catch { /* bridge classifies missing stderr as no warning */ }
++}
+ if (mode === 'fail') process.exit(3)
+ process.exit(0)
