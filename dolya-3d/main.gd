@@ -1,0 +1,201 @@
+extends Node3D
+const Field=preload("res://field.gd")
+const Terrain=preload("res://terrain.gd")
+var world:Terrain
+var camera:=Camera3D.new()
+var focus:=Vector3(250,0,250)
+var angle:=0.0
+var tilt:=56.0
+var span:=205.0
+var hud:=CanvasLayer.new()
+var title:=Label.new()
+var info:=Label.new()
+var hint:=Label.new()
+var route_btn:=Button.new()
+var shots:Array[Button]=[]
+var selected:=-1
+var warning:=Label.new()
+
+func _ready():
+	var env:=Environment.new()
+	env.background_mode=Environment.BG_COLOR
+	env.background_color=Color("101c28")
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color=Color("b8cee1")
+	env.ambient_light_energy=.62
+	env.ssao_enabled=true
+	env.ssao_radius=3
+	env.ssao_intensity=3
+	camera.environment=env
+	camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+	camera.far=2400
+	add_child(camera)
+	var sun:=DirectionalLight3D.new()
+	sun.rotation_degrees=Vector3(-49,-39,0)
+	sun.light_energy=1.08
+	sun.light_color=Color("ffe8c9")
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=1800
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.shadow_opacity=.74
+	add_child(sun)
+	_ui()
+	load_map("res://layer.json")
+	get_window().files_dropped.connect(func(files): load_map(files[0]))
+	get_window().size_changed.connect(func():
+		if selected==0: shot(0))
+	for arg in OS.get_cmdline_args()+OS.get_cmdline_user_args():
+		if arg.to_lower().ends_with(".json"): load_map(arg)
+
+func load_map(path:String):
+	var f:=Field.new()
+	if not f.read(path):
+		warning.text="Не удалось прочитать карту dolya.layer/1"
+		return
+	warning.text=""
+	if world:
+		remove_child(world)
+		world.queue_free()
+	world=Terrain.new()
+	add_child(world)
+	world.build(f)
+	title.text="ДОЛЯ ИСКАТЕЛЯ     /     500 × 500 м"
+	info.text="Зерно %d    ·    суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
+	route_btn.visible=world.lines!=null
+	route_btn.set_pressed_no_signal(false)
+	for i in range(1,shots.size()): shots[i].visible=route_btn.visible
+	shot(1 if route_btn.visible else 0)
+
+func shot(i:int):
+	selected=i
+	match i:
+		0:
+			focus=Vector3(250,0,250)
+			tilt=72
+			angle=0
+			span=610.0*maxf(1,1.0/get_window().size.aspect())
+		1:
+			focus=Vector3(304,0,201)
+			tilt=41
+			angle=18
+			span=197
+		2:
+			focus=Vector3(137,0,363)
+			tilt=48
+			angle=-28
+			span=156
+		3:
+			focus=Vector3(400,0,288)
+			tilt=51
+			angle=42
+			span=97
+	for j in shots.size(): shots[j].button_pressed=j==i
+	_pose()
+
+func _pose():
+	var yaw:=deg_to_rad(angle)
+	var pitch:=deg_to_rad(tilt)
+	focus.x=clampf(focus.x,0,500)
+	focus.z=clampf(focus.z,0,500)
+	camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*1000
+	camera.look_at(focus)
+	camera.size=span
+
+func _pan(v:Vector2):
+	focus+=Vector3(v.x,0,v.y/sin(deg_to_rad(tilt))).rotated(Vector3.UP,deg_to_rad(angle))
+	_pose()
+
+func _free_view():
+	if selected>=0: shots[selected].button_pressed=false
+	selected=-1
+
+func _process(delta):
+	var move:=Vector2(
+		int(Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
+		int(Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-int(Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
+	var spin:=int(Input.is_physical_key_pressed(KEY_E))-int(Input.is_physical_key_pressed(KEY_Q))
+	if spin or move:
+		_free_view()
+		angle+=spin*delta*72
+		_pan(move.normalized()*span*delta*.7)
+
+func _unhandled_input(e):
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode==KEY_ESCAPE: get_tree().quit()
+		if e.keycode==KEY_F11:
+			get_window().mode=Window.MODE_WINDOWED if get_window().mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		if e.keycode==KEY_F1: hud.visible=not hud.visible
+		if e.keycode==KEY_HOME: shot(0)
+		if e.keycode>=KEY_1 and e.keycode<=KEY_4 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		_free_view()
+		var old:=span
+		span=clampf(span*pow(1.16,-1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1),24,900)
+		var screen:=get_viewport().get_visible_rect().size
+		_pan((e.position-screen*.5)*(old-span)/screen.y)
+	if e is InputEventMouseMotion:
+		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			_free_view()
+			angle-=e.relative.x*.3
+			tilt=clampf(tilt+e.relative.y*.24,24,89)
+			_pose()
+		elif e.button_mask & (MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_MIDDLE):
+			_free_view()
+			_pan(-e.relative*span/get_viewport().get_visible_rect().size.y)
+
+func _box(col:Color)->StyleBoxFlat:
+	var s:=StyleBoxFlat.new()
+	s.bg_color=col
+	s.set_corner_radius_all(7)
+	s.content_margin_left=15
+	s.content_margin_right=15
+	s.content_margin_top=9
+	s.content_margin_bottom=9
+	return s
+
+func _ui():
+	add_child(hud)
+	var top:=HBoxContainer.new()
+	top.position=Vector2(18,16)
+	top.add_theme_constant_override("separation",7)
+	hud.add_child(top)
+	for label in [title,info]:
+		label.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+		label.add_theme_color_override("font_color",Color("edd6a0") if label==title else Color("daebee"))
+		top.add_child(label)
+	var bar:=HBoxContainer.new()
+	bar.add_theme_constant_override("separation",5)
+	bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	bar.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	bar.offset_right=-18
+	bar.offset_top=16
+	hud.add_child(bar)
+	for i in 5:
+		var b:=route_btn if i==4 else Button.new()
+		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","R   Пути"][i]
+		b.toggle_mode=true
+		b.focus_mode=Control.FOCUS_NONE
+		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+		b.add_theme_stylebox_override("hover",_box(Color("355567")))
+		b.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
+		b.add_theme_color_override("font_pressed_color",Color("132331"))
+		b.add_theme_color_override("font_hover_pressed_color",Color("132331"))
+		if i<4:
+			shots.append(b)
+			b.pressed.connect(shot.bind(i))
+		else:
+			b.toggled.connect(func(on):
+				if world.lines: world.lines.visible=on)
+		bar.add_child(b)
+	hint.text="ЛКМ или WASD   сдвиг       ПКМ   поворот и наклон       Колесо   масштаб       F1   интерфейс       F11   полный экран       Esc   выход"
+	hint.add_theme_stylebox_override("normal",_box(Color("10202be6")))
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.grow_vertical=Control.GROW_DIRECTION_BEGIN
+	hint.offset_left=18
+	hint.offset_bottom=-16
+	hud.add_child(hint)
+	warning.position=Vector2(20,66)
+	warning.add_theme_color_override("font_color",Color("ffb07a"))
+	warning.add_theme_constant_override("outline_size",5)
+	hud.add_child(warning)

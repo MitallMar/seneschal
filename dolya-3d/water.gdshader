@@ -1,0 +1,21 @@
+shader_type spatial;
+render_mode cull_disabled;
+varying vec3 world;
+void vertex(){
+	world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+}
+void fragment(){
+	vec2 p = world.xz;
+	p+=vec2(.31*sin(p.y*.54)+sin(p.x*.095+p.y*.23),.24*sin(p.x*1.6)+sin(p.x*.25+p.y*.19));
+	float surf = sin(p.y*2.1+sin(p.x*1.1+TIME*.5)+TIME*.65);
+	float rip = sin(p.y*3.8+p.x*.78+sin(p.x*1.4-TIME*.7)+TIME*1.03);
+	float edge = COLOR.r;
+	float glint = smoothstep(1.54,2.,surf+rip);
+	vec3 col = mix(vec3(.009,.10,.155),vec3(.035,.38,.395),edge);
+	col += vec3(.07,.14,.12)*glint*(.26+edge);
+	col += vec3(.15,.29,.26)*smoothstep(.85,1.,edge+.045*surf);
+	ALBEDO=col;
+	ROUGHNESS=.42;
+	SPECULAR=.28;
+	NORMAL=normalize(NORMAL + vec3(.028*rip,.014*surf,.023*surf));
+}
