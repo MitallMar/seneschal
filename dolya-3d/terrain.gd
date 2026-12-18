@@ -11,6 +11,7 @@ var knots:=PackedVector3Array()
 var depths:=PackedInt32Array()
 var land:=SurfaceTool.new()
 var lake:=SurfaceTool.new()
+var barriers:=PackedVector2Array()
 var lines:MeshInstance3D
 
 func build(f:Field):
@@ -125,6 +126,9 @@ func _wall(i:int,j:int,t:int,u:int):
 	if u==4: color=Color("73608b")
 	if u==-1: color=Color("37404b")
 	if t==0 and u!=-1: color=Color("8795a1")
+	if t==0 and u!=-1:
+		barriers.append(Vector2(a.x,a.z))
+		barriers.append(Vector2(b.x,b.z))
 	if t==0 and u in [1,2]: shore.wall(a,b,c,d,u==2)
 	var prev_a:=a
 	var prev_b:=b

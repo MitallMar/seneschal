@@ -5,6 +5,11 @@ const Party=preload("res://party/party.gd")
 var party:Party
 var trial:=false
 var bar:=HBoxContainer.new()
+var settings:=HBoxContainer.new()
+var fog_button:=Button.new()
+var less:=Button.new()
+var more:=Button.new()
+var radius_label:=Label.new()
 var lab_hint:String
 var lab_info:String
 var world:Terrain
@@ -86,6 +91,7 @@ func load_map(path:String):
 func set_trial(on:bool):
 	trial=on
 	bar.visible=not on
+	settings.visible=on
 	world.get_node("Relief").material_override.set_shader_parameter("rise",18.0 if on else 0.0)
 	if party:
 		party.visible=on
@@ -95,7 +101,7 @@ func set_trial(on:bool):
 		route_btn.button_pressed=false
 		rock_btn.button_pressed=true
 		home_party()
-		hint.text="ПКМ или Q/E   поворот     Колесо   масштаб     1–3   выбор     C   контуры     F   к отряду     Tab   лаборатория     F1   интерфейс"
+		hint.text="WASD   сдвиг     ПКМ   поворот     1–3   выбор     C   контуры     F   отряд     B   берег     Tab   лаборатория     F1   интерфейс"
 	else:
 		info.text=lab_info
 		hint.text=lab_hint if not party else "Tab   к отряду         "+lab_hint
@@ -145,6 +151,17 @@ func shot(i:int):
 	_pose()
 
 func _pose():
+	if trial:
+		var sight=party.sight
+		var offset:Vector2=Vector2(focus.x,focus.z)-sight.anchor
+		var point:Vector2=sight.anchor+offset.limit_length(sight.limit())
+		focus.x=point.x
+		focus.z=point.y
+		fog_button.set_pressed_no_signal(sight.visible)
+		fog_button.text="G   Туман "+("вкл" if sight.visible else "выкл")
+		radius_label.text="%d м"%sight.radius
+		less.disabled=sight.radius==sight.MIN_RADIUS
+		more.disabled=sight.radius==sight.MAX_RADIUS
 	var yaw:=deg_to_rad(angle)
 	var pitch:=deg_to_rad(tilt)
 	focus.x=clampf(focus.x,0,500)
@@ -155,9 +172,19 @@ func _pose():
 	if trial:
 		party.sync(camera)
 		info.text="Отряд    /    %s      ·      Контуры %s"%[["Страж","Разведчик","Маг"][party.chosen],"вкл" if party.enabled else "выкл"]
+		var distance:=Vector2(focus.x,focus.z).distance_to(party.sight.anchor)
+		if distance>4:
+			info.text+="      ·      Камера %d / %s м"%[roundi(distance),str(party.sight.limit()).trim_suffix(".0")]
 
 func _pan(v:Vector2):
-	focus+=Vector3(v.x,0,v.y/sin(deg_to_rad(tilt))).rotated(Vector3.UP,deg_to_rad(angle))
+	var delta:=Vector3(v.x,0,v.y/sin(deg_to_rad(tilt))).rotated(Vector3.UP,deg_to_rad(angle))
+	if trial:
+		var offset:=Vector2(focus.x,focus.z)-party.sight.anchor
+		var outward:=Vector3(offset.x,0,offset.y).normalized()
+		var left:=party.sight.limit()-offset.length()
+		# Slow only the outward component. Returning and moving sideways stay responsive.
+		delta-=outward*maxf(0,delta.dot(outward))*(1.-clampf(left/9.,0.,1.))
+	focus+=delta
 	_pose()
 
 func _free_view():
@@ -185,6 +212,14 @@ func _unhandled_input(e):
 			return
 		if trial:
 			if e.physical_keycode==KEY_F or e.keycode==KEY_HOME: home_party()
+			if e.physical_keycode==KEY_B:
+				focus=party.actors[0].position+Vector3(11,1,-10)
+				angle=122
+				tilt=34
+				span=36
+			if e.physical_keycode==KEY_G: party.sight.visible=not party.sight.visible
+			if e.keycode in [KEY_EQUAL,KEY_PLUS,KEY_KP_ADD]: party.sight.set_radius(party.sight.radius+10)
+			if e.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]: party.sight.set_radius(party.sight.radius-10)
 			if e.physical_keycode==KEY_C: party.enabled=not party.enabled
 			if e.keycode>=KEY_1 and e.keycode<=KEY_3: party.select(e.keycode-KEY_1)
 			_pose()
@@ -254,6 +289,27 @@ func _ui():
 			b.toggled.connect(func(on):
 				if world.lines: world.lines.visible=on)
 		bar.add_child(b)
+	settings.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	settings.grow_horizontal=Control.GROW_DIRECTION_BEGIN
+	settings.offset_right=-18
+	settings.offset_top=16
+	hud.add_child(settings)
+	less.text="−"
+	more.text="+"
+	for b in [fog_button,less,radius_label,more]:
+		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+		if b is Button:
+			b.focus_mode=Control.FOCUS_NONE
+			b.add_theme_stylebox_override("hover",_box(Color("355567")))
+			b.add_theme_stylebox_override("pressed",_box(Color("305261")))
+		else: b.add_theme_color_override("font_color",Color("edd6a0"))
+		settings.add_child(b)
+	fog_button.toggle_mode=true
+	fog_button.toggled.connect(func(on):
+		party.sight.visible=on
+		_pose())
+	less.pressed.connect(_radius.bind(-10))
+	more.pressed.connect(_radius.bind(10))
 	hint.text="ЛКМ или WASD   сдвиг       ПКМ   поворот и наклон       Колесо   масштаб       F1   интерфейс       F11   полный экран       Esc   выход"
 	lab_hint=hint.text
 	hint.add_theme_stylebox_override("normal",_box(Color("10202be6")))
@@ -266,3 +322,7 @@ func _ui():
 	warning.add_theme_color_override("font_color",Color("ffb07a"))
 	warning.add_theme_constant_override("outline_size",5)
 	hud.add_child(warning)
+
+func _radius(change:int):
+	party.sight.set_radius(party.sight.radius+change)
+	_pose()

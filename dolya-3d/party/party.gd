@@ -1,5 +1,6 @@
 extends Node3D
 const MODELS=[preload("res://party/guard.glb"),preload("res://party/scout.glb"),preload("res://party/mage.glb")]
+var sight:=preload("res://party/sight.gd").new()
 var viewport:=SubViewport.new()
 var eye:=Camera3D.new()
 var screen:=MeshInstance3D.new()
@@ -73,6 +74,8 @@ func setup(world,cam:Camera3D):
 	screen.ignore_occlusion_culling=true
 	screen.extra_cull_margin=3000
 	add_child(screen)
+	add_child(sight)
+	sight.setup(world,actors)
 	select(0)
 
 func select(index:int):
