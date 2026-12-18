@@ -7,6 +7,7 @@ from pathlib import Path
 PROJECT = Path.home() / "Documents/ChatGPT/Сенешаль"
 HOME = PROJECT / ".cleaner-local"
 ROOTS = [PROJECT / "outputs", PROJECT / "work", Path("C:/Polyana/_work")]
+DOLYA_QA = Path("C:/Polyana/Dolya/qa")
 RUNS = Path("C:/Polyana/Tools/Bench59/runs")
 PROFILES = (
     Path("C:/Polyana/_work/Grove59_1612/profile"),
@@ -41,6 +42,18 @@ def valid(p):
         for a in Path("C:/Polyana/Unreal").glob("*")
         for b in ("Profiling", "Screenshots", "MovieRenders", "Logs")
     ]
+    if p.is_relative_to(DOLYA_QA):
+        rel = p.relative_to(DOLYA_QA)
+        if (
+            len(rel.parts) < 2
+            or any(part.endswith((" ", ".")) or part.lower() in (
+                "release", "src", "source", "assets", "scripts"
+            ) for part in rel.parts)
+            or (p.suffix.lower() not in (".png", ".log", ".csv")
+                and rel != Path("Cavern01/pre-overlay-fix.exe"))
+        ):
+            raise ValueError(f"Выберите отдельный расходный файл QA: {p}")
+        allowed.append(DOLYA_QA)
     if p.is_relative_to(RUNS):
         if len(p.relative_to(RUNS).parts) < 2:
             raise ValueError(f"Нужно выбрать материалы внутри прогона: {p}")
@@ -54,6 +67,8 @@ def valid(p):
             or node.is_symlink()
         ):
             raise ValueError(f"Защищённый путь или ссылка: {node}")
+    if p.is_relative_to(DOLYA_QA) and not stat.S_ISREG(p.lstat().st_mode):
+        raise ValueError(f"Папки QA защищены: {p}")
     if p.resolve(strict=True) != p:
         raise ValueError(p)
 

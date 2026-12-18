@@ -83,3 +83,34 @@ with tempfile.TemporaryDirectory() as tmp:
     assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == len(good)
     db.close()
     print("Boundaries OK")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    c.HOME = Path(tmp).resolve()
+    c.DOLYA_QA = qa = c.HOME / "Dolya/qa"
+    run = qa / "Cavern01"
+    good = [run / "ratio43/shot.png", run / "release.log",
+            run / "pre-overlay-fix.exe", qa / "Lab01/data.csv"]
+    bad = [qa / "root.png", qa.parent / "release/shot.png",
+           qa / "release/log.csv", run / "source/a.png", run / "code.gd",
+           run / "other.exe", run / "test.db", run / "release/file.png"]
+    for p in good + bad:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.touch()
+    link = run / "alias.png"
+    link.hardlink_to(bad[0])
+    fake = run / "folder.png"
+    fake.mkdir()
+    db = c.connect()
+    for p in bad + [qa, run, run / "ratio43", fake, link]:
+        try:
+            c.mark(db, [good[0], p], "deny")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(p)
+    assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == 0
+    c.mark(db, good, "allow")
+    assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == len(good)
+    db.close()
+    print("Dolya QA OK")
