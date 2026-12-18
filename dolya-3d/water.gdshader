@@ -1,5 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
+uniform sampler2D shore_mask : filter_linear_mipmap, repeat_disable;
+uniform bool show_shore = false;
+uniform float extent = 500.;
 varying vec3 world;
 void vertex(){
 	world = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
@@ -14,6 +17,10 @@ void fragment(){
 	vec3 col = mix(vec3(.009,.10,.155),vec3(.035,.38,.395),edge);
 	col += vec3(.07,.14,.12)*glint*(.26+edge);
 	col += vec3(.15,.29,.26)*smoothstep(.85,1.,edge+.045*surf);
+	if (show_shore) {
+		float rim = texture(shore_mask,world.xz/extent).r;
+		col += vec3(.024,.20,.16)*rim + vec3(.13,.25,.19)*smoothstep(.66,.96,rim+.081*surf);
+	}
 	ALBEDO=col;
 	ROUGHNESS=.42;
 	SPECULAR=.28;

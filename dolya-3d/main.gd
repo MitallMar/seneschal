@@ -11,6 +11,7 @@ var hud:=CanvasLayer.new()
 var title:=Label.new()
 var info:=Label.new()
 var hint:=Label.new()
+var rock_btn:=Button.new()
 var route_btn:=Button.new()
 var shots:Array[Button]=[]
 var selected:=-1
@@ -59,11 +60,13 @@ func load_map(path:String):
 	world=Terrain.new()
 	add_child(world)
 	world.build(f)
-	title.text="ДОЛЯ ИСКАТЕЛЯ     /     500 × 500 м"
-	info.text="Зерно %d    ·    суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
+	title.text="ДОЛЯ ИСКАТЕЛЯ"
+	info.text="500 × 500 м   ·   %d   ·   суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
 	route_btn.visible=world.lines!=null
 	route_btn.set_pressed_no_signal(false)
 	for i in range(1,shots.size()): shots[i].visible=route_btn.visible
+	rock_btn.visible=world.shore.get_child_count()>0
+	rock_btn.set_pressed_no_signal(true)
 	shot(1 if route_btn.visible else 0)
 
 func shot(i:int):
@@ -89,6 +92,16 @@ func shot(i:int):
 			tilt=51
 			angle=42
 			span=97
+		4:
+			focus=Vector3(296,6,152)
+			tilt=28
+			angle=122
+			span=36
+		5:
+			focus=Vector3(250,4,154)
+			tilt=36
+			angle=62
+			span=50
 	for j in shots.size(): shots[j].button_pressed=j==i
 	_pose()
 
@@ -126,7 +139,8 @@ func _unhandled_input(e):
 			get_window().mode=Window.MODE_WINDOWED if get_window().mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		if e.keycode==KEY_F1: hud.visible=not hud.visible
 		if e.keycode==KEY_HOME: shot(0)
-		if e.keycode>=KEY_1 and e.keycode<=KEY_4 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.keycode>=KEY_1 and e.keycode<=KEY_6 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		_free_view()
@@ -148,8 +162,8 @@ func _box(col:Color)->StyleBoxFlat:
 	var s:=StyleBoxFlat.new()
 	s.bg_color=col
 	s.set_corner_radius_all(7)
-	s.content_margin_left=15
-	s.content_margin_right=15
+	s.content_margin_left=10
+	s.content_margin_right=10
 	s.content_margin_top=9
 	s.content_margin_bottom=9
 	return s
@@ -171,9 +185,9 @@ func _ui():
 	bar.offset_right=-18
 	bar.offset_top=16
 	hud.add_child(bar)
-	for i in 5:
-		var b:=route_btn if i==4 else Button.new()
-		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","R   Пути"][i]
+	for i in 8:
+		var b:=route_btn if i==6 else (rock_btn if i==7 else Button.new())
+		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","R   Пути","V   Скалы"][i]
 		b.toggle_mode=true
 		b.focus_mode=Control.FOCUS_NONE
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
@@ -181,9 +195,11 @@ func _ui():
 		b.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
 		b.add_theme_color_override("font_pressed_color",Color("132331"))
 		b.add_theme_color_override("font_hover_pressed_color",Color("132331"))
-		if i<4:
+		if i<6:
 			shots.append(b)
 			b.pressed.connect(shot.bind(i))
+		elif i==7:
+			b.toggled.connect(func(on): world.shore.visible=on)
 		else:
 			b.toggled.connect(func(on):
 				if world.lines: world.lines.visible=on)

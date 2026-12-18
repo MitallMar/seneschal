@@ -1,5 +1,7 @@
 extends Node3D
 const Field=preload("res://field.gd")
+const Shore=preload("res://shore.gd")
+var shore:Shore
 const N=Field.N
 const S=Field.STEP
 const STRIDE=N+1
@@ -13,6 +15,7 @@ var lines:MeshInstance3D
 
 func build(f:Field):
 	field=f
+	shore=Shore.new(f)
 	noise.seed=f.seed_value
 	noise.frequency=.037
 	noise.fractal_octaves=3
@@ -42,6 +45,9 @@ func build(f:Field):
 		var water:=ShaderMaterial.new()
 		water.shader=preload("res://water.gdshader")
 		_finish(lake,water,"Lake")
+	add_child(shore)
+	shore.build(knots)
+	if has_node("Lake"): shore.shallows($Lake.material_override)
 	_tracks()
 
 func _finish(st:SurfaceTool,mat:Material,label:String):
@@ -118,6 +124,7 @@ func _wall(i:int,j:int,t:int,u:int):
 	if u==4: color=Color("73608b")
 	if u==-1: color=Color("37404b")
 	if t==0 and u!=-1: color=Color("8795a1")
+	if t==0 and u in [1,2]: shore.wall(a,b,c,d,u==2)
 	var prev_a:=a
 	var prev_b:=b
 	var prev_color:=color
