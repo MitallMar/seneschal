@@ -27,6 +27,15 @@ var route_btn:=Button.new()
 var shots:Array[Button]=[]
 var selected:=-1
 var warning:=Label.new()
+var orders:=preload("res://party/orders.gd").new()
+var follow:=true
+var pressed_at:=Vector2.INF
+var dragged:=false
+var notice:=0.
+var paused_badge:=Label.new()
+var controls:=HBoxContainer.new()
+var buttons:Array[Button]=[]
+const NAMES:=["Страж","Разведчик","Маг","Весь отряд"]
 
 func _ready():
 	var env:=Environment.new()
@@ -66,6 +75,7 @@ func load_map(path:String):
 		warning.text="Не удалось прочитать карту dolya.layer/1"
 		return
 	warning.text=""
+	notice=0.
 	if world:
 		remove_child(world)
 		world.queue_free()
@@ -90,6 +100,11 @@ func load_map(path:String):
 
 func set_trial(on:bool):
 	trial=on
+	pressed_at=Vector2.INF
+	controls.visible=on
+	orders.visible=on
+	paused_badge.visible=on and party.march.paused
+	warning.text=""
 	bar.visible=not on
 	settings.visible=on
 	world.get_node("Relief").material_override.set_shader_parameter("rise",18.0 if on else 0.0)
@@ -101,17 +116,19 @@ func set_trial(on:bool):
 		route_btn.button_pressed=false
 		rock_btn.button_pressed=true
 		home_party()
-		hint.text="WASD   сдвиг     ПКМ   поворот     1–3   выбор     C   контуры     F   отряд     B   берег     Tab   лаборатория     F1   интерфейс"
+		hint.text="ЛКМ   идти / выбрать     Shift   очередь     X   стоп     WASD   сдвиг     ПКМ   вращать     F   следовать     B   берег     Tab   лаборатория     F1   интерфейс"
+		orders.queue_redraw()
 	else:
 		info.text=lab_info
 		hint.text=lab_hint if not party else "Tab   к отряду         "+lab_hint
 		shot(1 if route_btn.visible else 0)
 
 func home_party():
-	focus=party.actors[0].position+Vector3.UP
+	follow=true
+	focus=party.actors[party.chosen].position+Vector3.UP
 	span=14
-	angle=115
-	tilt=36
+	angle=170
+	tilt=49
 	_pose()
 
 func shot(i:int):
@@ -171,12 +188,15 @@ func _pose():
 	camera.size=span
 	if trial:
 		party.sync(camera)
-		info.text="Отряд    /    %s      ·      Контуры %s"%[["Страж","Разведчик","Маг"][party.chosen],"вкл" if party.enabled else "выкл"]
-		var distance:=Vector2(focus.x,focus.z).distance_to(party.sight.anchor)
-		if distance>4:
-			info.text+="      ·      Камера %d / %s м"%[roundi(distance),str(party.sight.limit()).trim_suffix(".0")]
+		var name_text:String=NAMES[3 if party.all else party.chosen]
+		info.text="%s   ·   %s   ·   C  контуры %s"%[name_text,"Слежение" if follow else "Обзор","вкл" if party.enabled else "выкл"]
+		for i in 4: buttons[i].set_pressed_no_signal(i==(3 if party.all else party.chosen))
+		buttons[4].text="Пробел   Продолжить" if party.march.paused else "Пробел   Пауза"
+		paused_badge.visible=party.march.paused
+		orders.queue_redraw()
 
 func _pan(v:Vector2):
+	if not v.is_zero_approx(): follow=false
 	var delta:=Vector3(v.x,0,v.y/sin(deg_to_rad(tilt))).rotated(Vector3.UP,deg_to_rad(angle))
 	if trial:
 		var offset:=Vector2(focus.x,focus.z)-party.sight.anchor
@@ -191,7 +211,65 @@ func _free_view():
 	if selected>=0: shots[selected].button_pressed=false
 	selected=-1
 
+func _choose(i:int):
+	warning.text=""
+	party.select(i)
+	follow=true
+	_center()
+	_pose()
+
+func _center():
+	var a:Vector2=party.sight.anchor
+	focus=Vector3(a.x,party.actors[party.chosen].position.y+1.,a.y)
+
+func _pause():
+	party.march.paused=not party.march.paused
+	if party.march.paused: party.sight.settle(party.actors)
+	_pose()
+
+func _order_at(at:Vector2,append:bool,can_select:bool):
+	if can_select:
+		var nearest:=-1
+		var distance:=maxf(12.,.68*get_viewport().get_visible_rect().size.y/span)
+		for i in 3:
+			var p:=party.actors[i].position
+			var foot:=camera.unproject_position(p)
+			var head:=camera.unproject_position(p+Vector3.UP*1.8)
+			var d:=at.distance_to(Geometry2D.get_closest_point_to_segment(at,foot,head))
+			if d<distance:
+				distance=d
+				nearest=i
+		if nearest!=-1:
+			_choose(nearest)
+			return
+	var origin:=camera.project_ray_origin(at)
+	var ray:=PhysicsRayQueryParameters3D.create(origin,origin+camera.project_ray_normal(at)*2000.)
+	ray.hit_back_faces=true
+	var hit:=get_world_3d().direct_space_state.intersect_ray(ray)
+	warning.text="Выберите разведанное место на тропе"
+	if not hit.is_empty():
+		var p:Vector3=hit.position
+		var target:=Vector2(p.x,p.z)
+		if party.sight.trail.known(target) and absf(p.y-party.sight.trail.floor_at(target).y)<.04:
+			warning.text=party.march.issue(party.ids(),target,append)
+	notice=1.6
+	orders.queue_redraw()
+
 func _process(delta):
+	if notice>0.:
+		notice-=delta
+		if notice<=0.: warning.text=""
+	if trial:
+		var march=party.march
+		if not march.paused:
+			var dt:=minf(float(delta),.1)
+			while dt>.00001:
+				march.advance(minf(dt,1./60.))
+				dt-=1./60.
+			party.refresh()
+			party.sight.advance(party.actors,march.moving())
+			if follow: _center()
+			_pose()
 	var move:=Vector2(
 		int(Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		int(Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-int(Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
@@ -212,7 +290,13 @@ func _unhandled_input(e):
 			return
 		if trial:
 			if e.physical_keycode==KEY_F or e.keycode==KEY_HOME: home_party()
+			if e.keycode==KEY_SPACE: _pause()
+			if e.physical_keycode==KEY_X:
+				party.march.stop(party.ids())
+				warning.text=""
+			if e.keycode==KEY_0: _choose(-1)
 			if e.physical_keycode==KEY_B:
+				follow=false
 				focus=party.actors[0].position+Vector3(11,1,-10)
 				angle=122
 				tilt=34
@@ -221,20 +305,33 @@ func _unhandled_input(e):
 			if e.keycode in [KEY_EQUAL,KEY_PLUS,KEY_KP_ADD]: party.sight.set_radius(party.sight.radius+10)
 			if e.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]: party.sight.set_radius(party.sight.radius-10)
 			if e.physical_keycode==KEY_C: party.enabled=not party.enabled
-			if e.keycode>=KEY_1 and e.keycode<=KEY_3: party.select(e.keycode-KEY_1)
+			if e.keycode>=KEY_1 and e.keycode<=KEY_3: _choose(e.keycode-KEY_1)
 			_pose()
 			return
 		if e.keycode==KEY_HOME: shot(0)
 		if e.keycode>=KEY_1 and e.keycode<=KEY_6 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
+	if trial and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		if e.pressed:
+			pressed_at=e.position
+			dragged=false
+		else:
+			if not dragged and pressed_at.distance_to(e.position)<6.:
+				_order_at(e.position,e.shift_pressed,e.button_index==MOUSE_BUTTON_LEFT and not e.shift_pressed)
+			pressed_at=Vector2.INF
+		return
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		_free_view()
 		var old:=span
 		span=clampf(span*pow(1.16,-1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1),6 if trial else 24,36 if trial else 900)
 		var screen:=get_viewport().get_visible_rect().size
-		_pan((e.position-screen*.5)*(old-span)/screen.y)
+		if trial and follow: _pose()
+		else: _pan((e.position-screen*.5)*(old-span)/screen.y)
 	if e is InputEventMouseMotion:
+		if trial and pressed_at!=Vector2.INF:
+			if pressed_at.distance_to(e.position)<6. and not dragged: return
+			dragged=true
 		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			_free_view()
 			angle-=e.relative.x*.3
@@ -256,6 +353,37 @@ func _box(col:Color)->StyleBoxFlat:
 
 func _ui():
 	add_child(hud)
+	orders.scene=self
+	orders.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	hud.add_child(orders)
+	orders.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	controls.grow_vertical=Control.GROW_DIRECTION_BEGIN
+	controls.offset_left=18
+	controls.offset_bottom=-63
+	hud.add_child(controls)
+	for i in 5:
+		var b:=Button.new()
+		b.focus_mode=Control.FOCUS_NONE
+		b.toggle_mode=i<4
+		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+		b.add_theme_stylebox_override("hover",_box(Color("355567")))
+		b.add_theme_stylebox_override("pressed",_box(Color("efd095")))
+		b.add_theme_color_override("font_pressed_color",Color("172732"))
+		b.add_theme_color_override("font_hover_pressed_color",Color("172732"))
+		if i<4:
+			b.text="%d   %s"%[(i+1)%4,NAMES[i]]
+			b.pressed.connect(_choose.bind(i if i<3 else -1))
+		else: b.pressed.connect(_pause)
+		controls.add_child(b)
+		buttons.append(b)
+	paused_badge.text="ПАУЗА    ·    Shift + клик добавляет приказ"
+	paused_badge.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	paused_badge.grow_horizontal=Control.GROW_DIRECTION_BOTH
+	paused_badge.offset_top=67
+	paused_badge.add_theme_stylebox_override("normal",_box(Color("33281af5")))
+	paused_badge.add_theme_color_override("font_color",Color("ffd68c"))
+	hud.add_child(paused_badge)
 	var top:=HBoxContainer.new()
 	top.position=Vector2(18,16)
 	top.add_theme_constant_override("separation",7)
@@ -318,7 +446,7 @@ func _ui():
 	hint.offset_left=18
 	hint.offset_bottom=-16
 	hud.add_child(hint)
-	warning.position=Vector2(20,66)
+	warning.position=Vector2(20,110)
 	warning.add_theme_color_override("font_color",Color("ffb07a"))
 	warning.add_theme_constant_override("outline_size",5)
 	hud.add_child(warning)

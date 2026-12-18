@@ -11,7 +11,7 @@ void fragment() {
 	vec4 view=INV_PROJECTION_MATRIX*vec4(SCREEN_UV*2.-1.,depth,1.);
 	float behind=(data.g-.5)*64.+1000.+view.z/view.w;
 	if (behind<.85) discard;
-	bool gold=abs(data.r-selected)<.1;
+	bool gold=selected==0. || abs(data.r-selected)<.1;
 	vec2 step_uv=vec2(1.6)/VIEWPORT_SIZE;
 	float edge=0.;
 	for (int i=0;i<8;i++){

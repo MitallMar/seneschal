@@ -6,6 +6,10 @@ var eye:=Camera3D.new()
 var screen:=MeshInstance3D.new()
 var outline:=ShaderMaterial.new()
 var actors:Array[Node3D]=[]
+var proxies:Array[Node3D]=[]
+var rings:Array[MeshInstance3D]=[]
+var all:=true
+var march:=preload("res://party/march.gd").new()
 var ring:=MeshInstance3D.new()
 var chosen:=0
 var enabled:=true
@@ -34,6 +38,7 @@ func setup(world,cam:Camera3D):
 		actor.rotation.y=[1.82,2.55,1.42][i]
 		var proxy:=actor.duplicate()
 		viewport.add_child(proxy)
+		proxies.append(proxy)
 		var tag:=ShaderMaterial.new()
 		tag.shader=preload("res://party/mask.gdshader")
 		tag.set_shader_parameter("actor",.25*(i+1))
@@ -76,12 +81,33 @@ func setup(world,cam:Camera3D):
 	add_child(screen)
 	add_child(sight)
 	sight.setup(world,actors)
-	select(0)
+	rings.append(ring)
+	for i in 2:
+		var extra:=ring.duplicate()
+		add_child(extra)
+		rings.append(extra)
+	march.setup(self)
+	select(-1)
 
 func select(index:int):
-	chosen=index
-	ring.position=actors[index].position+Vector3.UP*.055
-	outline.set_shader_parameter("selected",.25*(index+1))
+	all=index<0
+	chosen=maxi(index,0)
+	refresh()
+	outline.set_shader_parameter("selected",0. if all else .25*(index+1))
+
+func ids()->Array:
+	return [0,1,2] if all else [chosen]
+
+func refresh():
+	var center:=Vector3.ZERO
+	for i in 3:
+		rings[i].visible=all or i==chosen
+		rings[i].position=actors[i].position+Vector3.UP*.075
+		center+=actors[i].position/3.
+	if not all or center.distance_to(actors[0].position)>9.:
+		center=actors[chosen].position
+	sight.anchor=Vector2(center.x,center.z)
+	sight.fog.set_shader_parameter("center",sight.anchor)
 
 func sync(cam:Camera3D):
 	viewport.size=get_window().size
