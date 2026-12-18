@@ -42,19 +42,28 @@ class Walker:
 		return orders.back().goal if append and not orders.is_empty() else pos
 
 	func step(dt:float,speed:float):
+		# Interpolate from the original endpoint to avoid accumulating float drift.
 		var length:=dt*speed
 		var prev:=pos
 		if not orders.is_empty():
 			var order:Dictionary=orders[0]
-			while length>0 and order.next<order.path.size():
-				var p:Vector2=order.path[order.next]
-				var d:=pos.distance_to(p)
-				pos=pos.move_toward(p,length)
-				order.left-=minf(d,length)
-				if length<d: break
+			var path:PackedVector2Array=order.path
+			while length>0. and order.next<path.size():
+				var i:int=order.next
+				var origin:Vector2=order.start if i==0 else path[i-1]
+				var segment:=origin.distance_to(path[i])
+				var progress:float=order.get("progress",0.)
+				var remain:=maxf(0.,segment-progress)
+				order.left=maxf(0.,order.left-minf(length,remain))
+				if length<remain:
+					order.progress=progress+length
+					pos=origin.lerp(path[i],order.progress/segment)
+					break
+				pos=path[i]
+				length-=remain
 				order.next+=1
-				length-=d
-			if order.next==order.path.size(): orders.pop_front()
+				order.progress=0.
+			if order.next==path.size(): orders.pop_front()
 		var walked:=prev.distance_to(pos)
 		if walked>.0001:
 			var dir:=pos-prev
@@ -198,31 +207,130 @@ func advance(dt:float):
 
 # Crossing offsets are cosmetic, bounded to known walkable ground.
 func _separate(dt:float):
-	var bias:=[Vector2.ZERO,Vector2.ZERO,Vector2.ZERO]
+	var bias:Array[Vector2] = [Vector2.ZERO,Vector2.ZERO,Vector2.ZERO]
 	for i in 3:
+		var a:Walker = squad[i]
 		for j in range(i+1,3):
-			var a:Walker=squad[i]
-			var b:Walker=squad[j]
-			var d:=a.pos-b.pos
-			var key:=i*3+j
-			if d.length()>1.55:
+			var b:Walker = squad[j]
+			var d:Vector2 = a.pos-b.pos
+			var key:int = i*3+j
+			if d.length() > 1.55:
+				passing.erase(key)
+				continue
+			if a.orders.is_empty() and b.orders.is_empty():
 				passing.erase(key)
 				continue
 			if not passing.has(key):
-				var side:=(_direction(a)-_direction(b)).orthogonal().normalized()
-				if side.is_zero_approx(): side=d.normalized()
-				if side.dot(d)<0: side=-side
-				passing[key]=side
-			var axis:Vector2=passing[key]
-			var push:=axis*maxf(0.,1.02-absf(axis.dot(d)))*smoothstep(1.55,.9,d.length())
-			var share:=.0 if a.orders.is_empty() else (1. if b.orders.is_empty() else .5)
-			bias[i]+=push*share
-			bias[j]-=push*(1.-share)
-	for w in squad:
-		var offset:Vector2=w.offset.move_toward(bias[w.index].limit_length(.88),dt*5.)
-		while offset.length()>.01 and (not trail.free_at(w.pos+offset) or not trail.clear(w.pos,w.pos+offset)):
-			offset*=.65
-		w.offset=offset if offset.length()>.01 else Vector2.ZERO
+				passing[key] = _sep_axis(a,b,key)
+			var axis:Vector2 = passing[key]
+			var push:Vector2 = axis*maxf(0.,1.02-absf(axis.dot(d)))*smoothstep(1.55,.9,d.length())
+			var share:float = .0
+			if not a.orders.is_empty():
+				share = 1. if b.orders.is_empty() else .5
+			bias[i] += push*share
+			bias[j] -= push*(1.-share)
+	for wi in 3:
+		var w:Walker = squad[wi]
+		var offset:Vector2 = w.offset.move_toward(bias[wi].limit_length(.88),dt*5.)
+		while offset.length() > .01 and (not trail.free_at(w.pos+offset) or not trail.clear(w.pos,w.pos+offset)):
+			offset *= .92
+		w.offset = offset if offset.length() > .01 else Vector2.ZERO
+	var safe:float = .80
+	var goal:float = safe+.0005
+	var apart:bool = true
+	for i in 3:
+		var a:Walker = squad[i]
+		for j in range(i+1,3):
+			var b:Walker = squad[j]
+			if (a.pos+a.offset).distance_squared_to(b.pos+b.offset) < safe*safe:
+				apart = false
+				break
+		if not apart: break
+	if apart: return
+	for _it in 12:
+		if _it == 8: goal = .735
+		var changed:bool = false
+		for i in 3:
+			var a:Walker = squad[i]
+			for j in range(i+1,3):
+				var b:Walker = squad[j]
+				if _project_pair(a,b,i*3+j,goal): changed = true
+		if not changed: break
+
+func _sep_axis(a:Walker,b:Walker,key:int)->Vector2:
+	var ld:Vector2 = a.pos-b.pos
+	var diff:Vector2 = _direction(a)-_direction(b)
+	var n:Vector2
+	if diff.length_squared() > .000001:
+		n = diff.orthogonal().normalized()
+		if ld.length_squared() > .000001 and n.dot(ld) < 0.: n = -n
+	elif ld.length_squared() > .000001:
+		n = ld.normalized()
+	else:
+		var dir:Vector2 = _direction(a)
+		if dir.length_squared() < .000001: dir = _direction(b)
+		if dir.length_squared() > .000001:
+			n = dir.orthogonal().normalized()
+		else:
+			n = Vector2(1.,0.).rotated(float(key)*2.0943951)
+	if n.length_squared() < .5: n = Vector2(1.,0.)
+	return n
+
+func _offset_ok(w:Walker,off:Vector2)->bool:
+	if off.length_squared() > 1.02*1.02+.000001: return false
+	var p:Vector2 = w.pos+off
+	return trail.free_at(p) and trail.clear(w.pos,p)
+
+func _project_pair(a:Walker,b:Walker,key:int,goal:float)->bool:
+	var d:Vector2 = (a.pos+a.offset)-(b.pos+b.offset)
+	var dist:float = d.length()
+	if dist >= goal-.0001: return false
+	var n:Vector2
+	if dist > .0001:
+		n = d/dist
+	elif passing.has(key):
+		n = passing[key]
+		if n.length_squared() < .5: n = _sep_axis(a,b,key)
+		else: n = n.normalized()
+	else:
+		n = _sep_axis(a,b,key)
+	var am:bool = not a.orders.is_empty()
+	var bm:bool = not b.orders.is_empty()
+	var primary:float = .0
+	if am: primary = 1. if not bm else .5
+	var shares:Array[float] = [primary]
+	var extra:Array[float] = [1.-primary,.5,.25,.75,1.,0.]
+	for s in extra:
+		var sf:float = s
+		if not shares.has(sf): shares.append(sf)
+	var t:Vector2 = n.orthogonal()
+	if passing.has(key):
+		var ax:Vector2 = passing[key]
+		if t.dot(ax) < 0.: t = -t
+	var dirs:Array[Vector2] = [n,n.rotated(PI/8),n.rotated(-PI/8),n.rotated(PI/4),n.rotated(-PI/4),n.rotated(PI/3),n.rotated(-PI/3),t,-t]
+	if passing.has(key):
+		var ax2:Vector2 = passing[key]
+		if ax2.length_squared() > .5:
+			ax2 = ax2.normalized()
+			if ax2.dot(n) > .05 and ax2.distance_squared_to(n) > .0001:
+				dirs.append(ax2)
+	for dir in dirs:
+		for share in shares:
+			var c:float = dir.dot(n)
+			var s2:float = maxf(0.,1.-c*c)
+			var q:float = goal*goal-dist*dist*s2
+			if q <= 0.: continue
+			var m:float = sqrt(q)-dist*c
+			if m <= 0.: continue
+			var oa:Vector2 = a.offset+dir*(m*share)
+			var ob:Vector2 = b.offset-dir*(m*(1.-share))
+			if not _offset_ok(a,oa) or not _offset_ok(b,ob): continue
+			var nd:Vector2 = (a.pos+oa)-(b.pos+ob)
+			if nd.length_squared() < goal*goal-.0001: continue
+			a.offset = oa
+			b.offset = ob
+			return true
+	return false
 
 func _direction(w:Walker)->Vector2:
 	if w.orders.is_empty(): return Vector2.ZERO
