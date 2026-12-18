@@ -19,6 +19,8 @@ var trial:=false
 var bar:=HBoxContainer.new()
 var settings:=HBoxContainer.new()
 var fog_button:=Button.new()
+var veil_button:=Button.new()
+var soft_fog:=true
 var less:=Button.new()
 var more:=Button.new()
 var radius_label:=Label.new()
@@ -111,6 +113,7 @@ func load_map(path:String):
 		party=Party.new()
 		world.add_child(party)
 		party.setup(world,camera)
+		party.sight.fog.set_shader_parameter("soft_fog",soft_fog)
 		finds=preload("res://finds/prospect.gd").new()
 		world.add_child(finds)
 		finds.setup(self)
@@ -196,6 +199,7 @@ func _pose():
 		var point:Vector2=sight.anchor+offset.limit_length(sight.limit())
 		focus.x=point.x
 		focus.z=point.y
+		veil_button.text="T   "+("Дымка" if soft_fog else "Классика")
 		fog_button.set_pressed_no_signal(sight.visible)
 		fog_button.text="G   Туман "+("вкл" if sight.visible else "выкл")
 		radius_label.text="%d м"%sight.radius
@@ -243,6 +247,12 @@ func _choose(i:int):
 func _center():
 	var a:Vector2=party.sight.anchor
 	focus=Vector3(a.x,party.actors[party.chosen].position.y+1.,a.y)
+
+func _switch_veil():
+	soft_fog=not soft_fog
+	party.sight.fog.set_shader_parameter("soft_fog",soft_fog)
+	party.sight.visible=true
+	_pose()
 
 func _pause():
 	party.march.paused=not party.march.paused
@@ -296,6 +306,7 @@ func _process(delta):
 				dt-=1./60.
 			party.refresh()
 			party.sight.advance(party.actors,march.moving())
+			party.sight.fog.set_shader_parameter("drift_time",march.elapsed)
 			finds.advance(minf(delta,.1))
 			if follow: _center()
 			_pose()
@@ -339,6 +350,7 @@ func _unhandled_input(e):
 				angle=122
 				tilt=34
 				span=36
+			if e.physical_keycode==KEY_T: _switch_veil()
 			if e.physical_keycode==KEY_G: party.sight.visible=not party.sight.visible
 			if e.keycode in [KEY_EQUAL,KEY_PLUS,KEY_KP_ADD]: party.sight.set_radius(party.sight.radius+10)
 			if e.keycode in [KEY_MINUS,KEY_KP_SUBTRACT]: party.sight.set_radius(party.sight.radius-10)
@@ -462,7 +474,7 @@ func _ui():
 	hud.add_child(settings)
 	less.text="−"
 	more.text="+"
-	for b in [fog_button,less,radius_label,more]:
+	for b in [fog_button,less,radius_label,more,veil_button]:
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
 		if b is Button:
 			b.focus_mode=Control.FOCUS_NONE
@@ -470,6 +482,8 @@ func _ui():
 			b.add_theme_stylebox_override("pressed",_box(Color("305261")))
 		else: b.add_theme_color_override("font_color",Color("edd6a0"))
 		settings.add_child(b)
+	veil_button.tooltip_text="Сравнить туман Cavern06a с Cavern06"
+	veil_button.pressed.connect(_switch_veil)
 	fog_button.toggle_mode=true
 	fog_button.toggled.connect(func(on):
 		party.sight.visible=on
