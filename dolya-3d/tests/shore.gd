@@ -40,6 +40,7 @@ func run():
 	out=OS.get_cmdline_user_args()[0]
 	scene=load("res://cavern.tscn").instantiate()
 	root.add_child(scene)
+	scene.set_trial(false)
 	for i in 6: await process_frame
 	await key(KEY_F1)
 	check(not scene.hud.visible,"no UI")

@@ -1,8 +1,10 @@
 shader_type spatial;
 render_mode cull_disabled;
 varying vec3 world;
+uniform float rise=0.;
 
 void vertex() {
+	VERTEX.y+=rise*(1.-COLOR.a);
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 
@@ -33,6 +35,7 @@ void fragment() {
 	float band=mix(1.,.84+.18*grain(vec2(floor(height),a))-.21*seam,slope);
 	vec3 base=pow(COLOR.rgb,vec3(2.2));
 	ALBEDO=base*detail*band*mix(vec3(.84,.91,1.),vec3(1.05,1.,.92),a);
+	if (rise>0.) ALBEDO=mix(ALBEDO,vec3(.006,.011,.021),smoothstep(3.,rise*.95,world.y));
 	ROUGHNESS=.93;
 	SPECULAR=.18;
 }

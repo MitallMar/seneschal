@@ -53,6 +53,7 @@ func build(f:Field):
 func _finish(st:SurfaceTool,mat:Material,label:String):
 	var mi:=MeshInstance3D.new()
 	mi.name=label
+	if label=="Relief": mi.extra_cull_margin=34
 	mi.mesh=st.commit()
 	mi.material_override=mat
 	add_child(mi)
@@ -105,7 +106,7 @@ func _tint(t:int,k:int)->Color:
 	var h:=knots[k].y
 	var d:=float(depths[k])
 	match t:
-		0: return Color("73818b").lerp(Color("253444"),minf(d/9,1))*(1+h*.35)
+		0: return Color(Color("73818b").lerp(Color("253444"),minf(d/9,1))*(1+h*.35),0)
 		1: return Color("93816e").lerp(Color("dfc9a0"),clampf(.42+h*.48+d*.043,0,1))
 		2: return Color(exp(-d*.51),0,0)
 		3: return Color("563a35").lerp(Color("241e27"),minf(1,d/5))
@@ -128,11 +129,13 @@ func _wall(i:int,j:int,t:int,u:int):
 	var prev_a:=a
 	var prev_b:=b
 	var prev_color:=color
+	if t==0: prev_color.a=0
 	for weight in [.18,.43,.48,.77,1.0]:
 		var next_a:=a.lerp(d,weight)
 		var next_b:=b.lerp(c,weight)
 		var shade:=color.lerp(Color("171828"),weight*.93)
 		if weight==.48: shade*=.64
+		shade.a=weight if t==0 else 1.0
 		_quad(land,prev_b,prev_a,next_a,next_b,prev_color,prev_color,shade,shade)
 		prev_a=next_a
 		prev_b=next_b

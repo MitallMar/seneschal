@@ -1,6 +1,12 @@
 extends Node3D
 const Field=preload("res://field.gd")
 const Terrain=preload("res://terrain.gd")
+const Party=preload("res://party/party.gd")
+var party:Party
+var trial:=false
+var bar:=HBoxContainer.new()
+var lab_hint:String
+var lab_info:String
 var world:Terrain
 var camera:=Camera3D.new()
 var focus:=Vector3(250,0,250)
@@ -44,7 +50,8 @@ func _ready():
 	load_map("res://layer.json")
 	get_window().files_dropped.connect(func(files): load_map(files[0]))
 	get_window().size_changed.connect(func():
-		if selected==0: shot(0))
+		if trial: party.sync(camera)
+		elif selected==0: shot(0))
 	for arg in OS.get_cmdline_args()+OS.get_cmdline_user_args():
 		if arg.to_lower().ends_with(".json"): load_map(arg)
 
@@ -57,6 +64,8 @@ func load_map(path:String):
 	if world:
 		remove_child(world)
 		world.queue_free()
+	party=null
+	trial=false
 	world=Terrain.new()
 	add_child(world)
 	world.build(f)
@@ -67,7 +76,37 @@ func load_map(path:String):
 	for i in range(1,shots.size()): shots[i].visible=route_btn.visible
 	rock_btn.visible=world.shore.get_child_count()>0
 	rock_btn.set_pressed_no_signal(true)
-	shot(1 if route_btn.visible else 0)
+	lab_info=info.text
+	if route_btn.visible and f.origin==Vector2i(808,224):
+		party=Party.new()
+		world.add_child(party)
+		party.setup(world,camera)
+	set_trial(party!=null)
+
+func set_trial(on:bool):
+	trial=on
+	bar.visible=not on
+	world.get_node("Relief").material_override.set_shader_parameter("rise",18.0 if on else 0.0)
+	if party:
+		party.visible=on
+		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	if on:
+		_free_view()
+		route_btn.button_pressed=false
+		rock_btn.button_pressed=true
+		home_party()
+		hint.text="ПКМ или Q/E   поворот     Колесо   масштаб     1–3   выбор     C   контуры     F   к отряду     Tab   лаборатория     F1   интерфейс"
+	else:
+		info.text=lab_info
+		hint.text=lab_hint if not party else "Tab   к отряду         "+lab_hint
+		shot(1 if route_btn.visible else 0)
+
+func home_party():
+	focus=party.actors[0].position+Vector3.UP
+	span=14
+	angle=115
+	tilt=36
+	_pose()
 
 func shot(i:int):
 	selected=i
@@ -113,6 +152,9 @@ func _pose():
 	camera.position=focus+Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*1000
 	camera.look_at(focus)
 	camera.size=span
+	if trial:
+		party.sync(camera)
+		info.text="Отряд    /    %s      ·      Контуры %s"%[["Страж","Разведчик","Маг"][party.chosen],"вкл" if party.enabled else "выкл"]
 
 func _pan(v:Vector2):
 	focus+=Vector3(v.x,0,v.y/sin(deg_to_rad(tilt))).rotated(Vector3.UP,deg_to_rad(angle))
@@ -138,6 +180,15 @@ func _unhandled_input(e):
 		if e.keycode==KEY_F11:
 			get_window().mode=Window.MODE_WINDOWED if get_window().mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		if e.keycode==KEY_F1: hud.visible=not hud.visible
+		if e.keycode==KEY_TAB and party:
+			set_trial(not trial)
+			return
+		if trial:
+			if e.physical_keycode==KEY_F or e.keycode==KEY_HOME: home_party()
+			if e.physical_keycode==KEY_C: party.enabled=not party.enabled
+			if e.keycode>=KEY_1 and e.keycode<=KEY_3: party.select(e.keycode-KEY_1)
+			_pose()
+			return
 		if e.keycode==KEY_HOME: shot(0)
 		if e.keycode>=KEY_1 and e.keycode<=KEY_6 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
@@ -145,14 +196,14 @@ func _unhandled_input(e):
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		_free_view()
 		var old:=span
-		span=clampf(span*pow(1.16,-1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1),24,900)
+		span=clampf(span*pow(1.16,-1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1),6 if trial else 24,36 if trial else 900)
 		var screen:=get_viewport().get_visible_rect().size
 		_pan((e.position-screen*.5)*(old-span)/screen.y)
 	if e is InputEventMouseMotion:
 		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			_free_view()
 			angle-=e.relative.x*.3
-			tilt=clampf(tilt+e.relative.y*.24,24,89)
+			tilt=clampf(tilt+e.relative.y*.24,25 if trial else 24,65 if trial else 89)
 			_pose()
 		elif e.button_mask & (MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_MIDDLE):
 			_free_view()
@@ -178,7 +229,6 @@ func _ui():
 		label.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
 		label.add_theme_color_override("font_color",Color("edd6a0") if label==title else Color("daebee"))
 		top.add_child(label)
-	var bar:=HBoxContainer.new()
 	bar.add_theme_constant_override("separation",5)
 	bar.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	bar.grow_horizontal=Control.GROW_DIRECTION_BEGIN
@@ -205,6 +255,7 @@ func _ui():
 				if world.lines: world.lines.visible=on)
 		bar.add_child(b)
 	hint.text="ЛКМ или WASD   сдвиг       ПКМ   поворот и наклон       Колесо   масштаб       F1   интерфейс       F11   полный экран       Esc   выход"
+	lab_hint=hint.text
 	hint.add_theme_stylebox_override("normal",_box(Color("10202be6")))
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.grow_vertical=Control.GROW_DIRECTION_BEGIN
