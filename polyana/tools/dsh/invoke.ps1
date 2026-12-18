@@ -35,6 +35,9 @@ if ($Check) {
 $task = Get-Content -LiteralPath $TaskFile -Raw -Encoding utf8
 if ([string]::IsNullOrWhiteSpace($task)) { throw 'Empty task' }
 $work = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("seneschal-dsh-" + [guid]::NewGuid()))
+if (Test-Path -LiteralPath 'C:/Polyana/Tools/Seneschal/DeepSeek/profile/AGENTS.md') {
+    & (Join-Path $PSScriptRoot 'prepare-worker.ps1') -Workspace $work.FullName
+}
 Push-Location -LiteralPath $work.FullName
 try {
     $task | & $cli headless --patch $patch --json --permission-mode read-only --approval-policy never -
