@@ -2,6 +2,7 @@ extends RefCounted
 const Trail=preload("res://party/trail.gd")
 const GAP:=2.2
 const SPEED:=3.85
+const VIS_STEP:=.195
 var trail:Trail
 var squad:=[]
 var paused:=false
@@ -15,6 +16,7 @@ class Walker:
 	var index:int
 	var pos:Vector2
 	var offset:=Vector2.ZERO
+	var prev_vis:=Vector2.ZERO
 	var orders:Array[Dictionary]=[]
 	var coat:Node3D
 	var limbs:=[]
@@ -201,7 +203,10 @@ func advance(dt:float):
 			if other.batch!=order.batch: continue
 			var lag:float=other.left-order.left
 			if lag>0.: speeds[w.index]=minf(speeds[w.index],maxf(1.45,SPEED-lag*1.1))
-	for w in squad: w.step(dt,speeds[w.index])
+	for w in squad:
+		# Remember the last rendered point before the logical step.
+		w.prev_vis = w.pos + w.offset
+		w.step(dt,speeds[w.index])
 	_separate(dt)
 	for w in squad: w.pose(trail,elapsed)
 
@@ -231,10 +236,11 @@ func _separate(dt:float):
 			bias[j] -= push*(1.-share)
 	for wi in 3:
 		var w:Walker = squad[wi]
-		var offset:Vector2 = w.offset.move_toward(bias[wi].limit_length(.88),dt*5.)
-		while offset.length() > .01 and (not trail.free_at(w.pos+offset) or not trail.clear(w.pos,w.pos+offset)):
-			offset *= .92
-		w.offset = offset if offset.length() > .01 else Vector2.ZERO
+		var lateral:Vector2 = bias[wi].limit_length(.88)
+		if lateral.length_squared() > .000001:
+			lateral = _clear_bias(w,lateral,dt)
+		var desired:Vector2 = w.offset.move_toward(lateral,dt*5.)
+		w.offset = _settle(w,desired)
 	var safe:float = .80
 	var goal:float = safe+.0005
 	var apart:bool = true
@@ -247,15 +253,102 @@ func _separate(dt:float):
 				break
 		if not apart: break
 	if apart: return
-	for _it in 12:
-		if _it == 8: goal = .735
+	var relaxed:bool = false
+	for _it in 16:
+		if _it == 8 and not relaxed:
+			relaxed = true
+			goal = .736
 		var changed:bool = false
 		for i in 3:
 			var a:Walker = squad[i]
 			for j in range(i+1,3):
 				var b:Walker = squad[j]
 				if _project_pair(a,b,i*3+j,goal): changed = true
-		if not changed: break
+		if not changed:
+			if relaxed: break
+			relaxed = true
+			goal = .736
+
+# Keep a walker's visual point walkable while limiting its frame-to-frame travel.
+func _ahead_positions(w:Walker,dt:float,count:int)->PackedVector2Array:
+	var pts:=PackedVector2Array()
+	pts.append(w.pos)
+	if w.orders.is_empty(): return pts
+	var order:Dictionary=w.orders[0]
+	var path:PackedVector2Array=order.path
+	var idx:int=order.next
+	var cur:Vector2=w.pos
+	var stride:float=SPEED*dt
+	for _k in count:
+		var left:float=stride
+		while left>0. and idx<path.size():
+			var target:Vector2=path[idx]
+			var seg:float=cur.distance_to(target)
+			if left<seg:
+				cur=cur.move_toward(target,left)
+				left=0.
+			else:
+				cur=target
+				left-=seg
+				idx+=1
+		pts.append(cur)
+		if idx>=path.size(): break
+	return pts
+
+func _bias_ok(off:Vector2,pts:PackedVector2Array)->bool:
+	for p in pts:
+		if not trail.free_at(p+off) or not trail.clear(p,p+off): return false
+	return true
+
+# Shrink lateral bias early when it would cross a wall or a narrow turn ahead.
+func _clear_bias(w:Walker,bias:Vector2,dt:float)->Vector2:
+	var pts:PackedVector2Array=_ahead_positions(w,dt,8)
+	if _bias_ok(bias,pts): return bias
+	var lo:float=0.
+	var hi:float=1.
+	for _i in 7:
+		var mid:float=(lo+hi)*.5
+		if _bias_ok(bias*mid,pts): lo=mid
+		else: hi=mid
+	return bias*(lo*.9)
+
+func _settle(w:Walker,desired:Vector2)->Vector2:
+	if _offset_ok(w,desired): return desired
+	var center:Vector2 = w.prev_vis - w.pos
+	var best:=Vector2.ZERO
+	var found:=false
+	var diff:Vector2 = desired - center
+	var span:float = diff.length()
+	if span > VIS_STEP:
+		var clamped:Vector2 = center + diff*(VIS_STEP/span)
+		if _offset_ok(w,clamped): return clamped
+	if _offset_ok(w,w.offset):
+		best = w.offset
+		found = true
+	# Slide toward the logical point first: it is always walkable and close to the old view.
+	for k in range(1,17):
+		var line_off:Vector2 = center*(1.-float(k)/16.)
+		if _offset_ok(w,line_off):
+			if not found or desired.distance_squared_to(line_off) < desired.distance_squared_to(best):
+				best = line_off
+				found = true
+			break
+	# Local ring search around the previous visual point within the travel budget.
+	var radii:Array[float] = [VIS_STEP,VIS_STEP*.8,VIS_STEP*.6,VIS_STEP*.4,VIS_STEP*.2]
+	for r in radii:
+		for d in 16:
+			var ring_off:Vector2 = center + Vector2.RIGHT.rotated(float(d)*TAU/16.)*r
+			if not _offset_ok(w,ring_off): continue
+			if not found or desired.distance_squared_to(ring_off) < desired.distance_squared_to(best):
+				best = ring_off
+				found = true
+	if found: return best
+	# No budget-feasible point: keep the walker on free ground rather than jump blindly.
+	var fallback:Vector2 = w.offset
+	while fallback.length_squared() > .000001 and not _plain_ok(w,fallback):
+		fallback *= .8
+	if not _plain_ok(w,fallback): fallback = Vector2.ZERO
+	return fallback
 
 func _sep_axis(a:Walker,b:Walker,key:int)->Vector2:
 	var ld:Vector2 = a.pos-b.pos
@@ -277,6 +370,11 @@ func _sep_axis(a:Walker,b:Walker,key:int)->Vector2:
 	return n
 
 func _offset_ok(w:Walker,off:Vector2)->bool:
+	var p:Vector2 = w.pos+off
+	if p.distance_squared_to(w.prev_vis) > VIS_STEP*VIS_STEP+.000001: return false
+	return _plain_ok(w,off)
+
+func _plain_ok(w:Walker,off:Vector2)->bool:
 	if off.length_squared() > 1.02*1.02+.000001: return false
 	var p:Vector2 = w.pos+off
 	return trail.free_at(p) and trail.clear(w.pos,p)
@@ -299,7 +397,7 @@ func _project_pair(a:Walker,b:Walker,key:int,goal:float)->bool:
 	var primary:float = .0
 	if am: primary = 1. if not bm else .5
 	var shares:Array[float] = [primary]
-	var extra:Array[float] = [1.-primary,.5,.25,.75,1.,0.]
+	var extra:Array[float] = [1.-primary,.5,.25,.75,1.,0.,.125,.375,.625,.875]
 	for s in extra:
 		var sf:float = s
 		if not shares.has(sf): shares.append(sf)
@@ -314,22 +412,25 @@ func _project_pair(a:Walker,b:Walker,key:int,goal:float)->bool:
 			ax2 = ax2.normalized()
 			if ax2.dot(n) > .05 and ax2.distance_squared_to(n) > .0001:
 				dirs.append(ax2)
-	for dir in dirs:
-		for share in shares:
-			var c:float = dir.dot(n)
-			var s2:float = maxf(0.,1.-c*c)
-			var q:float = goal*goal-dist*dist*s2
-			if q <= 0.: continue
-			var m:float = sqrt(q)-dist*c
-			if m <= 0.: continue
-			var oa:Vector2 = a.offset+dir*(m*share)
-			var ob:Vector2 = b.offset-dir*(m*(1.-share))
-			if not _offset_ok(a,oa) or not _offset_ok(b,ob): continue
-			var nd:Vector2 = (a.pos+oa)-(b.pos+ob)
-			if nd.length_squared() < goal*goal-.0001: continue
-			a.offset = oa
-			b.offset = ob
-			return true
+	var targets:Array[float] = [goal]
+	if goal > .723: targets.append(.722)
+	for target in targets:
+		for dir in dirs:
+			for share in shares:
+				var c:float = dir.dot(n)
+				var s2:float = maxf(0.,1.-c*c)
+				var q:float = target*target-dist*dist*s2
+				if q <= 0.: continue
+				var m:float = sqrt(q)-dist*c
+				if m <= 0.: continue
+				var oa:Vector2 = a.offset+dir*(m*share)
+				var ob:Vector2 = b.offset-dir*(m*(1.-share))
+				if not _offset_ok(a,oa) or not _offset_ok(b,ob): continue
+				var nd:Vector2 = (a.pos+oa)-(b.pos+ob)
+				if nd.length_squared() < target*target-.0001: continue
+				a.offset = oa
+				b.offset = ob
+				return true
 	return false
 
 func _direction(w:Walker)->Vector2:
