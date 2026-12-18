@@ -16,8 +16,13 @@ import shadow as S
 
 ROOT = L.ROOT
 OUT = Path("outputs/experience-weekly")
+USTYE_PATHS = {
+    "codex/ustye": ("ustye/", "docs/design/filial/"),
+    "codex/dolya-iskatelya": ("dolya/", "dolya-lab/", "dolya-3d/"),
+}
 BRANCHES = {
     "main": "game",
+    **dict.fromkeys(USTYE_PATHS, "ustye"),
     "lore": "lore",
     "lore2": "lore",
     "unreal-blender": "art",
@@ -98,6 +103,8 @@ def documents(root, scope, warnings, harness=LOCAL):
                 continue
             name = raw.decode("utf-8", errors="replace")
             if not selected(name):
+                continue
+            if branch in USTYE_PATHS and not name.startswith(USTYE_PATHS[branch]):
                 continue
             if scope == "bench59" and not name.startswith("polyana/tools/bench59/"):
                 continue
@@ -384,13 +391,21 @@ def overview(now, prev):
     )
     if prev:
         for field in ("lessons", "cards", "proposals", "analogies", "skills", "docs"):
-            if field == "docs" and (
-                set(prev["refs"]) != set(now["refs"]) or not now["refs"]
-            ):
-                print("Неполный набор веток, сравнение документов пропущено.")
-                continue
-            diff = document_changes if field == "docs" else changes
-            for event, keys in diff(prev[field], now[field]).items():
+            if field == "docs":
+                before, after = set(prev["refs"]), set(now["refs"])
+                if not after or before - after or (after - before) - USTYE_PATHS.keys():
+                    print("Неполный набор веток, сравнение документов пропущено.")
+                    continue
+                if after - before:
+                    print("Первое подключение, исходные материалы:", sorted(after - before))
+                    common = {k: v for k, v in now[field].items()
+                              if k.partition(":")[0] not in after - before}
+                    diff_items = document_changes(prev[field], common)
+                else:
+                    diff_items = document_changes(prev[field], now[field])
+            else:
+                diff_items = changes(prev[field], now[field])
+            for event, keys in diff_items.items():
                 if not keys:
                     continue
                 names = []

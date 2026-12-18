@@ -31,6 +31,7 @@ python -I -B -X utf8 $guide find anna-c1 камера запаздывала
 |---|---|
 | all | Все области ниже |
 | game, lore, palatka | Снимки main, обеих веток lore и palatka-files |
+| ustye | [Память «Устья»](../../ustye/README.md) и маршрут к источникам. Поиск по отчётам codex/ustye (ustye, docs/design/filial) и codex/dolya-iskatelya (dolya, dolya-lab, dolya-3d). Входят также в all и weekly. |
 | art, bench59 | Ветка unreal-blender целиком или только материалы испытательного стенда |
 | project | Версия проектной документации в codex/anna-c1 |
 | anna-c1, ork | Проверенные привязки карточек в рабочей папке. Для Анны также действующий журнал |

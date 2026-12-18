@@ -64,6 +64,17 @@ class GuideTests(unittest.TestCase):
         self.assertEqual(len(list((self.root / L.OUT / "inbox").glob("*.md"))), 1)
         self.assertEqual(len(L.extract(self.root)[0]), 1)
 
+    def test_ustye_only_indexes_project_reports(self):
+        tree = (b"100644 blob ab 12\tustye/SCHOOL.md\0"
+                b"100644 blob cd 12\tdolya-lab/CHECKS.md\0"
+                b"100644 blob ef 12\tdocs/ARCHITECTURE.md\0"
+                b"100644 blob ff 12\tdolya/secret.md\0")
+        with patch.object(G, "git", side_effect=[b"a", tree, b"b", tree]):
+            docs, refs, _ = G.documents(self.root, "ustye", [])
+        self.assertEqual(set(refs), set(G.USTYE_PATHS))
+        self.assertEqual(docs, {"codex/ustye:ustye/SCHOOL.md": "ab",
+                                "codex/dolya-iskatelya:dolya-lab/CHECKS.md": "cd"})
+
     def test_sampling_no_checkout_and_no_symlinks(self):
         doc = b"camera proof"
         tree = (
