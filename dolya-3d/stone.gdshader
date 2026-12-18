@@ -2,9 +2,11 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 world;
 uniform float rise=0.;
+uniform bool cutaway=false;
 
 void vertex() {
-	VERTEX.y+=rise*(1.-COLOR.a);
+	if (cutaway && COLOR.a<.999) VERTEX.y=.55+(VERTEX.y-.55)*.40;
+	else VERTEX.y+=rise*(1.-COLOR.a);
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
 

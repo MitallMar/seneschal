@@ -3,6 +3,18 @@ const Field=preload("res://field.gd")
 const Terrain=preload("res://terrain.gd")
 const Party=preload("res://party/party.gd")
 var party:Party
+var finds
+var low_rock:=true
+
+func set_rock_height(low:bool):
+	low_rock=low
+	var mat=world.get_node("Relief").material_override
+	mat.set_shader_parameter("rise",18. if trial and not low else 0.)
+	mat.set_shader_parameter("cutaway",trial and low)
+	var scale_y:=.33 if trial and low else 1.
+	world.shore.scale.y=scale_y
+	if party: party.sight.trail.resize_picker(world,trial and low)
+
 var trial:=false
 var bar:=HBoxContainer.new()
 var settings:=HBoxContainer.new()
@@ -77,6 +89,9 @@ func load_map(path:String):
 	warning.text=""
 	notice=0.
 	if world:
+		if finds:
+			finds.display.detach()
+			finds=null
 		remove_child(world)
 		world.queue_free()
 	party=null
@@ -96,6 +111,9 @@ func load_map(path:String):
 		party=Party.new()
 		world.add_child(party)
 		party.setup(world,camera)
+		finds=preload("res://finds/prospect.gd").new()
+		world.add_child(finds)
+		finds.setup(self)
 	set_trial(party!=null)
 
 func set_trial(on:bool):
@@ -107,7 +125,11 @@ func set_trial(on:bool):
 	warning.text=""
 	bar.visible=not on
 	settings.visible=on
-	world.get_node("Relief").material_override.set_shader_parameter("rise",18.0 if on else 0.0)
+	set_rock_height(low_rock)
+	if finds:
+		finds.visible=on
+		finds.display.visible=on
+		title.text="ПЕРВЫЕ НАХОДКИ" if on else "ДОЛЯ ИСКАТЕЛЯ"
 	if party:
 		party.visible=on
 		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
@@ -116,7 +138,7 @@ func set_trial(on:bool):
 		route_btn.button_pressed=false
 		rock_btn.button_pressed=true
 		home_party()
-		hint.text="ЛКМ   идти / выбрать     Shift   очередь     X   стоп     WASD   сдвиг     ПКМ   вращать     F   следовать     B   берег     Tab   лаборатория     F1   интерфейс"
+		hint.text="ЛКМ   идти / осмотреть     Alt   находки     Shift   очередь     X   стоп     WASD   сдвиг     ПКМ   вращать     F   к отряду     Tab   лаборатория"
 		orders.queue_redraw()
 	else:
 		info.text=lab_info
@@ -242,6 +264,7 @@ func _order_at(at:Vector2,append:bool,can_select:bool):
 		if nearest!=-1:
 			_choose(nearest)
 			return
+		if finds.display.pick(at): return
 	var origin:=camera.project_ray_origin(at)
 	var ray:=PhysicsRayQueryParameters3D.create(origin,origin+camera.project_ray_normal(at)*2000.)
 	ray.hit_back_faces=true
@@ -251,7 +274,12 @@ func _order_at(at:Vector2,append:bool,can_select:bool):
 		var p:Vector3=hit.position
 		var target:=Vector2(p.x,p.z)
 		if party.sight.trail.known(target) and absf(p.y-party.sight.trail.floor_at(target).y)<.04:
-			warning.text=party.march.issue(party.ids(),target,append)
+			if not finds.job.is_empty() and finds.job.actor in party.ids() and append:
+				warning.text="Сначала завершите работу или отмените её"
+			else:
+				warning.text=party.march.issue(party.ids(),target,append)
+				if warning.text.is_empty() and not finds.job.is_empty() and finds.job.actor in party.ids():
+					finds.cancel(false)
 	notice=1.6
 	orders.queue_redraw()
 
@@ -268,6 +296,7 @@ func _process(delta):
 				dt-=1./60.
 			party.refresh()
 			party.sight.advance(party.actors,march.moving())
+			finds.advance(minf(delta,.1))
 			if follow: _center()
 			_pose()
 	var move:=Vector2(
@@ -281,7 +310,11 @@ func _process(delta):
 
 func _unhandled_input(e):
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode==KEY_ESCAPE: get_tree().quit()
+		if e.keycode==KEY_ESCAPE:
+			if trial and finds.display.panel.visible:
+				finds.display.toggle(finds.display.tab)
+				return
+			get_tree().quit()
 		if e.keycode==KEY_F11:
 			get_window().mode=Window.MODE_WINDOWED if get_window().mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 		if e.keycode==KEY_F1: hud.visible=not hud.visible
@@ -291,7 +324,12 @@ func _unhandled_input(e):
 		if trial:
 			if e.physical_keycode==KEY_F or e.keycode==KEY_HOME: home_party()
 			if e.keycode==KEY_SPACE: _pause()
+			if e.physical_keycode==KEY_I: finds.display.toggle("bag")
+			if e.physical_keycode==KEY_R: finds.display.toggle("policy")
+			if e.physical_keycode==KEY_V: finds.display.change_outline()
+			if e.physical_keycode==KEY_H: finds.display.change_rock()
 			if e.physical_keycode==KEY_X:
+				if not finds.job.is_empty() and finds.job.actor in party.ids(): finds.cancel()
 				party.march.stop(party.ids())
 				warning.text=""
 			if e.keycode==KEY_0: _choose(-1)

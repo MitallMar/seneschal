@@ -74,6 +74,8 @@ func _exclude(a:Vector2,b:Vector2):
 				blocked[y*N+x]=1
 
 # Only the static terrain participates in mouse picking. Match the wall vertex shader.
+var relief_shape:ConcavePolygonShape3D
+var rock_shapes:Array[CollisionShape3D]=[]
 func _build_picker(world):
 	var body:=StaticBody3D.new()
 	world.add_child(body)
@@ -84,6 +86,7 @@ func _build_picker(world):
 	var shape:=ConcavePolygonShape3D.new()
 	shape.backface_collision=true
 	shape.set_faces(verts)
+	relief_shape=shape
 	var ground:=CollisionShape3D.new()
 	ground.shape=shape
 	body.add_child(ground)
@@ -98,6 +101,19 @@ func _build_picker(world):
 			pick.shape=stone
 			pick.transform=rock.transform
 			body.add_child(pick)
+			rock_shapes.append(pick)
+
+func resize_picker(world,low:bool):
+	var arrays:Array=world.get_node("Relief").mesh.surface_get_arrays(0)
+	var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+	var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR]
+	for i in verts.size():
+		if colors[i].a<.999:
+			if low: verts[i].y=.55+(verts[i].y-.55)*.40
+			else: verts[i].y+=18.*(1.-colors[i].a)
+	relief_shape.set_faces(verts)
+	for i in rock_shapes.size():
+		rock_shapes[i].transform=world.shore.transform*world.shore.get_child(i).transform
 
 func remember(ids:PackedInt32Array):
 	for id in ids:
