@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://hall.gd" id="1_hall"]
+
+[ext_resource type="Script" path="res://stage.gd" id="2_stage"]
+[ext_resource type="PackedScene" path="res://art/hall.glb" id="3_art"]
+
+[node name="Bowl" type="Node3D"]
+script = ExtResource("1_hall")
+
+[node name="Cavern" type="Node3D" parent="."]
+script = ExtResource("2_stage")
+
+[node name="Hall" parent="Cavern" instance=ExtResource("3_art")]
+
+[node name="Expedition" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.735917, -0.677072, 0, 0.677072, 0.735917, 0, 33.6, 36)
+projection = 1
+current = true
+size = 20.95
+near = 0.1
+far = 160.0
+
+[node name="Interface" type="CanvasLayer" parent="."]
+

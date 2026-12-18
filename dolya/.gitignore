@@ -1,0 +1,14 @@
+.godot/
+addons/
+override.cfg
+export_credentials.cfg
+*.tmp
+*.blend*
+*.glb
+*.glb.import
+*.glb.uid
+*.log
+*.pck
+*.exe
+__pycache__/
+
