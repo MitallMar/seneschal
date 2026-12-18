@@ -1,0 +1,13 @@
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.log
+*.png
+*.ico
+*.json
+*.user
+*.tmp
+.godot/
+__pycache__/
