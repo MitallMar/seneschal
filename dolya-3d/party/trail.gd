@@ -46,7 +46,7 @@ func setup(world):
 	for rock in world.shore.get_children():
 		var hull:=PackedVector2Array()
 		var t:Transform3D=rock.transform
-		for v in world.shore.footprint:
+		for v in world.shore.outlines[rock.mesh]:
 			var p:=t*Vector3(v.x,0,v.y)
 			hull.append(Vector2(p.x,p.z))
 		var rect:=Rect2(hull[0],Vector2.ZERO)
@@ -94,11 +94,12 @@ func _build_picker(world):
 		var lake:=CollisionShape3D.new()
 		lake.shape=world.get_node("Lake").mesh.create_trimesh_shape()
 		body.add_child(lake)
-	if world.shore.mesh:
-		var stone:Shape3D=world.shore.mesh.create_trimesh_shape()
+	if not world.shore.meshes.is_empty():
+		var shapes:Dictionary={}
 		for rock in world.shore.get_children():
 			var pick:=CollisionShape3D.new()
-			pick.shape=stone
+			if not shapes.has(rock.mesh): shapes[rock.mesh]=rock.mesh.create_trimesh_shape()
+			pick.shape=shapes[rock.mesh]
 			pick.transform=rock.transform
 			body.add_child(pick)
 			rock_shapes.append(pick)

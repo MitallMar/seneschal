@@ -44,6 +44,10 @@ func run():
 	for i in 6: await process_frame
 	await key(KEY_F1)
 	check(not scene.hud.visible,"no UI")
+	await key(KEY_7)
+	check(scene.selected==6,"hall view")
+	await pair("hall")
+	await key(KEY_2)
 	await pair("lake")
 	await key(KEY_5)
 	check(scene.selected==4,"shore view")
@@ -76,7 +80,7 @@ func run():
 	scene._pose()
 	for i in 3:
 		var rock:=MeshInstance3D.new()
-		rock.mesh=scene.world.shore.mesh
+		rock.mesh=scene.world.shore.meshes[i]
 		rock.position.x=(i-1)*9
 		rock.rotation_degrees.y=[-24,88,201][i]
 		scene.add_child(rock)

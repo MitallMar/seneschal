@@ -7,14 +7,21 @@ const Trail=preload("res://party/trail.gd")
 var walls:=PackedVector2Array()
 var rocks:Array[Transform3D]=[]
 var bounds:Array[AABB]=[]
-var bands:Dictionary={}
+var slices:Array[Dictionary]=[]
 var directions:=PackedVector2Array()
 
 func setup(world):
 	walls=world.barriers
 	for i in SAMPLES: directions.append(Vector2.from_angle((i+.5)*STEP))
-	if not world.shore.mesh: return
-	var faces:PackedVector3Array=world.shore.mesh.get_faces()
+	var cache:Dictionary={}
+	for rock in world.shore.get_children():
+		if not cache.has(rock.mesh): cache[rock.mesh]=_bands(rock.mesh.get_faces())
+		slices.append(cache[rock.mesh])
+		rocks.append(rock.transform)
+		bounds.append(rock.transform*rock.mesh.get_aabb())
+
+func _bands(faces:PackedVector3Array)->Dictionary:
+	var bands:Dictionary={}
 	# Sort triangles once in local height bands to avoid slicing whole meshes on each step.
 	for k in range(0,faces.size(),3):
 		var a:=faces[k]
@@ -25,9 +32,7 @@ func setup(world):
 			bands[band].append(a)
 			bands[band].append(b)
 			bands[band].append(c)
-	for rock in world.shore.get_children():
-		rocks.append(rock.transform)
-		bounds.append(rock.transform*rock.mesh.get_aabb())
+	return bands
 
 func scan(eye:Vector3,radius:int,result:Dictionary):
 	var p:=Vector2(eye.x,eye.z)
@@ -41,6 +46,7 @@ func scan(eye:Vector3,radius:int,result:Dictionary):
 		if bounds[i].get_center().distance_to(eye)>MAX_RADIUS+bounds[i].size.length()*.5: continue
 		var t:=rocks[i]
 		var band:=floori(4.*(eye.y-t.origin.y)/t.basis.y.y)
+		var bands:=slices[i]
 		if bands.has(band): slice_rock(row,bands[band],t,eye)
 	result.row=row
 	result.p=p

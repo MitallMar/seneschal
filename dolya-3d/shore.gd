@@ -2,11 +2,12 @@ extends Node3D
 const Field=preload("res://field.gd")
 const S=Field.STEP
 const N=Field.N
-const MODEL=preload("res://buttress.glb")
+const MODELS=[preload("res://gate.glb"), preload("res://terraces.glb"),
+    preload("res://comb.glb"), preload("res://crown.glb"), preload("res://talus.glb")]
 var field:Field
-var mesh:Mesh
-var footprint:PackedVector2Array
-var roots:=PackedVector2Array()
+var meshes:Array[Mesh]=[]
+var outlines:Dictionary={}
+var anchors:Dictionary={}
 var reserved:Dictionary
 var bins:Dictionary
 var walls:Array[Dictionary]
@@ -29,7 +30,8 @@ func wall(a:Vector3,b:Vector3,c:Vector3,d:Vector3,water:bool):
 	var center:=(a+b)*.5
 	var mid:=Vector2(center.x,center.z)
 	var cell:=Vector2i(mid/S)
-	if not water and not near_water(cell): return
+	var hall:=Rect2i(6,108,40,40).has_point(cell)
+	if not hall and not water and not near_water(cell): return
 	var edge:=Vector2(b.x-a.x,b.z-a.z).normalized()
 	var key:=hash([field.seed_value,field.origin*2+Vector2i((mid*2/S).round())])
 	walls.append({"key":key,"mid":mid,"edge":edge,"water":water,
@@ -37,14 +39,18 @@ func wall(a:Vector3,b:Vector3,c:Vector3,d:Vector3,water:bool):
 
 func build(knots:PackedVector3Array):
 	if walls.is_empty(): return
-	var source:=MODEL.instantiate()
-	mesh=source.find_children("*","MeshInstance3D")[0].mesh
-	source.free()
-	var pts:=PackedVector2Array()
-	for p in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-		pts.append(Vector2(p.x,p.z))
-		if p.y<0: roots.append(Vector2(p.x,p.z))
-	footprint=Geometry2D.convex_hull(pts)
+	for model in MODELS:
+		var source:Node=model.instantiate()
+		var mesh:Mesh=source.find_children("*","MeshInstance3D")[0].mesh
+		source.free()
+		meshes.append(mesh)
+		var pts:=PackedVector2Array()
+		var roots:=PackedVector2Array()
+		for p in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			pts.append(Vector2(p.x,p.z))
+			if p.y<0: roots.append(Vector2(p.x,p.z))
+		outlines[mesh]=Geometry2D.convex_hull(pts)
+		anchors[mesh]=roots
 	walls.sort_custom(func(a,b): return a.key<b.key)
 	for pass_id in 3:
 		for item in walls:
@@ -74,6 +80,10 @@ func _place(item:Dictionary,knots:PackedVector3Array,pass_id:int):
 		scale_z=rng.randf_range(.38,.77)
 		h=clampf(item.height*rng.randf_range(.54,1.46),2,7)
 		depth=rng.randf_range(-.27,.21) if item.water else rng.randf_range(.11,.5)
+	# Keep the two distinctive silhouettes rare. Low scree fits small gaps.
+	var pool:=[0,1,1,2,3,4,4] if pass_id==0 else [0,1,1,4,4,4]
+	var mesh:=meshes[pool[hash([item.key,pass_id])%pool.size()]]
+	var footprint:PackedVector2Array=outlines[mesh]
 	var rotation:=edge.angle()+turn
 	var shape:=Transform2D(rotation,Vector2(scale_x,scale_z),0,Vector2.ZERO)
 	var reach:=0.0
@@ -92,7 +102,7 @@ func _place(item:Dictionary,knots:PackedVector3Array,pass_id:int):
 			buckets.append(key)
 			for other in bins.get(key,[]):
 				if not Geometry2D.intersect_polygons(hull,other).is_empty(): return
-	if _blocked(hull,bounds,knots) or not _supported(shape,knots): return
+	if _blocked(hull,bounds,knots) or not _supported(shape,knots,anchors[mesh]): return
 	for key in buckets:
 		if not bins.has(key): bins[key]=[]
 		bins[key].append(hull)
@@ -105,7 +115,7 @@ func _place(item:Dictionary,knots:PackedVector3Array,pass_id:int):
 	add_child(rock)
 
 # The foot must penetrate solid rock even on a convex corner or tiny island.
-func _supported(shape:Transform2D,knots:PackedVector3Array)->bool:
+func _supported(shape:Transform2D,knots:PackedVector3Array,roots:PackedVector2Array)->bool:
 	var samples:=PackedVector2Array()
 	for p in shape*roots:
 		var cell:=Vector2i(p/S)
@@ -152,11 +162,13 @@ func shallows(material:ShaderMaterial):
 	if bins.is_empty(): return
 	const RES=2000
 	var mask:=Image.create_empty(RES,RES,false,Image.FORMAT_R8)
-	var faces:=mesh.get_faces()
+	var cache:Dictionary={}
 	var waterline:=-.28
 	for rock in get_children():
 		var matrix:Transform3D=rock.transform
 		if matrix.origin.y>waterline: continue
+		if not cache.has(rock.mesh): cache[rock.mesh]=rock.mesh.get_faces()
+		var faces:PackedVector3Array=cache[rock.mesh]
 		var level:=(waterline-matrix.origin.y)/matrix.basis.y.y
 		for i in range(0,faces.size(),3):
 			if faces[i].y>level and faces[i+1].y>level and faces[i+2].y>level: continue

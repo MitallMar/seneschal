@@ -81,6 +81,9 @@ func _ready():
 		if trial: party.sync(camera)
 		elif selected==0: shot(0))
 	for arg in OS.get_cmdline_args()+OS.get_cmdline_user_args():
+		if arg=="--rocks":
+			set_trial(false)
+			shot(4)
 		if arg.to_lower().ends_with(".json"): load_map(arg)
 
 func load_map(path:String):
@@ -189,6 +192,11 @@ func shot(i:int):
 			tilt=36
 			angle=62
 			span=50
+		6:
+			focus=Vector3(70,4,280)
+			tilt=32
+			angle=-12
+			span=36
 	for j in shots.size(): shots[j].button_pressed=j==i
 	_pose()
 
@@ -359,7 +367,7 @@ func _unhandled_input(e):
 			_pose()
 			return
 		if e.keycode==KEY_HOME: shot(0)
-		if e.keycode>=KEY_1 and e.keycode<=KEY_6 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.keycode>=KEY_1 and e.keycode<=KEY_7 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
 	if trial and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
@@ -448,9 +456,9 @@ func _ui():
 	bar.offset_right=-18
 	bar.offset_top=16
 	hud.add_child(bar)
-	for i in 8:
-		var b:=route_btn if i==6 else (rock_btn if i==7 else Button.new())
-		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","R   Пути","V   Скалы"][i]
+	for i in 9:
+		var b:=route_btn if i==7 else (rock_btn if i==8 else Button.new())
+		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","R   Пути","V   Скалы"][i]
 		b.toggle_mode=true
 		b.focus_mode=Control.FOCUS_NONE
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
@@ -458,10 +466,10 @@ func _ui():
 		b.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
 		b.add_theme_color_override("font_pressed_color",Color("132331"))
 		b.add_theme_color_override("font_hover_pressed_color",Color("132331"))
-		if i<6:
+		if i<7:
 			shots.append(b)
 			b.pressed.connect(shot.bind(i))
-		elif i==7:
+		elif i==8:
 			b.toggled.connect(func(on): world.shore.visible=on)
 		else:
 			b.toggled.connect(func(on):

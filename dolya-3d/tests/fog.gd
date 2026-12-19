@@ -57,7 +57,6 @@ func camera_checks():
 # Independently intersect horizontal rays against wall edges and the actual
 # transformed triangles, without using the angular projection code.
 func ray_checks():
-	var faces:PackedVector3Array=scene.world.shore.mesh.get_faces()
 	var walls:PackedVector2Array=scene.world.barriers
 	var total:=0
 	var hits:=0
@@ -80,6 +79,7 @@ func ray_checks():
 				var a:=inv*eye
 				var b:=inv*(eye+Vector3(dir.x,0,dir.y)*minf(expected,90.))
 				if rock.mesh.get_aabb().intersects_segment(a,b)==null: continue
+				var faces:PackedVector3Array=rock.mesh.get_faces()
 				for f in range(0,faces.size(),3):
 					var p=Geometry3D.segment_intersects_triangle(a,b,faces[f],faces[f+1],faces[f+2])
 					if p!=null: expected=minf(expected,eye.distance_to(rock.transform*p))

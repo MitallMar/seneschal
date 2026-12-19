@@ -57,10 +57,15 @@ func run():
 	var signature:=[]
 	var smallest:=INF
 	var local_count:=0
+	var counts:Dictionary={}
+	var hall:=0
 	for rock in rocks:
 		var t:Transform3D=rock.transform
-		signature.append(t)
-		check(rock.mesh==world.shore.mesh and rock.get_active_material(0)==load("res://slate.tres"),"shared material")
+		var id:int=world.shore.meshes.find(rock.mesh)
+		counts[id]=counts.get(id,0)+1
+		if Rect2(6*S,108*S,40*S,40*S).has_point(Vector2(t.origin.x,t.origin.z)): hall+=1
+		signature.append([id,t])
+		check(id>=0 and rock.get_active_material(0)==load("res://slate.tres"),"shared material")
 		var points:=PackedVector2Array()
 		var base:=PackedVector2Array()
 		for p in t*rock.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
@@ -82,6 +87,8 @@ func run():
 		limits.append(bounds)
 		hulls.append(hull)
 		if Rect2(85*S,40*S,40*S,40*S).has_point(Vector2(t.origin.x,t.origin.z)): local_count+=1
+	print("Hall ",hall," models ",counts)
+	check(hall>0 and counts.size()==5,"variety")
 	print("Rocks ",rocks.size()," local ",local_count," min embedded hull m2 ",smallest," transforms ",hash(signature))
 	var grid:=AStarGrid2D.new()
 	grid.region=Rect2i(85,40,40,40)
@@ -111,7 +118,7 @@ func run():
 	print("Dry ",dry," partially or fully occupied ",lost," local A ",local.size()," path length in cells ",path.size())
 	scene.load_map("res://layer.json")
 	var repeat:=[]
-	for rock in scene.world.shore.get_children(): repeat.append(rock.transform)
+	for rock in scene.world.shore.get_children(): repeat.append([scene.world.shore.meshes.find(rock.mesh),rock.transform])
 	check(signature==repeat,"repeat load")
 	print("CLEARANCE failures=",failed)
 	quit(int(failed>0))
