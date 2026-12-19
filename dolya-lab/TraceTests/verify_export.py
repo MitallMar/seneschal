@@ -1,5 +1,6 @@
 """Check the viewer packet independently of C# and Godot. No project imports."""
 import argparse
+from itertools import combinations
 import json
 import math
 from pathlib import Path
@@ -43,6 +44,7 @@ def inspect(file):
         assert not meta["changes"]
         assert meta["before"]["stamp"] == meta["after"]["stamp"]
     totals = [0, 0, 0]
+    pairs = [0, 0]
     for phase, key in [("before", "original"), ("after", "final")]:
         data = packet[key]
         report = meta[phase]
@@ -86,6 +88,8 @@ def inspect(file):
             cargo = trip["profile"] == "cargo"
             height, wade, width = (1.95, .35, .88) if cargo else (1.85, .55, .65)
             up, down = (.48, .58) if cargo else (.60, .75)
+            signatures = []
+            faces = {v for p in trip["paths"] for v in p["witnesses"]}
             for path_id, path in enumerate(trip["paths"]):
                 cells = path["cells"]
                 assert cells[0] == meta["marks"][trip["from"]]
@@ -154,17 +158,26 @@ def inspect(file):
                         seconds += rise*(1 if climb else .4)
                 if path_id == 0:
                     reference = outline
-                for face in path["witnesses"]:
+                inside = set()
+                for face in faces:
                     assert 0 <= face < w*(h-1) and face%w < w-1
                     knot = xyz(face+face//w+w+2)
                     diff = odd_turn(outline,knot)-odd_turn(reference,knot)
-                    assert round(diff/math.tau)%2 == 1
+                    if round(diff/math.tau)%2:
+                        inside.add(face)
+                assert inside == set(path["witnesses"])
+                signatures.append(inside)
                 assert abs(seconds-path["seconds"]) < .02+len(cells)*.0001
                 assert abs(ascent-path["ascent"]) < .02+len(cells)*.0001
                 assert abs(metres-path["length"]) < .02+len(cells)*.0001
                 assert ropes == path["crossings"][meta["actions"].index("Rope")]
                 totals[2] += ropes
-    print(file.name, meta["seed"], "paths, steps, rope transitions", totals)
+            # Compare only alternatives of the same directed query and profile.
+            for a, b in combinations(signatures, 2):
+                assert a ^ b
+                pairs[int(n_trip >= len(report["trips"]))] += 1
+    print(file.name, meta["seed"], "paths, steps, rope transitions", totals,
+          "pairs (required/additional)", pairs)
 
 
 if __name__ == "__main__":
