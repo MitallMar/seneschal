@@ -19,12 +19,13 @@ namespace Dolya.Lab
             throw new InvalidOperationException("Не удалось подтвердить независимые проходы. Измените параметры.");
         }
 
-        static void FixZones(Map m)
+        internal static void FixZones(Map m)
         {
             // Fixed disks include all geology within them, not only the central point.
             for (int k = 0; k < m.Marks.Count; ++k)
             {
                 Landmark a = m.Marks[k];
+                if (a.Radius <= 0) continue;
                 int x0 = a.Cell % m.W, y0 = a.Cell / m.W, r = a.Radius;
                 for (int y = Math.Max(0,y0-r); y <= Math.Min(m.H-1,y0+r); ++y)
                     for (int x = Math.Max(0,x0-r); x <= Math.Min(m.W-1,x0+r); ++x)
@@ -32,12 +33,10 @@ namespace Dolya.Lab
             }
         }
 
-        // A four-connected flood is equivalent to our eight-way motion with no corner
-        // cutting. Retain the full component, including long uneventful branches.
-        internal static bool Measure(Map m, Map baseline, int additions = 0)
+        internal static bool RetainConnected(Map m, Map baseline, out int[] queue, out int[] parent)
         {
+            queue = new int[m.Count]; parent = new int[m.Count];
             if (!m.Free(m.Start)) return false;
-            int[] queue = new int[m.Count], parent = new int[m.Count];
             int[] step = { 1, -1, m.W, -m.W };
             int n = 1;
             queue[0] = m.Start; parent[m.Start] = m.Start;
@@ -64,6 +63,16 @@ namespace Dolya.Lab
                 { m.Rejection = "fixed"; return false; }
             }
 
+            return true;
+        }
+
+        // A four-connected flood is equivalent to our eight-way motion with no corner
+        // cutting. Retain the full component, including long uneventful branches.
+        internal static bool Measure(Map m, Map baseline, int additions = 0)
+        {
+            int[] queue, parent;
+            if (!RetainConnected(m, baseline, out queue, out parent)) return false;
+            int[] step = { 1, -1, m.W, -m.W };
             var toFloor = Survey.Distance(m, true);
             var nav = new Navigator(m);
             for (int j = 0; j < m.Routes.Length; ++j)

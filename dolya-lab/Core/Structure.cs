@@ -27,7 +27,12 @@ namespace Dolya.Lab
             Unit = Math.Sqrt(m.W / 1440.0);
             int total = (int)Math.Round((38 + .68 * m.Config.Chambers) * Unit * Unit);
             Spacing = Math.Sqrt((double)m.Count / total);
-            PlaceLandmarks();
+            if (m.Marks.Count == 0) PlaceLandmarks();
+            else
+            {
+                // A stratified map supplies its entrances, landings and permanent rooms.
+                foreach (var mark in m.Marks) Points.Add(map.Pos(mark.Cell));
+            }
             if (m.Variant != 0) random = new Dice(m.Config.Seed, unchecked(41 + m.Variant * 100));
             for (int i = Points.Count; i < total; ++i) Scatter();
             Triangulate();

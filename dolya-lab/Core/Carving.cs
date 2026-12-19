@@ -17,8 +17,17 @@ namespace Dolya.Lab
         readonly int w, h;
         const double Margin = 20;
 
-        public Carving(Map m)
+        readonly int broadSide;
+
+        // Zero retains the uniform distribution used by the original laboratory.
+        double Spread(double x)
         {
+            return 1 + .34 * broadSide * Math.Tanh((x / w - .5) * 5);
+        }
+
+        public Carving(Map m, int broadSide = 0)
+        {
+            this.broadSide = broadSide;
             map = m; s = m.Config; w = m.W; h = m.H;
             net = new Structure(m);
             unit = net.Unit; gap = net.Spacing;
@@ -119,6 +128,7 @@ namespace Dolya.Lab
                 Point2 p = sites[i];
                 bool big = i >= 6 && i % 11 == 6;
                 double r = gap * (big ? rnd.Range(.48,.74) : rnd.Range(.075,.35)) * scale;
+                if (broadSide != 0) r *= Spread(p.X);
                 if (i < 6) r = Math.Max(r, 18 * unit);
                 var dir = Point2.Polar(tilt + rnd.Range(-1.3,1.3));
                 Pocket(floor, p, dir, r * rnd.Range(.97,1.42), r * rnd.Range(.55,.95));
@@ -142,6 +152,7 @@ namespace Dolya.Lab
                 ++degree[e.A]; ++degree[e.B];
                 var rnd = Stream(1000 + e.A * 256 + e.B);
                 double width = unit * (.49 + .011 * s.Width) * rnd.Range(4.5, 17.5);
+                if (broadSide != 0) width *= Spread(.5 * (net.Points[e.A].X + net.Points[e.B].X));
                 if (e.Spine) width *= 1.18;
                 Stroke(floor, net.Points[e.A], net.Points[e.B], width, .055 + s.Bend * .0049,
                        rnd, e.Spine ? Math.Max(2.4, width * .28) : 0);
@@ -184,6 +195,7 @@ namespace Dolya.Lab
                 var p = net.Points[6 + rnd.Index(net.Points.Count-6)];
                 var dir = Point2.Polar(tilt + rnd.Range(-.92, .92));
                 double r = rnd.Range(.18,.50) * gap * (.65 + amount * .006);
+                if (wet && broadSide != 0) r *= Spread(p.X);
                 p += dir.Normal * rnd.Range(-.92, .92) * r;
                 double breadth = rnd.Range(.24,.69) * r;
                 Pocket(field, p, dir, r, breadth);

@@ -89,7 +89,7 @@ namespace Dolya.Lab
 
         // If a fixed pocket was severed by a moving boundary, restore a narrow part
         // of its former access. Never drill across a protected wall or a fixed lake.
-        static void Stitch(Map m, Map basis)
+        internal static void Stitch(Map m, Map basis)
         {
             var reached = new bool[m.Count];
             var queue = new int[m.Count];
