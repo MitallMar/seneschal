@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Горожане Сенешаля</title>
+<style>
+:root{--paper:#f6f2e9;--ink:#2e332c;--soft:#646456;--edge:#dbd5c6;--forest:#244e46;--gold:#886733}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px "Segoe UI",sans-serif}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a{cursor:pointer}button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b6872a;outline-offset:3px}
+a{text-underline-offset:4px;text-decoration-color:#a19781}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header,.layout,footer{max-width:1800px;margin:auto}
+header{height:81px;padding:0 3vw;border-bottom:1px solid var(--edge);gap:20px}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.7px;margin:0}
+h1{font-size:clamp(23px,2.4vw,36px)}h2{font-size:42px}
+nav{display:flex;gap:22px;align-items:center;font-size:14px}
+mark{color:var(--gold);background:none;letter-spacing:3px;text-transform:uppercase;font-size:11px;font-weight:700}
+.layout{display:grid;grid-template-columns:clamp(224px,22vw,338px) minmax(355px,1fr) clamp(265px,23vw,358px);gap:clamp(14px,2vw,40px);padding:21px 3vw 0}
+#cast{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));height:clamp(580px,calc(100dvh - 166px),940px);gap:9px;min-width:0}
+.person{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 28px;min-height:0;background:#e6e1d5;position:relative;overflow:hidden;border:1px solid var(--edge);min-width:0}
+.person img{margin:0 auto;width:100%;height:100%;min-height:0;display:block;object-fit:contain;filter:drop-shadow(1px 2px 3px #55372623)}
+.person span{background:#fffcf6;font-weight:500;line-height:28px;font-size:14px;transition:background .1s}
+.person:hover span{background:#eee7d6}
+.person[aria-pressed=true]{border:2px solid var(--forest);background:#d5d9c9}
+.person[aria-pressed=true] span{background:var(--forest);color:white}
+.person i{position:absolute;top:6px;left:8px;font:italic 13px Georgia;color:#645940}
+main{min-width:0;position:relative;border:1px solid var(--edge);background:radial-gradient(ellipse at 42% 34%,#fdfaf2,#e3ded0 73%,#d1c9b8);isolation:isolate;overflow:hidden}
+main:before{content:'';position:absolute;left:27%;bottom:1.6%;width:46%;height:5%;border-radius:100%;background:radial-gradient(ellipse,#54321340,transparent 71%);z-index:-1}
+main[data-view=near]:before{display:none}
+#stage{position:absolute;inset:0;min-height:100px}
+canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+#msg{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--paper);border:1px solid var(--edge);padding:14px 18px;font-size:14px;max-width:90%}
+#stamp{position:absolute;left:19px;top:16px;font:italic 17px Georgia;color:#74664a;pointer-events:none}
+#prev,#next{position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;background:#fffcf49c;line-height:34px;width:40px;height:40px;font-size:25px;border:1px solid #c9c1ae}
+#prev{left:12px}#next{right:12px}#prev:hover,#next:hover{background:#fffaf0}
+main,aside{height:clamp(580px,calc(100dvh - 166px),940px)}
+aside{display:flex;flex-direction:column;justify-content:space-between;padding:4px 0 0;gap:11px}
+#role{margin:4px 0 0;color:var(--forest);font-weight:600}
+#description{font-size:14px;line-height:1.36;margin:8px 0 0;color:var(--soft);min-height:2.7em}
+.choices{display:flex;border:1px solid #bcb7a9;padding:3px;gap:3px;background:#fdfaf3;border-radius:4px}
+.choices button{flex:1;padding:8px 0;font-size:14px;font-weight:500;white-space:nowrap;border-radius:2px}
+.choices button:hover{background:#e8e3d6}.choices button[aria-pressed=true]{background:var(--forest);color:white}
+#reset{color:var(--soft);font-size:13px;border-bottom:1px dotted #967f5b}
+label{font-size:14px}output{color:var(--gold);font-variant-numeric:tabular-nums;float:right}
+#knobs{display:grid;gap:8px;padding:0}
+input[type=range]{accent-color:var(--forest);display:block;width:100%;margin:4px 0;cursor:pointer;height:13px}
+input[type=checkbox]{margin:0 5px 0 0;accent-color:var(--forest)}
+.controls{display:grid;gap:8px}.data{padding:10px 0 0;display:grid;gap:4px;border-top:1px solid var(--edge)}
+.data>div{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}.data b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+footer{padding:15px 3vw 18px;color:var(--soft);font-size:13px;gap:20px}
+@media(min-height:900px){#knobs{gap:17px}.controls{gap:14px}.data{gap:9px}}
+@media(max-width:980px){
+  header{height:auto;flex-wrap:wrap;padding-top:15px;padding-bottom:15px;gap:10px}
+  nav{font-size:13px;gap:12px}nav mark{display:none}
+  .layout{grid-template-columns:1fr minmax(245px,31%);padding-top:12px}
+  #cast{grid-column:1/-1;grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(10,minmax(78px,1fr));height:98px;overflow-x:auto;padding-bottom:5px}
+  .person i{display:none}.person span{font-size:12px}.person{grid-template-rows:minmax(0,1fr) 24px}
+}
+@media(max-width:680px){
+  .layout{grid-template-columns:1fr}
+  main{height:66dvh;min-height:415px}aside{height:auto;display:grid;gap:19px}
+  #cast{height:99px}#description{min-height:0}footer{flex-wrap:wrap;gap:8px}#prev,#next{width:33px;height:33px;line-height:26px}
+}
+</style></head>
+<body>
+<header><h1>Горожане Сенешаля</h1><nav><mark>Мастерская &nbsp; / &nbsp; 02</mark><a href="evidence/Town-full.jpg">Вся десятка</a><a href="evidence/Town-face.jpg">Портреты</a><a href="evidence/Results.html" id="perf">Замеры</a></nav></header>
+<div class="layout">
+<section id="cast" aria-label="Горожане"></section>
+<main data-view="full">
+<div id="stage"></div>
+<span id="stamp"></span>
+<span id="msg" role="status">Загружаю модель…</span>
+<button id="prev" title="Предыдущий (←)" aria-label="Предыдущий">‹</button>
+<button id="next" title="Следующий (→)" aria-label="Следующий">›</button>
+</main>
+<aside>
+<section aria-live="polite"><h2 id="name"></h2><p id="role"></p><p id="description"></p></section>
+<div class="controls">
+<div class="choices" aria-label="Вид"><button id="full">В рост</button><button id="near">Лицо</button><button id="back">Со спины</button></div>
+<div class="choices" aria-label="Поза"><button id="idle">Покой</button><button id="step">Шаг</button><button id="bind">А-поза</button></div>
+</div>
+<div class="row"><mark>Мимика</mark><button id="reset">Сбросить</button></div>
+<div id="knobs"></div>
+<div class="row"><label><input id="wire" type="checkbox">Сетка</label><label><input id="spin" type="checkbox">Вращать</label></div>
+<section class="data">
+<div><span>Рост без убора</span><b id="height"></b></div>
+<div><span>Треугольники</span><b id="tris"></b></div>
+<div><span>Кости / формы лица</span><b>52 / 51</b></div>
+<div><span>Модель</span><a id="download" href="" download>Открыть GLB</a></div>
+</section>
+</aside>
+</div>
+<footer><span>Потяните за модель, чтобы повернуть её. Колесо меняет масштаб.</span><span>Humanoit &nbsp;·&nbsp; Костюмы Сенешаля &nbsp;·&nbsp; Локальный просмотр</span></footer>
+<script>const residents=__CAST__</script>
+<script>__SCRIPT__</script>
+</body></html>
