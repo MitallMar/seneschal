@@ -220,3 +220,27 @@ if __name__=='__main__':
         for name,rows in [('atlas',b),('field',field(b))]:
             data=export(rows)
             write_json(out/(name+'.json'),data)
+            ui='director' if name=='atlas' else 'field'
+            payload=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
+            page=(ROOT/'shell.in').read_text(encoding='utf8')
+            for token,file in [('STYLE','paper.css'),('EDITION',ui+'.js'),('APP','atlas.js')]:
+                page=page.replace('@'+token+'@',(ROOT/file).read_text(encoding='utf8'))
+            page=page.replace('@TITLE@','Книга разработчика' if ui=='director' else 'Книга капитана').replace('@JSON@',payload)
+            if ui=='field':
+                hidden=[r[f] for g,p in PUBLIC.items() for r in b[g].values() for f in r.keys()-set(p.split()) if isinstance(r[f],str) and len(r[f])>24]
+                leaked=[s for s in hidden if s in page]
+                assert not leaked,leaked[:3]
+                checks['withheld_strings']=len(hidden)
+            assert json.loads(payload)==data
+            (out/('Director.html' if name=='atlas' else 'Atlas.html')).write_text(page,encoding='utf8')
+        write_json(out/'checks.json',checks)
+        with (out/'ids.csv').open('w',encoding='utf-8-sig',newline='') as f:
+            writer=csv.writer(f,delimiter=';')
+            writer.writerow(['Группа','Ключ I','Ключ II','Название II','Основной ярус II'])
+            for g in ('sites','lots','animals','hazards','routes'):
+                for key in B.legacy(g):
+                    r=b[g][key]
+                    writer.writerow([g,tag(key),tag(key),r.get('name',r.get('task')),r.get('floor',key)])
+            for src,dst in [('грызуны','gnaw'),('ловчие','hear'),('панцирные','draggers')]:
+                writer.writerow(['families',tag(src),tag(dst),b['families'][dst]['name'],''])
+        print('Ready',checks['withheld_strings'],'private strings checked')
