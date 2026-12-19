@@ -47,6 +47,20 @@ namespace Dolya.Lab.Trace
         }
         public void Search(Graph g,Islands labels,int root,bool reverse)
         {
+            Run(g,labels,root,reverse,null,-1);
+        }
+
+        // A constrained trip is a separate search. It must not change the
+        // navigation graph, the unconstrained optimum, or the choice of roads.
+        internal void Inside(Graph g,int root,int end,byte[] strip)
+        {
+            if(strip.Length!=g.Open.Length || strip[root]==0 || strip[end]==0)
+                throw new ArgumentException("Endpoints outside search strip");
+            Run(g,null,root,false,strip,end);
+        }
+
+        void Run(Graph g,Islands labels,int root,bool reverse,byte[] strip,int end)
+        {
             if ((uint)root>=g.Open.Length) throw new ArgumentOutOfRangeException("root");
             n=0; Reachable=0;
             for(int i=0;i<Cost.Length;i++)
@@ -60,17 +74,18 @@ namespace Dolya.Lab.Trace
             while(n>0)
             {
                 int u=Pop(); ++Reachable;
+                if(u==end) break;
                 for(int d=0;d<4;d++)
                 {
                     int v=u+delta[d];
                     if (reverse && (uint)v>=Cost.Length) continue;
                     float edge=g.Seconds[reverse?4*v+(d^2):4*u+d];
-                    if (edge<=0 || slot[v]<0) continue;
+                    if (edge<=0 || slot[v]<0 || (strip!=null && strip[v]==0)) continue;
                     double dist=Cost[u]+edge;
                     if (dist>=Cost[v]) continue;
                     Cost[v]=dist;
                     Parent[v]=u;
-                    Signature[v]=Signature[u]^labels.Cross(u,v);
+                    if(labels!=null) Signature[v]=Signature[u]^labels.Cross(u,v);
                     Push(v);
                 }
             }

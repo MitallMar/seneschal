@@ -59,12 +59,14 @@ def measure(h, index, j, flags):
                area=100*f['changed']/(w*height), blocked=trip['blocked'], paths=len(trip['paths']),
                was=old['seconds'], now=now['seconds'], delta=now['seconds']-old['seconds'])
     # On ten, room locations themselves move. Keep them out of the road statistics.
-    if not index or (h['byTrip'] and goal in ('camp', 'cache')):
+    if not index:
         return row
     for radius in (20, 60):
         r = int(radius/h['step'])
         assert r*h['step'] == radius
         area = band(w, height, a, r)
+        if h['schema']=='dolya.layers/2' and trip['band']==radius:
+            assert all(area[u] for u in h['history'][index]['local'][j]['cells'])
         inside = sum(area[i] for i in b)
         if radius == 20:
             row['near'] = 100*inside/len(b)
@@ -75,6 +77,9 @@ def measure(h, index, j, flags):
             break
     if 'band' in trip:
         assert trip['band'] == (20 if row['within20'] else 60 if row['within60'] else 0)
+    if h['byTrip'] and goal in ('camp', 'cache'):
+        for name in ('near','within20','within60'):
+            del row[name]
     return row
 
 

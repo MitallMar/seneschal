@@ -10,16 +10,17 @@ namespace Dolya.Lab.Strata
     {
         public readonly int Seed, Depth, Period, Radius, Width, Height, Side;
         public readonly Settings Config;
+        public readonly bool Calendar;
         public readonly Contract Rules;
         public readonly int Patches;
         public readonly double Reach;
         public bool NewEachTrip { get {return Depth==10;} }
         public bool Stable { get {return Depth<=2;} }
-        public Plan(int seed,int depth)
+        public Plan(int seed,int depth,bool calendar=false)
         {
             if(depth<1 || depth>10) throw new ArgumentOutOfRangeException("depth");
-            Seed=seed; Depth=depth;
-            Period=new[]{0,0,0,90,30,12,8,6,4,2,0}[depth];
+            Seed=seed; Depth=depth; Calendar=calendar;
+            Period=calendar && depth>=3 && depth<=9?1:new[]{0,0,0,90,30,12,8,6,4,2,0}[depth];
             Radius=new[]{0,0,0,2,3,4,4,5,5,6,6}[depth];
             Patches=new[]{0,0,0,3,5,8,10,12,14,16,0}[depth];
             Reach=new[]{0,0,0,.058,.085,.111,.130,.148,.165,.20,0}[depth];

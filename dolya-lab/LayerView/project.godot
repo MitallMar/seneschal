@@ -2,9 +2,9 @@ config_version=5
 
 [application]
 
-config/name="Устье · Ярусы 01"
+config/name="Устье · Ярусы 02"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="Dolya/Layer01"
+config/custom_user_dir_name="Dolya/Layer02"
 run/main_scene="res://lab.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

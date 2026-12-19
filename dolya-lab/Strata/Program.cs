@@ -41,16 +41,32 @@ namespace Dolya.Lab.Strata
 
         static void Save(string file,Plan plan,List<Frame> frames)
         {
-            var header=new {
+            var snapshots=frames.Select(f=>Snapshot(plan,f)).ToArray();
+            object header=new {
                 schema="dolya.layers/1",seed=plan.Seed,depth=plan.Depth,period=plan.Period,
                 byTrip=plan.NewEachTrip,stable=plan.Stable,radius=plan.Radius,
                 w=plan.Width,h=plan.Height,step=Map.Step,wideSide=plan.Side,
-                frames=frames.Select(f=>Snapshot(plan,f)).ToArray()
+                frames=snapshots
             };
+            if(plan.Calendar)
+            {
+                header=new {
+                    schema="dolya.layers/2",seed=plan.Seed,depth=plan.Depth,period=plan.Period,
+                    byTrip=plan.NewEachTrip,stable=plan.Stable,radius=plan.Radius,
+                    w=plan.Width,h=plan.Height,step=Map.Step,wideSide=plan.Side,
+                    frames=snapshots,
+                    history=frames.Select(f=>new {
+                        active=f.Active,restored=f.Restored,failed=f.FailedTrips,
+                        local=f.Check.Trips.Select((t,i)=>new {
+                            cells=f.Local[i],seconds=Math.Round(f.LocalSeconds[i],2)
+                        }).ToArray()
+                    }).ToArray()
+                };
+            }
             var bytes=Encoding.UTF8.GetBytes(Json.Serialize(header));
             using(var output=new BinaryWriter(new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None)))
             {
-                output.Write(0x3152594c); // LYR1
+                output.Write(plan.Calendar?0x3252594c:0x3152594c); // LYR2 or LYR1
                 output.Write(bytes.Length);
                 output.Write(bytes);
                 output.Write(frames[0].Terrain.Fixed);
@@ -77,10 +93,12 @@ namespace Dolya.Lab.Strata
             if(!test) throw new InvalidDataException(what);
         }
 
-        static void Generate(int seed,int depth,int count,string folder,bool repeat,int single)
+        static void Generate(int seed,int depth,int count,string folder,bool repeat,int single,int[] dates)
         {
             var timer=Stopwatch.StartNew();
-            var plan=new Plan(seed,depth);
+            bool season=dates!=null;
+            var plan=new Plan(seed,depth,season);
+            if(season) count=dates.Length+1;
             var form=new Formation(plan);
             var frames=new List<Frame> {form.Basis};
             Check(form.At(0,0)==form.Basis,"day zero");
@@ -90,10 +108,10 @@ namespace Dolya.Lab.Strata
                 Check(form.At(plan.NewEachTrip?10000:plan.Period-1,plan.NewEachTrip?0:321)==form.Basis,"before change");
                 for(int k=1;k<count;k++)
                 {
-                    int epoch=single>0?single:k;
+                    int epoch=season?dates[k-1]:(single>0?single:k);
                     var f=form.At(plan.Period*epoch,epoch);
                     Check(f.Terrain.Epoch==epoch,"calendar");
-                    Check(f.Check.Stamp!=frames.Last().Check.Stamp,"fresh");
+                    if(!season || plan.NewEachTrip) Check(f.Check.Stamp!=frames.Last().Check.Stamp,"fresh");
                     var a=form.Basis;
                     Check(a.Terrain.Fixed.SequenceEqual(f.Terrain.Fixed),"fixed zones");
                     for(int i=0;i<f.Terrain.Count;i++) if(a.Terrain.Fixed[i]!=0)
@@ -117,20 +135,27 @@ namespace Dolya.Lab.Strata
             }
             if(repeat)
             {
-                var other=new Formation(new Plan(seed,depth));
+                var other=new Formation(new Plan(seed,depth,season));
                 Check(other.Basis.Check.Stamp==form.Basis.Check.Stamp,"repeat base");
                 if(!plan.Stable)
                 {
-                    int epoch=frames[1].Terrain.Epoch;
-                    var f=other.At(plan.NewEachTrip?400:plan.Period*(epoch+1)-1,plan.NewEachTrip?epoch:788);
-                    Check(f.Check.Stamp==frames[1].Check.Stamp,"repeat epoch");
+                    // Reconstruct in reverse. No dependence on previous visits or queried dates.
+                    for(int i=season?frames.Count-1:1;i>=1;--i)
+                    {
+                        int epoch=frames[i].Terrain.Epoch;
+                        var f=other.At(plan.NewEachTrip?400:plan.Period*(epoch+1)-1,plan.NewEachTrip?epoch:788);
+                        Check(f.Check.Stamp==frames[i].Check.Stamp && frames[i].Band.SequenceEqual(f.Band)
+                            && frames[i].Blocked.SequenceEqual(f.Blocked) && frames[i].Masks.SequenceEqual(f.Masks),"repeat epoch");
+                    }
                 }
             }
             if(folder!=null) Save(System.IO.Path.Combine(folder,seed+"-"+depth+".lyr"),plan,frames);
             Console.WriteLine(Json.Serialize(new {
                 seed=seed,depth=depth,ms=timer.ElapsedMilliseconds,
                 frames=frames.Select(f=>new {
-                    variant=f.Attempt,stamp=f.Check.Stamp,changed=Math.Round(100.0*f.Changed/f.Terrain.Count,3),
+                    variant=f.Attempt,epoch=f.Terrain.Epoch,active=f.Active,restored=f.Restored,failed=f.FailedTrips,stamp=f.Check.Stamp,
+                    retained=Enumerable.Range(0,plan.NewEachTrip?3:5).Count(j=>f.Band[j]==20 && f.Band[j+5]==20),
+                    changed=Math.Round(100.0*f.Changed/f.Terrain.Count,3),
                     lost=f.Blocked.Count(x=>x>0),fixes=f.Trial==null?0:f.Trial.Changes,
                     routes=f.Check.Trips.Select(t=>t.Ways.Count).ToArray(),
                     times=f.Check.Trips.Select(t=>(int)Math.Round(t.Ways[0].Seconds)).ToArray()
@@ -143,7 +168,8 @@ namespace Dolya.Lab.Strata
             try
             {
                 int seed=1901,depth=0,frames=3,single=0;
-                bool repeat=false;
+                bool repeat=false,year=false;
+                int[] dates=null;
                 string dir=null;
                 for(int i=0;i<args.Length;i++)
                 {
@@ -154,6 +180,8 @@ namespace Dolya.Lab.Strata
                         case "--frames": frames=int.Parse(args[++i]);break;
                         case "--epoch": single=int.Parse(args[++i]);break;
                         case "--out": dir=args[++i];break;
+                        case "--year": year=true; break;
+                        case "--ages": dates=args[++i].Split(',').Select(x=>int.Parse(x)).ToArray(); break;
                         case "--repeat": repeat=true;break;
                         default: throw new ArgumentException("Unknown option "+args[i]);
                     }
@@ -161,9 +189,19 @@ namespace Dolya.Lab.Strata
                 if(depth<0 || depth>10 || frames<2 || frames>6) throw new ArgumentException("Depth 0..10, frames 2..6");
                 if(single<0 || single>10000 || (single>0 && depth<3))
                     throw new ArgumentException("For a single change use depth 3..10 and epoch 1..10000");
+                if(year && dates!=null || (dates!=null || year) &&
+                    (Array.IndexOf(args,"--epoch")>=0 || Array.IndexOf(args,"--frames")>=0))
+                    throw new ArgumentException("Choose --year, --ages or the legacy --epoch/--frames mode");
+                if(dates!=null && (dates.Length<1 || dates.Length>18 ||
+                    dates.Any(v=>v<1 || v>10000) || !dates.SequenceEqual(dates.Distinct().OrderBy(x=>x))))
+                    throw new ArgumentException("Supply 1..18 increasing ages in 1..10000 without --epoch");
                 if(dir!=null) Directory.CreateDirectory(dir);
                 for(int d=1;d<=10;d++)
-                    if(depth==0 || depth==d) Generate(seed,d,single>0?2:frames,dir,repeat,single);
+                    if(depth==0 || depth==d)
+                    {
+                        int[] ages=year?(d==10?new[]{1,6,12}:new[]{30,180,360}):dates;
+                        Generate(seed,d,single>0?2:frames,dir,repeat,single,ages);
+                    }
                 return 0;
             }
             catch(Exception e)

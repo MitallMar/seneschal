@@ -12,6 +12,9 @@ namespace Dolya.Lab.Strata
         public Relief Ground;
         public Trial Trial;
         public int Attempt;
+        public int Active,Restored,FailedTrips;
+        public int[][] Local;
+        public double[] LocalSeconds;
         public int Changed,Opened,Closed;
         public byte[] Masks;
         public int[] Blocked,Band;
@@ -22,6 +25,7 @@ namespace Dolya.Lab.Strata
     {
         public readonly Plan Plan;
         public readonly Frame Basis;
+        Seasons seasons;
         public Formation(Plan plan)
         {
             Plan=plan;
@@ -38,24 +42,50 @@ namespace Dolya.Lab.Strata
         Frame Build(int epoch)
         {
             string reason="";
+            bool seasonal=Plan.Calendar && epoch>0 && !Plan.NewEachTrip;
+            if(seasonal && seasons==null) seasons=new Seasons(Plan,Basis.Terrain);
+            int active=0,failed=0;
             for(int attempt=0;attempt<24;++attempt)
             {
                 var m=Plan.Blank(epoch,attempt);
-                new Carving(m,Plan.Side).Generate();
-                Engine.FixZones(m);
-                if(epoch!=0)
+                if(seasonal)
                 {
-                    if(!Plan.NewEachTrip) Blend(m);
-                    else PreserveLandings(m);
+                    active=seasons.Compose(m);
+                }
+                else
+                {
+                    new Carving(m,Plan.Side).Generate();
+                    Engine.FixZones(m);
+                    if(epoch!=0)
+                    {
+                        if(!Plan.NewEachTrip) Blend(m);
+                        else PreserveLandings(m);
+                    }
+                }
+                int restored=0;
+                if(seasonal && attempt>0)
+                {
+                    int stage=attempt;
+                    if(Plan.Depth>=6)
+                    {
+                        if(attempt==1)
+                        {
+                            restored=TryBypass(m,failed);
+                            if(restored==0) continue;
+                        }
+                        --stage;
+                    }
+                    if(stage>5) break;
+                    if(stage>0) restored=RestoreChoice(m,failed,stage);
                 }
                 int[] queue,parent;
                 if(!Engine.RetainConnected(m,epoch==0?null:Basis.Terrain,out queue,out parent,true))
                 {
                     reason=m.Rejection; continue;
                 }
-                Plan.PlaceDoors(m);
-                var frame=new Frame {Terrain=m, Attempt=attempt};
-                if(epoch>0 && !MeasureChange(frame))
+                if(!seasonal) Plan.PlaceDoors(m);
+                var frame=new Frame {Terrain=m, Attempt=attempt,Active=active,Restored=restored,FailedTrips=failed};
+                if(epoch>0 && !MeasureChange(frame) && !seasonal)
                 {
                     reason="extent"; continue;
                 }
@@ -63,7 +93,9 @@ namespace Dolya.Lab.Strata
                 var check=Assessment.Check(surface,Plan.Rules);
                 if(!check.Pass)
                 {
-                    reason=string.Join(",",check.Trips.Where(t=>!t.Pass).Select(x=>x.End+" "+x.Reason));
+                    if(seasonal)
+                        for(int j=0;j<check.Trips.Count;j++) if(!check.Trips[j].Pass) failed|=1<<j;
+                    reason=string.Join(",",check.Trips.Where(t=>!t.Pass).Select(x=>x.Start+"-"+x.End+" "+x.Reason));
                     continue;
                 }
                 if(Plan.Stable)
@@ -91,6 +123,53 @@ namespace Dolya.Lab.Strata
             }
             throw new InvalidOperationException(String.Format("seed {0} floor {1} epoch {2}: {3}",
                 Plan.Seed,Plan.Depth,epoch,reason));
+        }
+
+        // On the transitional and deep floors first try to open a different
+        // road through the current rock. One proposal per destination suffices
+        // even if the contract failed in both directions. Recheck both afterwards.
+        int TryBypass(Map m,int failed)
+        {
+            var nav=new Navigator(m);
+            var tiles=(byte[])m.Tiles.Clone();
+            int legs=Plan.Rules.Trips.Length;
+            for(int j=0;j<legs;j++)
+            {
+                if((failed&((1<<j)|(1<<(j+legs))))==0) continue;
+                Engine.Bypass(m,nav,m.Marks[j+1].Cell);
+            }
+            int changed=0;
+            for(int i=0;i<tiles.Length;i++) if(tiles[i]!=m.Tiles[i]) ++changed;
+            return changed;
+        }
+
+        // A missing fork should not rewind a whole season. First retain a thin
+        // strip of the old secondary passage only, then both branches. If the
+        // island itself has vanished, protect a larger piece of its geology.
+        int RestoreChoice(Map m,int failed,int stage)
+        {
+            var old=Basis.Terrain;
+            var near=new byte[m.Count];
+            for(int i=0;i<near.Length;i++) near[i]=254;
+            for(int j=0;j<Basis.Check.Trips.Count;j++)
+            {
+                if((failed&(1<<j))==0) continue;
+                var ways=Basis.Check.Trips[j].Ways;
+                for(int k=stage==1 && ways.Count>1?1:0;k<Math.Min(2,ways.Count);k++)
+                    foreach(int u in ways[k].Cells) near[u]=0;
+            }
+            Survey.Transform(near,m.W);
+            int radius=new[]{0,3,4,12,32,55}[stage];
+            int restored=0;
+            for(int i=0;i<m.Count;i++)
+            {
+                if(m.Fixed[i]!=0 || near[i]>radius || m.Tiles[i]==old.Tiles[i]) continue;
+                if(stage<=2 && !old.Free(i)) continue;
+                m.Tiles[i]=old.Tiles[i];
+                ++restored;
+            }
+            if(stage>=3) Drift.Stitch(m,old);
+            return restored;
         }
 
         void PreserveLandings(Map m)
@@ -194,6 +273,8 @@ namespace Dolya.Lab.Strata
             f.Masks=new byte[f.Ground.Count];
             f.Blocked=new int[check.Trips.Count];
             f.Band=new int[check.Trips.Count];
+            f.Local=new int[check.Trips.Count][];
+            f.LocalSeconds=new double[check.Trips.Count];
             var survey=new Familiar(f.Terrain);
             f.Reused=new double[check.Trips.Count];
             foreach(var who in new[]{Profile.Light,Profile.Cargo})
@@ -222,7 +303,18 @@ namespace Dolya.Lab.Strata
                         if(graph.Seconds[old[i-1]*4+d]<=0) ++f.Blocked[j];
                     }
                     f.Reused[j]=(double)same/(old.Length+now.Length-same);
-                    f.Band[j]=Basis==null?20:survey.Band(graph,old,now);
+                    f.Band[j]=Basis==null?20:survey.Band(graph,old,now,Plan.Calendar,out f.Local[j]);
+                    if(f.Local[j]!=null)
+                    {
+                        var cells=f.Local[j];
+                        for(int i=1;i<cells.Length;i++)
+                        {
+                            int d=graph.Direction(cells[i-1],cells[i]);
+                            f.LocalSeconds[j]+=graph.Seconds[4*cells[i-1]+d];
+                        }
+                        if(f.LocalSeconds[j]+1e-5<trip.Ways[0].Seconds)
+                            throw new InvalidOperationException("Constrained route beats fastest");
+                    }
                 }
             }
             return true;

@@ -98,7 +98,7 @@ namespace Dolya.Lab
         // A fold can merge two intended corridors. Search on a separate cost field
         // to link existing galleries across the least stone. Never convert a lake,
         // drop or fixed zone. Discard these planning costs before rechecking the map.
-        static bool Bypass(Map m, Navigator nav, int goal)
+        internal static bool Bypass(Map m, Navigator nav, int goal)
         {
             var direct = nav.Find(m.Start, goal);
             byte[] distance;
@@ -116,8 +116,13 @@ namespace Dolya.Lab
                 else if (m.Fixed[i] == 0 && x > 12 && y > 12 && x < w-13 && y < m.H-13)
                     cost[i] = (byte)(6 + (int)(2.7 * Stone.Noise(531,x/26.0,y/26.0)));
             }
-            var route = nav.Find(m.Start, goal, null, 0, null, cost);
+            return OpenCorridor(m, nav.Find(m.Start, goal, null, 0, null, cost));
+        }
+
+        internal static bool OpenCorridor(Map m, Path route, byte[] allowed = null)
+        {
             if (route == null) return false;
+            int w = m.W;
             bool changed = false;
             foreach (int i in route.Cells)
             {
@@ -127,7 +132,7 @@ namespace Dolya.Lab
                     for (int x = Math.Max(2,cx-radius); x <= Math.Min(w-3,cx+radius); ++x)
                     {
                         int p = y*w+x;
-                        if (m.Tiles[p] != 0 || m.Fixed[p] != 0) continue;
+                        if (m.Tiles[p] != 0 || m.Fixed[p] != 0 || (allowed != null && allowed[p] == 0)) continue;
                         if ((x-cx)*(x-cx)+(y-cy)*(y-cy) > radius*radius) continue;
                         m.Tiles[p] = 1;
                         changed = true;

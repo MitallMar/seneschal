@@ -33,7 +33,7 @@ def survived(cells, flags, w, shift):
 
 def examine(path, totals, ratios):
     with path.open('rb') as f:
-        assert f.read(4) == b'LYR1'
+        assert f.read(4) in (b'LYR1', b'LYR2')
         h = json.loads(f.read(int.from_bytes(f.read(4),'little')))
         d,w = h['depth'],h['w']
         n = w*h['h']

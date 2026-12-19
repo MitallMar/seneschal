@@ -11,10 +11,14 @@ var chart := Chart.new()
 var model
 var seed_field := LineEdit.new()
 var seed_value := 1901
-var depth := 1
-# Relative dates on each floor. Slot 1 is the last day before a change on 3..9.
-var slot := 0
-var goal := 0
+const DATES := [0,30,180,360]
+const VISITS := [0,1,6,12]
+var depth := 6
+# Time is shared across depths 1..9. Ten has its own expedition counter.
+var elapsed := 180
+var visits := 0
+var slot := 180
+var goal := 1
 var back := false
 var option := 0
 var job := -1
@@ -24,14 +28,16 @@ var message := ""
 var hits := {}
 var over := ""
 var guide := false
+var overview := false
+var study := preload("res://study.gd").new()
 var tester
 
 func _ready() -> void:
 	get_window().min_size = Vector2i(1020,615)
-	print("Layer01 audio driver=",AudioServer.get_driver_name())
+	print("Layer02 audio driver=",AudioServer.get_driver_name())
 	root = OS.get_executable_path().get_base_dir()
 	if OS.has_feature("editor"):
-		root = ProjectSettings.globalize_path("res://../bin/Layer01")
+		root = ProjectSettings.globalize_path("res://../bin/Layer02")
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--data="):
 				root = arg.trim_prefix("--data=")
@@ -55,7 +61,15 @@ func _ready() -> void:
 	get_window().focus_exited.connect(func(): compare(false))
 	resized.connect(layout)
 	layout()
-	request(seed_value,1,0)
+	study.read_file(root.path_join("study.json"))
+	request(seed_value,depth,elapsed)
+	if "--audit" in OS.get_cmdline_user_args():
+		var missing_history := FileAccess.file_exists(root.path_join("months.json")) and study.timeline.is_empty()
+		if not model or not study.valid or missing_history or AudioServer.get_driver_name()!="Dummy":
+			push_error("Missing LYR2 pack, overview, or silent driver")
+			get_tree().quit(1)
+		else:
+			print("LAYER02 READY worlds=",study.data.seeds.size())
 	if "--smoke" in OS.get_cmdline_user_args():
 		tester = preload("res://smoke.gd").new()
 		tester.run.call_deferred(self)
@@ -71,14 +85,16 @@ func request(s: int,d: int,k: int) -> void:
 	if job>=0:
 		return
 	message = ""
-	var epoch := 0 if d<=2 else (k if d==10 else maxi(k-1,0))
+	k = maxi(0,k)
+	var epoch := 0 if d<=2 else k
 	if epoch>10000:
 		message = "Достигнут предел опыта. Выберите первый поход."
 		queue_redraw()
 		return
 	var base := "%d-%d.lyr" % [s,d]
-	var id := base+"@"+str(epoch if epoch>2 else 0)
-	var source := root.path_join("pack").path_join(base) if s in EXAMPLES and epoch<=2 else cache.get(id,"") as String
+	var bundled: bool = epoch in (VISITS if d==10 else DATES)
+	var id := base+"@"+str(0 if bundled else epoch)
+	var source := root.path_join("pack").path_join(base) if s in EXAMPLES and bundled else cache.get(id,"") as String
 	if not source.is_empty():
 		open_layer(source,s,d,k,epoch)
 		return
@@ -87,10 +103,13 @@ func request(s: int,d: int,k: int) -> void:
 		message = "Нет Strata.exe рядом с картой."
 		queue_redraw()
 		return
-	var dir := ProjectSettings.globalize_path("user://maps").path_join("%s_%d_%d" % [Time.get_unix_time_from_system(),OS.get_process_id(),Time.get_ticks_msec()])
+	var maps: String = tester.folder.path_join("maps") if tester else "user://maps"
+	var dir := ProjectSettings.globalize_path(maps).path_join("%s_%d_%d" % [Time.get_unix_time_from_system(),OS.get_process_id(),Time.get_ticks_msec()])
 	var args := PackedStringArray(["--seed",str(s),"--depth",str(d),"--out",dir])
-	if epoch>2:
-		args.append_array(PackedStringArray(["--epoch",str(epoch)]))
+	if bundled:
+		args.append("--year")
+	else:
+		args.append_array(PackedStringArray(["--ages",str(epoch)]))
 	pending = {"file":dir.path_join(base),"s":s,"d":d,"slot":k,"epoch":epoch,"id":id}
 	job = OS.create_process(exe,args,false)
 	message = "Строится ярус %d   ·   зерно %d     /     Пока можно смотреть прежнюю карту" % [d,s] if job>=0 else "Не удалось запустить Strata.exe."
@@ -112,7 +131,7 @@ func open_layer(file: String,s: int,d: int,k: int,epoch: int) -> bool:
 	var fresh := Packet.new()
 	queue_redraw()
 	if not fresh.read_file(file,s,d):
-		message = "Не удалось открыть карту. Проверьте комплект «Ярусы 01»."
+		message = "Не удалось открыть карту. Проверьте комплект «Ярусы 02»."
 		return false
 	var index := -1
 	for j in fresh.info.frames.size():
@@ -126,7 +145,7 @@ func open_layer(file: String,s: int,d: int,k: int,epoch: int) -> bool:
 		message = "Начальные карты расходятся. Проверьте версию генератора."
 		return false
 	if reset:
-		chart.history = false
+		chart.history = index>0
 		chart.changes = false
 		chart.routes = true
 		chart.anchors = false
@@ -140,14 +159,18 @@ func open_layer(file: String,s: int,d: int,k: int,epoch: int) -> bool:
 	depth = d
 	seed_value = s
 	slot = k
+	if d==10:
+		visits = k
+	else:
+		elapsed = k
 	seed_field.text = str(s)
 	message = ""
 	model.select(index,goal,back,option)
 	chart.display(model,reset)
 	return true
 
-func show_path() -> void:
-	model.select(model.index,goal,back,option)
+func show_path(near:=false) -> void:
+	model.select(model.index,goal,back,option,near)
 	option = model.option
 	chart.routes = true
 	chart.sync()
@@ -189,7 +212,7 @@ func compare(enabled: bool) -> void:
 	queue_redraw()
 
 func _input(e: InputEvent) -> void:
-	if e is InputEventKey and e.keycode==KEY_TAB and not seed_field.has_focus() and model and not guide:
+	if e is InputEventKey and e.keycode==KEY_TAB and not seed_field.has_focus() and model and not guide and not overview:
 		compare(e.pressed and model.index>0)
 		get_viewport().set_input_as_handled()
 		return
@@ -205,17 +228,51 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		var keys := {KEY_SPACE:"advance",KEY_LEFT:"prev",KEY_RIGHT:"next",KEY_R:"back",
 			KEY_HOME:"fit",KEY_F1:"help",KEY_ESCAPE:"exit",KEY_C:"change",KEY_V:"old",
 			KEY_Z:"fixed",KEY_B:"break",KEY_UP:"higher",KEY_DOWN:"lower",KEY_0:"start",
-			KEY_1:"p0",KEY_2:"p1",KEY_3:"p2",KEY_4:"p3"}
+			KEY_1:"p0",KEY_2:"p1",KEY_3:"p2",KEY_4:"p3",KEY_F2:"overview",
+			KEY_PAGEUP:"minus",KEY_PAGEDOWN:"plus",KEY_L:"local"}
 		if keys.has(key):
 			activate(keys[key])
 			get_viewport().set_input_as_handled()
 
+func page(show_help: bool,show_overview: bool) -> void:
+	guide = show_help
+	overview = show_overview
+	chart.visible = not guide and not overview
+	seed_field.visible = not guide and not overview
+	over = ""
+	queue_redraw()
+
+func advance() -> void:
+	if depth==10:
+		request(seed_value,depth,slot+1)
+		return
+	for day in DATES:
+		if day>slot:
+			request(seed_value,depth,day)
+			return
+	request(seed_value,depth,slot+30)
+
 func activate(id: String) -> void:
-	if id=="help" or (guide and id=="exit"):
-		guide = not guide
-		chart.visible = not guide
-		seed_field.visible = not guide
-		queue_redraw()
+	if id=="exit" and (guide or overview):
+		page(false,false)
+		return
+	if id=="help" or id=="overview":
+		page(id=="help" and not guide,id=="overview" and not overview)
+		return
+	if overview:
+		if id.begins_with("metric"):
+			study.metric = int(id.right(1))
+			queue_redraw()
+		if id.begins_with("month_") and job<0:
+			var parts := id.split("_")
+			page(false,false)
+			request(seed_value,int(parts[1]),30*int(parts[2]))
+		if id.begins_with("age_") and job<0:
+			var parts := id.split("_")
+			var d := int(parts[1])
+			var j := int(parts[2])
+			page(false,false)
+			request(seed_value,d,VISITS[j] if d==10 else DATES[j])
 		return
 	if guide:
 		return
@@ -226,27 +283,39 @@ func activate(id: String) -> void:
 			message = "Введите целое зерно от −2147483648 до 2147483647."
 			queue_redraw()
 		else:
-			request(s.to_int(),depth,0)
+			request(s.to_int(),depth,slot)
 		return
 	if id in ["seed-","seed+"]:
 		var j := EXAMPLES.find(seed_value)
-		request(EXAMPLES[posmod(j+(1 if id=="seed+" else -1),EXAMPLES.size())] if j>=0 else EXAMPLES[0],depth,0)
+		request(EXAMPLES[posmod(j+(1 if id=="seed+" else -1),EXAMPLES.size())] if j>=0 else EXAMPLES[0],depth,slot)
 		return
 	if id.begins_with("floor"):
-		request(seed_value,int(id.trim_prefix("floor")),0)
+		var d := int(id.trim_prefix("floor"))
+		request(seed_value,d,visits if d==10 else elapsed)
 		return
 	if not model:
 		return
 	match id:
-		"higher","lower": request(seed_value,clampi(depth+(1 if id=="lower" else -1),1,10),0)
+		"higher","lower":
+			var d := clampi(depth+(1 if id=="lower" else -1),1,10)
+			request(seed_value,d,visits if d==10 else elapsed)
 		"prev","next": pick(1+posmod(goal+(1 if id=="next" else -1),5))
 		"start": request(seed_value,depth,0)
-		"advance": request(seed_value,depth,slot+1)
-		"earlier": request(seed_value,depth,maxi(0,slot-1))
+		"advance": advance()
+		"later","earlier":
+			request(seed_value,depth,slot+(1 if id=="later" else -1)*(1 if depth==10 else 30))
+		"minus","plus": request(seed_value,depth,slot+(1 if id=="plus" else -1))
+		"date0","date1","date2","date3":
+			var j := int(id.right(1))
+			request(seed_value,depth,VISITS[j] if depth==10 else DATES[j])
+		"local":
+			if model.index>0 and model.comparable and model.trip.band>0:
+				option = 0
+				show_path(not model.local)
 		"out","return","back":
 			back = (not back) if id=="back" else id=="return"
 			option = 0
-			show_path()
+			show_path(model.local)
 		"p0","p1","p2","p3":
 			if int(id.right(1))<model.trip.paths.size():
 				option = int(id.right(1))
@@ -290,7 +359,11 @@ func _draw() -> void:
 		var p := origin+Vector2(0,j*7-9)
 		draw_polyline(PackedVector2Array([p-Vector2(12,4),p+Vector2(0,3),p+Vector2(12,-4)]),GOLD,2,true)
 	txt(82,29,"ДОЛЯ ИСКАТЕЛЯ",13,GOLD)
-	txt(81,54,"Ярусы 01",22)
+	txt(81,54,"Ярусы 02",22)
+	if overview:
+		button("overview",Rect2(size.x-200,22,175,38),"Вернуться к карте",true,MINT)
+		study.render(self)
+		return
 	button("help",Rect2(size.x-59,22,39,38),"×" if guide else "?",guide,MINT,20)
 	if guide:
 		instructions()
@@ -299,6 +372,7 @@ func _draw() -> void:
 	txt(246+dx,41,"ЯРУС",13,SOFT)
 	for i in 10:
 		button("floor%d"%(i+1),Rect2(302+dx+47*i,21,41,40),str(i+1),i+1==depth,GOLD,17)
+	button("overview",Rect2(811+dx,22,100,38),"Сводка",false,BLUE,15,study.valid)
 	txt(size.x-414,41,"Зерно",15,SOFT)
 	button("seed-",Rect2(size.x-356,22,34,38),"‹",false,MINT,23)
 	button("seed+",Rect2(size.x-189,22,34,38),"›",false,MINT,23)
@@ -333,7 +407,7 @@ func _draw() -> void:
 	elif chart.history and model.index>0:
 		txt(24,y,"Первый путь",15,BLUE)
 		txt(150,y,"×  Обрыв",15,RED)
-		txt(254,y,"Сегодня",15,GOLD)
+		txt(254,y,"Обход" if model.local else "Сегодня",15,GOLD)
 		txt(374,y,"Удерживайте Tab для сравнения карт",15,SOFT)
 	else:
 		txt(24,y,"Выберите цель на карте    ·    Колесо приближает    ·    Потяните карту мышью",15,SOFT)
@@ -342,86 +416,88 @@ func _draw() -> void:
 	button("+",Rect2(x-57,y-17,36,34),"+",false,MINT,20)
 
 func sidebar(x: float,y: float) -> void:
-	var stable := depth<=2
-	var by_trip := depth==10
-	var dated := not stable and not by_trip
 	var moved: bool = model.index>0
-	var day := 1+30*slot
-	var rate := "План постоянен"
-	if dated:
-		var period := int(model.info.period)
-		day = 1 if slot==0 else (period if slot==1 else 1+(slot-1)*period)
-		rate = "Каждые %d дн." % period
+	var by_trip := depth==10
+	var rate := "Постоянный" if depth<=2 else ("Переходный" if depth==6 else "Местные сдвиги")
 	if by_trip:
 		rate = "Новый план"
-	txt(x,y+30,"Поход %d"%(slot+1) if by_trip else "День %d"%day,24)
-	txt(x+130,y+30,rate,14,MINT,178,HORIZONTAL_ALIGNMENT_RIGHT)
-	var advance := "Новый поход" if by_trip else ("+ 30 дней" if stable else ("До смены" if slot==0 else ("+ 1 день" if slot==1 else "Дальше")))
-	button("start",Rect2(x,y+57,97,37),"В начало",false,MINT,15,slot>0 and job<0)
-	button("earlier",Rect2(x+104,y+57,44,37),"‹",false,MINT,23,slot>0 and job<0)
-	button("advance",Rect2(x+155,y+57,153,37),advance,true,MINT,15,job<0)
-	var label := "Верхние дороги не меняются."
-	if dated:
-		label = "Завтра местность изменится." if slot==1 else "До следующей смены %d дн." % int(model.info.period)
-	if by_trip:
-		label = "До возвращения план сохранится."
-	txt(x,y+116,label,14,SOFT)
-	draw_line(Vector2(x,y+140),Vector2(x+308,y+140),EDGE)
+	var age := "Первый день" if slot==0 else "Спустя %d дн." % slot
+	txt(x,y+27,"Поход %d"%(slot+1) if by_trip else age,21)
+	txt(x+168,y+27,rate,14,MINT,140,HORIZONTAL_ALIGNMENT_RIGHT)
+	var titles := ["1","2","7","13"] if by_trip else ["Начало","Месяц","Полгода","Год"]
+	for j in 4:
+		var at: int = VISITS[j] if by_trip else DATES[j]
+		button("date%d"%j,Rect2(x+78*j,y+51,74,36),titles[j],slot==at,MINT,14,job<0)
+	button("earlier",Rect2(x,y+98,39,32),"‹",false,MINT,21,slot>0 and job<0)
+	button("later",Rect2(x+269,y+98,39,32),"›",false,MINT,21,job<0)
+	var count: int = model.retained()
+	mid(x+154,y+114,"Знакомых дорог   %d из %d"%[count,3 if by_trip else 5],15,FG)
+	draw_line(Vector2(x,y+144),Vector2(x+308,y+144),EDGE)
 	var target: Dictionary = model.frame().marks[goal+1]
-	button("prev",Rect2(x,y+160,37,35),"‹",false,MINT,23)
-	button("next",Rect2(x+271,y+160,37,35),"›",false,MINT,23)
-	mid(x+154,y+177,target.name,22,FG)
-	button("out",Rect2(x,y+210,150,38),"Туда налегке",not back,GOLD)
-	button("return",Rect2(x+157,y+210,151,38),"Назад с грузом",back,GOLD)
-	button("routes",Rect2(x,y+263,109,34),"Путь",chart.routes,GOLD)
+	button("prev",Rect2(x,y+157,37,35),"‹",false,MINT,23)
+	button("next",Rect2(x+271,y+157,37,35),"›",false,MINT,23)
+	mid(x+154,y+174,target.name,22,FG)
+	button("out",Rect2(x,y+204,150,36),"Туда налегке",not back,GOLD)
+	button("return",Rect2(x+157,y+204,151,36),"Назад с грузом",back,GOLD)
+	button("routes",Rect2(x,y+252,109,33),"Путь",chart.routes,GOLD)
 	for i in model.trip.paths.size():
-		button("p%d"%i,Rect2(x+119+i*49,y+263,42,34),str(i+1),i==option,GOLD)
-	txt(x,y+328,time_text(model.path.seconds),24,GOLD)
-	txt(x+165,y+328,"%d м" % roundi(model.path.metres),17,FG,143,HORIZONTAL_ALIGNMENT_RIGHT)
-	txt(x,y+359,"Быстрее всего туда и обратно",14,SOFT)
-	txt(x,y+385,time_text(model.round_trip(model.index)),18,FG)
-	if moved and not (by_trip and goal>=3):
+		button("p%d"%i,Rect2(x+119+i*49,y+252,42,33),str(i+1),i==option and not model.local,GOLD)
+	txt(x,y+312,time_text(model.path.seconds),23,GOLD)
+	var distance := "В полосе %d м" % model.trip.band if model.local else "%d м" % roundi(model.path.metres)
+	txt(x+158,y+312,distance,16,FG,150,HORIZONTAL_ALIGNMENT_RIGHT)
+	txt(x,y+346,"Быстрее всего туда и обратно",14,SOFT)
+	txt(x,y+370,time_text(model.round_trip(model.index)),18,FG)
+	if moved and model.comparable:
 		var diff: float = model.round_trip(model.index)-model.round_trip(0)
-		txt(x+127,y+385,(("%+.1f мин" % (diff/60.0)).replace(".",","))+" к началу",14,RED if diff>0 else MINT,181,HORIZONTAL_ALIGNMENT_RIGHT)
-	var verdict := "Начало пути    ·    "+("Устье" if depth==1 else "Подъём I")
-	if moved:
-		verdict = "Старые шаги проходимы"
-		if by_trip and goal>=3:
-			verdict = "Зал теперь в другом месте" if model.shift(goal+1)>0 else "Положение зала совпало"
-		elif model.trip.blocked>0:
-			verdict = "Обход дальше 60 м от старого пути" if model.trip.band==0 else "Обход в пределах %d м от пути" % model.trip.band
-	txt(x,y+421,verdict,15,FG if not moved else BLUE)
-	button("break",Rect2(x,y+445,150,35),"Первый обрыв",false,RED,15,not model.breaks.is_empty())
-	button("door",Rect2(x+157,y+445,151,35),"К цели",false,BLUE)
-	draw_line(Vector2(x,y+501),Vector2(x+308,y+501),EDGE)
-	txt(x,y+525,"СЛОИ КАРТЫ",13,SOFT)
-	button("old",Rect2(x,y+548,150,37),"Первый путь",chart.history and moved,BLUE,15,moved)
-	button("change",Rect2(x+157,y+548,151,37),"Перемены",chart.changes and moved,MINT,15,moved)
-	button("fixed",Rect2(x,y+595,308,37),"Постоянные места",chart.anchors,BLUE)
+		var delta := ("%+.1f мин" % (diff/60.0)).replace(".",",") if absf(diff)>60 else "%+d с"%roundi(diff)
+		txt(x+130,y+370,delta+" к началу",14,RED if diff>0 else MINT,178,HORIZONTAL_ALIGNMENT_RIGHT)
+	draw_line(Vector2(x,y+394),Vector2(x+308,y+394),EDGE)
+	if model.comparable:
+		txt(x,y+418,"Доступно от старого пути",15,FG)
+		txt(x+211,y+418,("%.1f%%" % model.steps_pct()).replace(".",","),17,BLUE,97,HORIZONTAL_ALIGNMENT_RIGHT)
+		var pair: int = model.pair_band(goal)
+		var verdict := "Оба пути в пределах %d м" % pair if pair else "Нужен обход дальше 60 м"
+		if not moved or model.steps_pct()>=100:
+			verdict = "Дорога первого похода" if slot==0 else "Весь прежний путь проходим"
+		txt(x,y+444,verdict,15,MINT if pair==20 else (GOLD if pair else RED))
+	else:
+		txt(x,y+418,"Подвижная цель",15,BLUE)
+		txt(x,y+444,"Залы исключены из подсчёта",15,SOFT)
+	var near := "В пределах %d м" % model.trip.band if model.trip.band else "Рядом нет пути"
+	button("local",Rect2(x,y+464,150,35),near if moved and model.comparable else "Рядом с первым",model.local,GOLD,14,moved and model.comparable and model.trip.band>0)
+	button("break",Rect2(x+157,y+464,151,35),"Первый обрыв",false,RED,14,not model.breaks.is_empty())
+	txt(x,y+529,"СЛОИ КАРТЫ",13,SOFT)
+	button("old",Rect2(x,y+549,150,35),"Первый путь",chart.history and moved,BLUE,15,moved)
+	button("change",Rect2(x+157,y+549,151,35),"Перемены",chart.changes and moved,MINT,15,moved)
+	button("fixed",Rect2(x,y+595,199,35),"Постоянные места",chart.anchors,BLUE)
+	button("door",Rect2(x+206,y+595,102,35),"К цели",false,BLUE)
 	var caption := "Размер   %d × %d м" % [model.w*model.info.step,model.h*model.info.step]
 	if chart.anchors and moved:
 		caption = ("Сдвиг входа %.1f м   ·   цели %.1f м" % [model.shift(0),model.shift(goal+1)]).replace(".",",")
+	elif depth==6:
+		caption = "Реже сдвиги на "+("западе" if model.info.wideSide<0 else "востоке")+"  ·  чаще на "+("востоке" if model.info.wideSide<0 else "западе")
 	elif moved:
 		caption = "Первый путь   "+time_text(model.old.seconds)
-	txt(x,y+658,caption,14,SOFT)
-	txt(x,y+697,"Проверка генератора   /   F1   Справка",14,DIM)
+	txt(x,y+657,caption,14,SOFT)
+	txt(x,y+698,"F1   Справка        F2   Сводка за год",14,SOFT)
 
 func instructions() -> void:
-	txt(76,139,"Как меняются дороги",32,GOLD)
+	txt(76,139,"Как стареет карта",32,GOLD)
 	var rows := [
-		["Ярусы 1 и 2","Карта постоянна. Нажмите на спуск, стоянку или убежище. На втором ярусе есть форпост."],
-		["Ярусы 3–9","«До смены» показывает последний спокойный день. Ещё день — и дороги могут измениться."],
-		["Ярус 10","Новый поход меняет план целиком, кроме площадок лестниц. Оба зала тоже переезжают."],
-		["Пробел   /   0","Следующая дата или поход и возврат в начало. При смене яруса отсчёт начинается заново."],
+		["Знакомая дорога","Можно пройти туда и вернуться с грузом, отклоняясь от соответствующего первого пути не более чем на 20 м."],
+		["Старый путь","Доля проходимых шагов в обе стороны. Даже один утраченный мост может вынудить идти в обход."],
+		["Ярусы 1–9","1 и 2 постоянны. На 3–9 меняются отдельные районы. На 6 просторная сторона устойчивее узких галерей."],
+		["Пробел   /   0","Пробел меняет срок, 0 возвращает к началу. Стрелки у счётчика сдвигают дату на месяц, PgUp и PgDn на день."],
+		["Ярус 10","Время не меняет план. Пробел открывает следующий поход. Сравниваются только дороги к трём лестницам."],
 		["↑   ↓    /    ←   →","Смена яруса и цели. Отправная точка — Устье или подъём I. Другие подъёмы служат ориентирами."],
-		["1–4   /   R","Пути по времени. Возвращение рассчитано с грузом. Сумма всегда по двум быстрейшим путям."],
-		["V   /   B","Голубая линия ведёт по старому пути. B приближает обрыв. Удерживайте Tab для сравнения карт."],
-		["Обход","Проверяется любой путь в полосе 20 или 60 м от первого. Золотом показан выбранный путь без ограничений."],
+		["1–4   /   R","Золотая линия — выбранный путь. R меняет направление. Сумма всегда по двум быстрейшим путям."],
+		["L   /   В пределах…","Показать быстрый путь возле старой линии, если он ещё возможен. Допуск для текущего направления указан на кнопке."],
+		["V   /   B   /   Tab","Голубым отмечен быстрейший путь первого похода. B приближает обрыв. Удерживайте Tab для сравнения карт."],
 		["C   /   Z","Изменения породы и постоянные места. Вблизи голубой круг отмечает прежнюю точку перехода."],
-		["Home   /   ПКМ","Показать весь ярус. Колесо меняет масштаб, мышью можно двигать карту. Синий — вода, чёрный — провал."],
-		["Зерно","Стрелки листают три готовых мира. Введите число и нажмите Enter. Новый ярус может занять несколько секунд."],
-		["Граница опыта","Показана вся география. Время оценочное, без встреч и отдыха. Игроку ещё предстоит узнать дорогу."]]
+		["Home   /   ПКМ","Весь ярус. Колесо меняет масштаб, мышью можно двигать карту. Синий — вода, чёрный — провал."],
+		["Зерно   /   F2","Стрелки листают три готовых мира. Enter строит ярус по введённому числу. F2 показывает итог серии."]]
 	for i in rows.size():
 		txt(76,201+46*i,rows[i][0],16,MINT)
 		txt(299,201+46*i,rows[i][1],16,FG)
 	txt(76,773,"F1   /   Esc     Вернуться к карте",18,GOLD)
+	txt(454,773,"Лаборатория показывает весь рельеф. Время оценочное, без разведки и отдыха.",15,SOFT)

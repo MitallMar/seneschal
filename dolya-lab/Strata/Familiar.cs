@@ -11,6 +11,7 @@ namespace Dolya.Lab.Strata
         readonly int w,h;
         readonly int[] queue;
         readonly byte[] area;
+        Tree bounded;
 
         public Familiar(Map m)
         {
@@ -68,14 +69,28 @@ namespace Dolya.Lab.Strata
             }
         }
 
-        bool Within(Graph g,int[] old,int[] current,int metres)
+        bool Within(Graph g,int[] old,int[] current,int metres,bool keep,out int[] route)
         {
+            route=null;
             Paint(old,(int)(metres/Map.Step));
             int start=current[0],end=current[current.Length-1];
             if(area[start]==0 || area[end]==0) return false;
             bool inside=true;
             foreach(int p in current) if(area[p]==0) {inside=false;break;}
-            if(inside) return true;
+            if(inside)
+            {
+                if(keep) route=current;
+                return true;
+            }
+            if(keep)
+            {
+                if(bounded==null) bounded=new Tree(g.Scene.Count);
+                bounded.Inside(g,start,end,area);
+                if(bounded.Parent[end]<0) return false;
+                route=bounded.Branch(end);
+                Array.Reverse(route);
+                return true;
+            }
             int n=1;
             queue[0]=start; area[start]=0;
             for(int i=0;i<n;++i)
@@ -93,9 +108,9 @@ namespace Dolya.Lab.Strata
             return false;
         }
 
-        public int Band(Graph g,int[] old,int[] current)
+        public int Band(Graph g,int[] old,int[] current,bool keep,out int[] route)
         {
-            return Within(g,old,current,20)?20:Within(g,old,current,60)?60:0;
+            return Within(g,old,current,20,keep,out route)?20:Within(g,old,current,60,keep,out route)?60:0;
         }
     }
 }

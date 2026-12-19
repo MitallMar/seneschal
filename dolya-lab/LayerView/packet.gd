@@ -15,6 +15,8 @@ var option := 0
 var trip: Dictionary
 var path: Dictionary
 var old: Dictionary
+var local := false
+var comparable := true
 var line: PackedVector2Array
 var trace: PackedVector2Array
 var breaks := PackedInt32Array()
@@ -24,16 +26,16 @@ func image(data: PackedByteArray) -> ImageTexture:
 
 func read_file(file: String,seed: int,depth: int) -> bool:
 	var f := FileAccess.open(file,FileAccess.READ)
-	if not f or f.get_buffer(4).get_string_from_ascii() != "LYR1":
+	if not f or f.get_buffer(4).get_string_from_ascii() != "LYR2":
 		return false
 	var length := f.get_32()
 	if length < 1 or length > mini(f.get_length()-8,32000000):
 		return false
 	var parsed = JSON.parse_string(f.get_buffer(length).get_string_from_utf8())
-	if not parsed is Dictionary or parsed.get("schema","") != "dolya.layers/1":
+	if not parsed is Dictionary or parsed.get("schema","") != "dolya.layers/2":
 		return false
 	info = parsed
-	if info.seed != seed or info.depth != depth or info.frames.is_empty():
+	if info.seed != seed or info.depth != depth or info.frames.is_empty() or info.get("history",[]).size()!=info.frames.size():
 		return false
 	w = int(info.w)
 	h = int(info.h)
@@ -64,14 +66,18 @@ func points(cells: Array) -> PackedVector2Array:
 		pts.append(pos(int(i)))
 	return pts
 
-func select(at: int,target: int,returning: bool,rank: int) -> void:
+# Keep the time for a selected constrained walk separate from the
+# unconstrained best round trip. The latter is always used in the comparison.
+func select(at: int,target: int,returning: bool,rank: int,near:=false) -> void:
 	index = at
 	goal = target
 	back = returning
 	var j := target+(5 if back else 0)
 	trip = frame().trips[j]
 	option = clampi(rank,0,trip.paths.size()-1)
-	path = trip.paths[option]
+	comparable = not (info.byTrip and goal>=3)
+	local = near and index>0 and comparable and trip.band>0
+	path = info.history[index].local[j] if local else trip.paths[option]
 	old = info.frames[0].trips[j].paths[0]
 	line = points(path.cells)
 	trace = points(old.cells)
@@ -92,3 +98,21 @@ func shift(mark: int) -> float:
 func round_trip(at: int) -> float:
 	var legs: Array = info.frames[at].trips
 	return legs[goal].paths[0].seconds+legs[goal+5].paths[0].seconds
+
+func pair_band(i: int) -> int:
+	var legs: Array = frame().trips
+	var a := int(legs[i].band)
+	var b := int(legs[i+5].band)
+	return 0 if a==0 or b==0 else maxi(a,b)
+
+func retained() -> int:
+	var count := 0
+	for i in (3 if info.byTrip else 5):
+		count += int(pair_band(i)==20)
+	return count
+
+func steps_pct() -> float:
+	var first: Array = info.frames[0].trips
+	var total: int = first[goal].paths[0].cells.size()+first[goal+5].paths[0].cells.size()-2
+	var closed: int = int(frame().trips[goal].blocked+frame().trips[goal+5].blocked)
+	return 100.0*(total-closed)/total

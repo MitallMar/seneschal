@@ -124,17 +124,37 @@ namespace Dolya.Lab.Trace
             }
             pool.Sort();
             var seen=new HashSet<ulong>{first.Signature};
-            var occupied=new HashSet<int>();
+            // The join arrays are scratch once the edge pool has been built.
+            // Mark the prefix with a negative ticket (Joins only writes -1 or
+            // non-negative indices). A shared vertex rejects exactly the same
+            // candidates as a set intersection, without allocating two branches.
+            int ticket=-1;
+            var mark=joinA;
             foreach(Edge e in pool)
             {
                 if(seen.Contains(e.Signature)) continue;
-                var left=Forward.Branch(e.U);
-                var right=Backward.Branch(e.V);
-                occupied.Clear();
-                foreach(int i in left) occupied.Add(i);
-                if (occupied.Overlaps(right)) continue;
-                var path=new int[left.Length+right.Length];
-                Array.Reverse(left); left.CopyTo(path,0); right.CopyTo(path,left.Length);
+                if(Forward.Parent[e.U]==e.V || Backward.Parent[e.V]==e.U) continue;
+                --ticket;
+                int left=0,right=0;
+                for(int p=e.U;;p=Forward.Parent[p])
+                {
+                    mark[p]=ticket;
+                    ++left;
+                    if(p==start) break;
+                }
+                bool collision=false;
+                for(int p=e.V;;p=Backward.Parent[p])
+                {
+                    if(mark[p]==ticket) {collision=true;break;}
+                    ++right;
+                    if(p==goal) break;
+                }
+                if(collision) continue;
+                var path=new int[left+right];
+                int pos=left;
+                for(int p=e.U;pos>0;p=Forward.Parent[p]) path[--pos]=p;
+                pos=left;
+                for(int p=e.V;pos<path.Length;p=Backward.Parent[p]) path[pos++]=p;
                 if (filter.Reject(path)) continue;
                 var witness=Labels.Between(reference,path);
                 if(witness.Count==0) continue;
