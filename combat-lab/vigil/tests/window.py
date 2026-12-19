@@ -500,6 +500,100 @@ def evacuate():
     snap()
 
 
+def pair3530(kind):
+    issue("N","3","5","3","0","ENTER")
+    if kind=="six3530":click(1380,269)
+    assert read()["seed"]==3530 and read()["site"]==1
+    click(1075,36)
+    r=play()
+    assert r["stop"]=="У жилы"
+    settle()
+    snap()
+    r=play()
+    assert r["t"]==(3893 if kind=="watch3530" else 9123),r
+    settle()
+    snap()
+    first=True
+    for _ in range(75):
+        reason=r["stop"]
+        if r["outcome"]:break
+        if reason.startswith("Предупреждение") or reason=="Ближняя угроза":
+            if 9000<r["t"]<9200 and kind=="watch3530":
+                settle()
+                snap()
+            if reason.startswith("Предупреждение") and r["signal_m"]>=27:
+                r=play("H")
+            else:
+                issue("B","Q")
+                r=play()
+        elif reason in ("После боя","Снова тихо","Перевязка окончена"):
+            if first:
+                settle()
+                snap()
+                first=False
+            r=play("C")
+        elif reason in ("Смена окончена","Груз на пределе"):
+            settle()
+            snap()
+            r=play("V")
+        elif reason=="Привал окончен":r=play("Z")
+        elif reason=="Ночлег окончен":
+            settle()
+            snap()
+            r=play("R")
+        elif reason=="Нужна перевязка":r=play("A")
+        elif reason=="Угроза остаётся":r=play("B")
+        elif reason=="Потеря":r=play()
+        else:raise AssertionError(r)
+    assert r["outcome"]=="Груз доставлен" and r["total"]["slept"]==28800,r
+    assert r["goods"]==(47739 if kind=="watch3530" else 19000),r
+    settle()
+    snap()
+
+
+def manual():
+    click(1380,269)
+    press("K")
+    settle()
+    for person,index,dx,dy in [("6",0,-75,-48),("5",1,95,5)]:
+        issue(person,"P")
+        settle()
+        p=read()["post_pixels"][index]
+        click(*p)
+        click(p[0]+dx,p[1]+dy)
+        assert not read()["place"]
+    press("0")
+    assert read()["posts"]==2
+    snap()
+    click(1075,36)
+    r=play()
+    settle()
+    snap()
+    assert r["jobs"].count("work")==4 and r["jobs"].count("post")==2,r
+    for id,point in [(5,(123.75,328.75)),(4,(153.75,356.25))]:
+        assert sum((u-v)**2 for u,v in zip(point,r["positions"][id]))<.16
+    assert r["plan"]==0 and r["posts"]==2
+    r=play()
+    assert r["stop"].startswith("Предупреждение") and r["t"]<2296,r
+    settle()
+    snap()
+    r=play("H")
+    assert r["stop"]=="Снова тихо",r
+    click(928,36)
+    press("C")
+    advance_for(70)
+    click(1500,419)
+    r=advance_for(62)
+    assert r["jobs"][4:]==["work","work"] and r["jobs"].count("post")==2,r
+    press("K")
+    settle()
+    snap()
+    r=finish_back(play("R"))
+    assert r["total"]["rotations"]==1
+    settle()
+    snap()
+
+
 exe = Path(sys.argv[1]).resolve(strict=True)
 
 size, plan = sys.argv[2:4]
@@ -528,6 +622,8 @@ try:
     elif plan=="care":care()
     elif plan=="scout":scout()
     elif plan=="evacuate":evacuate()
+    elif plan in ("watch3530","six3530"):pair3530(plan)
+    elif plan=="manual":manual()
     else:raise ValueError(plan)
 finally:
     if handle and owned(handle):send(0x10,0,0)

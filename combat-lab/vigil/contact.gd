@@ -383,7 +383,7 @@ func command(x,cmd,id,arg):
 			if not x.assign(healer,"aid",v.p):return false
 			if v.hp>0 and healer.id!=v.id:x.assign(v,"idle",v.p)
 			healer.aid=v.id
-			x.log_note("%s · помощь для %s. Повязок осталось %d."%[healer.name,v.name,s.kits],"hint")
+			x.log_note(v.name+" · перевязка своей раны." if v.id==healer.id else "Перевязка · %s. Помогает %s."%[v.name,healer.name],"hint")
 		"attack":
 			var g=x.find_pack(arg)
 			who=who.filter(func(v):return x.alive(v) and v.aid<0)

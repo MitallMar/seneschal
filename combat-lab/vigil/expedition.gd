@@ -6,7 +6,7 @@ const Watch=preload("res://watch.gd")
 const Combat=preload("res://contact.gd")
 const NAMES=["Сава","Мира","Рен","Ива","Ульф","Лея"]
 const ROLES=["Страж","Разведчица","Маг","Стрелок","Страж","Следопыт"]
-const ORDERS=["Все за кирки","Северный пост","Два поста","С дозорным"]
+const ORDERS=["Все за кирки","Один пост","Два поста","С дозорным"]
 const CALLS=["Свисток","Флажок","Голос"]
 const POLICIES=["По приказу","Затаиться","Дать бой"]
 const PATHS=["Верхом","Низом"]
@@ -254,7 +254,7 @@ func rotate():
 		s.custom=line
 	if s.phase in ["work","rest","night","hold"]:staff()
 	m.rotations+=1
-	log_note("Караул меняется. На дороге к посту обзор слабее.","hint")
+	log_note("Смена караула. В пути обзор слабее.","hint")
 
 func waypoints(from,dst,back):
 	var via=[]
@@ -312,7 +312,7 @@ func march(back=false,legs=[]):
 		trim_load()
 		log_note("К выходу. Несём %.1f кг."%(s.goods*.001),"hint")
 	else:
-		log_note("Идём к жиле «%s». Подход — %s."%[L.NAMES[s.site],PATHS[s.route].to_lower()],"hint")
+		log_note("Идём в Сухую нишу у входа." if s.site==0 else "Идём к жиле «%s». Подход — %s."%[L.NAMES[s.site],PATHS[s.route].to_lower()],"hint")
 
 func begin(task,duration):
 	s.deferred=""
@@ -323,9 +323,9 @@ func begin(task,duration):
 	s.auto_return=false
 	if task=="night":
 		s.lamp=false
-		log_note("Отбой. Посты продолжают наблюдать.","hint")
+		log_note("Отбой. Наблюдают часовые." if not posts().is_empty() else "Отбой. Спят все, караула нет.","hint")
 	if task=="work":log_note("Смена началась. Шум зависит от работающих рук.","hint")
-	if task=="rest":log_note("Отдыхаем у жилы. Караул остаётся.","hint")
+	if task=="rest":log_note("Привал. Посты остаются." if not posts().is_empty() else "Привал. Все отдыхают, караула нет.","hint")
 	staff()
 
 func remember():
@@ -401,7 +401,7 @@ func formation(which):
 	s.rotation=0
 	s.plan=which
 	if s.phase in ["work","night","rest","hold"]:staff()
-	log_note(ORDERS[which]+". Посты действуют до смены или отмены.","hint")
+	log_note(ORDERS[which]+(". Посты действуют до смены или отмены." if which>0 else ". Наблюдение только вблизи."),"hint")
 
 func place(id,p,face,scouting=false):
 	if not alive(people[id]) or not land.open(p) or face.length()<.1:return false
