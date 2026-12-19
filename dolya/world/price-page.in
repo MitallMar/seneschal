@@ -15,10 +15,15 @@ nav{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0 16px}button,input,select{f
 <div class="two">
 <section class="pad">
 <div class="cap" id="cycle"></div><h3 id="title"></h3><p id="owned"></p>
+<label>Где живут искатели<select id="stay">
+<option value="inn">Постоялый двор и стол в таверне</option>
+<option value="lease">Дом на отряд и стол в таверне</option>
+<option value="old">Прежняя смета опыта 04</option>
+</select></label>
 <div class="box">
 <label>Продажи за цикл<input id="gross" type="number" min="0" max="1000000" step="10"></label>
 <label>Дней охраны за месяц<input id="guard" type="number" min="0" max="30" value="10"></label>
-<label>Дом и досуг за месяц<input id="house" type="number" min="0" step="0.01"></label>
+<label>Быт и досуг за месяц<input id="house" type="number" min="0" step="0.01"></label>
 <label>На замену в месяц<input id="saving" type="number" min="0"></label>
 </div>
 <p class="note" id="contract"></p><details><summary>Из чего сложилась исходная смета</summary><div id="parts"></div></details>
@@ -26,7 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0 16px}button,input,select{f
 <button id="reset">Вернуть исходные числа</button>
 </section>
 <section class="pad" aria-live="polite">
-<div class="cap">После домашних трат за 30 дней</div>
+<div class="cap">После расходов на жизнь за 30 дней</div>
 <big id="cash"></big><div id="left"></div>
 <p id="time"></p><details><summary>Что делать, если оружие сломалось сегодня</summary><p>До нового похода нужно взять запасное оружие у группы, отдать старое в ремонт или купить простое за 10–20. Условия выдачи и возмещения обсуждаются с капитаном. Если выхода нет, рейс откладывается. Цена улучшения в списке не означает, что герой всё это время ходит без оружия.</p></details>
 <h3>Заработок с учётом питания</h3>
@@ -60,15 +65,26 @@ function render(){
  $('explain').textContent='К доле добавлено '+fmt(m.meals)+' за оплаченные пайки. У охраны тоже есть харч. Подёнщик получает около 1 000 в год. По заработку походы равны '+fmt(m.guardDays)+' дням охраны за месяц. Работа в обозе бывает не всегда.';
  $('risk').textContent='Чтобы покрыть свой план расходов и отложить заданную сумму, группе нужно продать на '+fmt(m.needed)+' за цикл. Для равенства с охраной по заработку — на '+fmt(m.goalGross)+'. '+(m.pot<0?'Убыток котла за цикл '+fmt(-m.pot)+'.':'');
 }
+function applyStay(){
+ const p=data[stage], mode=$('stay').value, town=30*(p.period-p.field)/p.period;
+ const items=p.items.slice();
+ if(mode!=='old'){
+   items[0]=town*price.tavern;
+   items[1]=mode==='inn'?town*price.bed:0;
+   items[2]=mode==='lease'?price.lease/(p.shares-1):0;
+ }
+ $('house').value=items.reduce((a,b)=>a+b,0).toFixed(2);
+ $('parts').innerHTML=[mode==='old'?'Еда дома':'Стол в таверне','Постой',mode==='lease'?'Доля найма дома':'Содержание двора','Семья за вычетом её дохода','Переводы','Выпивка и досуг'].map((k,j)=>line(k,fmt(items[j]))).join('');
+ render();
+}
 function pick(i){
  stage=i;const p=data[i];
  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
  $('title').textContent=p.name;$('cycle').textContent=p.period+' суток • '+p.field+' в походе';
  $('owned').textContent=p.owned;$('gross').value=p.gross;$('guard').value=10;
- $('house').value=p.basket.toFixed(2);$('saving').value=p.reserve;$('buy').value=p.goal;
+ $('saving').value=p.reserve;$('buy').value=p.goal;
  $('contract').textContent='Общие затраты '+p.cost+' за цикл. Долей с котлом '+p.shares+'. Удержания 30%.';
- $('parts').innerHTML=['Еда дома','Постой','Содержание двора','Семья за вычетом её дохода','Переводы','Выпивка и досуг'].map((k,j)=>line(k,fmt(p.items[j]))).join('');
- render();
+ applyStay();
 }
 function catalog(i){
  [...$('filters').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i+1));
@@ -82,5 +98,5 @@ for(const [id,g,name,,x] of rows.filter(r=>r[1]===4||r[1]===5))$('buy').add(new 
 buttons('tabs',data.map(p=>p.name),pick);
 buttons('filters',['Всё',...groups],i=>catalog(i-1));
 for(const id of ['gross','guard','house','saving','buy'])$(id).oninput=render;
-$('reset').onclick=()=>pick(stage);pick(1);catalog(-1);
+$('stay').value='inn';$('stay').onchange=applyStay; $('reset').onclick=()=>{$('stay').value='inn';pick(stage)};pick(1);catalog(-1);
 </script></html>

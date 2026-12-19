@@ -38,6 +38,11 @@ const dom=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],ele
 const document={getElementById:id=>dom[id],createElement:element};
 runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document,Option:class {}},{timeout:2000});
 assert.equal(dom.tabs.children.length,4);
+assert.equal(dom.cash.textContent,'71,33 мед.');
+assert(dom.time.textContent.includes('4 × 30'));
+dom.stay.value='lease';dom.stay.onchange();
+assert.equal(dom.cash.textContent,'66,33 мед.');
+dom.stay.value='old';dom.stay.onchange();
 assert.equal(dom.cash.textContent,'96,33 мед.');
 assert(dom.time.textContent.includes('3 × 30'));
 dom.gross.value=1500;dom.gross.oninput();
