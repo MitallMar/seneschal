@@ -1,0 +1,6 @@
+{
+    "FileVersion":3, "Version":1, "VersionName":"1.0",
+    "FriendlyName":"Forest Anna W", "EnabledByDefault":true,
+    "CanContainContent":false,
+    "Modules":[{"Name":"ForestAnna","Type":"Runtime","LoadingPhase":"Default"}]
+}

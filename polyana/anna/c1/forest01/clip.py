@@ -1,0 +1,13 @@
+"""Run a second take in the same disposable PIE world, 30 Hz game time."""
+track=(work.parent/"route.py").read_text(encoding="utf-8-sig")
+track=track.replace("work/'route'","work/'clip'").replace("pitch=-16","pitch=-21")
+track=track.replace("17:['-A','+LeftShift']","23:['-A','+LeftShift']").replace("36:['+SpaceBar']","46:['+SpaceBar']").replace("39:['-SpaceBar']","51:['-SpaceBar']").replace("54:['-W','+D']","72:['-W','+D']").replace("74:['-D','+S']","96:['-D','+S']").replace("97:['-LeftShift']","121:['-LeftShift']").replace("106:['-S']","137:['-S']").replace("range(126)","range(154)")
+track=track.replace('    start=p.get_actor_location()',"""    p.character_movement.stop_movement_immediately()
+    p.set_actor_location_and_rotation(u.Vector(-150,180,119.27),u.Rotator(yaw=64.35),False,True)
+    u.SystemLibrary.execute_console_command(world,'t.OverrideFPS 30',pc)
+    yield from wait(35)
+    start=p.get_actor_location()""")
+track=track.replace('    u.unregister_slate_post_tick_callback(handle)',"""    u.SystemLibrary.execute_console_command(world,'t.OverrideFPS '+str(old),pc)
+    u.unregister_slate_post_tick_callback(handle)""")
+old=u.SystemLibrary.get_console_variable_float_value('t.OverrideFPS')
+exec(track)
