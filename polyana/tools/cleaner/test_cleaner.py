@@ -114,3 +114,32 @@ with tempfile.TemporaryDirectory() as tmp:
     assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == len(good)
     db.close()
     print("Dolya QA OK")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    c.DOLYA_QA = Path(tmp).resolve()
+    route = c.DOLYA_QA / "Route01"
+    runner = route / "runner"
+    repeat = route / "run-0f18b773c60a47acb3cb7e483467218b"
+    for parent in (runner, repeat):
+        parent.mkdir(parents=True)
+        for name in "cases clearance finish oracle probe smoke solver test".split():
+            path = parent / (name + ".mjs")
+            path.touch()
+            c.stamp(path)
+        (parent / "blocked.bin").touch()
+        c.stamp(parent / "blocked.bin")
+    (repeat / "results.json").touch()
+    c.stamp(repeat / "results.json")
+    assert len(c.ROUTE_COPIES) == 19
+    for path in (runner / "results.json", route / "result/repeat.json",
+                 repeat / "extra.mjs", runner / "nested/test.mjs",
+                 route / "run-other/test.mjs", runner / "other.bin"):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+        try:
+            c.stamp(path)
+        except ValueError:
+            continue
+        raise AssertionError(path)
+    print("Route01 OK")

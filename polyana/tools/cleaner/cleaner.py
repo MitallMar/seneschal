@@ -9,6 +9,15 @@ HOME = PROJECT / ".cleaner-local"
 ROOTS = [PROJECT / "outputs", PROJECT / "work", Path("C:/Polyana/_work")]
 DOLYA_QA = Path("C:/Polyana/Dolya/qa")
 RUNS = Path("C:/Polyana/Tools/Bench59/runs")
+ROUTE_RUN = Path("Route01/run-0f18b773c60a47acb3cb7e483467218b")
+ROUTE_COPIES = {
+    parent / filename
+    for parent in (Path("Route01/runner"), ROUTE_RUN)
+    for filename in (
+        "cases.mjs", "clearance.mjs", "finish.mjs", "oracle.mjs",
+        "probe.mjs", "smoke.mjs", "solver.mjs", "test.mjs", "blocked.bin",
+    )
+} | {ROUTE_RUN / "results.json"}
 PROFILES = (
     Path("C:/Polyana/_work/Grove59_1612/profile"),
 )
@@ -50,7 +59,8 @@ def valid(p):
                 "release", "src", "source", "assets", "scripts"
             ) for part in rel.parts)
             or (p.suffix.lower() not in (".png", ".log", ".csv")
-                and rel != Path("Cavern01/pre-overlay-fix.exe"))
+                and rel != Path("Cavern01/pre-overlay-fix.exe")
+                and rel not in ROUTE_COPIES)
         ):
             raise ValueError(f"Выберите отдельный расходный файл QA: {p}")
         allowed.append(DOLYA_QA)
