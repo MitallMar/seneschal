@@ -30,7 +30,8 @@ func setup(world,cam:Camera3D):
 	var cells:=[Vector2i(102,58),Vector2i(100,56),Vector2i(103,60)]
 	if world.field.tunnels:
 		var start:=Vector2i(Vector2(world.field.tracks[0][0].x,world.field.tracks[0][0].z)/2.5)
-		cells=[start,start+Vector2i(-1,-1),start+Vector2i(1,1)]
+		var step:=Vector2i.RIGHT if world.field.passages else Vector2i.ONE
+		cells=[start,start-step,start+step]
 	for i in 3:
 		var actor:Node3D=MODELS[i].instantiate()
 		add_child(actor)

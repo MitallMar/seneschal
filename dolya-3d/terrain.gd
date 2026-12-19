@@ -51,6 +51,9 @@ func build(f:Field):
 			var c:=_point(k+STRIDE+1,t)
 			var d:=_point(k+STRIDE,t)
 			var st:=lake if t==2 else land
+			if t==2 and f.passages:
+				# Encode a single palette per basin, including its shore vertices.
+				lake.set_uv(Vector2(2 if z>140 else int(x>100),0))
 			_quad(st,a,b,c,d,_tint(t,k),_tint(t,k+1),_tint(t,k+STRIDE+1),_tint(t,k+STRIDE))
 			if x==0: _wall(k+STRIDE,k,t,-1)
 			if z==0: _wall(k,k+1,t,-1)
@@ -60,7 +63,7 @@ func build(f:Field):
 			if t!=down: _wall(k+STRIDE+1,k+STRIDE,t,down)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://stone.gdshader")
-	mat.set_shader_parameter("chambers",f.chambers)
+	mat.set_shader_parameter("chambers",f.chambers or f.passages)
 	mat.set_shader_parameter("districts",bank.zones.build(self))
 	base=land.commit_to_arrays()
 	land.clear()
@@ -78,6 +81,10 @@ func build(f:Field):
 	shore.build(knots)
 	if has_node("Lake"): shore.shallows($Lake.material_override)
 	_tracks()
+	if f.passages:
+		var markers=preload("res://spots.gd").new()
+		add_child(markers)
+		markers.build(self)
 
 func _finish(st:SurfaceTool,mat:Material,label:String):
 	var mi:=MeshInstance3D.new()
@@ -104,6 +111,7 @@ func _prepare():
 				if field.tile(x-1,z)!=field.tile(x-1,z-1): dv.x-=1
 				if field.tile(x,z-1)!=field.tile(x-1,z-1): dv.y-=1
 				j+=dv*.205
+			if field.offsets.has(z*STRIDE+x): j=field.offsets[z*STRIDE+x]
 			j=j.clamp(Vector2(-.24,-.24),Vector2(.24,.24))
 			if x==0 or x==N: j.x=0
 			if z==0 or z==N: j.y=0
@@ -154,7 +162,7 @@ func _wall(i:int,j:int,t:int,u:int):
 	if u==3: color=Color("b66e47")
 	if u==4: color=Color("73608b")
 	if u==-1: color=Color("37404b")
-	if field.chambers and t==1 and u in [3,4]:
+	if (field.chambers or field.passages) and t==1 and u in [3,4]:
 		var rim:=Color("ad8762") if u==3 else Color("69788b")
 		var low:=Color("291e20") if u==3 else Color("101624")
 		_quad(land,b,a,d,c,rim,rim,low,low)

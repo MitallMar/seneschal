@@ -15,6 +15,11 @@ void fragment(){
 	float edge = COLOR.r;
 	float glint = smoothstep(1.54,2.,surf+rip);
 	vec3 col = mix(vec3(.009,.10,.155),vec3(.035,.38,.395),edge);
+	if (UV.x>1.5) {
+		col=mix(vec3(.032,.026,.174),vec3(.34,.20,.64),edge);
+	} else if (UV.x>.5) {
+		col=mix(vec3(.174,.044,.008),vec3(.76,.38,.04),edge);
+	}
 	col += vec3(.07,.14,.12)*glint*(.26+edge);
 	col += vec3(.15,.29,.26)*smoothstep(.85,1.,edge+.045*surf);
 	if (show_shore) {

@@ -4,6 +4,15 @@ const N := 200
 const STEP := 2.5
 var tunnels:=false
 var chambers:=false
+var passages:=false
+var plan:Dictionary={}
+var offsets:Dictionary={}
+
+func network_id()->int:
+	if passages: return 3
+	if chambers: return 2
+	return int(tunnels)
+
 var tiles := PackedByteArray()
 var origin: Vector2i
 var seed_value: int
@@ -59,7 +68,12 @@ func read(path: String) -> bool:
 	for t in tiles:
 		counts[t]+=1
 	chambers=path=="res://chambers.json" and d.get("map_id")=="chambers11" and w==N and h==N
-	tunnels=chambers or (path=="res://tunnels.json" and d.get("map_id")=="tunnels10" and w==N and h==N)
+	passages=path=="res://passages.json" and d.get("map_id")=="passages12" and w==N and h==N
+	if passages:
+		plan=d.plan
+		for point in plan.offsets:
+			offsets[int(point[0])]=Vector2(point[1],point[2])
+	tunnels=passages or chambers or (path=="res://tunnels.json" and d.get("map_id")=="tunnels10" and w==N and h==N)
 	if (tunnels or (d.get("map_id")=="4dbb4b8c95a71d69" and w==1440 and h==960)) and d.get("routes") is Array:
 		for r in d.routes:
 			if not r is Dictionary or r.get("target")!="third":

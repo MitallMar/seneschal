@@ -27,7 +27,7 @@ func near_water(cell:Vector2i)->bool:
 
 # Winding is inherited from the real high-to-low boundary of Relief.
 func wall(a:Vector3,b:Vector3,c:Vector3,d:Vector3,water:bool):
-	if field.tunnels and not (field.chambers and water): return
+	if field.tunnels and not ((field.chambers or field.passages) and water): return
 	var center:=(a+b)*.5
 	var mid:=Vector2(center.x,center.z)
 	var cell:=Vector2i(mid/S)
@@ -140,7 +140,7 @@ func _blocked(hull:PackedVector2Array,bounds:Rect2,knots:PackedVector3Array)->bo
 			var tile:=field.tile(x,z)
 			if tile==0 or tile==2: continue
 			var center:=(Vector2(cell)+Vector2(.5,.5))*S
-			if tile==1 and not field.chambers and not reserved.has(cell):
+			if tile==1 and not field.chambers and not field.passages and not reserved.has(cell):
 				if Geometry2D.is_point_in_polygon(center,hull):
 					if reserved.is_empty(): return true
 					if field.tile(x-1,z)!=1 and field.tile(x+1,z)!=1: return true

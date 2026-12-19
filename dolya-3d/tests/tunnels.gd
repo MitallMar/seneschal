@@ -21,7 +21,9 @@ func connectivity():
 		var missed:=0
 		for p in track:
 			c=trail.cell(Vector2(p.x,p.z))
-			if trail.blocked[c.y*600+c.x]: missed+=1
+			if trail.blocked[c.y*600+c.x]:
+				print("Blocked waypoint ",p)
+				missed+=1
 		print("Route ",track.size()," blocked ",missed)
 		check(missed==0,"route")
 
@@ -53,6 +55,44 @@ func long_walk():
 			check(not march.moving() and off==0,"long walk")
 			check(march.squad.any(func(w): return w.pos.distance_to(target)<.6),"arrival")
 
+func passages():
+	var f=scene.world.field
+	check(f.counts==[13178,25830,607,237,148],"passage fixture")
+	var file:=FileAccess.open(out+"/edges.csv",FileAccess.WRITE)
+	var walls:PackedVector2Array=scene.world.barriers
+	for i in range(0,walls.size(),2):
+		file.store_line("%.5f,%.5f,%.5f,%.5f"%[walls[i].x,walls[i].y,walls[i+1].x,walls[i+1].y])
+	file.close()
+	print("Edges ",walls.size()/2," shore rocks ",scene.world.shore.get_child_count())
+	for group in ["air","dens"]:
+		for v in f.plan[group]:
+			var p:=Vector2(v[0]+.5,v[1]+.5)*2.5
+			for i in 32:
+				var c:Vector2i=trail.cell(p+Vector2.RIGHT.rotated(i*TAU/32.)*float(v[2]))
+				check(not trail.blocked[c.y*600+c.x],group+" radius "+str(p))
+	var openings:=0
+	for room in f.plan.mouths.values():
+		check(room.size() in [2,3],"mouth count")
+		for entry in room:
+			var c:Vector2i=trail.cell(Vector2(entry[0]+.5,entry[1]+.5)*2.5)
+			check(not trail.blocked[c.y*600+c.x],"mouth passable "+str(c))
+			openings+=1
+	check(openings==39,"all openings")
+	check(not scene.world.get_node("Sites").visible,"markers hidden")
+
+func check_clearance():
+	var probes:=0
+	for site in scene.world.field.plan.air:
+		var center:=Vector2(site[0]+.5,site[1]+.5)*2.5
+		for i in 65:
+			var p:=center+Vector2.RIGHT.rotated(TAU*i/32.)*(0. if i==64 else (4.5 if i<32 else 9.))
+			var ground:Vector3=trail.floor_at(p)
+			var ray:=PhysicsRayQueryParameters3D.create(ground+Vector3.UP*float(site[3]),ground-Vector3.UP)
+			var hit:Dictionary=scene.get_world_3d().direct_space_state.intersect_ray(ray)
+			check(not hit.is_empty() and ground.distance_to(hit.position)<.03,"vertical clearance")
+			probes+=1
+	print("Vertical clearance probes ",probes)
+
 func run():
 	out=OS.get_cmdline_user_args()[0]
 	scene=load("res://cavern.tscn").instantiate()
@@ -62,6 +102,7 @@ func run():
 	march=party.march
 	check(scene.world.field.tunnels and not scene.trial,"tunnels")
 	connectivity()
+	if scene.world.field.passages: passages()
 	if scene.world.field.chambers:
 		check(scene.world.field.counts==[13041,25620,722,468,149],"landmarks")
 		print("Shore rocks ",scene.world.shore.get_child_count())
@@ -71,6 +112,10 @@ func run():
 		quit(int(failures>0))
 		return
 	await snap("map")
+	if scene.world.field.passages:
+		await key(KEY_L)
+		await snap("sites")
+		await key(KEY_L)
 	await key(KEY_Z)
 	check(scene.legend.visible,"zone view")
 	await snap("zones")
@@ -81,11 +126,16 @@ func run():
 	await key(KEY_TAB)
 	check(scene.trial,"walk mode")
 	await snap("crew")
-	if scene.world.field.chambers:
+	if scene.world.field.passages:
+		check(not scene.world.get_node("Sites").visible,"hidden in play")
+		check_clearance()
+	if scene.world.field.chambers or scene.world.field.passages:
 		await key(KEY_G)
 		await snap("cape")
 		await key(KEY_G)
-	await walk_to(march.squad[0].pos+Vector2(5,-1))
+	var start:Vector2=march.squad[0].pos
+	var dest:Vector2=start+(Vector2(8,3) if scene.world.field.passages else Vector2(5,-1))
+	await walk_to(dest)
 	await finish()
 	check(terrain_errors==0 and collisions==0,"party positions")
 	var pos:Vector2=march.squad[0].pos
@@ -100,14 +150,14 @@ func run():
 	await key(KEY_TAB)
 	await key(KEY_M)
 	check(scene.party==party and scene.world.field.tunnels,"restore")
-	if scene.world.field.chambers:
+	var first:int=scene.world.field.network_id()
+	for step in range(1,4):
 		await key(KEY_N)
-		check(scene.world.field.tunnels and not scene.world.field.chambers,"10a")
-		await key(KEY_N)
-		check(scene.party==party and scene.world.field.chambers,"11")
+		check(scene.world.field.network_id()==posmod(first-1-step,3)+1,"switch network")
+	check(scene.party==party,"restore from network")
 	await key(KEY_TAB)
 	check(pos==march.squad[0].pos,"party retained")
-	await walk_to(pos+Vector2(-5,1))
+	await walk_to(start if scene.world.field.passages else pos+Vector2(-5,1))
 	await finish()
 	print("Walk samples ",samples," terrain errors ",terrain_errors," collisions ",collisions)
 	check(terrain_errors==0 and collisions==0,"restored party")

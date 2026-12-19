@@ -50,6 +50,15 @@ func _exit_tree():
 func _id(c:Vector2i)->int:
 	return c.y*Trail.N+c.x
 
+func _reserved(p:Vector2)->bool:
+	if not game.world.field.passages: return false
+	if game.world.shore.reserved.has(Vector2i(p/2.5)): return true
+	for key in ["dens","air"]:
+		for v in game.world.field.plan[key]:
+			var center:=Vector2(v[0]+.5,v[1]+.5)*2.5
+			if p.distance_to(center)<float(v[2])+1.: return true
+	return false
+
 func _place(target:Vector2,kind:int,spacing:float):
 	var best:=INF
 	var p:=Vector2.INF
@@ -59,7 +68,7 @@ func _place(target:Vector2,kind:int,spacing:float):
 			if c.x<3 or c.y<3 or c.x>=597 or c.y>=597: continue
 			var q:=Trail.point(c)
 			var d:=target.distance_squared_to(q)
-			if d>=best or trail.blocked[_id(c)]: continue
+			if d>=best or trail.blocked[_id(c)] or _reserved(q): continue
 			var free:=true
 			for i in [1,-1,600,-600,599,-599,601,-601]:
 				if trail.blocked[_id(c)+i]: free=false

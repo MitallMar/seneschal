@@ -36,7 +36,7 @@ func idx(k:int)->int:
 	return 2*(k%201)+2*W*floori(float(k)/201.)
 
 func prepare(world,base:Array):
-	slide=world.field.chambers
+	slide=world.field.chambers or world.field.passages
 	seed_value=world.field.seed_value
 	origin=Vector2(world.field.origin)*2.5
 	shape.seed=seed_value
