@@ -29,7 +29,9 @@ function normalize(n){
     angle:(n.angle+180)%360,line:[...n.line].reverse().map(v=>v.map((a,j)=>a-n.line.at(-1)[j])),reverse:false}
 }
 function issue(s,who,paper,extra={}){
-  const code='charts-'+who+'-'+(s.counts[who]=(s.counts[who]||0)+1)
+  const counter=s.writing||s
+  const prefix=s.writing?'charts-party-'+s.patrolSerial+'-':'charts-'
+  const code=prefix+who+'-'+(counter.counts[who]=(counter.counts[who]||0)+1)
   const n=copy({at:s.t,trip:s.trip,kind:'road',source:who,root:code,ink:s.ink,...paper,...extra,id:code})
   if(s.sheets[who])s.sheets[who].push(n)
   return n
@@ -38,16 +40,29 @@ function receive(s,n,via){
   if(s.book.some(x=>x.id===n.id))return
   const row=copy({...n,received:s.t,via,edition:s.trip})
   s.book.push(row)
-  if(n.kind==='road'&&s.picks[n.k]&&s.picks[n.k].mode==='auto')delete s.picks[n.k]
+  if(n.kind!=='road')return
+  const prior=s.picks[n.k]
+  if(prior?.mode==='auto')delete s.picks[n.k]
+  // A new obstruction invalidates a standing choice on receipt, never when
+  // a disconnected scout writes it. Keep the original opinion in history.
+  if(n.state==='blocked'&&(!n.foreign||n.origin==='contract')&&
+    !s.book.some(m=>m.kind==='road'&&m.k===n.k&&m.at>n.at&&!m.foreign&&m.state==='open')&&
+    !s.decisions.some(d=>d.mode==='stop'&&d.root===n.root&&d.k===n.k)){
+    const hold={k:n.k,mode:'stop',id:n.id,root:n.root,trip:s.trip,t:s.t}
+    s.picks[n.k]=hold;s.decisions.push(copy(hold))
+  }else if(n.state==='open'&&!n.foreign&&prior?.mode==='stop'&&n.at>s.book.find(r=>r.id===prior.id).at){
+    delete s.picks[n.k]
+  }
 }
 function documentPlace(s,pos,ids,deliver=true){
-  const p=terrain(s.map).places[pos]
+  const p=observedPlace(s,pos)
   for(const i of ids){
     const who=person(s,i)[0]
     if(i===2&&s.conditions.ward&&!p.stable)continue
-    if(s.sheets[who].some(n=>n.trip===s.trip&&n.kind==='place'&&n.mark===p.mark))continue
-    const n=issue(s,who,{kind:'place',mark:p.mark,to:p.name,stable:p.stable,
-      reason:i===2&&s.conditions.ward?'Здесь оберег успокоился. Узнала знак.':'Осмотр метки на стене'})
+    if(s.sheets[who].some(n=>n.trip===s.trip&&n.kind==='place'&&n.mark===p.mark&&
+      (!deliver||s.book.some(m=>m.id===n.id))))continue
+    const n=issue(s,who,{kind:'place',mark:p.mark,to:p.name,stable:p.stable,gate:p.gate,
+      reason:p.gate?'Спуск '+p.gate.number+'. От скобы до первой ступени '+p.gate.offset+' м.':i===2&&s.conditions.ward?'Здесь оберег успокоился. Узнала знак.':'Осмотр метки на стене'})
     if(deliver)receive(s,n,'Сверка на месте')
   }
 }
@@ -66,11 +81,13 @@ function writeRoad(s,i,eye,root,fault,deliver=true){
   let n=copy(eye)
   const previous=s.sheets[skill.name].filter(q=>q.kind==='place')
   const seen=previous.find(q=>q.mark===n.mark)
-  const confused=previous.find(q=>q.mark!==n.mark&&q.mark!==n.startMark)
+  const confused=[...previous].reverse().find(q=>q.mark!==n.mark&&q.mark!==n.startMark)
   if(n.state==='open'){
     if(forced==='merge'||(!forced&&confused&&sample('mix')>(.86+memory/620)))n.to=confused?.to||n.from
     if(forced==='duplicate'||(!forced&&seen&&sample('twice')>(.88+cart/720)))n.to=n.to+' · дальний'
-    if(forced==='loop')n.to=previous[0]?.to||n.from
+    if(forced==='loop'){n.to=previous[0]?.to||n.from;notes.push('похож на знак начала пути')}
+    if(forced==='merge')notes.push('узнал похожий свод')
+    if(forced==='duplicate')notes.push('принял этот зал за новый')
     if(forced==='position')n.from=previous.find(q=>q.mark!==n.startMark)?.to||'Малая полка'
     if(forced==='lost'){bearing=145;n.from='Неизвестный уступ';n.to='Незнакомый зал'}
     if(!forced&&sample('mark')>(.55+notice/155))n.mark=null
@@ -86,7 +103,7 @@ function writeRoad(s,i,eye,root,fault,deliver=true){
   return record
 }
 function perceive(s,eye,ids,deliver=true,fault='none'){
-  const root='charts-pass-'+s.trip+'-'+(++s.pass)
+  const root=s.writing?'charts-patrol-'+s.patrolSerial+'-'+(++s.writing.pass):'charts-pass-'+s.trip+'-'+(++s.pass)
   const result=[]
   for(const i of ids){
     const n=writeRoad(s,i,eye,root,fault,deliver)
@@ -94,6 +111,7 @@ function perceive(s,eye,ids,deliver=true,fault='none'){
   }
   return result
 }
+function fadedInBook(s){return s.book.filter(n=>s.faded[n.id]).length}
 function usable(s){return s.book.filter(n=>!s.faded[n.id])}
 function anchors(records){
   const byMark={}
@@ -109,6 +127,10 @@ function anomalies(n,refs){
 }
 function signs(a,b,cart){
   const conflict=[]
+  const end=a.claim==='deadend'?a:b.claim==='deadend'?b:null
+  const other=end===a?b:a
+  if(end&&end.startMark===other.startMark&&other.at>end.at&&other.metres>end.metres&&other.state!=='blocked')
+    conflict.push('Прошли дальше отметки «тупик»')
   if(a.state!==b.state&&a.state!=='bend'&&b.state!=='bend')
     conflict.push((a.trip!==b.trip&&Math.abs(a.at-b.at)>=DAY)?'Возможна перемена между выходами':'Разные показания о проходе')
   if(a.state!=='open'||b.state!=='open')return conflict
@@ -137,9 +159,19 @@ function collate(s,records=usable(s),cart=s.cart){
     const best=[...list].sort((a,b)=>score(b)-score(a)||b.at-a.at)[0]
     const chosen=list.find(n=>n.id===decision.id)||best
     const reasons=new Set(list.flatMap(n=>[...anomalies(n,refs),...signs(chosen,n,cart)]))
+    const sourcesWithOpening=list.filter(n=>n.state==='open')
+    const visibleMark=chosen.mark&&refs[chosen.mark]
+    if(visibleMark&&chosen.to!==visibleMark&&Object.values(refs).includes(chosen.to))
+      reasons.add('Одинаковое имя у разных знаков')
+    if(sourcesWithOpening.some(n=>n.to!==chosen.to&&n.mark&&n.mark===chosen.mark))reasons.add('Один знак нанесён дважды')
+    if(list.some(n=>n.to&&n.to===records.find(q=>q.kind==='place')?.to&&n.mark!==records.find(q=>q.kind==='place')?.mark))reasons.add('Знак не замыкает путь к стоянке')
     const roots=new Set(list.map(n=>n.root))
-    const disputed=decision.mode==='doubt'||(decision.mode==='auto'&&reasons.size>0)
-    rows[k]={k,list,chosen,decision,reasons:[...reasons],disputed,independent:roots.size,
+    const actual=list.filter(n=>(!n.foreign||n.origin==='contract')&&n.state!=='bend'&&!n.original)
+      .sort((a,b)=>b.at-a.at)[0]
+    const stop=actual?.state==='blocked'?actual:null
+    if(stop&&chosen.state==='open')reasons.add('Последний прямой осмотр обнаружил завал')
+    const disputed=decision.mode==='doubt'||(!!stop&&chosen.state==='open')||(decision.mode==='auto'&&reasons.size>0)
+    rows[k]={k,list,chosen,decision,stop,reasons:[...reasons],disputed,independent:roots.size,
       age:condition(chosen,s.t,s.tier),repeated:list.filter(n=>n.foreign).length-new Set(list.filter(n=>n.foreign).map(n=>n.root)).size}
   }
   return rows
@@ -153,8 +185,16 @@ function decide(s,k,mode,id){
     if(mode==='expert'){
       moveTime(s,600,6)
       const candidates=row.list.filter(x=>x.state===n.state&&Math.abs(x.at-n.at)<DAY)
+      // Compare all measurements within a pass, but allow a single vote
+      // for that pass, including its commercial copies and corrections.
+      const roots=new Map()
+      for(const x of candidates){
+        if(!roots.has(x.root))roots.set(x.root,[])
+        roots.get(x.root).push(x)
+      }
+      const distance=(x,y)=>Math.min(60,delta(y.angle,x.angle))+Math.min(60,Math.abs(y.metres-x.metres))
       const cost=x=>anomalies(x,refs).length*200+(100-(x.quality||40))+
-        candidates.reduce((r,y)=>r+Math.min(60,delta(y.angle,x.angle))+Math.min(60,Math.abs(y.metres-x.metres)),0)/candidates.length
+        [...roots.values()].reduce((r,group)=>r+group.reduce((sum,y)=>sum+distance(x,y),0)/group.length,0)/roots.size
       n=candidates.sort((a,b)=>cost(a)-cost(b))[0]||n
     }
     const fixed={...n,from:refs[n.startMark]||n.from,to:refs[n.mark]||n.to,
@@ -169,13 +209,18 @@ function decide(s,k,mode,id){
   noteEvent(s,ROUTES[k]+' · '+({auto:'свести заново',doubt:'оставлено сомнение',trust:'принят лист '+n.source,expert:'завершена сверка',correct:'подпись сверена'})[mode])
 }
 function archive(s){
-  const snap=copy({trip:s.trip,at:s.t,picks:s.picks,decisions:s.decisions,ids:usable(s).map(n=>n.id),cart:s.cart})
+  // Both journals are append-only. A prefix is the exact historical slice,
+  // even when an older observation reaches the book in a later expedition.
+  const snap=copy({trip:s.trip,at:s.t,guide:person(s,0)[0],picks:s.picks,
+    decisionCount:s.decisions.length,until:s.book.length,count:usable(s).length,cart:s.cart})
   s.versions.push(snap)
 }
 function edition(s,index){
   const v=need(s.versions[index])
-  const records=s.book.filter(n=>v.ids.includes(n.id)&&!s.faded[n.id])
-  return {at:v.at,trip:v.trip,records,decisions:v.decisions,rows:collate({...s,t:v.at,picks:v.picks},records,v.cart)}
+  const before=v.ids?s.book.filter(n=>v.ids.includes(n.id)):s.book.slice(0,v.until)
+  const records=before.filter(n=>!s.faded[n.id])
+  const decisions=v.decisions||s.decisions.slice(0,v.decisionCount)
+  return {at:v.at,trip:v.trip,records,decisions,rows:collate({...s,t:v.at,picks:v.picks},records,v.cart)}
 }
 function restoreEdition(s,index){
   const version=need(s.versions[index])

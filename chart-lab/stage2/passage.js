@@ -1,6 +1,7 @@
 const POLICIES={own:'Только свой проводник',crew:'Переданные листы',market:'Включая купленные'}
 function gate(s,row,policy){
   const n=row.chosen
+  if(row.stop)return 'Последний доклад о завале'
   if(row.disputed)return 'Нужно решение по спору'
   if(!row.age.fresh)return 'Нужна свежая проверка'
   if(n.state!=='open'||!n.to)return 'Нет сквозного замера'
@@ -36,6 +37,7 @@ function routes(s,policy=s.policy){
 }
 function startRoute(s,id){
   free(s)
+  need(!s.lost)
   const target=need(routes(s).find(q=>q.id===id&&!q.reason),'Нет допуска по этим листам')
   need(s.coins>=target.cost)
   s.run={id:'charts-run-'+(s.receipts.length+1),target,index:0,paused:null,started:s.t,cash:s.coins}
@@ -60,15 +62,23 @@ function advance(s){
       noteEvent(s,'Схема расходится с устьем. Нужна повторная привязка.')
       return
     }
+    if(step.k==='inner'&&(s.cargo>=24000||s.wounded)&&r.helped!==r.index){
+      r.paused='carry';break
+    }
     const eye=walk(s,step.k,true)
     s.exposures++
     receipt(s,r,'step',ROUTES[step.k]+' · '+eye.reason,t,cash)
     r.index++
-    if(eye.state==='blocked'||eye.to!==step.to){r.paused=eye.state==='blocked'?'blocked':'wrong';break}
-    if(Math.abs(step.metres-eye.metres)>eye.metres*.20){r.paused='distance';break}
-    if(step.k==='inner'&&(s.cargo>=24000||s.wounded)){
-      r.paused='carry';break
+    if(eye.state==='blocked'||eye.to!==step.to){
+      r.paused=eye.state==='blocked'?'blocked':'wrong'
+      if(s.picks[step.k]?.mode!=='stop'){
+        s.picks[step.k]={mode:'doubt',k:step.k,id:null,t:s.t,trip:s.trip}
+        s.decisions.push(copy(s.picks[step.k]))
+      }
+      break
     }
+    if(Math.abs(step.metres-eye.metres)>eye.metres*.20){r.paused='distance';break}
+
   }
   if(r.paused){
     noteEvent(s,'Переход прерван · '+PAUSES[r.paused])
@@ -90,6 +100,7 @@ function resume(s,choice){
     need(s.coins>=(r.target.line.length-r.index)*2+(!drop?3:0))
     moveTime(s,drop?(s.wounded?200:50):260,drop?0:3)
     if(drop)s.cargo=0
+    r.helped=r.index
     receipt(s,r,'help',drop?'Груз оставлен. Учтён вынос раненого.':'Наняты носильщики.',t,cash)
   }else need(r.paused==='distance'&&choice==='accept')
   r.paused=null

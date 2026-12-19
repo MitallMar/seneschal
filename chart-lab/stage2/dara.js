@@ -8,7 +8,7 @@ const SEARCH_PATHS={
 }
 function startDara(event=REQUEST,window=25200){
   const e=copy(event),t=e.delivered_at_s
-  need(e.kind==='help_request'&&Number.isInteger(t)&&Number.isInteger(window)&&window>0&&e.observed_at_s<=t)
+  need(e.kind==='help_request'&&e.event_id&&e.last_known_place&&e.delivered_at_place&&Number.isInteger(t)&&Number.isInteger(window)&&window>0&&Number.isInteger(e.observed_at_s)&&e.observed_at_s<=t&&Number.isInteger(e.due_at_s))
   const log=(source,at,received,reason,k,confidence)=>({source,at,received,reason,k,confidence})
   return {event:e,now:t,deadline:t+window,choice:null,resolution:null,location:e.delivered_at_place,teamFound:false,checked:[],blocked:[],away:null,records:[
     log('Свой лист',t-2*YEAR,t-2*YEAR,'Коротко под аркой до зарубки. Листу два года.','short','Старая дорога'),
@@ -75,7 +75,7 @@ function daraStep(s,cmd,k){
     d.blocked.push(k)
     return
   }
-  const mistake=k==='oral'&&!p.checked&&!d.teamFound
+  const mistake=k==='oral'&&!p.checked
   d.now+=p.seconds+(mistake?3600:0)
   if(mistake)daraAppend(d,k,'Перепутали арки. Час на поиск зарубки.',d.now-p.seconds)
   if(!p.checked)d.checked.push(k)

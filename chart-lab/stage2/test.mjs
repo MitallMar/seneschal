@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {lab as L} from './lib.mjs'
 const {publicView:v,command:doIt,newLab:create,serialize,reopen}=L
 const run=(s,...steps)=>steps.reduce((a,x)=>doIt(a,...x),s)
@@ -88,8 +89,11 @@ test('historical snapshots and damaged ink',()=>{
   const restored=doIt(after,'restore',0)
   assert.equal(v(restored).rows.west.chosen.state,'open')
   assert.equal(v(restored).records.length,v(after).records.length)
-  const faded=doIt(s,'depart',30,'coal')
-  const fixed=doIt(s,'depart',30,'spell')
+  const raw=run(create({scenario:'blank'}),['walk','inner'],['walk','inner'])
+  const faded=doIt(raw,'depart',30,'coal')
+  const fixed=doIt(raw,'depart',30,'spell')
+  const later=doIt(fixed,'depart',365,'coal')
+  assert.equal(v(later,{version:0}).records.length,v(fixed,{version:0}).records.length)
   assert.ok(v(faded).faded>v(fixed).faded)
   for(const tier of Object.keys(L.TIERS)){
     const aged=create({scenario:'old',tier})
@@ -148,7 +152,10 @@ test('accelerated, policies, cargo, interruptions and no double debit',()=>{
   back=run(back,['policy','crew'],['load',32000,true],['start','neck.inner'])
   assert.equal(v(back).run.paused,'carry')
   const helped=doIt(clone(back),'resume','assist')
-  assert.equal(v(helped).coins,v(back).coins-3)
+  assert.equal(v(helped).coins,v(back).coins-5)
+  assert.equal(v(back).receipts.length,1)
+  assert.equal(v(helped).receipts[1].coins,3)
+  assert.throws(()=>doIt(clone(helped),'resume','assist'))
   assert.equal(v(helped).receipts.length,3)
 })
 test('Dara: agreed absolute times, open and late windows, choices',()=>{
@@ -174,4 +181,151 @@ test('years: common seeds, turnover, options',()=>{
   assert.ok(paid.metrics.trades&&heirs.metrics.inherited)
   assert.equal(paid.metrics.payments,paid.metrics.revenue)
   assert.ok(paid.story.length>3)
+})
+
+test('receipt supersedes an old instruction exactly once',()=>{
+  let s=create({scenario:'default'})
+  const old=v(s).rows.west.chosen.id
+  s=run(s,['decide','west','trust',old],['send','turn','west',true,false])
+  const open=q=>v(q).routes.some(p=>p.id==='west'&&!p.reason)
+  assert.ok(open(s))
+  s=doIt(clone(s),'team','return')
+  assert.equal(v(s).rows.west.chosen.state,'blocked')
+  assert.equal(v(s).decisions.filter(n=>n.mode==='stop').length,1)
+  assert.ok(!open(s))
+  assert.ok(!open(doIt(s,'decide','west','trust',old)))
+  assert.ok(!open(doIt(s,'restore',0)))
+})
+test('real quotes vs signed scouts and a complete non-mining round trip',()=>{
+  const {examples,withoutOre:o}=L.tradeTrials()
+  assert.equal(o.minerals,0);assert.equal(o.net,29);assert.equal(o.again,0)
+  assert.ok(examples[1].seconds<examples[0].seconds&&examples[1].coins>examples[0].coins)
+  assert.ok(examples[5].groupRisk&&!examples[4].groupRisk)
+  const rows=L.inkTrials()
+  assert.ok(rows.every(t=>t.media[0].saved<=t.media[1].saved&&t.media[1].saved<=t.media[2].saved))
+  assert.equal(rows[3].dated[2].roads,0)
+  assert.ok(rows[3].dated[2].patterns)
+})
+
+test('silent return, departure, damage and an unrelated observation reveal no counts',()=>{
+  const journey=world=>run(create({world}),['send','evacuation','east',true,false],['team','silent'])
+  let [a,b]=['A','B'].map(journey)
+  assert.notEqual(a.sheets.Тихон.length,b.sheets.Тихон.length)
+  eq(v(a),v(b))
+  eq(v(doIt(a,'guide','death')),v(doIt(b,'guide','death')))
+  for(const step of [['walk','neck'],['walk','inner'],['depart',365,'coal']]){
+    a=doIt(clone(a),...step);b=doIt(clone(b),...step);eq(v(a),v(b))
+  }
+})
+test('unpublished originals, buyer turnover and repeated sale of the same secret',()=>{
+  const paper={id:31,owner:3}
+  const offers={mine:paper}
+  L.withdrawOffer(offers,'mine',12,paper)
+  assert.deepEqual(offers.mine,paper)
+  L.withdrawOffer(offers,'mine',3,paper)
+  assert.equal(offers.mine,undefined)
+  let a=doIt(create(),'walk','east')
+  const quote=(state,kind)=>v(state).quotes.filter(q=>q.n.kind===kind&&['ore','east'].includes(q.n.k)).at(-1)
+  a=doIt(a,'sell',quote(a,'ore').n.id,'Обоз')
+  a=doIt(a,'sell',quote(a,'road').n.id,'Обоз')
+  a=run(a,['walk','east'],['walk','east'])
+  for(const kind of ['ore','road']){
+    assert.ok(quote(a,kind).duplicate)
+    assert.throws(()=>doIt(a,'sell',quote(a,kind).n.id,'Обоз'))
+  }
+})
+test('fixed expedition snapshot and separately observed landing',()=>{
+  const s=create({scenario:'exercise',world:'A',fault:'miss'})
+  assert.equal(L.observe(s,'west',s.pos).state,'open')
+  for(const tier of Object.keys(L.TIERS)){
+    const a=create({scenario:'campaign',tier})
+    const first=v(a,{version:0}).records.find(n=>n.gate)
+    const next=v(a).records.find(n=>n.gate&&n.trip===2)
+    assert.equal(first.gate.number,next.gate.number)
+    assert.equal(first.gate.offset,0)
+    if(tier==='top')assert.equal(next.gate.offset,0)
+    else assert.ok(next.gate.offset>=5&&next.gate.offset<=15)
+  }
+})
+
+test('false dead end, partial disproof, automatic gate and explicit resolution',()=>{
+  let s=clone(create({world:'B',scenario:'dead'}))
+  const old=v(s).rows.west.chosen
+  assert.ok(old.claim==='deadend'&&old.metres===29&&!old.to&&!old.mark)
+  assert.equal(v(s).routes.some(r=>r.id==='west'),false)
+  s=run(s,['send','turn','west',false,false],['team','return'])
+  let row=v(s).rows.west
+  assert.equal(row.chosen.state,'bend')
+  assert.ok(row.reasons.some(r=>r.includes('тупик')))
+  assert.equal(v(s).routes.some(r=>r.id==='west'),false)
+  s=run(clone(s),['send','mark','west',false,false],['team','return'])
+  row=v(s).rows.west
+  assert.equal(row.chosen.state,'open')
+  assert.equal(v(s).routes.find(r=>r.id==='west').reason,'Нужно решение по спору')
+  s=doIt(s,'decide','west','trust',row.chosen.id)
+  assert.ok(v(s).routes.some(r=>r.id==='west'&&!r.reason))
+  assert.deepEqual(v(s).records.find(n=>n.id===old.id),old)
+})
+test('selected alternate entrance and the receipt for a single item in barter',()=>{
+  let s=create()
+  assert.throws(()=>doIt(s,'send','bypass','west',true,false,'normal','inner'))
+  assert.throws(()=>doIt(s,'send','bypass','west',true,false,'normal','west'))
+  s=run(s,['send','bypass','west',true,false,'normal','east'],['team','return'])
+  assert.ok(v(s).rows.east&&v(s).secrecy.secret)
+  const sheet=v(s).rows.east.chosen
+  const sold=doIt(s,'sell',sheet.id,'Гильдия',true)
+  const q=v(sold)
+  assert.ok(q.secrecy.secret&&!q.sales[0].sent.secret)
+  assert.equal(q.sales.length,1);assert.equal(q.sales[0].sent.k,'east')
+  assert.ok(q.bought.some(b=>b.id==='scribe'&&b.paid===0))
+  assert.equal(q.coins,v(s).coins)
+})
+
+test('value of information on a stable upper road and disclosure to multiple clients',()=>{
+  const {upper:[scout,buy],options}=L.tradeTrials()
+  assert.ok(buy.arrived&&scout.arrived&&buy.coins<scout.coins&&buy.seconds<scout.seconds)
+  assert.ok(options[0].saleOption<options[0].privateOption)
+  assert.ok(options.at(-1).saleOption>options.at(-1).privateOption)
+  assert.equal(options.at(-1).price,options.reduce((sum,n)=>sum+n.received,0))
+})
+test('unshared and subsequently issued originals survive packing and historic delivery',()=>{
+  let x=run(create(),['send','mark','east',false,false],['team','silent'],['walk','neck'],['walk','inner'],['depart',30,'spell'])
+  const old=v(x,{version:0}).records
+  eq(x,clone(x))
+  x=doIt(clone(x),'guide','share')
+  eq(old,v(clone(x),{version:0}).records)
+  const copy=v(x).records.find(n=>n.kind==='road'&&n.k==='east')
+  assert.ok(copy.trip===1&&copy.edition===2&&copy.at<copy.received)
+  const bad=JSON.parse(serialize(x))
+  bad.sheets.Рута[0]=1e7
+  assert.throws(()=>reopen(JSON.stringify(bad)))
+})
+
+test('three marked sections on Cavern14 floor, no navigation graph',()=>{
+  const base=JSON.parse(readFileSync(new URL('../../dolya-3d/confluence.json',import.meta.url)))
+  assert.equal(base.config.Seed,3417)
+  assert.equal(base.step_m,2.5)
+  assert.equal(base.order,'east,south')
+  const floor=[]
+  for(let i=0;i<base.tiles.length;i+=2)
+    for(let n=0;n<base.tiles[i];n++)floor.push(base.tiles[i+1])
+  assert.equal(floor.length,base.width*base.height)
+  let edges=0,samples=0
+  for(const name of Object.keys(L.MAPS)){
+    const nodes=[base.plan.air[name==='azure'?1:3].slice(0,2)]
+    for(const edge of Object.values(L.terrain(name).edges)){
+      edges++
+      const line=edge.line.map(p=>p.map((m,i)=>nodes[edge.a][i]+m/base.step_m))
+      if(nodes[edge.b])assert.deepEqual(nodes[edge.b],line.at(-1))
+      nodes[edge.b]=line.at(-1)
+      for(let i=1;i<line.length;i++)for(let j=0;j<=100;j++){
+        const [x,y]=line[i].map((x,k)=>Math.round(line[i-1][k]+(x-line[i-1][k])*j/100))
+        assert.equal(floor[y*base.width+x],1,name+' '+edge.k+' '+x+','+y)
+        samples++
+      }
+    }
+    assert.equal(nodes.length,5)
+  }
+  assert.equal(edges,17)
+  console.log('Cavern14 dry-floor samples',samples)
 })

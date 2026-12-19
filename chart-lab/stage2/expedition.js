@@ -16,7 +16,7 @@ function setup(options={}){
     schema:'charts/2',map,seed,tier,epoch,t:BASE,trip:1,pos:0,coins:140,pass:0,cart:72,ink:'ink',
     hidden:{variant:world},replaced:false,conditions:{dark:false,rush:false,tired:false,poison:false,fight:false,ward:true},
     fault:'none',sheets:Object.fromEntries([...ROLES.map(r=>r[0]),'Яра'].map(name=>[name,[]])),
-    counts:{},book:[],picks:{},decisions:[],versions:[],faded:{},events:[],away:null,
+    counts:{},book:[],picks:{},decisions:[],versions:[],faded:{},coatings:{},events:[],away:null,
     lost:false,marker:null,retreat:[],losses:[],sales:[],orders:[],bought:[],trust:50,
     exposures:0,policy:'crew',cargo:0,wounded:false,run:null,receipts:[],dara:null
   }
@@ -45,12 +45,12 @@ function walk(s,k,automatic=false){
   need(!s.lost,'Сначала найдите свою метку')
   const e=need(terrain(s.map).edges[k])
   const eye=observe(s,k,s.pos)
-  const seconds=Math.ceil(eye.metres*(s.conditions.rush?.78:1)*(1+s.cargo/100000+(s.wounded?.45:0)))
+  const seconds=Math.ceil((eye.state==='blocked'?2:1)*eye.metres*(s.conditions.rush?.78:1)*(1+s.cargo/100000+(s.wounded?.45:0)))
   const charge=automatic?2:1
   moveTime(s,seconds,charge)
-  const fault=s.fault
+  const fault=automatic?'none':s.fault
   perceive(s,eye,CREW,true,fault)
-  s.fault='none'
+  if(!automatic)s.fault='none'
   if(eye.state==='open'){
     s.pos=other(e,s.pos)
     if(s.retreat.at(-1)===k)s.retreat.pop()
@@ -95,24 +95,25 @@ function depart(s,days,medium){
   need([1,30,365,3650].includes(days)&&INKS[medium])
   need(s.pos===0,'Для следующего выхода вернитесь к старту')
   moveTime(s,0,INKS[medium][1]);archive(s)
-  const before=Object.keys(s.faded).length
+  const before=fadedInBook(s)
   const severity={top:.02,middle:.16,deep:.46,limit:.82}[s.tier]
   for(const n of [...s.book,...Object.values(s.sheets).flat()]){
-    if(s.faded[n.id]||n.foreign||n.ink==='spell')continue
+    if(s.faded[n.id]||n.foreign||s.coatings[n.id]==='spell'||s.coatings[n.id]===s.trip)continue
+    s.coatings[n.id]=medium==='spell'?'spell':s.trip
     const cover=medium==='spell'?0:medium==='ink'?.12:1
     if(roll(s.seed,n.id,s.trip,'paper')<severity*cover)s.faded[n.id]=s.t
   }
   for(const [k,d] of Object.entries(s.picks))if(d.id&&s.faded[d.id])delete s.picks[k]
   moveTime(s,days*DAY);s.trip++;s.epoch++;s.ink=medium;s.retreat=[]
   documentPlace(s,0,CREW)
-  noteEvent(s,'Следующий выход через '+days+' дн. Утрачено записей при подъёме · '+(Object.keys(s.faded).length-before))
+  noteEvent(s,'Следующий выход через '+days+' дн. Утрачено записей при подъёме · '+(fadedInBook(s)-before))
 }
 function taskCost(s,job,pair){
   const rate=JOBS[job][1]
   return {seconds:rate+(s.replaced?40:0)+(pair?50:0),coins:pair?5:3,
     risk:Math.round(clamp(.23+(s.conditions.dark?.12:0)+(s.conditions.tired?.08:0)-(pair?.16:0))*100)}
 }
-function sendTeam(s,job,k,pair,radio,problem='normal'){
+function sendTeam(s,job,k,pair,radio,problem='normal',alternative=''){
   free(s)
   need(!s.lost&&JOBS[job]&&['normal','late','missing','risk'].includes(problem))
   const g=terrain(s.map)
@@ -125,6 +126,9 @@ function sendTeam(s,job,k,pair,radio,problem='normal'){
   const eventRoll=roll(s.seed,s.trip,job,k,start,'delay')
   const result=problem==='risk'?eventRoll<cost.risk/200?'missing':eventRoll<cost.risk/100?'late':'normal':problem
   const team=ids.map(i=>person(s,i)[0])
+  // Private note counts must not show up in the next public ids.
+  s.patrolSerial=(s.patrolSerial||0)+1
+  s.writing={pass:0,counts:{}}
   const previous=team.map(w=>s.sheets[w].length)
   const eye=observe(s,k,s.pos,['turn','hazard','bypass'].includes(job))
   const eyes=[eye]
@@ -132,9 +136,15 @@ function sendTeam(s,job,k,pair,radio,problem='normal'){
   write()
   const extra=(kind,reason,data={})=>fact(s,team.at(-1),kind,k,reason,data,false)
   if(job==='bypass'){
-    const alt=options.find(q=>q.k!==k&&other(q,s.pos)===other(g.edges[k],s.pos))
-    if(alt){eyes.push(observe(s,alt.k,s.pos));write()}
-    else extra('trace','У второй стены не увидели другого устья к той же метке.')
+    // Select a visible entrance. Its distant endpoint cannot guide the order.
+    const optionsHere=options.filter(q=>q.k!==k)
+    const alt=alternative?need(optionsHere.find(q=>q.k===alternative)):optionsHere.at(-1)
+    if(alt){
+      const otherEye=observe(s,alt.k,s.pos);eyes.push(otherEye);write()
+      if(otherEye.state==='open')arrival(s,otherEye,ids,false)
+      extra('trace',otherEye.state==='open'?
+        'Второе устье вывело к знаку «'+otherEye.mark+'». Сверьте его с целью.':'Во втором устье путь преграждают плиты.')
+    }else extra('trace','Другого устья у этой метки не видно.')
   }
   if(eye.state==='open')arrival(s,eye,ids,false)
   if(job==='branch'&&eye.state==='open'){
@@ -156,6 +166,7 @@ function sendTeam(s,job,k,pair,radio,problem='normal'){
   }
   if(pair&&job!=='missing')extra('trace','Передовая отдельно сверила метку и запомнила следы у входа.')
   const privateNotes=team.flatMap((w,i)=>s.sheets[w].slice(previous[i]))
+  delete s.writing
   s.away={job,k,team,start,cost,radio,phase:result,eyes,privateNotes,sent:false,waiting:cost.seconds-Math.floor(cost.seconds/2)}
   noteEvent(s,'Поручение · '+JOBS[job][0]+'. '+team.join(' и ')+'. '+(result==='normal'?'Срок связи.':result==='late'?'Задержка.':'На связь не вышли.'))
 }
@@ -199,7 +210,7 @@ function audition(s){
       const {name}=ability(test,i)
       const list=test.sheets[name], roads=list.filter(n=>n.kind==='road')
       const errors=roads.map(n=>Math.abs(n.metres-terrain(test.map).edges[n.k].metres))
-      return {name,count:roads.length,places:list.length-roads.length,
+      return {name,count:roads.length,places:list.filter(n=>n.kind==='place').length,
         metres:roads.length?Math.round(errors.reduce((a,b)=>a+b,0)/roads.length):null}
     })}
   })

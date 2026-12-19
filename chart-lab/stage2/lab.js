@@ -1,21 +1,34 @@
 // Public entry points for the controller. State mutations are atomic: a failed
 // command, including an unaffordable purchase, must leave the journal intact.
-const SAMPLES={blank:'Чистый лист',fork:'У развилки',mistake:'Спор о залах',campaign:'После сдвига',trade:'Перекупщики',old:'Десять лет спустя',dara:'Просьба Дары'}
+const SAMPLES={default:'Спор у зарубки',blank:'Чистый лист',fork:'У развилки',mistake:'Спор о залах',campaign:'После сдвига',trade:'Перекупщики',dead:'Тупик в дневнике',returning:'Вынос раненого',pass:'Переход по покупке',exercise:'Ошибка проводника',old:'Десять лет спустя',dara:'Просьба Дары'}
 function newLab(options={}){
   const scenario=options.scenario||'fork'
   need(SAMPLES[scenario])
-  const s=setup({...options,epoch:['old','campaign'].includes(scenario)?0:1})
-  if(['campaign','old'].includes(scenario)){
+  const s=setup({...options,epoch:['old','campaign','default','exercise'].includes(scenario)?0:1})
+  if(['campaign','old','default'].includes(scenario)){
     for(const k of ['inner','neck','west','east','neck','inner'])walk(s,k)
     depart(s,scenario==='old'?3650:1,'spell')
   }
-  if(['fork','mistake'].includes(scenario)){
+  if(scenario==='default'){
+    walk(s,'inner');walk(s,'neck');buy(s,'broker')
+  }
+  if(scenario==='exercise'){
+    for(const k of ['inner','neck','west'])walk(s,k)
+    s.fault=options.fault||'loop'
+    s.exercise=s.fault
+    walk(s,'west')
+    s.exerciseTime=s.t
+  }
+  if(scenario==='pass'){buy(s,'skipper');s.policy='market'}
+  if(['fork','mistake','returning','dead'].includes(scenario)){
     walk(s,'inner')
     if(scenario==='mistake')s.fault='merge'
     walk(s,'neck')
+    if(scenario==='dead')buy(s,'diary')
+    if(scenario==='returning'){s.cargo=32000;s.wounded=true}
   }
   if(scenario==='trade')for(const seller of ['office','scribe','trader','broker'])buy(s,seller)
-  if(scenario==='dara')s.dara=startDara(options.event||REQUEST,options.window||25200)
+  s.dara=startDara(options.event||REQUEST,options.window||25200)
   return s
 }
 function command(prev,action,...args){
@@ -47,11 +60,28 @@ function command(prev,action,...args){
   }
   return s
 }
-const serialize=s=>JSON.stringify(s)
+function serialize(s){
+  // A published original is a snapshot, not an instruction to re-observe.
+  // Refer to it once. Unpublished entries must travel with the writer.
+  const index=new Map(s.book.map((n,i)=>[n.id,i]))
+  const sheets=Object.fromEntries(Object.entries(s.sheets).map(([name,list])=>
+    [name,list.map(n=>index.get(n.id)??n)]))
+  return JSON.stringify({...s,sheets,packed:true})
+}
 function reopen(text){
   const s=JSON.parse(text)
   need(s.schema==='charts/2'&&Array.isArray(s.book)&&Object.hasOwn(MAPS,s.map)&&Object.hasOwn(TIERS,s.tier),'Неизвестный формат')
   need(s.book.every(n=>n.id&&Number.isFinite(n.at)&&n.received>=n.at),'Повреждены сроки записей')
+  if(s.packed){
+    for(const [name,list] of Object.entries(s.sheets))s.sheets[name]=list.map(n=>{
+      if(typeof n!=='number')return n
+      const record=need(s.book[n],'Нет оригинала в архиве')
+      need(record.source===name,'Не совпадает подпись листа')
+      const {received,via,edition,...personal}=record
+      return copy(personal)
+    })
+    delete s.packed
+  }
   return s
 }
 function publicView(s,options={}){
@@ -71,11 +101,12 @@ function publicView(s,options={}){
   const quotes=usable(s).filter(n=>['road','ore','pattern','threat'].includes(n.kind)).map(n=>({n,...quote(s,n,client)}))
   return copy({
     map:s.map,seed:s.seed,t:s.t,tier:s.tier,trip:s.trip,coins:s.coins,
-    ink:s.ink,conditions:s.conditions,cart:s.cart,fault:s.fault,lost:s.lost,canRetreat:!!s.retreat.length,
+    exercise:s.exercise,exerciseTime:s.exerciseTime,ink:s.ink,conditions:s.conditions,cart:s.cart,fault:s.fault,lost:s.lost,canRetreat:!!s.retreat.length,
     canDepart:!s.lost&&s.pos===0&&!a&&!s.run,canMatch:s.lost&&!!anchors(usable(s))[local.place.mark],
     people,records,rows,picks,decisions:viewed?viewed.decisions:s.decisions,seenAt:viewed?.at||s.t,
-    versions:s.versions.map(v=>({trip:v.trip,at:v.at,count:v.ids.length})),losses:s.losses,replaced:s.replaced,
-    faded:Object.keys(s.faded).length,events:s.events,sight,
+    versions:s.versions.map(v=>({trip:v.trip,at:v.at,count:v.count??v.ids.length})),
+    losses:s.losses.map(({t,how,saved})=>({t,how,saved})),replaced:s.replaced,
+    faded:fadedInBook(s),events:s.events,sight,
     away:a?{job:a.job,k:a.k,team:a.team,start:a.start,cost:a.cost,radio:a.radio,phase:a.phase,sent:a.sent,waiting:a.waiting,
       eyes:lens==='eyes'?a.eyes:null}:null,
     jobs:Object.entries(JOBS).map(([k,[name,,desc]])=>({k,name,desc,solo:taskCost(s,k,false),pair:taskCost(s,k,true)})),

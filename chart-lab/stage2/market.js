@@ -4,7 +4,7 @@ const MERCHANTS=[
  // id, seller, advertising, keys, age in days, list price, reputation, root
  ['office','Гильдия','Обязательный отчёт до зарубки',['inner','neck'],4,0,85,'registry'],
  ['archive','Архив','Десятилетний западный план',['inner','neck','west'],3650,3,72,'old'],
- ['diary','Дневник погибшего','Неполный замер внешней дуги',['arc','neck'],64,5,55,'last'],
+ ['diary','Дневник погибшего','Неполный план и запись о тупике',['arc','neck','west'],64,5,55,'last'],
  ['scribe','Картограф','Копия восточной ветви артели',['east'],8,8,78,'salt'],
  ['skipper','Капитан','До озера западом',['inner','neck','west'],1,14,86,'oar'],
  ['wardens','Чистильщики','Запасной путь к воде с носилками',['arc','neck','east'],2,18,93,'white'],
@@ -34,7 +34,14 @@ function deliveredCopy(s,offer,k,discount=0){
     // The pair is the only offer that takes a new observation, after payment.
     const n=commissioned?observe(s,road,s.pos):observe({...s,epoch:0},road,e.a)
     const retold=offer.origin==='salt'
-    if(retold||id==='diary'||id==='broker'){
+    if(id==='diary'&&key==='west'){
+      // An old, mistaken inference from an unfinished drawing. The rest of
+      // the line, its endpoint and its angle are intentionally thrown away.
+      n.state='blocked';n.claim='deadend';n.metres=29
+      n.line=cutLine(n.line,n.metres)
+      n.angle=heading(n.line);n.to=null;n.mark=null
+      n.reason='«Дальше стена». В дневнике ход назван тупиком. Замер оборвался у изгиба.'
+    }else if(retold||id==='diary'||id==='broker'){
       const skew=retold?6:id==='broker'?38:-19
       const factor=retold?.94:id==='broker'?.54:1.2
       n.line=n.line.map(p=>rotate(p,skew,factor));n.metres=Math.round(n.metres*factor)
@@ -65,7 +72,11 @@ function verifyStamp(s,id){
   noteEvent(s,fake?'Печать не совпала с реестром. Лист отложен.':'Цепочка копий установлена. Печать не гарантирует проходимость.')
 }
 function quote(s,n,buyer){
-  const previous=s.sales.filter(q=>q.root===n.root&&q.k===n.k)
+  // A second telling and a second drawing of an already sold secret
+  // are not new discoveries. A later road survey may genuinely be new.
+  const previous=s.sales.filter(q=>q.k===n.k&&(q.root===n.root||
+    ['ore','pattern'].includes(n.kind)&&n.kind===q.sent.kind||
+    n.kind==='road'&&!n.foreign&&q.sent.trip===n.trip&&q.sent.state===n.state))
   const duplicate=previous.some(q=>q.buyer===buyer)
   const forged=s.orders.some(o=>o.root===n.root&&o.fake)
   const fresh=condition(n,s.t,s.tier).fresh
@@ -83,7 +94,7 @@ function consign(s,id,buyer,exchange=false){
   if(exchange)need(!target.sold&&s.coins>=Math.max(0,target.price-q.price))
   // Deliberately project a single subject. Siblings, notebook, crew and lode
   // are not copied as side effects of selling a road.
-  const sent={k:n.k,kind:n.kind,root:n.root,at:n.at,source:n.source,from:n.from,to:n.to,
+  const sent={k:n.k,kind:n.kind,root:n.root,at:n.at,trip:n.trip,source:n.source,from:n.from,to:n.to,
     metres:n.metres,line:n.line,mark:n.mark,state:n.state,reason:n.reason}
   s.sales.push(copy({buyer,t:s.t,price:exchange?0:q.price,sent,k:n.k,root:n.root,exchange}))
   if(exchange)deliveredCopy(s,target,null,q.price)
@@ -95,7 +106,7 @@ function valueOfSecrecy(s){
   const n=usable(s).find(n=>n.kind==='ore')
   if(!n)return null
   const deals=s.sales.filter(d=>d.k==='ore')
-  const price=deals[0]?.price??quote(s,n,'Обоз').price
+  const price=deals.length?deals.reduce((sum,d)=>sum+d.price,0):quote(s,n,'Обоз').price
   // Option value only. No minerals or economic simulator are advanced.
   return {price,secret:!deals.length,privateOption:72,sharedOption:18,saleOption:price+18,now:deals.length?18:72}
 }
