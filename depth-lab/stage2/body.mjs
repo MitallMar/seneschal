@@ -57,7 +57,7 @@ export function restore(packet){
   for(const x of [m.quick,m.deep,m.input])need(Number.isFinite(x) && x>=0 && x<=4,"memory");
   return {...a,core,p:{...p},stock:{...a.stock},memory:{...m}};
 }
-function copy(a){return {...a,core:{...a.core,loose:[...a.core.loose]},stock:{...a.stock},memory:{...a.memory}};}
+function copy(a){return {...a,p:{...a.p},core:{...a.core,loose:[...a.core.loose]},stock:{...a.stock},memory:{...a.memory}};}
 function live(a){need(!a.dead,"life ended");}
 export function provision(a,items){
   live(a);need(!a.core.level,"surface only");
@@ -110,7 +110,7 @@ function assessPoint(a,v){
   const mobility=a.dead?"dead":a.mark===2?"disabled":
     magic>=1.48 || fatigue>=1.7?"critical":
     leg || magic>=1.22 || fatigue>=1.32?"carry":
-    v.wound>0 || load>=1 || a.afterQ>U?"assisted":"walk";
+    v.wound>0 || load>=1.10 || a.afterQ>U?"assisted":load>=1?"slow":"walk";
   const coordination=clamp(1-.55*Math.max(0,magic-.55)-.25*Math.max(0,fatigue-.35)-.08*a.mark,0,1);
   const fit=mobility==="walk";
   const work=fit && load<.98?clamp(1-.55*Math.max(0,load-.6)-.2*a.afterQ/U,0,1):0;
@@ -165,24 +165,25 @@ function exposurePct(a,base){
   return Math.min(200,Math.max(base>0?1:0,Math.round(base*rate)));
 }
 function fails(z,role){
-  if(role==="observe")return false;
   if(role==="camp")return false;
   if(role==="patient")return z.mobility==="critical";
-  if(role==="assisted")return !["walk","assisted"].includes(z.mobility);
+  if(role==="assisted")return !["walk","slow","assisted"].includes(z.mobility);
   if(role==="mine")return !z.work;
   if(role==="fight")return !z.fight;
   if(role==="porter")return z.mobility!=="walk" || z.load>=1;
-  return z.mobility!=="walk" && z.mobility!=="assisted";
+  return z.mobility!=="walk" && z.mobility!=="slow";
 }
 function legCheck(l){
   fields(l,["level","seconds","activity","fieldPct","role"]);
   count(l.level,15,1);count(l.seconds);
   if(l.fieldPct!==undefined)count(l.fieldPct,200);
   need(["camp","work","march","rush"].includes(l.activity??"march"),"activity");
-  need(!l.role || (l.role==="camp")=== (l.activity==="camp"),"camp role");
+  need(!l.role || (l.role==="camp")===(l.activity==="camp"),"camp role");
+  if(l.role==="mine")need(l.activity==="work","mining effort");
+  if(l.activity==="work")need([undefined,"mine","fight"].includes(l.role),"work role");
   need([undefined,"walk","porter","mine","fight","patient","camp","assisted"].includes(l.role),"role");
 }
-function sample(a,l,span,role){
+function sample(a,l,span,role,preview){
   const b=copy(a), t=b.core.time;
   const base=l.fieldPct??a.core.fieldPct, power=exposurePct(a,base);
   const old=b.core.fieldPct;
@@ -192,45 +193,54 @@ function sample(a,l,span,role){
   cross(b,l.level);
   const path=V1.run(b.core,[{level:l.level,seconds:span,activity:l.activity??"march"}],{trace:true});
   b.core=path.state;b.core.fieldPct=old;
-  let peak=0, failed=false,reason="magic";
+  let peak=0, unavailable=false,reason="magic";
   for(const v of path.points){
     const z=assessPoint(b,v);
     if(z.load>=peak){peak=z.load;reason=z.reason;}
     b.crest=Math.max(b.crest,Math.round(v.poison*1e6));
-    if(fails(z,role))failed=true;
-    if(a.mode==="fatal" && z.magic>=1.65){b.dead=true;failed=true;}
+    if(fails(z,role))unavailable=true;
+    if(a.mode==="fatal" && z.magic>=1.65)b.dead=true;
   }
   activate(b);
   const end=assessPoint(b,path.end);
-  if(fails(end,role))failed=true;
-  if(a.mode==="fatal" && end.magic>=1.65){b.dead=true;failed=true;}
-  return {state:b,peak:Math.max(peak,end.load),failed,reason:b.dead?"death":reason,
+  if(fails(end,role))unavailable=true;
+  if(a.mode==="fatal" && end.magic>=1.65)b.dead=true;
+  return {state:b,peak:Math.max(peak,end.load),failed:b.dead||(!preview&&unavailable),unavailable,reason:b.dead?"death":reason,
     spent:b.core.time-t,gross:path.gross,relief:path.relief};
 }
 // Execute one actual occupancy. If unsupported, stop on the first second
 // that violates an ability. No time, healing or loot on the omitted tail.
-function advance(a,l,role){
-  let s=a,n=l.seconds,peak=0,gross=0,relief=0,reason="magic";
+function advance(a,l,role,preview){
+  let s=a,n=l.seconds,peak=0,gross=0,relief=0,reason="magic",unavailable=false;
+  // A role already impossible at the origin cannot cross a boundary or
+  // consume the first second of the next leg. Switching to camp or a
+  // supported role is an explicit new action.
+  if(n){
+    const z=assessPoint(a,V1.status(a.core));
+    unavailable=fails(z,role);
+    if(unavailable && !preview)return {state:a,stopped:true,reason:z.reason,
+      remaining:n,peak:z.load,gross,relief,unavailable};
+  }
   while(n){
     const c=s.core;
     let span=Math.min(n,birthday(s)-c.time);
     if(s.waveAt)span=Math.min(span,s.waveAt-c.time);
     if(l.level>=6 && c.wardS && c.wardPct)span=Math.min(span,c.wardS);
-    let r=sample(s,l,span,role);
+    let r=sample(s,l,span,role,preview);
     if(r.failed && span>1){
       let lo=1, hi=span;
       while(lo<hi){
         const m=Math.floor((lo+hi)/2);
-        if(sample(s,l,m,role).failed)hi=m;else lo=m+1;
+        if(sample(s,l,m,role,preview).failed)hi=m;else lo=m+1;
       }
-      r=sample(s,l,hi,role);
+      r=sample(s,l,hi,role,preview);
     }
     s=r.state;n-=r.spent;
     if(r.peak>=peak || r.failed){peak=Math.max(peak,r.peak);reason=r.reason;}
-    gross+=r.gross;relief+=r.relief;
-    if(r.failed)return {state:s,stopped:true,reason,remaining:n,peak,gross,relief};
+    gross+=r.gross;relief+=r.relief;unavailable||=r.unavailable;
+    if(r.failed)return {state:s,stopped:true,reason,remaining:n,peak,gross,relief,unavailable};
   }
-  return {state:s,stopped:false,peak,reason,remaining:0,gross,relief};
+  return {state:s,stopped:false,peak,reason,remaining:0,gross,relief,unavailable};
 }
 export function travel(a,legs,{arrive=false,preview=false,log=false}={}){
   live(a);
@@ -238,9 +248,11 @@ export function travel(a,legs,{arrive=false,preview=false,log=false}={}){
   for(const l of legs)legCheck(l);
   let s=copy(a), stopped=false,index=0,peak=0,reason=null,gross=0,relief=0,remaining=[];
   const points=[];
+  let firstUnavailable=null;
   for(const l of legs){
-    const role=preview?"observe":l.role??(l.activity==="camp"?"camp":l.activity==="work"?"mine":"walk");
-    const r=advance(s,l,role);s=r.state;
+    const role=l.role??(l.activity==="camp"?"camp":l.activity==="work"?"mine":"walk");
+    const r=advance(s,l,role,preview);s=r.state;
+    if(r.unavailable && firstUnavailable===null)firstUnavailable={index,role,level:l.level};
     if(r.peak>=peak || r.stopped){peak=Math.max(r.peak,peak);reason=r.reason;}
     gross+=r.gross;relief+=r.relief;
     if(log)points.push(inspect(s));
@@ -257,7 +269,7 @@ export function travel(a,legs,{arrive=false,preview=false,log=false}={}){
     if(v.load>peak){peak=v.load;reason=v.reason;}
     if(log)points.push(v);
   }
-  return {state:s,stopped,index,remaining,peak,reason,gross,relief,points,
+  return {state:s,stopped,index,remaining,peak,reason,gross,relief,points,firstUnavailable,
     elapsedS:s.core.time-a.core.time,wardUsedS:a.core.wardS-s.core.wardS};
 }
 

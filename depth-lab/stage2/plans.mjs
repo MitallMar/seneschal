@@ -12,7 +12,11 @@ export function route(level=8,days=5,delayS=D,fieldPct=100){
   return {down,work:{...leg(level,count(Math.round(days*D)),"work"),fieldPct},back,delayS};
 }
 export function legs(plan,delayS=0){
+  B.fields(plan,["down","work","back","delayS","availableS"]);
   const {down,work,back}=plan;
+  need(work?.activity==="work" && [undefined,"mine"].includes(work.role),"mine requires work");
+  if(plan.availableS!==undefined)count(plan.availableS);
+  count(plan.delayS??0);
   need(Array.isArray(down) && Array.isArray(back) && (work.level===1 || back.some(x=>x.seconds>0)),"return missing");
   return [...down,work,...(count(delayS)?[{...leg(work.level,delayS,"camp"),fieldPct:work.fieldPct}]:[]),...back];
 }
@@ -21,15 +25,18 @@ export function forecast(a,plan){
   const f=ls=>{
     const r=B.travel(a,ls,{arrive:true,preview:true});
     const slack=(plan.availableS??Infinity)-r.elapsedS;
-    const ok=r.peak<=1 && slack>=0 && !r.stopped && !v.wound;
-    return {ok,load:r.peak,elapsedS:r.elapsedS,reason:slack<0?"time":v.wound?"wound":r.reason,
+    const ok=r.peak<=1 && slack>=0 && !r.stopped && !v.wound && !r.firstUnavailable;
+    const reason=slack<0?"time":v.wound?"wound":r.peak<=1 && r.firstUnavailable?"task":r.reason;
+    return {ok,load:r.peak,elapsedS:r.elapsedS,reason,firstUnavailable:r.firstUnavailable,
       poison:inspect(r.state).poison};
   };
   const n=f(normal),d=plan.delayS?f(delayed):n;
   const worse=!n.ok && d.ok?n:n.ok===d.ok && n.load>=d.load?n:d;
   return {ok:n.ok && d.ok,normal:n,delayed:d,load:worse.load,reason:worse.reason};
 }
-export function mission(a,plan,{delayS=0,log=false,injuryS=0}={}){
+export function mission(a,plan,{delayS=0,log=false,injuryS=0,escort=false}={}){
+  count(delayS);count(injuryS);need(typeof escort==="boolean","escort");
+  legs(plan,delayS);
   const start=inspect(a);
   need(start.possible,"physical gate");
   const out=B.travel(a,[...plan.down,plan.work],{log});
@@ -41,10 +48,11 @@ export function mission(a,plan,{delayS=0,log=false,injuryS=0}={}){
   // A work interruption can leave under its own power. A halted approach
   // has no implied escape route. Ask the owner for a real route or rescue.
   if(out.state.dead || out.index<plan.down.length)
-    return {...out,completed:false,returned:false,minedS,interrupted:true};
-  const homeward=legs(plan,stop?0:delayS).slice(plan.down.length+1);
+    return {...out,phase:"approach",completed:false,returned:false,minedS,interrupted:true};
+  const homeward=legs(plan,stop?0:delayS).slice(plan.down.length+1).map(l=>
+    escort && !l.role && ["march","rush"].includes(l.activity??"march") ? {...l,role:"assisted"}:l);
   const back=B.travel(s,homeward,{arrive:true,log});
-  return {state:back.state,completed:!stop && !back.stopped,returned:!back.stopped,
+  return {state:back.state,phase:back.stopped?"return":"home",completed:!stop && !back.stopped,returned:!back.stopped,
     interrupted:stop || back.stopped,reason:hit?"wound":back.stopped?back.reason:out.reason,
     elapsedS:out.elapsedS+back.elapsedS,minedS,peak:Math.max(out.peak,back.peak),
     points:log?[...out.points,...back.points]:[],remaining:back.remaining};
@@ -91,7 +99,7 @@ export function opinion(a,plan,{uncertainty=5,bias=0}={}){
   if(!v.possible)return {advice:"rest",range:null};
   const f=forecast(a,plan), bucket=5*Math.round((100*f.load+bias)/5);
   const range=[Math.max(0,bucket-uncertainty),bucket+uncertainty];
-  return {advice:f.reason==="time"?"time":range[1]<=100?"go":range[0]>100?"wait":"uncertain",range};
+  return {advice:f.reason==="time"?"time":f.reason==="task"?"task":range[1]<=100?"go":range[0]>100?"wait":"uncertain",range};
 }
 export function brief(a,{plan=route(),short=route(4),intent={},exam={}}={}){
   const wish=desire(a,intent);
@@ -114,7 +122,7 @@ export function gart({history=24,p={},mode="recover",id="depth-gart"}={}){
   return s;
 }
 export function captain(dock,{choice="wait",days=7,conditions={},delayS=D,wardS=14*D,
-    drive="memory",quote={},plan=route(),short=route(4),replacement=null}={}){
+    drive="memory",quote={},plan=route(),short=route(4),replacement=null,escort=true}={}){
   need(["wait","short","risk","replace"].includes(choice),"captain");
   count(days,180);count(delayS,30*D);
   const equip=s=>B.provision(s,{wardS});
@@ -132,7 +140,7 @@ export function captain(dock,{choice="wait",days=7,conditions={},delayS=D,wardS=
   }
   const routeNow=choice==="short"?short:plan, possible=inspect(traveller).possible;
   if(!possible)return {choice,view,blocked:"not-fit",tomorrow};
-  const expected=forecast(traveller,routeNow), actual=mission(traveller,routeNow,{delayS,log:true});
+  const expected=forecast(traveller,routeNow), actual=mission(traveller,routeNow,{delayS,log:true,escort});
   const left=choice==="replace"?B.home(tomorrow,actual.elapsedS,conditions):actual.state;
   return {choice,view,tomorrow,departureDay,traveller:traveller.id,expected,actual,original:left,
     rest:actual.returned?B.ready(actual.state):null};

@@ -29,6 +29,7 @@ export function opportunity(name,seed,y,i){
   const timing=36*i+Math.floor(4*r(8));
   return {i,target,days,field,poor,quote,delayS,injuryS,at:y*YEAR+timing*D,
     invited:i<job.regular,consent:r(9),wardS:(r(10)<.12?9:14)*D,
+    support:{porters:r(11)<.92?2:1,waitS:H*(3+Math.floor(25*r(12))),pacePct:115},
     conditions:{bed:name==="veteran"?"house":poor?"bunk":"room",
       food:name==="veteran"?"rich":poor?"poor":"normal",
       family:["worker","veteran","retired"].includes(name),
@@ -43,7 +44,7 @@ function optionsFor(name,seed,drive){
 }
 const counters=["trips","safeStarts","refused","early","forecastOver","actualOver","surprise",
   "unrealized","stops","homecomings","unfinished","wave","yearsActive","daysAway","waitDays","waitN",
-  "workHours","deep","declined","requests","volunteer","pressure","poorSleep","sleepSum","events","returns"];
+  "workHours","deep","declined","requests","volunteer","pressure","poorSleep","sleepSum","events","returns","clearDays","clearN","activeDays","timeOffered","restBroken","arrivalsWithHelp","evacuations","failedHelp","waitRescueS"];
 export function begin(name,seed=3417,drive="memory"){
   const cfg=optionsFor(name,seed,drive), j=jobs[name];
   const body=B.person(cfg.p,{skill:j.skill,wardPct:j.ward},{id:"depth-"+name});
@@ -81,6 +82,25 @@ function yearsOff(c){
     if(!recent.some(y=>y.trips) && c.year>3){quit(c,"other-trade");return;}
   }
 }
+// External support is a finite opportunity at a real interruption. The
+// distressed person waits on that level and still has to survive the road.
+// Ability of the bearers is a caller guarantee here; see rescue.mjs for a
+// separate explicit multi-person calculation.
+export function attemptPickup(r,x){
+  const supply=x.support;
+  // A cut-off approach only has a path to the mine. A rescue must
+  // receive a separate way out from the owner of the map.
+  if(r.returned || r.phase!=="return" || !supply || r.state.dead || !r.state.core.level || !r.remaining)return r;
+  count(supply.porters,8);count(supply.waitS,5*D);count(supply.pacePct,180,100);
+  if(supply.porters<2)return r;
+  const waiting=B.travel(r.state,[{level:r.state.core.level,seconds:supply.waitS,activity:"camp",fieldPct:x.field}]);
+  const suffix=r.remaining.map(l=>({...l,role:"patient",activity:"march",
+    seconds:Math.ceil(l.seconds*supply.pacePct/100)}));
+  const carried=waiting.stopped?null:B.travel(waiting.state,suffix,{arrive:true});
+  const end=carried??waiting;
+  return {...r,phase:end.stopped?"return":"home",returned:!end.stopped,state:end.state,elapsedS:r.elapsedS+waiting.elapsedS+(carried?.elapsedS??0),
+    peak:Math.max(r.peak,waiting.peak,carried?.peak??0),pickup:true,waitS:waiting.elapsedS,remaining:end.remaining};
+}
 // Actual time advances only once. The caller can substitute a new calendar
 // by supplying the same deterministic opportunity function on every replay.
 export function yearStep(input,events=null,offer=opportunity){
@@ -91,6 +111,13 @@ export function yearStep(input,events=null,offer=opportunity){
   const before={...n};
   yearsOff(c);
   const breakDay=inspect(c.body);
+  // Only after an actual decision to stop. No fictitious recovery if a
+  // person went missing underground, no extra advance of the live clock.
+  const leave=c.retired && c.off===y?[0,7,30,90,360].map(day=>{
+    const v=inspect(B.home(c.body,day*D));
+    return {day,pull:round(v.pull),sleep:round(v.poorSleep),fit:v.possible,
+      adapt:v.adapt,poison:round(v.poison),wound:round(v.wound)};
+  }):null;
   let conditions={};
   if(!c.retired)for(let i=0;i<9;i++){
     const x=offer(name,seed,y,i);
@@ -107,6 +134,7 @@ export function yearStep(input,events=null,offer=opportunity){
     if(wish.urge)n.requests++;
     if(wish.volunteers)n.volunteer++;
     if(wish.pressure)n.pressure++;
+    n.timeOffered++;
     if(!wish.wants || !v.possible){
       if(!wish.wants)n.declined++;else n.refused++;
       note(events,{...proposal,order:wish.wants?"unfit":"stay"});
@@ -120,28 +148,41 @@ export function yearStep(input,events=null,offer=opportunity){
     }
     const maxReturn=x.at+f.normal.elapsedS+x.delayS;
     need(maxReturn<(y+1)*YEAR,"cross-year offer");
-    const result=mission(s,plan,{delayS:x.delayS,injuryS:x.injuryS});
+    const raw=mission(s,plan,{delayS:x.delayS,injuryS:x.injuryS,escort:true});
+    const result=attemptPickup(raw,x);
+    need(result.state.core.time<=(y+1)*YEAR,"evacuation after calendar end");
+    if(result.pickup){
+      n.waitRescueS+=result.waitS;
+      if(result.returned)n.evacuations++;else n.failedHelp++;
+    }
     c.body=result.state;
     const end=inspect(c.body),actualOver=result.peak>1;
     n.trips++;n.daysAway+=result.elapsedS/D;n.workHours+=result.minedS/H;
     if(x.target>=8)n.deep++;
     if(v.poison>.01 || v.tired>.01)n.early++;
+    if(!v.clear)n.restBroken++;
     if(c.lastDock!==null){n.waitDays+=(x.at-c.lastDock)/D;n.waitN++;}
-    if(!f.ok)n.forecastOver++;else n.safeStarts++;
+    // A task veto below the danger line is distinct from a predicted overload.
+    const predictedOver=f.load>1;
+    if(predictedOver)n.forecastOver++;
+    if(f.ok)n.safeStarts++;
     if(actualOver)n.actualOver++;
-    if(actualOver && f.ok)n.surprise++;
-    if(!actualOver && !f.ok)n.unrealized++;
+    if(actualOver && !predictedOver)n.surprise++;
+    if(!actualOver && predictedOver)n.unrealized++;
     if(result.interrupted)n.stops++;
     if(end.pending)n.wave++;
     n.events++;n.sleepSum+=end.poorSleep;if(end.poorSleep>50)n.poorSleep++;
     c.worst=Math.max(c.worst,result.peak);c.peakPull=Math.max(c.peakPull,end.homePull);
     conditions=x.conditions;
     c.lastDock=result.returned?end.time:null;
+    const recovery=result.returned?B.ready(c.body,conditions):null;
+    if(recovery?.clearS!=null){n.clearN++;n.clearDays+=recovery.clearS/D;}
+    if(result.returned && end.mobility==="assisted")n.arrivalsWithHelp++;
     note(events,{...proposal,order:f.ok?"go":"override",prediction:round(f.load),delayS:x.delayS,
       injuryS:x.injuryS,actual:round(result.peak),reportedAt:end.time,returned:result.returned,
       interrupted:result.interrupted,minedH:round(result.minedS/H),poison:round(end.poison),
       sleep:round(end.poorSleep),wardH:round(end.wardS/H),pending:round(end.pending),
-      needDays:events && result.returned?round(B.ready(c.body,conditions).clearS/D):null});
+      pickup:!!result.pickup,waitRescueS:result.waitS??0,actualOver,predictedOver,needDays:recovery?.clearS==null?null:round(recovery.clearS/D)});
     if(!result.returned){
       n.unfinished++;quit(c,"missing");break;
     }
@@ -151,11 +192,13 @@ export function yearStep(input,events=null,offer=opportunity){
   if(c.ended!=="missing"){
     c.body=B.home(c.body,(y+1)*YEAR-c.body.core.time,conditions);
   }
+  if(!c.retired || c.ended==="missing")n.activeDays+=(c.body.core.time-y*YEAR)/D;
   const last=inspect(c.body);
   c.annual.push({year:y+1,age:breakDay.age,trips:n.trips-before.trips,
     excess:n.actualOver-before.actualOver,forecastOver:n.forecastOver-before.forecastOver,
     stops:n.stops-before.stops,poorSleep:n.poorSleep-before.poorSleep,retired:c.retired,
-    pull:round(last.pull),poison:round(last.poison),skill:last.adapt,slow:round(last.slow)});
+    pull:round(last.pull),poison:round(last.poison),skill:last.adapt,slow:round(last.slow),
+    sleepAtEnd:round(last.poorSleep),fit:last.possible,leave});
   c.year++;
   return c;
 }
@@ -173,7 +216,8 @@ export function summary(c){
   return {name:c.cfg.name,drive:c.cfg.drive,seed:c.cfg.seed,years:c.year,active:n.yearsActive,
     trips:n.trips,deep:n.deep,workH:round(n.workHours),events:n.homecomings,
     forecast:n.forecastOver,excess:n.actualOver,surprise:n.surprise,unrealized:n.unrealized,
-    missing:n.unfinished,stops:n.stops,early:n.early,wait:round(n.waitDays/Math.max(1,n.waitN)),
+    missing:n.unfinished,stops:n.stops,saved:n.evacuations,failedHelp:n.failedHelp,early:n.early,wait:round(n.waitDays/Math.max(1,n.waitN)),
+    need:round(n.clearDays/Math.max(1,n.clearN)),restBroken:n.restBroken,activeDays:round(n.activeDays),assisted:n.arrivalsWithHelp,
     sleep:round(n.sleepSum/Math.max(1,n.events)),waves:n.wave,peakPull:round(c.peakPull),
     finalPull:round(inspect(c.body).pull),pressure:n.pressure,requests:n.requests,volunteer:n.volunteer,
     firstLeave:c.firstLeave,reason:c.retired,returns:n.returns,worst:round(c.worst)};

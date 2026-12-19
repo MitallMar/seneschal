@@ -198,8 +198,87 @@ test("deterministic career replay, involuntary end and retired return",()=>{
   const events=[];
   const h=C.career("retired",3417,"memory",50,events);
   equal(h.counts.returns,1);ok(events.length>0);
-  const x=C.career("bound",3417,"memory",50);
+  const x=C.continueCareer(C.begin("bound",3417,"memory"),50,null,
+    (...args)=>({...C.opportunity(...args),support:null}));
+  const rescued=C.career("bound",3417,"memory",50);
+  equal(rescued.counts.evacuations,2);
+  equal(rescued.ended,"sleep");
   equal(x.ended,"missing");ok(x.year<50 && x.body.core.level>0);
   throws(()=>C.yearStep(x));
   equal(C.career("bound",3417,"off",50).counts.requests,0);
+});
+test("a local order does not foresee the arrival of help",()=>{
+  const o={self:true,carry:false,woundDays:9};
+  const a=R.rescue(undefined,R.order(undefined,"ignore",null),o);
+  const b=R.rescue(undefined,R.order(undefined,"help",96),o);
+  equal(a.result.outcome,"evacuated");
+  equal(b.encounter,false);
+  eq(a.states.gart,b.states.gart);
+  eq(a.states.dara,b.states.dara);
+  equal(a.log.find(x=>x.kind==="on-foot").at_s,R.request.observed_at_s+12*H);
+  const close=R.rescue(undefined,R.order(undefined,"help",4),o);
+  ok(close.encounter);
+  equal(R.windowHours(undefined,o).last,6);
+});
+test("meeting ETA is independent of observed delay",()=>{
+  const a=R.rescue(),b=R.rescue(undefined,R.order(undefined,"help",96));
+  eq(a.forecast,b.forecast);
+  equal(a.result.outcome,"evacuated");equal(b.result.outcome,"blocked");
+  eq(R.information(a,111600),R.information(b,111600));
+});
+
+test("incapable traveller stays at the origin until support is assigned",()=>{
+  const broken=mission(s,p,{injuryS:16*D});
+  equal(broken.phase,"return");
+  equal(broken.state.core.level,8);
+  equal(broken.elapsedS,16*D);
+  eq(broken.remaining,p.back);
+  const retry=travel(broken.state,[leg(2,H)]);
+  ok(retry.stopped);equal(retry.elapsedS,0);eq(retry.state,broken.state);
+  const assisted=travel(retry.state,[{...leg(7,H),role:"patient"}]);
+  ok(!assisted.stopped);equal(assisted.elapsedS,H);
+  const blocked=mission(s,{...p,down:[leg(8,28*D)]});
+  const help={support:{porters:2,waitS:H,pacePct:115},field:100};
+  equal(blocked.phase,"approach");ok(blocked.interrupted);eq(C.attemptPickup(blocked,help),blocked);
+});
+test("reserve alone is not permission to mine or fight",()=>{
+  for(const role of ["mine","fight"]){
+    const l={...leg(8,20*D,"work"),role};
+    const lost=travel(s,[l]);
+    const task={...l,seconds:lost.elapsedS};
+    const plan={down:role==="fight"?[task]:[],work:role==="fight"?leg(8,0,"work"):task,back:[leg(1,1)],delayS:0};
+    const f=forecast(s,plan);
+    ok(f.load<1 && !f.ok && f.reason==="task");
+    eq(f.normal.firstUnavailable,{index:0,role,level:8});
+    equal(P.opinion(s,plan).advice,"task");
+    ok(mission(s,plan).interrupted);
+    task.seconds--;
+    ok(forecast(s,plan).ok && mission(s,plan).completed);
+  }
+});
+
+
+test("Dara: protecting the patient buys reserve but can shorten the physical window",()=>{
+  const full=R.windowHours(), own=R.windowHours(undefined,{transferH:0});
+  equal(full.lastSafe,25);equal(full.firstUnsafe,26);
+  equal(own.lastSafe,14);equal(own.firstUnsafe,15);
+  eq(full.over,["gart"]);ok(own.last>full.last);
+  const at=h=>R.rescue(undefined,R.order(undefined,"help",h));
+  ok(at(25).withinReserve && !at(26).withinReserve && !at(89).withinReserve);
+  equal(at(26).result.outcome,"evacuated");
+  ok(at(26).participants.gart.over);
+  ok(at(24).participants.gart.peak>at(24).participants.gart.end.load);
+  const bad=at(96);ok(bad.forecast.withinReserve && !bad.withinReserve);
+});
+
+test("rest, litter or a guard shift cannot be reported as mining",()=>{
+  for(const override of [{activity:"camp"},{activity:"march"},{role:"fight"},{role:"patient"}]){
+    const fake={...p,work:{...p.work,...override}};
+    throws(()=>mission(s,fake));throws(()=>forecast(s,fake));
+  }
+  throws(()=>B.travel(s,[{...p.work,role:"walk"}]));
+  throws(()=>B.travel(s,[{...p.work,role:"mine",activity:"march"}]));
+  const saved=clone(s), next=travel(s,[leg(1,D)]).state;
+  next.p.talent=1;next.core.loose[1]=0;next.stock.kits=1;next.memory.quick=1;
+  eq(s,saved);
 });

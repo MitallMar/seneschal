@@ -69,15 +69,36 @@ function point(a){
     pull:round(v.pull,1),wound:round(v.wound),wardH:round(v.wardS/H,1),after:round(v.after),
     delayed:round(v.pending),mark:v.mark,lasting:round(v.lasting),dead:v.dead,level:v.level};
 }
-function atCamp(a,s){return s===0||a.dead?a:travel(a,[leg(a.core.level,s,"camp")]).state;}
 function record(group){return Object.fromEntries(Object.entries(group).map(([k,a])=>[k,point(a)]));}
 function run(event,c,o,initial){
   const at=event.observed_at_s, msg=event.delivered_at_s;
+  B.fields(initial,["dara","gart","scout","left","right"]);
   const g=Object.fromEntries(Object.entries(initial).map(([k,v])=>[k,B.restore(v)]));
+  need(g.dara?.id===event.captain_id && g.scout?.id===event.messenger_id &&
+    new Set(Object.values(g).map(a=>a.id)).size===5 && g.gart?.core.level===event.level &&
+    g.dara.core.level===event.level,"scene");
+  need(Object.values(g).every(a=>a.mode===o.mode && !a.dead),"mode of saved scene");
+  const roads=o.roads;
+  for(const name of ["quick","detour"]){
+    const road=roads[name];
+    need(Array.isArray(road) && road.length>0 && road.every(l=>l.seconds>0) &&
+      road[0].level===7 && road[0].seconds>=6*H && road.at(-1).level===1,"escape route");
+  }
   const epoch=g.dara.core.time;
   need(Object.values(g).every(a=>a.core.time===epoch),"common clock");
   const log=[];
-  let now=at, encounter=false, reason="", cause="", advanceReport=null;
+  // Only committed seconds count. In particular a speculative full leg
+  // cut short by another person's stop cannot increase anyone's peak.
+  const peaks=new Map(Object.values(g).map(a=>[a.id,inspect(a).load]));
+  function commit(r){
+    const a=r.state;
+    peaks.set(a.id,Math.max(peaks.get(a.id),r.peak,inspect(a).load));
+    return a;
+  }
+  function atCamp(a,s){
+    return s===0||a.dead?a:commit(travel(a,[leg(a.core.level,s,"camp")]));
+  }
+  let now=at, encounter=false, scouted=false, reason="", cause="", advanceReport=null;
   function note(kind,keys,when=now){
     log.push({at_s:when,kind,who:keys});
 
@@ -85,8 +106,9 @@ function run(event,c,o,initial){
   const clockOf=a=>at+a.core.time-epoch;
   note("request",["dara","gart","scout"]);
   // The messenger's journey is common to all interventions.
-  g.scout=travel(g.scout,[leg(7,msg-at)]).state;
-  need(clockOf(g.scout)===msg,"messenger did not reach outpost");
+  const reportRun=travel(g.scout,[leg(7,msg-at)]);
+  g.scout=commit(reportRun);
+  need(!reportRun.stopped && clockOf(g.scout)===msg,"messenger did not reach outpost");
   note("delivered",["scout"],msg);
   const pair=["dara","gart"];
   if(o.transferH){
@@ -95,12 +117,14 @@ function run(event,c,o,initial){
   }
   if(o.bandage && g.gart.core.woundS){
     [g.dara,g.gart]=B.firstAid(g.dara,g.gart);
+    for(const k of pair)commit({state:g[k],peak:0});
     now+=2*H;note("first-aid",pair);
   }
-  const cutoff=at+o.holdH*H;
+  // A prearranged departure time cannot depend on a future arrival.
+  const cutoff=at+Math.min(o.holdH,o.self?12:o.holdH)*H;
   const comes=c.arrived_at_s!==null && c.arrived_at_s<=cutoff;
   const own=o.self && !comes;
-  const moveAt=comes?Math.max(now,c.arrived_at_s):own?Math.max(now,at+6*H):cutoff;
+  const moveAt=comes?Math.max(now,c.arrived_at_s):cutoff;
   for(const k of pair)g[k]=atCamp(g[k],moveAt-now);
   now=moveAt;
 
@@ -115,27 +139,33 @@ function run(event,c,o,initial){
       g[k]=atCamp(g[k],c.decided_at_s-at);
       const approach=travel(g[k],[leg(8,c.arrived_at_s-c.decided_at_s)]);
       need(!approach.stopped,"arrival needs another approach");
-      g[k]=atCamp(approach.state,now-c.arrived_at_s);
+      g[k]=atCamp(commit(approach),now-c.arrived_at_s);
     }
     crew.push(...helpers);encounter=true;note("contact",crew);
     if(o.split){
       const lead=helpers.at(-1);
       const ahead=travel(g[lead],[leg(7,6*H,"rush")]);
-      g[lead]=ahead.state;
+      g[lead]=commit(ahead);
       crew=crew.filter(k=>k!==lead);
       for(const k of crew)g[k]=atCamp(g[k],6*H);
       now+=6*H;
       note("advance-scout",[lead]);
       if(!ahead.stopped){
+        scouted=true;
         const road=o.roads[o.path];
         const detached=travel(g[lead],[leg(7,Math.max(0,road[0].seconds-6*H)),...road.slice(1)],{arrive:true});
-        g[lead]=detached.state;
+        g[lead]=commit(detached);
         if(!detached.stopped)advanceReport=clockOf(g[lead]);
         note("separate-route",[lead],clockOf(g[lead]));
       }
     }
   }
   const departure=record(g);
+  // A separate convoy escorts the messenger by the supplied detour from
+  // level 7. It cannot provide hands at the fork or confirm the party's fate.
+  const courier=travel(g.scout,o.roads.detour.map(l=>({...l,role:"assisted"})),{arrive:true});
+  g.scout=commit(courier);
+  note("messenger-return",["scout"],clockOf(g.scout));
   const helpersReady=()=>crew.filter(k=>k!=="gart" && inspect(g[k]).mobility==="walk");
   const available=(()=>{const list=helpersReady();return o.drop?list:list.slice(1);})();
   if(!comes && !own)reason="no-contact";
@@ -148,7 +178,7 @@ function run(event,c,o,initial){
     hands=o.carry?available.slice(-2):[];
     note(o.carry?"litter":"on-foot",crew);
     const road=o.roads[o.path];
-    need(Array.isArray(road) && road.length>0 && road.every(l=>l.seconds>0) && road.at(-1).level===1,"escape route");
+
     for(let i=0;i<road.length;i++){
       const legFor=k=>({...road[i],role:hands.includes(k)?"porter":k==="gart"&&o.carry?"patient":"assisted",
         activity:k==="gart" && o.carry?"march":road[i].activity});
@@ -158,7 +188,7 @@ function run(event,c,o,initial){
       const blocked=results.findIndex(r=>r.stopped && r.elapsedS===seconds);
       for(let j=0;j<crew.length;j++){
         const k=crew[j];
-        g[k]=(results[j].elapsedS===seconds?results[j]:runLeg(k,seconds)).state;
+        g[k]=commit(results[j].elapsedS===seconds?results[j]:runLeg(k,seconds));
       }
       now+=seconds;
       note("level-"+road[i].level,crew);
@@ -166,14 +196,14 @@ function run(event,c,o,initial){
         reason=results[blocked].reason;cause=crew[blocked];break;
       }
       // A replaceable injury supplied by a combat scenario, no combat rolls.
-      if(i===0 && o.ambush && o.path==="quick" && !(o.split && encounter)){
+      if(i===0 && o.ambush && o.path==="quick" && !scouted){
         const hurt=hands[0]??"dara";
         g[hurt]=B.injury(g[hurt],18*D);
         note("obstacle",[hurt]);reason="casualty";cause=hurt;break;
       }
     }
     if(!reason){
-      for(const k of crew)g[k]=travel(g[k],[],{arrive:true}).state;
+      for(const k of crew)g[k]=commit(travel(g[k],[],{arrive:true}));
       note("surface",crew);
     }
   }
@@ -185,19 +215,23 @@ function run(event,c,o,initial){
     if(!pair.includes(k) && k!=="scout" && !(encounter && helpers.includes(k)))continue;
     const a=g[k],landed=!a.core.level && !a.dead;
     participants[k]={id:a.id,start:point(initial[k]),departure:departure[k],end:point(a),last_at_s:clockOf(a),
+      peak:round(peaks.get(a.id),6),over:peaks.get(a.id)>1,
       deltaP:round(inspect(a).poison-inspect(initial[k]).poison),
       ready:landed?B.ready(a):null,day90:landed?point(home(a,90*D)):null};
   }
-  return {result,reason,cause,encounter,hands,participants,log:log.sort((a,b)=>a.at_s-b.at_s),
+  const over=Object.keys(participants).filter(k=>participants[k].over);
+  const withinReserve=outcome==="evacuated" && !over.length;
+  return {result,reason,cause,encounter,hands,participants,over,withinReserve,log:log.sort((a,b)=>a.at_s-b.at_s),
     report_at_s:outcome==="evacuated"?resolved:null,advance_at_s:advanceReport,
     states:Object.fromEntries(Object.keys(participants).map(k=>[k,g[k]]))};
 }
-export function rescue(event=request,decision=order(event),input={},snapshot=null){
+export function rescue(event=request,decision=order(event),input={},snapshot=null,expectedHours=24){
   checkEvent(event,decision);
   const o=conditions(input), start=snapshot??scene(event,o.mode,o.woundDays);
-  const estimate=run(event,decision,{...o,ambush:false},start);
-  const actual=o.ambush?run(event,decision,o,start):estimate;
-  return {event,decision,forecast:{outcome:estimate.result.outcome,people:estimate.participants},
+  const eta=decision.choice==="help"?decision.decided_at_s+count(expectedHours,240,1)*H:null;
+  const estimate=run(event,{...decision,arrived_at_s:eta},{...o,ambush:false},start);
+  const actual=o.ambush || eta!==decision.arrived_at_s?run(event,decision,o,start):estimate;
+  return {event,decision,forecast:{eta_at_s:eta,outcome:estimate.result.outcome,withinReserve:estimate.withinReserve,people:estimate.participants},
     ...actual};
 }
 export function information(r,time){
@@ -215,9 +249,12 @@ export function information(r,time){
 export function windowHours(event=request,input={},max=168){
   count(max,240,1);
   const o=conditions(input), initial=scene(event,o.mode,o.woundDays);
+  let firstUnsafe=null,over=[];
   for(let h=1;h<=max;h++){
     const r=run(event,order(event,"help",h),o,initial);
-    if(r.result.outcome!=="evacuated")return {last:h-1,refused:h,reason:r.reason};
+    if(firstUnsafe===null && (!r.encounter || !r.withinReserve)){firstUnsafe=h;over=r.over;}
+    if(!r.encounter || r.result.outcome!=="evacuated")return {last:h-1,refused:h,
+      reason:!r.encounter?"no-contact":r.reason,lastSafe:firstUnsafe-1,firstUnsafe,over};
   }
-  return {last:max,refused:null,reason:null};
+  return {last:max,refused:null,reason:null,lastSafe:firstUnsafe===null?max:firstUnsafe-1,firstUnsafe,over};
 }
