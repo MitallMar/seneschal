@@ -16,7 +16,13 @@ func connectivity():
 			queue.append(j)
 	print("Accessible ",cursor," of ",available," area ",cursor/3600.,"%")
 	check(cursor==available,"stranded walkable samples")
-	check(cursor>216000 and cursor<=288000,"usable area")
+	if scene.world.field.meanders:
+		var file:=FileAccess.open(out+"/blocked.bin",FileAccess.WRITE)
+		file.store_buffer(trail.blocked)
+		file.close()
+		check(cursor==108604,"branch map area")
+	else:
+		check(cursor>216000 and cursor<=288000,"usable area")
 	for track in scene.world.field.tracks:
 		var missed:=0
 		for p in track:
@@ -30,8 +36,24 @@ func connectivity():
 # Separate routing from discovery. Only the headless test reveals the map.
 func long_walk():
 	trail.remember(PackedInt32Array(range(360000)))
+	var remaining:Array[Vector2]=[]
+	if scene.world.field.meanders:
+		for mouths in scene.world.field.plan.mouths.values():
+			for m in mouths: remaining.append(Vector2(m[0]+.5,m[1]+.5)*2.5)
+		var a:Vector2=trail.point(Vector2i(477,446))
+		var b:Vector2=trail.point(Vector2i(470,445))
+		check(not trail.clear(a,b) and not trail.clear(b,a),"amethyst corner")
 	for track in scene.world.field.tracks:
 		var waypoints:=[track[-1],track[0]]
+		if scene.world.field.meanders and track==scene.world.field.tracks[0]:
+			# One continuous circuit. Enter and leave all three side halls
+			# through different passages, then use the other trunk on return.
+			waypoints=[]
+			for cell in [[39,138],[10,113],[42,52],[42,102],[57,104],
+					[66,56],[96,23],[106,47],[121,55],[188,113],[132,155],
+					[138,116],[150,90],[135,35],[177,34],[176,61],[125,106],[102,137],
+					[61,182],[30,171]]:
+				waypoints.append(Vector3(cell[0]+.5,0,cell[1]+.5)*2.5)
 		if scene.world.field.chambers and track[-1].x>350:
 			waypoints=[Vector3(396.25,0,361.25),track[-1],Vector3(396.25,0,361.25),track[0]]
 		for p in waypoints:
@@ -45,19 +67,37 @@ func long_walk():
 			while march.moving() and ticks<30000:
 				march.advance(1./60.)
 				ticks+=1
+				if ticks%10==0 and not remaining.is_empty():
+					var leader:Vector2=march.squad[0].pos
+					for j in range(remaining.size()-1,-1,-1):
+						if remaining[j].distance_to(leader)<6.: remaining.remove_at(j)
 				for actor in party.actors:
 					var v:Vector3=actor.position
 					if Rect2(389.,334.,14.,8.).has_point(Vector2(v.x,v.z)): crossed=true
-					if not v.is_finite() or not trail.free_at(Vector2(v.x,v.z)): off+=1
+					if not v.is_finite() or not trail.free_at(Vector2(v.x,v.z)):
+						if off==0:
+							print("Off path at ",v," tick ",ticks)
+							for w in march.squad:
+								if w.model==actor and not w.orders.is_empty():
+									var o:Dictionary=w.orders[0]
+									print("position ",w.pos," offset ",w.offset," leg ",o.path[o.next-1] if o.next else o.start," -> ",o.path[o.next])
+						off+=1
 			if waypoints.size()==4 and p==track[-1]:
 				check(crossed,"crossing the isthmus")
 			print("Walk to ",target," ticks ",ticks," outside ",off)
 			check(not march.moving() and off==0,"long walk")
 			check(march.squad.any(func(w): return w.pos.distance_to(target)<.6),"arrival")
 
+	if scene.world.field.meanders:
+		print("Unvisited mouths ",remaining)
+		check(remaining.is_empty(),"walk through all entrances")
+
 func passages():
 	var f=scene.world.field
-	check(f.counts==[13178,25830,607,237,148],"passage fixture")
+	if f.meanders:
+		check(f.counts==[25619,13350,769,143,119],"branch fixture")
+	else:
+		check(f.counts==[13178,25830,607,237,148],"passage fixture")
 	var file:=FileAccess.open(out+"/edges.csv",FileAccess.WRITE)
 	var walls:PackedVector2Array=scene.world.barriers
 	for i in range(0,walls.size(),2):
@@ -72,12 +112,12 @@ func passages():
 				check(not trail.blocked[c.y*600+c.x],group+" radius "+str(p))
 	var openings:=0
 	for room in f.plan.mouths.values():
-		check(room.size() in [2,3],"mouth count")
+		check(room.size() in ([2,6] if f.meanders else [2,3]),"mouth count")
 		for entry in room:
 			var c:Vector2i=trail.cell(Vector2(entry[0]+.5,entry[1]+.5)*2.5)
 			check(not trail.blocked[c.y*600+c.x],"mouth passable "+str(c))
 			openings+=1
-	check(openings==39,"all openings")
+	check(openings==(28 if f.meanders else 39),"all openings")
 	check(not scene.world.get_node("Sites").visible,"markers hidden")
 
 func check_clearance():
@@ -112,6 +152,11 @@ func run():
 		quit(int(failures>0))
 		return
 	await snap("map")
+	if scene.world.field.meanders:
+		await key(KEY_R)
+		check(scene.world.lines.visible,"route overlay")
+		await snap("routes")
+		await key(KEY_R)
 	if scene.world.field.passages:
 		await key(KEY_L)
 		await snap("sites")
@@ -151,9 +196,9 @@ func run():
 	await key(KEY_M)
 	check(scene.party==party and scene.world.field.tunnels,"restore")
 	var first:int=scene.world.field.network_id()
-	for step in range(1,4):
+	for step in range(1,5):
 		await key(KEY_N)
-		check(scene.world.field.network_id()==posmod(first-1-step,3)+1,"switch network")
+		check(scene.world.field.network_id()==posmod(first-1-step,4)+1,"switch network")
 	check(scene.party==party,"restore from network")
 	await key(KEY_TAB)
 	check(pos==march.squad[0].pos,"party retained")

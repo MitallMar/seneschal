@@ -164,11 +164,14 @@ func clear(a:Vector2,b:Vector2)->bool:
 	var inc:=Vector2(PITCH/absf(d.x) if d.x else INF,PITCH/absf(d.y) if d.y else INF)
 	var edge:=point(c)+Vector2(step)*PITCH*.5
 	var cross:=Vector2((edge.x-a.x)/d.x if d.x else INF,(edge.y-a.y)/d.y if d.y else INF)
+	# At the far edge of the map float32 rounding on a short segment
+	# can split a single corner crossing into two axis crossings.
+	const CORNER_EPS:=.0001
 	while c!=end:
-		if c.x==end.x or (c.y!=end.y and cross.y<cross.x-.00001):
+		if c.x==end.x or (c.y!=end.y and cross.y<cross.x-CORNER_EPS):
 			c.y+=step.y
 			cross.y+=inc.y
-		elif c.y==end.y or cross.x<cross.y-.00001:
+		elif c.y==end.y or cross.x<cross.y-CORNER_EPS:
 			c.x+=step.x
 			cross.x+=inc.x
 		else:

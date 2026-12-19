@@ -29,12 +29,15 @@ const ROOM_VIEWS=[[246,262,64,171,38],[245,240,146,-14,57],[128,126,69,12,39],
 const PATHS=["Обзор","Ход","Узел","Ниша","Залы","Лазурь","Янтарь","Аметист","Сверху"]
 const PATH_VIEWS=[[171,97,77,12,53],[241,114,87,-6,57],[131,240,64,8,51],
 	[369,57,148,18,55],[54,167,93,-27,46],[449,159,94,12,44],[339,454,94,-8,44],[301,211,79,24,44]]
-const MAPS=["res://layer.json","res://tunnels.json","res://chambers.json","res://passages.json"]
-const LABELS=["Берег","Ходы","Залы","Туннели"]
+const BRANCHES=["Обзор","Старт","Развилка","Ниша","Разлом","Лазурь","Янтарь","Аметист","Сверху"]
+const BRANCH_VIEWS=[[61,412,124,-9,59],[250,339,124,10,57],[421,322,62,-8,47],
+	[237,208,110,15,51],[65,129,103,-16,48],[425,60,98,8,47],[383,407,112,-10,49],[170,319,76,15,49]]
+const MAPS=["res://layer.json","res://tunnels.json","res://chambers.json","res://passages.json","res://meanders.json"]
+const LABELS=["Берег","Ходы","Залы","Туннели","Развилки"]
 var sites:=Button.new()
 var sites_key:=Label.new()
 var network:=Button.new()
-var last_network:=3
+var last_network:=4
 var swap:=Button.new()
 var zones:=Button.new()
 var legend:=Label.new()
@@ -52,7 +55,7 @@ func _switch_map(compare:=false):
 	var current:=world.field.network_id()
 	if current!=0: last_network=current
 	var target:=0 if current else last_network
-	if compare: target=posmod(last_network-2,3)+1
+	if compare: target=posmod(last_network-2,MAPS.size()-1)+1
 	parked[current]={world=world,party=party,finds=finds}
 	_activate(false)
 	if not parked.has(target):
@@ -148,7 +151,8 @@ func _ready():
 	var args:=OS.get_cmdline_user_args()+OS.get_cmdline_args()
 	var initial:=0
 	if OS.has_feature("template") and not ("--lake" in args or "--rocks" in args or "--walls" in args or "--slopes" in args):
-		initial=3
+		initial=4
+	if "--meanders" in args: initial=4
 	if "--passages" in args: initial=3
 	if "--chambers" in args: initial=2
 	if "--tunnels" in args: initial=1
@@ -208,7 +212,7 @@ func _map_ui(f:Field):
 	route_btn.visible=world.lines!=null
 	route_btn.set_pressed_no_signal(route_btn.visible and world.lines.visible)
 	if f.tunnels: last_network=f.network_id()
-	var labels:Array=[LAKE,HALLS,ROOMS,PATHS][f.network_id()]
+	var labels:Array=[LAKE,HALLS,ROOMS,PATHS,BRANCHES][f.network_id()]
 	sites.visible=f.passages
 	for i in shots.size():
 		shots[i].visible=i==0 or route_btn.visible
@@ -216,7 +220,7 @@ func _map_ui(f:Field):
 	rock_btn.visible=world.shore.get_child_count()>0
 	rock_btn.set_pressed_no_signal(world.shore.visible)
 	swap.text="M   "+LABELS[0 if f.tunnels else last_network]
-	network.text="N   "+LABELS[posmod(last_network-2,3)+1]
+	network.text="N   "+LABELS[posmod(last_network-2,MAPS.size()-1)+1]
 	lab_info=info.text
 
 func set_trial(on:bool):
@@ -314,7 +318,7 @@ func shot(i:int):
 			angle=-8
 			span=24
 	if world.field.tunnels and i>0:
-		var frame:Array=[VIEWS,ROOM_VIEWS,PATH_VIEWS][world.field.network_id()-1][i-1]
+		var frame:Array=[VIEWS,ROOM_VIEWS,PATH_VIEWS,BRANCH_VIEWS][world.field.network_id()-1][i-1]
 		if world.field.passages: sites.button_pressed=i in [3,8]
 		focus=Vector3(frame[0],2,frame[1])
 		span=frame[2]
@@ -645,6 +649,7 @@ func _ui():
 		else:
 			b.toggled.connect(func(on):
 				if world.lines: world.lines.visible=on)
+		b.add_theme_font_size_override("font_size",14)
 		bar.add_child(b)
 	settings.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	settings.grow_horizontal=Control.GROW_DIRECTION_BEGIN
