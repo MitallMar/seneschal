@@ -67,13 +67,34 @@ class GuideTests(unittest.TestCase):
     def test_ustye_only_indexes_project_reports(self):
         tree = (b"100644 blob ab 12\tustye/SCHOOL.md\0"
                 b"100644 blob cd 12\tdolya-lab/CHECKS.md\0"
+                b"100644 blob aa 12\tdolya-action/README.md\0"
+                b"100644 blob bb 12\tcombat-lab/vigil/REPORT.md\0"
+                b"100644 blob cc 12\tdolya-art/tripo02/README.md\0"
+                b"100644 blob dd 12\tdolya-ux/ASSEMBLY.md\0"
+                b"100644 blob de 12\tstress05/auto/README.md\0"
+                b"100644 blob df 12\tpolyana/ustye/REVIEW-20.md\0"
+                b"100644 blob ed 12\tpolyana/unrelated.md\0"
+                b"100644 blob ee 12\tdolya-action-old/debug.md\0"
                 b"100644 blob ef 12\tdocs/ARCHITECTURE.md\0"
                 b"100644 blob ff 12\tdolya/secret.md\0")
-        with patch.object(G, "git", side_effect=[b"a", tree, b"b", tree]):
+        expected = set(G.USTYE_PATHS) | {"codex/anna-c1"}
+        with patch.object(G, "git", side_effect=[b"a", tree] * len(expected)):
             docs, refs, _ = G.documents(self.root, "ustye", [])
-        self.assertEqual(set(refs), set(G.USTYE_PATHS))
+        self.assertEqual(set(refs), expected)
         self.assertEqual(docs, {"codex/ustye:ustye/SCHOOL.md": "ab",
+                                "codex/dolya-iskatelya:dolya-action/README.md": "aa",
+                                "codex/u19-combat:combat-lab/vigil/REPORT.md": "bb",
+                                "codex/dolya-iskatelya:dolya-art/tripo02/README.md": "cc",
+                                "codex/dolya-iskatelya:dolya-ux/ASSEMBLY.md": "dd",
+                                "codex/cavern05-box:stress05/auto/README.md": "de",
+                                "codex/anna-c1:polyana/ustye/REVIEW-20.md": "df",
                                 "codex/dolya-iskatelya:dolya-lab/CHECKS.md": "cd"})
+
+    def test_build_numbers_are_not_word_stems(self):
+        rows = [("a", "Dolya/Cavern11.exe", 0), ("b", "DolyaAction01.exe", 0)]
+        self.assertEqual(list(G.rank("DolyaAction01", rows)), [("b", rows[1][1])])
+        self.assertEqual(list(G.rank("Cavern14", rows)), [])
+        self.assertTrue(list(G.rank("карточка", [("c", "карточки", 0)])))
 
     def test_sampling_no_checkout_and_no_symlinks(self):
         doc = b"camera proof"

@@ -31,13 +31,15 @@ python -I -B -X utf8 $guide find anna-c1 камера запаздывала
 |---|---|
 | all | Все области ниже |
 | game, lore, palatka | Снимки main, обеих веток lore и palatka-files |
-| ustye | [Память «Устья»](../../ustye/README.md) и маршрут к источникам. Поиск по отчётам codex/ustye (ustye, docs/design/filial) и codex/dolya-iskatelya (dolya, dolya-lab, dolya-3d). Входят также в all и weekly. |
+| ustye | [Память «Устья»](../../ustye/README.md) ведёт к первоисточникам. Поиск охватывает codex/ustye (ustye, docs/design/filial), codex/dolya-iskatelya (dolya, dolya-lab, dolya-3d, dolya-ux, dolya-art, dolya-action, resource-lab, route-lab, world-perf), codex/cavern05-box (stress05 и dolya-3d/BOX.md) и собственные каталоги семи веток codex/u19-* из USTYE_PATHS. Входят также в all и weekly. |
 | art, bench59 | Ветка unreal-blender целиком или только материалы испытательного стенда |
 | project | Версия проектной документации в codex/anna-c1 |
 | anna-c1, ork | Проверенные привязки карточек в рабочей папке. Для Анны также действующий журнал |
 | skills, harness | Методики и навыки проекта, локальные прикладные материалы Harness |
 
 По веткам читаются сохранённые в Git Markdown-файлы до 2 МиБ из локальных ссылок origin. Исключены архивы, реестр переписок, скрытые папки, служебные инструкции и outputs. Локально из Harness берутся прикладные памятки с номерами 03–08 и входные файлы навыков. Незавершённые правки других веток, закрытые переписки, двоичные материалы и другие проекты в поиск не входят. Для ссылки вида main:docs/ARCHITECTURE.md:187 открыть соответствующую строку вывода `git show origin/main:docs/ARCHITECTURE.md`. Изменять текущую ветку не потребуется.
+
+В область `ustye` также входят сводки и память из `codex/anna-c1:polyana/ustye/`. Слова с цифрами ищутся целиком. Например, `find ustye DolyaAction01` отличает имя выпуска от каталога Dolya. Для сверки версии откройте указанный файл через Git. При первом подключении лабораторий их отчёты составляют исходный срез.
 
 ## Накопление и сверка
 

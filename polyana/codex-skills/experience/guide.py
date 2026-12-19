@@ -18,7 +18,20 @@ ROOT = L.ROOT
 OUT = Path("outputs/experience-weekly")
 USTYE_PATHS = {
     "codex/ustye": ("ustye/", "docs/design/filial/"),
-    "codex/dolya-iskatelya": ("dolya/", "dolya-lab/", "dolya-3d/"),
+    "codex/dolya-iskatelya": (
+        "dolya/", "dolya-lab/", "dolya-3d/", "dolya-ux/", "dolya-art/",
+        "dolya-action/", "resource-lab/", "route-lab/", "world-perf/",
+    ),
+    # Box contains the three earlier stress reports unchanged.
+    "codex/cavern05-box": ("stress05/", "dolya-3d/BOX.md"),
+    # Each lab inherits a copy of the game. Only its own reports are evidence.
+    "codex/u19-atlas": ("dolya/atlas-lab/",),
+    "codex/u19-combat": ("combat-lab/",),
+    "codex/u19-world": ("expedition-lab/",),
+    "codex/u19-classes": ("dolya/classes-lab/",),
+    "codex/u19-depth": ("depth-lab/",),
+    "codex/u19-charts": ("chart-lab/",),
+    "codex/u19-prologue": ("dolya/prologue-lab/",),
 }
 BRANCHES = {
     "main": "game",
@@ -74,7 +87,7 @@ def documents(root, scope, warnings, harness=LOCAL):
         if scope not in ("all", domain) and not (
             scope == "bench59"
             and domain == "art"
-            or scope == "skills"
+            or scope in ("skills", "ustye")
             and domain == "project"
         ):
             continue
@@ -104,7 +117,11 @@ def documents(root, scope, warnings, harness=LOCAL):
             name = raw.decode("utf-8", errors="replace")
             if not selected(name):
                 continue
-            if branch in USTYE_PATHS and not name.startswith(USTYE_PATHS[branch]):
+            if scope == "ustye" and domain == "project" and not name.startswith("polyana/ustye/"):
+                continue
+            if branch in USTYE_PATHS and not any(
+                name.startswith(p) if p.endswith("/") else name == p for p in USTYE_PATHS[branch]
+            ):
                 continue
             if scope == "bench59" and not name.startswith("polyana/tools/bench59/"):
                 continue
@@ -184,7 +201,10 @@ def rank(query, items, limit=2):
         prefix = {
             t
             for t in terms - exact
-            if len(t) >= 5 and any(w.startswith(t[:5]) for w in words)
+            # A build number is significant. DolyaAction01 used to match any dolya/.
+            if len(t) >= 5
+            and not any(c.isdigit() for c in t)
+            and any(w.startswith(t[:5]) for w in words)
         }
         if not exact and not prefix:
             continue
