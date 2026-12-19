@@ -116,7 +116,7 @@ export const matchFamily = (lots, pool, isLocal) => {
   return total;
 };
 
-export const run = (o, world) => {
+export const run = (o, world, observe = null) => {
   const opts = o || {};
   const teams = opts.teams === undefined ? 50 : Math.max(0, Math.floor(opts.teams));
   const years = opts.years === undefined ? 10 : Math.max(0, +opts.years);
@@ -565,6 +565,7 @@ export const run = (o, world) => {
       }
       if (totRev < L.cost) failedTotal++;
     }
+    if (observe) observe(t, lots.map(({site, offered, revLocal}) => ({site, offered, revLocal})));
     localSoldTotal += localUnits;
     for (let f = 0; f < 5; f++) {
       const off = offeredFam[f];
