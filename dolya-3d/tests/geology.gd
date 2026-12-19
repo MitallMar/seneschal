@@ -9,12 +9,12 @@ func run():
 	await key(KEY_V)
 	await snap("controls")
 	await key(KEY_F1)
-	for shot in [8,7,3,4,5,6]:
+	for shot in [9,8,7,3,4,5,6]:
 		await key(KEY_0+shot)
 		var pose:Transform3D=scene.camera.transform
-		for i in 4:
+		for i in 5:
 			await key(KEY_F2+i)
-			check(scene.world.style==i and scene.camera.transform==pose,"switch")
+			check(scene.world.style==i+3 and scene.camera.transform==pose,"switch")
 			check(not scene.world.shore.visible,"without assets")
 			await snap("cam%d_%d"%[shot,i])
 		await key(KEY_V)

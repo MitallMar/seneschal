@@ -5,17 +5,20 @@ var shore:Shore
 var geology:=preload("res://geology.gd").new()
 var base:Array
 var variants:Dictionary={}
-var style:=3
+var style:=7
+var bank:=preload("res://bank.gd").new()
 
 func change_style(id:int):
 	style=id
 	if not variants.has(id):
 		var t:=Time.get_ticks_msec()
-		var result:=geology.generate(self,id,base)
+		var result:=bank.generate(self,id,base) if id>=4 else geology.generate(self,id,base)
 		print("Geology ",id," ms ",Time.get_ticks_msec()-t," edges ",geology.edges.size())
 		variants[id]=result
 	$Relief.mesh=variants[id]
 	$Relief.material_override.set_shader_parameter("geology",id!=0)
+	$Relief.material_override.set_shader_parameter("bank",id>=4)
+	$Relief.material_override.set_shader_parameter("contact",bank.masks.get(id))
 
 const N=Field.N
 const S=Field.STEP

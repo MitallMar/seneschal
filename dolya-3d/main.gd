@@ -17,11 +17,11 @@ func set_rock_height(low:bool):
 
 var trial:=false
 var styles:=HBoxContainer.new()
-const STYLES=["Исходные","Пласты","Расколы","Смешанные"]
+const STYLES=["Cavern08","Склоны","Осыпи","Карнизы","Смешанные"]
 
 func pick_style(id:int):
 	world.change_style(id)
-	for i in STYLES.size(): styles.get_child(i).set_pressed_no_signal(i==id)
+	for i in STYLES.size(): styles.get_child(i).set_pressed_no_signal(i+3==id)
 
 var bar:=HBoxContainer.new()
 var settings:=HBoxContainer.new()
@@ -88,7 +88,7 @@ func _ready():
 		if trial: party.sync(camera)
 		elif selected==0: shot(0))
 	for arg in OS.get_cmdline_args()+OS.get_cmdline_user_args():
-		if arg=="--walls":
+		if arg in ["--walls","--slopes"]:
 			set_trial(false)
 			shot(7)
 			rock_btn.button_pressed=false
@@ -149,7 +149,7 @@ func set_trial(on:bool):
 	if finds:
 		finds.visible=on
 		finds.display.visible=on
-		title.text="ПЕРВЫЕ НАХОДКИ" if on else "ПОРОДА  ·  %d"%world.field.seed_value
+		title.text="ПЕРВЫЕ НАХОДКИ" if on else "РЕЛЬЕФ  ·  %d"%world.field.seed_value
 	if party:
 		party.visible=on
 		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
@@ -216,6 +216,11 @@ func shot(i:int):
 			tilt=29
 			angle=119
 			span=83
+		8:
+			focus=Vector3(76,3.8,280)
+			tilt=13
+			angle=-8
+			span=24
 	for j in shots.size(): shots[j].button_pressed=j==i
 	_pose()
 
@@ -385,9 +390,9 @@ func _unhandled_input(e):
 			if e.keycode>=KEY_1 and e.keycode<=KEY_3: _choose(e.keycode-KEY_1)
 			_pose()
 			return
-		if e.keycode>=KEY_F2 and e.keycode<=KEY_F5: pick_style(e.keycode-KEY_F2)
+		if e.keycode>=KEY_F2 and e.keycode<=KEY_F6: pick_style(3+e.keycode-KEY_F2)
 		if e.keycode==KEY_HOME: shot(0)
-		if e.keycode>=KEY_1 and e.keycode<=KEY_8 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.keycode>=KEY_1 and e.keycode<=KEY_9 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
 	if trial and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
@@ -413,7 +418,7 @@ func _unhandled_input(e):
 		if e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
 			_free_view()
 			angle-=e.relative.x*.3
-			tilt=clampf(tilt+e.relative.y*.24,25 if trial else 24,65 if trial else 89)
+			tilt=clampf(tilt+e.relative.y*.24,25 if trial else 12,65 if trial else 89)
 			_pose()
 		elif e.button_mask & (MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_MIDDLE):
 			_free_view()
@@ -489,11 +494,11 @@ func _ui():
 		btn.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
 		btn.add_theme_color_override("font_pressed_color",Color("132331"))
 		btn.add_theme_color_override("font_hover_pressed_color",Color("132331"))
-		btn.pressed.connect(pick_style.bind(i))
+		btn.pressed.connect(pick_style.bind(i+3))
 		styles.add_child(btn)
-	for i in 10:
-		var b:=route_btn if i==8 else (rock_btn if i==9 else Button.new())
-		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","8   Мыс","R   Пути","V   Скалы"][i]
+	for i in 11:
+		var b:=route_btn if i==9 else (rock_btn if i==10 else Button.new())
+		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","8   Мыс","9   Снизу","R   Пути","V   Скалы"][i]
 		b.toggle_mode=true
 		b.focus_mode=Control.FOCUS_NONE
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
@@ -501,10 +506,10 @@ func _ui():
 		b.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
 		b.add_theme_color_override("font_pressed_color",Color("132331"))
 		b.add_theme_color_override("font_hover_pressed_color",Color("132331"))
-		if i<8:
+		if i<9:
 			shots.append(b)
 			b.pressed.connect(shot.bind(i))
-		elif i==9:
+		elif i==10:
 			b.toggled.connect(func(on): world.shore.visible=on)
 		else:
 			b.toggled.connect(func(on):

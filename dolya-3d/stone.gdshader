@@ -2,11 +2,16 @@ shader_type spatial;
 render_mode cull_disabled;
 varying vec3 world;
 uniform bool geology=false;
+uniform bool bank=false;
+uniform sampler2D contact : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform float rise=0.;
 uniform bool cutaway=false;
 
 void vertex() {
-	if (cutaway && COLOR.a<.999) VERTEX.y=.55+(VERTEX.y-.55)*.40;
+	if (bank && UV.y>.5) {
+		float h=max(0.,VERTEX.y-.85);
+		VERTEX.y+=cutaway?-.6*h:rise*smoothstep(0.,10.,h);
+	} else if (cutaway && COLOR.a<.999) VERTEX.y=.55+(VERTEX.y-.55)*.40;
 	else VERTEX.y+=rise*(1.-COLOR.a);
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
 }
@@ -52,7 +57,31 @@ void fragment() {
 	float band=mix(1.,.84+.18*grain(vec2(floor(height),a))-.21*seam,slope);
 	vec3 base=pow(COLOR.rgb,vec3(2.2));
 	ALBEDO=base*detail*band*mix(vec3(.84,.91,1.),vec3(1.05,1.,.92),a);
-	if (geology && (UV.y>.5 || COLOR.a<.001)) {
+	if (bank && UV.y>.5) {
+		vec3 n=normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
+		NORMAL=normalize(mix(NORMAL,n*sign(dot(n,NORMAL)),mix(.25,.56,UV.x)));
+		vec3 q=world*vec3(.69,1.3,.69);
+		float cloud=stone(q*.38);
+		float chip=stone(q*1.6+cloud);
+		float dust=stone(q*8.+chip*.23);
+		float depth=smoothstep(.15,12.,-world.y);
+		float up=(INV_VIEW_MATRIX*vec4(NORMAL,0.)).y;
+		float flake=stone(q*vec3(3.,7.,3.)+chip*.86);
+		vec3 tint=base*(.49+.42*cloud+.31*chip+.17*dust+.15*flake);
+		tint*=mix(vec3(.83,.9,1.04),vec3(1.11,1.01,.92),smoothstep(.15,.83,cloud));
+		float relief=.036*chip+.006*dust+.014*flake;
+		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+		vec3 rx=cross(dy,NORMAL),ry=cross(NORMAL,dx);
+		float det=dot(dx,rx);
+		vec3 grad=dFdx(relief)*rx+dFdy(relief)*ry;
+		NORMAL=normalize(NORMAL-(1.-smoothstep(.045,.19,length(dx)+length(dy)))*sign(det)*grad/max(abs(det),.000001));
+		if (UV.x<.5) tint*=1.-.78*texture(contact,world.xz/500.).r;
+		float band_h=q.y+.36*q.x+.22*q.z+.71*cloud+.13*chip;
+		float grain_bed=stone(vec3(q.x*.68,band_h*4.,q.z*.68));
+		tint*=.875+.25*grain_bed;
+		tint*=mix(vec3(.74,.78,.85),vec3(1.09,1.06,1.),smoothstep(-.4,.85,up));
+		ALBEDO=tint*mix(vec3(1.),vec3(.22,.23,.3),depth);
+	} else if (geology && (UV.y>.5 || COLOR.a<.001)) {
 		vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);
 		vec3 q=world;
 		q.y+=dot(world.xz,vec2(.21,-.105));

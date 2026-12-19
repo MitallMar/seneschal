@@ -106,7 +106,10 @@ func resize_picker(world,low:bool):
 		var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
 		var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR]
 		for i in verts.size():
-			if colors[i].a<.999:
+			if world.style>=4 and surface>=1:
+				var h:=maxf(0.,verts[i].y-.85)
+				verts[i].y+=-.6*h if low else 18.*smoothstep(0.,10.,h)
+			elif colors[i].a<.999:
 				if low: verts[i].y=.55+(verts[i].y-.55)*.40
 				else: verts[i].y+=18.*(1.-colors[i].a)
 		faces.append_array(verts)
