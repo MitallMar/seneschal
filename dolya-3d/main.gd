@@ -17,9 +17,55 @@ func set_rock_height(low:bool):
 
 var trial:=false
 var styles:=HBoxContainer.new()
-const STYLES=["Cavern08","Склоны","Осыпи","Карнизы","Смешанные"]
+const STYLES=["Cavern08","Склоны","Осыпи","Карнизы","По зонам"]
+const LAKE=["Обзор","Озеро","Обрыв","Разлом","Берег","Тропа","Зал","Мыс","Снизу"]
+const HALLS=["Обзор","Старт","Узел","Тупик","Зал","Ход","Осыпь","Склон","Карниз"]
+# X, Z, camera span, azimuth, elevation.
+const VIEWS=[[236,219,128,18,57],[309,321,78,-32,56],[191,86,66,21,52],
+	[274,261,80,-8,47],[398,91,89,26,54],[123,72,37,19,32],[302,191,46,-34,36],[435,143,36,14,24]]
+var swap:=Button.new()
+var zones:=Button.new()
+var legend:=Label.new()
+var parked:Dictionary={}
+
+func _zones(on:bool):
+	legend.visible=on
+	world.get_node("Relief").material_override.set_shader_parameter("show_zones",on)
+
+func _switch_map():
+	if trial or not party: return
+	zones.button_pressed=false
+	party.sight.settle(party.actors)
+	var prev:=parked
+	parked={world=world,party=party,finds=finds}
+	_activate(false)
+	if prev.is_empty():
+		var target:="res://layer.json" if world.field.tunnels else "res://tunnels.json"
+		world=null
+		party=null
+		finds=null
+		load_map(target,true)
+	else:
+		world=prev.world
+		party=prev.party
+		finds=prev.finds
+		_activate(true)
+		party.sight.fog.set_shader_parameter("soft_fog",soft_fog)
+		finds.display.refresh()
+		_map_ui(world.field)
+		set_trial(false)
+
+func _activate(on:bool):
+	world.visible=on
+	world.process_mode=Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	for body in world.find_children("*","StaticBody3D",true,false):
+		body.collision_layer=1 if on else 0
+	var ui=finds.display
+	for button in [ui.cargo,ui.mode,ui.edge,ui.rock]: button.visible=on
+
 
 func pick_style(id:int):
+	if id!=7: zones.button_pressed=false
 	world.change_style(id)
 	for i in STYLES.size(): styles.get_child(i).set_pressed_no_signal(i+3==id)
 
@@ -82,7 +128,10 @@ func _ready():
 	sun.shadow_opacity=.74
 	add_child(sun)
 	_ui()
-	load_map("res://layer.json")
+	var args:=OS.get_cmdline_user_args()+OS.get_cmdline_args()
+	var tunnels:="--tunnels" in args or (OS.has_feature("template") and not (
+		"--lake" in args or "--rocks" in args or "--walls" in args or "--slopes" in args))
+	load_map("res://tunnels.json" if tunnels else "res://layer.json",tunnels)
 	get_window().files_dropped.connect(func(files): load_map(files[0]))
 	get_window().size_changed.connect(func():
 		if trial: party.sync(camera)
@@ -97,7 +146,7 @@ func _ready():
 			shot(4)
 		if arg.to_lower().ends_with(".json"): load_map(arg)
 
-func load_map(path:String):
+func load_map(path:String,lab:=false):
 	var f:=Field.new()
 	if not f.read(path):
 		warning.text="Не удалось прочитать карту dolya.layer/1"
@@ -105,6 +154,11 @@ func load_map(path:String):
 	warning.text=""
 	notice=0.
 	if world:
+		zones.button_pressed=false
+		if not parked.is_empty():
+			parked.finds.display.detach()
+			parked.world.queue_free()
+			parked={}
 		if finds:
 			finds.display.detach()
 			finds=null
@@ -115,15 +169,8 @@ func load_map(path:String):
 	world=Terrain.new()
 	add_child(world)
 	world.build(f)
-	title.text="ДОЛЯ ИСКАТЕЛЯ"
-	info.text="500 × 500 м   ·   %d   ·   суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
-	route_btn.visible=world.lines!=null
-	route_btn.set_pressed_no_signal(false)
-	for i in range(1,shots.size()): shots[i].visible=route_btn.visible
-	rock_btn.visible=world.shore.get_child_count()>0
-	rock_btn.set_pressed_no_signal(true)
-	lab_info=info.text
-	if route_btn.visible and f.origin==Vector2i(808,224):
+	_map_ui(f)
+	if route_btn.visible and (f.tunnels or f.origin==Vector2i(808,224)):
 		party=Party.new()
 		world.add_child(party)
 		party.setup(world,camera)
@@ -131,10 +178,25 @@ func load_map(path:String):
 		finds=preload("res://finds/prospect.gd").new()
 		world.add_child(finds)
 		finds.setup(self)
-	set_trial(party!=null)
+	set_trial(party!=null and not lab)
+
+func _map_ui(f:Field):
+	title.text="ДОЛЯ ИСКАТЕЛЯ"
+	info.text="500 × 500 м   ·   %d   ·   суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
+	route_btn.visible=world.lines!=null
+	route_btn.set_pressed_no_signal(route_btn.visible and world.lines.visible)
+	for i in shots.size():
+		shots[i].visible=i==0 or route_btn.visible
+		shots[i].text="%d   %s"%[i+1,HALLS[i] if f.tunnels else LAKE[i]]
+	rock_btn.visible=world.shore.get_child_count()>0
+	rock_btn.set_pressed_no_signal(world.shore.visible)
+	swap.text="M   К озеру" if f.tunnels else "M   В лабиринт"
+	lab_info=info.text
 
 func set_trial(on:bool):
 	trial=on
+	if on: zones.button_pressed=false
+	swap.visible=party!=null
 	pressed_at=Vector2.INF
 	controls.visible=on
 	orders.visible=on
@@ -149,7 +211,7 @@ func set_trial(on:bool):
 	if finds:
 		finds.visible=on
 		finds.display.visible=on
-		title.text="ПЕРВЫЕ НАХОДКИ" if on else "РЕЛЬЕФ  ·  %d"%world.field.seed_value
+		title.text="ПЕРВЫЕ НАХОДКИ" if on else "%s  ·  %.1f%%"%["ХОДЫ" if world.field.tunnels else "ОЗЕРО",world.field.counts[1]/400.]
 	if party:
 		party.visible=on
 		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
@@ -163,14 +225,14 @@ func set_trial(on:bool):
 	else:
 		info.text=lab_info
 		hint.text=lab_hint if not party else "Tab   к отряду         "+lab_hint
-		shot(1 if route_btn.visible else 0)
+		shot(1 if route_btn.visible and not world.field.tunnels else 0)
 
 func home_party():
 	follow=true
 	focus=party.actors[party.chosen].position+Vector3.UP
-	span=14
+	span=32 if world.field.tunnels else 14
 	angle=170
-	tilt=49
+	tilt=54 if world.field.tunnels else 49
 	_pose()
 
 func shot(i:int):
@@ -178,9 +240,10 @@ func shot(i:int):
 	match i:
 		0:
 			focus=Vector3(250,0,250)
-			tilt=72
+			tilt=77
+			focus.z=235
 			angle=0
-			span=610.0*maxf(1,1.0/get_window().size.aspect())
+			span=655.0*maxf(1,1.0/get_window().size.aspect())
 		1:
 			focus=Vector3(304,0,201)
 			tilt=41
@@ -221,6 +284,12 @@ func shot(i:int):
 			tilt=13
 			angle=-8
 			span=24
+	if world.field.tunnels and i>0:
+		var frame:Array=VIEWS[i-1]
+		focus=Vector3(frame[0],2,frame[1])
+		span=frame[2]
+		angle=frame[3]
+		tilt=frame[4]
 	for j in shots.size(): shots[j].button_pressed=j==i
 	_pose()
 
@@ -390,6 +459,8 @@ func _unhandled_input(e):
 			if e.keycode>=KEY_1 and e.keycode<=KEY_3: _choose(e.keycode-KEY_1)
 			_pose()
 			return
+		if e.physical_keycode==KEY_M: _switch_map()
+		if e.physical_keycode==KEY_Z: zones.button_pressed=not zones.button_pressed
 		if e.keycode>=KEY_F2 and e.keycode<=KEY_F6: pick_style(3+e.keycode-KEY_F2)
 		if e.keycode==KEY_HOME: shot(0)
 		if e.keycode>=KEY_1 and e.keycode<=KEY_9 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
@@ -496,6 +567,23 @@ func _ui():
 		btn.add_theme_color_override("font_hover_pressed_color",Color("132331"))
 		btn.pressed.connect(pick_style.bind(i+3))
 		styles.add_child(btn)
+	for button in [swap,zones]:
+		button.focus_mode=Control.FOCUS_NONE
+		button.add_theme_stylebox_override("normal",_box(Color("1d414afa")))
+		button.add_theme_stylebox_override("hover",_box(Color("355567")))
+		button.add_theme_stylebox_override("pressed",_box(Color("476577")))
+		styles.add_child(button)
+	swap.pressed.connect(_switch_map)
+	zones.text="Z   Зоны"
+	zones.toggle_mode=true
+	zones.toggled.connect(func(on):
+		if on: pick_style(7)
+		_zones(on))
+	legend.position=Vector2(18,114)
+	legend.text="Оранжевый   осыпь      Бирюзовый   склон      Фиолетовый   карниз"
+	legend.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+	legend.hide()
+	hud.add_child(legend)
 	for i in 11:
 		var b:=route_btn if i==9 else (rock_btn if i==10 else Button.new())
 		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","8   Мыс","9   Снизу","R   Пути","V   Скалы"][i]

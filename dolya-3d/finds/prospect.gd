@@ -32,13 +32,14 @@ func setup(scene):
 	game.hud.add_child(display)
 	display.setup(self)
 	# Curated route along the lake. Small clusters leave a ring of working space.
-	for p in [[251,149,0],[261,151,5],[250,134,3],[245,131,1],[244,121,2],[239,115,4],[242,105,0],[235,96,2],[233,86,1],[220,77,3],[267,162,2],[278,174,0]]:
-		_place(Vector2(p[0],p[1]),p[2],6.)
+	if not game.world.field.tunnels:
+		for p in [[251,149,0],[261,151,5],[250,134,3],[245,131,1],[244,121,2],[239,115,4],[242,105,0],[235,96,2],[233,86,1],[220,77,3],[267,162,2],[278,174,0]]:
+			_place(Vector2(p[0],p[1]),p[2],6.)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=184706
 	for i in 560:
 		var at:=Vector2(rng.randf_range(3,497),rng.randf_range(3,497))
-		if at.distance_to(Vector2(255,145))>44. and not trail.blocked[_id(Trail.cell(at))]:
+		if (game.world.field.tunnels or at.distance_to(Vector2(255,145))>44.) and not trail.blocked[_id(Trail.cell(at))]:
 			_place(at,rng.randi_range(0,5),25.)
 	_scan(false)
 	display.refresh()

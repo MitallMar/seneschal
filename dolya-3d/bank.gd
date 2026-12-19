@@ -5,6 +5,7 @@ const N=200
 const W=2*N+1
 const S=1.25
 const SIZE=W*W
+var zones:=preload("res://zones.gd").new()
 var points:=PackedVector3Array()
 var faces:=PackedInt32Array()
 var distance:=PackedFloat32Array()
@@ -146,25 +147,29 @@ func _sample(i:int,mode:int):
 	var pos:=Vector2(p.x,p.z)+origin
 	var d:=distance[i]
 	var room:=smoothstep(.88,4.35,reserve[i])
-	var valley:=shape.get_noise_2dv(pos)
+	var region:=zones.at(Vector2(p.x,p.z))
 	var fold:=shape.get_noise_2dv(pos*1.67+Vector2(122,57))
 	var grain:=detail.get_noise_2dv(pos)
 	var lip:=1. if mode==6 else 0.
 	var rubble:=1. if mode==5 else 0.
 	if mode==7:
-		lip=smoothstep(-.078,.27,valley)
-		rubble=(1.-lip)*smoothstep(-.19,.1,fold)
+		lip=smoothstep(.18,.8,region)
+		rubble=smoothstep(.18,.8,-region)
 	# Taper recesses at the outer cut of this lab map.
 	lip*=smoothstep(0.,6.,minf(minf(p.x,500.-p.x),minf(p.z,500.-p.z)))
 	var base:=rim[i] if d==0. else .45+.38*p.y
 	var height:=10.6+3.3*p.y+2.7*fold+grain*.58
-	var run:=lerpf(2.5,16.+fold*6.,room)
+	var run:=minf(lerpf(2.5,16.+fold*6.,room),maxf(2.5,1.3*reserve[i]))
 	var incline:=smoothstep(0.,run,d)
-	var narrow:=lerpf(.52,0.,room)
+	var narrow:=.48*(1.-smoothstep(.65,2.43,reserve[i]))
 	var slope:=lerpf(narrow,1.,incline)
-	var eroded:=lerpf(narrow,1.,clampf(d/(run*.7),0.,1.))
-	eroded=lerpf(eroded,smoothstep(.15,run*.72,d),room*.36)
+	# Leave a low apron for fallen stones even on a narrow spine.
+	var width:=minf(lerpf(2.6,8.2+3.8*fold,room),maxf(2.6,1.05*reserve[i]))
+	var eroded:=lerpf(narrow*.28,1.,smoothstep(.45,width,d))
 	var rise:=lerpf(slope,eroded,rubble)
+	# Keep a continuous ridge where two opposing slopes almost meet.
+	var ridge:=smoothstep(0.,1.35,d)*(.58+.14*smoothstep(1.,3.,d))
+	rise=lerpf(maxf(rise,ridge),rise,smoothstep(1.45,3.8,reserve[i]))
 	var stone:=height*rise+grain*(.23+.6*rubble)*smoothstep(0.,3.,d)
 	var brow:=height*(.59+.25*smoothstep(0.,3.7,d)+.16*smoothstep(3.,11.,d))
 	var cap:=base+maxf(0.,lerpf(stone,maxf(brow,stone),lip))
@@ -172,7 +177,7 @@ func _sample(i:int,mode:int):
 	# At zero aperture both collapse onto the same line.
 	var reach:=(1.15+room*(4.4+1.6*fold))*smoothstep(.0,.45,lip)
 	var t:=clampf(d/maxf(.01,reach),0.,1.)
-	var lift:=lip*(.22+.78*room)
+	var lift:=lip*(.42+.58*room)
 	var gap:=height*lift*(.395+.085*sin(t*PI))*(1.-smoothstep(.45,1.,t))
 	var lower:=base+minf((cap-base)*.47,height*(.067*t+.285*t*t*t))
 	var ceiling:=minf(cap,lower+gap)
@@ -180,12 +185,32 @@ func _sample(i:int,mode:int):
 	under[i]=Vector3(p.x,ceiling,p.z)
 	toe[i]=Vector3(p.x,lower,p.z)
 	cavity[i]=smoothstep(.15,3.8,d)*lift
-	scree[i]=rubble*room*smoothstep(.05,1.3,d)*(1.-smoothstep(6.,12.,d))
+	scree[i]=rubble*(.76+.24*room)*(1.-smoothstep(1.8,width,d))
 	var tint:=Color("78838b").lerp(Color("ac9983"),clampf(.27+fold*.64+rubble*.48,0.,1.))
 	tint=tint.lerp(Color("3c5062"),smoothstep(4.,19.,d)*.84)
 	tint=tint.lerp(Color("c3ad8b"),.6*(1.-smoothstep(.0,1.8,cap-base))*(1.-lip))
 	var fan:=smoothstep(-.05,.46,detail.get_noise_2d(p.x+115.,p.z+78.))
 	pigment[i]=Color(tint*(.98+grain*.12-.235*fan*scree[i]),0.)
+
+# Relax isolated high vertices along narrow spines. The rim, the underside
+# of a cornice and the floor stay fixed.
+func _relax():
+	for iteration in 3:
+		var old:=upper.duplicate()
+		for i in SIZE:
+			if not active[i] or distance[i]==0. or distance[i]>5.: continue
+			var sum:=old[i].y*2.
+			var weight:=2.
+			for j in [i-1,i+1,i-W,i+W]:
+				if j<0 or j>=SIZE or abs(j%W-i%W)>1 or not active[j]: continue
+				var w:=.16 if distance[j]==0. else 1.
+				sum+=old[j].y*w
+				weight+=w
+			var relaxed:=lerpf(sum/weight,old[i].y,smoothstep(2.5,5.,distance[i]))
+			# Do not pull the low apron up the slope when smoothing a crest.
+			var apron:=scree[i]*(1.-smoothstep(1.25,2.5,distance[i]))
+			relaxed=lerpf(relaxed,minf(relaxed,old[i].y),apron)
+			upper[i].y=maxf(under[i].y,relaxed)
 
 func _triangle(a:Vector3,b:Vector3,c:Vector3,ca:Color,cb:Color,cc:Color):
 	if (c-a).cross(b-a).length_squared()<1e-14: return
@@ -242,7 +267,24 @@ func _chip(p:Vector3,n:Vector3,r:float,shade:Color):
 			if dark>shadow.get_pixel(ix,y).r: shadow.set_pixel(ix,y,Color(dark,0.,0.))
 	stones+=1
 
-func _scatter():
+# The projected stone must fit inside the rock. Bound its radius by
+# the closest edge of every displaced non-rock quad near the sample.
+func _limit(world,pt:Vector3,r:float)->float:
+	var p:=Vector2(pt.x,pt.z)
+	var cell:=Vector2i(p/2.5)
+	for y in range(cell.y-1,cell.y+2):
+		for x in range(cell.x-1,cell.x+2):
+			if x<0 or y<0 or x>=N or y>=N or world.field.tile(x,y)==0: continue
+			var k:=x+201*y
+			var a:Vector3=world.knots[k]
+			for corner in [k+1,k+202,k+201,k]:
+				var b:Vector3=world.knots[corner]
+				var q:=Geometry2D.get_closest_point_to_segment(p,Vector2(a.x,a.z),Vector2(b.x,b.z))
+				r=minf(r,p.distance_to(q)*.84)
+				a=b
+	return r
+
+func _scatter(world):
 	stones=0
 	surface.set_smooth_group(1)
 	surface.set_uv(Vector2(1,1))
@@ -250,26 +292,28 @@ func _scatter():
 		var i:=faces[k]
 		var j:=faces[k+1]
 		var l:=faces[k+2]
-		if minf(distance[i],minf(distance[j],distance[l]))<1.: continue
+		var foot:=minf(distance[i],minf(distance[j],distance[l]))<1.
 		var amount:=(scree[i]+scree[j]+scree[l])/3.
 		if amount<.22: continue
 		var a:=upper[i]
 		var b:=upper[j]
 		var c:=upper[l]
 		var n:=(c-a).cross(b-a).normalized()
-		if n.y<.53: continue
+		if n.y<.29 or (not foot and n.y<.44): continue
 		var mid:=(a+b+c)/3.
 		var fan:=smoothstep(-.05,.46,detail.get_noise_2d(mid.x+115.,mid.z+78.))
 		rng.seed=hash([seed_value,i,j])
-		if rng.randf()>amount*(.034+.68*fan): continue
-		var count:=1+int(3.*fan*rng.randf())
+		if rng.randf()>amount*((.31 if foot else .035)+.73*fan): continue
+		var count:=1+int((4.5 if foot else 3.)*fan*rng.randf())
 		for child in count:
 			var u:=rng.randf_range(.15,.72)
 			var v:=rng.randf_range(.1,.94-u)
 			var pt:=a*(1.-u-v)+b*u+c*v
 			var radius:=.105+.57*pow(rng.randf(),1.64)
-			if minf(distance[i],minf(distance[j],distance[l]))<1.6: radius*=.62
-			if child>0: radius*=.58
+			if foot: radius+=.095
+			if child>0: radius*=rng.randf_range(.43,.75)
+			radius=_limit(world,pt,radius)
+			if radius<.08: continue
 			var shade:=pigment[i].lerp(Color("566372"),rng.randf_range(.14,.72))
 			_chip(pt,n,radius,shade*rng.randf_range(.8,1.22))
 
@@ -277,6 +321,7 @@ func generate(world,mode:int,base:Array)->ArrayMesh:
 	if points.is_empty(): prepare(world,base)
 	for k in SIZE:
 		if active[k]: _sample(k,mode)
+	_relax()
 	surface=SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	surface.set_uv(Vector2(0,1))
@@ -310,7 +355,7 @@ func generate(world,mode:int,base:Array)->ArrayMesh:
 		surface.clear()
 		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 		shadow=Image.create_empty(RES,RES,false,Image.FORMAT_R8)
-		_scatter()
+		_scatter(world)
 		shadow.generate_mipmaps()
 		masks[mode]=ImageTexture.create_from_image(shadow)
 		shadow=null

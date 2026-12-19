@@ -3,6 +3,8 @@ render_mode cull_disabled;
 varying vec3 world;
 uniform bool geology=false;
 uniform bool bank=false;
+uniform bool show_zones=false;
+uniform sampler2D districts : filter_linear, repeat_disable;
 uniform sampler2D contact : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform float rise=0.;
 uniform bool cutaway=false;
@@ -112,6 +114,12 @@ void fragment() {
 		NORMAL=normalize(NORMAL-(1.-smoothstep(.025,.16,length(dx)+length(dy)))*sign(det)*grad/max(abs(det),.000001));
 	}
 	if (rise>0.) ALBEDO=mix(ALBEDO,vec3(.006,.011,.021),smoothstep(3.,rise*.95,world.y));
+	if (show_zones) {
+		float region=texture(districts,(world.xz/2.5+.5)/201.).r;
+		vec3 hue=mix(vec3(.09,.76,.68),vec3(1.,.43,.055),smoothstep(.18,.8,-region));
+		hue=mix(hue,vec3(.54,.28,1.),smoothstep(.18,.8,region));
+		ALBEDO=hue*(.14+dot(ALBEDO,vec3(.3,.55,.15)));
+	}
 	ROUGHNESS=.93;
 	SPECULAR=.18;
 }

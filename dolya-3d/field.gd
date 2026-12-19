@@ -2,6 +2,7 @@ extends RefCounted
 
 const N := 200
 const STEP := 2.5
+var tunnels:=false
 var tiles := PackedByteArray()
 var origin: Vector2i
 var seed_value: int
@@ -56,7 +57,8 @@ func read(path: String) -> bool:
 		tiles.append_array(all.slice(k,k+N))
 	for t in tiles:
 		counts[t]+=1
-	if d.get("map_id")=="4dbb4b8c95a71d69" and w==1440 and h==960 and d.get("routes") is Array:
+	tunnels=path=="res://tunnels.json" and d.get("map_id")=="tunnels10" and w==N and h==N
+	if (tunnels or (d.get("map_id")=="4dbb4b8c95a71d69" and w==1440 and h==960)) and d.get("routes") is Array:
 		for r in d.routes:
 			if not r is Dictionary or r.get("target")!="third":
 				continue

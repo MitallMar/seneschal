@@ -27,6 +27,7 @@ func near_water(cell:Vector2i)->bool:
 
 # Winding is inherited from the real high-to-low boundary of Relief.
 func wall(a:Vector3,b:Vector3,c:Vector3,d:Vector3,water:bool):
+	if field.tunnels: return
 	var center:=(a+b)*.5
 	var mid:=Vector2(center.x,center.z)
 	var cell:=Vector2i(mid/S)

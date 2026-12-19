@@ -60,6 +60,7 @@ func build(f:Field):
 			if t!=down: _wall(k+STRIDE+1,k+STRIDE,t,down)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://stone.gdshader")
+	mat.set_shader_parameter("districts",bank.zones.build(self))
 	base=land.commit_to_arrays()
 	land.clear()
 	var relief:=MeshInstance3D.new()
@@ -133,7 +134,9 @@ func _tint(t:int,k:int)->Color:
 	var d:=float(depths[k])
 	match t:
 		0: return Color(Color("73818b").lerp(Color("253444"),minf(d/9,1))*(1+h*.35),0)
-		1: return Color("93816e").lerp(Color("dfc9a0"),clampf(.42+h*.48+d*.043,0,1))
+		1:
+			var ground:=Color("93816e").lerp(Color("dfc9a0"),clampf(.42+h*.48+d*.043,0,1))
+			return ground.lerp(Color("58443a"),.47*(1.-smoothstep(0.,1.65,d)))
 		2: return Color(exp(-d*.51),0,0)
 		3: return Color("563a35").lerp(Color("241e27"),minf(1,d/5))
 	return Color("100f1c")

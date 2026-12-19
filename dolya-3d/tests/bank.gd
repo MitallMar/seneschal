@@ -97,6 +97,26 @@ func verify(id:int):
 			offset+=v.size()
 		check(offset==picked.size() and error<.0001,"picker "+str(error))
 
+func verify_zones():
+	var bank=world.bank
+	var edges:=[0,0,0]
+	var conflict:=0
+	var max_change:=0.
+	for e in world.geology.edges:
+		if e.z!=1: continue
+		var i:int=bank.idx(e.x)
+		var j:int=bank.idx(e.y)
+		var a:Vector3=bank.points[i]
+		var b:Vector3=bank.points[j]
+		var v:float=bank.zones.at(Vector2(a.x,a.z))
+		var w:float=bank.zones.at(Vector2(b.x,b.z))
+		max_change=maxf(max_change,absf(w-v))
+		edges[0 if v<-.55 else (2 if v>.55 else 1)]+=1
+	for i in bank.active.size():
+		if bank.scree[i]>.001 and bank.under[i].y>bank.toe[i].y+.001: conflict+=1
+	print("Talus, neutral, cornice edges ",edges," max change ",max_change," conflicts ",conflict)
+	check(conflict==0 and edges.min()>0 and max_change<.3,"zoning")
+
 func verify_floor():
 	# Check all six corners in the original order of each dry tile, not just
 	# a centre height or a hash of the cached variant.
@@ -119,7 +139,7 @@ func verify_floor():
 			else:
 				at+=6
 	print("Original dry tiles ",dry," changed vertices ",mismatch)
-	check(dry==10978 and mismatch==0,"unchanged floor")
+	check(dry==(30732 if world.field.tunnels else 10978) and mismatch==0,"unchanged floor")
 
 func run():
 	scene=load("res://cavern.tscn").instantiate()
@@ -129,6 +149,7 @@ func run():
 	sight=hash(world.barriers)
 	floor_hash=hash(world.bank.floor_mesh[0])
 	verify_floor()
+	verify_zones()
 	# Inspect the active parameters at generation time, independently of caching.
 	for id in [7,4,5,6]: verify(id)
 	print("BANK failures=",failed)
