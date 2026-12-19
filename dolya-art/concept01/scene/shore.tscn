@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://still.gd" id="1_bank"]
+
+[node name="ShoreStudy" type="Node3D"]
+script = ExtResource("1_bank")
