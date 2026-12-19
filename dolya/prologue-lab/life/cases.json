@@ -1,0 +1,22 @@
+{
+  "A": {
+    "weather": "high", "orders": ["axle","cup"], "survey": "ready", "porter": "late",
+    "scar": "worked", "carrier": "taken", "signal": "meeting"
+  },
+  "B": {
+    "weather": "high", "orders": ["axle","cup"], "survey": "ready", "porter": "late",
+    "scar": "worked", "carrier": "taken", "signal": "past"
+  },
+  "C": {
+    "weather": "low", "orders": ["lamp","cup"], "survey": "late", "porter": "ready",
+    "scar": "rich", "carrier": "ready", "signal": null
+  },
+  "D": {
+    "weather": "low", "orders": ["axle","lamp"], "survey": "refused", "porter": "ready",
+    "scar": "worked", "carrier": "ready", "signal": "strangers"
+  },
+  "E": {
+    "weather": "high", "orders": [], "survey": "late", "porter": "refused",
+    "scar": "rich", "carrier": "taken", "signal": null
+  }
+}

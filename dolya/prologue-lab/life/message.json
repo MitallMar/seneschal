@@ -1,0 +1,14 @@
+{
+  "event_id": "dara-8-01",
+  "kind": "help_request",
+  "captain_id": "dara",
+  "party_id": "dara-party",
+  "messenger_id": "scout-1",
+  "level": 8,
+  "last_known_place": "fork-8",
+  "delivered_at_place": "outpost",
+  "due_at_s": 86400,
+  "observed_at_s": 90000,
+  "delivered_at_s": 108000,
+  "report": "Обратный путь перекрыт, нужна помощь"
+}

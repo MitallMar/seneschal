@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Крытый ряд · Доля искателя</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d3331;--cloth:#163837;--rust:#8b3520;--paper:#fbf6e8;--rule:#c6bda8;--gold:#dcc18c}
+body{margin:0;color:var(--ink);background:#e8dfcb;font:19px/1.49 Georgia,'Times New Roman',serif}
+button,select{cursor:pointer;font:inherit;color:inherit}
+button{border:0;background:transparent;padding:0;text-align:left}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled,summary:hover{color:var(--rust)}
+:focus-visible{outline:3px solid #d97136;outline-offset:3px}
+#bar,footer,.sans,small,summary,.tag,select,aside,.meta{font:15px/1.41 system-ui,Arial,sans-serif}
+#bar{background:var(--cloth);color:var(--paper)}
+.row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.between{justify-content:space-between}
+#bar>div{max-width:1180px;padding:12px 30px;margin:auto}
+#bar button{padding:5px 3px}
+#bar button:hover{color:var(--gold)}
+.brand{font-family:Georgia,serif;font-size:21px;letter-spacing:.02em;display:flex;align-items:center;gap:12px}
+.brand svg{height:34px;width:39px}
+main{width:min(1120px,96%);margin:28px auto}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 294px;background:var(--paper);box-shadow:0 6px 26px #473c2520}
+article{min-width:0;padding:32px clamp(22px,4vw,54px) 25px}
+aside{background:#f3ecd9;padding:30px 24px;border-left:1px solid #d6cbb4}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.13;text-wrap:balance}
+h1{font-size:clamp(34px,3.8vw,48px);margin:9px 0 17px;letter-spacing:-.02em}
+h2{font-size:29px;margin:12px 0}
+h3{font-size:23px;margin:10px 0}
+p+p{margin-top:11px}
+small,.meta{display:block;color:#50605b;font-size:14px}
+.tag{color:var(--rust);letter-spacing:.105em;font-size:12px;font-weight:700;text-transform:uppercase}
+.echo{border-left:3px solid #b35233;padding:3px 0 3px 16px;margin:0 0 16px;color:#76432e;font-size:18px}
+nav{display:grid;gap:8px;margin:22px 0 12px;counter-reset:idx}
+.opt{display:flex;align-items:center;width:100%;border:1px solid #c9c1a8;padding:11px 15px;gap:15px;background:#fffdf6;transition:background .12s}
+.opt>span{display:block;flex:1}
+.opt:before{counter-increment:idx;content:counter(idx,decimal-leading-zero);color:var(--rust);font:13px/1.25 Georgia,serif}
+.opt:after{content:'›';font:23px Georgia;color:var(--rust)}
+.opt:hover:enabled{background:#fff5da;border-color:var(--rust)}
+.opt b{display:block;font:19px/1.25 Georgia,serif}
+.opt small{margin-top:4px}
+aside section,dialog section{padding:16px 0;border-bottom:1px solid var(--rule)}
+aside section:first-child{padding-top:0}
+aside .meta{margin-top:6px}
+aside p{font-size:15px}
+aside .open,.tab{border:1px solid var(--rule);padding:7px 10px;font:14px system-ui}
+aside .open{display:block;width:100%;margin-top:15px;text-align:center}
+aside .open:hover,.tab:hover{border-color:var(--rust)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+summary{color:var(--rust);cursor:pointer;padding:9px 0}
+details p{font-size:16px}
+footer{padding-top:19px;margin-top:18px;border-top:1px solid var(--rule)}
+#bar button,.tag,summary,footer{user-select:none}
+.cover{background:var(--paper);display:grid;grid-template-columns:45% 1fr;box-shadow:0 8px 26px #473c252b}
+.cover h1{font-size:clamp(49px,5.1vw,69px)}
+.cover>article{padding:clamp(25px,3.5vw,47px)}
+.art{position:relative;background:var(--cloth);min-height:320px;overflow:hidden}
+.art>svg{position:absolute;width:100%;height:100%;inset:0}
+.cap{position:absolute;bottom:5%;left:10%;color:var(--gold);font:13px/1.6 system-ui;letter-spacing:.17em}
+.ink{width:100%;margin-bottom:18px;color:#906443;opacity:.87}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:14px 0}
+.person{padding:12px 14px;border:1px solid var(--rule);background:#fffdf6}
+.person b{font-size:21px;font-weight:normal}
+.person small{margin-top:4px}
+.person:hover{border-color:var(--rust)}
+dt{margin:14px 0 3px;font:600 14px system-ui;color:var(--rust)}
+dd{margin:0}
+dialog{background:var(--paper);color:var(--ink);border:0;width:min(660px,96vw);max-height:90dvh;padding:0;box-shadow:0 16px 90px #0e2e2f52}
+dialog::backdrop{background:#081b1dc2}
+#head{background:var(--ink);color:var(--paper);padding:12px 20px;position:sticky;top:0;z-index:3}
+#head button:hover{color:var(--gold)}
+#page{padding:12px 25px 24px}
+#page p{font-size:17px}
+#page .opt{margin-top:14px}
+#alert{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#7d3929;color:white;font:16px system-ui;z-index:5}
+.note{padding:12px 0;border-bottom:1px solid var(--rule)}
+.actions{gap:16px}
+.foot{margin-top:18px;font-size:14px;text-align:center;color:#696859}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 230px}aside{padding:25px 15px}
+.cover{grid-template-columns:35% 1fr}#bar>div{padding:9px 18px}.actions{gap:10px}}
+@media(max-width:750px){
+ body{font-size:18px}main{width:100%;margin:0 auto 15px}.cover,.wrap{display:flex;flex-direction:column}
+ .art{min-height:170px;height:29vh;max-height:240px}.cap{display:none}
+ .cover article,article{padding:23px 18px}.cover h1{font-size:48px}
+ aside{border:0;border-top:1px solid var(--rule);padding:20px}.ink{display:none}
+ .opt{gap:9px;padding:11px 9px}.opt b{font-size:18px}
+ .brand{font-size:18px}.brand svg{height:25px;width:29px}
+ #bar>div{padding:9px 13px;gap:7px}.actions{gap:10px;font-size:14px}
+ .smallhide{display:none}.row{gap:9px}
+ .choices{grid-template-columns:1fr 1fr}.person{padding:9px}
+ select{max-width:100%}.foot{padding:0 15px}
+}
+@media(max-width:380px){.choices{grid-template-columns:1fr}.actions{gap:6px}.brand svg{display:none}}
+</style></head>
+<body>
+<header id="bar"><div class="row between">
+<span class="brand"><svg viewBox="0 0 48 42" stroke="#dfc593" stroke-width="2.8" fill="none" aria-hidden="true"><path d="M1 22 Q12 21 22 8C32-5 45 12 35 20L20 34C8 42 0 23 12 17L24 9M12 17L24 22Q31 26 47 21"/><path d="M25 25L31 32M19 30L26 36" stroke="#ee825a"/></svg>Доля искателя</span>
+<div class="row actions"><button data-cmd="journal">Книга</button><button data-cmd="save">Сохранить</button><button data-cmd="load">Открыть</button><button data-cmd="restart" class="smallhide">Сначала</button></div></div></header>
+<main id="root"></main>
+<dialog id="panel" aria-labelledby="ptitle"><div class="row between" id="head"><span class="sans" id="ptitle"></span><button data-cmd="close" class="sans">Закрыть ×</button></div><div id="page"></div></dialog>
+<input type="file" id="upload" accept=".json,application/json" hidden>
+<div id="alert" role="alert" hidden></div>
+<template id="art">
+<svg viewBox="0 0 500 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Подземная переправа. В светлом проёме на фоне скал трое держат красный канат">
+<defs>
+<linearGradient id="stone" x2="0.35" y2="1"><stop stop-color="#dec698"/><stop offset="1" stop-color="#f8d68b"/></linearGradient>
+<pattern id="cut" width="9" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><path d="M1 0V13M6 4V12" stroke="#86a292" opacity=".3" stroke-width="1"/></pattern>
+<pattern id="curl" width="35" height="11" patternUnits="userSpaceOnUse"><path d="M2 5H26M16 9H34" stroke="#bcd1ac" stroke-width="1" opacity=".44"/></pattern>
+<g id="traveler"><path fill="#102f2e" d="M-5-42q-3-12 5-12t6 12l6 8-1 16-6 2 4 16h-5l-6-15-5 15h-5l4-16-5-2 2-17z"/><path d="M-6-35L10-24L17-29" stroke="#132f2d" stroke-width="5" fill="none"/><path d="M-5-40L7-38L9-35L-5-37Z" fill="#c15b38"/></g>
+</defs>
+<path fill="url(#stone)" d="M0 0H500V660H0Z"/>
+<circle cx="266" cy="254" r="72" fill="#fff1bc"/>
+<path fill="#abac88" d="M0 256L139 244L155 263L211 268L217 300L252 309L265 320L285 315L295 274L316 260L318 246L342 221L418 220L500 183V503H0Z"/>
+<path fill="#688e80" d="M0 253L112 281L129 319L161 331L168 322L188 330L218 348L258 351L289 341L334 288L371 284L407 179L500 100V660H0Z"/>
+<path fill="#c8c59d" d="M248 349L385 349L315 355L282 368L370 370L361 380L293 396L329 410L366 415L306 434L318 453L98 466L209 437L257 418L218 401L272 377L230 373L297 357Z"/>
+<path fill="#315959" d="M0 0H500V391L412 365L363 389L327 385L310 380L389 328L403 275L437 262L418 170L406 131L355 86L224 74L190 112L142 154L100 161L95 210L129 284L123 298L144 320L129 348L194 360L160 385L0 408Z"/>
+<path fill="url(#cut)" d="M0 0H500V310L393 351L444 225L365 115L270 101L207 113L106 253L144 321L0 366Z"/>
+<path fill="#193e3e" d="M0 0H500V165L456 188L410 155L389 114L344 122L312 98L268 142L231 137L183 197L157 202L121 281L73 279L84 338L0 379Z"/>
+<path fill="#102e30" d="M0 0H500V103L464 141L377 77L313 67L276 94L173 90L142 130L137 190L86 236L39 318L0 339Z"/>
+<path fill="#284c4e" d="M0 434L67 423L108 430L134 469L260 484L360 448L500 398V660H0Z"/>
+<path fill="url(#curl)" d="M0 443L118 404L309 393L500 401V582H0Z"/>
+<path fill="#112e2e" d="M0 376L42 380L93 360L166 368L199 390L171 398L199 416L151 420L105 445L79 442L50 505L0 540ZM500 380L422 386L393 406L351 415L340 437L383 453L500 480Z"/>
+<use href="#traveler" transform="translate(145 378) scale(1.09)"/><use href="#traveler" transform="translate(111 373) scale(.85)"/><use href="#traveler" transform="translate(421 392) scale(-1 1)"/>
+<path fill="none" stroke="#bd4529" stroke-width="4" d="M0 291Q226 418 500 351"/>
+<path fill="#193536" d="M244 378L259 406L307 404L320 378Z"/><path stroke="#203737" stroke-width="3" fill="none" d="M244 378L279 366L320 378M256 378H317M264 379L271 404M297 378L289 404"/>
+<path fill="#0f2e2d" d="M0 468L73 498L92 534L227 584L308 552L365 566L433 523L500 508V660H0Z"/>
+<path stroke="#bc6b46" stroke-width="3" d="M8 16H492V644H8Z" fill="none" opacity=".6"/>
+</svg></template>
+<script>
+/*BUNDLE*/
+</script></body></html>

@@ -1,0 +1,17 @@
+{
+  "meeting": {
+    "now":    {"arrival":151200, "resolved":158400, "outcome":"together", "learned":158400},
+    "later":  {"arrival":194400, "resolved":180000, "outcome":"evacuated", "learned":205200},
+    "stay":   {"arrival":null,   "resolved":180000, "outcome":"evacuated", "learned":216000}
+  },
+  "past": {
+    "now":    {"arrival":151200, "resolved":102600, "outcome":"returned", "learned":198000},
+    "later":  {"arrival":194400, "resolved":102600, "outcome":"returned", "learned":198000},
+    "stay":   {"arrival":null,   "resolved":102600, "outcome":"returned", "learned":198000}
+  },
+  "strangers": {
+    "now":    {"arrival":151200, "resolved":140400, "outcome":"others", "learned":169200},
+    "later":  {"arrival":194400, "resolved":140400, "outcome":"others", "learned":212400},
+    "stay":   {"arrival":null,   "resolved":140400, "outcome":"others", "learned":212400}
+  }
+}
