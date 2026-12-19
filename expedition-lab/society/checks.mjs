@@ -166,6 +166,8 @@ test('Dara: input matches exactly, no leaked report or outcome, missed rescue is
   assert.deepEqual(playerView(late,108000-1).mail,[])
   assert.deepEqual(playerView(late,108000).mail,[request])
   assert.equal(reality(late,43*H).outcome.outcome,'withdrawal_with_injury')
+  assert.equal(playerView(late,48*H-1).decision.arrived_at_s,null)
+  assert.equal(playerView(late,48*H).decision.arrived_at_s,48*H)
   assert.equal(playerView(late,48*H).witnessed.length,1)
   assert.equal(playerView(late,61*H-1).mail.length,1)
   assert.equal(playerView(late,61*H).mail[1].resolved_at_s,43*H)

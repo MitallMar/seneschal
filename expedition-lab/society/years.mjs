@@ -27,7 +27,7 @@ function summary(w,variant,years,window){
     promoted:veterans.length,life:veterans.filter(p=>p.state==='city').length,
     pct:100*w.totals.empty/w.totals.return,working:active.filter(a=>!docked(a)).length,
     daysInTownJobs:w.groups.reduce((s,a)=>s+a.jobHours+(a.idle==null?0:w.t-a.idle),0)/DAY,
-    post:w.sites.filter(s=>s.stage===4).length,peakPost:w.sites.filter(s=>s.peak===4).length,
+    outposts:w.sites.filter(s=>s.stage===4).length,peakPost:w.sites.filter(s=>s.peak===4).length,
     abandoned:w.sites.filter(s=>s.peak>=3&&s.stage===0).length,
     stock:w.sites.map(s=>s.stock),sites:w.sites.map(s=>s.taken),
     ...w.totals,issued:w.supplies.issued,spoiled:w.supplies.spoiled,

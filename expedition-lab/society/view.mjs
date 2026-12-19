@@ -159,7 +159,7 @@ function dara(){
       (call?'<p>'+call.report+'</p><p class="small">Развилка восьмого яруса · наблюдение в 25 ч · доставка на форпост в 30 ч.</p>':'')+
       (news?'<p>Исход в '+news.resolved_at_s/H+' ч, известие в '+news.learned_at_s/H+' ч.</p>':''))+
       (call&&!news&&!answer?'<div class="gap tools"><button class="primary" data-help="6">Помочь · путь 6 ч</button><button data-help="18">Помочь · путь 18 ч</button><button data-help="decline">Отказ</button><button data-help="ignore">Не вмешиваться</button></div>':'')+
-      (hero.decision?'<p class="note gap">'+choices[answer.choice]+(answer.arrived_at_s?' · прибытие в '+answer.arrived_at_s/H+' ч':'')+'</p>':'')+
+      (hero.decision?'<p class="note gap">'+choices[hero.decision.choice]+(hero.decision.arrived_at_s?' · прибытие в '+hero.decision.arrived_at_s/H+' ч':hero.decision.choice==='help'?' · в пути':'')+'</p>':'')+
     '</section><section class="pad"><h3>Ход событий</h3><div class="timeline gap">'+rows.map(([t,msg])=>'<div class="story"><b class="gold">'+t/H+' ч</b> · '+msg+'</div>').join('')+'</div><small>Переход назад до решения отменяет его. Если герой не вмешался, события всё равно идут.</small></section></div>'
 }
 let bookmark=null

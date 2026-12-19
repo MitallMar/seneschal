@@ -80,7 +80,8 @@ export function timeline(input=request,condition=incident,answer=null){
 export function playerView(story,t){
   if(!integer(t))throw Error('Clock')
   const mail=story.messages.filter(m=>(m.learned_at_s??m.delivered_at_s)<=t)
-  const decision=story.decision?.decided_at_s<=t?story.decision:null
+  const decision=story.decision?.decided_at_s<=t?{...story.decision}:null
+  if(decision && decision.arrived_at_s>t)decision.arrived_at_s=null
   const witnessed=story.truth.filter(e=>e.t<=t&&e.who==='player'&&e.kind==='late')
   return structuredClone({now_s:t,mail,decision,witnessed})
 }

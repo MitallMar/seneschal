@@ -20,7 +20,7 @@ if(location.hash==='#qa'){
   tab('bio');press('return');check(h.w.t===20*YEAR&&subject===51,'back to life')
   tab('dara')
   check(shows('Просьба о помощи')&&!shows('один ранен'),'report')
-  tap('[data-help="18"]');tap('[data-dh="48"]')
+  tap('[data-help="18"]');check(shows('в пути')&&!shows('прибытие в'),'future');tap('[data-dh="48"]')
   check(shows('Группа уже ушла')&&!shows('один ранен'),'late')
   press('perspective');check(shows('один ранен'),'truth')
   press('perspective');tap('[data-dh="61"]')

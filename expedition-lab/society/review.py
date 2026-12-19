@@ -19,6 +19,7 @@ for r in rows:
     if v!='loss':
         assert r.get('lost',0)==0
     assert r['return']+r['working']==r['depart']
+    assert 0<=r['outposts']<=r['peakPost']<=10
     assert r['take']==sum(r['sites'])
     assert r['form']-r.get('disband',0)-r.get('merge',0)==r['open']
     assert r['members']+r['retired']+r['available']+r.get('lost',0)==70+r.get('newcomers',0)
@@ -30,7 +31,7 @@ def col(v,y,k):
     return [data[v,i,y].get(k,0) for i in seeds]
 
 summary={}
-keys='depart return empty pct kg multiple wound rescue meet report contract disband merge open city members promoted life explore detour camp trade resume cover peakPost abandoned'.split()
+keys='depart return empty pct kg multiple wound rescue meet report contract disband merge open city members promoted life explore detour camp trade resume cover outposts peakPost abandoned'.split()
 for name in cases:
     for y in (3,10,20,50):
         if (name,seeds[0],y) not in data:continue
