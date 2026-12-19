@@ -124,13 +124,12 @@ def probe(src, end):
     return f"PASS: {len(obj['tests'])} tests, {len(r['rows'])} runs, Node {r['node']}\n"+r['summary']
 
 
-def run_job():
-    end=time.monotonic()+14400
-    prompt=(ROOT/'TASK.md').read_text(encoding='utf-8')
-    sid=None
-    for attempt in range(1,7):
+def run_job(sid=None, prompt=None, end=None, first=1, offset=0):
+    if end is None: end=time.monotonic()+14400
+    if prompt is None: prompt=(ROOT/'TASK.md').read_text(encoding='utf-8')
+    for attempt in range(first,7):
         status('РАЗРАБОТКА',f'Попытка {attempt} из 6')
-        sid,text=harness(attempt,prompt,sid,end)
+        sid,text=harness(attempt+offset,prompt,sid,end)
         (OUT/'last.txt').write_text(text,encoding='utf-8')
         status('ПРОВЕРКА',f'Попытка {attempt} из 6')
         try:
@@ -142,7 +141,7 @@ def run_job():
             continue
         (OUT/'verified.txt').write_text(msg,encoding='utf-8')
         status('ОТЧЁТ',msg)
-        sid,report=harness(attempt+1,msg+'\nИспытания прошли. Без правок дай отчёт по TASK и заверши REVIEW.',sid,end)
+        sid,report=harness(attempt+offset+1,msg+'\nИспытания прошли. Без правок дай отчёт по TASK и заверши REVIEW.',sid,end)
         if modules()!=src or not report.rstrip().endswith('REVIEW'):
             raise RuntimeError('Final review needs inspection. Tested snapshot saved in result.')
         (OUT/'REPORT.md').write_text(report+'\n\n'+msg,encoding='utf-8')
