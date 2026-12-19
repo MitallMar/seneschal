@@ -109,8 +109,10 @@ namespace Dolya.Lab.Trace
                 Topology();
                 Geometry();
                 Oracle();
+                Repair();
                 if(args.Length>0) Cavern(args[0]);
                 if(args.Length>1) Atlas(int.Parse(args[1]));
+                if(args.Length>2) Generator(args[0],int.Parse(args[2]),args.Length>3);
                 Console.WriteLine("PASS {0} checks",tests);
                 return 0;
             }
