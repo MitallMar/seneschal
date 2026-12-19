@@ -139,7 +139,7 @@ func verify_floor():
 			else:
 				at+=6
 	print("Original dry tiles ",dry," changed vertices ",mismatch)
-	check(dry==([10978,27530,25620,25830,13350][world.field.network_id()]) and mismatch==0,"unchanged floor")
+	check(dry==([10978,27530,25620,25830,13350,13638][world.field.network_id()]) and mismatch==0,"unchanged floor")
 
 func run():
 	scene=load("res://cavern.tscn").instantiate()

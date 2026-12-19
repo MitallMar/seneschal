@@ -85,11 +85,15 @@ def curve(points):
 
 
 def draw():
-    rooms,oval = survey(SEED)
     paths = [curve([HALLS[a][:2],*points,HALLS[b][:2]]) for (a,b),points in LINKS]
     paths.extend(curve(points) for points in DENS+BYPASSES)
+    return render(paths,DENS)
+
+
+def render(paths,dens):
+    rooms,oval = survey(SEED)
     pockets = np.zeros_like(rooms,dtype=bool)
-    for points in DENS:
+    for points in dens:
         x,y = points[-1]
         pockets |= np.linalg.norm(GRID-[x,y],axis=2)<=3.7
     spine = np.concatenate(paths)
@@ -134,31 +138,43 @@ def bake():
     floor = layer==1
     assert [ndi.label(layer==t)[1] for t in (1,2,3,4)]==[1,3,3,2]
     sections,links = topology(floor,rooms)
+    save(layer,rooms,paths,pockets,sections,links,DENS,
+         {k:sum(k in pair for pair,_ in LINKS) for k in HALLS},
+         "meanders", "meanders13", [[0]*4,[1]*4])
+
+
+def save(layer,rooms,paths,pockets,sections,links,branches,counts,name_base,map_id,choices,via=((),())):
+    floor = layer==1
     mouths,air = {},[]
     for h,name in enumerate(HALLS,1):
         inside = (rooms==h)&floor
         rim = ndi.binary_dilation(inside)&(rooms==0)&floor
         masks,n = ndi.label(rim,np.ones((3,3)))
-        assert n==sum(name in pair for pair,_ in LINKS)
+        assert n==counts[name], (name,n)
         mouths[name] = [[round(x,2),round(y,2)] for y,x in
                         ndi.center_of_mass(rim,masks,range(1,n+1))]
         d = ndi.distance_transform_edt(inside)
         z,x = np.unravel_index(d.argmax(),d.shape)
         assert d[z,x]>=7
         air.append([int(x),int(z),9,12])
-    dens = [[*p[-1],6] for p in DENS]
+    dens = [[*p[-1],6] for p in branches]
     plan = dict(mouths=mouths,dens=dens,air=air,
                 offsets=profile(layer,rooms,pockets,np.concatenate(paths)))
     print("tiles",np.bincount(layer.ravel()),"in halls",np.bincount(rooms[floor]),
           "gross",np.count_nonzero(rooms),"air",air)
-    # The two overlays select opposite galleries on each leg of A-B-C-D-E.
+    # Pick a connected corridor for each leg of A-B-C-D-E.
     d = ndi.distance_transform_edt(floor)
     def route(index):
-        ids = [links[k][index] for k in ("AB","BC","CD","DE")]
+        ids = [links[k][i] for k,i in zip(("AB","BC","CD","DE"),choices[index])]
         allowed = floor & ((rooms>0)|np.isin(sections,ids))
         cost = np.where(allowed,1+7/np.maximum(d,1)**2,np.inf)
-        path,_ = route_through_array(cost,(171,30),(34,177),fully_connected=False)
-        return {"cells":[int(y*N+x) for y,x in path]}
+        stops = [(171,30),*via[index],(34,177)]
+        cells = [171*N+30]
+        for start,end in zip(stops,stops[1:]):
+            path,_ = route_through_array(cost,start,end,fully_connected=False)
+            cells.extend(int(y*N+x) for y,x in path[1:])
+        assert len(set(cells))==len(cells), "route doubles back"
+        return {"cells":cells}
 
     routes = dict(target="third",a=route(0),b=route(1))
     tiles = []
@@ -166,19 +182,23 @@ def bake():
         tiles.extend((len(list(run)),int(value)))
     data = dict(schema="dolya.layer/1",width=N,height=N,step_m=2.5,order="east,south",
                 materials=["Rock","Floor","Water","Drop","Rift"],origin_cell=[0,0],
-                config=dict(Seed=SEED),map_id="meanders13",tiles=tiles,routes=[routes],plan=plan)
-    (ROOT/"meanders.json").write_text(json.dumps(data,separators=(",",":"))+"\n")
+                config=dict(Seed=SEED),map_id=map_id,tiles=tiles,routes=[routes],plan=plan)
+    (ROOT/(name_base+".json")).write_text(json.dumps(data,separators=(",",":"))+"\n")
 
 
 def verify(directory):
     _,rooms,paths,pockets = draw()
     blocked = np.fromfile(directory/"blocked.bin",dtype=np.uint8).reshape(600,600)
     topology(blocked==0,rooms.repeat(3,0).repeat(3,1))
+    widths(directory,rooms,paths,pockets,[p[0] for p in DENS+BYPASSES]+[p[-1] for p in BYPASSES])
+
+
+def widths(directory,rooms,paths,pockets,junctions):
     # Sample actual wall intersections every ~1.25 m. Omit room and pocket
     # flares and six cells around junctions, as for Cavern12.
     a,b = np.loadtxt(directory/"edges.csv",delimiter=",").reshape(-1,2,2).transpose(1,0,2)
     radius = ndi.distance_transform_edt((rooms==0)&~pockets)
-    nodes = cKDTree([p[0] for p in DENS+BYPASSES]+[p[-1] for p in BYPASSES])
+    nodes = cKDTree(junctions)
     measured = []
     for path in paths:
         for p,t in zip(path[5:-5:5],path[10::5]-path[:-10:5]):

@@ -4,13 +4,15 @@ const N := 200
 const STEP := 2.5
 var tunnels:=false
 var chambers:=false
-# Both passage maps carry the same encounter and rim data.
+# All passage maps carry the same encounter and rim data.
 var passages:=false
 var meanders:=false
+var confluence:=false
 var plan:Dictionary={}
 var offsets:Dictionary={}
 
 func network_id()->int:
+	if confluence: return 5
 	if meanders: return 4
 	if passages: return 3
 	if chambers: return 2
@@ -71,7 +73,8 @@ func read(path: String) -> bool:
 	for t in tiles:
 		counts[t]+=1
 	chambers=path=="res://chambers.json" and d.get("map_id")=="chambers11" and w==N and h==N
-	meanders=path=="res://meanders.json" and d.get("map_id")=="meanders13" and w==N and h==N
+	confluence=path=="res://confluence.json" and d.get("map_id")=="confluence14" and w==N and h==N
+	meanders=confluence or (path=="res://meanders.json" and d.get("map_id")=="meanders13" and w==N and h==N)
 	passages=meanders or (path=="res://passages.json" and d.get("map_id")=="passages12" and w==N and h==N)
 	if passages:
 		plan=d.plan

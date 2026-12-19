@@ -32,12 +32,15 @@ const PATH_VIEWS=[[171,97,77,12,53],[241,114,87,-6,57],[131,240,64,8,51],
 const BRANCHES=["Обзор","Старт","Развилка","Ниша","Разлом","Лазурь","Янтарь","Аметист","Сверху"]
 const BRANCH_VIEWS=[[61,412,124,-9,59],[250,339,124,10,57],[421,322,62,-8,47],
 	[237,208,110,15,51],[65,129,103,-16,48],[425,60,98,8,47],[383,407,112,-10,49],[170,319,76,15,49]]
-const MAPS=["res://layer.json","res://tunnels.json","res://chambers.json","res://passages.json","res://meanders.json"]
-const LABELS=["Берег","Ходы","Залы","Туннели","Развилки"]
+const JOINS=["Обзор","Два","Три","Один","Слияние","Лазурь","Янтарь","Аметист","Сверху"]
+const JOIN_VIEWS=[[106,396,239,14,70],[202,296,235,12,72],[317,222,151,10,66],
+	[404,299,223,10,71],[62,231,207,-12,67],[370,97,245,-12,71],[383,407,112,-10,49],[170,319,76,15,49]]
+const MAPS=["res://layer.json","res://tunnels.json","res://chambers.json","res://passages.json","res://meanders.json","res://confluence.json"]
+const LABELS=["Берег","Ходы","Залы","Туннели","Развилки","Слияния"]
 var sites:=Button.new()
 var sites_key:=Label.new()
 var network:=Button.new()
-var last_network:=4
+var last_network:=5
 var swap:=Button.new()
 var zones:=Button.new()
 var legend:=Label.new()
@@ -151,7 +154,8 @@ func _ready():
 	var args:=OS.get_cmdline_user_args()+OS.get_cmdline_args()
 	var initial:=0
 	if OS.has_feature("template") and not ("--lake" in args or "--rocks" in args or "--walls" in args or "--slopes" in args):
-		initial=4
+		initial=5
+	if "--confluence" in args: initial=5
 	if "--meanders" in args: initial=4
 	if "--passages" in args: initial=3
 	if "--chambers" in args: initial=2
@@ -212,7 +216,7 @@ func _map_ui(f:Field):
 	route_btn.visible=world.lines!=null
 	route_btn.set_pressed_no_signal(route_btn.visible and world.lines.visible)
 	if f.tunnels: last_network=f.network_id()
-	var labels:Array=[LAKE,HALLS,ROOMS,PATHS,BRANCHES][f.network_id()]
+	var labels:Array=[LAKE,HALLS,ROOMS,PATHS,BRANCHES,JOINS][f.network_id()]
 	sites.visible=f.passages
 	for i in shots.size():
 		shots[i].visible=i==0 or route_btn.visible
@@ -318,8 +322,8 @@ func shot(i:int):
 			angle=-8
 			span=24
 	if world.field.tunnels and i>0:
-		var frame:Array=[VIEWS,ROOM_VIEWS,PATH_VIEWS,BRANCH_VIEWS][world.field.network_id()-1][i-1]
-		if world.field.passages: sites.button_pressed=i in [3,8]
+		var frame:Array=[VIEWS,ROOM_VIEWS,PATH_VIEWS,BRANCH_VIEWS,JOIN_VIEWS][world.field.network_id()-1][i-1]
+		if world.field.passages: sites.button_pressed=i==8 or (i==3 and not world.field.confluence)
 		focus=Vector3(frame[0],2,frame[1])
 		span=frame[2]
 		angle=frame[3]

@@ -1,10 +1,11 @@
-"""Replay all four Godot fixtures without writing into the project."""
+"""Replay all five Godot fixtures without writing into the project."""
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
 import chambers
+import confluence
 import meanders
 import passages
 import tunnels
@@ -28,3 +29,4 @@ if __name__ == "__main__":
     verify(chambers)
     verify(passages)
     verify(meanders)
+    verify(confluence)
