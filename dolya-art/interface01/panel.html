@@ -1,0 +1,479 @@
+<div id="ustye-study" lang="ru" aria-label="Две зарубки. Художественный макет интерфейса">
+<style>
+#ustye-study {
+  --bg:url("shore.webp");--heads:url("portraits.webp");--coat:url("cast.webp");--leaf:url("paper.webp");
+  --tools:url("tools.webp");--gear:url("gear.webp");--bag:url("bag.webp");
+  --cream:#f3e7cf;--gold:#d1b279;--metal:#997b4e;--tarnish:#564832;--dim:#b7af9e;--rule:#504737;
+  --night:#0d1113;--green:#a4c6b1;--book:Georgia,"Times New Roman",serif;
+  position:relative;width:100%;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:var(--night);
+  color-scheme:dark;font:19px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--cream);
+  text-align:left;container-type:inline-size;
+  & *{box-sizing:border-box}
+  & [hidden]{display:none!important}
+  & button{cursor:pointer;appearance:none;background:transparent;border:none;color:inherit;padding:0;margin:0;font:inherit;line-height:inherit;box-shadow:none;border-radius:0;text-align:left;letter-spacing:inherit;text-transform:none;min-height:0;min-width:0}
+  & button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px}
+  & svg{display:block;flex:none}
+  & .stage{position:absolute;top:0;left:0;width:1600px;height:900px;transform-origin:top left;overflow:hidden;background:var(--bg) center/100% 100%}
+  & .stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 52% 47%,transparent 42%,#060b0c40 74%,#050909cc 106%),linear-gradient(180deg,#04070896,transparent 23%,transparent 68%,#040809b8)}
+  & .stage.peek:before{opacity:0}
+  & .stage.peek>*{visibility:hidden}
+  & .scrim{position:absolute;inset:0;background:#080b0cd1}
+  & .ornaments{position:absolute;inset:0;pointer-events:none;z-index:5}
+  & .frame{position:absolute;inset:16px;border:1px solid #ac925893;box-shadow:0 0 0 4px #0e111188, inset 0 0 0 3px #100f0f55;pointer-events:none}
+  & .corner{position:absolute;width:82px;height:82px}
+  & .corner:nth-child(1){top:-5px;left:-5px}
+  & .corner:nth-child(2){right:-5px;top:-5px;transform:scaleX(-1)}
+  & .corner:nth-child(3){bottom:-5px;left:-5px;transform:scaleY(-1)}
+  & .corner:nth-child(4){right:-5px;bottom:-5px;transform:scale(-1)}
+  & .cap{font:600 15px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:3.1px;text-transform:uppercase;color:var(--gold)}
+  & .location{position:absolute;top:52px;left:50px;display:flex;align-items:center;gap:15px;text-shadow:0 2px 6px black}
+  & .location .name{font:normal 30px/1.35 var(--book);margin-top:5px}
+  & .sigil{width:63px;height:63px}
+  & .group{position:absolute;top:201px;left:48px;width:253px;display:grid;gap:18px}
+  & .traveler{position:relative;display:grid;grid-template-columns:89px 1fr;align-items:center;gap:12px;padding:3px 4px 3px 3px;background:linear-gradient(90deg,#090f12c9,#0d1114c2 73%,transparent);transition:filter .15s}
+  & .traveler:hover,& .traveler.chosen{filter:brightness(1.17)}
+  & .traveler.chosen:after{content:"";position:absolute;left:233px;top:47px;width:9px;height:9px;transform:rotate(45deg);background:var(--identity);border:1px solid #191815;box-shadow:0 0 0 2px var(--identity)}
+  & .avatar{position:relative;display:block;width:89px;height:106px;filter:drop-shadow(0 3px 6px #000b)}
+  & .portrait{display:block;background:var(--heads) var(--face) 19%/300% auto no-repeat;background-color:#161719}
+  & .avatar .portrait{position:absolute;inset:3px;clip-path:polygon(9% 0,91% 0,100% 8%,100% 89%,88% 100%,12% 100%,0 89%,0 8%)}
+  & .avatar svg{position:absolute;inset:0;width:100%;height:100%;color:var(--identity)}
+  & .person-info{min-width:0;display:block;width:124px;text-shadow:0 1px 5px #000}
+  & .person-name{font:normal 22px/1.25 var(--book);letter-spacing:.15px;display:block;margin-bottom:8px}
+  & .bar{position:relative;display:block;height:11px;width:100%;background:#070909;box-shadow:0 0 0 1px #725d3b,inset 0 0 5px #000;margin-bottom:7px}
+  & .bar i{position:absolute;left:1px;top:1px;bottom:1px;background:linear-gradient(to bottom,#ca7564,#a93d34 42%,#862d24 80%,#a3503b)}
+  & .bar i:after{content:"";height:100%;width:2px;background:#ffe5b780;position:absolute;right:0}
+  & .bar.power{height:6px;box-shadow:0 0 0 1px #64583f}
+  & .bar.power i{background:linear-gradient(#89a999,#4e8875 61%,#3e6e60)}
+  & .read{display:flex;gap:4px;align-items:center;white-space:nowrap;line-height:1;font-size:15px;font-weight:550;color:#f2ded2}
+  & .g-heart{color:#d47262}
+  & .roadmark{position:absolute;left:1051px;top:420px;transform:translate(-50%,-50%);text-align:center;filter:drop-shadow(0 2px 3px #08090790)}
+  & .roadmark b{display:block;font:normal 21px/36px var(--book);color:#c6e7d6;text-shadow:0 1px 4px #050907;background:linear-gradient(90deg,transparent,#0b1718ee 16%,#0b1718ee 84%,transparent);padding:0 31px}
+  & .roadmark i{display:block;height:20px;width:1px;margin:auto;background:#b9d1c0}
+  & .roadmark i:after{content:"";position:absolute;bottom:-4px;left:calc(50% - 4px);width:9px;height:9px;background:#bdd8c7;transform:rotate(45deg);box-shadow:0 0 7px #bde8cf66}
+  & .roadmark:hover{filter:brightness(1.3)}
+  & .map-pin{position:absolute;right:51px;top:48px;width:193px;height:193px;filter:drop-shadow(0 4px 9px #000b);display:block;text-align:center}
+  & .map-pin:hover{filter:brightness(1.15)}
+  & .mini{position:absolute;inset:13px;border-radius:50%;overflow:hidden;background:var(--leaf) center/cover;box-shadow:0 0 0 2px #302719,0 0 0 4px #b29964,0 0 0 9px #1c1c18,0 0 0 10px #876941}
+  & .mini svg{width:100%;height:100%}
+  & .mini:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,transparent 46%,#4027131c 67%,#231a0d91 100%)}
+  & .mini .letters,& .mini .rose{display:none}
+  & .north{position:absolute;top:-12px;left:calc(50% - 16px);width:32px;height:32px;background:#151712;border:1px solid #bca371;border-radius:50%;text-align:center;font:18px/30px var(--book);color:#e4cc97}
+  & .navline{position:absolute;left:50%;bottom:41px;transform:translateX(-50%);height:70px;display:flex;align-items:stretch;filter:drop-shadow(0 5px 11px #000b)}
+  & .navline:before{content:"";background:linear-gradient(180deg,#c7ac75,#594129 57%,#b1a074);position:absolute;inset:-1.5px;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px)}
+  & .tabs{display:flex;gap:0;align-items:stretch;background:linear-gradient(#242725f8,#111515f8 20%,#0d1111f8 79%,#272622);clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);padding:0 12px}
+  & .tab{position:relative;display:flex;align-items:center;gap:13px;font:normal 23px/1.2 var(--book);color:#dfd3bc;padding:0 31px;white-space:nowrap;transition:background .16s}
+  & .tab+.tab:before{content:"";position:absolute;left:0;height:32px;width:1px;background:#716048}
+  & .tab svg{width:32px;height:32px;color:#c5a672}
+  & .tab.active{color:#fae3b2;background:radial-gradient(ellipse at 50% 120%,#aa81374f,transparent 78%)}
+  & .tab.active:after{content:"";position:absolute;bottom:0;left:20%;width:60%;height:3px;background:linear-gradient(90deg,transparent,#e0bd78,transparent)}
+  & .tab:hover{background:#e2c4821d;color:#fff4db}
+  & .tab:focus-visible{outline-offset:-7px}
+  & .tab.active svg{color:#efd69f}
+  & .mini-crest{position:absolute;left:71px;top:88px;display:grid;grid-template-columns:64px 1fr;align-items:center;gap:13px;color:var(--gold)}
+  & .mini-crest .cap{font-size:14px;letter-spacing:2.4px}
+  & .mini-crest b{display:block;font:24px/1.35 var(--book);color:var(--cream)}
+  & .window{position:absolute;top:60px;bottom:145px;left:321px;right:57px;background:radial-gradient(ellipse at 20% 0%,#2a2a23b8,transparent 70%),#111617;box-shadow:0 18px 58px #030506c9,0 0 0 3px #0b0d0e,inset 0 0 0 5px #151914,inset 0 0 0 6px #6d5940;border:1.6px solid #b39160;display:flex;flex-direction:column}
+  & .window.wide{left:57px}
+  & .window .corner{width:67px;height:67px;pointer-events:none}
+  & .window .ornaments{inset:5px}
+  & .traveler .portrait,& .source .portrait{image-rendering:auto;transform:translateZ(0)}
+  & .rest{margin-left:auto;color:#b1d0be;font-size:15px;display:flex;align-items:center;gap:3px}
+  & .stage .portrait{filter:saturate(.90)}
+  & .stage .paint{transform:translateZ(0)}
+  & .heading{display:flex;align-items:center;padding:0 44px 0 48px;min-height:112px;gap:21px;position:relative}
+  & .heading:after{content:"";position:absolute;bottom:0;left:40px;right:40px;height:1px;background:linear-gradient(90deg,var(--metal),var(--rule) 42%,var(--metal))}
+  & .heading h2{color:var(--cream);font:40px/1.15 var(--book);letter-spacing:.1px;margin:0}
+  & .heading .cap{font-size:15px;margin-bottom:6px;letter-spacing:2.6px}
+  & .heading>.glyph{width:53px;height:53px;color:var(--gold)}
+  & .close{margin-left:auto;display:flex;width:44px;height:44px;align-items:center;justify-content:center;border-radius:50%;border:1px solid #8e7751;background:#121718;color:#e1c288}
+  & .close:hover{background:#433925}
+  & .close svg{width:24px;height:24px}
+  & .heading .kg{display:flex;margin-left:auto;gap:36px}
+  & .kg+.close{margin-left:17px}
+  & .kg div{display:grid;grid-template-rows:auto auto 4px;gap:1px;width:189px;color:var(--dim);font-size:16px}
+  & .kg b{color:var(--cream);font:21px/1.45 var(--book)}
+  & .kg span{display:block;height:4px;background:#6c604949}
+  & .kg i{display:block;height:100%;background:#c9ae76}
+  & .content{flex:1;min-height:0}
+  & .col-name{font:normal 26px/1.3 var(--book);color:var(--cream);margin:0 0 15px}
+  & .divider{height:1px;display:block;background:linear-gradient(90deg,transparent,#8e7947 30%,#8e7947 70%,transparent);position:relative}
+  & .divider:before{content:"";width:8px;height:8px;background:#bc9f65;position:absolute;top:-4px;left:50%;transform:rotate(45deg);outline:3px solid #121719}
+  & .slot{position:relative;display:grid;place-items:center;aspect-ratio:1;background:#0d1114;border:1px solid #61553e;box-shadow:inset 0 0 0 3px #0c0f10}
+  & .slot span{position:absolute;bottom:3px;right:4px;font-size:17px;line-height:1.1;background:#0c1012dc;text-align:center;padding:0 3px;color:#fff1cf;font-weight:600}
+  & .slot.checked{border-color:#e4bd7d;box-shadow:0 0 0 2px #362c1e,0 0 0 3px #c19b61}
+  & .slot.checked:after{content:"";position:absolute;width:9px;height:9px;top:-5px;right:calc(50% - 4px);background:#d9b677;transform:rotate(45deg)}
+  & .slot:hover{border-color:#ceae74;filter:brightness(1.18)}
+  & .slot:focus-visible{outline-offset:4px}
+  & .paint{display:block;position:relative;background-repeat:no-repeat;background-size:400% 400%;width:93%;aspect-ratio:1}
+  & .page-enter{animation:appear .18s ease-out}
+}
+@keyframes appear{from{opacity:.64}to{opacity:1}}
+</style>
+<div class="stage">
+  <div class="scrim" hidden></div>
+  <div class="ornaments"><div class="frame"></div></div>
+  <div class="top"></div>
+  <div class="group" aria-label="Участники отряда"></div>
+  <div class="window" hidden></div>
+  <nav class="navline" aria-label="Разделы"><div class="tabs"></div></nav>
+</div>
+</div>
+<style>
+#ustye-study{
+  & .bio{height:100%;display:grid;grid-template-columns:383px 1fr 1fr;gap:37px;padding:31px 43px 37px}
+  & .sit{position:relative;overflow:hidden;border:1px solid #6b5b40;box-shadow:0 0 0 4px #0f1414;background:#191c1b}
+  & .sit .portrait{position:absolute;inset:0;background-size:300% auto}
+  & .caption{position:absolute;inset:auto 0 0;padding:92px 20px 34px;text-align:center;background:linear-gradient(transparent,#0b0f10dc 39%,#0b0f10 77%)}
+  & .caption h3{font:42px var(--book);color:var(--cream);margin:0 0 9px}
+  & .caption .cap{color:var(--identity);font-size:15px}
+  & .caption .divider{margin:23px 42px 0}
+  & .facts{padding-top:6px;min-width:0}
+  & .bio .facts:last-child{padding-left:29px;border-left:1px solid var(--rule)}
+  & .vital{display:grid;grid-template-columns:30px 1fr auto;align-items:center;font-size:20px;color:#d4cbba;gap:8px;margin:17px 0 26px}
+  & .vital b{color:var(--cream);font:20px var(--book)}
+  & .vital .bar{grid-column:1/-1;margin:4px 0;height:13px}
+  & .vital .bar.power{height:9px}
+  & .vital svg{width:24px;color:#9abdac}
+  & .vital svg.g-heart{color:#d47262}
+  & .facts .divider{margin:30px 0}
+  & .data-pair{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid #534936b0;font-size:19px;color:#bfb8a9}
+  & .data-pair b{font-weight:500;color:var(--cream);text-align:right}
+  & .data-pair .grains{display:flex;align-items:center;gap:8px}
+  & .grains i{display:block;width:10px;height:10px;transform:rotate(45deg);border:1px solid #947f57}
+  & .grains .filled{background:var(--gold);border-color:#e3c88f}
+  & .loadout{display:flex;align-items:center;gap:15px;width:100%;padding:8px 0;text-align:left;border-bottom:1px solid #504737a6}
+  & .loadout:hover span{color:var(--gold)}
+  & .loadout .paint{width:70px;flex-shrink:0;border:1px solid #5c4d34}
+  & .loadout span{display:grid;gap:5px;font:20px/1.26 var(--book)}
+  & .loadout small{font:16px/1.24 "Segoe UI",sans-serif;color:var(--dim)}
+  & .facts .linker{display:flex;justify-content:space-between;width:100%;padding:16px 0;color:var(--gold);align-items:center;gap:8px;font-size:17px}
+  & .facts .linker:hover{color:white}
+  & .captains-note{display:block;position:relative;padding-left:17px;border-left:2px solid #806c4e;font:italic 20px/1.48 var(--book);color:#e0d3b8}
+  & .contents{height:100%;display:grid;grid-template-columns:322px 403px 1fr;gap:35px;padding:31px 42px 35px}
+  & .contents.cargo{grid-template-columns:400px 482px 1fr;gap:52px;padding-inline:53px}
+  & .figure{height:100%;position:relative;box-shadow:0 0 0 1px #8f7a4d,0 0 0 5px #0f1414;background:var(--coat) var(--cut) center/auto 100%}
+  & .figure:after{position:absolute;content:"";inset:0;box-shadow:inset 0 0 45px #37230b4f}
+  & .grid-head{display:flex;align-items:center;justify-content:space-between}
+  & .grid-head .col-name{margin:0}
+  & .grid-head .line{height:1px;flex:1;background:var(--rule);margin-left:18px}
+  & .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0 29px}
+  & .cargo .slots{gap:15px}
+  & .capacity{margin-top:7px;display:grid;gap:6px}
+  & .capacity .meter-label{display:flex;justify-content:space-between;color:var(--dim);font-size:17px}
+  & .capacity .meter-label strong{font-weight:500;color:var(--cream)}
+  & .ruler{height:6px;width:100%;background:#5149398a}
+  & .ruler i{height:100%;display:block;background:linear-gradient(90deg,#93724c,#d8bb81)}
+  & .details{display:flex;flex-direction:column;align-items:center;border-left:1px solid #514737;padding-left:33px;min-width:0}
+  & .details>.cap{font-size:15px;letter-spacing:2.4px;margin:6px 0 4px;text-align:center;color:#b3cab9}
+  & .details h3{font:29px/1.25 var(--book);display:flex;align-items:center;text-align:center;color:var(--cream);min-height:67px;margin:0;}
+  & .details .paint{width:214px;mix-blend-mode:lighten}
+  & .details .rules{width:100%;margin-top:10px}
+  & .details .data-pair{font-size:18px;padding:10px 0}
+  & .details p{font:italic 18px/1.42 var(--book);color:#d6c9b0;margin:16px 0 0;text-align:left;width:100%}
+  & .pack{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d1010;box-shadow:inset 0 0 0 1px #453d2f}
+  & .pack-art{width:94%;aspect-ratio:1;background:var(--bag) center/contain no-repeat}
+  & .pack span{font:italic 25px var(--book);color:#ebd7b5}
+  & .pack .divider{width:70%;margin-top:6px}
+  & .map-sheet{display:grid;height:100%;grid-template-columns:1040px 1fr;gap:33px;padding:25px 38px 35px}
+  & .vellum{position:relative;background:var(--leaf) center/cover;box-shadow:0 0 0 1px #cca775,0 0 0 6px #0d1112,inset 0 0 35px #5837134c;overflow:hidden}
+  & .vellum svg{display:block;height:100%;width:100%}
+  & .paper-ink{mix-blend-mode:multiply}
+  & .vellum{contain:paint}
+  & .lighter{font:italic 21px var(--book)}
+  & .sources{padding:0 10px 0 0}
+  & .source{height:76px;width:100%;display:flex;align-items:center;gap:14px;border-bottom:1px solid #514534;color:var(--cream)}
+  & .source .portrait{width:48px;height:54px;border:1px solid var(--identity)}
+  & .source[aria-pressed=false] .portrait{opacity:.52}
+  & .source span:nth-child(2){font:21px var(--book);display:grid;gap:4px;flex:1}
+  & .source small{font:16px "Segoe UI",sans-serif;color:#c2b6a1}
+  & .source .tick{width:23px;height:23px;display:grid;place-items:center;border:1px solid #947848;color:#e5c992;font-weight:600;background:#0f1314}
+  & .source:hover .tick{border-color:var(--cream)}
+  & .source[aria-pressed=false] .tick{color:transparent}
+  & .legend{display:grid;gap:11px;margin:21px 0}
+  & .legend span{display:flex;align-items:center;gap:15px;color:#d1c6b3;font-size:17px}
+  & .legend i{width:42px;border-top:3px solid #d5b672;margin-left:4px}
+  & .legend i.line-teal{border-top:3px dashed #83b9aa}
+  & .legend i.line-violet{border:none;text-align:center;color:#b8a8ca;font:23px/1 var(--book)}
+  & .redraw{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 15px;border:1px solid #93774b;color:#efd9b4;font:21px var(--book);background:linear-gradient(#35332b,#201f1b);box-shadow:inset 0 0 0 3px #1a1c19}
+  & .redraw:hover{background:#463c2b}
+  & .redraw svg{width:24px}
+  & .sources .col-name{margin:3px 0 6px}
+  & .sources p{font-size:18px;color:var(--dim);margin:0 0 6px}
+  & .unfold .run{stroke-dasharray:1;stroke-dashoffset:1;animation:draw-sheet 1.65s ease-out forwards}
+  & .unfold .fade{opacity:0;animation:fill-sheet .7s ease-out .3s forwards}
+  & .unfold .later{opacity:0;animation:fill-sheet .9s ease-out 1.05s forwards}
+}
+@keyframes draw-sheet{to{stroke-dashoffset:0}}
+@keyframes fill-sheet{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#ustye-study .unfold :is(.run,.fade,.later){animation:none;opacity:1;stroke-dashoffset:0}}
+</style>
+<script>
+(()=>{
+const mount=document.getElementById('ustye-study')
+const $=sel=>mount.querySelector(sel)
+const stage=$('.stage')
+const fit=()=>stage.style.transform='scale('+(mount.clientWidth/1600)+')'
+new ResizeObserver(fit).observe(mount)
+fit()
+const shapes={
+ field:'M3 25 13 5l5 8 3-4 9 16H3ZM8 17l5-3 3 3 4-2M19 26l-4-7-4 7',
+ sheet:'M10 10a6 6 0 1 1 12 0 6 6 0 0 1-12 0ZM4 28v-4q2-6 8-7l4 4 4-4q6 1 8 7v4ZM11 21l5 5 5-5',
+ bag:'M11 8V5q0-2 2-2h6q2 0 2 2v3M7 8h18l3 18q0 3-3 3H7q-3 0-3-3ZM7 9l2 9h14l2-9M13 16h6v5h-6ZM9 23v6m14-6v6',
+ cargo:'M3 11l4-6h18l4 6v15H3ZM3 12h26M10 6v6m12-6v6M7 13v13m18-13v13M13 12h6v6h-6Zm3 3v2',
+ map:'M3 7l9-4 8 4 9-4v22l-9 4-8-4-9 4ZM12 3v22m8-18v22M6 17l3-3m6 0l2 2m6 0 3-5',
+ close:'M6 6l20 20M26 6 6 26', next:'M5 16h21M18 8l8 8-8 8',
+ redraw:'M5 13A12 12 0 1 1 8 25M5 4v9h9',
+ power:'M5 23Q7 6 28 4 27 25 8 25M3 30l17-17',heart:'M15.9 27.1 4.6 15.6C-2 7.3 9.5.2 16 8.6 22.5.2 34 7.3 27.4 15.6Z'
+}
+const icon=(key,size=28)=>'<svg aria-hidden="true" class="glyph g-'+key+'" viewBox="0 0 32 32" width="'+size+'" height="'+size+'" stroke="currentColor" stroke-width="1.7" fill="'+(key==='heart'?'currentColor':'none')+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+shapes[key]+'"/></svg>'
+const corners=()=>('<svg class="corner" aria-hidden="true" viewBox="0 0 82 82" fill="none" stroke="#b09665"><path stroke-width="1.7" d="M5 78V31L31 5H78M13 63V35L35 13H63M5 50l10-10m25-25 10-10"/><path fill="#302b20" d="m3 4 21 3 2 8-12 12-8-2Z"/><path stroke-width="2.2" d="m10 17 7-7m-4 11 8-8"/><path d="m4 66 4 4-4 4-4-4Zm62-62 4-4 4 4-4 4Z" fill="#c6a665"/></svg>').repeat(4)
+const badge='<svg class="sigil" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#161815" stroke="#c2a371" stroke-width="1.5"/><circle cx="32" cy="32" r="25" fill="none" stroke="#7f6a4b"/><path d="M32 0l4 4-4 4-4-4ZM0 32l4-4 4 4-4 4ZM32 64l4-4-4-4-4 4ZM64 32l-4-4-4 4 4 4Z" fill="#c4a570"/><path d="m12 41 2-5 18-21 8-5-3 7-19 21ZM23 52l4-8 19-22 6-3-3 7-17 20Z" fill="#f1debb"/></svg>'
+const people=[
+ {name:'Радан',role:'Страж',ink:'#d9b677',hp:86,en:64,skill:[1,2,3],ward:[0,1,2,3,12,10,7,11],pack:[14,21,24,26],nick:'Щит и меч',sign:'Светлая скатка',look:'Красная шерсть на плечах, две меловые черты на окованном щите.'},
+ {name:'Рута',role:'Разведчица',ink:'#83b5a3',hp:72,en:83,skill:[3,1,2],ward:[4,5,6,7,10,11,13],pack:[20,24,25,26],nick:'Лук и колчан',sign:'Моток верёвки',look:'Капюшон заштопан светлой нитью. На ранце висит бирка с двумя зарубками.'},
+ {name:'Эдда',role:'Маг',ink:'#b4a1c8',hp:94,en:52,skill:[2,3,1],ward:[8,9,10,11,22,27],pack:[24,25,26,17],nick:'Посох и фонарь',sign:'Узкий тубус',look:'У ворота синего плаща — латунная застёжка. В стекле фонаря дрожит пламя.'}
+]
+const fstyle=i=>'--identity:'+people[i].ink+';--face:'+(i*50)+'%'
+const portrait=i=>'<span class="avatar" style="'+fstyle(i)+'"><span class="portrait"></span><svg viewBox="0 0 89 106" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M10 1h69l9 9v82l-12 12H13L1 92V10Z"/><path fill="none" stroke="#9e8656" d="M12 5h65l7 7v78l-10 10H15L5 90V12Z"/><path d="m44 96 6 5-6 5-6-5Z" fill="currentColor" stroke="#191d19"/></svg></span>'
+const bar=(kind,n)=>'<span class="bar '+kind+'"><i style="width:calc('+n+'% - 2px)"></i></span>'
+const tabs=[['field','Поход'],['sheet','Персонаж'],['bag','Инвентарь'],['cargo','Поклажа'],['map','Карта капитана']]
+const toolList=['Железный шлем','Шерстяная накидка','Стёганка','Щит','Капюшон','Тисовый лук','Колчан','Наручи','Дорожный плащ','Тубус','Сапоги','Поясная сумка','Меч','Нож','Скатка','Монеты','Кристаллы','Осколки','Железная руда','Пластина панциря','Верёвка','Кирка','Фонарь','Крюки','Бурдюк','Дорожный паёк','Бинт','Оберег']
+const materials=['Кованое железо','Шерсть','Лён и шерсть','Дуб, железо','Шерсть','Тис','Кожа и лён','Кожа','Сукно','Кожа и латунь','Кожа','Дублёная кожа','Сталь','Сталь и кожа','Шерсть','Медь','Отборные','Сколы','Тяжёлая порода','Твёрдый хитин','Пенька','Сталь и ясень','Латунь и стекло','Железо','Кожа','Хлеб и сыр','Чистый лён','Бронза и камень']
+const note=['На тулье видна заплата из латуни. Один край поля загнут вверх.','Выцветшая красная ткань сколота простой пряжкой.','У ворота выглядывают кольца поддоспешника.','На щите мелом проведены две косые черты.','Край капюшона заштопан льняной нитью.','Тёмная обмотка отполирована ладонью.','Стрелы легко узнать по красным перьям.','Кожа у запястий заметно светлее.','На воротнике сохранилась золотистая строчка.','Узкий футляр с латунными обручами.','На голенищах высохла светлая глина.','Небольшая сумка с потёртым клапаном.','Светлая полоса по краю клинка.','Ножны прошиты крупными стежками.','Светлое одеяло стянуто парой ремней.','На медных кружках проступает клеймо.','В тёмном сланце ещё видны светлые грани.','На изломах видны тонкие зелёные полосы.','Красноватые жилки проступают на сколе.','По краям пластины видны следы старых трещин.','Петли перехвачены полосой красной ткани.','На рукояти заметны следы ремонта.','Закопчённое стекло окружено частой решёткой.','Два крюка связаны бечевой.','Пробка привязана к горлышку.','Хлеб и сыр завёрнуты в грубый лён.','Рулон ткани перетянут серой нитью.','Мутный зелёный камень в бронзовой оправе.']
+const paint=n=>'<i aria-hidden="true" class="paint" style="background-image:var(--'+(n<16?'gear':'tools')+');background-position:'+((n%4)*100/3)+'% '+(Math.floor(n%16/4)*100/3)+'%"></i>'
+const shared=[16,17,18,19,20,21,22,23,24,25,26,27]
+const counts=[4,3,2,1,2,1,1,4,5,9,3,3]
+let state={view:'field',actor:0,item:0,load:16,ink:[true,true,true]}
+const seq=(ids,selected,cargo=false)=>ids.map(n=>{
+  const count=cargo?counts[shared.indexOf(n)]:1
+  const label=toolList[n]+(count>1?' · '+count+' шт.':'')
+  return '<button class="slot '+(selected===n?'checked':'')+'" data-item="'+n+'" aria-pressed="'+(selected===n)+'" aria-label="'+label+'" title="'+label+'">'+paint(n)+(count>1?'<span>×'+count+'</span>':'')+'</button>'
+}).join('')
+
+function survey(show,mini=false,play=false){
+  // The paths are hand-placed pen strokes for a drawing. No gameplay or pathfinding.
+  const [cap,scout,mage]=show
+  const road=[[103,430,45],[166,389,27],[254,410,40],[312,373,34],[361,347,31],[418,338,53],[470,311,63],[520,277,49],[574,227,35],[680,248,62],[744,211,38],[775,148,34],[861,122,57],[933,149,25]]
+  const shore=[[376,328,53],[407,234,50],[367,167,61],[276,143,46],[227,177,52],[196,247,60],[235,300,50],[302,303,62],[365,341,44]]
+  const east=[[499,331,28],[547,392,29],[634,420,59],[717,420,31],[821,401,67],[875,348,34],[850,305,36]]
+  const over=[[850,305,36],[833,253,26],[865,206,27],[857,121,43]]
+  const branch=[[572,228,27],[571,166,19],[642,103,30],[694,86,17]]
+  const spur=[[267,413,31],[293,459,19],[285,490,12]]
+  const cut=[[110,428,34],[202,403,28]]
+  const dots=[[606,415,36],[858,124,44],[472,309,42]]
+  const lines=cap?[road,shore,[[302,231,96],[300,231,95]],cut,spur]:[]
+  if(scout)lines.push(east,branch,over)
+  if(mage)for(const p of dots)lines.push([p,p])
+  // Irregular pen contours of a variable-width brush. The same seed gives the same page.
+  let seed=36512
+  const rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296)
+  const d=4, nx=260, ny=135, grid=new Float32Array((nx+1)*(ny+1)).fill(200)
+  const noise=(x,y)=>4.2*Math.sin(x*.087+y*.061)+2.7*Math.cos(y*.18-x*.061)+1.4*Math.sin(x*.41+y*.33)+4.8*Math.sin(y*.043-x*.031)
+  for(const trail of lines)for(let k=1;k<trail.length;k++){
+    const [a,b,r]=trail[k-1], [c,f,R]=trail[k], dx=c-a,dy=f-b,len=dx*dx+dy*dy||1
+    let x0=Math.max(0,Math.floor((Math.min(a,c)-106)/d)),x1=Math.min(nx,Math.ceil((Math.max(a,c)+106)/d))
+    for(let j=Math.max(0,Math.floor((Math.min(b,f)-106)/d));j<=Math.min(ny,(Math.max(b,f)+106)/d);j++){
+      for(let i=x0;i<=x1;i++){
+        const x=i*d-a,y=j*d-b,t=Math.max(0,Math.min(1,(x*dx+y*dy)/len)),ix=j*(nx+1)+i
+        grid[ix]=Math.min(grid[ix],Math.sqrt((x-dx*t)**2+(y-dy*t)**2)-r-(R-r)*t)
+      }
+    }
+  }
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)grid[j*(nx+1)+i]+=noise(i*d,j*d)
+  const stroke=(path,color,width,op=1,extra='')=>'<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" opacity="'+op+'" fill="none" stroke-linejoin="round" stroke-linecap="round" '+extra+'/>'
+  const draw=(level,tip)=>{
+    const paths=[],hatch=[]
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+      const n=y*(nx+1)+x, vals=[grid[n],grid[n+1],grid[n+nx+2],grid[n+nx+1]],points=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],a=[]
+      for(let k=0;k<4;k++){
+        const f=(k+1)%4,v=vals[k],w=vals[f]
+        if((v<level)===(w<level))continue
+        const t=(level-v)/(w-v)
+        a.push([Math.round(d*(points[k][0]*(1-t)+points[f][0]*t)),Math.round(d*(points[k][1]*(1-t)+points[f][1]*t))])
+      }
+      if(a.length>=2){
+        paths.push('M'+a[0]+'L'+a[1])
+        if(a.length===4)paths.push('M'+a[2]+'L'+a[3])
+        if(tip&&rnd()>.27){
+          const dx=vals[1]+vals[2]-vals[0]-vals[3],dy=vals[2]+vals[3]-vals[0]-vals[1],L=(6+13*rnd())/(Math.hypot(dx,dy)||1)
+          hatch.push('M'+a[0]+'l'+Math.round(dx*L+2)+','+Math.round(dy*L+2))
+        }
+      }
+    }
+    const ink='#493621'
+    return stroke(paths.join(''),ink,tip?2.45:1.04,tip?.95:.65)+stroke(hatch.join(''),ink,1.05,.63)
+  }
+  function letters(x,y,s,angle=0,col='#382b1c',sz=23){
+    return '<text class="letters" x="'+x+'" y="'+y+'" text-anchor="middle" transform="rotate('+angle+' '+x+' '+y+')" style="font:italic '+sz+'px Georgia,serif;letter-spacing:.25px;paint-order:stroke;stroke:#fff1d2;stroke-opacity:.8;stroke-width:7px;stroke-linejoin:round;fill:'+col+'">'+s+'</text>'
+  }
+  const glyph=(x,y,path,col='#47341d')=>'<g transform="translate('+x+' '+y+')">'+stroke(path,col,2.4)+'</g>'
+  let chart='<g class="fade">'+draw(12,false)+draw(-6,false)+draw(0,true)+'</g>'
+  if(!mini&&cap){
+    const cuts=[[499,130,-.26],[738,392,.22],[921,247,-.3],[104,325,-.18],[375,105,.5],[750,111,-.25],[457,448,.11]]
+    for(const [x,y,a] of cuts){
+      let mark=''
+      for(let j=0;j<15;j++){
+        const px=x+rnd()*40,py=y+rnd()*21,sz=rnd()*3+1
+        mark+='M'+px+' '+py+'l'+(a*7)+' '+sz
+      }
+      chart+=stroke(mark,'#614629',1.22,.55)
+    }
+  }
+  if(cap){
+    const lake='M195 256Q188 213 226 185L257 167Q285 152 308 165L335 161 369 177 383 196 408 213 401 236Q411 253 393 270L388 295 363 302 341 323 315 306 288 311 248 295 222 280Z'
+    chart+='<g class="fade"><path d="'+lake+'" fill="#648687" opacity=".53" stroke="#264e54" stroke-width="3"/>'
+    for(let i=0;i<52;i++){
+      const x=298+Math.cos(i*.907)*(12+rnd()*72),y=236+Math.sin(i*.907)*(18+rnd()*44)
+      chart+=stroke('M'+x+','+y+'q6 -3 12 0t11 -1','#395959',1.25,.58)
+    }
+    chart+='</g>'
+    chart+=stroke('M99 442Q139 406 163 391T225 407Q255 426 289 392T366 342Q418 338 470 311T571 222C600 220 634 248 679 248Q743 248 770 157T865 120Q898 110 933 143','#865127',4.2,.96,'class="run" pathLength="1"')
+    chart+='<g class="later">'+letters(298,239,'Озеро',-8,'#264e51',26)+letters(160,512,'Спуск',-7)+letters(464,221,'Расщелина',-12)+letters(693,324,'Старый ход',5)+letters(887,55,'Уступ',-3)+glyph(100,432,'M-19 10h10V3h9v-7h9v-7h9M-14 17h30M-8 12H16M1 6h15M10 0h6')+glyph(426,287,'M-24 13l4-34 7-7 6 8L0-2l10-17 8-6 2 10-3 27-16 5-13-3ZM-15-16l5 22M10-14 6 9M-14 6l5-6m-2 9 5-6M-27 17h50')+glyph(151,390,'M-8-7l13 8m-8-12 13 8')+'</g>'
+  }
+  if(scout){
+    chart+='<g class="later">'+stroke('M470 311Q492 310 539 385C562 415 611 421 647 418T737 420Q794 409 826 402 871 381 862 338Q848 314 839 258','#235b54',4.25,.98,'stroke-dasharray="10 8"')+stroke('M570 224C566 181 555 179 586 155S619 108 681 92','#235b54',3.65,1,'stroke-dasharray="7 7"')+letters(647,59,'Боковой лаз',-5,'#244943')+letters(664,506,'Нижний обход',1,'#244943')+glyph(817,393,'M-19 10 0-13 18 10ZM0-13v23m-14-4L1-8 15 6M-25 11h49','#20574c')+letters(887,471,'Стоянка',-5,'#224c45')+letters(878,253,'?',0,'#2d514f',34)+'</g>'
+  }
+  if(mage){
+    chart+='<g class="later">'
+    for(const [x,y] of [[516,287],[853,119],[596,417]]){
+      chart+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="#ece1c7" stroke="#684968" stroke-width="1.7" stroke-dasharray="3 4"/>'
+      chart+=glyph(x,y,'M-6 10l-6-12 5-6 4 8L1-15 6-7l-2 7 8-8 1 11-7 9Z M-3 0l2 10M5-5 2 11','#6a4469')
+    }
+    chart+=letters(552,339,'Друза',-6,'#683f62')+'</g>'
+  }
+  const rose='<g class="rose" transform="translate(103 106)"><circle r="50" fill="none" stroke="#60472d" stroke-width="1.6"/><circle r="42" stroke="#806c4e" fill="none"/>'+Array.from({length:8},(_,i)=>'<g transform="rotate('+(i*45)+')"><path d="M-8 0 0 '+(i%2?-36:-59)+' 8 0Z" fill="#e1cfad" stroke="#5d4834"/><path d="M0 0V'+(i%2?-36:-59)+'L8 0Z" fill="#59432b"/></g>').join('')+'<circle r="6" fill="#b5a27c" stroke="#4c3824"/><text y="-66" text-anchor="middle" font-family="Georgia" font-size="21" fill="#452f1a">С</text></g>'
+  const at='<g transform="translate(470 311)"><circle r="18" stroke="#f8e6bf" stroke-width="4" fill="#823426"/><path d="M-10 5 2-9m-4 18L9-4" stroke="#f7e8cc" stroke-width="3.3" stroke-linecap="round"/></g>'
+  return '<svg class="paper-ink '+(play?'unfold':'')+'" viewBox="'+(mini?'329 171 282 282':'0 0 1040 540')+'" role="img" aria-label="Берег у Расщелины. Сводный чертёж">'+chart+rose+at+'</svg>'
+}
+const roster=()=>people.map((p,i)=>'<button data-actor="'+i+'" style="'+fstyle(i)+'" class="traveler '+(['bag','sheet'].includes(state.view)&&state.actor===i?'chosen':'')+'" title="'+p.role+' · '+p.name+'" aria-label="'+p.name+', '+p.role+'. Здоровье '+p.hp+' из 100, силы '+p.en+' из 100">'+portrait(i)+'<span class="person-info"><span class="person-name">'+p.name+'</span>'+bar('hp',p.hp)+bar('power',p.en)+'<span class="read">'+icon('heart',17)+p.hp+' / 100<span class="rest">'+icon('power',15)+p.en+'</span></span></span></button>').join('')
+const pair=(n,v)=>'<div class="data-pair"><span>'+n+'</span><b>'+v+'</b></div>'
+const vital=(n,i,k,v)=>'<div class="vital">'+icon(i)+'<span>'+n+'</span><b>'+v+' / 100</b>'+bar(k,v)+'</div>'
+const head=(id,small,big,last='')=>'<div class="heading">'+icon(id)+'<div><div class="cap">'+small+'</div><h2>'+big+'</h2></div>'+last+'<button class="close" title="Закрыть · Esc" aria-label="К походу" data-view="field">'+icon('close')+'</button></div>'
+const groupTitle=name=>'<div class="grid-head"><h3 class="col-name">'+name+'</h3><span class="line"></span></div>'
+const traits=['Наблюдательность','Знание камня','Добыча']
+function profile(){
+  const p=people[state.actor], core=[[3,0,12,1],[5,4,6,7],[8,22,9,27]][state.actor]
+  return head('sheet','Отряд  /  '+p.role,'Лист персонажа')+
+    '<div class="content bio"><div class="sit" style="'+fstyle(state.actor)+'"><span class="portrait"></span><div class="caption"><h3>'+p.name+'</h3><div class="cap">'+p.role+'</div><span class="divider"></span></div></div>'+
+    '<div class="facts"><h3 class="col-name">Состояние</h3>'+vital('Здоровье','heart','hp',p.hp)+vital('Силы','power','power',p.en)+
+    '<span class="divider"></span><h3 class="col-name">Походные навыки</h3>'+traits.map((t,i)=>pair(t,'<span class="grains" aria-label="'+p.skill[i]+' из 3">'+[1,2,3].map(n=>'<i class="'+(n<=p.skill[i]?'filled':'')+'"></i>').join('')+'</span>')).join('')+'</div>'+
+    '<div class="facts"><h3 class="col-name">Снаряжение</h3>'+core.map(n=>'<button class="loadout" data-wear="'+n+'">'+paint(n)+'<span>'+toolList[n]+'<small>'+materials[n]+'</small></span></button>').join('')+
+    '<button class="linker" data-view="bag">Личный инвентарь '+icon('next',23)+'</button></div></div>'
+}
+function inspect(cargo){
+  const n=cargo?state.load:state.item, p=people[state.actor]
+  const specs=cargo?pair('Количество',counts[n-16]+' шт.')+(n===16?pair('Заряд','56 %')+pair('Масса','2,24 кг'):pair('Раздел',n<20?'Находки':'Общий груз')):pair('Владелец',p.name)+pair('Раздел',p.ward.includes(n)?'Надето':'При себе')
+  return '<div class="cap">'+materials[n]+'</div><h3>'+toolList[n]+'</h3>'+paint(n)+'<div class="rules">'+specs+'</div><p>'+note[n]+'</p>'
+}
+function personal(){
+  const p=people[state.actor]
+  return head('bag',p.name+'  /  '+p.role,'Инвентарь')+
+    '<div class="content contents"><div class="figure" role="img" aria-label="'+p.name+' в походной одежде" style="--cut:'+['1.5%','50%','98.3%'][state.actor]+'"></div>'+
+    '<div>'+groupTitle('Надето')+'<div class="slots">'+seq(p.ward,state.item)+'</div>'+groupTitle('При себе')+'<div class="slots">'+seq(p.pack,state.item)+'</div></div>'+
+    '<div class="details" aria-live="polite">'+inspect(false)+'</div></div>'
+}
+function cargo(){
+  const scale=(name,v,t)=>'<div>'+name+'<b>'+v+'</b><span><i style="width:'+t+'%"></i></span></div>'
+  return head('cargo','Весь отряд','Поклажа','<div class="kg">'+scale('Масса','38,54 / 54 кг',71.4)+scale('Объём','49,11 / 75 л',65.48)+'</div>')+
+    '<div class="content contents cargo"><div class="pack"><div class="pack-art" role="img" aria-label="Походный ранец с верёвкой"></div><span>Походный ранец</span><i class="divider"></i></div>'+
+    '<div>'+groupTitle('Находки')+'<div class="slots">'+seq(shared.slice(0,4),state.load,true)+'</div>'+groupTitle('Снаряжение и припасы')+'<div class="slots">'+seq(shared.slice(4),state.load,true)+'</div></div>'+
+    '<div class="details" aria-live="polite">'+inspect(true)+'</div></div>'
+}
+
+function notebook(play){
+  return head('map','Первый ярус  /  Берег у Расщелины','Карта капитана')+
+    '<div class="content map-sheet"><div class="vellum">'+survey(state.ink,false,play)+'</div><div class="sources"><h3 class="col-name">Полевые записи</h3><p>Показать на общем листе</p>'+
+    people.map((p,i)=>'<button data-ink="'+i+'" class="source" aria-pressed="'+state.ink[i]+'" style="'+fstyle(i)+'"><span class="portrait"></span><span>'+p.name+'<small>'+['Капитан','Разведчица','Маг'][i]+'</small></span><i class="tick">✓</i></button>').join('')+
+    '<div class="legend"><span><i></i>Пройденная тропа</span><span><i class="line-teal"></i>Боковые ходы</span><span><i class="line-violet">◇</i>Минералы</span></div>'+
+    '<button data-all class="redraw">'+icon('redraw')+'Свести все записи</button></div></div>'
+}
+function field(){
+  return '<div class="location">'+badge+'<div><div class="cap">Первый ярус</div><div class="name">Берег у Расщелины</div></div></div>'+
+    '<svg width="1600" height="900" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none">'+[[918,576],[663,409],[788,453]].map(([x,y],i)=>'<path d="M'+(x-34)+' '+y+'a34 24 0 1 0 68 0q0-12-17-20m-34 0q-17 8-17 20" fill="none" stroke="'+people[i].ink+'" stroke-width="2.1" opacity=".91"/>').join('')+'</svg>'+
+    '<button class="roadmark" data-find title="Рисунок кристаллов в поклаже"><b>Друза</b><i></i></button>'+
+    '<button class="map-pin" data-view="map" aria-label="Открыть карту капитана"><span class="mini">'+survey(state.ink,true)+'</span><span class="north">С</span></button>'
+}
+let timers=[]
+function render(play=false){
+  timers.forEach(clearTimeout)
+  timers=[]
+  const v=state.view, inField=v==='field',wide=v==='map'||v==='cargo'
+  $('.top').innerHTML=inField?field():wide?'':'<div class="mini-crest">'+badge+'<span><span class="cap">Первый ярус</span><b>Отряд</b></span></div>'
+  $('.scrim').hidden=inField
+  $('.group').hidden=wide
+  $('.group').innerHTML=wide?'':roster()
+  const main=$('.window')
+  main.hidden=inField
+  main.classList.toggle('wide',wide)
+  main.innerHTML=inField?'':'<div class="ornaments">'+corners()+'</div>'+(v==='sheet'?profile():v==='bag'?personal():v==='cargo'?cargo():notebook(false))
+  if(v==='map'&&play&&state.ink.every(Boolean)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const page=$('.vellum')
+    const drawStep=n=>{
+      page.innerHTML=survey([true,n>0,n>1],false,false)
+      const g=page.querySelector('svg')
+      if(n===0)g.querySelectorAll('.run').forEach(x=>{x.animate([{strokeDasharray:'1',strokeDashoffset:1},{strokeDasharray:'1',strokeDashoffset:0}],{duration:880,fill:'forwards'})})
+      else g.querySelectorAll('g.later')[n]?.animate([{opacity:0},{opacity:1}],{duration:510,fill:'forwards'})
+      main.querySelectorAll('.source').forEach((el,i)=>el.style.opacity=i>n?'.54':'1')
+    }
+    drawStep(0)
+    timers.push(setTimeout(()=>drawStep(1),920),setTimeout(()=>drawStep(2),1660))
+  }
+  $('.tabs').innerHTML=tabs.map(([key,title])=>'<button class="tab '+(v===key?'active':'')+'" data-view="'+key+'" aria-pressed="'+(v===key)+'">'+icon(key)+title+'</button>').join('')
+}
+function save(){
+  window.openai?.setWidgetState?.({modelContent:{лист:tabs.find(t=>t[0]===state.view)[1],спутник:people[state.actor].name},privateContent:{...state,ink:state.ink.slice()}})?.catch(()=>{})
+}
+function restore(w){
+  const p=w?.privateContent
+  if(p&&tabs.some(t=>t[0]===p.view)&&Number.isInteger(p.actor)&&people[p.actor]&&shared.includes(p.load)&&Array.isArray(p.ink)&&p.ink.length===3&&p.ink.every(i=>typeof i==='boolean')){
+    const per=people[p.actor]
+    state={actor:p.actor,load:p.load,ink:p.ink.slice(),view:p.view,item:per.ward.concat(per.pack).includes(p.item)?p.item:per.ward[0]}
+  }
+  render()
+}
+function choose(n){
+  state.actor=n
+  state.item=people[n].ward[0]
+  if(state.view==='field')state.view='sheet'
+}
+function focusBtn(selector){
+  if(selector)$(selector)?.focus({preventScroll:true})
+}
+mount.addEventListener('click',e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  const d=btn.dataset,keyboard=e.detail===0
+  let next='',unfold=false
+  if('item' in d){
+    if(state.view==='cargo')state.load=+d.item
+    else state.item=+d.item
+    $('.details').innerHTML=inspect(state.view==='cargo')
+    mount.querySelectorAll('button.slot').forEach(t=>{t.setAttribute('aria-pressed',String(t===btn));t.classList.toggle('checked',t===btn)})
+    save();return
+  }
+  if('view'in d){state.view=d.view;next='.tab[data-view="'+d.view+'"]';unfold=d.view==='map'}
+  else if('actor'in d){choose(+d.actor);next='[data-actor="'+d.actor+'"]'}
+  else if('find'in d){state.view='cargo';state.load=16;next='[data-item="16"]'}
+  else if('wear'in d){state.view='bag';state.item=+d.wear;next='[data-item="'+d.wear+'"]'}
+  else if('ink'in d){const i=+d.ink;state.ink[i]=!state.ink[i];next='[data-ink="'+i+'"]'}
+  else if('all'in d){state.ink=[true,true,true];unfold=true;next='[data-all]'}
+  else return
+  render(unfold)
+  if(keyboard)focusBtn(next)
+  save()
+})
+const onKey=e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return
+  const key={Escape:'field',KeyC:'sheet',KeyI:'bag',KeyB:'cargo',KeyM:'map'}[e.code]
+  if(key)state.view=key
+  else if(/^[123]$/.test(e.key)&&!['cargo','map'].includes(state.view))choose(+e.key-1)
+  else return
+  render(key==='map')
+  save()
+}
+mount.addEventListener('keydown',onKey)
+window.addEventListener('openai:set_globals',e=>{if('widgetState'in(e.detail?.globals||{}))restore(e.detail.globals.widgetState)})
+$('.frame').innerHTML=corners()
+restore(window.openai?.widgetState)
+})()
+</script>
