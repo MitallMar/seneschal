@@ -1,0 +1,21 @@
+config_version=5
+[application]
+config/name="Доля искателя · Караул у Развилки · 02Б"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Ustye_Watch_3D_02B"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+run/max_fps=60
+run/main_scene="res://vigil.tscn"
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/energy_saving/keep_screen_on=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.026,0.043,0.065,1)
