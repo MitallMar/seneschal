@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="rock_face_03_diff_1k.jpg" id="1_diff"]
+[ext_resource type="Texture2D" path="rock_face_03_nor_gl_1k.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="rock_face_03_rough_1k.jpg" id="3_rough"]
+[ext_resource type="Texture2D" path="rock_face_03_ao_1k.jpg" id="4_ao"]
+
+[resource]
+resource_name = "Rock Face 03"
+texture_filter = 5
+albedo_texture = ExtResource("1_diff")
+roughness_texture = ExtResource("3_rough")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+ao_enabled = true
+ao_texture = ExtResource("4_ao")
+uv1_scale = Vector3(0.245, 0.245, 0.245)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv1_world_triplanar = true
