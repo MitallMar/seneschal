@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Слушатели · Полевой атлас Устья</title>
+<style>
+@page{size:2240px 1410px;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:2240px;height:1410px;overflow:hidden}
+body{--paper:#f0d2ae;--soot:#332417;--rubric:#873d26;--bronze:#876744;--pen:#45301e;--accent:#614831;font-family:Georgia,"Times New Roman",serif;color:var(--soot);background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{width:2240px;height:1410px;isolation:isolate;position:relative;overflow:hidden;background:linear-gradient(180deg,transparent 8%,#fbcda0 21%,#fbcda0 54%,transparent 65%)}
+main:before{content:"";position:absolute;inset:0;background:url(paper.png) center/100% 100% no-repeat;opacity:.24;filter:saturate(.49) contrast(1.05);z-index:-3}
+main:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 64px #724c2033,inset 0 0 8px #78531932}
+.painting{position:absolute;width:2112px;height:auto;left:64px;top:142px;display:block;z-index:-1;
+  mask-image:linear-gradient(to bottom,transparent 0%,black 8%,black 87%,transparent 94%),linear-gradient(to right,transparent 0%,#000 .7%,#000 99.6%,transparent 100%);
+  mask-composite:intersect}
+.frame{position:absolute;inset:26px;border:1.55px solid #866e49;box-shadow:inset 0 0 0 4px #e6c8a280,inset 0 0 0 5px #8f704984;pointer-events:none}
+.corner{position:absolute;width:89px;height:89px;color:#7a5735}
+.corner.lt{top:-3px;left:-3px}
+.corner.rt{top:-3px;right:-3px;transform:scaleX(-1)}
+.corner.lb{bottom:-3px;left:-3px;transform:scaleY(-1)}
+.corner.rb{bottom:-3px;right:-3px;transform:scale(-1)}
+.label{font-family:"Segoe UI",sans-serif;font-weight:600;line-height:1.15;font-size:23px;letter-spacing:5.1px;text-transform:uppercase;color:var(--accent)}
+header{text-align:center;position:absolute;inset:0 66px auto;height:205px}
+header h1{font-size:94px;line-height:1.06;font-weight:400;letter-spacing:1.2px;margin:39px 0 0}
+.tagline{font:italic 31px/1.26 Georgia,serif;color:var(--pen);margin:7px auto 0}
+.left,.right{position:absolute;display:flex;align-items:center;text-align:left;top:85px;gap:21px}
+.left{left:23px}
+.right{right:25px;text-align:right}
+.side{font:italic 28px/1.35 Georgia,serif;color:var(--pen);margin-top:5px}
+.insignia{width:85px;height:85px}
+.hair{position:absolute;width:360px;top:101px;height:1.6px;background:var(--bronze);opacity:.86}
+.hair.a{right:calc(50% + 316px)}
+.hair.b{left:calc(50% + 316px);transform:scaleX(-1)}
+.hair:before{content:"";position:absolute;right:2px;top:-4px;width:10px;height:10px;transform:rotate(45deg);background:#8b4e31;outline:1px solid #9a6b45;outline-offset:3px}
+.hair:after{content:"";position:absolute;left:4px;top:-2px;border:3px solid #825b3c;transform:rotate(45deg)}
+.columns{position:absolute;top:837px;left:64px;right:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article{min-width:0;position:relative;display:grid;grid-template-rows:49px 91px 41px 278px;text-align:center;padding:0 9px}
+.place{display:flex;gap:19px;justify-content:center;align-items:center;color:var(--rubric)}
+.place .where{font-size:23px;text-transform:uppercase;font-family:"Segoe UI",sans-serif;letter-spacing:3.4px;font-weight:600}
+.place .depth{font-weight:bold;font-family:Georgia,serif;font-size:28px;letter-spacing:1.5px;line-height:1;white-space:nowrap}
+.place .depth small{font-size:.77em;letter-spacing:1.7px;font-family:"Segoe UI",sans-serif;font-weight:600}
+.place i,.end i{width:7px;height:7px;transform:rotate(45deg);background:var(--bronze);display:block}
+h2{font-weight:400;font-size:52px;line-height:1.16;white-space:nowrap;margin:5px auto auto;letter-spacing:-.7px}
+.split{justify-self:center;width:93%;height:1.3px;background:linear-gradient(90deg,transparent 0%,#846035 5%,#846035 47%,transparent 47% 53%,#846035 53%,#846035 95%,transparent);position:relative}
+.split:after{content:"";position:absolute;left:calc(50% - 5px);top:-5px;background:#83452b;transform:rotate(45deg);width:10px;height:10px;outline:1px solid #956f48;outline-offset:3px}
+.notes{display:grid;grid-template-columns:246px 1fr;align-items:center;text-align:left;column-gap:13px;margin-top:-17px}
+.inset{width:246px;height:246px;background:#eadccb url("Веера-форма.png") var(--pos) center/300% 100% no-repeat;background-blend-mode:multiply;position:relative;
+  mask-image:linear-gradient(transparent,#000 5% 90%,transparent),linear-gradient(90deg,transparent,#000 6% 95%,transparent);mask-composite:intersect}
+.notes h3{margin:0 0 10px;font:italic 32px/1.22 Georgia,serif;color:#69351f}
+.notes p{font-size:28px;line-height:1.35;text-wrap:pretty;color:#3a2a1c;margin:0}
+.end{position:absolute;bottom:54px;left:90px;right:90px;display:flex;align-items:center;gap:18px}
+.end:after,.end:before{content:"";height:1px;flex:1;background:#8e7049}
+.end i{width:8px;height:8px;background:#875236}
+.end svg{width:34px;height:25px}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+ <defs>
+ <symbol id="cut" viewBox="0 0 50 42"><path fill="currentColor" d="M2 32 6 22 17 10 29 1 27 9 18 21 9 29ZM18 41l3-9 12-15 15-10-4 9-11 13Z"/></symbol>
+ <symbol id="corn" viewBox="0 0 89 89"><g stroke="currentColor" fill="none" stroke-width="1.65">
+ <path d="M3 86V37L37 3H86M10 72V40L40 10H72M3 57l14-14m26-26L57 3"/>
+ <path d="m3 32 13-15 16-14H3Zm7-12 10-10H10Z"/>
+ <path fill="currentColor" d="m3 74 3 4-3 4-3-4ZM74 3l4-3 4 3-4 3Z"/>
+ </g></symbol>
+ </defs>
+</svg>
+<main>
+ <img class="painting" src="Слушатели-форма.png" alt="Три родственные землеройки у трещины, у рамы и у края прорези">
+ <div class="frame"><svg class="corner lt"><use href="#corn"/></svg><svg class="corner rt"><use href="#corn"/></svg><svg class="corner lb"><use href="#corn"/></svg><svg class="corner rb"><use href="#corn"/></svg></div>
+ <header>
+  <div class="left">
+   <svg class="insignia" viewBox="0 0 90 90" style="color:#753c25"><g fill="none" stroke="#755333"><circle cx="45" cy="45" r="39" stroke-width="2.1"/><circle cx="45" cy="45" r="34" stroke-width="1"/><path stroke-width="2" d="M45 0v15M45 75v15M0 45h15M75 45h15"/></g><use href="#cut" x="21" y="24" width="48" height="42"/></svg>
+   <div><div class="label">Устье</div><div class="side">Доля искателя</div></div>
+  </div>
+  <div class="hair a"></div><div class="hair b"></div>
+  <h1>Слушатели</h1>
+  <div class="tagline">Хищные землеройки сверяют толчок под лапой со звуком в воздухе.</div>
+  <div class="right"><div><div class="label">Полевой атлас</div><div class="side">Лист первый</div></div></div>
+ </header>
+ <section class="columns">
+  <article>
+   <div class="place"><span class="depth">IV <small>ЯРУС</small></span><i></i><span class="where">Настил звонарей</span></div>
+   <h2>Слушатель</h2><div class="split"></div>
+   <div class="notes"><div class="inset" style="--pos:0%"></div><div>
+    <h3>Подвижная розетка</h3>
+    <p>Не двигая головой, поворачивает веер к трещине в настиле. Когда удары повторяются, прыгает.</p>
+   </div></div>
+  </article>
+  <article>
+   <div class="place"><span class="depth">X <small>ЯРУС</small></span><i></i><span class="where">Рамы глухаря</span></div>
+   <h2>Сторож рамы</h2><div class="split"></div>
+   <div class="notes"><div class="inset" style="--pos:50%"></div><div>
+    <h3>Прижатый веер</h3>
+    <p>Прижимает веер к пустому пазу у стекла, прикрывая глаз со стороны стены. Улавливает долгое трение.</p>
+   </div></div>
+  </article>
+  <article>
+   <div class="place"><span class="depth">XIII <small>ЯРУС</small></span><i></i><span class="where">Изнанка прорези</span></div>
+   <h2>Подбойный слушатель</h2><div class="split"></div>
+   <div class="notes"><div class="inset" style="--pos:100%"></div><div>
+    <h3>Корневая перепонка</h3>
+    <p>Складывает оба веера, чтобы пройти в щель. Чуткая перепонка соединяет их основания.</p>
+   </div></div>
+  </article>
+ </section>
+ <div class="end"><i></i><svg style="color:#7d4a2d"><use href="#cut"/></svg><i></i></div>
+</main>
+</body></html>
