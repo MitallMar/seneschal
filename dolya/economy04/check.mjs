@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {budget,personal,cases} from './design.mjs';
+const eq=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
+const [a,b,c]=['young','regular','deep'].map(x=>budget(x));
+assert.deepEqual([a.food,b.food,c.food],[160,200,360]);
+assert.deepEqual([a.expedition,b.expedition,c.expedition],[190,320,1200]);
+assert.deepEqual([a.deposit,b.deposit,c.deposit],[80,100,120]);
+assert.deepEqual(b.personalCosts.map(x=>x.full),[63,63,117,117,156]);
+assert.deepEqual(b.idle.map(x=>x.full),[153,153,157,157,196]);
+eq(personal('N',20,30,{freeBed:1}).full,38);
+eq(a.pot/10,13);
+eq(c.pot,220);
+eq(c.full,5*22+(4*97+136)*41/30);
+eq(c.equalCycle,3496);
+eq(b.equalMonthly,1256/.7);
+eq(b.pooledMonthly,836/.7);
+eq(20*a.equalMonthly+20*b.equalMonthly+10*c.equalMonthly,75894.77351916378);
+eq((1500*.7-320)/6-156,-103/3);
+eq(200+Array.from({length:10},(_,i)=>(200-20*i)*.01).reduce((a,b)=>a+b),211);
+const rows=[...cases()];
+assert.equal(rows.length,465);
+assert.equal(new Set(rows.map(({tag,...o})=>JSON.stringify(o))).size,465);
+console.log('PASS three crews, active/idle, contracts, principal, city envelope, 465 unique cases');
+for(const [hits,expected] of [[5,-22],[6,62],[7,146]]){
+ const each=13*hits-63, pot=13*hits-19*(10-hits);
+ eq(4*each+pot,expected);
+ eq(expected,120*hits*.7-190-252);
+}
+eq((1500*.7-320)/6*3,365);
+eq(365-300-60-.01*(200+180+160),-.4);
+console.log('PASS settlement per trip and quarterly debt');
