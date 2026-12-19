@@ -16,7 +16,7 @@ func connectivity():
 			queue.append(j)
 	print("Accessible ",cursor," of ",available," area ",cursor/3600.,"%")
 	check(cursor==available,"stranded walkable samples")
-	check(cursor>=252000 and cursor<=288000,"usable area")
+	check(cursor>216000 and cursor<=288000,"usable area")
 	for track in scene.world.field.tracks:
 		var missed:=0
 		for p in track:

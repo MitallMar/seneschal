@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Доля искателя · Лабиринт · Cavern10"
+config/name="Доля искателя · Лабиринт · Cavern10a"
 run/main_scene="res://cavern.tscn"
 config/features=PackedStringArray("4.8","Forward Plus")
 run/max_fps=75

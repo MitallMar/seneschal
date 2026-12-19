@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def draw(seed):
     rng = np.random.default_rng(seed)
-    side = 18
+    side = 15
     g = nx.grid_2d_graph(side, side)
     for a, b in g.edges():
         g[a][b]['weight'] = rng.random()
@@ -26,7 +26,7 @@ def draw(seed):
     edges = list(g.edges)
     for i in rng.permutation(len(edges)):
         a, b = edges[i]
-        if tree.number_of_edges() >= side ** 2 + 34:
+        if tree.number_of_edges() >= side ** 2 + 17:
             break
         if not tree.has_edge(a, b) and nx.shortest_path_length(tree, a, b) >= 8:
             tree.add_edge(a, b)
@@ -60,7 +60,7 @@ def draw(seed):
     scale = np.clip(1+.39*noise(7.)+.11*noise(2.2),.72,1.9)
     score = dist/scale
     score[:2] = score[-2:] = score[:,:2] = score[:,-2:] = 0.
-    mask = score > np.quantile(score,.223)
+    mask = score > np.quantile(score,.302)
     # Require a connected backbone with room for a 3x3 cell window.
     window = np.ones((3,3))
     labels, _ = ndi.label(ndi.binary_erosion(mask,structure=window))
@@ -101,6 +101,11 @@ def analyse(mask):
     net=graph(mask)
     ends=[p for p in net if net.degree(p)==1]
     forks=[p for p in net if net.degree(p)>2]
+    # Treat neighbouring skeleton branches within 10 metres as one choice.
+    groups = nx.Graph()
+    groups.add_nodes_from(range(len(forks)))
+    groups.add_edges_from(cKDTree(forks).query_pairs(4))
+    print("junctions",nx.number_connected_components(groups))
     print('floor',mask.sum(),mask.mean(),'components',ndi.label(mask)[1],
           'eroded components',ndi.label(d>=2)[1],'halls',len(centres),
           'ends',len(ends),'junction pixels',len(forks),'max radius',d.max(),
@@ -112,7 +117,7 @@ def bake(seed):
     from skimage.graph import route_through_array
     mask = draw(seed)
     d, halls, ends, forks = analyse(mask)
-    assert .7 <= mask.mean() <= .8 and ndi.label(d>=2)[1] == 1
+    assert .6 < mask.mean() <= .8 and ndi.label(d>=2)[1] == 1
 
     def nearest(points, x, y):
         return min(points, key=lambda p: (p[0]-y)**2 + (p[1]-x)**2)
