@@ -19,7 +19,8 @@ for k,g in sorted(groups.items()):
     m={"mode":k[0],"site":k[1],"plan":k[2],"n":len(g)}
     for key in ["meet","ambush","battles","avoided","wounds","lost","harm","delay","dug","delivered",
                 "seconds","commands","auto","false","scout_first","guards_first","night_attacks",
-                "road_attacks","signals_lost","rotations","ms","downs"]:
+                "road_attacks","signals_lost","rotations","ms","downs","reports_on_road","field_pauses",
+                "work_time","hand_time","post_time","marks","alerts","automatic_dodges","dropped","breaks","slept","spent_away"]:
         m[key]=round(stats.mean(i[key] for i in g),2)
     for field in ("leads","buffers"):
         values=[x for i in g for x in i[field]]
@@ -31,6 +32,15 @@ for k,g in sorted(groups.items()):
     m["peace"]=sum(i["battles"]==0 for i in g)
     m["quiet"]=sum(i["alerts"]==0 for i in g)
     m["failed"]=sum(i["delivered"]==0 for i in g)
+    m["any_ambush"]=sum(i["ambush"]>0 for i in g)
+    m["any_contact"]=sum(i["meet"]>0 for i in g)
+    m["any_wound"]=sum(i["wounds"]>0 for i in g)
+    m["any_loss"]=sum(i["lost"]>0 for i in g)
+    m["any_drops"]=sum(i["dropped"]>0 for i in g)
+    m["no_wounds_with_goods"]=sum(i["wounds"]==0 and i["delivered"]>0 for i in g)
+    m["all_home"]=sum(i["result"]=="Груз доставлен" and i["lost"]==0 for i in g)
+    m["median_delivery"]=stats.median(i["delivered"] for i in g)
+    m["delivery_sd"]=round(stats.pstdev(i["delivered"] for i in g),2)
     m["deliver_min"]=min(i["delivered"] for i in g)
     m["deliver_max"]=max(i["delivered"] for i in g)
     m["hourly"]=round(sum(i["delivered"] for i in g)*3.6/sum(i["seconds"] for i in g),3)

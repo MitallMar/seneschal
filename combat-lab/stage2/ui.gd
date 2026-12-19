@@ -54,13 +54,14 @@ func _process(delta):
 			while amount>0 and not s.paused:
 				var prior=s.phase
 				var block=mini(amount,24 if s.policy!=0 else 96)
-				x.run(block)
+				x.run(block,true)
 				amount-=block
 				if s.phase=="fight" and prior!="fight":
 					amount=0
 					if not s.paused:note("Бой. Ход ограничен до ×12.")
 				if Time.get_ticks_usec()-start>21500:break
 			if s.paused:
+				notice_end=0
 				clock_fraction=0
 				chime.cue("victory" if s.phase=="end" else ("alarm" if alert() else "pause"))
 				if s.phase=="end":open_page("book")
@@ -115,6 +116,7 @@ func focus_group(level=3):
 	chart.focus(centre,level)
 
 func play():
+	notice_end=0
 	var s=x.s
 	if s.phase=="end":
 		open_page("book")
@@ -125,6 +127,9 @@ func play():
 		chart.focus(Vector2.ZERO,0)
 		s.paused=false
 	elif s.paused:
+		if s.phase=="hold" and s.stop in ["Смена окончена","Груз на пределе","Привал окончен","Ночлег окончен","Конец разведки","После боя"]:
+			note("Сначала дайте приказ. C продолжит прерванное, V — привал, Z — сон, R — домой.")
+			return
 		s.paused=false
 	else:
 		x.m.manual+=1
@@ -153,6 +158,9 @@ func act(cmd):
 	var s=x.s
 	var ok=false
 	if cmd=="":return
+	if page=="" and not s.paused and s.credit>0 and not cmd in ["focus","wide","help","book","seed","mute","save"]:
+		x.settle()
+		if s.paused:return
 	if page!="":
 		match cmd:
 			"to0","to1","to2":typed=cmd[-1]
@@ -209,7 +217,9 @@ func act(cmd):
 			return
 		"load":
 			if x.load_from(game_name):
-				if not x.s.paused:x.halt("Загружено")
+				if not x.s.paused:
+					x.settle()
+					if not x.s.paused:x.halt("Загружено")
 				select(-1)
 				aim=-1
 				chart.focus(Vector2.ZERO,0)
@@ -219,9 +229,14 @@ func act(cmd):
 			else:note("Нет подходящего сохранения.")
 			return
 		"focus":focus_group();return
+		"signal":
+			var r=s.reports.get(s.alert_id,{})
+			if not r.is_empty():chart.focus(r.p.lerp(x.watch.centre(x),.5),1 if r.p.distance_to(x.watch.centre(x))>78 else 2)
+			return
 		"wide":chart.focus(Vector2.ZERO,0);return
 		"mute":chime.toggle();return
 		"site":
+			if s.phase=="end":return
 			if s.phase=="ready":x.order("site",-1,Vector2.ZERO,(s.site+1)%3)
 			else:
 				open_page("destination")
@@ -229,7 +244,7 @@ func act(cmd):
 			return
 		"post","scout":
 			if sel<0 or not x.alive(x.people[sel]):note("Сначала выберите человека клавишей 1–6.");return
-			if s.phase in ["out","back","recon"]:note("Закончите переход или остановите отряд клавишей X.");return
+			if s.phase in ["fight","hide"]:note("Поставьте пост после отбоя или после остановки.");return
 			if not s.paused:x.halt("Выбор сектора")
 			chart.placing=cmd
 			chart.origin=Vector2.ZERO
@@ -307,6 +322,9 @@ func click_chart(code,append):
 		else:aim=-1
 		return
 	if s.phase in ["ready","end"]:return
+	if not s.paused and s.credit>0:
+		x.settle()
+		if s.paused:return
 	if candidate>=10 and valid_enemy(candidate-10):
 		aim=candidate-10
 		if not x.order("attack",sel,Vector2.ZERO,aim):note("Цель больше не видна.")
@@ -365,7 +383,7 @@ func _input(e):
 		else:
 			var keys={KEY_0:"all",KEY_SPACE:"play",KEY_ENTER:"play",KEY_KP_ENTER:"play",KEY_F1:"help",
 				KEY_M:"mute",KEY_N:"seed",KEY_F5:"save",KEY_F9:"load",KEY_TAB:"wide",KEY_F:"focus",
-				KEY_P:"post",KEY_D:"scout",KEY_J:"book",KEY_I:"truth",KEY_R:"back",KEY_T:"route",
+				KEY_P:"post",KEY_D:"scout",KEY_Y:"signal",KEY_J:"book",KEY_I:"truth",KEY_R:"back",KEY_T:"route",
 				KEY_L:"light",KEY_H:"hide",KEY_B:"fight",KEY_C:"resume",KEY_G:"work",KEY_V:"rest",KEY_Z:"night",
 				KEY_Q:"shield",KEY_W:"pin",KEY_E:"magic",KEY_A:"aid",KEY_U:"drop",KEY_X:"stop"}
 			if keys.has(k):act(keys[k])
@@ -390,7 +408,10 @@ func probe():
 		"goods":s.goods,"seed":s.seed,"outcome":s.result,"report":s.feed.back(),"zoom":chart.scale_id,
 		"orders":x.m.commands,"auto":x.m.auto,"hp":x.people.map(func(u):return u.hp),
 		"jobs":x.people.map(func(u):return u.job),"queue":x.people.map(func(u):return u.path.size()),
-		"call":s.call,"policy":s.policy,"total":x.m if s.phase=="end" else {}}
+		"call":s.call,"policy":s.policy,"route":s.route,"precheck":s.precheck,"rotate":s.rotate,
+		"lamp":s.lamp,"sensitive":s.sensitive,"Mira":x.people[1].channel,
+		"signal_m":roundi(s.reports[s.alert_id].p.distance_to(x.watch.centre(x))) if s.reports.has(s.alert_id) else -1,
+		"total":x.m if s.phase=="end" else {}}
 	var file=FileAccess.open(qa+"/window.json",FileAccess.WRITE)
 	if file:file.store_string(JSON.stringify(data))
 	if s.phase=="end":

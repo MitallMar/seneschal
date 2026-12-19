@@ -76,9 +76,9 @@ func draw_top():
 	line(Vector2(0,76),Vector2(1600,76),LINE)
 	crest(Vector2(41,38))
 	label(Vector2(80,34),"Дальний дозор",24,TEXT,serif)
-	label(Vector2(81,58),"ДОЛЯ ИСКАТЕЛЯ   /   ПРОБА 02Б",14,BRASS,bold)
+	label(Vector2(81,58),"ДОЛЯ ИСКАТЕЛЯ   /   02Б",14,BRASS,bold)
 	line(Vector2(297,13),Vector2(297,63))
-	label(Vector2(317,34),X.stamp(s.t),23,TEXT,bold)
+	label(Vector2(317,34),X.stamp(x.now()),23,TEXT,bold)
 	label(Vector2(318,59),X.PHASE[s.phase],18,MINT if not s.paused else BRASS,bold)
 	if s.left>0 and s.phase in ["rest","work","night"]:
 		label(Vector2(475,57),"ещё %d ч %02d м"%[int(s.left/3600),int(s.left/60)%60],16,PALE)
@@ -101,7 +101,7 @@ func draw_top():
 func roster():
 	panel(Rect2(12,88,216,616))
 	heading(Vector2(25,114),"АРТЕЛЬ",189)
-	button(Rect2(23,126,194,35),"0     Все шестеро","all",MINT,sel<0,"Общий выбор. Щёлкните карточку, чтобы управлять одним.")
+	button(Rect2(23,126,194,35),"0     Вся артель","all",MINT,sel<0,"Общий выбор. Щёлкните карточку, чтобы управлять одним.")
 	var s=x.s
 	var posts=x.posts()
 	for i in 6:
@@ -110,6 +110,7 @@ func roster():
 		var r=Rect2(22,y,196,78)
 		var col=TEAM[i] if x.alive(u) else RED
 		var status=X.JOB.get(u.job,"—")
+		var linked=x.watch.linked(x,u,x.watch.centre(x),u.channel if u.channel>=0 else s.call)
 		if s.phase=="ready":
 			status=("Дозор" if posts[i].scout else "Пост") if posts.has(i) else "Кирка"
 		elif u.hp==0 and not u.lost:status="Несут" if u.carrier>=0 else "+ %d с"%maxi(0,u.bleed-s.t)
@@ -117,7 +118,8 @@ func roster():
 		elif u.busy>s.t:status="Помощь"
 		elif u.wound and u.job=="idle":status="Ранен"
 		rect(r,Color(col,.13) if sel==i else (ELEV.lightened(.07) if r.has_point(mouse) else ELEV),col if sel==i else LINE)
-		if u.xp:jewel(Vector2(202,y+45),5,BRASS)
+		if not linked and x.alive(u):mid(Vector2(203,y+50),"!",16,RED)
+		elif u.xp:jewel(Vector2(202,y+45),5,BRASS)
 		ring(Vector2(41,y+21),11,col,1.7)
 		mid(Vector2(41,y+26),str(i+1),14,col)
 		label(Vector2(60,y+27),u.name,19,TEXT,bold)
@@ -127,7 +129,7 @@ func roster():
 		bar(Rect2(32,y+58,175,5),float(u.hp)/u.max,RED if u.wound else MINT)
 		bar(Rect2(32,y+67,83,4),u.power/100.,SKY)
 		bar(Rect2(122,y+67,85,4),u.tired/100000.,BRASS)
-		hit(r,"select%d"%i,"%s · %s · выносливость %d · усталость %d%% · %s."%[u.name,"ветеран" if u.xp else "новичок",u.power,int(u.tired/1000),status.to_lower()])
+		hit(r,"select%d"%i,"%s · %s · выносливость %d · усталость %d%% · %s."%[u.name,"ветеран" if u.xp else "новичок",u.power,int(u.tired/1000),status.to_lower()]+(" Связи с артелью нет." if not linked else ""))
 	label(Vector2(25,691),"Перевязки   %d"%s.kits,16,PALE,bold)
 	jewel(Vector2(152,685),5,BRASS)
 	label(Vector2(161,691),"опыт",15,BRASS)
@@ -180,7 +182,11 @@ func toolbar():
 	var col=RED if s.stop.begins_with("Предупреждение") or s.stop in ["Ближняя угроза","Нужна перевязка","Угроза остаётся"] else BRASS
 	var status="ПАУЗА    "+s.stop if s.paused else ("ВРЕМЯ   ×%d"%min(SPEEDS[rate],12 if s.phase=="fight" else 4800))
 	label(Vector2(26,743),status,18,col if s.paused else MINT,bold)
-	if s.phase=="work":label(Vector2(497,743),"Кирки   %d    ·    Посты   %d    ·    %.1f кг добыто"%[s.active,x.posts().size(),x.m.dug*.001],16,PALE)
+	if s.paused and s.stop.begins_with("Предупреждение") and s.reports.has(s.alert_id):
+		var r=s.reports[s.alert_id]
+		var point="Y   К сигналу    ·    %s    ·    %d м от артели    ·    %d с назад"%[r.dir,roundi(r.p.distance_to(x.watch.centre(x))),s.t-r.at]
+		button(Rect2(469,721,499,29),point,"signal",RED,false,"Показать место, переданное наблюдателем. Знак вопроса означает последнее известное место.",15)
+	elif s.phase=="work":label(Vector2(497,743),"Кирки   %d    ·    Посты   %d    ·    %.1f кг добыто"%[s.active,x.posts().size(),x.m.dug*.001],16,PALE)
 	elif s.phase=="ready":
 		label(Vector2(468,743),"Впереди   %s    ·    %s"%[L.NAMES[s.site],X.ORDERS[s.plan] if s.custom.is_empty() else "Свои посты"],16,PALE)
 	elif s.phase=="end":label(Vector2(485,743),"Доставлено   %.1f кг    ·    Бои   %d    ·    Потери   %d"%[x.m.delivered*.001,x.m.battles,x.m.lost],16,MINT)
@@ -213,6 +219,7 @@ func toolbar():
 				ok=false
 				a[0]="ещё %d с"%(u.skill-s.t)
 			if not x.alive(u) or u.power<32:ok=false
+			if i in [8,9] and not x.s.seen_now.any(func(id):return s.reports.has(id) and s.t-s.reports[id].at<=6 and s.reports[id].certainty>=2):ok=false
 		var r=Rect2(24+i%7*136,756+int(i/7)*43,130,37)
 		button(r,a[0],a[1] if ok else "",a[3],false,a[2],16)
 
@@ -273,5 +280,5 @@ func hud():
 		text=notice
 		col=BRASS
 	var n=17
-	if body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>940:n=15
+	while n>13 and body.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,n).x>940:n-=1
 	label(Vector2(25,869),text,n,col)

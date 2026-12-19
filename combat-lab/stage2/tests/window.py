@@ -127,6 +127,154 @@ def visit_test():
     snap()
 
 
+def day(kind):
+    if kind=="quiet":
+        click(434,396)
+        assert read()["site"]==0
+    if kind in ("quiet","six"):
+        click(1380,269)
+        assert read()["plan"]==0
+    if kind=="auto":
+        click(1445,590)
+        assert read()["policy"]==1
+    if kind!="six":press("PLUS")
+    snap()
+    r=play()
+    if kind=="guard":
+        assert r["t"]==2253 and r["stop"].startswith("Предупреждение")
+        snap()
+        press("Y")
+        snap()
+        press("TAB")
+        press("F5")
+        after=play("H")
+        assert after["stop"]=="Снова тихо" and not after["lamp"]
+        snap()
+        press("F9")
+        assert read()["t"]==r["t"] and read()["stop"]==r["stop"]
+        replay=play("H")
+        for field in ("stop","t","hp","goods","report","auto","orders","queue"):
+            assert replay[field]==after[field],(field,replay[field],after[field])
+        r=replay
+    if kind=="six":
+        assert r["t"]==2302 and r["stop"].startswith("Предупреждение")
+        snap()
+        press("Y")
+        snap()
+        press("TAB")
+    if kind=="quiet":
+        assert r["stop"]=="Смена окончена" and r["auto"]==1
+    first=True
+    for _ in range(45):
+        if r["outcome"]:break
+        reason=r["stop"]
+        if reason.startswith("Предупреждение") or reason=="Ближняя угроза":
+            if reason.startswith("Предупреждение") and r["signal_m"]>=27:
+                r=play("H")
+            else:
+                issue("B","Q")
+                if first:
+                    snap()
+                    first=False
+                r=play()
+        elif reason in ("После боя","Снова тихо"):
+            if reason=="После боя" and r["t"]<3000:snap()
+            r=play("C")
+        elif reason in ("Смена окончена","Груз на пределе"):
+            snap()
+            r=play("V")
+        elif reason=="Привал окончен":r=play("Z")
+        elif reason=="Ночлег окончен":
+            snap()
+            r=play("R")
+        elif reason=="Нужна перевязка":
+            if r["t"]<51000:snap()
+            r=play("A")
+        elif reason=="Угроза остаётся":r=play("B")
+        else:raise AssertionError(r)
+    assert r["outcome"]=="Груз доставлен",r
+    assert r["page"]=="book" and r["total"]["delivered"]>0
+    assert r["total"]["slept"]==28800 and r["total"]["breaks"]==3600
+    if kind=="six":assert r["total"]["wounds"] and r["total"]["battles"]
+    if kind in ("guard","quiet","auto"):assert r["total"]["battles"]==0
+    if kind=="quiet":assert r["total"]["meet"]==0 and r["total"]["auto"]==3
+    snap()
+    press("I")
+    assert read()["page"]=="truth"
+    snap()
+    print("END",kind,r["t"],r["goods"],r["total"]["battles"],r["total"]["auto"])
+    issue("N","ENTER")
+    assert read()["phase"]=="ready" and read()["t"]==0 and read()["seed"]==3417
+
+
+def controls():
+    issue("2","P")
+    assert read()["place"]=="post"
+    click(585,380) # solid central column
+    assert read()["place"]=="post"
+    click(775,320)
+    snap()
+    click(770,225)
+    assert read()["posts"]==3
+    click(1400,474)
+    assert read()["Mira"]==0
+    click(1365,428)
+    assert read()["posts"]==2
+    press("D")
+    click(745,283)
+    click(744,189)
+    snap()
+    assert read()["posts"]==3
+    press("0")
+    click(1363,477)
+    click(1488,520)
+    click(1499,197)
+    press("T")
+    click(1490,625)
+    press("L")
+    assert read()["call"]==1 and not read()["rotate"] and read()["route"]==1
+    assert read()["precheck"] and read()["sensitive"] and not read()["lamp"]
+    press("F5")
+    click(1382,272)
+    assert read()["posts"]==0
+    press("F9")
+    assert read()["posts"]==3 and read()["precheck"]
+    snap()
+    issue("N","3","5","3","0","ENTER")
+    assert read()["seed"]==3530 and read()["phase"]=="ready"
+    click(647,35)
+    assert read()["rate"]==0
+    issue("SPACE","SPACE")
+    assert read()["paused"]
+    press("2")
+    click(434,410,True)
+    fields=read()
+    assert fields["phase"]=="hold" and fields["queue"][1]>0
+    # Hold Shift only inside the owned window.
+    code=16
+    param=1 | (user.MapVirtualKeyW(code,0)<<16)
+    send(0x100,code,param)
+    time.sleep(.1)
+    click(420,448,True)
+    send(0x101,code,param|0xC0000000)
+    time.sleep(.15)
+    assert read()["queue"][1]>fields["queue"][1],read()
+    snap()
+    press("X")
+    assert read()["queue"][1]==0
+    press("F")
+    assert read()["zoom"]>0
+    press("TAB")
+    assert read()["zoom"]==0
+    press("J")
+    assert read()["page"]=="book"
+    press("I")
+    assert read()["page"]=="book"
+    press("ESC")
+    press("F1")
+    snap()
+
+
 exe = Path(sys.argv[1]).resolve(strict=True)
 size, plan = sys.argv[2:4]
 folder=Path(sys.argv[4]).resolve()
@@ -148,6 +296,8 @@ try:
     time.sleep(1.15)
     assert read()["phase"]=="ready"
     if plan=="visit":visit_test()
+    elif plan in ("guard","six","quiet","auto"):day(plan)
+    elif plan=="controls":controls()
     else:raise ValueError(plan)
 finally:
     if handle and owned(handle):send(0x10,0,0)

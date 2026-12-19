@@ -13,14 +13,15 @@ func prepare(g):
 func mark(x,g,where,cause,life):
 	var t=x.s.t
 	if g.current_cue==cause and g.memory.distance_to(where)<3:
-		g.until=t+life
+		if not g.path.is_empty():g.until=t+life
 		return
 	g.current_cue=cause
+	g.hunt_until=0
 	g.aggressive=true
 	g.memory=where
 	g.until=t+life
 	x.wild.direct(g,t,where,CHECK)
-	x.trace("%s идёт на %s из %s к %s."%[x.wild.KIND[g.kind],cause,g.p.snapped(Vector2.ONE),where.snapped(Vector2.ONE)],g.id)
+	x.trace("%s · реакция на %s. %s → %s."%[x.wild.KIND[g.kind],cause,g.p.snapped(Vector2.ONE),where.snapped(Vector2.ONE)],g.id)
 
 func closest(x,g,c):
 	var best=INF
@@ -88,7 +89,7 @@ func release(x,g,why):
 		g.index=0
 		g.activity=x.wild.purpose(g)
 	x.wild.direct(g,x.s.t,goal,label)
-	x.trace("%s · %s. Уходит к %s."%[x.wild.KIND[g.kind],why,goal],g.id)
+	x.trace("%s · %s. Отход к %s."%[x.wild.KIND[g.kind],why,goal],g.id)
 
 func hit(x,u,amount,g):
 	if not x.alive(u):return
@@ -112,7 +113,7 @@ func hit(x,u,amount,g):
 	if u.hp<u.max*.7:
 		if not u.wound:
 			x.m.wounds+=1
-			x.log_note(u.name+" ранен. Его ноша и скорость снизились.","danger")
+			x.log_note(u.name+" · рана. Меньше ноша и скорость.","danger")
 		u.wound=true
 		s.blood=u.p
 		s.blood_until=s.t+1800
@@ -125,7 +126,7 @@ func hit(x,u,amount,g):
 		u.path.clear()
 		u.bleed=s.t+300
 		x.m.downs+=1
-		x.log_note(u.name+" упал. На помощь есть пять минут.","danger")
+		x.log_note(u.name+" без сил. На помощь есть пять минут.","danger")
 		x.halt("Нужна перевязка",true)
 
 func hurt(x,g,damage,attacker,magic=false):
@@ -137,6 +138,8 @@ func hurt(x,g,damage,attacker,magic=false):
 	if g.hp==0:
 		g.path.clear()
 		g.aggressive=false
+		x.s.reports.erase(g.id)
+		x.s.pending=x.s.pending.filter(func(m):return m.id!=g.id)
 		x.log_note("Противник повержен. "+x.wild.KIND[g.kind]+".","good")
 		x.trace("Противник перестал действовать.",g.id)
 	elif g.hp<=g.full*(.39 if g.kind==0 else .22):
@@ -149,8 +152,9 @@ func chase(x,g,target):
 	var s=x.s
 	var d=g.p.distance_to(target.p)
 	if g.state!=CHASE:
-		x.trace("%s видит цель %s в %.1f м. Начало погони."%[x.wild.KIND[g.kind],target.name,d],g.id)
+		x.trace("%s · цель %s замечена в %.1f м. Начало погони."%[x.wild.KIND[g.kind],target.name,d],g.id)
 		g.state=CHASE
+		g.hunt_until=0
 		g.bite=-1
 		g.path.clear()
 	g.aggressive=true
@@ -296,7 +300,7 @@ func hero(x,u):
 			u.lost=true
 			x.m.lost+=1
 			u.job="lost"
-			x.log_note(u.name+" остался внизу.","danger")
+			x.log_note("Потеря · "+u.name+".","danger")
 			x.halt("Потеря",true)
 		return
 	if u.aid>=0:

@@ -23,8 +23,8 @@ seeds=[3417+113*i for i in range(args.seeds)]
 cases=[]
 for mode in args.modes.split(","):
     plans=[0,1,2,3]
-    if args.variants and mode not in ("live","transit","equal","none","fixed"):
-        plans=[1,2,3] if mode in ("poor","blind","no_swap") else [2]
+    if args.variants and mode not in ("live","transit","equal","none","fixed","light_load"):
+        plans=[1,2,3] if mode in ("poor","blind","no_swap","vision","reverse") else [2]
     for site,plan,seed in product(args.sites.split(","),plans,seeds):
         cases.append(f"{mode}/{site}/{plan}/{seed}/{args.duration}")
 
@@ -47,3 +47,4 @@ assert len(cases)==len(rows)
 rows.sort(key=lambda r:(r["mode"],r["site"],r["plan"],r["seed"]))
 (out/"all.jsonl").write_text("".join(json.dumps(r,ensure_ascii=False)+"\n" for r in rows),encoding="utf-8")
 print("rows",len(rows),"stalled",sum(r["stalled"] for r in rows))
+assert not any(r["stalled"] or r["expiry"] for r in rows)

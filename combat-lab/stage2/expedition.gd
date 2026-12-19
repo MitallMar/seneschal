@@ -15,8 +15,8 @@ const JOB={"idle":"Ждёт","work":"Добыча","post":"Часовой","scou
 const OFFSETS=[Vector2(0,0),Vector2(-3,4),Vector2(3,4),Vector2(4,0),Vector2(-4,0),Vector2(0,-4)]
 const ROUTE_TOP=[Vector2(130,111),Vector2(184,111),Vector2(278,111),Vector2(334,111)]
 const ROUTE_LOW=[Vector2(130,169),Vector2(184,169),Vector2(278,169),Vector2(334,169)]
-const MAX_LOAD=16000
-const FORMAT=3
+const MAX_LOAD=14000
+const FORMAT=4
 var land
 var wild
 var watch=Watch.new()
@@ -28,15 +28,16 @@ var flags={}
 
 func _init(seed_value=3417,site=1,formation=1,opts={},map=null):
 	land=map if map!=null else L.new()
-	flags={"world":"live","noise":-1,"posts":true,"bad":false,"veterans":true,
-		"rotate":true,"sensitive":false,"route":0,"call":0,"policy":0,"lamp":true,"hours":8,"scout_first":false}
+	flags={"world":"live","noise":-1,"posts":true,"sight":true,"bad":false,"reverse":false,"veterans":true,
+		"rotate":true,"sensitive":false,"route":0,"call":0,"policy":0,"lamp":true,"hours":8,"scout_first":false,"payload":MAX_LOAD}
 	flags.merge(opts,true)
 	wild=W.new(land,seed_value,flags.world)
 	m={"commands":0,"auto":0,"manual":0,"alerts":0,"reports":0,"false":0,"meet":0,"ambush":0,
 		"buffers":[],"cross":0,"battles":0,"avoided":0,"leads":[],"wounds":0,"downs":0,"lost":0,"harm":0,
 		"dug":0,"dropped":0,"delivered":0,"delay":0,"work_time":0,"hand_time":0,"post_time":0,
 		"rotations":0,"scout_first":0,"guards_first":0,"marks":0,"breaks":0,"slept":0,
-		"night_attacks":0,"road_attacks":0,"signals_lost":0}
+		"night_attacks":0,"road_attacks":0,"signals_lost":0,"last_work":0,"reports_on_road":0,
+		"previews":[],"automatic_dodges":0,"field_pauses":0,"spent_away":0}
 	s={"format":FORMAT,"seed":seed_value,"site":site,"plan":formation,"route":flags.route,
 		"t":0,"phase":"ready","left":0,"span":flags.hours*3600,"paused":true,"stop":"Укажите район и состав",
 		"result":"","goods":0,"kits":4,"lamp":flags.lamp,"sensitive":flags.sensitive,"call":flags.call,"policy":flags.policy,
@@ -46,7 +47,7 @@ func _init(seed_value=3417,site=1,formation=1,opts={},map=null):
 		"feed":[],"truth":[],"foot":[],"pending":[],"reports":{},"last_track":{},"alert_id":-1,
 		"ep":{},"custom":{},"effects":[],"precheck":flags.scout_first,"rally":L.HOME,
 		"resume_lamp":flags.lamp,"brigade":0,"manual_hide":false,"noise_stop":-1000,
-		"field_note":{},"field_track":"","recon_back":false,"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[]}
+		"field_note":{},"field_track":"","signs":[],"recon_back":false,"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[]}
 	for i in 6:
 		var hp=[130,90,80,92,120,88][i]
 		people.append({"id":i,"name":NAMES[i],"p":L.HOME+OFFSETS[i],"hp":hp,"max":hp,
@@ -62,9 +63,14 @@ func snapshot():
 		"causes":wild.causes,"people":people,"metrics":m,"flags":flags}.duplicate(true)
 
 func restore(data):
-	if not data is Dictionary or data.get("state",{}).get("format",-1)!=FORMAT:return false
+	if not data is Dictionary or not data.get("state",{}) is Dictionary or data.get("state",{}).get("format",-1)!=FORMAT:return false
 	for k in ["state","pack","tracks","external","causes","people","metrics","flags"]:
 		if not data.has(k):return false
+	if not data.people is Array or data.people.size()!=6 or not data.pack is Array:return false
+	if not data.state.has_all(s.keys().filter(func(k):return k not in ["last_pause"])):return false
+	if not data.metrics is Dictionary or not data.metrics.has_all(m.keys()):return false
+	for i in 6:
+		if not data.people[i] is Dictionary or data.people[i].get("id",-1)!=i or not data.people[i].has_all(people[i].keys()):return false
 	var copy=data.duplicate(true)
 	s=copy.state
 	wild.packs=copy.pack
@@ -102,7 +108,9 @@ func trace(message,id=-1):
 
 func halt(title,alarm=false):
 	if s.result!="":return
-	if not s.paused and alarm:m.auto+=1
+	if not s.paused and alarm:
+		m.auto+=1
+		if title not in ["Смена окончена","Груз на пределе","Ночлег окончен","Привал окончен","Конец разведки"]:m.field_pauses+=1
 	s.paused=true
 	s.stop=title
 
@@ -112,7 +120,7 @@ func alive(u):
 func capacity():
 	var cap=0
 	for u in people:
-		if alive(u):cap+=(3000 if u.hp*2<u.max else 8000) if u.wound else MAX_LOAD
+		if alive(u):cap+=maxi(0,flags.payload-((13000 if u.hp*2<u.max else 8000) if u.wound else 0))
 		elif not u.lost:cap-=11000
 	return maxi(0,cap)
 
@@ -148,6 +156,8 @@ func template():
 		out[0]={"p":c+Vector2(-19,-20),"face":Vector2(-.87,-.5),"scout":false}
 	if s.site==2 and out.size()>1:
 		out[1]={"p":c+Vector2(-11,26),"face":Vector2(.38,1).normalized(),"scout":false}
+	if flags.reverse:
+		for point in out:point.face=-point.face
 	if flags.bad:
 		for i in out.size():
 			out[i].p=c+Vector2(-24,i*5-3)
@@ -339,7 +349,7 @@ func place(id,p,face,scouting=false):
 	if not alive(people[id]) or not land.open(p) or face.length()<.1:return false
 	if s.custom.is_empty():s.custom=posts().duplicate(true)
 	s.custom[id]={"p":p,"face":face.normalized(),"scout":scouting}
-	if s.phase!="ready":
+	if s.phase in ["work","night","rest","hold"]:
 		assign(people[id],"scout" if scouting else "post",p,face)
 	log_note("%s получает отдельный сектор."%NAMES[id],"hint")
 	return true
@@ -380,7 +390,7 @@ func order(cmd,id=-1,p=Vector2.ZERO,arg=0,append=false):
 			if s.phase in ["ready","recon"] or people.filter(alive)[0].p.distance_to(mine())>90:march()
 			else:begin("work",s.span)
 		"post","scout":
-			if s.phase in ["out","back","recon"]:return false
+			if s.phase in ["fight","hide"]:return false
 			if id<0 or not place(id,p,arg,cmd=="scout"):return false
 		"recall":
 			if id<0:return false
@@ -538,6 +548,7 @@ func calendar(dt):
 		"night","work","rest":
 			if s.phase=="work":
 				m.work_time+=dt
+				m.last_work=s.t
 				if s.active==0:m.delay+=dt
 			if s.phase=="night":m.slept+=dt
 			if s.phase=="rest":m.breaks+=dt
@@ -562,6 +573,7 @@ func calendar(dt):
 				halt("Угроза остаётся",true)
 			elif s.left<=0 and not watch.nearby(self):
 				if s.auto_return:
+					m.automatic_dodges+=1
 					log_note("Прошли мимо. Возвращаемся к поручениям.","good")
 					resume()
 				elif s.manual_hide:
@@ -591,7 +603,7 @@ func horizon():
 		if not u.path.is_empty() or u.hp==0 or u.aid>=0 or u.job=="fight" or (u.job=="scout" and u.watch_at<=s.t+d):return 1
 	for g in wild.packs:
 		if g.hp<=0:continue
-		if not g.path.is_empty() or g.aggressive or g.bite>=0 or (g.roam and g.rest<=d) or g.noise_count in [1,2]:return 1
+		if not g.path.is_empty() or g.hunt_until>0 or g.aggressive or g.bite>=0 or (g.roam and g.rest<=d) or g.noise_count in [1,2]:return 1
 		if g.avoid>s.t and g.avoid<=s.t+d:return 1
 	if not wild.external.is_empty() and wild.external[0].at<=s.t+d:return 1
 	return d
@@ -599,10 +611,12 @@ func horizon():
 func tick(dt=1):
 	if s.paused or s.result!="":return
 	s.t+=dt
+	if s.phase in ["out","back","recon"]:m.spent_away+=dt
 	s.active=0
 	for u in people:daily(u,dt)
 	s.noise=(flags.noise if flags.noise>=0 else s.active) if s.active>0 else 0
 	if s.noise>0:s.noise_stop=s.t
+	while not s.signs.is_empty() and s.t-s.signs[0].at>1200:s.signs.pop_front()
 	while not s.foot.is_empty() and s.t-s.foot[0][0]>1800:s.foot.pop_front()
 	while not s.effects.is_empty() and s.effects[0][0]<s.t:s.effects.pop_front()
 	wild.changes(s.t)
@@ -610,13 +624,27 @@ func tick(dt=1):
 	combat.advance(self,dt)
 	calendar(dt)
 
-func run(seconds):
+func now():
+	return s.t+s.credit
+
+func settle():
+	# A manual intervention in a quiet interval must not apply retroactively.
+	if s.paused or s.credit<=0:return
+	var span=s.credit
+	s.credit=0
+	tick(span)
+
+func run(seconds,stop_at_fight=false):
 	if s.paused or s.result!="":return s.t
 	s.credit+=seconds
 	while s.credit>0 and not s.paused and s.result=="":
 		var dt=horizon()
 		if s.credit<dt:break
 		s.credit-=dt
+		var previous=s.phase
 		tick(dt)
+		if stop_at_fight and previous!="fight" and s.phase=="fight":
+			s.credit=0
+			break
 	if s.paused:s.credit=0
 	return s.t

@@ -3,7 +3,8 @@ const X=preload("res://expedition.gd")
 const Driver=preload("res://tests/driver.gd")
 const MODES={
 	"live":{},"transit":{"world":"transit"},"equal":{"noise":6},"fixed":{"world":"fixed"},"none":{"world":"none"},
-	"poor":{"bad":true},"blind":{"posts":false},"no_swap":{"rotate":false},"recon":{"scout_first":true},
+	"vision":{"sight":false},"reverse":{"reverse":true},"poor":{"bad":true},"blind":{"posts":false},"no_swap":{"rotate":false},"recon":{"scout_first":true},
+	"light_load":{"payload":16000},"sensitive":{"sensitive":true},"quiet_order":{"policy":1},"attack_order":{"policy":2},
 	"low":{"route":1},"rookie":{"veterans":false},"flag":{"call":1},"dark":{"lamp":false}
 }
 func _initialize():
@@ -29,7 +30,9 @@ func _initialize():
 		m.merge({"mode":mode,"site":site,"plan":plan,"seed":seed_value,"duration":data[4],
 			"seconds":x.s.t,"result":x.s.result,"warning":d.warning,"first":d.first_message,
 			"stalled":d.stalled,"ms":elapsed,"hp":x.people.map(func(u):return u.hp),
-			"since":d.notes.slice(0,20),"paths":d.reference})
+			"since":d.notes.slice(0,40),"paths":d.reference,
+			"passages":x.wild.causes.size(),"settled":x.wild.packs.any(func(g):return g.occupied),
+			"expiry":x.s.t>=259200,"duty_rotation":x.s.rotation})
 		file.store_line(JSON.stringify(m))
 		file.flush()
 		total+=1

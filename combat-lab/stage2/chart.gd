@@ -76,7 +76,7 @@ func draw_fixed():
 	var home=pt(L.HOME)
 	if visible_point(home):
 		ring(home,27 if scale_id<2 else 50,Color(BRASS,.5),1.2)
-		if scale_id>0 or ready:small_tag(home+Vector2(0,43),"Вход",BRASS,16)
+		small_tag(home+Vector2(0,43),"Вход",BRASS,16)
 	for j in 3:
 		var p=pt(L.SITES[j])
 		if not visible_point(p,150):continue
@@ -91,7 +91,7 @@ func draw_fixed():
 			regions.append([Rect2(marker-Vector2(63,18),Vector2(126,36)),j])
 			regions.append([Rect2(p-Vector2(21,21),Vector2(42,42)),j])
 			if ready and not active:
-				mid(p+Vector2(0,-29),["тихий край","переходы","рядом гнездо"][j],15,PALE)
+				mid(p+Vector2(0,-24),["тихий край","переходы","рядом гнездо"][j],15,PALE)
 		else:
 			ring(p,ratio()*6,Color(MINT,.45),1.5)
 			if scale_id>=2:small_tag(p+Vector2(0,ratio()*6+18),L.NAMES[j],MINT,15)
@@ -149,7 +149,6 @@ func fan(p,face,d,col):
 
 func draw_orders():
 	var ready=x.s.phase=="ready"
-	if ready:draw_preview()
 	var posts=x.posts()
 	for id in posts:
 		var u=x.people[id]
@@ -160,7 +159,8 @@ func draw_orders():
 		if ready or (u.job in ["post","scout"] and u.path.is_empty()):
 			var range_m=60*(1 if u.xp else .78)*(1.-u.tired/230000.)*(1 if x.s.lamp else .87)
 			fan(post.p if ready else u.p,post.face,roundi(range_m),col)
-		if visible_point(q) and (ready or not u.job in ["post","scout"] or not u.path.is_empty()):
+		if visible_point(q) and (ready or (u.job in ["post","scout"] and not u.path.is_empty())):
+			dot(q,12,BG)
 			ring(q,11,col)
 			mid(q+Vector2(0,5),str(id+1),14,col)
 			if ready and scale_id>0:small_tag(q+Vector2(52,0),u.name,col)
@@ -169,7 +169,14 @@ func draw_orders():
 		var face=p.direction_to(world(cursor)) if origin!=Vector2.ZERO else Vector2.UP
 		if x.land.open(p):
 			if face.length()>.1:fan(p,face,60,BRASS)
+			var c=x.mine() if x.s.phase=="ready" else x.watch.centre(x)
+			var u=x.people[sel]
+			var channel=u.channel if u.channel>=0 else x.s.call
+			var ok=x.watch.linked(x,{"p":p},c,channel)
+			draw_dashed_line(pt(p),pt(c),MINT if ok else RED,1.6,6)
 			ring(pt(p),13,BRASS,2)
+			small_tag((pt(p)+Vector2(0,41)).clamp(Vector2(102,55),FULL-Vector2(102,52)),
+				("Связь есть" if ok else "Вне связи")+" · %d м"%roundi(p.distance_to(c)),MINT if ok else RED,16)
 			if origin!=Vector2.ZERO:
 				line(pt(p),cursor,BRASS,2)
 				dot(cursor,4,BRASS)
@@ -197,9 +204,18 @@ func draw_party():
 			if not found:
 				cluster[p]=[u]
 		else:cluster[p+Vector2(.001*u.id,0)]=[u]
+	var used=[]
 	for coord in cluster:
 		var group=cluster[coord]
 		var p=coord
+		if scale_id>0:
+			for step in 55:
+				if not used.any(func(other):return other.distance_squared_to(p)<823):break
+				p=coord+Vector2.from_angle(2.4*step)*sqrt(255.*(step+1))
+			if p.distance_to(coord)>4:
+				line(coord,p,Color(TEXT,.55),1)
+				dot(coord,2,TEXT)
+			used.append(p)
 		var single=group.size()==1
 		var u=group[0]
 		var col=TEAM[u.id] if single else BRASS
@@ -233,8 +249,9 @@ func draw_intel():
 		var age=s.t-r.at
 		var g=x.find_pack(id) if id in s.seen_now and r.certainty>=2 and age<=6 else null
 		if age>120 or (g!=null and g.hp<=0):continue
-		var live=g!=null and (r.channel=="рядом" or age<=2)
-		var p=pt(g.p if live else r.p)
+		var live=g!=null and age<=6
+		var close=live and r.channel=="рядом"
+		var p=pt(g.p if close else r.p)
 		var col=RED if r.urgent else BRASS
 		if not visible_point(p,60):
 			if r.urgent and age<15:
@@ -249,17 +266,17 @@ func draw_intel():
 			if id==aim:ring(p,21,BRASS,2)
 			dot(p,13,BG)
 			jewel(p,12,col)
-			if g.bite>=0 and x.alive(x.people[g.bite]):
+			if close and g.bite>=0 and x.alive(x.people[g.bite]):
 				var to=pt(x.people[g.bite].p)
 				line(p,to,Color(RED,.85),2.6)
 				ring(to,23,RED,1.9)
-			if g.pin>s.t or g.stun>s.t:ring(p,16,PURPLE,2.4)
+			if close and (g.pin>s.t or g.stun>s.t):ring(p,16,PURPLE,2.4)
 			var bar=p+Vector2(-16,15)
 			rect(Rect2(bar,Vector2(32,5)),BG)
-			rect(Rect2(bar+Vector2.ONE,Vector2(30*g.hp/g.full,3)),RED)
+			rect(Rect2(bar+Vector2.ONE,Vector2(30*(g.hp if close else r.hp)/maxi(1,r.full),3)),RED)
 		if age<32:
 			ring(p,14+blink*8,Color(col,.8-.6*blink),1.6)
-		var words=r.title+(" · %d с"%age if not live else "")
+		var words=r.title+(" · %d с"%age if not close else "")
 		small_tag((p+Vector2(0,-35)).clamp(Vector2(84,23),FULL-Vector2(84,29)),words,col,16)
 		if live:picks.append([p,id+10])
 	for fx in s.effects:
@@ -271,7 +288,13 @@ func _draw():
 	if not x:return
 	picks.clear()
 	regions.clear()
+	if x.s.phase=="ready":draw_preview()
+	elif x.s.phase!="end":
+		if not x.s.lamp:rect(Rect2(Vector2.ZERO,FULL),Color("0a12244b"))
+		elif x.s.phase in ["night","work","rest","hold"]:
+			for i in range(7,0,-1):dot(pt(x.watch.centre(x)),ratio()*(4+i*3),Color("edbf7707"))
 	draw_fixed()
+	draw_signs()
 	draw_orders()
 	draw_party()
 	draw_intel()
@@ -297,3 +320,19 @@ func _draw():
 	jewel(v+Vector2(0,8),12,BRASS)
 	var z="×%.1f"%ZOOM[scale_id] if scale_id else "Обзор"
 	small_tag(Vector2(FULL.x-52,FULL.y-27),z,PALE,15)
+
+func draw_signs():
+	for sign in x.s.signs:
+		var p=pt(sign.p)
+		var dir=sign.dir
+		if not visible_point(p) or dir.length()<.1:continue
+		var side=dir.orthogonal()
+		for i in 4:
+			var a=p+dir*(i-2)*5+side*(2 if i%2 else -2)
+			line(a,a+dir*2.6,BRASS,2.5)
+		var b=p+dir*16
+		line(b,b-dir.rotated(.6)*7,BRASS,1.6)
+		line(b,b-dir.rotated(-.6)*7,BRASS,1.6)
+		if scale_id>1 or cursor.distance_to(p)<24:
+			var minutes=1+int((sign.age+x.s.t-sign.at)/60)
+			small_tag(p+Vector2(0,31),"След · до %d мин"%minutes,BRASS,15)

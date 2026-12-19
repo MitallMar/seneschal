@@ -33,7 +33,10 @@ func _init(map,seed_value,mode="live"):
 		packs=packs.filter(func(g):return not g.roam)
 	var displacement=rng.randi_range(6,19)*3600
 	var burrow=Vector2(219,249) if rng.randi_range(0,4)!=0 else Vector2(93,243)
-	external=[{"at":displacement,"id":1,"destination":burrow}]
+	if mode!="fixed":
+		# Two replaceable records from other expeditions. No party reference.
+		external=[{"at":displacement-1800,"id":1,"action":"free","destination":burrow},
+			{"at":displacement,"id":1,"action":"evict","destination":burrow}]
 	# Occasionally a thirsty pack uses the western trough rather than the eastern one.
 	if mode!="fixed" and rng.randi_range(0,5)==0:
 		packs[0].legs[2]=Vector2(90,222)
@@ -47,7 +50,8 @@ func make_pack(rng,kind,roam,home,stops):
 	var g={"id":packs.size(),"kind":kind,"roam":roam,"p":legs[start],"home":home,"legs":legs,
 		"index":start,"path":[],"state":label,"goal":legs[start],"activity":label,
 		"rest":rng.randi_range(0,4400),"salt":rng.randi_range(1,10000),"turn":0,
-		"next_mark":0,"hp":count*[66,103,156,22][kind],"size":count,"vacant":false}
+		"next_mark":0,"hp":count*[66,103,156,22][kind],"size":count,"vacant":false,"opening":Vector2.ZERO,"occupied":false,
+		"hunt_until":0,"hunt_after":0}
 	g.activity=purpose(g)
 	g.state=g.activity
 	packs.append(g)
@@ -77,7 +81,17 @@ func changes(t):
 		var event=external.pop_front()
 		for g in packs:
 			if g.id!=event.id or not g.roam or g.hp<=0:continue
+			if not land.open(event.destination):continue
+			if event.get("action","evict")=="free":
+				g.opening=event.destination
+				reason(g,t,"чужой отряд оставил дальнюю нору",event.destination)
+				continue
+			if event.destination!=g.opening:
+				reason(g,t,"запасная нора занята, путь прежний",event.destination)
+				continue
+			g.hunt_until=0
 			g.vacant=true
+			g.occupied=false
 			g.home=event.destination
 			g.legs[0]=g.home
 			g.index=0
@@ -86,6 +100,23 @@ func changes(t):
 				direct(g,t,g.home,LOST)
 			else:
 				reason(g,t,"возврат к прежней норе закрыт",g.home)
+	if t%12==0:
+		for g in packs:
+			if g.vacant and not g.occupied and g.p.distance_to(g.home)<1 and not g.get("aggressive",false) and g.hp>0:
+				if packs.any(func(other):return other.id!=g.id and other.hp>0 and other.p.distance_to(g.home)<5):continue
+				g.occupied=true
+				g.opening=Vector2.ZERO
+				reason(g,t,"заняли освободившуюся нору",g.home)
+			if g.kind==0 and g.hp>0 and t>=g.hunt_after and g.hunt_until==0 and not g.get("aggressive",false) and g.get("avoid",0)<=t:
+				for prey in packs:
+					if prey.kind!=3 or prey.hp<=0 or prey.p.distance_to(g.p)>24 or not land.clear(g.p,prey.p):continue
+					if not direct(g,t,prey.p,"охота на скребка"):continue
+					g.hunt_until=t+42
+					g.hunt_after=t+3600
+					prey.index=(prey.index+1)%prey.legs.size()
+					prey.activity=purpose(prey)
+					direct(prey,t,prey.legs[prey.index],"уходит от борзых")
+					break
 	while not tracks.is_empty() and t-tracks[0].at>5400:
 		tracks.pop_front()
 
@@ -98,6 +129,12 @@ func move(g,t,metres):
 
 func routine(g,t,dt):
 	if not g.roam or g.hp<=0:return
+	if g.hunt_until>0:
+		if not g.path.is_empty() and t<g.hunt_until:
+			move(g,t,dt*1.52)
+			return
+		g.hunt_until=0
+		direct(g,t,g.legs[g.index],"возврат с охоты")
 	if g.path.is_empty():
 		g.rest-=dt
 		if g.rest>0:return
