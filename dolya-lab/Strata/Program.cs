@@ -27,7 +27,7 @@ namespace Dolya.Lab.Strata
                 }).ToArray(),
                 trips=f.Check.Trips.Select((t,i)=>new {
                     from=t.Start,to=t.End,profile=t.Who,need=t.Need,blocked=f.Blocked[i],
-                    reuse=Math.Round(f.Reused[i],5),
+                    reuse=Math.Round(f.Reused[i],5),band=f.Band[i],
                     paths=t.Ways.Select(p=>new {
                         metres=Math.Round(p.Metres,2),seconds=Math.Round(p.Seconds,2),
                         ascent=Math.Round(p.Ascent,2),cells=p.Cells,witnesses=p.Witness
@@ -77,7 +77,7 @@ namespace Dolya.Lab.Strata
             if(!test) throw new InvalidDataException(what);
         }
 
-        static void Generate(int seed,int depth,int count,string folder,bool repeat)
+        static void Generate(int seed,int depth,int count,string folder,bool repeat,int single)
         {
             var timer=Stopwatch.StartNew();
             var plan=new Plan(seed,depth);
@@ -88,8 +88,9 @@ namespace Dolya.Lab.Strata
             else
             {
                 Check(form.At(plan.NewEachTrip?10000:plan.Period-1,plan.NewEachTrip?0:321)==form.Basis,"before change");
-                for(int epoch=1;epoch<count;epoch++)
+                for(int k=1;k<count;k++)
                 {
+                    int epoch=single>0?single:k;
                     var f=form.At(plan.Period*epoch,epoch);
                     Check(f.Terrain.Epoch==epoch,"calendar");
                     Check(f.Check.Stamp!=frames.Last().Check.Stamp,"fresh");
@@ -120,7 +121,8 @@ namespace Dolya.Lab.Strata
                 Check(other.Basis.Check.Stamp==form.Basis.Check.Stamp,"repeat base");
                 if(!plan.Stable)
                 {
-                    var f=other.At(plan.NewEachTrip?400:plan.Period*2-1,plan.NewEachTrip?1:788);
+                    int epoch=frames[1].Terrain.Epoch;
+                    var f=other.At(plan.NewEachTrip?400:plan.Period*(epoch+1)-1,plan.NewEachTrip?epoch:788);
                     Check(f.Check.Stamp==frames[1].Check.Stamp,"repeat epoch");
                 }
             }
@@ -140,7 +142,7 @@ namespace Dolya.Lab.Strata
         {
             try
             {
-                int seed=1901,depth=0,frames=3;
+                int seed=1901,depth=0,frames=3,single=0;
                 bool repeat=false;
                 string dir=null;
                 for(int i=0;i<args.Length;i++)
@@ -150,15 +152,18 @@ namespace Dolya.Lab.Strata
                         case "--seed": seed=int.Parse(args[++i]);break;
                         case "--depth": depth=int.Parse(args[++i]);break;
                         case "--frames": frames=int.Parse(args[++i]);break;
+                        case "--epoch": single=int.Parse(args[++i]);break;
                         case "--out": dir=args[++i];break;
                         case "--repeat": repeat=true;break;
                         default: throw new ArgumentException("Unknown option "+args[i]);
                     }
                 }
                 if(depth<0 || depth>10 || frames<2 || frames>6) throw new ArgumentException("Depth 0..10, frames 2..6");
+                if(single<0 || single>10000 || (single>0 && depth<3))
+                    throw new ArgumentException("For a single change use depth 3..10 and epoch 1..10000");
                 if(dir!=null) Directory.CreateDirectory(dir);
                 for(int d=1;d<=10;d++)
-                    if(depth==0 || depth==d) Generate(seed,d,frames,dir,repeat);
+                    if(depth==0 || depth==d) Generate(seed,d,single>0?2:frames,dir,repeat,single);
                 return 0;
             }
             catch(Exception e)

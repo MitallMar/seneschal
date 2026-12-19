@@ -33,7 +33,7 @@ namespace Dolya.Lab
             }
         }
 
-        internal static bool RetainConnected(Map m, Map baseline, out int[] queue, out int[] parent)
+        internal static bool RetainConnected(Map m, Map baseline, out int[] queue, out int[] parent, bool keepFixedHazards = false)
         {
             queue = new int[m.Count]; parent = new int[m.Count];
             if (!m.Free(m.Start)) return false;
@@ -56,7 +56,7 @@ namespace Dolya.Lab
                 if (parent[mark.Cell] == 0) { m.Rejection = mark.Id; return false; }
             for (int i = 0; i < m.Count; ++i)
                 if (m.Tiles[i] == 1 && parent[i] == 0) m.Tiles[i] = 0;
-            CullHazards(m, queue, step);
+            CullHazards(m, queue, step, keepFixedHazards && baseline != null);
             for (int i = 0; i < m.Count; ++i)
             {
                 if (baseline != null && m.Fixed[i] != 0 && m.Tiles[i] != baseline.Tiles[i])
@@ -137,7 +137,7 @@ namespace Dolya.Lab
         }
 
         // A landlocked pool behind solid rock is not part of this explorable layer.
-        static void CullHazards(Map m, int[] queue, int[] step)
+        static void CullHazards(Map m, int[] queue, int[] step, bool keepFixedHazards)
         {
             var seen = new bool[m.Count];
             for (int cell = 0; cell < m.Count; ++cell)
@@ -159,7 +159,12 @@ namespace Dolya.Lab
                     }
                 }
                 if (!touches || size < 12)
-                    for (int j = 0; j < size; ++j) m.Tiles[queue[j]] = 0;
+                {
+                    // A change outside a protected room can sever a lake or rift.
+                    // Only trim the unprotected remainder. Never restore floor here.
+                    for (int j = 0; j < size; ++j)
+                        if (!keepFixedHazards || m.Fixed[queue[j]] == 0) m.Tiles[queue[j]] = 0;
+                }
             }
         }
 

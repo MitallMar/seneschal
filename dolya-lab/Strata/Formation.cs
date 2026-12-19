@@ -14,7 +14,7 @@ namespace Dolya.Lab.Strata
         public int Attempt;
         public int Changed,Opened,Closed;
         public byte[] Masks;
-        public int[] Blocked;
+        public int[] Blocked,Band;
         public double[] Reused;
     }
 
@@ -49,7 +49,7 @@ namespace Dolya.Lab.Strata
                     else PreserveLandings(m);
                 }
                 int[] queue,parent;
-                if(!Engine.RetainConnected(m,epoch==0?null:Basis.Terrain,out queue,out parent))
+                if(!Engine.RetainConnected(m,epoch==0?null:Basis.Terrain,out queue,out parent,true))
                 {
                     reason=m.Rejection; continue;
                 }
@@ -137,12 +137,37 @@ namespace Dolya.Lab.Strata
             var buffer=new byte[m.Count];
             for(int i=0;i<m.Count;i++) buffer[i]=(byte)(m.Fixed[i]==0?254:0);
             Survey.Transform(buffer,w);
+            // A small slide near the entrance can erase the approaches to every
+            // destination at once. Keep the floor on heavily shared stretches
+            // of the old trunk, including a shoulder. Branches may still drift.
+            if(Plan.Depth<=4) KeepTrunk(field);
             for(int i=0;i<m.Count;i++)
             {
                 if(buffer[i]<4 || field[i]<=0 || ((buffer[i]<10 || field[i]<6) && old.Free(i)))
                     m.Tiles[i]=old.Tiles[i];
             }
             Drift.Stitch(m,old);
+        }
+
+        void KeepTrunk(float[] field)
+        {
+            var old=Basis.Terrain;
+            int w=old.W;
+            var count=new byte[old.Count];
+            // One vote per destination. A return trip isn't a sixth destination.
+            for(int j=0;j<Plan.Rules.Trips.Length;j++)
+                foreach(int u in Basis.Check.Trips[j].Ways[0].Cells) ++count[u];
+            for(int u=0;u<count.Length;u++)
+            {
+                if(count[u]<Plan.Depth-1) continue;
+                int x=u%w,y=u/w;
+                for(int z=Math.Max(y-3,0);z<=Math.Min(y+3,old.H-1);z++)
+                for(int i=Math.Max(x-3,0);i<=Math.Min(x+3,w-1);i++)
+                {
+                    int p=z*w+i;
+                    if(old.Free(p)) field[p]=0;
+                }
+            }
         }
 
         bool MeasureChange(Frame f)
@@ -168,6 +193,8 @@ namespace Dolya.Lab.Strata
             var check=f.Check;
             f.Masks=new byte[f.Ground.Count];
             f.Blocked=new int[check.Trips.Count];
+            f.Band=new int[check.Trips.Count];
+            var survey=new Familiar(f.Terrain);
             f.Reused=new double[check.Trips.Count];
             foreach(var who in new[]{Profile.Light,Profile.Cargo})
             {
@@ -178,13 +205,7 @@ namespace Dolya.Lab.Strata
                     if(!graph.Open[i]) continue;
                     for(int d=0;d<4;d++) if(graph.Seconds[i*4+d]>0) f.Masks[i]|=(byte)(1<<(d+shift));
                 }
-                var survey=new Survey3D(graph);
-                survey.Flood(f.Terrain.Start,null);
-                if(f.Terrain.Marks.Any(x=>!survey.Reached(x.Cell))) return false;
-                // From all terminals back to the main entrance in this directed graph.
-                var tree=new Tree(f.Ground.Count);
-                tree.Search(graph,new Islands(graph,Plan.Rules.Area,Plan.Rules.Span),f.Terrain.Start,true);
-                if(f.Terrain.Marks.Any(x=>tree.Parent[x.Cell]<0)) return false;
+                if(!survey.Connected(graph,f.Terrain,false) || !survey.Connected(graph,f.Terrain,true)) return false;
                 for(int j=0;j<check.Trips.Count;++j)
                 {
                     var trip=check.Trips[j];
@@ -201,6 +222,7 @@ namespace Dolya.Lab.Strata
                         if(graph.Seconds[old[i-1]*4+d]<=0) ++f.Blocked[j];
                     }
                     f.Reused[j]=(double)same/(old.Length+now.Length-same);
+                    f.Band[j]=Basis==null?20:survey.Band(graph,old,now);
                 }
             }
             return true;
