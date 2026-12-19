@@ -1,0 +1,12 @@
+**/.godot/
+**/*.import
+**/*.uid
+*.bin
+*.lyr
+*.exe
+*.pck
+*.jpg
+*.png
+*.glb
+*.webp
+*.log
