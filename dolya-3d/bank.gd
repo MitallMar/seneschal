@@ -16,6 +16,7 @@ var solid_rim:=PackedInt32Array()
 var shape:=FastNoiseLite.new()
 var detail:=FastNoiseLite.new()
 var surface:SurfaceTool
+var slide:=false
 var stones:=0
 const RES=3072
 var shadow:Image
@@ -35,6 +36,7 @@ func idx(k:int)->int:
 	return 2*(k%201)+2*W*floori(float(k)/201.)
 
 func prepare(world,base:Array):
+	slide=world.field.chambers
 	seed_value=world.field.seed_value
 	origin=Vector2(world.field.origin)*2.5
 	shape.seed=seed_value
@@ -142,6 +144,11 @@ func _distances():
 				r+=old[j]
 			reserve[i]=r/count
 
+func _slide(p:Vector3)->float:
+	if not slide: return 0.
+	var q:=(Vector2(p.x,p.z)-Vector2(122,121)).rotated(-.43)
+	return 1.-smoothstep(.59,1.1,(q/Vector2(45,28)).length())
+
 func _sample(i:int,mode:int):
 	var p:=points[i]
 	var pos:=Vector2(p.x,p.z)+origin
@@ -170,6 +177,8 @@ func _sample(i:int,mode:int):
 	# Keep a continuous ridge where two opposing slopes almost meet.
 	var ridge:=smoothstep(0.,1.35,d)*(.58+.14*smoothstep(1.,3.,d))
 	rise=lerpf(maxf(rise,ridge),rise,smoothstep(1.45,3.8,reserve[i]))
+	var fall:=rubble*_slide(p)
+	height*=1.-fall*(.54+.15*grain)
 	var stone:=height*rise+grain*(.23+.6*rubble)*smoothstep(0.,3.,d)
 	var brow:=height*(.59+.25*smoothstep(0.,3.7,d)+.16*smoothstep(3.,11.,d))
 	var cap:=base+maxf(0.,lerpf(stone,maxf(brow,stone),lip))
@@ -190,6 +199,7 @@ func _sample(i:int,mode:int):
 	tint=tint.lerp(Color("3c5062"),smoothstep(4.,19.,d)*.84)
 	tint=tint.lerp(Color("c3ad8b"),.6*(1.-smoothstep(.0,1.8,cap-base))*(1.-lip))
 	var fan:=smoothstep(-.05,.46,detail.get_noise_2d(p.x+115.,p.z+78.))
+	tint=tint.lerp(Color("906d57"),fall*.74)
 	pigment[i]=Color(tint*(.98+grain*.12-.235*fan*scree[i]),0.)
 
 # Relax isolated high vertices along narrow spines. The rim, the underside
@@ -301,9 +311,15 @@ func _scatter(world):
 		var n:=(c-a).cross(b-a).normalized()
 		if n.y<.29 or (not foot and n.y<.44): continue
 		var mid:=(a+b+c)/3.
+		var fall:=_slide(mid)
 		var fan:=smoothstep(-.05,.46,detail.get_noise_2d(mid.x+115.,mid.z+78.))
 		rng.seed=hash([seed_value,i,j])
-		if rng.randf()>amount*((.31 if foot else .035)+.73*fan): continue
+		if fall>.2 and rng.randf()<fall*.32:
+			var r:=_limit(world,mid,rng.randf_range(.55,2.25)*fall)
+			if r>.28:
+				var col:=Color("59443c").lerp(Color("b59a79"),rng.randf())
+				_chip(mid,n,r,col)
+		if rng.randf()>amount*((.31 if foot else .035)+.73*fan+fall*.3): continue
 		var count:=1+int((4.5 if foot else 3.)*fan*rng.randf())
 		for child in count:
 			var u:=rng.randf_range(.15,.72)

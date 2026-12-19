@@ -3,6 +3,7 @@ render_mode cull_disabled;
 varying vec3 world;
 uniform bool geology=false;
 uniform bool bank=false;
+uniform bool chambers=false;
 uniform bool show_zones=false;
 uniform sampler2D districts : filter_linear, repeat_disable;
 uniform sampler2D contact : hint_default_black, filter_linear_mipmap, repeat_disable;
@@ -114,6 +115,15 @@ void fragment() {
 		NORMAL=normalize(NORMAL-(1.-smoothstep(.025,.16,length(dx)+length(dy)))*sign(det)*grad/max(abs(det),.000001));
 	}
 	if (rise>0.) ALBEDO=mix(ALBEDO,vec3(.006,.011,.021),smoothstep(3.,rise*.95,world.y));
+	if (chambers && world.y < .45 && UV.y < .5 && slope > .91) {
+		// Exposed cuts follow a broken bedding plane, fading into the pit.
+		vec3 rock=world*vec3(.39,.66,.39);
+		float faults=stone(rock);
+		float bed=stone(rock*vec3(1.,3.,1.)+faults*.65);
+		float fleck=stone(rock*5.+bed);
+		float face=.36+.55*faults+.52*bed+.41*fleck;
+		ALBEDO=base*face*(1.-.67*smoothstep(.35,11.,-world.y));
+	}
 	if (show_zones) {
 		float region=texture(districts,(world.xz/2.5+.5)/201.).r;
 		vec3 hue=mix(vec3(.09,.76,.68),vec3(1.,.43,.055),smoothstep(.18,.8,-region));

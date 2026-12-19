@@ -60,6 +60,7 @@ func build(f:Field):
 			if t!=down: _wall(k+STRIDE+1,k+STRIDE,t,down)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://stone.gdshader")
+	mat.set_shader_parameter("chambers",f.chambers)
 	mat.set_shader_parameter("districts",bank.zones.build(self))
 	base=land.commit_to_arrays()
 	land.clear()
@@ -153,6 +154,11 @@ func _wall(i:int,j:int,t:int,u:int):
 	if u==3: color=Color("b66e47")
 	if u==4: color=Color("73608b")
 	if u==-1: color=Color("37404b")
+	if field.chambers and t==1 and u in [3,4]:
+		var rim:=Color("ad8762") if u==3 else Color("69788b")
+		var low:=Color("291e20") if u==3 else Color("101624")
+		_quad(land,b,a,d,c,rim,rim,low,low)
+		return
 	if t==0 and u!=-1:
 		barriers.append(Vector2(a.x,a.z))
 		barriers.append(Vector2(b.x,b.z))

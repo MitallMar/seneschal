@@ -29,19 +29,26 @@ func connectivity():
 func long_walk():
 	trail.remember(PackedInt32Array(range(360000)))
 	for track in scene.world.field.tracks:
-		for p in [track[-1],track[0]]:
+		var waypoints:=[track[-1],track[0]]
+		if scene.world.field.chambers and track[-1].x>350:
+			waypoints=[Vector3(396.25,0,361.25),track[-1],Vector3(396.25,0,361.25),track[0]]
+		for p in waypoints:
 			var target:=Vector2(p.x,p.z)
 			var why:String=march.issue(party.ids(),target,false)
 			check(why.is_empty(),"long order "+why)
 			if not why.is_empty(): return
 			var ticks:=0
+			var crossed:=false
 			var off:=0
 			while march.moving() and ticks<30000:
 				march.advance(1./60.)
 				ticks+=1
 				for actor in party.actors:
 					var v:Vector3=actor.position
+					if Rect2(389.,334.,14.,8.).has_point(Vector2(v.x,v.z)): crossed=true
 					if not v.is_finite() or not trail.free_at(Vector2(v.x,v.z)): off+=1
+			if waypoints.size()==4 and p==track[-1]:
+				check(crossed,"crossing the isthmus")
 			print("Walk to ",target," ticks ",ticks," outside ",off)
 			check(not march.moving() and off==0,"long walk")
 			check(march.squad.any(func(w): return w.pos.distance_to(target)<.6),"arrival")
@@ -55,6 +62,10 @@ func run():
 	march=party.march
 	check(scene.world.field.tunnels and not scene.trial,"tunnels")
 	connectivity()
+	if scene.world.field.chambers:
+		check(scene.world.field.counts==[13041,25620,722,468,149],"landmarks")
+		print("Shore rocks ",scene.world.shore.get_child_count())
+		check(scene.world.shore.get_child_count()>0,"lake outcrops")
 	if DisplayServer.get_name()=="headless":
 		long_walk()
 		quit(int(failures>0))
@@ -70,6 +81,10 @@ func run():
 	await key(KEY_TAB)
 	check(scene.trial,"walk mode")
 	await snap("crew")
+	if scene.world.field.chambers:
+		await key(KEY_G)
+		await snap("cape")
+		await key(KEY_G)
 	await walk_to(march.squad[0].pos+Vector2(5,-1))
 	await finish()
 	check(terrain_errors==0 and collisions==0,"party positions")
@@ -85,6 +100,11 @@ func run():
 	await key(KEY_TAB)
 	await key(KEY_M)
 	check(scene.party==party and scene.world.field.tunnels,"restore")
+	if scene.world.field.chambers:
+		await key(KEY_N)
+		check(scene.world.field.tunnels and not scene.world.field.chambers,"10a")
+		await key(KEY_N)
+		check(scene.party==party and scene.world.field.chambers,"11")
 	await key(KEY_TAB)
 	check(pos==march.squad[0].pos,"party retained")
 	await walk_to(pos+Vector2(-5,1))

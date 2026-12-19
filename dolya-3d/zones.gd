@@ -29,7 +29,13 @@ func build(world)->ImageTexture:
 				var weight:=exp(-Vector2(x,y).distance_squared_to(centres[i])/435.)
 				total+=weight
 				sum+=weight*TYPES[i]
-			values.append(sum/total)
+			var region:=sum/total
+			if world.field.chambers:
+				# Carry one profile across the entire rockfall and the fault.
+				var p:=Vector2(x,y)
+				region=lerpf(-1.,region,smoothstep(18.,34.,p.distance_to(Vector2(49,49))))
+				region=lerpf(1.,region,smoothstep(19.,34.,p.distance_to(Vector2(158,131))))
+			values.append(region)
 	var image:=Image.create_from_data(SIDE,SIDE,false,Image.FORMAT_RF,values.to_byte_array())
 	return ImageTexture.create_from_image(image)
 

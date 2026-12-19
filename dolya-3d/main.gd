@@ -23,6 +23,12 @@ const HALLS=["Обзор","Старт","Узел","Тупик","Зал","Ход"
 # X, Z, camera span, azimuth, elevation.
 const VIEWS=[[234,224,142,18,57],[304,301,88,-32,56],[171,104,75,21,52],
 	[421,101,77,-8,47],[229,212,87,26,54],[111,128,39,9,30],[259,171,47,-24,36],[438,84,41,12,24]]
+const ROOMS=["Обзор","Мыс","Озеро","Обвал","Провал","Мост","Ход","Столбы","Берег"]
+const ROOM_VIEWS=[[246,262,64,171,38],[245,240,146,-14,57],[128,126,69,12,39],
+	[65,227,93,22,49],[397,337,103,-16,50],[228,291,78,32,49],[331,424,102,7,47],[224,233,50,157,31]]
+const MAPS=["res://layer.json","res://tunnels.json","res://chambers.json"]
+var network:=Button.new()
+var last_network:=2
 var swap:=Button.new()
 var zones:=Button.new()
 var legend:=Label.new()
@@ -32,20 +38,24 @@ func _zones(on:bool):
 	legend.visible=on
 	world.get_node("Relief").material_override.set_shader_parameter("show_zones",on)
 
-func _switch_map():
+func _switch_map(compare:=false):
 	if trial or not party: return
 	zones.button_pressed=false
 	party.sight.settle(party.actors)
-	var prev:=parked
-	parked={world=world,party=party,finds=finds}
+	var current:=2 if world.field.chambers else int(world.field.tunnels)
+	if current!=0: last_network=current
+	var target:=0 if current else last_network
+	if compare: target=3-last_network
+	parked[current]={world=world,party=party,finds=finds}
 	_activate(false)
-	if prev.is_empty():
-		var target:="res://layer.json" if world.field.tunnels else "res://tunnels.json"
+	if not parked.has(target):
 		world=null
 		party=null
 		finds=null
-		load_map(target,true)
+		load_map(MAPS[target],true)
 	else:
+		var prev:Dictionary=parked[target]
+		parked.erase(target)
 		world=prev.world
 		party=prev.party
 		finds=prev.finds
@@ -129,9 +139,10 @@ func _ready():
 	add_child(sun)
 	_ui()
 	var args:=OS.get_cmdline_user_args()+OS.get_cmdline_args()
-	var tunnels:="--tunnels" in args or (OS.has_feature("template") and not (
+	var chambers:="--chambers" in args or (OS.has_feature("template") and not (
 		"--lake" in args or "--rocks" in args or "--walls" in args or "--slopes" in args))
-	load_map("res://tunnels.json" if tunnels else "res://layer.json",tunnels)
+	var initial:=1 if "--tunnels" in args else (2 if chambers else 0)
+	load_map(MAPS[initial],initial!=0)
 	get_window().files_dropped.connect(func(files): load_map(files[0]))
 	get_window().size_changed.connect(func():
 		if trial: party.sync(camera)
@@ -155,10 +166,10 @@ func load_map(path:String,lab:=false):
 	notice=0.
 	if world:
 		zones.button_pressed=false
-		if not parked.is_empty():
-			parked.finds.display.detach()
-			parked.world.queue_free()
-			parked={}
+		for item in parked.values():
+			item.finds.display.detach()
+			item.world.queue_free()
+		parked.clear()
 		if finds:
 			finds.display.detach()
 			finds=null
@@ -185,18 +196,22 @@ func _map_ui(f:Field):
 	info.text="500 × 500 м   ·   %d   ·   суша %.1f%%" % [f.seed_value, f.counts[1]/400.0]
 	route_btn.visible=world.lines!=null
 	route_btn.set_pressed_no_signal(route_btn.visible and world.lines.visible)
+	if f.tunnels: last_network=2 if f.chambers else 1
+	var labels:=ROOMS if f.chambers else (HALLS if f.tunnels else LAKE)
 	for i in shots.size():
 		shots[i].visible=i==0 or route_btn.visible
-		shots[i].text="%d   %s"%[i+1,HALLS[i] if f.tunnels else LAKE[i]]
+		shots[i].text="%d   %s"%[i+1,labels[i]]
 	rock_btn.visible=world.shore.get_child_count()>0
 	rock_btn.set_pressed_no_signal(world.shore.visible)
-	swap.text="M   К озеру" if f.tunnels else "M   В лабиринт"
+	swap.text="M   Берег" if f.tunnels else ("M   Залы" if last_network==2 else "M   Ходы")
+	network.text="N   Ходы" if last_network==2 else "N   Залы"
 	lab_info=info.text
 
 func set_trial(on:bool):
 	trial=on
 	if on: zones.button_pressed=false
 	swap.visible=party!=null
+	network.visible=party!=null
 	pressed_at=Vector2.INF
 	controls.visible=on
 	orders.visible=on
@@ -211,7 +226,7 @@ func set_trial(on:bool):
 	if finds:
 		finds.visible=on
 		finds.display.visible=on
-		title.text="ПЕРВЫЕ НАХОДКИ" if on else "%s  ·  %.1f%%"%["ХОДЫ" if world.field.tunnels else "ОЗЕРО",world.field.counts[1]/400.]
+		title.text="ПЕРВЫЕ НАХОДКИ" if on else "%s  ·  %.1f%%"%["ЗАЛЫ" if world.field.chambers else ("ХОДЫ" if world.field.tunnels else "БЕРЕГ"),world.field.counts[1]/400.]
 	if party:
 		party.visible=on
 		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
@@ -285,7 +300,7 @@ func shot(i:int):
 			angle=-8
 			span=24
 	if world.field.tunnels and i>0:
-		var frame:Array=VIEWS[i-1]
+		var frame:Array=ROOM_VIEWS[i-1] if world.field.chambers else VIEWS[i-1]
 		focus=Vector3(frame[0],2,frame[1])
 		span=frame[2]
 		angle=frame[3]
@@ -460,6 +475,7 @@ func _unhandled_input(e):
 			_pose()
 			return
 		if e.physical_keycode==KEY_M: _switch_map()
+		if e.physical_keycode==KEY_N: _switch_map(true)
 		if e.physical_keycode==KEY_Z: zones.button_pressed=not zones.button_pressed
 		if e.keycode>=KEY_F2 and e.keycode<=KEY_F6: pick_style(3+e.keycode-KEY_F2)
 		if e.keycode==KEY_HOME: shot(0)
@@ -567,13 +583,14 @@ func _ui():
 		btn.add_theme_color_override("font_hover_pressed_color",Color("132331"))
 		btn.pressed.connect(pick_style.bind(i+3))
 		styles.add_child(btn)
-	for button in [swap,zones]:
+	for button in [swap,network,zones]:
 		button.focus_mode=Control.FOCUS_NONE
 		button.add_theme_stylebox_override("normal",_box(Color("1d414afa")))
 		button.add_theme_stylebox_override("hover",_box(Color("355567")))
 		button.add_theme_stylebox_override("pressed",_box(Color("476577")))
 		styles.add_child(button)
 	swap.pressed.connect(_switch_map)
+	network.pressed.connect(_switch_map.bind(true))
 	zones.text="Z   Зоны"
 	zones.toggle_mode=true
 	zones.toggled.connect(func(on):
@@ -586,7 +603,7 @@ func _ui():
 	hud.add_child(legend)
 	for i in 11:
 		var b:=route_btn if i==9 else (rock_btn if i==10 else Button.new())
-		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","8   Мыс","9   Снизу","R   Пути","V   Скалы"][i]
+		if i>=9: b.text="R   Пути" if i==9 else "V   Скалы"
 		b.toggle_mode=true
 		b.focus_mode=Control.FOCUS_NONE
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
