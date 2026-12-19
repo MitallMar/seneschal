@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два мира · Проверка карты капитана</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1580px;background:#0a1419;color:#ece9d9;padding:24px 3vw;font:16px/1.5 "Segoe UI",sans-serif}
+a,small{color:#eec58a;text-decoration:none}
+small{text-transform:uppercase;letter-spacing:2px;font-size:12px}
+h1{font:normal clamp(27px,3vw,40px) Georgia,serif;margin:8px 0}
+header,.row,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+button,select{font:inherit;background:#122229;border:1px solid #36484b;color:#d4dfdc;border-radius:6px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{color:#f3cb93;border-color:#bc955e;background:#2c2d27}
+p{color:#b6c8c9;margin:6px 0 16px}
+strong{color:#8fddc8;font-weight:600}
+nav{margin:15px 0 18px}
+section{padding:18px;border:1px solid #304047;border-radius:10px;background:#102026}
+#frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:start}
+#frames.single{grid-template-columns:1fr}
+figure{margin:0;width:100%;min-width:0}
+img{display:block;width:100%;height:auto;border-radius:5px;border:1px solid #35454e}
+figcaption{margin-bottom:7px;color:#c1d0d2}
+#mode{font-size:14px}
+#desc{margin:12px 0}
+footer{padding-top:16px;color:#9eb0b6;font-size:14px}
+@media(max-width:850px){#frames{grid-template-columns:1fr}section{padding:10px}}
+</style></head>
+<body>
+<header><div><small>Доля искателя · опыт 06</small><h1>Что узнал капитан</h1></div><a href="Atlas.html">Открыть карту →</a></header>
+<p>Выберите шаг. Щёлкните по кадру, чтобы открыть его в полном размере. Здесь видны исходы контрольных миров.</p>
+<nav id="tabs"></nav>
+<section>
+<div class="row"><strong id="status"></strong>
+<div id="mode"><button data-layout="both">Рядом</button> <button data-layout="first">Первый</button> <button data-layout="second">Второй</button></div></div>
+<p id="desc"></p>
+<div id="frames"></div>
+</section>
+<footer>Кадры браузера · 1440 × 960 · <a href="screen-checks.json">Журнал контрольных сумм</a></footer>
+<script>
+const data=/*pairs*/
+const $=s=>document.querySelector(s)
+let step=0,mode='both'
+function paint(){
+  const item=data[step]
+  $('#tabs').innerHTML=data.map((d,i)=>'<button data-idx="'+i+'" aria-pressed="'+(i===step)+'">'+d.name+'</button>').join('')
+  for(const el of document.querySelectorAll('[data-layout]'))el.setAttribute('aria-pressed',el.dataset.layout===mode)
+  $('#status').textContent=item.result
+  $('#desc').textContent=item.text
+  $('#frames').className=mode==='both'?'':'single'
+  $('#frames').innerHTML=item.pair.map(([name,caption],i)=>{
+    if(mode==='first'&&i||mode==='second'&&!i)return ''
+    return '<figure><figcaption>'+caption+'</figcaption><a href="frames/'+name+'.png"><img alt="'+caption+'" src="frames/'+name+'.png"></a></figure>'
+  }).join('')
+}
+document.addEventListener('click',e=>{
+  if(e.target.dataset.idx!==undefined)step=+e.target.dataset.idx
+  else if(e.target.dataset.layout)mode=e.target.dataset.layout
+  else return
+  paint()
+})
+paint()
+</script>
+</body></html>
