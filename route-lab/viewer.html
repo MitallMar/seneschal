@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доля искателя · Лаборатория пути</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b22;color:#e5eceb;font:16px/1.45 'Segoe UI',sans-serif}
+main{width:min(1120px,96%);margin:22px auto}h1{font-size:29px;font-weight:600;letter-spacing:-.7px;margin:0}header,.row,.keys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+small,.muted{color:#a7bbc3;font-size:14px}small{letter-spacing:2px;text-transform:uppercase;font-weight:600}
+header{margin-bottom:20px;justify-content:space-between}button,select{background:#213541;color:#eaf4f5;border:1px solid #425762;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#e4bf79}#play{background:#e2b975;color:#16232b;min-width:110px;font-weight:600}button:disabled{opacity:.5}
+.panel{margin-top:16px;border:1px solid #334650;background:#14252f;border-radius:14px;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#192d37;border-bottom:1px solid #334650}
+.stats div{padding:10px 20px}.stats b{font-size:22px;font-weight:600;display:block;color:#ffda99}
+svg{display:block;width:100%;height:auto}text{font-family:inherit;fill:#d7e4e6;font-size:15px}
+.keys{padding:10px 18px;font-size:14px;gap:18px;border-top:1px solid #334650}.key{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%}
+.controls{margin:15px 0}input[type=range]{accent-color:#eec481;min-width:100px;flex:1}
+#clock{font-variant-numeric:tabular-nums;min-width:112px}#state{font-size:17px;color:#ffdb9d;font-weight:500;min-height:26px;margin:8px 0}
+#notes{margin:10px 0 2px}#lanes{padding:12px 0;background:#152731;border-radius:9px}
+.lane{display:grid;grid-template-columns:110px 1fr 146px;align-items:center;padding:5px 16px;gap:12px;font-size:14px}.scale{height:15px;position:relative;background:#273c47;border-radius:4px;overflow:hidden}.part,.tick{position:absolute;height:100%;border-right:1px solid #16262e}.tick{width:3px;background:white}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.lane{grid-template-columns:76px 1fr 104px;font-size:12px}.stats div{padding:6px 12px}}
+</style>
+<main>
+<header><div><small>Устье · Доля искателя</small><h1>Как отряд проходит теснину</h1></div><small>Лаборатория пути &nbsp; / &nbsp; 01</small></header>
+<div class="row">
+<select id="scene" aria-label="Участок"><option>Щель или обход</option><option>Тот же путь без обхода</option><option>Брод и провал</option></select>
+<select id="load" aria-label="Группа"><option>Трое налегке</option><option>Груз шириной 1,02 м</option><option>Без навыка верёвки</option><option>Брод до 44 см</option><option>Восемь искателей</option></select>
+<select id="target" aria-label="Что оптимизировать"><option>Время всей группы</option><option>Время первого</option></select>
+<button id="reverse">⇄ &nbsp; Обратно</button>
+</div>
+<div class="panel">
+<div class="stats"><div><small>Цена пути</small><b id="cost"></b></div><div><small>Все на месте</small><b id="finish"></b></div><div><small>Высота</small><b id="rise"></b></div><div><small>В отряде</small><b id="count"></b></div></div>
+<svg id="map" viewBox="0 0 1080 420" role="img" aria-label="Схема маршрута и место каждого искателя"></svg>
+<div class="keys" id="keys"></div></div>
+<div class="row controls"><button id="play">Пуск</button><button id="home">К началу</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Время прохода"><span id="clock"></span><select id="speed" aria-label="Скорость"><option value="1">× 1</option><option value="3" selected>× 3</option><option value="8">× 8</option></select></div>
+<div id="state" role="status"></div><div id="lanes"></div>
+<p class="muted" id="notes"></p><div class="muted">Схема показывает время и очерёдность. Положение жетонов у одного узла разнесено для чтения. Физика тел и столкновения здесь не рассчитываются.</div>
+</main>
+<script>
+/*MODULES*/
+const el=id=>document.getElementById(id);
+const colors={open:'#63c8b3',line:'#efc477',stairs:'#c397dd',rope:'#f38e73',water:'#62afe7'};
+const names={open:'Свободно',line:'Колонна',stairs:'Ступени',rope:'Верёвка',water:'Брод'};
+const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" stroke="#14252f" stroke-width="5" paint-order="stroke">'+s+'</text>';
+const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#0f2028" stroke-width="2"/>';
+const units=n=>n.toFixed(1).replace('.',',')+' с';
+let path,g,q,back=false,playing=false,time=0,stamp=0,xy,art,mode;
+const key=(color,name)=>'<span><i class="key" style="background:'+color+'"></i>'+name+'</span>';
+el('keys').innerHTML=Object.keys(colors).map(k=>key(colors[k],names[k])).join('')+key('#455d69','Другой ход')+key('#bb6464','Провал');
+function reset(){
+  const s=el('scene').selectedIndex, water=s===2;
+  g=water?ford():pass(!s);
+  const parties=[group,[...group.slice(0,2),person({width:1.02})],[...group.slice(0,2),person({rope:false})],[...group.slice(0,2),person({wade:.44})],Array.from({length:8},()=>person())];
+  const end=water?3:8;
+  q=command(back?end:0,back?0:end,parties[el('load').selectedIndex]);
+  q.objective=el('target').selectedIndex?'cost':'finish';
+  path=compile(g).plan(q);time=0;playing=false;
+  el('reverse').textContent=back?'⇄   Вперёд':'⇄   Обратно';
+  el('cost').textContent=path?units(path.cost):'Нет пути';
+  el('finish').textContent=path?units(path.finish):'—';
+  el('rise').textContent=g.nodes[q.start][1]+' → '+g.nodes[q.goal][1]+' м';
+  el('count').textContent=q.party.length;
+  xy=g.nodes.map(([x,y,z])=>water?[100+38*x,118+z*21]:[78+20.8*x,205-y*12+z*6.7]);
+  mode=path?.edges.map((id,i)=>g.edges[id][2]==='walk'?path.steps[i].mode:g.edges[id][2]);
+  art='<defs><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#20333d" fill="none"/></pattern></defs><rect width="1080" height="420" fill="url(#grid)"/>';
+  function line(i,col,w,dash=''){
+    const [a,b]=g.edges[i], [x,y]=xy[a],[u,v]=xy[b];
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+dash+'"/>';
+  }
+  for(let i=0;i<g.edges.length;i+=2){
+    let k=g.edges[i][2];if(!g.edges[i][6])continue;
+    if(k==='pit')continue;
+    art+=line(i,'#455d69',14);
+  }
+  if(water)art+=label(550,64,'Провал · прямого пути нет')+'<path d="M250 80H830" stroke="#bb6464" stroke-width="4" stroke-dasharray="6 9"/>';
+  if(path) path.edges.forEach((id,i)=>art+=line(id,colors[mode[i]],7));
+  for(const [x,y] of xy)art+=circle(x,y,5,'#c9d6d5');
+  for(const [i,t] of [[q.start,'Вход'],[q.goal,'Цель']])art+=label(xy[i][0],xy[i][1]-34,t);
+  if(water)art+=label(566,155,'Вода 45 см')+label(549,365,'Сухой обход');
+  else art+=label(359,143,'Щель 1 м')+label(555,127,'Ступени')+label(742,97,'Верёвка')+label(445,52,'Перепад 10 м')+(s?'':label(480,382,'Пологий обход'));
+  el('notes').textContent='Цена пути учитывает длину, подъём, вид перехода и скорость самого медленного. Время прибытия всей группы включает очереди.';
+  for(const id of ['seek','play','home'])el(id).disabled=!path;
+  el('lanes').innerHTML=!path?'':q.party.map((_,j)=>'<div class="lane">Искатель '+(j+1)+'<div class="scale">'+path.steps.map(({slots},i)=>{
+    let [a,b]=slots[j];return '<div class="part" style="left:'+100*a/path.finish+'%;width:'+100*(b-a)/path.finish+'%;background:'+colors[mode[i]]+'"></div>'
+  }).join('')+'<div class="tick"></div></div><span id="who'+j+'"></span></div>').join('');
+  draw();
+}
+function draw(){
+  el('play').textContent=playing?'Пауза':'Пуск';
+  el('seek').value=path?1000*time/path.finish:0;
+  el('clock').textContent=path?units(time)+' / '+units(path.finish):'—';
+  if(!path){el('map').innerHTML=art;el('state').textContent='Нет общего пути. Отряд остаётся у входа.';return}
+  let frame=art,queue=0;
+  const taken=[];
+  q.party.forEach((_,j)=>{
+    let i=path.steps.findIndex(s=>time<s.slots[j][1]),[x,y]=xy[q.goal],text='На месте';
+    if(i>=0){
+      const [a,b]=path.steps[i].slots[j],[u,v]=g.edges[path.edges[i]];
+      const f=Math.max(0,(time-a)/(b-a));
+      x=xy[u][0]*(1-f)+xy[v][0]*f;y=xy[u][1]*(1-f)+xy[v][1]*f;
+      if(time<a)queue++;
+      text=time<a?'Ожидание':names[mode[i]];
+    }
+    const baseX=x,baseY=y;
+    for(let n=1;taken.some(([a,b])=>Math.hypot(a-x,b-y)<24);n++){
+      x=baseX+25*(n%3-1);y=baseY+25*Math.ceil(n/3);
+    }
+    taken.push([x,y]);frame+=circle(x,y,12,'#102029')+label(x,y+5,j+1);
+    el('who'+j).textContent=text;
+  });
+  el('map').innerHTML=frame;
+  for(const tick of document.querySelectorAll('.tick'))tick.style.left=(time/path.finish*99.7)+'%';
+  el('state').textContent=time>=path.finish?'Весь отряд у цели':queue?'Ждут своей очереди — '+queue:path.regroup.some(i=>time>=path.steps[i].slots.at(-1)[0])?'Вся группа вышла на широкий участок':'Общий приказ · '+(back?'обратный путь':'путь к цели');
+}
+for(const id of ['scene','load','target'])el(id).onchange=reset;
+el('reverse').onclick=()=>{back=!back;reset()};
+el('play').onclick=()=>{if(time>=path.finish)time=0;playing=!playing;stamp=performance.now();draw()};
+el('seek').oninput=()=>{playing=false;time=path.finish*el('seek').value/1000;draw()};
+el('home').onclick=reset;
+function tick(now){if(playing&&now-stamp>=32){time=Math.min(path.finish,time+(now-stamp)*el('speed').value/1000);stamp=now;if(time>=path.finish)playing=false;draw()}requestAnimationFrame(tick)}
+reset();requestAnimationFrame(tick);
+</script></html>
