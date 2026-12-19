@@ -151,10 +151,29 @@ function splitTiers(type,want,o){
  const p2=Math.floor(want*sh[2]),p1=Math.floor(want*sh[1]);
  return [want-p1-p2,p1,p2];
 }
-function availabilityFor(type,ctx,p,depotWant){
+// Residents and temporary visitors are disjoint. A job changes meal frequency,
+// never the head count. The occupational mix is illustrative, not lore.
+export function dining(residents,workers,guests,visits={}){
+ const workforce=Math.min(workers,residents);
+ const roles={};
+ let assigned=0;
+ for(const [role,weight,meals] of [['masters',7,12],['workers',5,18],['dayLabor',4,16],['porters',3,20],['cleaners',2,18]]){
+  const n=Math.floor(workforce*(assigned+weight)/21)-Math.floor(workforce*assigned/21);
+  roles[role]={people:n,meals:n*meals};assigned+=weight;
+ }
+ roles.households={people:residents-workforce,meals:(residents-workforce)*6};
+ const traders=Math.min(guests,Math.max(0,Math.floor(visits.traders??guests/2)));
+ const travellers=guests-traders;
+ roles.traders={people:traders,meals:traders*2*Math.max(0,visits.tradeDays??5)};
+ roles.travellers={people:travellers,meals:travellers*2*Math.max(0,visits.travelDays??1)};
+ return roles;
+}
+function availabilityFor(type,ctx,p,depotWant,mode,limit){
  if(ctx.availability&&ctx.availability[type]!=null)return Math.max(0,Number(ctx.availability[type])||0);
  if(type==='depot')return depotWant;
  if(type==='shop'&&ctx.shopSupply!=null)return Math.max(0,Number(ctx.shopSupply)||0);
+ // Ordinary food is purchased from the surface. Special dishes use the separate market recipe.
+ if(type==='tavern'&&mode!=='legacy06')return Math.max(0,ctx.surfacePortions??limit??Infinity);
  if(!Array.isArray(ctx.goods))return Infinity;
  const c=ctx.goods,sum=arr=>arr.reduce((a,i)=>a+Math.max(0,Number(c[i])||0),0);
  if(type==='tavern')return sum([4,8,13,6,5,9]);
@@ -177,7 +196,11 @@ export function stepTown(o,p,state,ctx={}){
  const order=p.services||ORDER,statsSet=SERVICE_STATS;
  const residentsStart=state.residents;
  const guests=Math.max(0,Math.floor((ctx.guests??GUEST_BASE)*(o.guests??1)));
- const groups=normalizeGroups(state,ctx);
+ const mode=o.foodMode??'surface';
+ if(!['surface','supplyOnly','legacy06'].includes(mode))throw Error('Unknown foodMode');
+ const splitFood=mode==='surface';
+ const diners=splitFood?dining(residentsStart,state.workers,guests,ctx.visits):null;
+ const groups=normalizeGroups(state,splitFood?{...ctx,mealsPerDay:2}:ctx);
  const rent=state.rentals.rent,familyRent=state.rentals.families*rent;
  let teamRent=0,teamHousesUsed=0;
  let housesLeft=Math.max(0,state.rentals.homes-state.rentals.families);
@@ -198,7 +221,7 @@ export function stepTown(o,p,state,ctx={}){
  const localScale=Math.max(0,o.local??1);
  const local={
   inn:guests*Math.max(0,Number(ctx.guestDays??5))*localScale,
-  tavern:(residentsStart*Math.max(0,Number(ctx.residentMeals??12))+guests*Math.max(0,Number(ctx.guestMeals??12)))*localScale,
+  tavern:splitFood?Object.values(diners).reduce((a,r)=>a+r.meals,0):(residentsStart*Math.max(0,Number(ctx.residentMeals??12))+guests*Math.max(0,Number(ctx.guestMeals??12)))*localScale,
   forge:Math.floor((residentsStart+guests)/12*localScale),
   shop:Math.floor((residentsStart*0.5+guests*2)*localScale),
   depot:0,
@@ -221,7 +244,9 @@ export function stepTown(o,p,state,ctx={}){
  for(const type of order){teamServed[type]=0;teamUnserved[type]=0;}
  let totalRevenue=0,totalWages=0,totalUpkeep=0,totalGoodsCost=0,totalProfit=0;
  for(const type of order){
-  const stats=statsSet[type];
+  const stats=type==='tavern'&&splitFood
+   ? {...statsSet.tavern,price:p.prices.tavern/2,unitCost:p.prices.meal/2}
+   : statsSet[type];
   if(!stats)continue;
   const sites=activeSites(state,type);
   const fullCaps=[0,0,0];
@@ -233,7 +258,7 @@ export function stepTown(o,p,state,ctx={}){
   let w;
   if(o.quality===0)w=[teamWant+localWant,0,0];
   else {const tiers=splitTiers(type,localWant,o);w=[tiers[0]+teamWant,tiers[1],tiers[2]];}
-  const avail=availabilityFor(type,ctx,p,local.depot);
+  const avail=availabilityFor(type,ctx,p,local.depot,mode,o.surfacePortions);
   let rem=avail,missing=0,busy=0,quality=0;
   const sArr=[0,0,0],rejTier=[0,0,0];
   for(let t=2;t>=0;t--){
@@ -276,6 +301,10 @@ export function stepTown(o,p,state,ctx={}){
     groupCharges[gi][type]+=tServed*(gd/teamWant)*stats.price;
    }
   }
+ }
+ // Teams buy staple food for unserved meals. This money stays outside the tavern.
+ if(splitFood&&teamTotals.tavern>0)for(let i=0;i<groups.length;i++){
+   groupCharges[i].staples=groups[i].tavern*teamUnserved.tavern/teamTotals.tavern*p.prices.meal/2;
  }
  const jobsInfo=townJobs(state);
  const occupiedJobs=Math.min(state.workers,jobsInfo.jobs);
@@ -363,14 +392,14 @@ export function stepTown(o,p,state,ctx={}){
  }
  const cashAfter=siteCashTotal(state);
  const groupCosts=groupCharges.map(c=>{
-  const total=c.rent+c.inn+c.tavern+c.forge+c.shop+c.depot+c.healer+c.mage+c.alchemy+c.supply;
+  const total=(c.staples||0)+c.rent+c.inn+c.tavern+c.forge+c.shop+c.depot+c.healer+c.mage+c.alchemy+c.supply;
   return {...c,total};
  });
- const teamCosts={rent:0,inn:0,tavern:0,forge:0,shop:0,depot:0,healer:0,mage:0,alchemy:0,supply:0,total:0};
+ const teamCosts={staples:0,rent:0,inn:0,tavern:0,forge:0,shop:0,depot:0,healer:0,mage:0,alchemy:0,supply:0,total:0};
  for(const c of groupCosts)for(const k of Object.keys(teamCosts))teamCosts[k]+=c[k]||0;
  state.lastServices=services.map(s=>({...s}));
  return {month:state.month,residents:state.residents,workers:state.workers,guests,entered,exited,
-  services,servicesByType:serviceMap,groupCosts,teamCosts,teamTotals,teamServed,teamUnserved,
+  diners,services,servicesByType:serviceMap,groupCosts,teamCosts,teamTotals,teamServed,teamUnserved,
   rentals:{...state.rentals},storage:storageCapacity(state),jobs:townJobs(state),
   business:{cashBefore,cashAfter,profit:totalProfit,investment,revenue:totalRevenue,wages:totalWages,
    upkeep:totalUpkeep,goodsCost:totalGoodsCost},
