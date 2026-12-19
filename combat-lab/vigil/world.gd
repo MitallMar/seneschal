@@ -10,12 +10,13 @@ func setup(lab):
 	land=lab
 	add_child(view)
 	view.setup(land)
-	sun.rotation_degrees=Vector3(-53,-32,0)
-	sun.light_energy=1.08
+	sun.rotation_degrees=Vector3(-45,-35,0)
+	sun.light_energy=1.05
 	sun.light_color=Color("ffe1bc")
 	sun.shadow_enabled=true
-	sun.shadow_bias=.052
-	sun.directional_shadow_max_distance=265
+	sun.shadow_bias=.029
+	sun.shadow_normal_bias=.58
+	sun.directional_shadow_max_distance=163
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.shadow_opacity=.76
 	add_child(sun)

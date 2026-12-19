@@ -23,18 +23,24 @@ func _initialize():
 		if kind=="low":flags.route=1
 		if kind=="auto":flags.policy=1
 		if kind=="rookie":flags.veterans=false
-		if kind=="recon":flags.scout_first=true
+		if kind in ["recon","switch"]:flags.scout_first=true
 		if kind=="sensitive":flags.sensitive=true
 		if kind=="silent":flags.lamp=false
 		if kind=="fixed_guard":flags.rotate=false
+		if kind=="stand_ground":flags.fallback=false
+		if kind=="old_posts":flags.old_posts=true
+		if kind=="dark":flags.lamp=false
+		if kind=="off_duty":flags.posts=false
+		if kind=="full_load":flags.payload=16000
 		var d=D.new()
+		if kind in ["switch","withdraw","hide"]:d.response_mode=kind
 		var x=X.new(id,site,plan,flags,l)
 		var start=Time.get_ticks_msec()
 		d.execute(x)
 		var m=x.m
 		var elapsed=Time.get_ticks_msec()-start
 		var sample={"case":spec,"seed":id,"site":site,"plan":plan,"mode":kind,"stalled":d.stalled,
-			"seconds":x.s.t,"result":x.s.result,"events":d.notes,"ms":elapsed,"paths":d.reference,
+			"seconds":x.s.t,"final_site":x.s.site,"result":x.s.result,"events":d.notes,"ms":elapsed,"paths":d.reference,
 			"first":d.first_message,"hp":x.people.map(func(u):return u.hp),
 			"witnessed":d.warning,"expiry":x.s.t>=259200,
 			"returned":x.s.result in ["Груз доставлен","Возврат без груза"],

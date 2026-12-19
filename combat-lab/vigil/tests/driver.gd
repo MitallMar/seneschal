@@ -39,9 +39,14 @@ func respond(x):
 				x.order("fight")
 				x.order("shield")
 	elif what=="У жилы":pass
-	elif what=="Конец разведки":x.order("go")
-	elif what=="Снова тихо" or what=="После боя":x.order("resume")
-	elif what=="Нужна перевязка":x.order("aid")
+	elif what=="Конец разведки":
+		if response_mode=="switch" and not s.brief.is_empty() and not s.brief.sighting.is_empty() and s.site!=0:
+			x.order("site",-1,Vector2.ZERO,0)
+		else:x.order("go")
+	elif what in ["Снова тихо","После боя","Перевязка окончена"]:x.order("resume")
+	elif what=="Нужна перевязка":
+		if response_mode=="withdraw" and (s.kits<=1 or x.people.filter(func(u):return u.wound).size()>=3):x.order("back")
+		else:x.order("aid")
 	elif what=="Угроза остаётся":x.order("fight")
 	elif what=="Бой затянулся":x.order("back")
 	elif what=="Потеря":pass

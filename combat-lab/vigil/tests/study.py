@@ -20,7 +20,7 @@ a=p.parse_args()
 folder=(a.out/a.label).resolve()
 cases=[]
 for mode in a.modes.split(","):
-    plans=[0,1,2,3] if mode in ["live","transit","equal","none","fixed"] else [2]
+    plans=[0,1,2,3] if mode in ["live","transit","equal","none","fixed"] else ([3] if mode=="stand_ground" else [2])
     for site,plan,index in itertools.product(a.sites.split(","),plans,range(a.seeds)):
         cases.append(f"{3417+113*index}/{site}/{plan}/{mode}")
 
@@ -47,11 +47,20 @@ for spec in cases:
     assert spec==trip["case"]
     assert trip["dug"]>=trip["delivered"]>=0 and min(trip["hp"])>=0
     assert trip["battles"]<=trip["meet"] and trip["skirmishes"]<=trip["battles"]
+    assert trip["battles"]+trip["avoided"]==trip["meet"],spec
+    if "records" in trip:
+        assert sum(1 for row in trip["records"] if row[7]>=0)==trip["meet"],spec
+        assert sum(1 for row in trip["records"] if row[8]>=0)==trip["battles"],spec
+    if trip["mode"]=="none":
+        assert trip["meet"]==0 and trip["lost"]==0 and trip["auto"]==4,spec
+    if trip["mode"]=="transit":assert trip["battles"]==0 and trip["harm"]==0,spec
     rows.append(trip)
 (folder/"all.jsonl").write_text("".join(json.dumps(i,ensure_ascii=False)+"\n" for i in rows),encoding="utf-8")
 failed=[i["case"] for i in rows if i["expiry"] or i["stalled"]]
 print("trips",len(rows),"p95 ms",round(statistics.quantiles([i["ms"] for i in rows],n=20)[18]),"timeouts",failed[:20])
 assert not failed
+if len(rows)>5:
+    print("trips with losses",sum(i["lost"]>0 for i in rows),"worst automatic pauses",max(i["auto"] for i in rows))
 for key in {(i["seed"],i["site"]) for i in rows if i["mode"]=="transit"}:
     group=[i for i in rows if i["mode"]=="transit" and (i["seed"],i["site"])==key]
     assert len({i["paths"] for i in group})==1 and group[0]["paths"]!=0,key

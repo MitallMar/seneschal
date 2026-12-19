@@ -12,11 +12,11 @@ const NAMES=["Сухая ниша","Развилка","У кладки"]
 const POSTS=[
 	[Vector2(93.75,381.25),Vector2(71.25,436.25),Vector2(93.75,361.25)],
 	[Vector2(123.75,328.75),Vector2(153.75,356.25),Vector2(106.25,313.75)],
-	[Vector2(171.25,298.75),Vector2(201.25,343.75),Vector2(166.25,283.75)]]
+	[Vector2(178.75,338.75),Vector2(188.75,311.25),Vector2(151.25,313.75)]]
 const HEADINGS=[
 	[Vector2(.1,-1),Vector2(0,1),Vector2(0,-1)],
 	[Vector2(-.76,-.66),Vector2(1,.05),Vector2(-.65,-.78)],
-	[Vector2(-.4,-1),Vector2(1,-.15),Vector2(-.3,-1)]]
+	[Vector2(.08,1.),Vector2(.48,-.89),Vector2(-1.,-.04)]]
 const HIDES=[Vector2(78.75,423.75),Vector2(108.75,348.75),Vector2(156.25,306.25)]
 const NEAR=[Vector2(91.25,366.25),Vector2(116.25,348.75)]
 const LOW=[Vector2(81.25,463.75),Vector2(158.75,451.25),Vector2(168.75,373.75)]

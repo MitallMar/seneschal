@@ -8,12 +8,15 @@ var land
 var creator
 var crew=[]
 var animals={}
-var positions={}
+var shade=ShaderMaterial.new()
+var disk=PlaneMesh.new()
 var phase=0.0
 
 func populate(x,decor):
 	land=x.land
 	creator=decor
+	shade.shader=preload("res://contact_shadow.gdshader")
+	disk.size=Vector2(2.42,2.38)
 	for i in 6:
 		var frame=rig(x.people[i])
 		outfit(frame,i)
@@ -44,7 +47,12 @@ func rig(u):
 	var body=Node3D.new()
 	root.add_child(body)
 	root.position=u.body
-	return {"root":root,"model":body,"parts":[],"start":u.body,"goal":u.body,"fraction":1.,
+	var contact=MeshInstance3D.new()
+	root.add_child(contact)
+	contact.mesh=disk
+	contact.material_override=shade
+	contact.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return {"shadow":contact,"root":root,"model":body,"parts":[],"start":u.body,"goal":u.body,"fraction":1.,
 		"visual":{"p":u.p,"path":[]},"length":0.0,"yaw":atan2(u.heading.x,u.heading.y),"gait":0.}
 
 func outfit(f,i):
@@ -56,6 +64,8 @@ func outfit(f,i):
 			m.vertex_color_use_as_albedo=true
 			m.vertex_color_is_srgb=false
 			m.cull_mode=BaseMaterial3D.CULL_DISABLED
+			m.roughness=.91
+			m.albedo_color=Color("dfdcd7")
 			if i>=3:m.albedo_color=Color("b8e4ff") if i==3 else (Color("ffc6a5") if i==4 else Color("dafca2"))
 			mesh.set_surface_override_material(j,m)
 	for side in ["West","East"]:
@@ -77,6 +87,10 @@ func outfit(f,i):
 	creator.limb(satchel,Vector3(0,1.12,-.36),Vector3(.49,.6,.36),Color("744830"),1)
 	creator.limb(satchel,Vector3(0,1.29,-.39),Vector3(.55,.14,.42),Color("bd965b"),1)
 	creator.limb(satchel,Vector3(0,1.1,-.56),Vector3(.36,.1,.047),TEAM[i],1)
+	for side in [-1,1]:
+		creator.limb(satchel,Vector3(side*.165,1.13,-.543),Vector3(.048,.64,.04),Color("352619"),1)
+	creator.limb(satchel,Vector3(0,1.5,-.4),Vector3(.82,.245,.242),Color("938963"),0)
+	creator.limb(satchel,Vector3(.32,.93,-.33),Vector3(.199,.31,.19),Color("486985"),0)
 	f.bag=satchel
 	var band=creator.limb(f.model,Vector3(0,1.42,.0),Vector3(.57,.104,.43),TEAM[i],1)
 	band.rotation.y=.09
@@ -117,6 +131,15 @@ func travel(f,u,dt,rate,freeze):
 		var yaw=atan2(u.heading.x,u.heading.y)
 		f.yaw=yaw if freeze else lerp_angle(f.yaw,yaw,minf(1.,dt*11.))
 	base.rotation.y=f.yaw
+	# Fit the contact shadow to the same sloping triangles as the boots.
+	var p=Vector2(base.position.x,base.position.z)
+	var u1=land.height(p+Vector2(.34,0))-land.height(p-Vector2(.34,0))
+	var v1=land.height(p+Vector2(0,.34))-land.height(p-Vector2(0,.34))
+	var normal=Vector3(-clampf(u1,-.28,.28),.68,-clampf(v1,-.28,.28)).normalized()
+	var along=Vector3(sin(f.yaw),0,cos(f.yaw)).slide(normal).normalized()
+	var mount=Basis(normal.cross(along),normal,along)
+	var at_foot=Vector3(p.x,land.height(p)+.053,p.y)
+	f.shadow.global_transform=Transform3D(mount,at_foot)
 
 func sync(x,delta,rate,snap=false):
 	var s=x.s
@@ -136,9 +159,11 @@ func sync(x,delta,rate,snap=false):
 		var kneel=(u.job in ["hide","rest","aid"] and not moving)
 		var hit=clampf(float(u.swing-s.t-3)*.52,.0,1.) if u.job=="fight" else .0
 		frame.pick.visible=mining
-		frame.bag.visible=s.goods>0 and not fallen and u.carry<0
+		frame.bag.visible=not fallen and u.carry<0 and (u.job in ["go","back","hide","scout","post"] or s.phase=="ready")
+		frame.shadow.visible=u.carrier<0
 		frame.shield.visible=u.risk>s.t and u.wall_from<=s.t and u.hp>0
-		frame.pick.rotation.x=.02+2.18*beat
+		frame.pick.rotation.x=.26+1.91*beat
+		frame.pick.position=Vector3(.34,1.2-.36*beat,.24+.17*beat)
 		var up=.42 if fallen else .035*absf(wave)
 		body.position=Vector3(0,up-(.38 if kneel else 0.),.13*hit)
 		body.rotation=Vector3(.25*hit+.33*beat+(.31 if kneel else .0),0,1.51 if fallen else (-.22 if u.stagger>s.t else 0.))

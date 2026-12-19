@@ -38,10 +38,10 @@ func make(lab):
 		tops.append(r)
 		low.append(Vector3(p.x,-12.+n,p.z))
 		pools.append(Vector3(p.x,-.32,p.z))
-		var soil=Color("635c54").lerp(Color("ac9274"),clampf(.23+n*.42+d*.08,.05,.79))
+		var soil=Color("53555a").lerp(Color("998673"),clampf(.23+n*.42+d*.08,.05,.79))
 		soil=soil.lerp(Color("44545b"),.52*(1.-smoothstep(.0,1.9,d)))
 		floor_col.append(Color(soil.srgb_to_linear(),0))
-		var tint=Color("425568").lerp(Color("192739"),clampf(d*.18,0,.9))
+		var tint=Color("637981").lerp(Color("24354a"),clampf(d*.18,0,.9))
 		rock_col.append(Color(tint.lightened(maxf(0,n*.09)).srgb_to_linear(),1))
 		water_col.append(Color(exp(-float(d)*.56),0,0))
 	for y in L.N:
@@ -135,6 +135,19 @@ func rim(e):
 	var foot_a=sole[e[4]]
 	var foot_b=sole[e[5]]
 	if foot_a.x>244 or foot_a.z<180:return
+	var inside=Vector3(foot_a.z-foot_b.z,0,foot_b.x-foot_a.x).normalized()
+	if e[6]!=0:inside=-inside
+	# Rock shelves stay on the solid side of the navigable edge.
+	for j in 3:
+		var ratio=(float(j)+.5)/3.
+		var bed=foot_a.lerp(foot_b,ratio)
+		var cap=tops[e[4]].lerp(tops[e[5]],ratio)
+		var r=rng.randf_range(.27,.75)
+		var side=bed.lerp(cap,rng.randf_range(.48,.84))+inside*r*.52
+		shard(side,r,rng.randf_range(.28,1.18),Color("677683").lerp(Color("4a565e"),rng.randf()).srgb_to_linear())
+		if j==1:
+			var size=rng.randf_range(.7,1.53)
+			shard(cap+inside*size*.86-Vector3.UP*.38,size,rng.randf_range(.7,2.1),Color("56697a").srgb_to_linear())
 	for i in 4:
 		var at=foot_a.lerp(foot_b,rng.randf())
 		scree(at,rng.randf_range(.08,.38))

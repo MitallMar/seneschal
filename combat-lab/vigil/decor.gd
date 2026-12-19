@@ -100,7 +100,7 @@ func place(lab):
 		var p=L.SITES[i]
 		var col=[Color("f4b670"),Color("4ceacd"),Color("ac9bff")][i]
 		crystals(self,p,15,1.9,col)
-		glow(p,col,7.8,4.2)
+		glow(p,col,6.1,2.94)
 		for j in 17:
 			var q=p+Vector2.from_angle(j*2.39)*rng.randf_range(.8,2.4)
 			if land.open(q):
@@ -132,7 +132,7 @@ func place(lab):
 	lamp=OmniLight3D.new()
 	lamp.light_color=Color("ffbf79")
 	lamp.omni_range=9
-	lamp.light_energy=2.7
+	lamp.light_energy=1.89
 	add_child(lamp)
 	for j in 80:
 		var loc=Vector3(rng.randf_range(-17,17),rng.randf_range(.2,2.6),rng.randf_range(-13,13))
@@ -148,13 +148,30 @@ func gate():
 	var p=L.HOME+Vector2(0,6.6)
 	var at=flat(p)
 	for side in [-1,1]:
+		for j in 6:
+			var anchor_rock=at+Vector3(side*3.78,j*.48+.2,0)
+			var col=Color("53646b").lightened(.032*j)
+			limb(self,anchor_rock,Vector3(1.03 if j%2 else 1.21,.45,1.24),col,1).rotation.y=(j%3-1)*.067
+		for j in 4:
+			var v=p+Vector2(side*(4.43+j*.86),.32-j*.15)
+			var rise=.44*(4-j)
+			limb(self,flat(v,rise*.46),Vector3(1.17,rise,1.38),Color("5d656d"),1).rotation.y=.11*j
 		var anchor=at+Vector3(side*3.3,1.66,0)
 		limb(self,anchor,Vector3(.46,4.,.54),Color("694832"),1)
 		for h in [-1.12,.54,1.62]:
 			limb(self,anchor+Vector3(0,h,0),Vector3(.55,.21,.65),Color("8e805e"),1)
 		limb(self,anchor+Vector3(-side*.65,1.26,0),Vector3(.22,2.16,.22),Color("805037"),1).rotation.z=-side*.84
 		beacon(p+Vector2(side*3.2,-1.6))
-	limb(self,at+Vector3.UP*3.78,Vector3(7.7,.45,.51),Color("785238"),1)
+	limb(self,at+Vector3.UP*3.78,Vector3(8.7,.45,.68),Color("67412a"),1)
+	limb(self,at+Vector3.UP*4.08,Vector3(8.92,.17,.81),Color("9b784b"),1)
+	for side in [-1,1]:
+		var panel=at+Vector3(side*2.35,3.04,.46)
+		limb(self,panel,Vector3(.64,1.47,.07),Color("235451"),1)
+		limb(self,panel+Vector3(0,.27,.045),Vector3(.32,.33,.06),Color("db9e4e"),1).rotation.z=.785
+		limb(self,panel-Vector3(0,.56,-.044),Vector3(.63,.08,.037),Color("c79a5f"),1)
+		for j in 3:
+			var beam=at+Vector3(side*(3.74+.25*j),3.7,0)
+			limb(self,beam,Vector3(.088,.56,.74),Color("383c3c"),1)
 	for i in 4:
 		var q=at+Vector3(1.7+.66*(i%2),.36,.97+int(i/2)*.82)
 		limb(self,q,Vector3(.62,.67,.67),Color("9d7042"),1)

@@ -69,7 +69,10 @@ func terrain():
 	x.position_actors()
 	x.watch.observe(x)
 	check(x.watch.detect(x,u,g,p.distance_to(near))>=2,"open sight control")
-	check(x.order("pin",-1,Vector2.ZERO,g.id) and g.hp==hp-30,"arrow through free air")
+	check(x.order("pin",-1,Vector2.ZERO,g.id) and g.hp==hp,"no frozen-time damage on command")
+	g.stun=x.s.t+5
+	advance(x,1)
+	check(g.hp==hp-30,"arrow through free air")
 	check(land.point(p).y!=land.point(q).y,"height varies on physical terrain")
 	var h=world()
 	var observer=h.people[5]

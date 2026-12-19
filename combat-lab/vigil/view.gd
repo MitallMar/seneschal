@@ -6,22 +6,24 @@ var watch=Vector2.ZERO
 var zoom=25.
 var target_zoom=25.
 var yaw=0.
-var tilt=54.
+var tilt=47.
+var tilt_goal=47.
+var yaw_goal=.0
 var follow=true
 
 func setup(lab):
 	land=lab
 	projection=PROJECTION_ORTHOGONAL
 	keep_aspect=KEEP_HEIGHT
-	near=.1
+	near=.5
 	far=750
 	current=true
 	environment=Environment.new()
 	environment.background_mode=Environment.BG_COLOR
 	environment.background_color=Color("0a141c")
 	environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color=Color("b1cce3")
-	environment.ambient_light_energy=.81
+	environment.ambient_light_color=Color("a2c2e0")
+	environment.ambient_light_energy=.76
 	centre=land.HOME
 	watch=centre
 	sync()
@@ -30,7 +32,7 @@ func sync():
 	size=zoom
 	var anchor=Vector3(centre.x,1.,centre.y)
 	var axis=Vector3(0,0,1).rotated(Vector3.RIGHT,-deg_to_rad(tilt)).rotated(Vector3.UP,yaw)
-	position=anchor+axis*180.
+	position=anchor+axis*82.
 	look_at(anchor)
 
 func aim(point,span=0.,attached=false):
@@ -38,7 +40,20 @@ func aim(point,span=0.,attached=false):
 	follow=attached
 	if span>0:target_zoom=clampf(span,10.,89.)
 
+func orbit(dir):
+	yaw_goal=wrapf(yaw_goal+dir*PI/4,-PI,PI)
+
+func incline():
+	tilt_goal=34. if tilt_goal==47. else (65. if tilt_goal==34. else 47.)
+
+func level():
+	tilt_goal=47.
+	yaw_goal=.0
+
 func advance(dt):
+	var easing=1.-exp(-dt*12.)
+	yaw=lerp_angle(yaw,yaw_goal,easing)
+	tilt=lerpf(tilt,tilt_goal,easing)
 	centre=centre.lerp(watch,1.-exp(-dt*11.))
 	zoom=lerpf(zoom,target_zoom,1.-exp(-dt*12.))
 	sync()

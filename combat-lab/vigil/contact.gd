@@ -128,6 +128,7 @@ func hit(x,u,amount,g):
 			x.people[u.carry].carrier=-1
 			u.carry=-1
 		u.job="down"
+		u.action.clear()
 		u.aid=-1
 		u.path.clear()
 		u.bleed=s.t+300
@@ -187,7 +188,7 @@ func chase(x,g,target):
 			x.trace("Попытка обхода. Боковая точка "+str(flank.snapped(Vector2.ONE)),g.id)
 	if g.path.is_empty() or (g.side_until<=s.t and g.path.back().distance_to(target.p)>1.3):
 		g.path=x.land.route(g.p,target.p)
-	x.wild.move(g,s.t,[2.65,2.11,1.56,.86][g.kind])
+	x.wild.move(g,s.t,minf(d-1.42,[2.65,2.11,1.56,.86][g.kind]))
 
 func attack(x,g):
 	var s=x.s
@@ -237,15 +238,22 @@ func beast(x,g,c):
 	else:
 		x.wild.routine(g,s.t,1)
 
-func form(x):
-	if x.s.phase!="fight":x.remember()
+func engage(x):
+	if x.s.phase=="fight":return
+	x.remember()
 	x.s.phase="fight"
 	x.s.fight_since=x.s.t
+	x.s.start_wounds=x.m.wounds
+	x.m.bouts+=1
+
+func form(x):
+	engage(x)
 	var r=x.s.reports.get(x.s.alert_id,{})
 	var anchor=null
 	if not r.is_empty() and x.s.t-r.at<35:
 		for u in x.people:
 			if not x.alive(u):continue
+			if u.job=="scout" and u.p.distance_to(x.watch.centre(x))>23. and u.fallback>0:continue
 			if anchor==null or u.p.distance_to(r.p)<anchor.distance_to(r.p):anchor=u.p
 	for u in x.people:
 		if not x.alive(u) or u.aid>=0:continue
@@ -261,8 +269,8 @@ func form(x):
 func enemy_for(x,u,distance):
 	var target=null
 	for g in x.wild.packs:
-		if g.hp<=0 or g.kind==3 or g.state in [FLEE,RETURN]:continue
-		if u.target>=0 and u.target!=g.id:continue
+		if g.hp<=0 or (u.target<0 and (g.kind==3 or g.state in [FLEE,RETURN])):continue
+		if u.target>=0 and (u.target!=g.id or not x.known(g)):continue
 		if u.target<0 and not g.aggressive and u.job!="fight":continue
 		var d=u.p.distance_to(g.p)
 		if d<distance and x.land.clear(u.p,g.p,.18 if u.id in [0,4] else .0) and g.id in x.s.seen_now:
@@ -272,26 +280,35 @@ func enemy_for(x,u,distance):
 
 func assist(x,u):
 	var v=x.people[u.aid]
-	if x.s.kits<=0 or v.hp>0 or v.lost:
+	if x.s.kits<=0 or (v.hp>0 and (v.dressed or not v.wound)) or v.lost:
 		u.aid=-1
 		u.job="idle"
 		return
 	if u.p.distance_to(v.p)>2.0 or not x.land.clear(u.p,v.p):
+		u.busy=0
 		if u.path.is_empty():u.path=x.land.route(u.p,v.p)
 		return
-	if u.busy==0:u.busy=x.s.t+14
+	u.path.clear()
+	if u.busy==0:u.busy=x.s.t+(14 if v.hp<=0 else 28)
 	if u.busy>x.s.t:return
 	x.s.kits-=1
-	x.m.aid+=1
-	v.hp=roundi(v.max*.45)
-	v.bleed=0
+	var raised=v.hp<=0
+	if raised:
+		x.m.aid+=1
+		v.hp=roundi(v.max*.45)
+		v.bleed=0
+	else:
+		x.m.dressing+=1
+		v.hp=mini(roundi(v.max*.8),v.hp+roundi(v.max*.27))
+		v.dressed=true
 	if v.carrier>=0:
 		x.people[v.carrier].carry=-1
 		v.carrier=-1
 	v.job="idle"
+	v.path.clear()
 	u.job="idle"
 	u.aid=-1
-	x.log_note(v.name+" снова на ногах.","good")
+	x.log_note(v.name+(" снова на ногах." if raised else " · повязка наложена. Рана ещё сказывается."),"good")
 	if x.s.phase in ["work","night","rest"]:
 		x.duty(u,x.posts())
 		x.duty(v,x.posts())
@@ -301,6 +318,8 @@ func assist(x,u):
 	elif x.s.phase=="fight":
 		x.assign(u,"fight",u.p)
 		x.assign(v,"fight",v.p)
+	elif x.s.phase=="hold" and not x.people.any(func(a):return a.aid>=0):
+		x.halt("Перевязка окончена",true)
 
 func hero(x,u):
 	var s=x.s
@@ -317,9 +336,12 @@ func hero(x,u):
 		assist(x,u)
 		return
 	if u.job=="fight":u.power=mini(100,u.power+2)
+	if not u.action.is_empty():
+		release_shot(x,u)
+		return
 	if u.ready>s.t or u.swing>s.t or u.power<13:return
 	if not u.path.is_empty():
-		if u.job!="fight" or u.id in [0,4] or not enemy_for(x,u,21):return
+		if u.job!="fight" or not enemy_for(x,u,2.65 if u.id in [0,4] else 21.):return
 		u.path.clear()
 	var ready=u.job=="fight"
 	var free=u.job in ["post","scout","idle"]
@@ -328,12 +350,12 @@ func hero(x,u):
 	var limit=reach if ready else (minf(22,reach) if free and u.xp else minf(6,reach))
 	var g=enemy_for(x,u,limit)
 	if not g:
-		if ready and u.target>=0 and u.target in s.seen_now:
+		if ready and u.target>=0 and x.known(x.find_pack(u.target)):
 			u.path=x.land.route(u.p,x.find_pack(u.target).p)
 		elif ready and u.id in [0,4]:
 			var near=enemy_for(x,u,14)
 			if near:u.path=x.land.route(u.p,near.p)
-		if ready and u.target>=0 and not u.target in s.seen_now:u.target=-1
+		if ready and u.target>=0 and not x.known(x.find_pack(u.target)):u.target=-1
 		return
 	x.watch.clash(x,g)
 	u.power-=13
@@ -351,45 +373,76 @@ func command(x,cmd,id,arg):
 			var pending=x.people.filter(func(v):return x.alive(v) and v.aid>=0).map(func(a):return a.aid)
 			who=who.filter(func(v):return x.alive(v) and v.aid<0)
 			var fallen=x.people.filter(func(u):return not u.lost and u.hp==0 and not u.id in pending)
+			if fallen.is_empty() and s.phase in ["hold","work","rest","night"]:
+				fallen=x.people.filter(func(u):return x.alive(u) and not u.dressed and u.wound and not u.id in pending and u.aid<0)
+				fallen.sort_custom(func(a,b):return float(a.hp)/a.max<float(b.hp)/b.max)
 			if fallen.is_empty() or who.is_empty() or pending.size()>=s.kits:return false
 			var v=fallen[0]
 			who.sort_custom(func(a,b):return a.p.distance_to(v.p)<b.p.distance_to(v.p))
 			var healer=who[0]
-			if not x.alive(healer):return false
-			x.assign(healer,"aid",v.p)
+			if not x.assign(healer,"aid",v.p):return false
+			if v.hp>0 and healer.id!=v.id:x.assign(v,"idle",v.p)
 			healer.aid=v.id
+			x.log_note("%s · помощь для %s. Повязок осталось %d."%[healer.name,v.name,s.kits],"hint")
 		"attack":
 			var g=x.find_pack(arg)
-			if g==null or not arg in s.seen_now:return false
+			who=who.filter(func(v):return x.alive(v) and v.aid<0)
+			if g==null or not x.known(g) or who.is_empty():return false
+			engage(x)
+			s.alert_id=arg
 			for u in who:
-				if not x.alive(u):continue
 				x.assign(u,"fight",u.p)
 				u.target=arg
+			x.log_note("Цель — "+x.wild.KIND[g.kind]+".","danger")
+
 		"shield","pin","magic":
 			var i=["shield","pin","magic"].find(cmd)
 			var u=x.people[i]
-			if not x.alive(u) or u.skill>s.t or u.power<32:return false
+			if not x.alive(u) or u.skill>s.t or u.power<32 or u.aid>=0 or not u.action.is_empty():return false
 			if i==0:
 				u.wall_from=maxi(s.t+(8 if u.job in ["work","sleep"] else 0),u.ready)
 				u.risk=u.wall_from+18
+				u.power-=32
+				u.skill=s.t+50
 				x.log_note("Заслон в радиусе 9 м через %d с на 18 с."%(u.wall_from-s.t),"good")
 			else:
 				var g=x.find_pack(arg)
-				if g==null or not arg in s.seen_now or not x.land.clear(u.p,g.p) or x.land.point(u.p).distance_to(x.land.point(g.p))>36:return false
-				x.watch.clash(x,g)
-				if i==1:
-					g.pin=s.t+14
-					hurt(x,g,30,u)
-				else:
-					s.magic_until=s.t+48
-					s.magic=u.p
-					g.stun=s.t+9
-					g.bite=-1
-					hurt(x,g,56,u,true)
-			u.power-=32
-			u.skill=s.t+50
+				if not clear_shot(x,u,g):return false
+				engage(x)
+				x.assign(u,"fight",u.p)
+				s.alert_id=g.id
+				u.target=g.id
+				u.action={"id":g.id,"due":maxi(s.t,u.ready)+i,"spell":i==2}
+				x.log_note("%s · %s через %d с. Нужна видимость."%[u.name,"вспышка" if i==2 else "стрела",u.action.due-s.t],"hint")
 		_:return false
 	return true
+
+func clear_shot(x,u,g):
+	return g!=null and x.known(g) and x.land.clear(u.p,g.p) and x.land.point(u.p).distance_to(x.land.point(g.p))<=36
+
+func release_shot(x,u):
+	if u.action.due>x.s.t:return
+	var g=x.find_pack(u.action.id)
+	var spell=u.action.spell
+	u.action.clear()
+	if not clear_shot(x,u,g) or u.power<32:
+		x.m.cancelled_shots+=1
+		x.log_note(u.name+" · срыв приёма. Проверьте луч и силы.","hint")
+		u.target=-1
+		return
+	x.watch.clash(x,g)
+	u.power-=32
+	u.skill=x.s.t+50
+	u.swing=x.s.t+5
+	if spell:
+		x.s.magic_until=x.s.t+48
+		x.s.magic=u.p
+		g.stun=x.s.t+9
+		g.bite=-1
+		hurt(x,g,56,u,true)
+	else:
+		g.pin=x.s.t+14
+		hurt(x,g,30,u)
 
 func advance(x,dt):
 	var c=x.watch.centre(x)

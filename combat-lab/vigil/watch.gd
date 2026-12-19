@@ -17,13 +17,15 @@ func nearby(x):
 	return x.s.t-x.s.last_harm<22
 
 func create_episode(g,t):
-	return {"id":g.id,"opened":t,"seen":-1,"last":t,"contact":false,"danger":false,"strike":-1,
+	return {"id":g.id,"gang":g.gang,"kind":g.kind,"roam":g.roam,"contact_at":-1,"phase":"","opened":t,"seen":-1,"last":t,"contact":false,"danger":false,"strike":-1,
 		"alarm":false,"warning":-1,"idle_at":-1,"done":false,"engaged":false,"first":"","near":INF,"point":g.p,"end_at":-1,"crossed":false}
 
 func meet(x,g,e,d):
 	e.near=minf(e.near,d)
 	if not e.contact and d<=32 and g.kind!=3:
 		e.contact=true
+		e.contact_at=x.s.t
+		e.phase=x.s.saved.get("phase",x.s.phase)
 		if x.s.t-x.s.gangs.get(g.gang,-1000)>120:x.m.encounters+=1
 		x.s.gangs[g.gang]=x.s.t
 		x.m.meet+=1
@@ -65,6 +67,8 @@ func finish(x,e):
 	if e.done:return
 	e.done=true
 	e.end_at=x.s.t
+	if e.kind!=3 and (e.seen>=0 or e.contact):
+		x.m.records.append([e.id,e.gang,e.kind,e.roam,e.opened,e.seen,e.warning,e.contact_at,e.strike,e.end_at,e.phase,e.first,snappedf(e.near,.1)])
 	if e.contact and not e.engaged:x.m.avoided+=1
 	if e.contact:
 		x.trace("Контакт завершён %s. Минимум %.1f м."%["боем" if e.engaged else "без боя",e.near],e.id)
@@ -115,7 +119,8 @@ func deliver(x,msg):
 	var same_place=not msg.active and not old.get("active",true) and old.get("p",Vector2.INF).distance_to(msg.p)<3 and msg.certainty>=2 and old.certainty>=2
 	var warning=msg.urgent and not e.alarm and not same_place
 	var improved=not old.is_empty() and old.certainty<2 and msg.certainty>=2
-	if ((first and not same_place) or warning or improved) and (s.t-s.report_at.get(msg.gang,-500)>=9 or improved):
+	if ((first and not same_place) or warning or improved) and (s.t-s.last_receipt.get(msg.gang,-500)>=9 or improved or (warning and not old.get("urgent",false) and s.t-s.last_receipt.get(msg.gang,-500)>3)):
+		s.last_receipt[msg.gang]=s.t
 		var words="%s · %s · %s · %s, %s"%( [msg.source,msg.channel,msg.title,msg.dir,["нет","неясно","вероятно","точно"][msg.certainty]] )
 		x.log_note(words,"danger" if warning else ("good" if not msg.urgent else "hint"))
 	if not warning:return
@@ -151,6 +156,9 @@ func linked(x,u,c,channel):
 
 func send_report(x,g,e,u,q,c):
 	var s=x.s
+	if s.phase=="recon" and u.id==1 and q>=2 and g.kind!=3 and s.field_note.is_empty():
+		s.field_note={"at":s.t,"p":g.p,"title":x.wild.KIND[g.kind],"dir":bearing(g.p-x.mine())}
+		if u.xp and not s.recon_back:x.recall_scout()
 	var channel=u.channel if u.channel>=0 else s.call
 	var distance=u.p.distance_to(c)
 	var delay=0
@@ -163,8 +171,7 @@ func send_report(x,g,e,u,q,c):
 				u.alarm=s.t+80
 				x.m.signals_lost+=1
 				x.trace("%s вне связи, %s не дошёл."%[u.name,channel_name],g.id)
-				if s.phase=="recon" and u.id==1 and q>=2:
-					s.field_note={"at":s.t,"p":g.p,"title":x.wild.KIND[g.kind],"dir":bearing(g.p-x.mine())}
+				if s.phase=="recon" and u.id==1 and q>=2 and g.kind!=3:x.recall_scout()
 			return
 		delay=[2,4,1][channel]
 	var title="Шорох" if q==1 else x.wild.KIND[g.kind]
@@ -183,6 +190,7 @@ func observe(x):
 			deliver(x,s.pending[i])
 			s.pending.remove_at(i)
 	s.seen_now.clear()
+	s.linked_now.clear()
 	for g in x.wild.packs:
 		var e=s.ep.get(g.id,{})
 		if g.hp<=0:
@@ -192,6 +200,7 @@ func observe(x):
 		var d=INF
 		var source=null
 		var best=0
+		var reliable=false
 		var margin=INF
 		for u in x.people:
 			if not x.alive(u):continue
@@ -199,7 +208,15 @@ func observe(x):
 			if r>65:continue
 			d=minf(d,r)
 			var q=detect(x,u,g,r)
-			if q>best or (q==best and q>0 and r<margin):
+			if q<=0:continue
+			var reachable=linked(x,u,c,s.call if u.channel<0 else u.channel)
+			if q>=2:
+				if not g.id in s.seen_now:s.seen_now.append(g.id)
+				if reachable and not g.id in s.linked_now:s.linked_now.append(g.id)
+				if u.job=="scout" and u.xp and x.flags.fallback and s.phase in ["work","rest","night"] and r<38. and g.kind!=3 and (not g.path.is_empty() or g.aggressive):
+					rally(x,u,g,c)
+			if (reachable and not reliable) or (reachable==reliable and (q>best or q==best and r<margin)):
+				reliable=reachable
 				source=u
 				margin=r
 				best=q
@@ -236,11 +253,10 @@ func observe(x):
 			x.m.previews.append([g.id,s.t,lead,e.first])
 			x.trace("Рабочий круг 18 м. От сигнала прошло %d с."%lead,g.id)
 		if best<=0:continue
-		if best>=2:s.seen_now.append(g.id)
 		var last=s.reports.get(g.id,{})
 		if not last.is_empty() and s.t-last.at<6 and last.opened==e.opened and last.certainty>=best and ((last.urgent and e.alarm) or not active):
 			continue
-		if s.pending.any(func(p):return p.id==g.id):continue
+		if s.pending.any(func(p):return p.id==g.id) and source.p.distance_to(c)>12:continue
 		send_report(x,g,e,source,best,c)
 	if s.t%12==0:
 		for trace in x.wild.tracks:
@@ -258,3 +274,24 @@ func observe(x):
 						x.log_note(words,"hint")
 						s.signs.append({"at":s.t,"p":trace.p,"dir":trace.dir,"age":s.t-trace.at,"from":u.name})
 					break
+
+func rally(x,u,g,c):
+	# A trained roaming scout reports and falls back along the surveyed path.
+	# Nothing here examines the animal's destination or future route.
+	if u.fallback>0 or u.p.distance_to(c)<23. or x.flags.world=="transit":return
+	if g.heading.dot(g.p.direction_to(u.p))<-.18 and not g.aggressive:return
+	var station=c
+	var dist=u.p.distance_to(c)
+	for peer in x.people:
+		if not x.alive(peer) or peer.job!="post" or peer.p.distance_to(c)>26:continue
+		if peer.p.distance_to(u.p)<dist:
+			station=peer.p
+			dist=peer.p.distance_to(u.p)
+	var p=x.desired(u,station)
+	var path=x.land.route(u.p,p)
+	if path.is_empty():return
+	u.path=path
+	u.fallback=x.s.t+150
+	u.watch_at=u.fallback
+	x.m.rallies+=1
+	x.trace("Дозорный "+u.name+" отходит под защиту своих к "+str(p.snapped(Vector2.ONE))+".",g.id)

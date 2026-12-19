@@ -49,7 +49,7 @@ func header():
 	var lane="%d перевязки"%s.kits
 	if s.phase in ["work","rest","night"]:lane="ещё %d ч %02d м"%[int(s.left/3600),int(s.left/60)%60]
 	elif s.phase=="ready":lane="смена 8 ч"
-	elif s.phase=="end":lane="доставлено"
+	elif s.phase=="end":lane="доставлено" if x.m.delivered>0 else "не доставлено"
 	else:lane="повязки  %d"%s.kits
 	label(Vector2(454,55),lane,16,PALE)
 	var title="В путь" if s.phase=="ready" else ("Заново" if s.phase=="end" else ("Пуск" if s.paused else "Пауза"))
@@ -79,7 +79,8 @@ func roster():
 		var job=JOB.get(u.job,"")
 		if s.phase=="ready":job=("Дозор" if posts[i].scout else "Пост") if posts.has(i) else "Кирка"
 		elif u.hp==0 and not u.lost:job="Несут" if u.carrier>=0 else "+%d с"%maxi(0,u.bleed-s.t)
-		elif not u.path.is_empty() and u.job in ["post","scout","rest","sleep","work"]:job="Идёт"
+		elif not u.action.is_empty():job=("Магия" if u.action.spell else "Стрела")+" %d"%maxi(0,u.action.due-s.t)
+		elif not u.path.is_empty() and u.job in ["post","scout","rest","sleep","work"]:job="Отход" if u.fallback>0 else "Идёт"
 		ring(Vector2(40,y+18),10,col)
 		mid(Vector2(40,y+23),str(i+1),14,col)
 		label(Vector2(57,y+24),u.name,18,TEXT,bold)
@@ -173,7 +174,7 @@ func belt():
 		["Заслон Q","shield",SKY,"Сава прикроет товарищей в радиусе 9 м на 18 с. Можно прикрыть отход."],
 		["Стрела W","pin",SKY,"Мира задержит видимую цель на 14 с. До 36 м по открытому лучу."],
 		["Вспышка E","magic",PURPLE,"Рен оглушит цель в пределах 36 м на 9 с. Магию заметят издалека."],
-		["Помощь A","aid",MINT,"Ближайший или выбранный перевяжет упавшего за 14 с. На спасение 5 минут."],
+		["Помощь A","aid",MINT,"Упавшему помочь за 14 с. После боя можно перевязать раненого за 28 с. Рана останется."],
 		["Бросить U","drop",BRASS,"Оставить до 12 кг груза. Отряд пойдёт быстрее."],
 		["Стой X","stop",TEXT,"Остановить выбранных. Сбросить их очередь."],
 		["К своим F","focus",PALE,"Вернуть камеру к выбранным. Колесо меняет высоту, СКМ сдвигает вид."]]
@@ -182,15 +183,17 @@ func belt():
 		var ok=not s.phase in ["ready","end"] or i==13
 		if i==2:ok=ok and not s.saved.is_empty()
 		if i in [4,5]:ok=ok and not s.phase in ["out","back","recon"]
-		if i==10:ok=ok and s.kits>0 and x.people.any(func(u):return u.hp==0 and not u.lost)
+		if i==10:ok=ok and s.kits>0 and x.people.any(func(u):return not u.lost and (u.hp==0 or u.wound and not u.dressed and s.phase in ["hold","work","rest","night"]))
 		if i==11:ok=ok and s.goods>0
 		if i in [7,8,9]:
 			var u=x.people[i-7]
 			if u.skill>s.t:
 				ok=false
 				row[0]="ещё %d с"%(u.skill-s.t)
-			if not x.alive(u) or u.power<32:ok=false
-			if i in [8,9] and not x.wild.packs.any(x.known):ok=false
+			if not x.alive(u) or u.power<32 or not u.action.is_empty() or u.aid>=0:ok=false
+			if i in [8,9]:
+				var aim=game.target(i-7)
+				if aim<0 or not x.combat.clear_shot(x,u,x.find_pack(aim)):ok=false
 		var r=Rect2(16+i%7*140,770+int(i/7)*43,134,37)
 		button(r,row[0],row[1] if ok else "",row[2],false,row[3],17)
 
@@ -228,8 +231,9 @@ func tips():
 			"Колесо   Масштаб     СКМ   Сдвиг     F   К своим     Y   К сигналу",
 			"P или D   Место и направление двумя щелчками.  Esc   Отмена",
 			"Пробел   Пауза и пуск     F5   Сохранить     F9   Загрузить"]
-		rect(Rect2(232,606,635,139),DARK,LINE)
-		for j in lines.size():label(Vector2(248,633+j*31),lines[j],17,TEXT)
+		lines.append("Tab   Наклон     ,  .   Поворот     Home   Север вверх")
+		rect(Rect2(232,575,635,170),DARK,LINE)
+		for j in lines.size():label(Vector2(248,602+j*31),lines[j],17,TEXT)
 
 func _draw():
 	if not game:return
@@ -246,6 +250,7 @@ func _draw():
 	roster()
 	orders()
 	heading()
+	north()
 	belt()
 	journal()
 	tips()
@@ -255,3 +260,17 @@ func action(p):
 		if zones[j][0].has_point(p):return zones[j][1]
 	if p.y<75 or p.y>757 or Rect2(14,91,197,476).has_point(p) or Rect2(1329,91,257,584).has_point(p):return ""
 	return "field"
+
+func north():
+	var p=Vector2(1270,136)
+	var d=Vector2(sin(cam.yaw),-cos(cam.yaw)*sin(deg_to_rad(cam.tilt))).normalized()
+	dot(p,34,Color("07141edb"))
+	ring(p,32,Color(BRASS,.55),1.25)
+	for i in 8:
+		var v=d.rotated(i*TAU/8.)
+		line(p+v*26,p+v*30,PALE)
+	for sign_ in [-1,1]:
+		var color=BRASS if sign_==1 else Color("4a686c")
+		draw_colored_polygon(PackedVector2Array([p+d.orthogonal()*6,p+d*sign_*17,p-d.orthogonal()*6]),color)
+	mid(p+d*22+Vector2(0,5),"С",15,TEXT)
+	area(Rect2(p-Vector2.ONE*34,Vector2.ONE*68),"north","Север вверх · Home. Поворот · запятая и точка. Наклон · Tab.")

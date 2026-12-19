@@ -80,7 +80,7 @@ func view_fan(origin,face,d,col):
 		else:line(start,next,Color(col,.58),1.6)
 		old=next
 	line(start,old,Color(col,.58),1.6)
-	heading_arrow(start,cam.screen(origin+face*3.2,.15),col,2.1)
+	heading_arrow(cam.screen(origin+face*1.1,.14),cam.screen(origin+face*3.2,.15),col,2.1)
 
 func flag_post(p,face,col,number):
 	var atp=cam.screen(p)
@@ -96,7 +96,7 @@ func flag_post(p,face,col,number):
 
 func assignments():
 	var s=x.s
-	var display=game.preview or s.phase=="ready"
+	var display=s.phase=="ready" or (game.preview and s.phase in ["out","recon"])
 	if display:
 		var points=x.waypoints(L.HOME,x.mine(),false)
 		var prev=L.HOME
@@ -115,10 +115,10 @@ func assignments():
 		var post=line[i]
 		var col=SKY if post.scout else MINT
 		if not x.alive(u):continue
-		if display or (u.job in ["post","scout"] and not u.path.is_empty()):flag_post(post.p,post.face,col,i+1)
+		if display or (u.job in ["post","scout"] and not u.path.is_empty() and u.fallback<=0):flag_post(post.p,post.face,col,i+1)
 		if display or (u.job in ["post","scout"] and u.path.is_empty()):
 			var range_m=60*(1 if u.xp else .78)*(1.-u.tired/230000.)*(1 if s.lamp else .87)
-			view_fan(post.p if display else u.p,post.face,roundi(range_m),col)
+			view_fan(post.p if display else u.p,post.face if display else u.face,roundi(range_m),col)
 	if game.placing!="" and within(mouse,14):
 		var hit=cam.ground(mouse)
 		var p=game.origin if game.origin!=Vector2.ZERO else hit
@@ -159,8 +159,8 @@ func people():
 		var feet=game.rigs.at(u)
 		var flat=Vector2(feet.x,feet.z)
 		if picked:
-			ground_ring(flat,.83,Color(BG,.77),4)
-			ground_ring(flat,.83,col,2.15)
+			ground_ring(flat,.75,Color(BG,.69),3.7)
+			ground_ring(flat,.75,Color(col,.86 if game.sel<0 else 1.),1.8 if game.sel<0 else 2.65)
 		if u.risk>s.t:ground_ring(flat,9.,SKY if u.wall_from<=s.t else PALE,2.75,52)
 		var q=badge_pos(at(u,2.35 if u.hp>0 else 1.36)-Vector2(0,9))
 		dot(q,12,BG)
@@ -225,13 +225,15 @@ func marks():
 		line(a,b,col,2.35)
 		dot(b,4,col)
 		var n=float(f[0]-x.s.t)
-		small_tag(b+Vector2(23,-36+(n-2)*13),"−"+str(f[4]),col,15)
+		var offset=b-Vector2(780,450)
+		var place=badge_pos(b+Vector2(52. if offset.x>0 else -52.,-26+(n-2)*13))
+		small_tag(place,"−"+str(f[4]),col,15)
 
 func cues():
 	var s=x.s
 	if within(cam.screen(L.HOME),50):
-		var q=cam.screen(L.HOME+Vector2(0,6),4.45)
-		small_tag(q,"Вход   R",BRASS,16)
+		var q=cam.screen(L.HOME+Vector2(-4.37,7.88),.69)
+		if within(q,-20):small_tag(q,"Вход   R",BRASS,16)
 	for j in 3:
 		var p=cam.screen(L.SITES[j],2.65)
 		if not within(p,40):continue

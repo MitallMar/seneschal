@@ -72,7 +72,11 @@ func bind():
 	log_open=false
 	last_harm=x.m.harm
 	preview=false
+	view.level()
+	view.yaw=0.
+	view.tilt=47.
 	view.centre=x.point_of_interest()
+	if x.s.phase=="ready":view.centre+=Vector2(0,1.35)
 	view.zoom=24.
 	view.aim(view.centre,24.,true)
 	view.sync()
@@ -93,8 +97,8 @@ func hint():
 	if s.paused:
 		if s.stop.begins_with("Предупреждение"):return "H   Укрыться     B   Дать бой     R   Отойти     Y   Увидеть сигнал     Затем пробел."
 		if s.stop=="Нужна перевязка":return "A   Поможет ближайший или выбранный. Пробел продолжит время."
-		if s.stop=="У жилы":return "Посты расставлены по приказу. Пробел продолжит смену. Колесо меняет высоту камеры."
-		if s.stop in ["Снова тихо","После боя","Конец разведки"]:return "C   Вернуться к прежнему занятию     A   Перевязать     R   К выходу     Затем пробел."
+		if s.stop=="У жилы":return "Пробел продолжит смену. K покажет подходы, F приблизит людей, P назначит пост."
+		if s.stop in ["Снова тихо","После боя","Конец разведки","Перевязка окончена"]:return "C   Вернуться к прежнему занятию     A   Перевязать     R   К выходу     Затем пробел."
 		if s.stop in ["Смена окончена","Груз на пределе","Привал окончен","Ночлег окончен"]:return "V   Привал     Z   Ночлег     R   Домой     G   Ещё одна смена     Затем пробел."
 		if s.stop=="Ближняя угроза":return "B   Собрать оборону     Q   Прикрыть     W   Стрела     E   Вспышка     Затем пробел."
 	if s.phase=="fight":return "ЛКМ   Выбор     ПКМ   Удар или шаг     Q   Заслон     W   Стрела     E   Магия     A   Помощь"
@@ -103,11 +107,12 @@ func hint():
 func tempo():
 	var limit=SPEEDS[rate]
 	var s=x.s
-	if s.phase=="fight" or s.t-s.last_harm<8:return mini(limit,4)
+	if s.phase=="fight" or s.t-s.last_harm<8 or (s.phase!="hide" and s.t-s.get("last_pause",-500)<40):return mini(limit,4)
 	if s.phase in ["out","recon","back","hold"] or s.phase=="work" and not s.arrived:return mini(limit,24)
 	if s.phase=="hide" and s.left>140:return mini(limit,24)
 	for u in x.people:
 		if u.job=="aid" or not u.path.is_empty() and u.job=="go":return mini(limit,12)
+	if x.travelling():return mini(limit,24)
 	return limit
 
 func _process(delta):
@@ -127,12 +132,12 @@ func _process(delta):
 		var old=s.phase
 		while amount>0 and not s.paused:
 			var step=mini(amount,24 if s.policy!=0 else 96)
-			x.run(step,true)
+			x.run(step,true,speed>24)
 			amount-=step
-			if old!=s.phase or Time.get_ticks_usec()-start_us>20600:break
+			if old!=s.phase or (speed>24 and x.travelling()) or Time.get_ticks_usec()-start_us>20600:break
 		if old!=s.phase and view.follow:
 			if s.phase=="fight":view.target_zoom=22.
-			elif s.phase=="work":view.target_zoom=26.
+			elif s.phase=="work":view.target_zoom=43. if x.posts().size()>=2 else 26.
 		if s.paused:
 			credit=.0
 			notice_end=0
@@ -170,6 +175,7 @@ func sync_scene(dt,instant=false):
 		elif x.s.phase in ["out","back","recon","ready"]:
 			var v=rigs.at(x.people[1] if x.s.phase=="recon" else x.people[0])
 			p=Vector2(v.x,v.z)
+			if x.s.phase=="ready":p+=Vector2(0,1.35)
 		view.watch=p
 	view.advance(dt)
 	if last_refresh!=x.s.t or instant:
@@ -209,7 +215,7 @@ func play():
 		s.paused=false
 		focus(25.)
 	elif s.paused:
-		if s.phase=="hold" and s.stop in ["Смена окончена","Груз на пределе","Привал окончен","Ночлег окончен","Конец разведки","После боя"]:
+		if s.phase=="hold" and s.stop in ["Смена окончена","Груз на пределе","Привал окончен","Ночлег окончен","Конец разведки","После боя","Перевязка окончена"] and not x.people.any(func(u):return u.aid>=0):
 			notify_line("Сначала дайте приказ. C продолжит прерванное, V — привал, Z — сон, R — домой.")
 			return
 		s.paused=false
@@ -236,7 +242,7 @@ func target(who):
 	var p=x.people[who].p
 	for g in x.wild.packs:
 		if not x.known(g):continue
-		if g.p.distance_to(p)<d and land.clear(p,g.p):
+		if g.kind!=3 and g.p.distance_to(p)<d and land.clear(p,g.p):
 			d=g.p.distance_to(p)
 			nearest=g.id
 	return nearest
@@ -266,6 +272,8 @@ func perform(cmd):
 			else:notify_line("Подходящего сохранения пока нет.")
 			return
 		"focus":focus();return
+		"north":view.level();return
+		"incline":view.incline();return
 		"signal":signal_view();return
 		"preview":
 			if preview:focus()
@@ -352,13 +360,18 @@ func perform(cmd):
 		return
 	cancel()
 	chime.cue({"shield":"shield","pin":"arrow","magic":"bolt","light":"light","aid":"aid","fight":"alarm"}.get(cmd,"plan"))
-	if cmd in ["fight","back","work","rest","night","hide","resume","stop","relocate"]:
+	if cmd in ["fight","back","work","rest","night","hide","resume","stop","relocate","magic","pin","aid"]:
 		if s.paused:
 			s.stop="Приказ принят"
 			notify_line("Пробел   Пустить время. Поручение — "+X.PHASE[s.phase].to_lower()+".")
-		if cmd!="stop":
+		if cmd not in ["stop","aid","magic","pin"]:
 			sel=-1
 			focus(23. if cmd=="fight" else 29. if cmd=="hide" else 25.)
+		elif cmd=="aid":
+			for person in x.people:
+				if person.aid>=0:
+					view.aim(x.people[person.aid].p,20.)
+					break
 	sync_scene(.0,true)
 
 func pick(enemy):
@@ -464,6 +477,9 @@ func _input(e):
 		if k==KEY_SHIFT:shifted=e.pressed
 		if not e.pressed or e.echo or e.ctrl_pressed or e.alt_pressed:return
 		if k==KEY_F11 and qa!="":capture();return
+		if not typing and k in [KEY_COMMA,KEY_PERIOD]:
+			view.orbit(-1 if k==KEY_COMMA else 1)
+			return
 		if typing:
 			if k in [KEY_ENTER,KEY_KP_ENTER]:
 				if typed.is_valid_int() and typed.to_int()>0:start(typed.to_int(),x.s.site,x.s.plan)
@@ -483,7 +499,7 @@ func _input(e):
 		else:
 			var keys={KEY_0:"select6",KEY_SPACE:"play",KEY_ENTER:"play",KEY_KP_ENTER:"play",KEY_F1:"help",
 				KEY_M:"mute",KEY_N:"new",KEY_F5:"save",KEY_F9:"load",KEY_F:"focus",KEY_K:"preview",KEY_Y:"signal",
-				KEY_P:"post",KEY_D:"scout",KEY_J:"log",KEY_R:"back",KEY_T:"route",KEY_ESCAPE:"escape",
+				KEY_HOME:"north",KEY_TAB:"incline",KEY_P:"post",KEY_D:"scout",KEY_J:"log",KEY_R:"back",KEY_T:"route",KEY_ESCAPE:"escape",
 				KEY_L:"light",KEY_H:"hide",KEY_B:"fight",KEY_C:"resume",KEY_G:"work",KEY_V:"rest",KEY_Z:"night",
 				KEY_Q:"shield",KEY_W:"pin",KEY_E:"magic",KEY_A:"aid",KEY_U:"drop",KEY_X:"stop"}
 			if keys.has(k):perform(keys[k])
@@ -527,7 +543,7 @@ func probe():
 	# Read-only witness for the window check. No command file or state injection.
 	var s=x.s
 	var marker=[s.t,s.phase,s.paused,s.stop,sel,s.plan,s.site,frames,rate,placing,x.m.commands,s.seed,
-		view.centre.snapped(Vector2(.05,.05)),roundi(view.zoom*10.),preview,typing,help,log_open]
+		view.centre.snapped(Vector2(.05,.05)),roundi(view.zoom*10.),preview,typing,help,log_open,roundi(view.tilt),roundi(view.yaw*100)]
 	var code=hash(marker)
 	if code==probe_hash:return
 	probe_hash=code
@@ -537,9 +553,9 @@ func probe():
 		"goods":s.goods,"seed":s.seed,"outcome":s.result,"report":s.feed.back(),"zoom":view.zoom,
 		"orders":x.m.commands,"auto":x.m.auto,"hp":x.people.map(func(u):return u.hp),
 		"jobs":x.people.map(func(u):return u.job),"queue":x.people.map(func(u):return u.path.size()),
-		"call":s.call,"policy":s.policy,"route":s.route,"precheck":s.precheck,"rotate":s.rotate,
+		"call":s.call,"policy":s.policy,"aiding":x.people.map(func(u):return u.aid),"arrows":x.m.arrows,"spells":x.m.spells,"skills":x.people.map(func(u):return u.skill),"casts":x.people.map(func(u):return u.action.get("due",0)),"bandages":s.kits,"dropped":x.m.dropped,"route":s.route,"precheck":s.precheck,"rotate":s.rotate,
 		"lamp":s.lamp,"sensitive":s.sensitive,"Mira":x.people[1].channel,"typing":typing,
-		"help":help,"log":log_open,"preview":preview,"camera":pair(view.centre),"target":pair(view.watch),
+		"help":help,"log":log_open,"preview":preview,"camera":pair(view.centre),"target":pair(view.watch),"tilt":roundi(view.tilt),"azimuth":roundi(rad_to_deg(view.yaw)),
 		"positions":x.people.map(func(u):return pair(u.p)),"known":x.wild.packs.filter(x.known).map(func(g):return [g.id,pair(view.screen(g.p,.79))]),
 		"post_pixels":L.POSTS[s.site].map(func(p):return pair(view.screen(p))),
 		"signal_m":roundi(r.p.distance_to(x.watch.centre(x))) if not r.is_empty() else -1,
