@@ -83,7 +83,46 @@ def valid(p):
         raise ValueError(p)
 
 
-def stamp(p):
+CLOSE = Path("C:/Polyana/_work/Humanoit02-20261219-close")
+MANIFEST = CLOSE / "review/owner-approved.json"
+APPROVAL = "3c518717aa30ec71ec163607b7803722c03fd597d052e74429c18aa2e61fe652"
+FORMATS = {".uasset": 884, ".umap": 25, ".blend": 20, ".uproject": 1}
+
+
+def verified_bytes():
+    try:
+        valid(MANIFEST)
+        if MANIFEST.stat().st_nlink != 1 or not MANIFEST.is_file():
+            raise ValueError("Invalid manifest")
+        raw = MANIFEST.read_bytes()
+    except FileNotFoundError as e:
+        raise ValueError("Missing approval") from e
+    if hashlib.sha256(raw).hexdigest() != APPROVAL:
+        raise ValueError("Manifest digest mismatch")
+    return raw
+
+
+def approved_files():
+    from collections import Counter
+
+    raw = verified_bytes()
+    data = json.loads(raw)
+    root = CLOSE / "reserve"
+    files = data["files"]
+    if data["root"] != str(root) or Counter(Path(k).suffix for k in files) != FORMATS:
+        raise ValueError("Unexpected manifest scope")
+    result = {}
+    for name, saved in files.items():
+        rel = Path(name)
+        if rel.anchor or ".." in rel.parts or str(rel) != name or ":" in name:
+            raise ValueError("Invalid relative path")
+        result[str(root / rel)] = json.dumps(saved)
+    if len(set(map(str.casefold, result))) != len(files):
+        raise ValueError("Duplicate paths")
+    return result
+
+
+def stamp(p, approved=None):
     valid(p)
     s = p.stat()
     if (
@@ -93,12 +132,9 @@ def stamp(p):
         or (p.is_relative_to(RUNS) and p.suffix.lower() not in (
             ".utrace", ".csv", ".log", ".png", ".json"
         ))
-        or p.suffix.lower()
-        in (
-            ".uproject",
-            ".umap",
-            ".uasset",
-            ".blend",
+        or p == MANIFEST
+        or (p.suffix.lower() in FORMATS and approved is None)
+        or p.suffix.lower() in (
             ".blend1",
             ".sqlite",
             ".key",
@@ -108,9 +144,12 @@ def stamp(p):
         raise ValueError(f"Защищённый файл: {p}")
     with p.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
-    return json.dumps(
+    actual = json.dumps(
         [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, digest]
     )
+    if approved is not None and approved.get(str(p)) != actual:
+        raise ValueError("Unapproved path or changed snapshot")
+    return actual
 
 
 def date(t):
@@ -129,6 +168,7 @@ def connect():
     PRAGMA synchronous=FULL;
     CREATE TABLE IF NOT EXISTS files(id TEXT,path TEXT,stamp TEXT,marked REAL,due REAL,note TEXT,status TEXT,PRIMARY KEY(id,path));
     CREATE UNIQUE INDEX IF NOT EXISTS active ON files(path COLLATE NOCASE) WHERE status IN ('pending','deleting');
+    CREATE TABLE IF NOT EXISTS approvals(digest TEXT PRIMARY KEY, batch TEXT UNIQUE NOT NULL);
     CREATE TABLE IF NOT EXISTS events(at REAL,id TEXT,path TEXT,action TEXT,bytes INTEGER,note TEXT);
     """)
     return db
@@ -165,11 +205,27 @@ def mark(db, paths, note):
                     snapshot[x] = stamp(x)
         else:
             snapshot[p] = stamp(p)
+    return enqueue(db, snapshot, note)
+
+
+def mark_humanoit(db, paths, note):
+    if list(map(str, paths)) != [str(MANIFEST)]:
+        raise ValueError("Pass only the fixed owner-approved.json path")
+    approved = approved_files()
+    snapshot = {Path(p): stamp(Path(p), approved) for p in approved}
+    return enqueue(db, snapshot, note, APPROVAL)
+
+
+def enqueue(db, snapshot, note, digest=None):
     if not snapshot:
         raise ValueError("Нет файлов")
     key = uuid.uuid4().hex[:16]
     db.execute("BEGIN IMMEDIATE")
     with db:
+        if digest:
+            if not db.execute("INSERT OR IGNORE INTO approvals VALUES(?,?)",
+                              (digest, key)).rowcount:
+                raise ValueError("Approval already used")
         now = time.time()
         for p, s in snapshot.items():
             db.execute(
@@ -203,6 +259,7 @@ def cancel(db, key):
 
 def sweep(db):
     result = {}
+    approved = None
     db.execute("BEGIN IMMEDIATE")
     with db:
         # После прерывания между unlink и записью результата не повторять удаление.
@@ -213,6 +270,8 @@ def sweep(db):
             "SELECT id,path FROM files WHERE status='pending' AND due<=?",
             (time.time(),),
         ).fetchall()
+        batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
+                           (APPROVAL,)).fetchone()
         for row in rows:
             if not db.in_transaction:
                 db.execute("BEGIN IMMEDIATE")
@@ -227,7 +286,13 @@ def sweep(db):
             p = Path(r["path"])
             info = ""
             try:
-                if stamp(p) != r["stamp"]:
+                special = batch is not None and r["id"] == batch[0]
+                if special:
+                    if approved is None:
+                        approved = approved_files()
+                    if approved.get(r["path"]) != r["stamp"]:
+                        raise ValueError("Queue differs from approval")
+                if stamp(p, approved if special else None) != r["stamp"]:
                     status = "changed"
                 else:
                     event(db, r, "deleting")
@@ -240,6 +305,10 @@ def sweep(db):
                         != "deleting"
                     ):
                         continue
+                    if special:
+                        # Recheck the pinned bytes and the complete file after commit.
+                        verified_bytes()
+                        stamp(p, approved)
                     valid(p)
                     s = p.stat()
                     if [
@@ -297,6 +366,7 @@ if __name__ == "__main__":
     actions = parser.add_subparsers(dest="action", required=True)
     add = actions.add_parser("mark")
     add.add_argument("--reason", required=True)
+    add.add_argument("--humanoit-20261219", action="store_true")
     add.add_argument("paths", nargs="+")
     actions.add_parser("cancel").add_argument("id")
     actions.add_parser("list")
@@ -305,7 +375,8 @@ if __name__ == "__main__":
     HOME.mkdir(exist_ok=True)
     db = connect()
     if args.action == "mark":
-        mark(db, args.paths, args.reason)
+        action = mark_humanoit if args.humanoit_20261219 else mark
+        action(db, [Path(x) for x in args.paths], args.reason)
     if args.action == "cancel":
         cancel(db, args.id)
     if args.action == "run":

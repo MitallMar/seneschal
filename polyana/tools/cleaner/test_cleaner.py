@@ -143,3 +143,66 @@ with tempfile.TemporaryDirectory() as tmp:
             continue
         raise AssertionError(path)
     print("Route01 OK")
+
+
+def denied(fn, *args):
+    try:
+        fn(*args)
+    except ValueError:
+        return
+    raise AssertionError("Unexpected approval")
+
+
+for mode in ("cancel", "digest", "queue", "after_commit", "normal"):
+    with tempfile.TemporaryDirectory() as tmp:
+        c.HOME = c.CLOSE = Path(tmp).resolve()
+        c.ROOTS = [c.CLOSE]
+        root = c.CLOSE / "reserve"
+        root.mkdir()
+        c.MANIFEST = c.CLOSE / "owner-approved.json"
+        c.FORMATS = dict.fromkeys(c.FORMATS, 1)
+        paths = [root / ("file" + ext) for ext in c.FORMATS]
+        files = {}
+        for p in paths:
+            p.write_bytes(b"test")
+            denied(c.stamp, p)
+            st = p.stat()
+            files[p.name] = [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns,
+                             st.st_ctime_ns, c.hashlib.sha256(b"test").hexdigest()]
+        raw = c.json.dumps(dict(root=str(root), files=files)).encode()
+        c.APPROVAL = c.hashlib.sha256(raw).hexdigest()
+        db = c.connect()
+        args = (db, [c.MANIFEST], "test")
+        c.MANIFEST.write_bytes(raw + b" ")
+        denied(c.mark_humanoit, *args)
+        c.MANIFEST.write_bytes(raw)
+        extra = root / "new.uasset"
+        extra.touch()
+        denied(c.stamp, extra, c.approved_files())
+        denied(c.mark_humanoit, db, paths, "test")
+        with patch.object(c.time, "time", return_value=1000000):
+            key = c.mark_humanoit(*args)
+        with patch.object(c.time, "time", return_value=1259199):
+            c.sweep(db)
+        assert all(p.exists() for p in paths)
+        if mode == "cancel":
+            c.cancel(db, key)
+            denied(c.mark_humanoit, *args)
+        elif mode == "digest":
+            c.MANIFEST.write_bytes(raw + b" ")
+        elif mode == "queue":
+            db.execute("UPDATE files SET path=? WHERE path=?", (str(extra), str(paths[0])))
+        elif mode == "normal":
+            paths[0].write_bytes(b"new!")
+            denied(c.mark_humanoit, *args)
+        original = c.event
+        def hook(db, row, status, *rest):
+            original(db, row, status, *rest)
+            if mode == "after_commit" and status == "deleting":
+                Path(row["path"]).write_bytes(b"swap")
+        with patch.object(c, "event", hook), patch.object(c.time, "time", return_value=1259200):
+            c.sweep(db)
+        assert extra.exists() and paths[0].exists()
+        assert sum(p.exists() for p in paths) == (1 if mode in ("queue", "normal") else 4)
+        db.close()
+print("One-shot OK")
