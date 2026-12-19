@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Устье · Цена промысла</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242f2b;background:#f6f2e7;font:16px/1.5 "Segoe UI",sans-serif}main,header div{width:min(1110px,93%);margin:auto}header{background:#173e35;color:#fff9e6;border-top:6px solid #c09b57;padding:28px 0 30px}
+h1,h2,h3,big{font:normal 2.2rem/1.1 Georgia,serif;margin:12px 0}h1{font-size:clamp(2rem,5vw,3.55rem)}h2{font-size:1.9rem;margin-top:1.35em}h3{font-size:1.35rem}header span,.cap{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:650}header span{color:#ebc987}header p{margin:0;max-width:740px}a{color:#175747;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0 16px}button,input,select{font:inherit;border:1px solid #b8b6a5;padding:8px 12px;border-radius:4px;color:inherit;background:#fffdf6}button{cursor:pointer}button[aria-pressed=true]{background:#215344;color:white;border-color:#215344}button:hover{border-color:#215344}input,select{min-width:0;width:100%;margin-top:5px;font-weight:600}label{font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1.24fr;gap:22px}.pad{padding:21px 24px;border:1px solid #d6cebb;border-radius:8px;background:#fffcf4}.box{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note,small,summary{font-size:.9rem;color:#59635c}summary{cursor:pointer}.line{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;padding:6px 0;border-bottom:1px solid #ddd6c5}.line b{white-space:nowrap}strong,.cap{color:#805021}big{display:block;color:#175747;font-size:2.55rem}.bad{color:#903623}p{margin:10px 0}.meter{background:#eee9dc;height:7px;margin:3px 0 10px}.meter i{display:block;background:#347563;height:100%}.meter:nth-of-type(4) i{background:#bb813d}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;background:#fffdf7}th,td{padding:11px 12px;border-bottom:1px solid #ded8c9;vertical-align:top}th{background:#e8e4d7;font-size:.86rem}td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{width:24%}td:last-child{font-size:.88rem}footer{margin:28px 0;padding:16px 0;border-top:1px solid #c7bfa9}#filters{margin-top:12px}#filters button{font-size:.86rem;padding:6px 9px}.note{margin-bottom:14px}
+@media(max-width:770px){.two{grid-template-columns:1fr}.pad{padding:16px}th,td{padding:8px}table{min-width:620px}.box{gap:9px}body{font-size:15px}}
+</style>
+<header><div><span>Доля искателя　 /　 Устье　 /　 3260–3262</span><h1>Цена промысла</h1><p>Сколько даёт поход, сколько стоит дом и когда хватит денег на следующую вещь. Суммы в медяках. Серебряная монета равна 20 медякам.</p></div></header>
+<main>
+<nav id="tabs" aria-label="Этап карьеры"></nav>
+<div class="two">
+<section class="pad">
+<div class="cap" id="cycle"></div><h3 id="title"></h3><p id="owned"></p>
+<div class="box">
+<label>Продажи за цикл<input id="gross" type="number" min="0" max="1000000" step="10"></label>
+<label>Дней охраны за месяц<input id="guard" type="number" min="0" max="30" value="10"></label>
+<label>Дом и досуг за месяц<input id="house" type="number" min="0" step="0.01"></label>
+<label>На замену в месяц<input id="saving" type="number" min="0"></label>
+</div>
+<p class="note" id="contract"></p><details><summary>Из чего сложилась исходная смета</summary><div id="parts"></div></details>
+<p><label>Следующая покупка<select id="buy"></select></label></p>
+<button id="reset">Вернуть исходные числа</button>
+</section>
+<section class="pad" aria-live="polite">
+<div class="cap">После домашних трат за 30 дней</div>
+<big id="cash"></big><div id="left"></div>
+<p id="time"></p><details><summary>Что делать, если оружие сломалось сегодня</summary><p>До нового похода нужно взять запасное оружие у группы, отдать старое в ремонт или купить простое за 10–20. Условия выдачи и возмещения обсуждаются с капитаном. Если выхода нет, рейс откладывается. Цена улучшения в списке не означает, что герой всё это время ходит без оружия.</p></details>
+<h3>Заработок с учётом питания</h3>
+<div id="bars"></div>
+<p class="note" id="explain"></p>
+<p id="risk"></p>
+</section></div>
+<p class="note">Продажи заданы для проверки. Из них удерживаются 20% и 10%, вычитаются общие расходы, остаток делится поровну с одной долей в котёл. Убыток покрывает котёл. Месячное среднее не учитывает очередность выплат, ранение и личный долг. Срок покупки предполагает, что весь остаток до отчисления на замену направлен на одну цель. Расчёт с нуля, без продажи прежней вещи.</p>
+<h2>Прейскурант</h2>
+<p>Выбранные цены и границы из источников. Для позиций с пометкой «Проба» местный тариф ещё предстоит установить. Там, где приведена другая эпоха или местность, это ориентир для Устья.</p>
+<nav id="filters" aria-label="Разделы цен"></nav>
+<div class="table"><table><thead><tr><th>Товар или услуга</th><th>Мера</th><th>Для счёта</th><th>Ориентир</th><th>Основание и оговорки</th></tr></thead><tbody id="catalog"></tbody></table></div>
+<footer>Устье · Опытная шкала цен. Таблицу и расчёт можно открыть без интернета. Ссылки на свидетельства ведут в лор проекта.</footer>
+</main>
+<script>
+const {data,price,rows,sources,reference,groups}={"data":[{"name":"Новичок","gross":720,"owned":"Простое копьё. Защиту и походный набор выдаёт капитан.","goal":"coat","field":20,"period":30,"shares":5,"cost":190,"basket":60,"reserve":3,"items":[20,25,0,0,10,5]},{"name":"Бывалый","gross":2200,"owned":"Простое оружие, стёганка и набор. Добрый меч — улучшение.","goal":"sword","field":20,"period":30,"shares":6,"cost":320,"basket":107,"reserve":10,"items":[20,0,10,50,15,12]},{"name":"Капитан","gross":2200,"owned":"Добрый меч, стёганка и набор. Деньги котла ему не принадлежат.","goal":"mail","field":20,"period":30,"shares":6,"cost":320,"basket":136,"reserve":20,"items":[20,0,20,60,20,16]},{"name":"Глубинный поход","gross":3600,"owned":"Добрый меч, кольчуга и набор. Доля выплачивается после возвращения.","goal":"enchanted","field":30,"period":41,"shares":6,"cost":1200,"basket":103.09756097560975,"reserve":10,"items":[16.097561,0,10,50,15,12]}],"price":{"year":1000,"day":3.5,"master":10,"guard":20,"bread":1,"rye":6,"eggs":0.5,"bird":1,"greens":0.25,"pie":0.5,"meal":2,"child":1,"bed":2.5,"room":20,"week":20,"cross":1,"post":1,"beer":1,"brew":2,"evening":2,"fun":2,"plain":15,"axe":10,"sword":240,"coat":160,"mail":1200,"plate":1500,"kit":40,"fix":3,"lightMail":6400,"lightPlate":12800,"charm":180,"enchanted":960,"mage":240,"small":60,"nut":240,"fist":1000,"ore":220,"metal":1100,"owner":20,"guild":10,"heal":20,"hurt":100,"death":200,"kin":10},"rows":[["year",0,"Подёнщик","год",1000,1000,1000,"money","Около 50 серебряных за год. Включает перерывы в найме."],["day",0,"Подёнщик","рабочий день",3.5,3,4,"wages","Умножать на оплаченные дни."],["master",0,"Мастер","рабочий день",10,10,10,"wages","Местный ориентир."],["guard",0,"Бывалый при обозе","день найма",20,20,20,"wages","Плюс харч. На обоз до четырёх мест."],["bread",1,"Каравай","штука",1,1,1,"food","Добрый год. В недород на торгу 2, на посаде 3."],["rye",1,"Рожь","пуд",6,5,8,"food","Не смешивать пуд и мешок."],["eggs",1,"Яйца","пяток",0.5,0.5,0.5,"food",""],["bird",1,"Курица","штука",1,1,1,"food",""],["greens",1,"Зелень","пучок",0.25,0,0.25,"food","Иногда в придачу."],["pie",1,"Пирог","штука",0.5,0.5,0.5,"food","Два за медяк."],["meal",1,"Еда взрослого","сутки",2,null,null,null,"Смета. Половина каравая, пирог, половина пятка яиц, зелень и половина курицы в среднем. Походная заготовка может стоить дороже."],["child",1,"Еда ребёнка","сутки",1,null,null,null,"Половина расхода взрослого для проверки."],["bed",2,"Общая комната","ночь на человека",2.5,2,3,"inn","За 30 ночей 60–90."],["room",2,"Отдельный покой","ночь",20,20,20,"inn","Краткая остановка."],["week",2,"Комната с печью","неделя",20,20,20,"home","Частный уговор. В пересчёте на 30 дней около 86."],["cross",2,"Перевоз","пеший",1,1,1,"inn","На мосту в Ваделе пешему бесплатно."],["post",2,"Письмо с обозом","письмо",1,1,1,"inn","Без пересылаемой суммы."],["beer",3,"Пиво","кружка",1,1,1,"food",""],["brew",3,"Брага","порция",2,2,2,"food",""],["evening",3,"Пиво и два пирога","вечер",2,2,2,"food","Сумма цен. Если заменяет ужин, вычесть его из рациона."],["fun",3,"Игра, музыка, угощение","вечер",2,null,null,null,"Пробный предел трат, не установленная цена входа."],["plain",4,"Простой меч или копьё","штука",15,10,20,"arms","Рабочее оружие с первого выхода."],["axe",4,"Топор","штука",10,10,10,"tools","Около половины монеты."],["sword",4,"Добрый меч","штука",240,200,300,"arms","Цена улучшения до вычета выручки за старый клинок."],["coat",4,"Стёганка с пластинами","штука",160,140,180,"arms","В том же диапазоне бригантина."],["mail",4,"Обычная кольчуга","штука",1200,1000,1600,"arms",""],["plate",4,"Латы","комплект",1500,1200,1800,"arms","Лучшие дороже."],["kit",4,"Щит, сумка, фляга, ремни и свет","набор",40,null,null,null,"Проверочная оценка. Пока нет отдельных расценок."],["fix",4,"Мелкий ремонт","короткий выход группы",3,null,null,null,"Из сметы четырёх новичков. Ремонт и покупка взамен — разные решения."],["lightMail",5,"Кольчуга из светлого железа","штука",6400,4500,10000,"light","Расчёт для 65-го года прилива. В середине прилива 3000–5000."],["lightPlate",5,"Латы из светлого железа","комплект",12800,9000,20000,"light","Расчёт для 65-го года. В середине прилива 6000–10000."],["charm",5,"Малая защитная вещь","заказ",180,null,null,null,"Проба у весов. Заготовка 20, два камня по 60, работа 40. Действие, труд мага и рецепт не установлены."],["enchanted",5,"Клинок с особым свойством","заказ",960,null,null,null,"Проба. Клинок 240, два камня по 240 и работа мага 240 уже включены."],["mage",5,"Работа мага над клинком","заказ",240,null,null,null,"Пробная плата. Не переносить автоматически ставки обозных магов."],["small",6,"Кристалл с ноготь","полный камень",60,60,80,"crystal","У двора. Не цена отдельного осколка."],["nut",6,"Кристалл с орех","полный камень",240,200,300,"crystal","В опыте 04 партия по 220 за штуку тоже внутри вилки."],["fist",6,"Кристалл с кулак","полный камень",1000,800,1200,"crystal","У весовщика, до удержаний."],["ore",6,"Руда светлого железа","пуд",220,150,320,"light","Масштаб 65-го года, приблизительно для ранних 3260-х."],["metal",6,"Светлое железо","пуд",1100,750,1600,"light","Обработанный металл. Выход из руды неизвестен."],["owner",7,"Пошлина владельцу","% добычи",20,20,20,"toll","Ржавец. В расчёте обе доли с валовой продажи."],["guild",7,"Гильдейский двор","% добычи",10,10,10,"toll","Договор Устья открыт."],["heal",7,"Помощь на лекаря","событие",20,20,20,"doctor","Сумма помощи, не цена лечения."],["hurt",7,"Выплата за увечье","событие",100,100,100,"loss","По одному договору артели."],["death",7,"Выплата вдове","событие",200,200,200,"loss","Тот же договор."],["kin",7,"Передача роду","% по уговору",10,10,10,"widow","Пример проводников. Другой обычай, не прибавлять к пошлине по умолчанию."]],"sources":{"food":["temy/ceny.md#L13-L15","Вадела и дорога"],"inn":["temy/dengi.md#L91","Постоялый двор"],"home":["temy/ceny.md#L75","Договор в Ваделе"],"arms":["temy/ceny.md#L38-L39","Оружие нынешнего прилива"],"tools":["temy/ceny.md#L27-L35","Железо и инструменты"],"wages":["temy/ceny.md#L44-L46","Подёнщик, мастер, охрана"],"money":["kanon/10-dengi.md#L67-L71","Мера цен"],"light":["kanon/10-dengi.md#L78-L79","Светлое железо"],"crystal":["temy/ceny.md#L89-L91","Роспись у весовщика"],"toll":["temy/ceny.md#L55-L57","Примеры сборов"],"loss":["teksty/77.md#L53","Уговор артели"],"doctor":["teksty/77.md#L97","Разовая помощь"],"widow":["kraya/rzhavec.md#L94","Обычай проводников"]},"reference":"https://github.com/MitallMar/seneschal/blob/f17dcf7ff0b7dda8fea7ef571aec3dbaf693b67f/","groups":["Заработок","Еда","Жильё и дорога","Досуг","Оружие и защита","Магия и глубина","Товар у весов","Обязательства"]};
+function compare(stage, gross, days, basket, reserve, crew, p){
+ const {field,period,cost,shares}=crew;
+ const after=gross*(1-(p.owner+p.guild)/100)-cost;
+ const cash=Math.max(0,after)/shares*30/period;
+ const meals=field*30/period*p.meal, total=cash+meals;
+ const wage=p.year/12, escort=days*(p.guard+p.meal);
+ const free=cash-basket, gear=Math.min(reserve,Math.max(0,free));
+ const threshold=t=>(Math.max(0,t-meals)*shares*period/30+cost)/(1-(p.owner+p.guild)/100);
+ return {cash,meals,total,wage,escort,free,gear,after:free-gear,ratio:total/wage,
+  laborCash:wage-basket-meals-(stage===0?field*30/period*p.bed:0),
+  guardDays:total/(p.guard+p.meal),goalGross:threshold(escort),
+  pot:after<0?after:after/shares,needed:threshold(basket+reserve+meals)};
+}
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const line=(key,val)=>'<div class="line"><span>'+key+'</span><b>'+val+'</b></div>';
+const val=id=>Math.max(0,Number($(id).value)||0);
+let stage=1;
+function render(){
+ const p=data[stage],g=val('gross'),days=Math.min(30,val('guard')),m=compare(stage,g,days,val('house'),val('saving'),p,price);
+ $('cash').textContent=fmt(m.free)+' мед.';$('cash').className=m.free<0?'bad':'';
+ $('left').innerHTML=line('Доля деньгами за 30 дней',fmt(m.cash))+line('Отложено по вашему плану',fmt(m.gear))+line('Свободно после отчисления',fmt(m.after));
+ const target=price[$('buy').value];
+ $('time').textContent=m.free>0?'Если копить все '+fmt(m.free)+' на покупку за '+fmt(target)+', понадобится '+Math.ceil(target/m.free*30/ p.period)+' × '+p.period+' дн.':'При таком остатке накопить на покупку не выйдет.';
+ const wages=[['Искатель',m.total],['Подёнщик',m.wage],['Охрана обоза',m.escort]];
+ const max=Math.max(...wages.map(x=>x[1]));
+ $('bars').innerHTML=wages.map(([k,x])=>line(k,fmt(x))+'<div class="meter"><i style="width:'+100*x/max+'%"></i></div>').join('');
+ $('explain').textContent='К доле добавлено '+fmt(m.meals)+' за оплаченные пайки. У охраны тоже есть харч. Подёнщик получает около 1 000 в год. По заработку походы равны '+fmt(m.guardDays)+' дням охраны за месяц. Работа в обозе бывает не всегда.';
+ $('risk').textContent='Чтобы покрыть свой план расходов и отложить заданную сумму, группе нужно продать на '+fmt(m.needed)+' за цикл. Для равенства с охраной по заработку — на '+fmt(m.goalGross)+'. '+(m.pot<0?'Убыток котла за цикл '+fmt(-m.pot)+'.':'');
+}
+function pick(i){
+ stage=i;const p=data[i];
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('title').textContent=p.name;$('cycle').textContent=p.period+' суток • '+p.field+' в походе';
+ $('owned').textContent=p.owned;$('gross').value=p.gross;$('guard').value=10;
+ $('house').value=p.basket.toFixed(2);$('saving').value=p.reserve;$('buy').value=p.goal;
+ $('contract').textContent='Общие затраты '+p.cost+' за цикл. Долей с котлом '+p.shares+'. Удержания 30%.';
+ $('parts').innerHTML=['Еда дома','Постой','Содержание двора','Семья за вычетом её дохода','Переводы','Выпивка и досуг'].map((k,j)=>line(k,fmt(p.items[j]))).join('');
+ render();
+}
+function catalog(i){
+ [...$('filters').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i+1));
+ $('catalog').innerHTML=rows.filter(r=>i<0||r[1]===i).map(([id,group,title,unit,x,lo,hi,s,note])=>{
+ const source=s?'<a target="_blank" rel="noopener" href="'+reference+sources[s][0]+'">'+sources[s][1]+'</a>':'<strong>Проба</strong>';
+ return '<tr><td>'+title+'</td><td>'+unit+'</td><td><b>'+fmt(x)+'</b></td><td>'+(s?fmt(lo)+(lo!==hi?'–'+fmt(hi):''):'—')+'</td><td>'+source+'<br>'+note+'</td></tr>';
+ }).join('');
+}
+function buttons(id,names,cb){names.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>cb(i);$(id).append(b)})}
+for(const [id,g,name,,x] of rows.filter(r=>r[1]===4||r[1]===5))$('buy').add(new Option(name+' · '+fmt(x),id));
+buttons('tabs',data.map(p=>p.name),pick);
+buttons('filters',['Всё',...groups],i=>catalog(i-1));
+for(const id of ['gross','guard','house','saving','buy'])$(id).oninput=render;
+$('reset').onclick=()=>pick(stage);pick(1);catalog(-1);
+</script></html>

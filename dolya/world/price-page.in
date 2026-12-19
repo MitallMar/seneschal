@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Устье · Цена промысла</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242f2b;background:#f6f2e7;font:16px/1.5 "Segoe UI",sans-serif}main,header div{width:min(1110px,93%);margin:auto}header{background:#173e35;color:#fff9e6;border-top:6px solid #c09b57;padding:28px 0 30px}
+h1,h2,h3,big{font:normal 2.2rem/1.1 Georgia,serif;margin:12px 0}h1{font-size:clamp(2rem,5vw,3.55rem)}h2{font-size:1.9rem;margin-top:1.35em}h3{font-size:1.35rem}header span,.cap{font-size:.8rem;letter-spacing:2px;text-transform:uppercase;font-weight:650}header span{color:#ebc987}header p{margin:0;max-width:740px}a{color:#175747;text-underline-offset:3px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:24px 0 16px}button,input,select{font:inherit;border:1px solid #b8b6a5;padding:8px 12px;border-radius:4px;color:inherit;background:#fffdf6}button{cursor:pointer}button[aria-pressed=true]{background:#215344;color:white;border-color:#215344}button:hover{border-color:#215344}input,select{min-width:0;width:100%;margin-top:5px;font-weight:600}label{font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1.24fr;gap:22px}.pad{padding:21px 24px;border:1px solid #d6cebb;border-radius:8px;background:#fffcf4}.box{display:grid;grid-template-columns:1fr 1fr;gap:12px}.note,small,summary{font-size:.9rem;color:#59635c}summary{cursor:pointer}.line{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums;padding:6px 0;border-bottom:1px solid #ddd6c5}.line b{white-space:nowrap}strong,.cap{color:#805021}big{display:block;color:#175747;font-size:2.55rem}.bad{color:#903623}p{margin:10px 0}.meter{background:#eee9dc;height:7px;margin:3px 0 10px}.meter i{display:block;background:#347563;height:100%}.meter:nth-of-type(4) i{background:#bb813d}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;background:#fffdf7}th,td{padding:11px 12px;border-bottom:1px solid #ded8c9;vertical-align:top}th{background:#e8e4d7;font-size:.86rem}td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child{width:24%}td:last-child{font-size:.88rem}footer{margin:28px 0;padding:16px 0;border-top:1px solid #c7bfa9}#filters{margin-top:12px}#filters button{font-size:.86rem;padding:6px 9px}.note{margin-bottom:14px}
+@media(max-width:770px){.two{grid-template-columns:1fr}.pad{padding:16px}th,td{padding:8px}table{min-width:620px}.box{gap:9px}body{font-size:15px}}
+</style>
+<header><div><span>Доля искателя　 /　 Устье　 /　 3260–3262</span><h1>Цена промысла</h1><p>Сколько даёт поход, сколько стоит дом и когда хватит денег на следующую вещь. Суммы в медяках. Серебряная монета равна 20 медякам.</p></div></header>
+<main>
+<nav id="tabs" aria-label="Этап карьеры"></nav>
+<div class="two">
+<section class="pad">
+<div class="cap" id="cycle"></div><h3 id="title"></h3><p id="owned"></p>
+<div class="box">
+<label>Продажи за цикл<input id="gross" type="number" min="0" max="1000000" step="10"></label>
+<label>Дней охраны за месяц<input id="guard" type="number" min="0" max="30" value="10"></label>
+<label>Дом и досуг за месяц<input id="house" type="number" min="0" step="0.01"></label>
+<label>На замену в месяц<input id="saving" type="number" min="0"></label>
+</div>
+<p class="note" id="contract"></p><details><summary>Из чего сложилась исходная смета</summary><div id="parts"></div></details>
+<p><label>Следующая покупка<select id="buy"></select></label></p>
+<button id="reset">Вернуть исходные числа</button>
+</section>
+<section class="pad" aria-live="polite">
+<div class="cap">После домашних трат за 30 дней</div>
+<big id="cash"></big><div id="left"></div>
+<p id="time"></p><details><summary>Что делать, если оружие сломалось сегодня</summary><p>До нового похода нужно взять запасное оружие у группы, отдать старое в ремонт или купить простое за 10–20. Условия выдачи и возмещения обсуждаются с капитаном. Если выхода нет, рейс откладывается. Цена улучшения в списке не означает, что герой всё это время ходит без оружия.</p></details>
+<h3>Заработок с учётом питания</h3>
+<div id="bars"></div>
+<p class="note" id="explain"></p>
+<p id="risk"></p>
+</section></div>
+<p class="note">Продажи заданы для проверки. Из них удерживаются 20% и 10%, вычитаются общие расходы, остаток делится поровну с одной долей в котёл. Убыток покрывает котёл. Месячное среднее не учитывает очередность выплат, ранение и личный долг. Срок покупки предполагает, что весь остаток до отчисления на замену направлен на одну цель. Расчёт с нуля, без продажи прежней вещи.</p>
+<h2>Прейскурант</h2>
+<p>Выбранные цены и границы из источников. Для позиций с пометкой «Проба» местный тариф ещё предстоит установить. Там, где приведена другая эпоха или местность, это ориентир для Устья.</p>
+<nav id="filters" aria-label="Разделы цен"></nav>
+<div class="table"><table><thead><tr><th>Товар или услуга</th><th>Мера</th><th>Для счёта</th><th>Ориентир</th><th>Основание и оговорки</th></tr></thead><tbody id="catalog"></tbody></table></div>
+<footer>Устье · Опытная шкала цен. Таблицу и расчёт можно открыть без интернета. Ссылки на свидетельства ведут в лор проекта.</footer>
+</main>
+<script>
+/*DATA*/
+const $=id=>document.getElementById(id);
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const line=(key,val)=>'<div class="line"><span>'+key+'</span><b>'+val+'</b></div>';
+const val=id=>Math.max(0,Number($(id).value)||0);
+let stage=1;
+function render(){
+ const p=data[stage],g=val('gross'),days=Math.min(30,val('guard')),m=compare(stage,g,days,val('house'),val('saving'),p,price);
+ $('cash').textContent=fmt(m.free)+' мед.';$('cash').className=m.free<0?'bad':'';
+ $('left').innerHTML=line('Доля деньгами за 30 дней',fmt(m.cash))+line('Отложено по вашему плану',fmt(m.gear))+line('Свободно после отчисления',fmt(m.after));
+ const target=price[$('buy').value];
+ $('time').textContent=m.free>0?'Если копить все '+fmt(m.free)+' на покупку за '+fmt(target)+', понадобится '+Math.ceil(target/m.free*30/ p.period)+' × '+p.period+' дн.':'При таком остатке накопить на покупку не выйдет.';
+ const wages=[['Искатель',m.total],['Подёнщик',m.wage],['Охрана обоза',m.escort]];
+ const max=Math.max(...wages.map(x=>x[1]));
+ $('bars').innerHTML=wages.map(([k,x])=>line(k,fmt(x))+'<div class="meter"><i style="width:'+100*x/max+'%"></i></div>').join('');
+ $('explain').textContent='К доле добавлено '+fmt(m.meals)+' за оплаченные пайки. У охраны тоже есть харч. Подёнщик получает около 1 000 в год. По заработку походы равны '+fmt(m.guardDays)+' дням охраны за месяц. Работа в обозе бывает не всегда.';
+ $('risk').textContent='Чтобы покрыть свой план расходов и отложить заданную сумму, группе нужно продать на '+fmt(m.needed)+' за цикл. Для равенства с охраной по заработку — на '+fmt(m.goalGross)+'. '+(m.pot<0?'Убыток котла за цикл '+fmt(-m.pot)+'.':'');
+}
+function pick(i){
+ stage=i;const p=data[i];
+ [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('title').textContent=p.name;$('cycle').textContent=p.period+' суток • '+p.field+' в походе';
+ $('owned').textContent=p.owned;$('gross').value=p.gross;$('guard').value=10;
+ $('house').value=p.basket.toFixed(2);$('saving').value=p.reserve;$('buy').value=p.goal;
+ $('contract').textContent='Общие затраты '+p.cost+' за цикл. Долей с котлом '+p.shares+'. Удержания 30%.';
+ $('parts').innerHTML=['Еда дома','Постой','Содержание двора','Семья за вычетом её дохода','Переводы','Выпивка и досуг'].map((k,j)=>line(k,fmt(p.items[j]))).join('');
+ render();
+}
+function catalog(i){
+ [...$('filters').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i+1));
+ $('catalog').innerHTML=rows.filter(r=>i<0||r[1]===i).map(([id,group,title,unit,x,lo,hi,s,note])=>{
+ const source=s?'<a target="_blank" rel="noopener" href="'+reference+sources[s][0]+'">'+sources[s][1]+'</a>':'<strong>Проба</strong>';
+ return '<tr><td>'+title+'</td><td>'+unit+'</td><td><b>'+fmt(x)+'</b></td><td>'+(s?fmt(lo)+(lo!==hi?'–'+fmt(hi):''):'—')+'</td><td>'+source+'<br>'+note+'</td></tr>';
+ }).join('');
+}
+function buttons(id,names,cb){names.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>cb(i);$(id).append(b)})}
+for(const [id,g,name,,x] of rows.filter(r=>r[1]===4||r[1]===5))$('buy').add(new Option(name+' · '+fmt(x),id));
+buttons('tabs',data.map(p=>p.name),pick);
+buttons('filters',['Всё',...groups],i=>catalog(i-1));
+for(const id of ['gross','guard','house','saving','buy'])$(id).oninput=render;
+$('reset').onclick=()=>pick(stage);pick(1);catalog(-1);
+</script></html>
