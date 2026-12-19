@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Примерочная · Две зарубки</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--c:#eee4ca;--amber:#c9a46c;--thin:#665338;--green:#99bead;--shade:#b5af9c}
+body{margin:0;color:var(--c);background:#101516;font:16px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1720px,96%);margin:18px auto 28px}
+h1,h2,.gold{font:normal clamp(27px,2.4vw,39px)/1.2 Georgia,serif;margin:3px 0}
+h2{font-size:30px}
+header{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--thin);padding:4px 0 17px}
+.tag{color:var(--amber);font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+a,button{font:inherit;text-decoration:none;background:#191e1e;color:inherit;padding:9px 16px;border:1px solid #62533d;cursor:pointer}
+a:hover,button:hover{background:#292c25;color:#fff4d5}
+button[aria-pressed=true]{color:#ffeac0;border-color:var(--amber);background:#382f21;box-shadow:inset 0 -2px 0 var(--amber)}
+header .tag:last-child{margin-left:auto}
+.layout{display:grid;grid-template-columns:212px minmax(0,1fr) 278px;gap:20px;margin-top:18px}
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{text-align:left;display:flex;align-items:center;gap:9px;padding:4px;line-height:1.15}
+nav img{width:53px;height:58px;object-fit:cover}
+nav span{display:grid;font:19px Georgia;gap:2px}
+nav small{font:14px 'Segoe UI';color:var(--shade)}
+.photo{display:flex;flex-flow:column;min-width:0}
+#frame{display:block;width:100%;height:clamp(420px,calc(100vh - 252px),915px);object-fit:contain;background:#232929;border:1px solid #4d504a}
+.views{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.views button{padding:8px 10px;flex:auto;font-size:15px}
+aside{padding:10px 0}
+dl{margin:22px 0 18px;font-size:15px;color:var(--shade)}
+dl div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #38403d;padding:8px 0;gap:8px}
+dd{color:var(--c);margin:0;text-align:right}
+p{color:var(--shade);font-size:15px}
+.actions{display:grid;gap:8px}
+.actions a:first-child{background:#c9aa75;color:#1a190e;font-weight:600}
+.actions a{text-align:center}
+.pale{font:italic 17px/1.45 Georgia;color:var(--green)}
+@media(max-width:1090px){.layout{grid-template-columns:165px 1fr}.layout aside{grid-column:1/-1}.actions{grid-template-columns:repeat(3,1fr)}aside dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}nav img{width:38px;height:50px}nav span{font-size:17px}#frame{height:auto;aspect-ratio:1440/1100}}
+@media(max-width:710px){.layout{display:flex;flex-flow:column;gap:10px}nav{display:grid;grid-template-columns:repeat(2,1fr)}nav span{font-size:16px}header{gap:9px}header svg{width:45px}header .tag:last-child{display:none}.tag{font-size:11px}aside dl,.actions{grid-template-columns:1fr}#frame{min-height:0}button{min-height:42px}.views button{font-size:14px;padding:8px}}
+.more{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:25px 0 15px;border-top:1px solid var(--thin);padding-top:19px}
+.more h2{flex:auto;font-size:26px;margin:0}.more a{font-size:15px}
+.row{width:100%;display:block}
+@media(max-width:710px){.more h2{width:100%;margin-bottom:5px}}
+</style></head>
+<body><main>
+<header><svg width="63" height="63" viewBox="0 0 66 66"><circle cx="33" cy="33" r="30" fill="#171c1b" stroke="#d7b97e" stroke-width="2"/><circle cx="33" cy="33" r="25" fill="none" stroke="#7d6646"/><path d="M12 43l4-9 22-23-4 9-17 20ZM25 54l3-9 24-25-3 9-19 21Z" fill="#eadfc3"/></svg><div><div class="tag">Две зарубки · Tripo 03</div><h1>Примерочная</h1></div><div class="tag">Smart Mesh P2</div></header>
+<div class="layout"><nav id="roster" aria-label="Базовые фигуры"></nav>
+<section class="photo"><img id="frame" alt="Вид фигуры" src=""><div class="views" id="views"></div></section>
+<aside aria-live="polite" id="facts"></aside></div>
+<section class="more"><h2>Примерка в рост</h2><a href="Bodies_P2.blend" download>Сцена Blender</a><a href="Frames/row_front.png" target="_blank">Весь ряд</a><a href="Frames/row_back.png" target="_blank">Со спины</a><a href="Comparison/Сетка.html">HD и P2 без текстур</a><a href="Bodies_P2_FBX.zip" download>Все FBX</a><a href="Bodies_P2_GLB.zip" download>Все GLB</a></section>
+<a href="Frames/row_front.png" target="_blank" style="border:0;background:transparent;display:block;padding:0"><img class="row" src="Frames/row_front.png" alt="Восемь фигур в условном масштабе предыдущего этюда"></a>
+<p>Слева направо — люди, сайвэ, орки и туллы. В каждой паре сначала мужская фигура, затем женская. На этом снимке применены пробные ростовые мерки «Примерки 02». В файлах остался исходный масштаб Tripo.</p>
+</main>
+<script>
+const data=@@DATA@@
+const viewNames={soft:'Общий вид',front:'Спереди',back:'Со спины',side:'Профиль',detail:'Лицо',pair:'Студийный свет',portrait:'Блики',clay:'Форма лица',hand_a:'Кисть 1',hand_b:'Кисть 2'}
+const get=id=>document.getElementById(id)
+let current=0,mode='soft'
+function row(a,b){return '<div><dt>'+a+'</dt><dd>'+(typeof b==='number'?b.toLocaleString('ru-RU'):b)+'</dd></div>'}
+function render(){
+ const p=data[current],stem=p.stem,img='Frames/'+stem+'_'+mode+'.png'
+ get('frame').src=img
+ get('frame').alt=p.race+' · '+p.label+' · '+viewNames[mode]
+ get('facts').innerHTML='<div class="tag">'+p.race+'</div><h2>'+p.label+' база</h2><p class="pale">Четыре исходных вида · A-поза</p><dl>'+
+ row('Четырёхугольники',p.quads)+row('Всего граней FBX',p.faces)+row('Треугольники GLB',p.triangles)+row('Карты',p.maps)+row('Граничные рёбра',p.open_edges)+row('Рёбра с 3+ гранями',p.multi_edges)+'</dl>'+
+ '<div class="actions"><a href="Models/'+stem+'.fbx" download>Исходник FBX</a><a href="GLB/'+stem+'.glb" download>Модель GLB</a><a href="'+img+'" target="_blank">Кадр целиком</a></div>'+
+ '<p>Высота каждой фигуры приведена к размеру кадра. Масштаб для примерки предстоит задать отдельно.</p><p>Экспорт без скелета. В местах стыков нужна проверка сетки.</p>'
+ document.querySelectorAll('[data-idx]').forEach((b,i)=>b.setAttribute('aria-pressed',i===current))
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===mode))
+}
+get('roster').innerHTML=data.map((p,i)=>'<button data-idx="'+i+'"><img alt="" src="Frames/'+p.stem+'_detail.png"><span>'+p.race+'<small>'+p.label+'</small></span></button>').join('')
+get('views').innerHTML=Object.entries(viewNames).map(([v,n])=>'<button data-view="'+v+'">'+n+'</button>').join('')
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.view)mode=b.dataset.view;else current=Number(b.dataset.idx);render()})
+document.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();current=(current+data.length+(e.key==='ArrowDown'?1:-1))%data.length;render()}})
+render()
+</script></body></html>

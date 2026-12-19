@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Человек · Сравнение сеток Tripo</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:95%;max-width:1840px;background:#111718;color:#f0e2c6;font:17px/1.48 'Segoe UI',sans-serif}header{margin:40px 0 15px;border-bottom:1px solid #857043}h1,h2{font:normal clamp(27px,3vw,45px) Georgia,serif;margin:10px 0 18px}h2{font-size:clamp(23px,2vw,34px);margin:14px 0 4px}small{color:#d8b578;letter-spacing:3px}p{color:#c3b9a2}section{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}img{width:100%;height:auto;display:block}figure{margin:0}figcaption{margin-bottom:20px}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{display:inline-block;background:#232923;padding:9px 18px;border:1px solid #766045;color:inherit;text-decoration:none;font:inherit;cursor:pointer}button[aria-pressed=true]{color:#241b0e;background:#d9b677}footer{margin:24px 0;border-top:1px solid #746347}@media(max-width:820px){section{grid-template-columns:1fr}}
+</style></head>
+<body><header><small>ДВЕ ЗАРУБКИ · ЧЕЛОВЕК</small><h1>Как выглядит сама сетка</h1></header>
+<nav><button data-tag="face">Лицо</button><button data-tag="front">В рост</button><button data-tag="back">Спина</button><button data-tag="hands">Кисть</button></nav>
+<p>Одни и те же четыре рисунка. Одинаковая камера Blender, серый материал, без текстур.</p>
+<section>
+<figure><img alt="Плотная модель"><figcaption><h2>HD H3.5</h2>4 999 216 треугольников</figcaption></figure>
+<figure><img alt="Упрощённая модель"><figcaption><h2>HD → Smart Low Poly P2</h2>10 674 четырёхугольника · 23 099 треугольников</figcaption></figure>
+<figure><img alt="Новая модель"><figcaption><h2>Прямой Smart Mesh P2</h2>23 915 четырёхугольников · 52 091 треугольник</figcaption></figure>
+</section>
+<footer><p>На новом образце заметнее веки и край губ. Упрощение исходной HD-сетки оставило небольшие разрывы у рта и подбородка. У вариантов разное число граней и разная форма. Сравнение относится к этим трём результатам.</p><a href="../Фигуры.html">Все фигуры</a></footer>
+<script>
+const prefixes=["human_m_hd","human_m_low","human_m_p2"]
+function show(k){
+ document.querySelectorAll('img').forEach((el,i)=>el.src=prefixes[i]+'_'+k+'.png')
+ document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.tag===k))
+}
+document.querySelectorAll('button').forEach(el=>el.onclick=()=>show(el.dataset.tag))
+show('face')
+</script></body></html>

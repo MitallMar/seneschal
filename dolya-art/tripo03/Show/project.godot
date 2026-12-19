@@ -1,0 +1,12 @@
+config_version=5
+[application]
+config/name="Две зарубки · Мастерская"
+config/features=PackedStringArray("4.8","Forward Plus")
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+[editor]
+run/main_run_args="--audio-driver Dummy"
+[rendering]
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
