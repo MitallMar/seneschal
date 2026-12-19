@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Другие экспедиции</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--p:#152625;--bg:#0e1b1b;--edge:#304342;--gold:#eec685;--ink:#f2eee2;--muted:#a4b9b3;--sea:#79d4ba}
+body{margin:0 auto;padding:24px 3%;max-width:1600px;font:15px/1.45 'Segoe UI',sans-serif;color:var(--ink);background:radial-gradient(ellipse at 30% 0,#1b3332,transparent 58%),var(--bg)}
+h1,h2,h3,p{margin:0}h1,h2{font:normal 34px/1.15 Georgia,serif}h2{font-size:25px}h3{font-size:16px}
+small,.small{font-size:13px;color:var(--muted)}b{font-weight:600}em{color:var(--sea);font-style:normal}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:650;color:var(--gold)}
+header,.line,.controls,.modes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{margin-bottom:20px}
+button,input,select{font:inherit;font-size:14px;color:inherit;background:#1a302f;border:1px solid #405654;border-radius:6px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold);background:#294441}button:disabled{opacity:.42;cursor:default}
+.primary{background:var(--gold);color:#182322;font-weight:650;border-color:transparent}.primary:hover{background:#ffdfaa}
+input{width:84px}input[type=range]{width:100%;accent-color:var(--gold);padding:0;margin:6px 0}
+.controls{padding:12px 0;border-top:1px solid var(--edge)}#clock{font-variant-numeric:tabular-nums;font-size:19px;color:var(--gold);min-width:156px}
+#note{min-height:26px;font-size:14px;color:var(--sea);margin-bottom:8px}
+.grid{display:grid;grid-template-columns: minmax(230px, .82fr) minmax(380px,1.65fr) minmax(265px,1fr);gap:15px;align-items:start}
+section{background:var(--p);border:1px solid var(--edge);border-radius:11px;overflow:hidden}
+.pad{padding:16px 18px}.rule{border-top:1px solid var(--edge)}
+.row{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--edge);background:none;border-radius:0;padding:9px 16px}
+.row.active{background:#29423d;border-left:3px solid var(--gold);padding-left:13px}
+.row .line{flex-wrap:nowrap}.row b{font-size:15px}.row small{font-size:12px}
+.row .bar{margin-top:5px;height:2px;background:#354d49}.bar i{display:block;height:100%;background:var(--sea)}
+.pill{color:var(--gold);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.num{display:block;font:22px Georgia;color:var(--gold)}
+#stage svg{display:block;width:100%;background:#10201f}
+.member{padding:7px 0;border-bottom:1px solid var(--edge);display:grid;grid-template-columns:1fr 1.15fr 1.05fr;gap:6px;font-size:14px}
+.entry{display:grid;grid-template-columns:54px auto;gap:10px;border-top:1px solid var(--edge);padding:11px 15px;font-size:14px}
+.time{color:var(--muted);font:12px/1.5 Consolas,monospace}.entry strong{font-weight:550;color:var(--sea)}
+#events{max-height:740px;overflow:auto}.entry.take strong,.entry.meet strong{color:var(--gold)}.entry.hurt strong{color:#ff967d}
+#decision{background:#3a3528;color:#ffe4ae}#decision:empty{display:none}
+#decision .pad{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#sites{margin-top:16px}.sites{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.site{border-top:1px solid var(--edge);padding:8px 0}.site b{font-size:14px}.site .bar{height:5px;background:#344543;margin:6px 0}
+footer{padding:16px 0}#title{padding:0 6px}
+@media(max-width:1050px){.grid{grid-template-columns:1fr 2fr}.grid section:last-child{grid-column:1/-1}#events{max-height:340px}.sites{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){body{padding:12px}.grid{display:flex;flex-direction:column}.grid section{width:100%}#teams{max-height:215px;overflow:auto}.sites{grid-template-columns:repeat(2,1fr)}.controls{gap:6px}button{padding:8px}h1{font-size:29px}}
+</style>
+<header><div class="controls" style="border:0;padding:0">
+<svg width="48" height="56" viewBox="0 0 48 56" fill="none" stroke="#eec685" stroke-width="1.5"><path d="M24 2L45 22 36 45 24 54 11 45 3 22Z M24 2L15 22 24 54 33 22Z M3 22H45 M11 45L15 22M36 45L33 22"/></svg>
+<div id="title"><div class="label">Устье · Доля искателя &nbsp; / &nbsp; 03</div><h1>Другие экспедиции</h1></div></div>
+<div class="modes"><select id="example" aria-label="Сценарий"><option value="live">Десять отрядов</option><option value="duel">Последняя руда</option><option value="absent">Месяц без Рады</option><option value="cover">Малый свод · с Ивой</option><option value="solo">Малый свод · без соперников</option><option value="dry">Без пополнения</option><option value="lush">Богатые жилы · 20%</option></select>
+<label class="small">Зерно <input id="seed" value="1847" type="number" min="0" max="9999999"></label>
+<button id="new">Сначала</button></div></header>
+<div class="controls"><b id="clock"></b><button id="play" class="primary">▶ Ход</button><select id="speed" aria-label="Скорость"><option value="1">1 ч/с</option><option value="6">6 ч/с</option><option value="24">Сутки/с</option></select>
+<button id="hour">+1 ч</button><button id="day">+ сутки</button><button id="week">+ неделя</button><button id="meet">До встречи</button>
+<button id="undo">↶ 1 ч</button><button id="save">Сохранить</button><button id="open">Загрузить</button>
+<select id="view" aria-label="Сведения"><option value="world">Весь мир</option><option value="own">Записи капитана</option></select>
+</div>
+<input type="range" min="0" max="1" value="0" id="rewind" aria-label="Перемотка назад">
+<div id="note" role="status"></div>
+<div class="grid">
+<section><div class="pad line"><h3>Капитаны</h3><span class="label" id="total"></span></div><div id="teams"></div></section>
+<section><div class="pad" id="focus"></div><div id="stage"></div><div id="decision"></div><div id="crew" class="pad"></div></section>
+<section><div class="pad line"><h3>Журнал</h3><select id="scope" aria-label="Фильтр событий"><option value="own">Отряд</option><option value="all">Все события</option><option value="meet">Встречи</option><option value="cave">Малый свод</option><option value="nest">Гнёзда и раны</option></select></div><div id="events"></div></section>
+</div>
+<section class="pad" id="sites"></section>
+<footer class="small">Один шаг равен часу. Ползунок отматывает историю и отсекает будущее. Перед развилкой можно сохранить один снимок в этом браузере. В режиме «Записи капитана» видны его собственные наблюдения. Дозы, виды и дороги условны. Оценка груза по прейскуранту без продажи.</footer>
+<script type="module" src="ui.mjs"></script>
+</html>
