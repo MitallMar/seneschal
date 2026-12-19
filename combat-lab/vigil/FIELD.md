@@ -10,3 +10,21 @@
 & $g --audio-driver Dummy --headless --path . --script res://tests/terrain.gd --log-file "$out/terrain.log"
 & $g --audio-driver Dummy --path . --windowed --resolution 1280x720 --script res://tests/relief.gd --log-file "$out/relief.log" -- "$out"
 ~~~
+
+## Первая проверка похода
+
+Отряд, дежурные, разведчица и десять отдельных обитателей перемещаются на той же поверхности. Камера и разметка в vigil.gd получают положение людей, подтверждённые цели и стареющие донесения. Команды, маршрут, перенос раненого, добыча и возвращение работают через expedition.gd. Встреча оставляет записи причин в конце похода. Все виды, сигналы, умения и числа пробные.
+
+Воспроизведение из этой папки в Godot 4.8 с заданными путями к консольному движку и каталогу результатов.
+
+~~~powershell
+& $g --audio-driver Dummy --headless --path . --import --log-file "$out/import.log"
+& $g --audio-driver Dummy --headless --path . --script res://tests/patrol.gd --log-file "$out/patrol.log"
+& $g --audio-driver Dummy --headless --path . --script res://tests/verify.gd --log-file "$out/verify.log" -- "$out"
+& $g --audio-driver Dummy --headless --path . --script res://tests/run.gd --log-file "$out/run.log" -- "$out" 3417/1/2/live 3417/1/0/live
+& $g --audio-driver Dummy --headless --path . --export-release "Windows Desktop" "$out/Ustye02B.exe" --log-file "$out/export.log"
+python -I -B -X utf8 tests/window.py "$out/Ustye02B.exe" 1600x900 guard "$out/guard"
+python -I -B -X utf8 tests/window.py "$out/Ustye02B.exe" 1280x720 six "$out/six"
+~~~
+
+В первом проходе 19.12 на зерне 3417 без приказов и людей стая прошла через Развилку, три особи впервые сблизились с жилой на 2308, 2311, 2328 с. За сутки сверено 10 204 перемещения, все на сухом полу. С людьми дозорная Лея передала доклад на 2266 с. При развороте постов — 2291 с. Шестеро с кирками заметили угрозу на 2296 с. В проверке двух скоростей и сохранений зафиксировано 2640 перемещений без выхода за пол и скачков. Стена преградила обзор и выстрел Мире и пропустила сигнал свистка. Положительный контроль на открытом участке прошёл. В первой оконной пробе из сборки fieldA группа с постами пропустила первых охотников и вернула 45 462 г, шестеро без охраны вступили в бой и вернули 37 000 г. Это исходы одного зерна до доработок. 42 проверки трёхмерного опыта и 80 исходных проверок первого этапа прошли.

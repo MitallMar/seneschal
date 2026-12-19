@@ -8,7 +8,7 @@ const STRIDE=N+1
 const BODY=.45
 const HOME=Vector2(76.25,428.75)
 const SITES=[Vector2(86.25,406.25),Vector2(133.75,341.25),Vector2(178.75,321.25)]
-const NAMES=["Сухая ниша","Развилка","Водопой"]
+const NAMES=["Сухая ниша","Развилка","У кладки"]
 const POSTS=[
 	[Vector2(93.75,381.25),Vector2(71.25,436.25),Vector2(93.75,361.25)],
 	[Vector2(123.75,328.75),Vector2(153.75,356.25),Vector2(106.25,313.75)],
