@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Две зарубки · Примерка</title>
+<style>
+*{box-sizing:border-box}body{max-width:1700px;margin:auto;padding:2vw 3vw;background:#101417;color:#f5e8ce;font:16px/1.5 "Segoe UI",sans-serif}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}a{color:#e0be86;text-underline-offset:4px}small{font:bold 12px "Segoe UI";letter-spacing:.18em;color:#d4ad67}h1{font:normal clamp(27px,3vw,48px) Georgia;margin:5px 0 15px}nav{justify-content:flex-start;border-block:1px solid #6c5940;padding:10px 0;gap:5px}button{background:none;color:inherit;font:inherit;border:1px solid transparent;padding:6px 12px;cursor:pointer}button.active,button:hover{background:#332c21;border-color:#ac8b54;color:#f5d399}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto;display:block}figcaption{padding:10px 0 8px;color:#cebc9b;font:18px Georgia}p{color:#cbc5bb;max-width:80ch}footer{margin-top:16px;border-top:1px solid #6c5940}#detail{color:#b4a58c}article{display:flex;flex-wrap:wrap;gap:10px}@media(max-width:850px){section{display:block}button{padding:6px;font-size:14px}}
+</style>
+<header><div><small>ДОЛЯ ИСКАТЕЛЯ　 /　 GODOT 4.8</small><h1>Две зарубки　·　Примерка</h1></div><a href="../Tripo01/Обзор.html">Восемь баз для Tripo →</a></header>
+<nav></nav><section></section>
+<footer><p></p><span id="detail">Щелчок по кадру откроет 1920 × 1080</span></footer>
+<article></article>
+<script>
+const pages=[
+['В рост','old_menu','menu','При одном свете и масштабе видны новые лица, коса Руты, швы пелерины и шнуровка. Это неподвижные миниатюры Blender для оценки крупного плана.'],
+['Радан','old_detail0','detail0','Под полями шлема видны глаза. Усы и борода собраны отдельными прядями. Рядом с лицом остались светлая скатка и красная шерсть.'],
+['Рута','old_detail1','detail1','Вырез капюшона открыл лицо. Правая коса ложится поверх пелерины.'],
+['Эдда','old_detail2','detail2','Выражение лица, седые пряди, ворот и рука на посохе. На таком увеличении всё ещё видна условная форма пальцев и волос.'],
+['Поклажа','old_kit','kit','Три опорные формы со спины — скатка, моток верёвки, тубус.'],
+['Тропа','old_shore','shore','Вертикальный охват 16 м, наклон 49°. Отрезок 1,75 м проецируется примерно в 78 пикселей. Облик приходится узнавать по силуэту, поклаже и цвету.'],
+['Масштаб','near','high','Разные камеры. Слева 8,65 м, справа 32 м. На дальнем плане отрезок 1,75 м по вертикали даёт около 35 пикселей.'],
+['Пелерина','fit','fit_f','Слева направо — человек, сайвэ, орк и тулл. Один крой по восьми профилям. Застёжка остаётся одного размера. Манекены показывают посадку, реальные модели из Tripo ещё не получены.'],
+['Профиль','profile','profile_f','У плеча ткань нависает над рукавом. Пересечения проверены в одной статичной позе.'],
+['Спина','rear','rear_f','Сравнение подола сзади на разном росте.'],
+['Сверху','above','above_f','Проверка воротника и плеч с верхней камеры.']]
+function show(i){const [label,a,b,t]=pages[i];let labels=i>=7?['Мужские','Женские']:i===6?['Вблизи','С высоты']:['01　·　Было','02　·　Стало'];document.querySelector('section').innerHTML=[a,b].map((n,j)=>'<figure><figcaption>'+labels[j]+'</figcaption><a href="Кадры Godot/'+n+'.png" target="_blank"><img width="1920" height="1080" alt="'+label+' · '+labels[j]+'" src="Кадры Godot/'+n+'.png"></a></figure>').join('');document.querySelector('p').textContent=t;document.querySelectorAll('button').forEach((el,k)=>{el.classList.toggle('active',i===k);el.setAttribute('aria-pressed',String(i===k))})}
+pages.forEach(([label],i)=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>show(i);document.querySelector('nav').append(b)});show(0)
+document.querySelector('article').innerHTML=[['middle','Уступ'],['side','Сбоку'],['silver','Холодный свет']].map(([n,t])=>'<a target="_blank" href="Кадры Godot/'+n+'.png">'+t+'</a>').join('　·　')
+</script></html>
