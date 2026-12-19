@@ -477,6 +477,9 @@ func _input(e):
 		if k==KEY_SHIFT:shifted=e.pressed
 		if not e.pressed or e.echo or e.ctrl_pressed or e.alt_pressed:return
 		if k==KEY_F11 and qa!="":capture();return
+		if not typing and k in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT]:
+			view.target_zoom=clampf(view.target_zoom*(.8 if k==KEY_BRACKETRIGHT else 1.25),10.,89.)
+			return
 		if not typing and k in [KEY_COMMA,KEY_PERIOD]:
 			view.orbit(-1 if k==KEY_COMMA else 1)
 			return
@@ -556,7 +559,9 @@ func probe():
 		"call":s.call,"policy":s.policy,"aiding":x.people.map(func(u):return u.aid),"arrows":x.m.arrows,"spells":x.m.spells,"skills":x.people.map(func(u):return u.skill),"casts":x.people.map(func(u):return u.action.get("due",0)),"bandages":s.kits,"dropped":x.m.dropped,"route":s.route,"precheck":s.precheck,"rotate":s.rotate,
 		"lamp":s.lamp,"sensitive":s.sensitive,"Mira":x.people[1].channel,"typing":typing,
 		"help":help,"log":log_open,"preview":preview,"camera":pair(view.centre),"target":pair(view.watch),"tilt":roundi(view.tilt),"azimuth":roundi(rad_to_deg(view.yaw)),
-		"positions":x.people.map(func(u):return pair(u.p)),"known":x.wild.packs.filter(x.known).map(func(g):return [g.id,pair(view.screen(g.p,.79))]),
+		"positions":x.people.map(func(u):return pair(u.p)),"carriers":x.people.map(func(u):return u.carrier),"wounds":x.m.wounds,"dressed":x.m.dressing,
+		"casts_from":x.people.map(func(u):return pair(view.screen(u.p,.8))),
+		"known":x.wild.packs.filter(x.known).map(func(g):return [g.id,pair(view.screen(g.p,.79))]),
 		"post_pixels":L.POSTS[s.site].map(func(p):return pair(view.screen(p))),
 		"signal_m":roundi(r.p.distance_to(x.watch.centre(x))) if not r.is_empty() else -1,
 		"fps":snappedf(frame_total/maxf(.01,wall_ms),.1),"peak_ms":roundi(worst_delta*1000),

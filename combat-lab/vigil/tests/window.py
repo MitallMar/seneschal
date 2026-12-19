@@ -38,8 +38,8 @@ def send(msg, value, data):
         raise c.WinError(c.get_last_error())
 
 def press(k):
-    code = ord(k) if len(k)==1 else {"F9":120,"F1":112,"F11":122,"F5":116,"SPACE":32,"TAB":9,"ESC":27,"ENTER":13,"PLUS":187,"MINUS":189}[k]
-    param = 1 | (user.MapVirtualKeyW(code, 0) << 16)
+    code = ord(k) if len(k)==1 else {"F9":120,"F1":112,"F11":122,"F5":116,"SPACE":32,"TAB":9,"HOME":36,"COMMA":188,"PERIOD":190,"IN":221,"OUT":219,"ESC":27,"ENTER":13,"PLUS":187,"MINUS":189}[k]
+    param = 1 | (user.MapVirtualKeyW(code, 0) << 16) | (0x01000000 if k=="HOME" else 0)
     send(0x100, code, param)
     time.sleep(.045)
     send(0x101, code, param | 0xC0000000)
@@ -320,7 +320,188 @@ def controls():
     assert read()["help"]
     snap()
 
+def advance_for(sec):
+    r=state()
+    t=r["t"]
+    press("SPACE")
+    step=until(lambda v:v["paused"] or v["t"]>=t+sec,40)
+    if not step["paused"]:press("SPACE")
+    v=state()
+    settle()
+    return v
+
+
+def alarm():
+    click(1075,36)
+    assert read()["rate"]==4
+    r=play()
+    settle()
+    assert r["stop"]=="У жилы"
+    snap()
+    press("F")
+    issue("TAB","COMMA","IN")
+    settle()
+    until(lambda t:t["tilt"]==34 and t["azimuth"]==-45)
+    snap()
+    press("HOME")
+    until(lambda t:t["tilt"]==47 and t["azimuth"]==0)
+    r=play()
+    settle()
+    assert r["t"]==2266 and r["stop"].startswith("Предупреждение")
+    snap()
+    return r
+
+
+def finish_back(r):
+    for attempt in range(18):
+        if r["outcome"]:break
+        assert r["phase"]=="back",r
+        if attempt==0:
+            settle()
+            snap()
+        if r["stop"]=="Нужна перевязка":
+            press("R")
+        if r["skills"][0]<=r["t"]:press("Q")
+        r=play()
+    assert r["outcome"]=="Груз доставлен" and r["goods"]>0,r
+    return r
+
+
+def attack():
+    alarm()
+    r=read()
+    assert r["known"] and r["goods"]>0
+    q=r["known"][0][1]
+    click(*q,True)
+    assert read()["phase"]=="fight" and read()["stop"]=="Цель указана",read()
+    issue("B","Q")
+    r=advance_for(17)
+    assert r["phase"]=="fight" and r["known"],r
+    issue("TAB","PERIOD","OUT")
+    settle()
+    snap()
+    t=r["t"]
+    press("F5")
+    press("W")
+    assert read()["casts"][1]>t,read()
+    a=advance_for(2)
+    assert a["skills"][1]>a["t"] and a["arrows"]>0,a
+    snap()
+    press("F9")
+    assert read()["t"]==t
+    press("E")
+    assert read()["casts"][2]>t,read()
+    press("F5")
+    a=advance_for(3)
+    assert a["skills"][2]>a["t"],a
+    snap()
+    press("F9")
+    assert read()["casts"][2]==t+2
+    b=advance_for(a["t"]-t)
+    assert a["skills"]==b["skills"] and a["spells"]==b["spells"],(a,b)
+    r=play()
+    assert r["stop"]=="После боя",r
+    settle()
+    snap()
+    g=r["goods"]
+    click(929,36)
+    assert read()["rate"]==2
+    press("C")
+    r=advance_for(96)
+    assert r["phase"]=="work" and r["goods"]>g
+    issue("F","TAB","COMMA","IN")
+    settle()
+    snap()
+    r=finish_back(play("R"))
+    settle()
+    snap()
+
+
+def care():
+    alarm()
+    r=play("H")
+    assert r["stop"]=="Снова тихо"
+    r=play("C")
+    assert r["stop"]=="Ближняя угроза"
+    issue("B","Q")
+    r=advance_for(5)
+    issue("PERIOD","IN")
+    settle()
+    snap()
+    r=play()
+    assert r["stop"]=="После боя" and r["wounds"]>0 and min(r["hp"])>0,r
+    snap()
+    press("A")
+    assert max(read()["aiding"])>=0
+    r=advance_for(9)
+    snap()
+    r=play()
+    assert r["stop"]=="Перевязка окончена" and r["bandages"]==3 and r["dressed"]==1,r
+    snap()
+    press("C")
+    r=advance_for(80)
+    assert r["goods"]>12000 and r["phase"]=="work"
+    snap()
+    issue("Q","U","R")
+    assert read()["dropped"]==12000 and read()["goods"]>0
+    r=finish_back(play())
+    assert r["outcome"]=="Груз доставлен" and r["total"]["dressing"]==1,r
+    settle()
+    snap()
+
+
+def scout():
+    click(1445,154)
+    click(1500,619)
+    click(1076,35)
+    r=play()
+    assert r["stop"]=="Конец разведки" and r["goods"]==0,r
+    settle()
+    snap()
+    click(1445,154)
+    press("ENTER")
+    assert read()["site"]==0 and read()["phase"]=="out"
+    r=play()
+    assert r["stop"]=="У жилы",r
+    settle()
+    snap()
+
+
+def evacuate():
+    alarm()
+    r=play("H")
+    for _ in range(50):
+        why=r["stop"]
+        if why=="Нужна перевязка":break
+        if why in ("Снова тихо","После боя"):r=play("C")
+        elif why.startswith("Предупреждение") and r["signal_m"]>=27:r=play("H")
+        elif why.startswith("Предупреждение") or why=="Ближняя угроза":
+            issue("B","Q")
+            r=play()
+        elif why in ("Смена окончена","Груз на пределе"):r=play("V")
+        elif why=="Привал окончен":r=play("Z")
+        else:raise AssertionError(r)
+    assert r["stop"]=="Нужна перевязка"
+    settle()
+    snap()
+    issue("R","R")
+    r=advance_for(5)
+    for _ in range(16):
+        if max(r["carriers"])>=0:break
+        if r["stop"]=="Ближняя угроза":press("Q")
+        r=advance_for(3)
+    assert max(r["carriers"])>=0,r
+    snap()
+    for _ in range(20):
+        if r["outcome"]:break
+        r=play()
+    assert r["outcome"]=="Груз доставлен" and r["total"]["lost"]==0,r
+    settle()
+    snap()
+
+
 exe = Path(sys.argv[1]).resolve(strict=True)
+
 size, plan = sys.argv[2:4]
 folder=Path(sys.argv[4]).resolve()
 folder.mkdir(parents=True,exist_ok=False)
@@ -343,6 +524,10 @@ try:
     if plan=="visit":visit_test()
     elif plan in ("guard","six","quiet","auto"):day(plan)
     elif plan=="controls":controls()
+    elif plan=="attack":attack()
+    elif plan=="care":care()
+    elif plan=="scout":scout()
+    elif plan=="evacuate":evacuate()
     else:raise ValueError(plan)
 finally:
     if handle and owned(handle):send(0x10,0,0)

@@ -16,7 +16,7 @@ const OFFSETS=[Vector2(-1.1,-2.),Vector2(1.1,-2.),Vector2(-2.2,0),Vector2(2.2,0)
 const ROUTE_TOP=L.NEAR
 const ROUTE_LOW=L.LOW
 const MAX_LOAD=14000
-const FORMAT=303
+const FORMAT=304
 var land
 var wild
 var watch=Watch.new()
@@ -49,7 +49,7 @@ func _init(seed_value=3417,site=1,formation=1,opts={},map=null):
 		"ep":{},"custom":{},"effects":[],"precheck":flags.scout_first,"rally":L.HOME,
 		"resume_lamp":flags.lamp,"brigade":0,"manual_hide":false,"noise_stop":-1000,
 		"field_note":{},"brief":{},"field_track":"","signs":[],"arrived":false,"gangs":{},"latest":{},
-		"report_at":{},"event_id":0,"last_shots":[],"station":L.HOME,"recon_back":false,"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[],"linked_now":[],"last_receipt":{},"duty_ids":[],"start_wounds":0}
+		"report_at":{},"event_id":0,"last_shots":[],"station":L.HOME,"recon_back":false,"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[],"linked_now":[],"last_receipt":{},"deferred":"","duty_ids":[],"start_wounds":0}
 	for i in 6:
 		var hp=[130,90,80,92,120,88][i]
 		people.append({"id":i,"name":NAMES[i],"p":L.HOME+OFFSETS[i],"body":land.point(L.HOME+OFFSETS[i]),"hp":hp,"max":hp,
@@ -265,8 +265,10 @@ func waypoints(from,dst,back):
 	via.append(dst)
 	return via
 
-func journey(u,dst,back,task):
+func journey(u,dst,back,task,remaining=null):
 	var via=waypoints(u.p,dst,back)
+	if remaining!=null:
+		via=via.filter(func(p):return p==dst or remaining.has(p))
 	if not assign(u,task,via[0]):return
 	var prev=via[0]
 	for j in range(1,via.size()):
@@ -274,9 +276,9 @@ func journey(u,dst,back,task):
 		prev=via[j]
 	u.post=dst
 
-func onward(u,back):
+func onward(u,back,remaining=null):
 	if not alive(u):return
-	journey(u,desired(u,s.centre),back,"back" if back else "go")
+	journey(u,desired(u,s.centre),back,"back" if back else "go",remaining)
 
 func recall_scout():
 	var scout=people[1]
@@ -284,7 +286,8 @@ func recall_scout():
 	s.recon_back=true
 	journey(scout,desired(scout,L.HOME),true,"go")
 
-func march(back=false):
+func march(back=false,legs=[]):
+	s.deferred=""
 	s.phase="back" if back else "out"
 	s.centre=L.HOME if back else mine()
 	s.station=s.centre
@@ -293,7 +296,7 @@ func march(back=false):
 	s.auto_return=false
 	for u in people:
 		if u.carry>=0 and people[u.carry].carrier<0:u.carry=-1
-		onward(u,back)
+		onward(u,back,legs[u.id] if legs.size()==6 else null)
 	if back:
 		for fallen in people:
 			if fallen.lost or fallen.hp>0 or fallen.carrier>=0:continue
@@ -312,6 +315,7 @@ func march(back=false):
 		log_note("Идём к жиле «%s». Подход — %s."%[L.NAMES[s.site],PATHS[s.route].to_lower()],"hint")
 
 func begin(task,duration):
+	s.deferred=""
 	s.phase=task
 	s.left=duration
 	s.centre=mine() if task=="work" else s.station
@@ -327,6 +331,9 @@ func begin(task,duration):
 func remember():
 	if s.saved.is_empty():
 		s.saved={"phase":s.phase,"left":s.left,"lamp":s.lamp,"duty":s.swap_at,"station":s.station}
+		if s.phase in ["out","back"]:
+			s.saved.legs=people.map(func(a):return a.path.duplicate())
+			s.saved.route=s.route
 
 func resume():
 	if s.saved.is_empty():
@@ -339,7 +346,7 @@ func resume():
 	s.auto_return=false
 	if f.phase in ["out","back","recon"]:
 		s.precheck=false
-		march(f.phase=="back")
+		march(f.phase=="back",f.get("legs",[]) if s.route==f.get("route",s.route) else [])
 	elif f.phase in ["work","night","rest"]:
 		begin(f.phase,maxi(1,f.left))
 		s.swap_at=f.get("duty",s.swap_at)
@@ -640,7 +647,15 @@ func calendar(dt):
 					if u.job in ["work","sleep","rest"]:assign(u,"idle",u.p)
 				log_note(label+". Выберите дальнейшее дело.","good")
 				halt(label,true)
+				# A more urgent event may have claimed this same second.
+				if s.stop!=label:s.deferred=label
 			elif s.rotate and s.t>=s.swap_at and (s.plan>0 or not s.custom.is_empty()):rotate()
+		"hold":
+			if s.deferred!="" and not s.paused:
+				var label=s.deferred
+				s.deferred=""
+				log_note(label+". Выберите дальнейшее дело.","good")
+				halt(label,true)
 		"hide":
 			m.delay+=1
 			s.left-=dt
@@ -756,8 +771,14 @@ func separate(team):
 			var sideways=from.direction_to(a.p).orthogonal()
 			if axis.dot(sideways)<0:sideways=-sideways
 			var p=a.p+sideways*minf(.49,1.-axis.length())
+			if not a.path.is_empty():
+				var turn=a.path[0]
+				var remaining=from.distance_to(turn)-a.p.distance_to(turn)
+				if remaining>0 and p.distance_to(turn)>=from.distance_to(turn)-.001:
+					# Two burdened walkers must not orbit their shared corner.
+					p=a.p.move_toward(p,remaining*.52)
+				if not land.clear(p,turn,L.BODY):continue
 			if not land.open(p) or not land.clear(from,p,L.BODY):continue
-			if not a.path.is_empty() and not land.clear(p,a.path[0],L.BODY):continue
 			a.p=p
 
 func known(g):
