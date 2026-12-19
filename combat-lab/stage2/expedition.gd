@@ -16,7 +16,7 @@ const OFFSETS=[Vector2(0,0),Vector2(-3,4),Vector2(3,4),Vector2(4,0),Vector2(-4,0
 const ROUTE_TOP=[Vector2(130,111),Vector2(184,111),Vector2(278,111),Vector2(334,111)]
 const ROUTE_LOW=[Vector2(130,169),Vector2(184,169),Vector2(278,169),Vector2(334,169)]
 const MAX_LOAD=16000
-const FORMAT=2
+const FORMAT=3
 var land
 var wild
 var watch=Watch.new()
@@ -46,7 +46,7 @@ func _init(seed_value=3417,site=1,formation=1,opts={},map=null):
 		"feed":[],"truth":[],"foot":[],"pending":[],"reports":{},"last_track":{},"alert_id":-1,
 		"ep":{},"custom":{},"effects":[],"precheck":flags.scout_first,"rally":L.HOME,
 		"resume_lamp":flags.lamp,"brigade":0,"manual_hide":false,"noise_stop":-1000,
-		"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[]}
+		"field_note":{},"field_track":"","recon_back":false,"credit":0,"packets":0,"watches":0,"fight_since":-1,"last_harm":-999,"seen_now":[]}
 	for i in 6:
 		var hp=[130,90,80,92,120,88][i]
 		people.append({"id":i,"name":NAMES[i],"p":L.HOME+OFFSETS[i],"hp":hp,"max":hp,
@@ -143,9 +143,11 @@ func template():
 	if s.plan>=2:
 		out.append({"p":c+Vector2(0,26),"face":-nw,"scout":false})
 	if s.plan>=3:
-		out.append({"p":c+Vector2(-3,-48),"face":nw,"scout":true})
+		out.append({"p":c+Vector2(12,-49),"face":Vector2(-.45,-1).normalized(),"scout":true})
 	if s.site==2 and out.size()>0:
 		out[0]={"p":c+Vector2(-19,-20),"face":Vector2(-.87,-.5),"scout":false}
+	if s.site==2 and out.size()>1:
+		out[1]={"p":c+Vector2(-11,26),"face":Vector2(.38,1).normalized(),"scout":false}
 	if flags.bad:
 		for i in out.size():
 			out[i].p=c+Vector2(-24,i*5-3)
@@ -182,17 +184,19 @@ func assign(u,task,p,face=Vector2.UP):
 	u.watch_at=s.t
 	return true
 
+func duty(u,line):
+	if not alive(u) or u.aid>=0:return
+	if line.has(u.id):
+		var post=line[u.id]
+		var task="scout" if post.scout else "post"
+		assign(u,task if flags.posts else "idle",post.p,post.face)
+	else:
+		var job={"work":"work","rest":"rest","night":"sleep","hold":"idle"}.get(s.phase,"idle")
+		assign(u,job,desired(u,s.centre))
+
 func staff():
 	var line=posts()
-	for u in people:
-		if not alive(u):continue
-		if line.has(u.id):
-			var post=line[u.id]
-			var task="scout" if post.scout else "post"
-			assign(u,task if flags.posts else "idle",post.p,post.face)
-		else:
-			var job={"work":"work","rest":"rest","night":"sleep","hold":"idle"}.get(s.phase,"idle")
-			assign(u,job,desired(u,s.centre))
+	for u in people:duty(u,line)
 	s.swap_at=s.t+7200
 
 func rotate():
@@ -210,9 +214,25 @@ func rotate():
 					break
 			line[next]=before[i]
 		s.custom=line
-	staff()
+	if s.phase in ["work","rest","night","hold"]:staff()
 	m.rotations+=1
 	log_note("Караул меняется. На дороге к посту обзор слабее.","hint")
+
+func onward(u,back):
+	var way=ROUTE_TOP if s.route==0 else ROUTE_LOW
+	if not alive(u):return
+	var via=[]
+	var dst=desired(u,s.centre)
+	for p in way:
+		if p.x>minf(u.p.x,dst.x)+.5 and p.x<maxf(u.p.x,dst.x)-.5:via.append(p)
+	if u.p.x>dst.x:via.reverse()
+	via.append(dst)
+	assign(u,"back" if back else "go",via[0])
+	var prev=via[0]
+	for j in range(1,via.size()):
+		u.path.append_array(land.route(prev,via[j]))
+		prev=via[j]
+	u.post=dst
 
 func march(back=false):
 	s.phase="back" if back else "out"
@@ -220,21 +240,7 @@ func march(back=false):
 	s.left=0
 	s.saved.clear()
 	s.auto_return=false
-	var way=ROUTE_TOP if s.route==0 else ROUTE_LOW
-	for u in people:
-		if not alive(u):continue
-		var via=[]
-		var dst=desired(u,s.centre)
-		for p in way:
-			if p.x>minf(u.p.x,dst.x)+.5 and p.x<maxf(u.p.x,dst.x)-.5:via.append(p)
-		if u.p.x>dst.x:via.reverse()
-		via.append(dst)
-		assign(u,"back" if back else "go",via[0])
-		var prev=via[0]
-		for j in range(1,via.size()):
-			u.path.append_array(land.route(prev,via[j]))
-			prev=via[j]
-		u.post=dst
+	for u in people:onward(u,back)
 	if back:
 		for fallen in people:
 			if fallen.lost or fallen.hp>0 or fallen.carrier>=0:continue
@@ -308,11 +314,17 @@ func hide(manual=true):
 			var away=report.p.direction_to(u.p)
 			var side=Vector2(-away.y,away.x)
 			var reach=26 if u.job=="scout" else 22
+			var best=-INF
+			var approach=report.p.direction_to(c)
 			for turn in [1,-1,.7,-.7,.45,-.45]:
-				var q=u.p+side*reach*turn+away*6.0
-				if land.open(q) and land.clear(u.p,q,L.BODY):
-					to=q
-					break
+				for retreat in [6.,-1.,13.]:
+					var q=u.p+side*reach*turn+away*retreat
+					if not land.open(q) or not land.clear(u.p,q,L.BODY):continue
+					var score=absf(approach.cross(q-report.p))-.14*q.distance_to(c)
+					if not land.clear(report.p,q):score+=11
+					if score>best:
+						best=score
+						to=q
 		assign(u,"hide",to)
 	log_note("Гасим свет, оставляем работу, уходим в укрытие.","hint")
 
@@ -336,7 +348,7 @@ func recall(id):
 	if s.custom.is_empty():s.custom=posts().duplicate(true)
 	s.custom.erase(id)
 	if s.custom.is_empty():s.plan=0
-	if s.phase!="ready":
+	if s.phase in ["work","night","rest","hold"]:
 		var job={"work":"work","night":"sleep","rest":"rest"}.get(s.phase,"idle")
 		assign(people[id],job,desired(people[id],s.centre))
 	log_note("Пост снят. "+NAMES[id]+" возвращается.","hint")
@@ -351,8 +363,14 @@ func order(cmd,id=-1,p=Vector2.ZERO,arg=0,append=false):
 			s.custom.clear()
 			if s.phase!="ready":march()
 		"route":s.route=1-s.route
+		"precheck":
+			if s.phase!="ready":return false
+			s.precheck=not s.precheck
 		"go":
-			if s.precheck:
+			if s.precheck and alive(people[1]):
+				s.field_note={}
+				s.field_track=""
+				s.recon_back=false
 				s.phase="recon"
 				s.left=0
 				assign(people[1],"scout",mine()+Vector2(-3,-44),Vector2.UP)
@@ -362,6 +380,7 @@ func order(cmd,id=-1,p=Vector2.ZERO,arg=0,append=false):
 			if s.phase in ["ready","recon"] or people.filter(alive)[0].p.distance_to(mine())>90:march()
 			else:begin("work",s.span)
 		"post","scout":
+			if s.phase in ["out","back","recon"]:return false
 			if id<0 or not place(id,p,arg,cmd=="scout"):return false
 		"recall":
 			if id<0:return false
@@ -388,7 +407,7 @@ func order(cmd,id=-1,p=Vector2.ZERO,arg=0,append=false):
 			log_note("Оставили %.1f кг, чтобы идти быстрее."%(dropped*.001),"hint")
 		"stop","move":
 			if cmd=="move" and not land.open(p):return false
-			if id<0 and not append:
+			if (id<0 or s.phase in ["out","back","recon"]) and not append:
 				remember()
 				s.phase="hold"
 			for u in who:
@@ -494,11 +513,22 @@ func calendar(dt):
 			if all_in():
 				begin("work",s.span)
 		"recon":
-			if not alive(people[1]) or people[1].p.distance_to(people[1].post)<1.0:
+			var scout=people[1]
+			if alive(scout) and not s.recon_back and scout.p.distance_to(scout.post)<1.0:
+				s.recon_back=true
+				assign(scout,"go",desired(scout,L.HOME))
+			elif not alive(scout) or (s.recon_back and scout.path.is_empty()):
 				s.precheck=false
 				s.phase="hold"
 				s.saved={"phase":"out","left":0,"lamp":s.lamp}
-				log_note("Передовой достиг развилки. Решите, идти ли следом.","hint")
+				if alive(scout):
+					if not s.field_note.is_empty():
+						var f=s.field_note
+						log_note("Мира · %s у жилы, %s. Наблюдение %d мин назад."%[f.title,f.dir,1+int((s.t-f.at)/60)],"danger")
+					if s.field_track!="":log_note(s.field_track+" На момент осмотра.","hint")
+					if s.field_track=="" and s.field_note.is_empty():
+						log_note("Мира вернулась. На осмотренном пути примет не нашла.","hint")
+				else:log_note("Мира не вернулась. Нужна помощь.","danger")
 				halt("Конец разведки",true)
 		"back":
 			if people.all(func(u):return not alive(u) or u.p.distance_to(L.HOME)<=8):

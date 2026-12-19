@@ -201,10 +201,77 @@ func assignments():
 	check(y.m.delivered==y.m.dug and y.m.work_time==28800 and y.m.battles==0 and y.m.alerts==0,"full quiet day")
 	check(y.m.delivered>60000 and y.s.result=="Груз доставлен","load reaches gate")
 
+func regress():
+	# A stationary animal is not a new threat every time the patrol returns.
+	var x=game(0,2,{"world":"fixed"})
+	x.s.centre=x.mine()
+	x.s.phase="work"
+	var g=x.wild.packs[0]
+	var u=x.people[4]
+	u.p=Vector2(384,166)
+	var e=x.watch.create_episode(g,100)
+	x.s.ep[g.id]=e
+	x.s.t=100
+	x.watch.send_report(x,g,e,u,3,u.p)
+	check(x.m.alerts==1,"first close nest warning")
+	x.watch.finish(x,e)
+	x.s.t+=320
+	e=x.watch.create_episode(g,x.s.t)
+	x.s.ep[g.id]=e
+	x.watch.send_report(x,g,e,u,3,u.p)
+	check(x.m.alerts==1,"stationary nest is remembered")
+	g.aggressive=true
+	x.watch.send_report(x,g,e,u,3,u.p)
+	check(x.m.alerts==2,"movement at known nest matters")
+	var a=game(2,1,{"world":"none"})
+	a.order("go")
+	a.s.paused=false
+	a.run(700)
+	a.order("back")
+	var v=a.people[4]
+	v.hp=0
+	v.bleed=a.s.t+300
+	v.job="down"
+	v.path.clear()
+	a.order("aid")
+	a.run(1500)
+	check(a.s.result=="Груз доставлен" and v.hp>0 and a.s.kits==3,"aid on return resumes both paths")
+	var b=game(2,1,{"world":"none"})
+	b.order("go")
+	b.s.paused=false
+	b.run(800)
+	var w=b.people[5]
+	w.hp=0
+	w.bleed=b.s.t+300
+	w.job="down"
+	b.order("aid")
+	b.order("shift")
+	b.run(70)
+	check(b.s.kits==3 and w.hp>0 and b.s.active==4,"relief preserves ongoing first aid")
+	var z=game(2,1,{"scout_first":true})
+	z.order("go")
+	z.s.paused=false
+	z.run(2500)
+	check(z.s.stop=="Конец разведки" and z.people[1].p.distance_to(X.L.HOME)<7 and z.s.t>260,"scout reports on actual return")
+	var d=game(2)
+	d.order("go")
+	d.s.paused=false
+	d.run(10000)
+	d.order("move",0,Vector2(217,150))
+	d.order("move",0,Vector2(221,162),0,true)
+	var path=d.people[0].path.duplicate()
+	d.run(10000)
+	check(path.size()>=2 and d.people[0].path==path,"pause keeps manual queue")
+	d.order("stop",0)
+	check(d.people[0].path.is_empty() and d.people[5].job=="post","stop only selected")
+	var pth=OS.get_cmdline_user_args()[0]+"/control.save"
+	check(d.save_to(pth) and a.load_from(pth) and a.snapshot()==d.snapshot(),"multi-context control reload")
+
 func _initialize():
 	checkpoint()
 	channels()
 	stimuli()
 	assignments()
+	regress()
 	print("CHECKS=",checks," FAILURES=",failures)
 	quit(1 if failures>0 else 0)

@@ -102,6 +102,9 @@ func hit(x,u,amount,g):
 	elif u.job=="fight" and u.power>=8 and u.ready<=s.t:
 		amount=roundi(amount*(.42 if u.id in [0,4] else .69))
 		u.power-=8
+	if s.t-s.last_harm>22 and s.phase not in ["fight","hide"] and s.policy==0 and not s.paused:
+		x.log_note("Снова под ударом. Рядом с целью — "+u.name+".","danger")
+		x.halt("Ближняя угроза",true)
 	s.last_harm=s.t
 	x.m.harm+=mini(amount,u.hp)
 	u.hp=maxi(0,u.hp-amount)
@@ -118,6 +121,7 @@ func hit(x,u,amount,g):
 			x.people[u.carry].carrier=-1
 			u.carry=-1
 		u.job="down"
+		u.aid=-1
 		u.path.clear()
 		u.bleed=s.t+300
 		x.m.downs+=1
@@ -224,8 +228,21 @@ func form(x):
 	if x.s.phase!="fight":x.remember()
 	x.s.phase="fight"
 	x.s.fight_since=x.s.t
+	var r=x.s.reports.get(x.s.alert_id,{})
+	var anchor=null
+	if not r.is_empty() and x.s.t-r.at<35:
+		for u in x.people:
+			if not x.alive(u):continue
+			if anchor==null or u.p.distance_to(r.p)<anchor.distance_to(r.p):anchor=u.p
 	for u in x.people:
-		if x.alive(u):x.assign(u,"fight",u.p)
+		if not x.alive(u) or u.aid>=0:continue
+		var goal=u.p
+		if anchor!=null and u.p.distance_to(anchor)>15:
+			var route=x.land.route(u.p,anchor)
+			if not route.is_empty():
+				var prev=route[route.size()-2] if route.size()>1 else u.p
+				goal=anchor.move_toward(prev,3 if u.id in [0,4] else 11)
+		x.assign(u,"fight",goal)
 	x.log_note("Стрелки держат проход, стражи прикрывают.","hint")
 
 func enemy_for(x,u,distance):
@@ -260,7 +277,16 @@ func assist(x,u):
 	v.job="idle"
 	u.job="idle"
 	u.aid=-1
-	x.log_note(v.name+" перевязан, может идти.","good")
+	x.log_note(v.name+" снова на ногах.","good")
+	if x.s.phase in ["work","night","rest"]:
+		x.duty(u,x.posts())
+		x.duty(v,x.posts())
+	elif x.s.phase in ["out","back"]:
+		x.onward(u,x.s.phase=="back")
+		x.onward(v,x.s.phase=="back")
+	elif x.s.phase=="fight":
+		x.assign(u,"fight",u.p)
+		x.assign(v,"fight",v.p)
 
 func hero(x,u):
 	var s=x.s
@@ -277,7 +303,10 @@ func hero(x,u):
 		assist(x,u)
 		return
 	if u.job=="fight":u.power=mini(100,u.power+2)
-	if u.ready>s.t or u.swing>s.t or u.power<13 or not u.path.is_empty():return
+	if u.ready>s.t or u.swing>s.t or u.power<13:return
+	if not u.path.is_empty():
+		if u.job!="fight" or u.id in [0,4] or not enemy_for(x,u,21):return
+		u.path.clear()
 	var ready=u.job=="fight"
 	var free=u.job in ["post","scout","idle"]
 	if not ready and not free and s.t-s.last_harm>9:return
@@ -305,8 +334,10 @@ func command(x,cmd,id,arg):
 		"fight":form(x)
 		"aid":
 			if s.kits<=0:return false
-			var fallen=x.people.filter(func(u):return not u.lost and u.hp==0)
-			if fallen.is_empty():return false
+			var pending=x.people.filter(func(v):return x.alive(v) and v.aid>=0).map(func(a):return a.aid)
+			who=who.filter(func(v):return x.alive(v) and v.aid<0)
+			var fallen=x.people.filter(func(u):return not u.lost and u.hp==0 and not u.id in pending)
+			if fallen.is_empty() or who.is_empty() or pending.size()>=s.kits:return false
 			var v=fallen[0]
 			who.sort_custom(func(a,b):return a.p.distance_to(v.p)<b.p.distance_to(v.p))
 			var healer=who[0]

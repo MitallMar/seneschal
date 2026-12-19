@@ -30,8 +30,15 @@ func meet(x,g,e,d):
 func clash(x,g):
 	var e=x.s.ep[g.id]
 	if not e.contact:meet(x,g,e,0)
-	if e.engaged:return
+	if e.engaged:
+		if x.s.phase!="fight" and x.s.t-x.s.last_harm>22 and x.s.t-e.get("last_clash",0)>26:
+			x.log_note("Возобновилась атака. "+x.wild.KIND[g.kind]+".","danger")
+			if x.s.policy==0:x.halt("Ближняя угроза",true)
+			else:x.combat.form(x)
+		e.last_clash=x.s.t
+		return
 	e.engaged=true
+	e.last_clash=x.s.t
 	e.strike=x.s.t
 	x.m.battles+=1
 	if x.s.phase=="night" or x.s.saved.get("phase","")=="night":x.m.night_attacks+=1
@@ -40,8 +47,9 @@ func clash(x,g):
 	if lead<8 and g.aggressive:x.m.ambush+=1
 	x.m.leads.append(lead)
 	x.trace("Начало боя. Фора по доставленному докладу %d с."%lead,g.id)
-	if not e.alarm or x.s.phase!="fight":
+	if x.s.phase!="fight" or not e.alarm:
 		e.alarm=true
+		x.s.alert_id=g.id
 		x.log_note("Атака рядом! "+x.wild.KIND[g.kind]+".","danger")
 		if x.s.policy==0 or x.s.phase in ["out","back"]:
 			x.halt("Ближняя угроза",true)
@@ -97,9 +105,10 @@ func deliver(x,msg):
 		if msg.job=="scout":x.m.scout_first+=1
 		if msg.job=="post":x.m.guards_first+=1
 		x.trace("Доклад %s, способ %s, задержка %d с."%[msg.source,msg.channel,s.t-msg.at],id)
-	var warning=msg.urgent and not e.alarm
+	var same_place=not msg.active and not old.get("active",true) and old.get("p",Vector2.INF).distance_to(msg.p)<3 and msg.certainty>=2 and old.certainty>=2
+	var warning=msg.urgent and not e.alarm and not same_place
 	var improved=not old.is_empty() and old.certainty<2 and msg.certainty>=2
-	if first or warning or improved:
+	if (first and not same_place) or warning or improved:
 		var words="%s · %s · %s · %s, %s"%( [msg.source,msg.channel,msg.title,msg.dir,["нет","неясно","вероятно","точно"][msg.certainty]] )
 		x.log_note(words,"danger" if warning else ("good" if not msg.urgent else "hint"))
 	if not warning:return
@@ -138,7 +147,8 @@ func send_report(x,g,e,u,q,c):
 				u.alarm=s.t+80
 				x.m.signals_lost+=1
 				x.trace("%s вне связи, %s не дошёл."%[u.name,channel_name],g.id)
-				x.log_note(u.name+" видит движение, но сигнал до артели не доходит.","hint")
+				if s.phase=="recon" and u.id==1 and q>=2:
+					s.field_note={"at":s.t,"p":g.p,"title":x.wild.KIND[g.kind],"dir":bearing(g.p-x.mine())}
 			return
 		delay=[2,4,1][channel]
 	var title="Шорох" if q==1 else x.wild.KIND[g.kind]
@@ -163,7 +173,7 @@ func observe(x):
 			if not e.is_empty():finish(x,e)
 			continue
 		var distance=c.distance_to(g.p)
-		var d=distance
+		var d=INF
 		var source=null
 		var best=0
 		var margin=INF
@@ -177,7 +187,7 @@ func observe(x):
 				source=u
 				margin=r
 				best=q
-		if e.get("alarm",false) and not e.done and s.t-e.get("known",s.t)>210:
+		if e.get("alarm",false) and not e.done and s.t-e.get("known",s.t)>210 and (g.aggressive or not g.path.is_empty() or d>64):
 			finish(x,e)
 		if d>64:
 			if not e.is_empty() and s.t-e.last>120:finish(x,e)
@@ -206,5 +216,8 @@ func observe(x):
 				if u.p.distance_squared_to(trace.p)<(256 if u.xp else 64) and x.land.clear(u.p,trace.p):
 					s.last_track[trace.id]=s.t
 					x.m.marks+=1
-					x.log_note("%s · %s · след на %s, давность до %d мин."%[u.name,SIGNS[trace.kind],bearing(trace.dir),1+int((s.t-trace.at)/60)],"hint")
+					var words="%s · %s · след на %s, давность до %d мин."%[u.name,SIGNS[trace.kind],bearing(trace.dir),1+int((s.t-trace.at)/60)]
+					if s.phase=="recon" and u.id==1 and u.p.distance_to(c)>90:
+						s.field_track=words
+					elif u.p.distance_to(c)<91:x.log_note(words,"hint")
 					break
