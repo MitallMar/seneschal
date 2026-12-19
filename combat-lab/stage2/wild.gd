@@ -31,7 +31,13 @@ func _init(map,seed_value,mode="live"):
 	make_pack(rng,1,false,Vector2(341,109),[])
 	if mode=="fixed":
 		packs=packs.filter(func(g):return not g.roam)
-	external=[{"at":rng.randi_range(6,19)*3600,"id":1,"destination":Vector2(219,249)}]
+	var displacement=rng.randi_range(6,19)*3600
+	var burrow=Vector2(219,249) if rng.randi_range(0,4)!=0 else Vector2(93,243)
+	external=[{"at":displacement,"id":1,"destination":burrow}]
+	# Occasionally a thirsty pack uses the western trough rather than the eastern one.
+	if mode!="fixed" and rng.randi_range(0,5)==0:
+		packs[0].legs[2]=Vector2(90,222)
+		packs[0].legs[1]=Vector2(87,43)
 
 func make_pack(rng,kind,roam,home,stops):
 	var legs=[home]+stops
@@ -76,7 +82,10 @@ func changes(t):
 			g.legs[0]=g.home
 			g.index=0
 			g.activity="новая нора"
-			direct(g,t,g.home,LOST)
+			if not g.get("aggressive",false):
+				direct(g,t,g.home,LOST)
+			else:
+				reason(g,t,"возврат к прежней норе закрыт",g.home)
 	while not tracks.is_empty() and t-tracks[0].at>5400:
 		tracks.pop_front()
 
@@ -100,7 +109,7 @@ func routine(g,t,dt):
 		g.turn+=1
 		g.state=g.activity
 		# Stateless dwell times make identical trajectories directly comparable.
-		g.rest=([50,28,60,25][g.kind]+((g.salt*179+g.turn*307)%93))*60
+		g.rest=([95,66,100,50][g.kind]+((g.salt*179+g.turn*307)%142))*60
 		reason(g,t,g.activity,g.p)
 
 func baseline(t,dt):

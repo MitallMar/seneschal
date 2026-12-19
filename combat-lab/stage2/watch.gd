@@ -1,0 +1,210 @@
+extends RefCounted
+## Only the report and current observation buffers are for the field UI.
+const DIRS=["восток","юго-восток","юг","юго-запад","запад","северо-запад","север","северо-восток"]
+const SIGNS=["цепочка лап","рябь в лужах","борозды","стружка"]
+func bearing(v):
+	return DIRS[posmod(roundi(v.angle()*4.0/PI),8)]
+
+func centre(x):
+	if x.s.phase in ["out","back","ready","recon"] or (not x.s.saved.is_empty() and x.s.saved.phase in ["out","back","recon"]):
+		for u in x.people:
+			if x.alive(u) and not u.job in ["scout","post"]:return u.p
+	return x.s.centre
+
+func nearby(x):
+	for r in x.s.reports.values():
+		if r.urgent and r.active and x.s.t-r.at<32:return true
+	return x.s.t-x.s.last_harm<22
+
+func create_episode(g,t):
+	return {"id":g.id,"opened":t,"seen":-1,"last":t,"contact":false,"danger":false,"strike":-1,
+		"alarm":false,"done":false,"engaged":false,"first":"","near":INF,"point":g.p,"end_at":-1,"crossed":false}
+
+func meet(x,g,e,d):
+	e.near=minf(e.near,d)
+	if not e.contact and d<=32 and g.kind!=3:
+		e.contact=true
+		x.m.meet+=1
+		x.trace("Сближение с живой угрозой на 32 м. %s"%g.p,g.id)
+
+func clash(x,g):
+	var e=x.s.ep[g.id]
+	if not e.contact:meet(x,g,e,0)
+	if e.engaged:return
+	e.engaged=true
+	e.strike=x.s.t
+	x.m.battles+=1
+	if x.s.phase=="night" or x.s.saved.get("phase","")=="night":x.m.night_attacks+=1
+	if x.s.phase in ["out","back"] or x.s.saved.get("phase","") in ["out","back"]:x.m.road_attacks+=1
+	var lead=0 if e.seen<0 else maxi(0,x.s.t-e.seen)
+	if lead<8 and g.aggressive:x.m.ambush+=1
+	x.m.leads.append(lead)
+	x.trace("Начало боя. Фора по доставленному докладу %d с."%lead,g.id)
+	if not e.alarm or x.s.phase!="fight":
+		e.alarm=true
+		x.log_note("Атака рядом! "+x.wild.KIND[g.kind]+".","danger")
+		if x.s.policy==0 or x.s.phase in ["out","back"]:
+			x.halt("Ближняя угроза",true)
+		else:x.combat.form(x)
+
+func finish(x,e):
+	if e.done:return
+	e.done=true
+	e.end_at=x.s.t
+	if e.contact and not e.engaged:x.m.avoided+=1
+	if e.contact:
+		x.trace("Контакт завершён. Бой %s, минимум %.1f м."%["да" if e.engaged else "нет",e.near],e.id)
+
+func detect(x,u,g,d):
+	var watching=u.job in ["post","scout"] and u.path.is_empty()
+	var busy=u.job in ["work","sleep","aid"]
+	var trained=1.0 if u.xp else .78
+	var tired=1.0-u.tired/230000.0
+	var cosine=u.face.dot(u.p.direction_to(g.p))
+	var range_m=27.0
+	if watching:range_m=60.0 if cosine>=.45 else (20.0 if cosine>-.25 else 9.0)
+	elif u.job=="work":range_m=10.0
+	elif u.job=="sleep":range_m=3.0
+	elif u.job=="scout":range_m=42.0
+	elif u.job=="fight":range_m=48.0
+	elif u.job=="hide":range_m=55.0 if u.xp else 33.0
+	var light=1.0 if x.s.lamp else (.87 if watching else .65)
+	var reach=range_m*trained*tired*light
+	if g.state=="засада" and not g.aggressive:reach*=.64
+	if g.kind==3:reach*=.72
+	if d<=maxf(3.2,reach) and x.land.clear(u.p,g.p):
+		return 3 if u.xp or d<=17 else 2
+	if not g.path.is_empty():
+		var heard=(32.0 if watching else (4.0 if busy else 14.0))*tired*(1.0-.075*x.s.noise)
+		if d<heard and (d<heard*.55 or x.land.clear(u.p,g.p)):return 1
+	return 0
+
+func deliver(x,msg):
+	var s=x.s
+	if not s.ep.has(msg.id):return
+	var e=s.ep[msg.id]
+	if e.opened!=msg.opened or e.done:return
+	var id=msg.id
+	var old=s.reports.get(id,{})
+	if not old.is_empty() and old.at>msg.at:return
+	s.reports[id]=msg
+	e.known=s.t
+	var first=e.seen<0
+	if first:
+		e.seen=s.t
+		e.first=msg.job
+		x.m.reports+=1
+		if msg.job=="scout":x.m.scout_first+=1
+		if msg.job=="post":x.m.guards_first+=1
+		x.trace("Доклад %s, способ %s, задержка %d с."%[msg.source,msg.channel,s.t-msg.at],id)
+	var warning=msg.urgent and not e.alarm
+	var improved=not old.is_empty() and old.certainty<2 and msg.certainty>=2
+	if first or warning or improved:
+		var words="%s · %s · %s · %s, %s"%( [msg.source,msg.channel,msg.title,msg.dir,["нет","неясно","вероятно","точно"][msg.certainty]] )
+		x.log_note(words,"danger" if warning else ("good" if not msg.urgent else "hint"))
+	if not warning:return
+	e.seen=s.t
+	e.alarm=true
+	x.m.alerts+=1
+	s.alert_id=id
+	if msg.harmless:
+		x.m["false"]+=1
+		x.trace("Ложная тревога по шороху скребка.",id)
+	if s.phase in ["fight","hide"] or s.t-s.get("last_pause",-500)<10:
+		return
+	s.last_pause=s.t
+	if s.policy==1:
+		if msg.p.distance_to(centre(x))>=27:
+			x.hide(false)
+		else:
+			x.combat.form(x)
+			x.combat.command(x,"shield",-1,0)
+	elif s.policy==2:
+		x.combat.form(x)
+	else:
+		x.halt("Предупреждение · "+msg.source,true)
+
+func send_report(x,g,e,u,q,c):
+	var s=x.s
+	var channel=u.channel if u.channel>=0 else s.call
+	var distance=u.p.distance_to(c)
+	var delay=0
+	var channel_name="рядом"
+	if distance>12:
+		channel_name=x.CALLS[channel]
+		var works=(distance<91 if channel==0 else (distance<65 and x.land.clear(u.p,c) if channel==1 else distance<38))
+		if not works:
+			if u.alarm<s.t:
+				u.alarm=s.t+80
+				x.m.signals_lost+=1
+				x.trace("%s вне связи, %s не дошёл."%[u.name,channel_name],g.id)
+				x.log_note(u.name+" видит движение, но сигнал до артели не доходит.","hint")
+			return
+		delay=[2,4,1][channel]
+	var title="Шорох" if q==1 else x.wild.KIND[g.kind]
+	var urgent=(s.sensitive if q==1 else g.kind!=3) and (not g.path.is_empty() or g.aggressive or u.p.distance_to(g.p)<20)
+	var msg={"at":s.t,"due":s.t+delay,"id":g.id,"opened":e.opened,"source":u.name,"job":u.job,
+		"p":g.p if q>=2 else g.p.snapped(Vector2(15,15)),"certainty":q,"channel":channel_name,
+		"title":title,"dir":bearing(g.p-c),"urgent":urgent,"active":g.aggressive or not g.path.is_empty(),"harmless":g.kind==3}
+	if delay<=0:deliver(x,msg)
+	else:s.pending.append(msg)
+
+func observe(x):
+	var s=x.s
+	var c=centre(x)
+	for i in range(s.pending.size()-1,-1,-1):
+		if s.pending[i].due<=s.t:
+			deliver(x,s.pending[i])
+			s.pending.remove_at(i)
+	s.seen_now.clear()
+	for g in x.wild.packs:
+		var e=s.ep.get(g.id,{})
+		if g.hp<=0:
+			if not e.is_empty():finish(x,e)
+			continue
+		var distance=c.distance_to(g.p)
+		var d=distance
+		var source=null
+		var best=0
+		var margin=INF
+		for u in x.people:
+			if not x.alive(u):continue
+			var r=u.p.distance_to(g.p)
+			if r>65:continue
+			d=minf(d,r)
+			var q=detect(x,u,g,r)
+			if q>best or (q==best and q>0 and r<margin):
+				source=u
+				margin=r
+				best=q
+		if e.get("alarm",false) and not e.done and s.t-e.get("known",s.t)>210:
+			finish(x,e)
+		if d>64:
+			if not e.is_empty() and s.t-e.last>120:finish(x,e)
+			continue
+		if e.is_empty() or e.done:
+			e=create_episode(g,s.t)
+			s.ep[g.id]=e
+		e.last=s.t
+		meet(x,g,e,d)
+		if distance<=18 and not e.crossed and g.kind!=3 and s.phase in ["work","night","rest"]:
+			e.crossed=true
+			x.m.cross+=1
+			x.m.buffers.append(maxi(0,s.t-e.seen) if e.seen>=0 else 0)
+		if best<=0:continue
+		if best>=2:s.seen_now.append(g.id)
+		var last=s.reports.get(g.id,{})
+		if not last.is_empty() and s.t-last.at<6 and last.opened==e.opened and last.certainty>=best and (last.urgent or (not g.aggressive and g.path.is_empty())):
+			continue
+		if s.pending.any(func(p):return p.id==g.id):continue
+		send_report(x,g,e,source,best,c)
+	if s.t%12==0:
+		for trace in x.wild.tracks:
+			if s.t-s.last_track.get(trace.id,-5000)<1800:continue
+			for u in x.people:
+				if not x.alive(u) or u.job not in ["post","go","back","scout"]:continue
+				if u.p.distance_squared_to(trace.p)<(256 if u.xp else 64) and x.land.clear(u.p,trace.p):
+					s.last_track[trace.id]=s.t
+					x.m.marks+=1
+					x.log_note("%s · %s · след на %s, давность до %d мин."%[u.name,SIGNS[trace.kind],bearing(trace.dir),1+int((s.t-trace.at)/60)],"hint")
+					break
