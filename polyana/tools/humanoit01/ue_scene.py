@@ -23,7 +23,7 @@ def record(obj):
 def inspect_groom(g):
     return [[get(x,k) for k in ('num_curves','num_guides')] for x in get(g,'hair_groups_info')]
 def import_groom(name):
-    assert name in ['Cinder','CinderFit','CinderV2']
+    assert name in ['Cinder','CinderFit','CinderV2','CinderV3']
     dest=base+'/'+name
     if u.EditorAssetLibrary.does_asset_exist(dest):return load(dest)
     conv=props(u.GroomConversionSettings(),rotation=u.Vector(0,0,0),scale=u.Vector(1,1,1))
@@ -55,30 +55,49 @@ if job=='import_raw':
     record({'raw':inspect_groom(import_groom('Cinder'))})
 def bindinfo(b):
     return [[get(x,k) for k in ('ren_root_count','sim_root_count','ren_lod_count','sim_lod_count')] for x in get(b,'group_infos')]
+style='CinderV'+job[-1] if job.endswith(('_v2','_v3')) else 'CinderFit'
 def pair():
-    g=load(base+'/CinderFit'); b=load(base+'/BindCinderFit')
+    g=load(base+'/'+style); b=load(base+'/Bind'+style)
     assert get(b,'groom')==g and get(b,'target_skeletal_mesh')==load(mp)
     assert inspect_groom(g)==[[12000,480]]
     assert bindinfo(b)==[[12000,480,8,8]],bindinfo(b)
     return g,b
-if job=='import_fit':
-    g=import_groom('CinderFit')
+if job in ('import_fit','import_v2','import_v3'):
+    g=import_groom(style)
     assert inspect_groom(g)==[[12000,480]]
     old=load('/Game/Anna/HairE/Anna12D')
-    name=base+'/BindCinderFit'
+    name=base+'/Bind'+style
     if not u.EditorAssetLibrary.does_asset_exist(name):
         for k in ['hair_groups_materials','hair_groups_rendering']:
             g.set_editor_property(k,[get(old,k)[0]])
-        save(g,base+'/CinderFit')
+        save(g,base+'/'+style)
         b=u.GroomLibrary.create_new_groom_binding_asset_with_path(name,g,load(mp))
         save(b,name)
-    g,b=pair()
-    record({'fitted':inspect_groom(g),'bind':bindinfo(b),'mat':get(g,'hair_groups_materials')[0].export_text()})
-if job=='verify':
-    g,b=pair()
-    record({'fitted':inspect_groom(g),'bind':bindinfo(b),'mat':get(g,'hair_groups_materials')[0].export_text()})
+    # Binding compilation can finish after this MCP call. Run verify separately.
+    record({'imported':style,'binding':name,'requires_verification':True})
+if job in ('verify','verify_v2','verify_v3'):
+    bg=load(base+'/Bind'+style)
+    remaining=iter(range(1200))
+    def wait_binding(dt):
+        if not bindinfo(bg) and next(remaining,None) is not None:return
+        u.unregister_slate_post_tick_callback(bh)
+        g,b=pair()
+        record({'fitted':inspect_groom(g),'bind':bindinfo(b),'mat':get(g,'hair_groups_materials')[0].export_text()})
+    bh=u.register_slate_post_tick_callback(wait_binding)
 if job=='release':
     u.SystemLibrary.quit_editor()
-if job=='render':
+if job in ('render','render_v2','render_v3'):
     fp=Path(__file__).with_name('play.py')
+    exec(compile(fp.read_text(encoding='utf8'),str(fp),'exec'),globals())
+if job.split('_')[-1] in ('far','town','bound','merged','townue','game','play','full','street'):
+    fp=Path(__file__).with_name('ue_glb.py')
+    exec(compile(fp.read_text(encoding='utf8'),str(fp),'exec'),globals())
+if job in ['capture','cast','streetcast']:
+    fp=Path(__file__).with_name('cast_ue.py')
+    exec(compile(fp.read_text(encoding='utf8'),str(fp),'exec'),globals())
+if job in ['parents','support','linkage']:
+    fp=Path(__file__).with_name('materials.py')
+    exec(compile(fp.read_text(encoding='utf8'),str(fp),'exec'),globals())
+if job in ('group','pilot'):
+    fp=Path(__file__).with_name('group_ue.py')
     exec(compile(fp.read_text(encoding='utf8'),str(fp),'exec'),globals())

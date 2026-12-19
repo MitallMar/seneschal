@@ -30,6 +30,24 @@ async function main(){
  const ue=f=>'evidence/'+run+'/'+f+'.png'
  const shots=JSON.parse(fs.readFileSync(path.join(root,'evidence',run,'frames.json'),'utf8'))
  if(shots.length!==17||shots.filter(s=>s.name.startsWith('f')&&!s.groom.endsWith('CinderFit.CinderFit')).length)throw Error('wrong capture')
+ const stages=[['ueD','CinderFit'],['ueI','CinderV2'],['ueJ','CinderV3']]
+ for(const [id,groom] of stages){
+   const list=JSON.parse(fs.readFileSync(path.join(root,'evidence',id,'frames.json'),'utf8'))
+   if(list.length!==17||list.some((s,i)=>s.name!==shots[i].name||s.lod!==0||s.camera.some((v,j)=>Math.abs(v-shots[i].camera[j])>.01)||s.head.some((v,j)=>Math.abs(v-shots[i].head[j])>.001)||i>=2&&(!s.visible||!s.groom.endsWith(groom+'.'+groom))))throw Error('wrong pose '+id)
+ }
+ const fit=JSON.parse(fs.readFileSync(path.join(root,'logs','CinderV3.json'),'utf8'))
+ if(fit.fibers.before.ears.curves!==1768||fit.fibers.after.all.curves||fit.guides.after.all.curves)throw Error('F6 measurements')
+ const profiles=['После привязки корней','Широкий просвет','Итоговая укладка']
+ await board('Fit',plate('Как пряди огибают уши Анны','UNREAL ENGINE 5.9  /  PLAY','Три укладки одного каре на голове Анны W. В каждом ряду совпадают поза, камера и свет.',
+ ['side90','f02'].flatMap(f=>stages.map(([id],j)=>['evidence/'+id+'/'+f+'.png',profiles[j]])),
+ 'У первой версии 1 768 волосков пересекали поверхность в области ушей. Во второй и третьей таких пересечений на неподвижной голове не нашли. Справа над ухом меньше видна кожа. Физика прядей выключена.',3,410))
+ const last=f=>'evidence/ueJ/'+f+'.png'
+ await board('AnnaV3',plate('Анна W · каре с учётом формы ушей','UNREAL ENGINE 5.9  /  PLAY','12 000 волосков и 480 направляющих. Верхний ряд показывает смену причёски на одной и той же голове.',
+ [['baseline','Исходная причёска'],['off','Контроль без волос'],['f00','Каре после укладки'],['f02','Поворот на 36°'],['f04','Поворот в другую сторону'],['side90','Профиль']].map(([f,t])=>[last(f),t]),
+ 'Временная примерка в копии проекта. Материал MI_Chestnut. В профиль остаётся тёмный просвет за ухом. Основная карта сохранена с исходной причёской Анны.',3,434))
+ await board('MotionV3',plate('Поворот и наклон головы','АННА W  /  CINDERV3','Кадры в игре с остановкой в каждой позе. Ракурсы со спины и сбоку сняты второй серией.',
+ [['f00','Прямо'],['f07','Наклон на 13°'],['f08','Обратный наклон на 10°'],['side-90','Второй профиль'],['side45','Три четверти'],['side160','Со спины']].map(([f,t])=>[last(f),t]),
+ 'Укладка для формы ушей F6, уровень детализации головы LOD0. Проверка не охватывает движение отдельных волосков или переключение уровней детализации.',3,434))
  await board('Anna',plate('Анна W · примерка каре','UNREAL ENGINE 5.9  /  PLAY','12 000 волосков и 480 направляющих. Один и тот же персонаж, свет и камера в первых трёх кадрах.',
  [['baseline','Исходная причёска Анны'],['off','Контроль без волос'],['f00','Каре из Humanoit'],['f02','Поворот на 36°'],['f04','Поворот на 36° в другую сторону'],['side90','Профиль']].map(([f,t])=>[ue(f),t]),
  'Отдельная копия Анны W. Использованы привязка Groom к голове и материал MI_Chestnut. Физика прядей отключена.<br>Для проверки стыков нажмите на кадр в HTML. Оригиналы сохранены в папке evidence/'+run+'.',3,434))

@@ -28,7 +28,10 @@ def inspect(file):
         if not len(a):return []
         assert np.isfinite(a).all()
         return np.round([a.min(axis=0),a.max(axis=0)],6).tolist()
+    widgets={bone.custom_shape for obj in s.objects if obj.type=='ARMATURE' for bone in obj.pose.bones if bone.custom_shape}
+    report['rig_widgets']=sorted(o.name for o in widgets)
     for o in s.objects:
+        if o in widgets: continue
         if o.type=='ARMATURE':
             report['bones'][o.name]=len(o.data.bones)
             continue
@@ -60,6 +63,9 @@ def inspect(file):
             shapes=len(d.shape_keys.key_blocks) if d.shape_keys else 0,armature=bool(o.find_armature()),groups=len(o.vertex_groups)))
     report['missing']=[i.name for i in bpy.data.images if i.source=='FILE' and not i.has_data and not i.packed_file]
     (root/'logs'/(file.name+'.json')).write_text(json.dumps(report,indent=2),encoding='utf8')
+    if file.suffix=='.glb':
+        total=sum(g['accessors'][p['indices']]['count']//3 for m in g['meshes'] for p in m['primitives'])
+        assert report['triangles']==total, (report['triangles'],total)
     print('HL',file.name,len(report['meshes']),report['triangles'],report['bones'],report['curves'][:1],report['missing'][:2],flush=True)
     if file.suffix=='.glb':
         out=root/'blender'/(file.stem+'.blend')

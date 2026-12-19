@@ -24,8 +24,22 @@ elif action=='lookup':
         doc=invoke('get_symbol',name=name)
         (lab/'logs'/('symbol_'+name+'.txt')).write_text(doc,encoding='utf-8')
         print(name,len(doc))
+elif action=='end_preview':
+    assert (lab/'evidence'/run/'error.txt').is_file()
+    code=f"""import unreal as u,json
+from pathlib import Path
+assert '-HumanoitLab={run} ' in u.SystemLibrary.get_command_line()
+ed=u.get_editor_subsystem(u.UnrealEditorSubsystem)
+w=ed.get_game_world()
+assert w and w.get_path_name()=='/Game/Tests/UEDPIE_0_L_Anna_C1.L_Anna_C1'
+cam,=u.GameplayStatics.get_all_actors_with_tag(w,'HLTest')
+pc=u.GameplayStatics.get_player_controller(w,0)
+view=u.GameplayStatics.get_player_camera_manager(w,0)
+Path({str(lab/'evidence'/run/'camera.json')!r}).write_text(json.dumps(dict(cam=cam.get_actor_location().to_tuple(),eye=view.get_camera_location().to_tuple())))
+u.get_editor_subsystem(u.LevelEditorSubsystem).editor_request_end_play()"""
+    print(invoke('execute_python',script=dict(content=code,language='Python'))[:500])
 else:
-    assert action in ['check','import_raw','stage','import_fit','render','verify','release','mesh','cleanup','capture','audit','import_v2','rebind']
+    assert action in ['check','import_raw','import_fit','render','verify','release','mesh','capture','cast','parents','support','group','pilot','linkage','streetcast'] or re.fullmatch('(import|verify|render)_v[23]|(import|audit)_(far|town|bound|merged|game|townue|play|full|street)',action)
     code=f"""import unreal as u,runpy
 from pathlib import Path
 lab=Path({lab.as_posix()!r})
@@ -33,7 +47,8 @@ assert '-HumanoitLab={run} ' in u.SystemLibrary.get_command_line()
 editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 assert editor.get_editor_world().get_path_name() in ({mcp.MAP!r}, {'/Game/Tests/L_Anna_C1.L_Anna_C1' if action=='release' else mcp.MAP!r}) and editor.get_game_world() is None
 g=runpy.run_path(str(Path.home()/'.codex/skills/unreal-editor-automation/scripts/guard.py'))['require_copy']
-g(lab.parent/'Anna_C1/UE59_FigureW/AnnaC1.uproject',lab/'UE59/AnnaC1.uproject','5.9','/Game/Humanoit',['/Game/Humanoit/Cinder','/Game/Humanoit/CinderFit','/Game/Humanoit/BindCinderFit','/Game/Humanoit/HLTurn'])
+allow=['Cinder','CinderFit','BindCinderFit','CinderV2','BindCinderV2','CinderV3','BindCinderV3','HLTurn','HLGame','HLCinderFull','HLCinderPlay','HLCinderStreet']
+g(lab.parent/'Anna_C1/UE59_FigureW/AnnaC1.uproject',lab/'UE59/AnnaC1.uproject','5.9','/Game/Humanoit',['/Game/Humanoit/'+v for v in allow])
 result=runpy.run_path({(src/'ue_scene.py').as_posix()!r},init_globals={{'lab':lab,'job':{action!r},'run':{run!r}}})
 """
     print(invoke('execute_python',script=dict(content=code,language='Python'))[:1900])
