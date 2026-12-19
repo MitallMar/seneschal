@@ -1,0 +1,285 @@
+<div id="d-shore" lang="ru" aria-label="Доля искателя. Берег озера">
+<style>
+#d-shore{
+  --kit:url("kit.webp"); --road:url("march.webp"); --ready:url("ready.webp");
+  --metal:#ceae74; --rule:#64563e; --cream:#f6ead1; --dim:#c7bcaa; --celadon:#b4d7c6;
+  --ink:#101417; --panel:#191b1a; --serif:Georgia,"Times New Roman",serif;
+  position:relative; isolation:isolate; color-scheme:dark; background:var(--ink); color:var(--cream);
+  container-type:inline-size; width:100%; text-align:left; font:14px/1.35 "Segoe UI",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere
+}
+#d-shore *{box-sizing:border-box}
+#d-shore [hidden]{display:none!important}
+#d-shore h2,#d-shore h3,#d-shore p{margin:0;color:inherit;letter-spacing:normal}
+#d-shore button{font:inherit;letter-spacing:normal;color:inherit;margin:0;padding:0;cursor:pointer;background:none;border:0;border-radius:0;box-shadow:none;text-transform:none;text-align:inherit;min-width:0}
+#d-shore button:disabled{opacity:.68;cursor:default}
+#d-shore button:focus-visible{outline:2px solid #fff4bf;outline-offset:2px}
+#d-shore svg{display:block;width:24px;height:24px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;color:var(--metal)}
+#d-shore .caps{font:600 11px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:var(--metal)}
+#d-shore .art{display:block;width:100%;aspect-ratio:1;background:var(--kit) var(--x) var(--y) / 400% 400% no-repeat}
+#d-shore .zone{position:relative;isolation:isolate;aspect-ratio:16/9;width:100%;background:var(--road) center / cover}
+#d-shore .off{background-image:var(--ready)}
+#d-shore .zone:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c1015a6,transparent 21%,transparent 73%,#080d10e6)}
+#d-shore .place{position:absolute;top:3.3%;left:2.7%;display:flex;align-items:center;gap:12px;text-shadow:0 2px 6px #000}
+#d-shore .place svg{width:37px;height:48px;stroke-width:1.1}
+#d-shore .place h2{font:normal clamp(18px,2.4cqw,29px)/1.2 var(--serif)}
+#d-shore .spot{position:absolute;left:72.4%;top:22%;transform:translate(-50%,-100%);display:flex;align-items:center;min-height:44px;background:linear-gradient(90deg,transparent,#0b1314e6 12%,#0b1314e6 88%,transparent);padding:4px 19px;gap:5px;color:var(--celadon);font:18px var(--serif);width:max-content;white-space:nowrap}
+#d-shore .spot:before{content:"";position:absolute;inset:100% 0 auto;height:5cqw}
+#d-shore .spot svg{color:inherit;width:17px}
+#d-shore .spot:hover{color:white}
+#d-shore .spot:after{content:"";position:absolute;width:7px;height:7px;transform:rotate(45deg);background:#d2f3dd;box-shadow:0 0 7px #c7ffe8;left:calc(50% - 4px);bottom:-3px}
+#d-shore .dock{display:flex;align-items:center;gap:10px;position:relative;padding:0 2.5% 2.2%;margin-top:-10.3%;z-index:1}
+#d-shore .crew{display:flex;gap:7px;margin-right:auto}
+#d-shore .face{position:relative;width:clamp(54px,7cqw,78px);aspect-ratio:.91;border:1px solid #938065;background:#0d1114;box-shadow:0 3px 12px #0009;display:grid;align-content:center}
+#d-shore .face[aria-pressed=true]{border-color:#ffe8b6;box-shadow:0 0 0 2px #533c25,0 0 0 3px #be9b60}
+#d-shore .face[aria-pressed=true]:after{content:"";width:8px;height:8px;background:var(--metal);border:1px solid #1c1916;transform:rotate(45deg);position:absolute;bottom:-6px;left:calc(50% - 5px)}
+#d-shore .face:hover .art,#d-shore .item:hover .art{filter:brightness(1.25)}
+#d-shore .face small,#d-shore .key{background:#121516eb;color:var(--dim);font:12px/18px "Segoe UI",sans-serif;text-align:center;min-width:18px}
+#d-shore .face small{position:absolute;top:0;left:0}
+#d-shore .act,#d-shore .primary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:47px;border:1px solid #87714b;padding:9px 14px;background:linear-gradient(#2c2d29,#181a19);box-shadow:0 2px 8px #0006;font-weight:500;line-height:1.2}
+#d-shore .act:hover,#d-shore .close:hover{background:#40392b;border-color:#e2c697;color:white}
+#d-shore .key{border:1px solid var(--rule);padding:0 3px}
+#d-shore .primary{color:#211c15;background:linear-gradient(#e7cb94,#c4a26a);border-color:#f1d59f;width:100%;font-weight:600}
+#d-shore .primary:hover{background:#f1d49e}
+#d-shore .surface{border:1px solid #907954;background:linear-gradient(135deg,#242623,#15191a 65%);box-shadow:0 10px 24px #0008,inset 0 0 0 3px #141617,inset 0 0 0 4px #544833}
+#d-shore .find{position:absolute;left:2.5%;top:39%;width:min(295px,38%);padding:19px;z-index:2}
+#d-shore .close{min-width:40px;height:40px;line-height:1;border:1px solid var(--rule);background:#191c1b;display:grid;place-items:center}
+#d-shore .find .close{position:absolute;right:12px;top:12px;border:0;background:transparent}
+#d-shore .find h3{font:normal 23px var(--serif);margin-bottom:5px;color:var(--celadon)}
+#d-shore .find p{font-size:14px;color:var(--dim);margin:7px 0 14px}
+#d-shore .store{position:relative;padding:clamp(14px,2.8cqw,34px);background:linear-gradient(105deg,#13181ae8,#151818f5 67%,#191916ee),var(--road) center/cover;min-height:56.25cqw}
+#d-shore .store header{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--rule)}
+#d-shore .store h2{font:normal clamp(24px,3.3cqw,36px)/1.18 var(--serif)}
+#d-shore .load{margin-left:auto;display:flex;gap:3cqw}
+#d-shore .gauge{min-width:16cqw;color:var(--dim);font-size:13px}
+#d-shore .meter{height:4px;background:#51514a;margin-top:8px}
+#d-shore .meter i{height:100%;display:block;background:var(--metal)}
+#d-shore .gauge b{display:block;font:normal 17px/1.5 var(--serif);color:var(--cream)}
+#d-shore .contents{display:grid;grid-template-columns:55fr 45fr;gap:3cqw;padding-top:20px}
+#d-shore .list{display:flex;flex-direction:column;gap:17px}
+#d-shore .shelf{display:grid;gap:6px;grid-template-columns:repeat(6,1fr)}
+#d-shore .shelf h3{grid-column:1/-1;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font:normal 18px var(--serif);color:#e2c691;margin-bottom:3px}
+#d-shore .shelf h3 small{font:13px "Segoe UI",sans-serif;color:var(--dim)}
+#d-shore .item{position:relative;aspect-ratio:1;border:1px solid #534e41;background:#0d1114;padding:3%;display:grid;align-items:center}
+#d-shore .item[aria-pressed=true]{border-color:#eed096;box-shadow:inset 0 0 0 1px #eed096}
+#d-shore .item[aria-pressed=true]:before{content:"";position:absolute;left:-1px;top:-1px;border-top:11px solid #eed096;border-right:11px solid transparent;z-index:1}
+#d-shore .item span{position:absolute;right:1px;bottom:1px;background:#0b0d0fdf;padding:0 4px;color:#ffefcd;font-size:13px;font-weight:500}
+#d-shore .item em{position:absolute;left:4px;bottom:2px;font:normal 12px var(--serif);color:var(--celadon);text-shadow:0 1px 3px black}
+#d-shore .details{background:radial-gradient(ellipse at 50% 25%,#2d302a,#14191a 75%);padding:clamp(18px,2.5cqw,30px);display:flex;flex-direction:column;align-items:center}
+#d-shore .details .art{width:clamp(106px,16.5cqw,186px);mix-blend-mode:screen;mask-image:radial-gradient(ellipse closest-side,#000 79%,transparent 102%)}
+#d-shore .details h3{font:normal clamp(20px,2.5cqw,28px)/1.2 var(--serif);text-align:center}
+#d-shore .details .caps{text-align:center;margin:0}
+#d-shore .spec{width:100%;margin-top:12px;border-block:1px solid var(--rule);padding:6px 0;color:var(--dim)}
+#d-shore .spec div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0}
+#d-shore .spec b{font-weight:500;color:var(--cream);text-align:right}
+#d-shore .details p{font-size:14px;line-height:1.45;color:var(--dim);width:100%;margin-top:11px}
+#d-shore .foot{margin-top:19px;padding-top:14px;border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center;justify-content:space-between}
+#d-shore .notice{color:var(--celadon);font-size:14px}
+@container(max-width:780px){
+ #d-shore .dock{margin:0;padding:9px 12px 12px;background:#101516;gap:8px}
+ #d-shore .place{gap:6px}
+ #d-shore .act{padding:9px;gap:6px}
+ #d-shore .key{display:none}
+ #d-shore .spot{font-size:16px}
+ #d-shore .store header{gap:10px}
+ #d-shore .shelf{gap:5px}
+ #d-shore .gauge{min-width:112px}
+ #d-shore .find{padding:16px}
+}
+@container(max-width:630px){
+ #d-shore .store header{display:grid;grid-template-columns:1fr auto}
+ #d-shore .load{grid-area:2/1/3/3;width:100%}
+ #d-shore .gauge{flex:1}
+ #d-shore .contents{grid-template-columns:1fr;gap:16px;padding-top:14px}
+ #d-shore .list{gap:12px}
+ #d-shore .shelf{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+ #d-shore .details{display:grid;grid-template-columns:70px 1fr;column-gap:12px}
+ #d-shore .details .art{width:70px;grid-area:1/1/3/2}
+ #d-shore .details h3,#d-shore .details .caps{text-align:left}
+ #d-shore .details .caps{align-self:end}
+ #d-shore .details h3{align-self:start;margin-top:4px}
+ #d-shore .spec,#d-shore .details p{grid-column:1/-1}
+ #d-shore .foot{align-items:stretch;flex-direction:column}
+ #d-shore .dock{flex-wrap:wrap}
+ #d-shore .face{width:46px}
+ #d-shore .act{font-size:13px}
+ #d-shore .find{position:relative;top:auto;left:auto;width:100%;padding:15px 20px}
+ #d-shore .place svg{width:24px;height:34px}
+ #d-shore .place h2{font-size:16px}
+ #d-shore .spot{font-size:15px}
+}
+@container(max-width:470px){
+ #d-shore .dock{display:grid;grid-template-columns:1fr 1fr;padding:9px 10px 12px}
+ #d-shore .crew{grid-column:1/-1;gap:11px}
+ #d-shore .face{width:52px}
+ #d-shore .act{padding:7px 5px}
+ #d-shore .act svg{width:19px}
+ #d-shore .place{top:5%;gap:3px}
+ #d-shore .place h2{font-size:15px}
+ #d-shore .place svg{display:none}
+ #d-shore .place .caps{font-size:10px}
+ #d-shore .spot{top:22%;transform:translate(-50%,-85%)}
+}
+</style>
+<div class="field">
+  <div class="zone">
+    <div class="place">
+      <svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 2 37 26 20 50 3 26ZM20 10 29 32 20 27 11 32Z M20 10V27 M0 26H8 M32 26H40 M20 34V44"/></svg>
+      <div><div class="caps" id="ds-mode"></div><h2>Берег озера</h2></div>
+    </div>
+    <button class="spot" data-go="site" aria-expanded="false"></button>
+  </div>
+  <div class="find surface" hidden></div>
+  <div class="dock">
+    <div class="crew" aria-label="Кто будет добывать"></div>
+    <button class="act" data-go="drop"></button>
+    <button class="act" data-go="bag"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M10 6V3h8v3 M6 6h16l2 18H4z M6 7l2 7h12l2-7 M12 13h4v4h-4z M8 18v6m12-6v6"/></svg>Поклажа<span class="key">I</span></button>
+  </div>
+</div>
+<div class="store" hidden>
+  <header>
+    <div><div class="caps">Весь отряд</div><h2>Поклажа</h2></div>
+    <div class="load"></div>
+    <button class="close" data-go="back" aria-label="К отряду" title="К отряду · Esc"></button>
+  </header>
+  <div class="contents"><div class="list"></div><div class="surface details" aria-live="polite"></div></div>
+  <div class="foot"><div class="notice" role="status"></div><button class="act" data-go="back">Вернуться к отряду</button></div>
+</div>
+</div>
+<script>
+(()=>{
+  const root=document.getElementById("d-shore"), el=s=>root.querySelector(s)
+  const actors=["Страж","Разведчица","Маг"], quality=["Отборные","Чистые","Обычные"]
+  const art=n=>'<i aria-hidden="true" class="art" style="--x:'+(n%4*100/3)+'%;--y:'+Math.floor(n/4)*100/3+'%"></i>'
+  const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+  const cross=svg("M6 6 18 18 M6 18 18 6")
+  const decimal=n=>n.toLocaleString("ru-RU",{maximumFractionDigits:2})
+  const mass=g=>g<1000&&g>0?g+" г":decimal(g/1000)+" кг"
+  const litres=v=>decimal(v/1000)+" л"
+  const things=[
+    ["Кристаллы",560,250,"Сняты с друзы у озера. У оценщика в Устье можно узнать цену."],
+    ["Осколки",160,80,"Собраны рукой у воды. Сколы, заряд 32 %."],
+    ["Железная руда",2200,800,"Тяжёлые обломки породы с ржавыми прожилками."],
+    ["Пластина панциря",480,1600,"Целый край. Уложена поверх камней, чтобы не расколоть в пути."],
+    ["Моток верёвки",5000,9000,"Каждый моток по 50 м. Короткий конец помечен красной тряпицей."],
+    ["Кирка",2400,3500,"Стальной клюв для вскрытия жил. Разведчица заметит друзу и без кирки."],
+    ["Фонарь",850,1300,"Латунная решётка бережёт стекло. Маг несёт фонарь в руке."],
+    ["Крюк",300,260,"Кованое железо. Крепёж сложен отдельно от мотков."],
+    ["Бурдюк с водой",2100,2300,"В каждом бурдюке 2 л питьевой воды. Вес указан вместе с кожей."],
+    ["Дорожный паёк",600,950,"Хлеб и сухой сыр в полотне. Одна порция на человека."],
+    ["Чистый бинт",75,180,"Льняная полоса для перевязки."],
+    ["Оберег",120,80,"Бронза с зелёной вставкой. Носят под воротом."],
+  ]
+  // Не учитываем надетые доспехи. Количество, граммы и миллилитры храним раздельно.
+  const lots=[[[6,1],[10,3],[11,3]],[[8,5],[9,9],[4,2],[5,1],[7,4],[1,3],[2,2],[3,1]],[[8,8],[9,18],[10,6],[4,1]]]
+  const labels=["При себе","В рюкзаках","Закладка"]
+  let s, note=""
+  function restore(saved){
+    const p=saved?.privateContent||{}
+    const mined=p.mined
+    s={actor:[0,1,2].includes(p.actor)?p.actor:0, dropped:p.dropped===true,
+      mined:Array.isArray(mined)&&mined.length===3&&mined.every(n=>Number.isInteger(n)&&n>=0)&&mined.reduce((a,b)=>a+b)<=6?mined.slice():[0,0,0],
+      scene:["bag","site"].includes(p.scene)?p.scene:"walk", chosen:typeof p.chosen==="string"?p.chosen:"1-4"}
+    note=""; draw()
+  }
+  const left=()=>6-s.mined.reduce((a,b)=>a+b,0)
+  const batch=()=>Math.min(left(),4-s.actor)
+  function inventory(){
+    const items=lots.map((row,j)=>row.map(([n,count])=>({n,count,j,id:j+"-"+n})))
+    s.mined.forEach((count,i)=>{if(count)items[1].unshift({n:0,count,j:1,id:"gem-"+i,grade:i})})
+    return items
+  }
+  const title=o=>o.n===0?quality[o.grade]+" кристаллы":things[o.n][0]
+  function gauges(items){
+    const carried=items[0].concat(s.dropped?[]:items[1])
+    const total=k=>carried.reduce((a,o)=>a+o.count*things[o.n][k],0)
+    const meter=(t,n,max,unit)=>'<div class="gauge">'+t+'<b>'+decimal(n/1000)+' / '+max+' '+unit+'</b><div class="meter"><i style="width:'+n/(max*10)+'%"></i></div></div>'
+    el(".load").innerHTML=meter("Масса груза",total(1),54,"кг")+meter("Занятый объём",total(2),75,"л")
+  }
+  function showBag(){
+    const items=inventory()
+    const o=items.flat().find(q=>q.id===s.chosen)||items[1][0]
+    gauges(items)
+    const where=labels.slice()
+    if(s.dropped)where[1]="На земле"
+    const hint=["Доступно в бою",s.dropped?"Три рюкзака у озера":"Можно сбросить перед боем","II ярус · стоянка у спуска"]
+    el(".list").innerHTML=items.map((group,j)=>'<div class="shelf"><h3>'+where[j]+'<small>'+hint[j]+'</small></h3>'+
+      group.map(q=>{
+        const alt=title(q)+", "+q.count+" шт. · "+where[j]
+        return '<button class="item" data-go="'+q.id+'" aria-label="'+alt+'" title="'+alt+'" aria-pressed="'+(q.id===o.id)+'">'+art(q.n)+
+          (q.n===0?'<em>'+["III","II","I"][q.grade]+'</em>':"")+(q.count>1?'<span>×'+q.count+'</span>':"")+'</button>'
+      }).join("")+'</div>').join("")
+    const [,g,v,description]=things[o.n]
+    const row=(a,b)=>'<div>'+a+'<b>'+b+'</b></div>'
+    el(".details").innerHTML='<div class="caps">'+where[o.j]+'</div>'+art(o.n)+'<h3>'+title(o)+'</h3><div class="spec">'+
+      row("Количество",o.count+(o.n===4?" × 50 м":" шт."))+
+      (o.n===0?row("Заряд","56 %"):"")+
+      row("Масса и объём",mass(g*o.count)+" · "+litres(v*o.count))+
+      (o.n===0?row("Цена","Не оценены"):"")+'</div><p>'+description+'</p>'
+    el(".notice").textContent=note||(o.j===2?"Груз доставили носильщики. Забрать можно на стоянке.":o.j===1&&s.dropped?"Сначала подберите рюкзаки у озера.":o.j===0?"Доступно и без рюкзака.":"В массу отряда входит только то, что сейчас несут.")
+  }
+  function draw(){
+    const bag=s.scene==="bag", site=s.scene==="site"
+    el(".field").hidden=bag; el(".store").hidden=!bag
+    if(bag){showBag();return}
+    el(".zone").classList.toggle("off",s.dropped)
+    el("#ds-mode").textContent="Ярус I · "+(s.dropped?"Без поклажи":"В пути")
+    el(".crew").innerHTML=actors.map((name,i)=>'<button data-go="a'+i+'" class="face" aria-label="'+name+'" title="'+name+'" aria-pressed="'+(s.actor===i)+'">'+art(i+12)+'<small>'+(i+1)+'</small></button>').join("")
+    el('[data-go="drop"]').innerHTML=s.dropped?
+      svg("M5 11 12 4 19 11 M12 4V17 M4 17V21H20V17")+"Подобрать рюкзаки":
+      svg("M5 10 12 17 19 10 M12 17V4 M4 17V21H20V17")+"Сбросить рюкзаки"
+    el(".spot").innerHTML=left()?"Друза "+svg("M9 6 15 12 9 18"):"Выработано"
+    el(".spot").setAttribute("aria-expanded",site)
+    el(".spot").disabled=!left()
+    el(".find").hidden=!site
+    if(site){
+      const seconds=[4,6,8][s.actor]
+      el(".find").innerHTML='<button data-go="back" class="close" aria-label="Закрыть">'+cross+'</button><h3>Друза</h3>'+
+        '<div>'+left()+' шт. по 560 г · Заряд 56 %</div><p>'+
+        (s.dropped?"Кирка в рюкзаке на земле.":actors[s.actor]+' · '+seconds+' с · '+quality[s.actor].toLowerCase())+'</p>'+
+        (s.dropped?'<button class="primary" data-go="drop">Подобрать рюкзаки</button>':'<button class="primary" data-go="mine">Добыть '+batch()+' шт. · '+mass(batch()*560)+'</button>')
+    }
+  }
+  function act(go){
+    note=""
+    if(go==="back")s.scene="walk"
+    else if(go==="bag")s.scene="bag"
+    else if(go==="site"&&left())s.scene=s.scene==="site"?"walk":"site"
+    else if(go==="drop")s.dropped=!s.dropped
+    else if(/^a[0-2]$/.test(go))s.actor=+go[1]
+    else if(go==="mine"&&!s.dropped&&s.scene==="site"&&left()){
+      const n=batch()
+      s.mined[s.actor]+=n; s.chosen="gem-"+s.actor; s.scene="bag"
+      note="Уложено "+n+" шт. · +"+mass(n*560)+(left()?" · В друзе осталось "+left():" · Друза исчерпана")
+    }else if(inventory().flat().some(q=>q.id===go))s.chosen=go
+    else return
+    const before=document.activeElement?.dataset?.go
+    draw()
+    if(before){
+      const next=[...root.querySelectorAll("[data-go]")].find(b=>b.dataset.go===before&&b.getClientRects().length)
+      const fallback=s.scene==="bag"?el(".item[aria-pressed=true]"):el('[data-go="bag"]')
+      ;(next||fallback).focus({preventScroll:true})
+    }
+    window.openai?.setWidgetState?.({modelContent:{экран:s.scene,рюкзаки:s.dropped?"на земле":"на плечах",кристаллы:s.mined.slice()},privateContent:{...s,mined:s.mined.slice()}})?.catch(()=>{})
+  }
+  el(".store .close").innerHTML=cross
+  root.addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(b&&!b.disabled)act(b.dataset.go)})
+  root.addEventListener("keydown",e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(e.code==="Escape")act("back")
+    if(e.code==="KeyI")act(s.scene==="bag"?"back":"bag")
+    if(s.scene!=="bag"&&/^[123]$/.test(e.key))act("a"+(+e.key-1))
+  })
+  window.addEventListener("openai:set_globals",e=>{const p=e.detail?.globals;if(p&&"widgetState" in p)restore(p.widgetState)})
+  restore(window.openai?.widgetState)
+  if(globalThis.Tweak){
+    const opts={brass:"#ceae74",spot:"#b4d7c6"}
+    const t=new Tweak({container:root,onChange:()=>{
+      root.style.setProperty("--metal",opts.brass)
+      root.style.setProperty("--celadon",opts.spot)
+    }})
+    t.addColorPicker(opts,"brass",{label:"Металл и подписи",reference:"--metal"})
+    t.addColorPicker(opts,"spot",{label:"Находки",reference:"--celadon"})
+  }
+})()
+</script>
