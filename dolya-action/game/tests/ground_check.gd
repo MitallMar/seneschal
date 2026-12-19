@@ -30,9 +30,22 @@ func _initialize():
         print("FAIL load")
         quit(1)
         return
-    var home=g.places.up2
+    var home=g.places.mouth if g.info.depth==1 else g.places.up2
     print("READ ",Time.get_ticks_msec()-start,"ms, ",g.extent," m, ",home)
     var circuit=[home,g.places.first,g.places.camp,home]
+    if g.info.depth==1:
+        circuit=[home,g.places.bank,g.places.hall,home]
+        var b=g.places.bridge
+        check(g.get_kind(b)==5 and g.clear(b+Vector2.UP*4.,b+Vector2.DOWN*4.),"bridge")
+        var p=home
+        for k in ["fork","turn","high","niche","bridge","arch","bank","guard","watch","shallows","hall","south","cut","gate","mouth"]:
+            var previous=walked
+            walk(p,g.places[k])
+            check(walked-previous<130.,["detour",k,walked-previous])
+            p=g.places[k]
+        print("CIRCUIT ",walked)
+        for place in g.places.values():
+            if place!=home:walk(home,place)
     for i in 3:
         var old=walked
         walk(circuit[i],circuit[i+1])
