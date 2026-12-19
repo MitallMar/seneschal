@@ -11,6 +11,15 @@ if not __debug__:
     raise RuntimeError("Run without -O")
 
 
+def odd_turn(points, v):
+    # Measured in horizontal metres. The site of the dual face is the shared
+    # terrain vertex, surrounded by the four incident cells.
+    x, _, z = v
+    angles = [math.atan2(q[2]-z, q[0]-x) for q in points]
+    turn = math.fsum(math.remainder(b-a, math.tau) for a,b in zip(angles, angles[1:]))
+    return turn
+
+
 def inspect(file):
     with file.open("rb") as f:
         assert f.read(4) == b"D3V1"
@@ -55,11 +64,25 @@ def inspect(file):
             k = i+i//w
             return [xyz(k+d) for d in (0, 1, w+2, w+1)]
 
-        for trip in report["trips"]:
-            if phase == "after":
+        extra = (data.get("extra") or {}).get("trips", [])
+        if extra:
+            assert len(extra) == len(report["trips"])
+            assert len(data["extraCuts"]) == len(data["cuts"])
+            for side, normal in zip(extra, report["trips"]):
+                assert (side["from"], side["to"]) == (normal["to"], normal["from"])
+                assert side["profile"] == normal["profile"]
+        for n_trip, trip in enumerate(report["trips"] + extra):
+            if phase == "after" and n_trip < len(report["trips"]):
                 assert trip["reason"] == "ok" and len(trip["paths"]) >= trip["need"]
                 if trip["needGalleries"]:
                     assert trip["galleries"] >= trip["needGalleries"]
+            cuts = data["cuts"] + data.get("extraCuts", [])
+            cross_sections = []
+            if cuts:
+                for first, axis, count in cuts[n_trip]:
+                    cross_sections.append({first + (1 if axis else w)*k for k in range(count)})
+            assert len({tuple(sorted(p["witnesses"])) for p in trip["paths"]}) == len(trip["paths"])
+            assert [p["seconds"] for p in trip["paths"]] == sorted(p["seconds"] for p in trip["paths"])
             cargo = trip["profile"] == "cargo"
             height, wade, width = (1.95, .35, .88) if cargo else (1.85, .55, .65)
             up, down = (.48, .58) if cargo else (.60, .75)
@@ -89,7 +112,9 @@ def inspect(file):
                         clearance = (dx*(z-p[2])-dz*(x-p[0]))/math.hypot(dx, dz)
                         assert clearance >= width/2-1e-4
 
-                metres = 0
+                assert all(not cut.isdisjoint(cells) for cut in cross_sections)
+                metres = seconds = ascent = 0
+                outline = [centres[0]]
                 ropes = 0
                 for n, (a, b) in enumerate(zip(cells, cells[1:])):
                     assert abs(a%w-b%w)+abs(a//w-b//w) == 1
@@ -113,7 +138,29 @@ def inspect(file):
                     for start, end in [(c,p),(q,d)]:
                         run = math.hypot(start[0]-end[0], start[2]-end[2])
                         assert -down*run-1e-4 <= end[1]-start[1] <= up*run+1e-4
+                    outline.extend((p,d))
                     metres += math.dist(c, p)+rise+math.dist(q, d)
+                    uphill = max(0, p[1]-c[1])+max(0, d[1]-q[1])
+                    climb = q[1] > p[1]
+                    ascent += uphill + (rise if climb else 0)
+                    seconds += .65*uphill
+                    for i, length in [(a, math.dist(c, p)), (b, math.dist(q, d))]:
+                        wading = bed(i)[0] == 2 and not bed(i)[4]
+                        seconds += length*(1.7 if wading else 1)/(1.05 if cargo else 1.45)
+                    if rise > (.22 if cargo else .25)+1e-5:
+                        rates = {1: (5,4) if cargo else (2,1.6), 2: (3.5,2.5), 3: (1.8,1.1)}
+                        seconds += rise*rates[access][int(not climb)]
+                    else:
+                        seconds += rise*(1 if climb else .4)
+                if path_id == 0:
+                    reference = outline
+                for face in path["witnesses"]:
+                    assert 0 <= face < w*(h-1) and face%w < w-1
+                    knot = xyz(face+face//w+w+2)
+                    diff = odd_turn(outline,knot)-odd_turn(reference,knot)
+                    assert round(diff/math.tau)%2 == 1
+                assert abs(seconds-path["seconds"]) < .02+len(cells)*.0001
+                assert abs(ascent-path["ascent"]) < .02+len(cells)*.0001
                 assert abs(metres-path["length"]) < .02+len(cells)*.0001
                 assert ropes == path["crossings"][meta["actions"].index("Rope")]
                 totals[2] += ropes

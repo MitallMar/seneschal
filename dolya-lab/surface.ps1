@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($Destination)
 [IO.Directory]::CreateDirectory($root) | Out-Null
-& $Godot --headless --path "$PSScriptRoot/../dolya-3d" --script "$PSScriptRoot/TraceTools/export_surface.gd" -- "$root/14.d3"
+& $Godot --audio-driver Dummy --headless --path "$PSScriptRoot/../dolya-3d" --script "$PSScriptRoot/TraceTools/export_surface.gd" -- "$root/14.d3"
 if ($LASTEXITCODE -or (Get-Item "$root/14.d3").Length -ne 524828){ throw 'Godot surface' }
 & python -B -X utf8 "$PSScriptRoot/TraceTools/rooms.py" "$root/14.rooms"
 if ($LASTEXITCODE -or (Get-Item "$root/14.rooms").Length -ne 40000){ throw 'Footprints' }

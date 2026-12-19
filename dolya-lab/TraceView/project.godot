@@ -1,0 +1,21 @@
+config_version=5
+
+[application]
+
+config/name="Устье · Лаборатория пути 05"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Dolya/Route05"
+run/main_scene="res://lab.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1360
+window/size/viewport_height=820
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.048, 0.079, 0.09, 1)

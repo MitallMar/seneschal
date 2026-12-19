@@ -107,6 +107,15 @@ namespace Dolya.Lab.Trace
             }
         }
 
+        // Optional viewer diagnostics. Never used to accept or alter a map.
+        public static Assessment OtherDirections(Relief scene,Contract spec)
+        {
+            var a=new Assessment();
+            Test(scene,spec,a,Profile.Light,true,true);
+            Test(scene,spec,a,Profile.Cargo,false,true);
+            return a;
+        }
+
         public static Assessment Check(Relief scene,Contract spec,bool detailed=true)
         {
             var a=new Assessment();

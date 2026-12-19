@@ -63,7 +63,7 @@ namespace Dolya.TraceTools
 
         static int[] Slice(Section s){ return new[]{s.First,s.Axis,s.Count}; }
 
-        static object Changes(Trial t,bool repaired)
+        static object Changes(Trial t,bool repaired,bool compare)
         {
             var r=t.Snapshot(repaired);
             var a=repaired?t.After:t.Before;
@@ -83,6 +83,8 @@ namespace Dolya.TraceTools
                 beds.Add(new object[]{i,(int)v.Ground,v.Lift,v.HasRoof?v.Roof:(float?)null,
                     v.Water,v.Deck,(int)v.East,(int)v.South});
             }
+            var extra=compare?Assessment.OtherDirections(r,t.Rules):null;
+            var extraCuts=new List<int[][]>();
             var critical=new List<int[][]>(); var pockets=new int[0][];
             if (r.Count<=100000)
             {
@@ -91,22 +93,28 @@ namespace Dolya.TraceTools
                     var g=new Graph(r,who);
                     var survey=new Survey3D(g);
                     if(who==Profile.Light) pockets=survey.Pockets(r.Marks[t.Rules.Start],6,18,240,240).Select(Slice).ToArray();
-                    foreach(var trip in a.Trips)
+                    foreach(var set in new[]{a,extra})
                     {
-                        if(trip.Who!=who.Name) continue;
-                        critical.Add(trip.Ways.Count==0?new int[0][]:
-                            survey.Critical(trip.Ways[0],6,5,45).Select(Slice).ToArray());
+                        if(set==null) continue;
+                        var output=set==a?critical:extraCuts;
+                        foreach(var trip in set.Trips)
+                        {
+                            if(trip.Who!=who.Name) continue;
+                            output.Add(trip.Ways.Count==0?new int[0][]:
+                                survey.Critical(trip.Ways[0],6,5,45).Select(Slice).ToArray());
+                        }
                     }
                 }
             }
-            return new {knots=knots,beds=beds,cuts=critical,pockets=pockets};
+            return new {knots=knots,beds=beds,cuts=critical,pockets=pockets,
+                extra=extra==null?null:Describe(extra,true),extraCuts=extraCuts};
         }
 
         // Binary wire format for the separate Godot viewer. Geometry shared by both
         // states stays binary, only local edits, routes and diagnostics use JSON.
-        static void Save(string file,Trial t,int pressure,long ms)
+        static void Save(string file,Trial t,int pressure,long ms,bool compare)
         {
-            var payload=new {summary=Info(t,pressure,ms,true),original=Changes(t,false),final=Changes(t,true)};
+            var payload=new {summary=Info(t,pressure,ms,true),original=Changes(t,false,compare),final=Changes(t,true,compare)};
             byte[] data=Utf8.GetBytes(Json.Serialize(payload));
             using(var output=new BinaryWriter(new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None)))
             {
@@ -129,7 +137,7 @@ namespace Dolya.TraceTools
             try
             {
                 int seed=1847,pressure=75,count=1,size=0;
-                bool brief=false,layer=false;
+                bool brief=false,layer=false,compare=false;
                 string surface=null,view=null;
                 for(int k=0;k<args.Length;k++)
                 {
@@ -142,11 +150,12 @@ namespace Dolya.TraceTools
                         case "--pressure": pressure=Parse(args[++k],0,100); break;
                         case "--count": count=Parse(args[++k],1,10000); break;
                         case "--view": view=args[++k]; break;
+                        case "--compare": compare=true; break;
                         case "--brief": brief=true; break;
                         default: throw new ArgumentException("Unknown option "+args[k]);
                     }
                 }
-                if(layer==(surface!=null) || (view!=null && count!=1) || (long)seed+count-1>int.MaxValue)
+                if((compare && view==null) || layer==(surface!=null) || (view!=null && count!=1) || (long)seed+count-1>int.MaxValue)
                     throw new ArgumentException("Use --surface 14.d3 OR --layer [--size 0..2]. --view requires one seed.");
                 var clock=Stopwatch.StartNew();
                 PassBuilder fixedBase=layer?null:new PassBuilder(Surfaces.Cavern(surface),Contract.Cavern());
@@ -157,7 +166,7 @@ namespace Dolya.TraceTools
                     var builder=fixedBase??PassBuilder.GenerateLayer(new Settings{Size=size,Seed=s});
                     var trial=builder.Generate(s,pressure);
                     long ms=clock.ElapsedMilliseconds;
-                    if(view!=null && trial.Accepted) Save(view,trial,pressure,ms);
+                    if(view!=null && trial.Accepted) Save(view,trial,pressure,ms,compare);
                     Console.WriteLine(Json.Serialize(brief?Short(trial,pressure,ms):Info(trial,pressure,ms,false)));
                     pass&=trial.Accepted;
                     clock.Restart();
