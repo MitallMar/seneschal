@@ -1,0 +1,11 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Второй стук · Доля искателя</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f6f1e4;color:#223a39;font:17px/1.53 Georgia,serif}header,main{max-width:1080px;margin:auto;padding:22px}header{padding-top:48px}h1{font-size:clamp(44px,7vw,86px);margin:0;line-height:1.15}h2{font-size:34px;margin:12px 0}h3{margin:0 0 8px;font-size:23px}small,b,nav,summary{font:600 14px/1.45 system-ui;color:#964525}small{letter-spacing:.1em}nav{background:#193938;position:sticky;top:0;display:flex;overflow:auto;align-items:center;padding:6px;justify-content:safe center}a{color:#ffefcd;text-decoration:none;padding:9px 12px;white-space:nowrap}a:hover,a:focus{background:#965130}section{border-top:2px solid #265850;padding:22px 0;scroll-margin-top:60px}article,aside{padding:18px;background:#fffcf4;border-left:3px solid #c5aa78}aside{background:#e3e7d8;border-color:#487166}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin:14px 0}p{margin:6px 0 12px}summary{cursor:pointer;padding:12px 0}details p{max-width:78ch}details{scroll-margin-top:65px}strong{color:#8f4126}@media print{nav{display:none}article,aside{break-inside:avoid}section{break-before:page}}
+</style>
+<header><small>УСТЬЕ　 /　 ДОЛЯ ИСКАТЕЛЯ　 /　 ПОЛЕВАЯ ПРОБА 01</small><h1>Второй стук</h1>
+<p>Пятнадцать ярусов зрелого лабиринта. Все местные названия, сроки и свойства предложены для испытания.</p></header>
+<nav><a href="#book">Записки</a>@NAV@</nav><main>
+<details id="book" open><summary>Читать или свернуть записки капитана и разбор маршрутов</summary>@BOOK@</details>
+<p>Выберите ярус вверху. Время в карточке дано на одну партию. Масса чистая, объём укладочный. Любому искателю нужен указанный инструмент. Ноль суток означает разовую находку.</p>
+@CARDS@</main></html>
