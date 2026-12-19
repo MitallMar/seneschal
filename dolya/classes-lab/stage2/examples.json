@@ -1,0 +1,1304 @@
+{
+  "schema": "classes.samples.2",
+  "units": {
+    "time": "game_seconds",
+    "mass": "g",
+    "volume": "ml",
+    "energy": "trial_units",
+    "risk": "ordinal_hint",
+    "ranks": "experimental"
+  },
+  "kit": {
+    "version": "classes.kit.v1",
+    "cards": [
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.look",
+        "facts": {
+          "active": true,
+          "visible": true,
+          "reachable": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "inspect_local",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.call",
+        "facts": {
+          "active": true,
+          "channel": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "notify_receivers",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.withdraw",
+        "facts": {
+          "active": true,
+          "known_route": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "withdraw",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.extract",
+        "facts": {
+          "active": true,
+          "inspected": true,
+          "reachable": true,
+          "tool": true,
+          "stock": true,
+          "room": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "work",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.carry",
+        "facts": {
+          "active": true,
+          "casualty": true,
+          "reachable": true,
+          "second_carrier": true,
+          "return_ok": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "evacuate",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.cover",
+        "facts": {
+          "active": true,
+          "shield": true,
+          "near_ally": true,
+          "sector": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "cover_sector",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.0",
+        "action": "classes.brace",
+        "facts": {
+          "active": true,
+          "spear": true,
+          "sector": true,
+          "footing": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "brace_sector",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.1",
+        "action": "classes.inspect",
+        "facts": {
+          "active": true,
+          "visible": true,
+          "reachable": true,
+          "evidence": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "read_clue",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.1",
+        "action": "classes.rally",
+        "facts": {
+          "active": true,
+          "known_route": true,
+          "channel": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "signal_and_return",
+          "spend": 0,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.2",
+        "action": "classes.light",
+        "facts": {
+          "active": true,
+          "visible": true,
+          "focus": true,
+          "can_cast": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "light_patch",
+          "spend": 1,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      },
+      {
+        "actor_id": "classes.member.2",
+        "action": "classes.screen",
+        "facts": {
+          "active": true,
+          "sector": true,
+          "focus": true,
+          "can_cast": true
+        },
+        "options": {
+          "free": 3,
+          "automatic": true,
+          "allowed": true,
+          "received": true
+        },
+        "positive": {
+          "intent": "sustain_screen",
+          "spend": 2,
+          "reason": "ready"
+        },
+        "when_busy": {
+          "intent": null,
+          "spend": 0,
+          "reason": "busy"
+        }
+      }
+    ]
+  },
+  "first": {
+    "version": "classes.exchange.2",
+    "request": null,
+    "event": {
+      "id": "classes.case.scout.1847",
+      "kind": "scout",
+      "title": "Разведка у жилы",
+      "level": 2,
+      "seconds": 815,
+      "steps": [
+        {
+          "job": "guide",
+          "id": "classes.scout.0",
+          "seconds": 182,
+          "risk": 3
+        },
+        {
+          "job": "scout",
+          "id": "classes.scout.1",
+          "seconds": 162,
+          "risk": 3
+        },
+        {
+          "job": "signal",
+          "id": "classes.scout.2",
+          "seconds": 105,
+          "risk": 2
+        },
+        {
+          "job": "vein",
+          "id": "classes.scout.3",
+          "seconds": 199,
+          "risk": 3
+        }
+      ],
+      "flags": [
+        "trace",
+        "known",
+        "ore",
+        "rock",
+        "space",
+        "field",
+        "dark"
+      ],
+      "seed": 1847,
+      "message": null,
+      "brief": "Развести роли наблюдателя и работающего, передать отметку.",
+      "long": false,
+      "stock": 4,
+      "load": 8000,
+      "size": 8600,
+      "casualty": "none",
+      "missing": "",
+      "channel": true,
+      "rockOK": true,
+      "returnOK": true,
+      "prior_s": 0,
+      "daraMarks": false,
+      "patientReserve": true
+    },
+    "outcome": {
+      "version": "classes.outcome.2",
+      "event_id": "classes.case.scout.1847",
+      "observed_at_s": 0,
+      "delivered_at_s": 0,
+      "work_s": 395,
+      "intent": "request_resolution",
+      "intents": [],
+      "continuous_ward": false,
+      "uncovered_steps": 0,
+      "manual_orders": 0,
+      "surface_only": [],
+      "participants": [
+        {
+          "actor_id": "classes.member.0",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "left",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.1",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "front",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.2",
+          "effort": 1,
+          "pressure_hint": 0,
+          "pull_hint": 2,
+          "position": "front",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.3",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "center",
+          "remaining_power": 16,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.4",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "back",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.5",
+          "effort": 2,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "right",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        }
+      ],
+      "tasks": [
+        {
+          "worker": "classes.member.2",
+          "assistant": "",
+          "kind": "guide",
+          "duration_s": 27,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": "classes.issar2"
+        },
+        {
+          "worker": "classes.member.2",
+          "assistant": "",
+          "kind": "scout",
+          "duration_s": 138,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": "classes.R1"
+        },
+        {
+          "worker": "classes.member.2",
+          "assistant": "",
+          "kind": "signal",
+          "duration_s": 86,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": "classes.R4"
+        },
+        {
+          "worker": "classes.member.5",
+          "assistant": "",
+          "kind": "vein",
+          "duration_s": 114,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": "classes.dwarf2"
+        }
+      ],
+      "cargo_g": 9500,
+      "surplus_g": 0,
+      "units": 3,
+      "quality": 3,
+      "known_from": null,
+      "last_known_place": null,
+      "patient_id": null,
+      "patient_power_requested": false,
+      "contact_confirmed": false
+    },
+    "review_with_kit": [
+      {
+        "job": "guide",
+        "actor_id": "classes.member.2",
+        "ability": "classes.issar2",
+        "action": "classes.look",
+        "intent": "inspect_local",
+        "requires_review": true,
+        "source_version": "classes.kit.v1"
+      },
+      {
+        "job": "scout",
+        "actor_id": "classes.member.2",
+        "ability": "classes.R1",
+        "action": "classes.inspect",
+        "intent": "read_clue",
+        "requires_review": true,
+        "source_version": "classes.kit.v1"
+      },
+      {
+        "job": "signal",
+        "actor_id": "classes.member.2",
+        "ability": "classes.R4",
+        "action": "classes.call",
+        "intent": "notify_receivers",
+        "requires_review": true,
+        "source_version": "classes.kit.v1"
+      },
+      {
+        "job": "vein",
+        "actor_id": "classes.member.5",
+        "ability": "classes.dwarf2",
+        "action": "classes.extract",
+        "intent": "work",
+        "requires_review": true,
+        "source_version": "classes.kit.v1"
+      }
+    ]
+  },
+  "dara": {
+    "description": "Срок и доклад в секундах от общего начала. Привязка Дары — заменяемое дополнительное условие. Подтверждение после ответа приходит отдельно.",
+    "input_and_proposal": {
+      "version": "classes.exchange.2",
+      "request": {
+        "event_id": "dara-8-01",
+        "kind": "help_request",
+        "captain_id": "dara",
+        "party_id": "dara-party",
+        "messenger_id": "scout-1",
+        "level": 8,
+        "last_known_place": "fork-8",
+        "delivered_at_place": "outpost",
+        "due_at_s": 86400,
+        "observed_at_s": 90000,
+        "delivered_at_s": 108000,
+        "report": "Обратный путь перекрыт, нужна помощь"
+      },
+      "event": {
+        "id": "dara-8-01",
+        "kind": "dara",
+        "title": "Призыв Дары",
+        "level": 8,
+        "seconds": 2220,
+        "steps": [
+          {
+            "job": "signal",
+            "id": "classes.dara.0",
+            "seconds": 103,
+            "risk": 2
+          },
+          {
+            "job": "guide",
+            "id": "classes.dara.1",
+            "seconds": 180,
+            "risk": 3
+          },
+          {
+            "job": "ward",
+            "id": "classes.dara.2",
+            "seconds": 191,
+            "risk": 4
+          },
+          {
+            "job": "anomaly",
+            "id": "classes.dara.3",
+            "seconds": 208,
+            "risk": 6
+          },
+          {
+            "job": "guard",
+            "id": "classes.dara.4",
+            "seconds": 127,
+            "risk": 5
+          },
+          {
+            "job": "rock",
+            "id": "classes.dara.5",
+            "seconds": 264,
+            "risk": 5
+          },
+          {
+            "job": "triage",
+            "id": "classes.dara.6",
+            "seconds": 181,
+            "risk": 4
+          },
+          {
+            "job": "carry",
+            "id": "classes.dara.7",
+            "seconds": 229,
+            "risk": 5
+          },
+          {
+            "job": "cargo",
+            "id": "classes.dara.8",
+            "seconds": 184,
+            "risk": 2
+          }
+        ],
+        "flags": [
+          "wounded",
+          "loss",
+          "trace",
+          "rock",
+          "drop",
+          "spirit",
+          "rift",
+          "load",
+          "camp",
+          "attack",
+          "field",
+          "dark",
+          "deep",
+          "new"
+        ],
+        "seed": 1847,
+        "message": {
+          "id": "dara-8-01",
+          "level": 8,
+          "age": 18000,
+          "late": 21600,
+          "received": 108000,
+          "at": "outpost",
+          "last": "fork-8",
+          "text": "Обратный путь перекрыт, нужна помощь",
+          "source": "scout-1",
+          "captain": "dara",
+          "party": "dara-party"
+        },
+        "brief": "Посыльный дошёл до форпоста. Известно последнее место, состояние отряда требует проверки.",
+        "long": true,
+        "stock": 6,
+        "load": 30000,
+        "size": 32000,
+        "casualty": "outside",
+        "missing": "",
+        "channel": true,
+        "rockOK": true,
+        "returnOK": true,
+        "prior_s": 0,
+        "daraMarks": true,
+        "patientReserve": true
+      },
+      "outcome": {
+        "version": "classes.outcome.2",
+        "event_id": "dara-8-01",
+        "observed_at_s": 90000,
+        "delivered_at_s": 108000,
+        "work_s": 902,
+        "intent": "request_resolution",
+        "intents": [
+          {
+            "event_id": "dara-8-01",
+            "actor_id": "classes.member.0",
+            "job": "guard",
+            "action": "classes.cover",
+            "ability": "classes.G1",
+            "duration_s": 101,
+            "partner_id": ""
+          }
+        ],
+        "continuous_ward": false,
+        "uncovered_steps": 0,
+        "manual_orders": 3,
+        "surface_only": [],
+        "participants": [
+          {
+            "actor_id": "classes.member.0",
+            "effort": 5,
+            "pressure_hint": 6,
+            "pull_hint": 1,
+            "position": "left",
+            "remaining_power": 0,
+            "spent_power": 0,
+            "held_steps": 0,
+            "paid_steps": 0
+          },
+          {
+            "actor_id": "classes.member.1",
+            "effort": 3,
+            "pressure_hint": 6,
+            "pull_hint": 1,
+            "position": "center",
+            "remaining_power": 9,
+            "spent_power": 9,
+            "held_steps": 9,
+            "paid_steps": 6
+          },
+          {
+            "actor_id": "classes.member.2",
+            "effort": 6,
+            "pressure_hint": 6,
+            "pull_hint": 2,
+            "position": "front",
+            "remaining_power": 0,
+            "spent_power": 0,
+            "held_steps": 0,
+            "paid_steps": 0
+          },
+          {
+            "actor_id": "classes.member.3",
+            "effort": 7,
+            "pressure_hint": 6,
+            "pull_hint": 1,
+            "position": "back",
+            "remaining_power": 0,
+            "spent_power": 0,
+            "held_steps": 0,
+            "paid_steps": 0
+          },
+          {
+            "actor_id": "classes.member.4",
+            "effort": 5,
+            "pressure_hint": 6,
+            "pull_hint": 1,
+            "position": "right",
+            "remaining_power": 0,
+            "spent_power": 0,
+            "held_steps": 0,
+            "paid_steps": 0
+          }
+        ],
+        "tasks": [
+          {
+            "worker": "classes.member.0",
+            "assistant": "classes.member.2",
+            "kind": "signal",
+            "duration_s": 33,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.K2"
+          },
+          {
+            "worker": "classes.member.2",
+            "assistant": "",
+            "kind": "guide",
+            "duration_s": 15,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.P7"
+          },
+          {
+            "worker": "classes.member.1",
+            "assistant": "",
+            "kind": "ward",
+            "duration_s": 115,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.V4"
+          },
+          {
+            "worker": "classes.member.2",
+            "assistant": "",
+            "kind": "anomaly",
+            "duration_s": 129,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.issar1"
+          },
+          {
+            "worker": "classes.member.0",
+            "assistant": "",
+            "kind": "guard",
+            "duration_s": 101,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.G1"
+          },
+          {
+            "worker": "classes.member.4",
+            "assistant": "classes.member.2",
+            "kind": "rock",
+            "duration_s": 126,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.C2"
+          },
+          {
+            "worker": "classes.member.3",
+            "assistant": "",
+            "kind": "triage",
+            "duration_s": 15,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.H7"
+          },
+          {
+            "worker": "classes.member.3",
+            "assistant": "classes.member.0",
+            "kind": "carry",
+            "duration_s": 86,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": "classes.H4"
+          },
+          {
+            "worker": "classes.member.4",
+            "assistant": "",
+            "kind": "cargo",
+            "duration_s": 213,
+            "ward_holder": "classes.member.1",
+            "handover_to": null,
+            "ability": ""
+          }
+        ],
+        "cargo_g": 30000,
+        "surplus_g": 0,
+        "units": 0,
+        "quality": 0,
+        "known_from": "scout-1",
+        "last_known_place": "fork-8",
+        "patient_id": null,
+        "patient_power_requested": false,
+        "contact_confirmed": false
+      },
+      "review_with_kit": [
+        {
+          "job": "signal",
+          "actor_id": "classes.member.0",
+          "ability": "classes.K2",
+          "action": "classes.call",
+          "intent": "notify_receivers",
+          "requires_review": true,
+          "source_version": "classes.kit.v1"
+        },
+        {
+          "job": "guide",
+          "actor_id": "classes.member.2",
+          "ability": "classes.P7",
+          "action": "classes.look",
+          "intent": "inspect_local",
+          "requires_review": true,
+          "source_version": "classes.kit.v1"
+        },
+        {
+          "job": "ward",
+          "actor_id": "classes.member.1",
+          "ability": "classes.V4",
+          "action": null,
+          "intent": "classes.ward",
+          "requires_review": true,
+          "source_version": "classes.outcome.2"
+        },
+        {
+          "job": "anomaly",
+          "actor_id": "classes.member.2",
+          "ability": "classes.issar1",
+          "action": null,
+          "intent": "classes.test",
+          "requires_review": true,
+          "source_version": "classes.outcome.2"
+        },
+        {
+          "job": "guard",
+          "actor_id": "classes.member.0",
+          "ability": "classes.G1",
+          "action": "classes.cover",
+          "intent": "cover_sector",
+          "requires_review": true,
+          "source_version": "classes.kit.v1"
+        },
+        {
+          "job": "rock",
+          "actor_id": "classes.member.4",
+          "ability": "classes.C2",
+          "action": null,
+          "intent": "classes.shift",
+          "requires_review": true,
+          "source_version": "classes.outcome.2"
+        },
+        {
+          "job": "triage",
+          "actor_id": "classes.member.3",
+          "ability": "classes.H7",
+          "action": null,
+          "intent": "classes.aid",
+          "requires_review": true,
+          "source_version": "classes.outcome.2"
+        },
+        {
+          "job": "carry",
+          "actor_id": "classes.member.3",
+          "ability": "classes.H4",
+          "action": "classes.carry",
+          "intent": "evacuate",
+          "requires_review": true,
+          "source_version": "classes.kit.v1"
+        },
+        {
+          "job": "cargo",
+          "actor_id": "classes.member.4",
+          "ability": null,
+          "action": null,
+          "intent": "classes.pack",
+          "requires_review": true,
+          "source_version": "classes.outcome.2"
+        }
+      ]
+    },
+    "confirmed_if_rescued_at_23_years": {
+      "credit": [
+        {
+          "name": "Радан",
+          "actor": "classes.member.0",
+          "spent": 0,
+          "practice": [
+            "K",
+            "G",
+            "W"
+          ],
+          "xp": {
+            "K": 10,
+            "W": 2
+          }
+        },
+        {
+          "name": "Мирен",
+          "actor": "classes.member.1",
+          "spent": 9,
+          "practice": [
+            "V"
+          ],
+          "xp": {}
+        },
+        {
+          "name": "Летта",
+          "actor": "classes.member.2",
+          "spent": 0,
+          "practice": [
+            "K",
+            "P",
+            "I",
+            "C"
+          ],
+          "xp": {
+            "K": 2,
+            "I": 3,
+            "C": 2
+          }
+        },
+        {
+          "name": "Лада",
+          "actor": "classes.member.3",
+          "spent": 0,
+          "practice": [
+            "H"
+          ],
+          "xp": {}
+        },
+        {
+          "name": "Барек",
+          "actor": "classes.member.4",
+          "spent": 0,
+          "practice": [
+            "C",
+            "W"
+          ],
+          "xp": {
+            "W": 3
+          }
+        }
+      ],
+      "reputation": {
+        "rescue": 1,
+        "contracts": 0,
+        "returns": 1
+      },
+      "contacts": [
+        "Дара",
+        "Товарищи Дары"
+      ],
+      "duplicate_credit": false
+    },
+    "confirmed_if_rescued_at_11_years": {
+      "credit": [
+        {
+          "name": "Радан",
+          "actor": "classes.member.0",
+          "spent": 0,
+          "practice": [
+            "K",
+            "G",
+            "W"
+          ],
+          "xp": {
+            "K": 10,
+            "G": 3,
+            "W": 2
+          }
+        },
+        {
+          "name": "Мирен",
+          "actor": "classes.member.1",
+          "spent": 10,
+          "practice": [
+            "V"
+          ],
+          "xp": {
+            "V": 5
+          }
+        },
+        {
+          "name": "Летта",
+          "actor": "classes.member.2",
+          "spent": 0,
+          "practice": [
+            "K",
+            "P",
+            "I",
+            "C"
+          ],
+          "xp": {
+            "P": 3,
+            "K": 2,
+            "I": 3,
+            "C": 2
+          }
+        },
+        {
+          "name": "Лада",
+          "actor": "classes.member.3",
+          "spent": 0,
+          "practice": [
+            "H"
+          ],
+          "xp": {
+            "H": 4
+          }
+        },
+        {
+          "name": "Барек",
+          "actor": "classes.member.4",
+          "spent": 0,
+          "practice": [
+            "C",
+            "W"
+          ],
+          "xp": {
+            "C": 4,
+            "W": 3
+          }
+        }
+      ],
+      "reputation": {
+        "rescue": 1,
+        "contracts": 0,
+        "returns": 1
+      },
+      "contacts": [
+        "Дара",
+        "Товарищи Дары"
+      ],
+      "duplicate_credit": false
+    }
+  },
+  "controls": {
+    "missing_return": {
+      "version": "classes.outcome.2",
+      "event_id": "dara-8-01",
+      "observed_at_s": 90000,
+      "delivered_at_s": 108000,
+      "work_s": 885,
+      "intent": "reconsider",
+      "intents": [
+        {
+          "event_id": "dara-8-01",
+          "actor_id": "classes.member.0",
+          "job": "guard",
+          "action": "classes.watch",
+          "ability": "classes.G7",
+          "duration_s": 95,
+          "partner_id": ""
+        }
+      ],
+      "continuous_ward": false,
+      "uncovered_steps": 0,
+      "manual_orders": 5,
+      "surface_only": [],
+      "participants": [
+        {
+          "actor_id": "classes.member.0",
+          "effort": 8,
+          "pressure_hint": 6,
+          "pull_hint": 1,
+          "position": "left",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.1",
+          "effort": 3,
+          "pressure_hint": 6,
+          "pull_hint": 1,
+          "position": "center",
+          "remaining_power": 9,
+          "spent_power": 9,
+          "held_steps": 7,
+          "paid_steps": 7
+        },
+        {
+          "actor_id": "classes.member.2",
+          "effort": 5,
+          "pressure_hint": 6,
+          "pull_hint": 2,
+          "position": "front",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.3",
+          "effort": 2,
+          "pressure_hint": 6,
+          "pull_hint": 1,
+          "position": "back",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.4",
+          "effort": 4,
+          "pressure_hint": 6,
+          "pull_hint": 1,
+          "position": "right",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        }
+      ],
+      "tasks": [
+        {
+          "worker": "classes.member.0",
+          "assistant": "classes.member.2",
+          "kind": "signal",
+          "duration_s": 88,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.K4"
+        },
+        {
+          "worker": "classes.member.2",
+          "assistant": "",
+          "kind": "guide",
+          "duration_s": 15,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.issar2"
+        },
+        {
+          "worker": "classes.member.0",
+          "assistant": "classes.member.1",
+          "kind": "ward",
+          "duration_s": 140,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.G6"
+        },
+        {
+          "worker": "classes.member.4",
+          "assistant": "",
+          "kind": "anomaly",
+          "duration_s": 167,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.dwarf1"
+        },
+        {
+          "worker": "classes.member.0",
+          "assistant": "",
+          "kind": "guard",
+          "duration_s": 95,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.G7"
+        },
+        {
+          "worker": "classes.member.4",
+          "assistant": "classes.member.2",
+          "kind": "rock",
+          "duration_s": 228,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.C5"
+        },
+        {
+          "worker": "classes.member.3",
+          "assistant": "",
+          "kind": "triage",
+          "duration_s": 83,
+          "ward_holder": "classes.member.1",
+          "handover_to": null,
+          "ability": "classes.H1"
+        }
+      ],
+      "cargo_g": 30000,
+      "surplus_g": 0,
+      "units": 0,
+      "quality": 0,
+      "known_from": "scout-1",
+      "last_known_place": "fork-8",
+      "patient_id": null,
+      "patient_power_requested": false,
+      "contact_confirmed": false
+    },
+    "without_implement": {
+      "version": "classes.outcome.2",
+      "event_id": "classes.case.scout.1847",
+      "observed_at_s": 0,
+      "delivered_at_s": 0,
+      "work_s": 511,
+      "intent": "reconsider",
+      "intents": [],
+      "continuous_ward": false,
+      "uncovered_steps": 0,
+      "manual_orders": 7,
+      "surface_only": [],
+      "participants": [
+        {
+          "actor_id": "classes.member.0",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "left",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.1",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "right",
+          "remaining_power": 0,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        },
+        {
+          "actor_id": "classes.member.2",
+          "effort": 0,
+          "pressure_hint": 0,
+          "pull_hint": 1,
+          "position": "center",
+          "remaining_power": 13,
+          "spent_power": 0,
+          "held_steps": 0,
+          "paid_steps": 0
+        }
+      ],
+      "tasks": [
+        {
+          "worker": "classes.member.1",
+          "assistant": "",
+          "kind": "guide",
+          "duration_s": 205,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": ""
+        },
+        {
+          "worker": "classes.member.1",
+          "assistant": "",
+          "kind": "scout",
+          "duration_s": 172,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": "classes.R1"
+        },
+        {
+          "worker": "classes.member.0",
+          "assistant": "",
+          "kind": "signal",
+          "duration_s": 116,
+          "ward_holder": null,
+          "handover_to": null,
+          "ability": ""
+        }
+      ],
+      "cargo_g": 8000,
+      "surplus_g": 0,
+      "units": 0,
+      "quality": 0,
+      "known_from": null,
+      "last_known_place": null,
+      "patient_id": null,
+      "patient_power_requested": false,
+      "contact_confirmed": false
+    }
+  }
+}
