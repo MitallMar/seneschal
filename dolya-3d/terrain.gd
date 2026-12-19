@@ -2,6 +2,21 @@ extends Node3D
 const Field=preload("res://field.gd")
 const Shore=preload("res://shore.gd")
 var shore:Shore
+var geology:=preload("res://geology.gd").new()
+var base:Array
+var variants:Dictionary={}
+var style:=3
+
+func change_style(id:int):
+	style=id
+	if not variants.has(id):
+		var t:=Time.get_ticks_msec()
+		var result:=geology.generate(self,id,base)
+		print("Geology ",id," ms ",Time.get_ticks_msec()-t," edges ",geology.edges.size())
+		variants[id]=result
+	$Relief.mesh=variants[id]
+	$Relief.material_override.set_shader_parameter("geology",id!=0)
+
 const N=Field.N
 const S=Field.STEP
 const STRIDE=N+1
@@ -22,6 +37,7 @@ func build(f:Field):
 	noise.fractal_octaves=3
 	land.begin(Mesh.PRIMITIVE_TRIANGLES)
 	lake.begin(Mesh.PRIMITIVE_TRIANGLES)
+	geology.setup(f.seed_value)
 	_prepare()
 	for z in N:
 		for x in N:
@@ -41,7 +57,14 @@ func build(f:Field):
 			if t!=down: _wall(k+STRIDE+1,k+STRIDE,t,down)
 	var mat:=ShaderMaterial.new()
 	mat.shader=preload("res://stone.gdshader")
-	_finish(land,mat,"Relief")
+	base=land.commit_to_arrays()
+	land.clear()
+	var relief:=MeshInstance3D.new()
+	relief.name="Relief"
+	relief.extra_cull_margin=34
+	relief.material_override=mat
+	add_child(relief)
+	change_style(style)
 	if f.counts[2]>0:
 		var water:=ShaderMaterial.new()
 		water.shader=preload("res://water.gdshader")
@@ -54,7 +77,6 @@ func build(f:Field):
 func _finish(st:SurfaceTool,mat:Material,label:String):
 	var mi:=MeshInstance3D.new()
 	mi.name=label
-	if label=="Relief": mi.extra_cull_margin=34
 	mi.mesh=st.commit()
 	mi.material_override=mat
 	add_child(mi)
@@ -125,11 +147,15 @@ func _wall(i:int,j:int,t:int,u:int):
 	if u==3: color=Color("b66e47")
 	if u==4: color=Color("73608b")
 	if u==-1: color=Color("37404b")
-	if t==0 and u!=-1: color=Color("8795a1")
 	if t==0 and u!=-1:
 		barriers.append(Vector2(a.x,a.z))
 		barriers.append(Vector2(b.x,b.z))
-	if t==0 and u in [1,2]: shore.wall(a,b,c,d,u==2)
+		if u in [1,2]: shore.wall(a,b,c,d,u==2)
+		geology.edges.append(Vector3i(i,j,u))
+		return
+	_plain(land,a,b,c,d,color,t)
+
+func _plain(st:SurfaceTool,a:Vector3,b:Vector3,c:Vector3,d:Vector3,color:Color,t:int):
 	var prev_a:=a
 	var prev_b:=b
 	var prev_color:=color
@@ -140,7 +166,7 @@ func _wall(i:int,j:int,t:int,u:int):
 		var shade:=color.lerp(Color("171828"),weight*.93)
 		if weight==.48: shade*=.64
 		shade.a=weight if t==0 else 1.0
-		_quad(land,prev_b,prev_a,next_a,next_b,prev_color,prev_color,shade,shade)
+		_quad(st,prev_b,prev_a,next_a,next_b,prev_color,prev_color,shade,shade)
 		prev_a=next_a
 		prev_b=next_b
 		prev_color=shade

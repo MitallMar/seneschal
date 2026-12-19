@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Доля искателя · Пять скал · Cavern07"
+config/name="Доля искателя · Порода · Cavern08"
 run/main_scene="res://cavern.tscn"
 config/features=PackedStringArray("4.8","Forward Plus")
 run/max_fps=75

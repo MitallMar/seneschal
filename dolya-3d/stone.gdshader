@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
 varying vec3 world;
+uniform bool geology=false;
 uniform float rise=0.;
 uniform bool cutaway=false;
 
@@ -24,6 +25,20 @@ float grain(vec2 p) {
 	           mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
 
+float hash3(vec3 p) {
+	p = fract(p * vec3(.1031,.11369,.13787));
+	p += dot(p,p.yzx + 19.19);
+	return fract((p.x+p.y)*p.z);
+}
+
+float stone(vec3 p) {
+	vec3 i = floor(p);
+	vec3 t = smoothstep(vec3(0.), vec3(1.), fract(p));
+	vec3 x = vec3(1,0,0), y = x.zxy, z = x.yzx;
+	return mix(mix(mix(hash3(i),hash3(i+x),t.x),mix(hash3(i+y),hash3(i+x+y),t.x),t.y),
+	           mix(mix(hash3(i+z),hash3(i+x+z),t.x),mix(hash3(i+y+z),hash3(i+1.),t.x),t.y),t.z);
+}
+
 void fragment() {
 	vec2 p=world.xz+world.y*vec2(.16,.29);
 	float a=grain(p*.115);
@@ -37,6 +52,36 @@ void fragment() {
 	float band=mix(1.,.84+.18*grain(vec2(floor(height),a))-.21*seam,slope);
 	vec3 base=pow(COLOR.rgb,vec3(2.2));
 	ALBEDO=base*detail*band*mix(vec3(.84,.91,1.),vec3(1.05,1.,.92),a);
+	if (geology && (UV.y>.5 || COLOR.a<.001)) {
+		vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.)).xyz);
+		vec3 q=world;
+		q.y+=dot(world.xz,vec2(.21,-.105));
+		float body=stone(q*.46);
+		float chip=stone(q*vec3(2.,5.,2.)+body);
+		float grit3=stone(q*14.);
+		float h=q.y+.46*body+.086*chip+.021*grit3;
+		float bed=stone(vec3(q.x*.5,h*8.,q.z*.5));
+		float crack=stone(q*vec3(.92,.17,.85)+chip*.13);
+		float split=1.-smoothstep(.006,.055,abs(crack-.50));
+		float wet=(1.-smoothstep(-.04,.64,world.y+.32*chip))*smoothstep(-2.,-.3,world.y);
+		float down=smoothstep(.0,13.,-world.y);
+		float mixrock=UV.y>.5?UV.x:.36;
+		float layer=h*.69;
+		float line=abs(fract(layer)-mix(.2,.8,hash3(vec3(floor(layer),1.,0.))));
+		float width=max(.002,fwidth(h)*.55);
+		float vein=(1.-smoothstep(.006,.022+width,line))*smoothstep(.46,.78,body)*(.014/(.022+width));
+		vec3 albedo=base*(.24+.52*body+.32*chip+.32*bed+.23*grit3);
+		albedo*=1.-split*(.09+.37*mixrock);
+		albedo+=vec3(.32,.259,.175)*vein*(1.-mixrock*.75);
+		albedo*=mix(.68,1.05,smoothstep(-.18,.88,n.y));
+		ALBEDO=albedo*mix(vec3(1.),vec3(.34,.52,.56),wet)*mix(vec3(1.),vec3(.23,.23,.33),down);
+		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+		vec3 r=cross(dy,NORMAL),s=cross(NORMAL,dx);
+		float det=dot(dx,r);
+		float relief=.017*bed+.006*grit3-.011*split+.057*chip;
+		vec3 grad=dFdx(relief)*r+dFdy(relief)*s;
+		NORMAL=normalize(NORMAL-(1.-smoothstep(.025,.16,length(dx)+length(dy)))*sign(det)*grad/max(abs(det),.000001));
+	}
 	if (rise>0.) ALBEDO=mix(ALBEDO,vec3(.006,.011,.021),smoothstep(3.,rise*.95,world.y));
 	ROUGHNESS=.93;
 	SPECULAR=.18;

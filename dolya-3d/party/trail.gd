@@ -79,16 +79,10 @@ var rock_shapes:Array[CollisionShape3D]=[]
 func _build_picker(world):
 	var body:=StaticBody3D.new()
 	world.add_child(body)
-	var arrays:Array=world.get_node("Relief").mesh.surface_get_arrays(0)
-	var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
-	var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR]
-	for i in verts.size(): verts[i].y+=18.*(1.-colors[i].a)
-	var shape:=ConcavePolygonShape3D.new()
-	shape.backface_collision=true
-	shape.set_faces(verts)
-	relief_shape=shape
+	relief_shape=ConcavePolygonShape3D.new()
+	relief_shape.backface_collision=true
 	var ground:=CollisionShape3D.new()
-	ground.shape=shape
+	ground.shape=relief_shape
 	body.add_child(ground)
 	if world.has_node("Lake"):
 		var lake:=CollisionShape3D.new()
@@ -105,14 +99,18 @@ func _build_picker(world):
 			rock_shapes.append(pick)
 
 func resize_picker(world,low:bool):
-	var arrays:Array=world.get_node("Relief").mesh.surface_get_arrays(0)
-	var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
-	var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR]
-	for i in verts.size():
-		if colors[i].a<.999:
-			if low: verts[i].y=.55+(verts[i].y-.55)*.40
-			else: verts[i].y+=18.*(1.-colors[i].a)
-	relief_shape.set_faces(verts)
+	var mesh:Mesh=world.get_node("Relief").mesh
+	var faces:=PackedVector3Array()
+	for surface in mesh.get_surface_count():
+		var arrays:=mesh.surface_get_arrays(surface)
+		var verts:PackedVector3Array=arrays[Mesh.ARRAY_VERTEX]
+		var colors:PackedColorArray=arrays[Mesh.ARRAY_COLOR]
+		for i in verts.size():
+			if colors[i].a<.999:
+				if low: verts[i].y=.55+(verts[i].y-.55)*.40
+				else: verts[i].y+=18.*(1.-colors[i].a)
+		faces.append_array(verts)
+	relief_shape.set_faces(faces)
 	for i in rock_shapes.size():
 		rock_shapes[i].transform=world.shore.transform*world.shore.get_child(i).transform
 

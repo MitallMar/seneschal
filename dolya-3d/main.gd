@@ -13,9 +13,16 @@ func set_rock_height(low:bool):
 	mat.set_shader_parameter("cutaway",trial and low)
 	var scale_y:=.33 if trial and low else 1.
 	world.shore.scale.y=scale_y
-	if party: party.sight.trail.resize_picker(world,trial and low)
+	if trial and party: party.sight.trail.resize_picker(world,trial and low)
 
 var trial:=false
+var styles:=HBoxContainer.new()
+const STYLES=["Исходные","Пласты","Расколы","Смешанные"]
+
+func pick_style(id:int):
+	world.change_style(id)
+	for i in STYLES.size(): styles.get_child(i).set_pressed_no_signal(i==id)
+
 var bar:=HBoxContainer.new()
 var settings:=HBoxContainer.new()
 var fog_button:=Button.new()
@@ -81,6 +88,10 @@ func _ready():
 		if trial: party.sync(camera)
 		elif selected==0: shot(0))
 	for arg in OS.get_cmdline_args()+OS.get_cmdline_user_args():
+		if arg=="--walls":
+			set_trial(false)
+			shot(7)
+			rock_btn.button_pressed=false
 		if arg=="--rocks":
 			set_trial(false)
 			shot(4)
@@ -129,13 +140,16 @@ func set_trial(on:bool):
 	orders.visible=on
 	paused_badge.visible=on and party.march.paused
 	warning.text=""
+	info.visible=on
 	bar.visible=not on
+	styles.visible=not on
+	if not on: pick_style(world.style)
 	settings.visible=on
 	set_rock_height(low_rock)
 	if finds:
 		finds.visible=on
 		finds.display.visible=on
-		title.text="ПЕРВЫЕ НАХОДКИ" if on else "ДОЛЯ ИСКАТЕЛЯ"
+		title.text="ПЕРВЫЕ НАХОДКИ" if on else "ПОРОДА  ·  %d"%world.field.seed_value
 	if party:
 		party.visible=on
 		party.viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
@@ -197,6 +211,11 @@ func shot(i:int):
 			tilt=32
 			angle=-12
 			span=36
+		7:
+			focus=Vector3(129,1,417)
+			tilt=29
+			angle=119
+			span=83
 	for j in shots.size(): shots[j].button_pressed=j==i
 	_pose()
 
@@ -366,8 +385,9 @@ func _unhandled_input(e):
 			if e.keycode>=KEY_1 and e.keycode<=KEY_3: _choose(e.keycode-KEY_1)
 			_pose()
 			return
+		if e.keycode>=KEY_F2 and e.keycode<=KEY_F5: pick_style(e.keycode-KEY_F2)
 		if e.keycode==KEY_HOME: shot(0)
-		if e.keycode>=KEY_1 and e.keycode<=KEY_7 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
+		if e.keycode>=KEY_1 and e.keycode<=KEY_8 and shots[e.keycode-KEY_1].visible: shot(e.keycode-KEY_1)
 		if e.physical_keycode==KEY_V and rock_btn.visible: rock_btn.button_pressed=not rock_btn.button_pressed
 		if e.physical_keycode==KEY_R and route_btn.visible: route_btn.button_pressed=not route_btn.button_pressed
 	if trial and e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
@@ -456,9 +476,24 @@ func _ui():
 	bar.offset_right=-18
 	bar.offset_top=16
 	hud.add_child(bar)
-	for i in 9:
-		var b:=route_btn if i==7 else (rock_btn if i==8 else Button.new())
-		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","R   Пути","V   Скалы"][i]
+	styles.position=Vector2(18,65)
+	styles.add_theme_constant_override("separation",5)
+	hud.add_child(styles)
+	for i in STYLES.size():
+		var btn:=Button.new()
+		btn.text="F%d   %s"%[i+2,STYLES[i]]
+		btn.toggle_mode=true
+		btn.focus_mode=Control.FOCUS_NONE
+		btn.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
+		btn.add_theme_stylebox_override("hover",_box(Color("355567")))
+		btn.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
+		btn.add_theme_color_override("font_pressed_color",Color("132331"))
+		btn.add_theme_color_override("font_hover_pressed_color",Color("132331"))
+		btn.pressed.connect(pick_style.bind(i))
+		styles.add_child(btn)
+	for i in 10:
+		var b:=route_btn if i==8 else (rock_btn if i==9 else Button.new())
+		b.text=["1   Обзор","2   Озеро","3   Обрыв","4   Разлом","5   Берег","6   Тропа","7   Зал","8   Мыс","R   Пути","V   Скалы"][i]
 		b.toggle_mode=true
 		b.focus_mode=Control.FOCUS_NONE
 		b.add_theme_stylebox_override("normal",_box(Color("10202bf2")))
@@ -466,10 +501,10 @@ func _ui():
 		b.add_theme_stylebox_override("pressed",_box(Color("d9b677")))
 		b.add_theme_color_override("font_pressed_color",Color("132331"))
 		b.add_theme_color_override("font_hover_pressed_color",Color("132331"))
-		if i<7:
+		if i<8:
 			shots.append(b)
 			b.pressed.connect(shot.bind(i))
-		elif i==8:
+		elif i==9:
 			b.toggled.connect(func(on): world.shore.visible=on)
 		else:
 			b.toggled.connect(func(on):
@@ -498,7 +533,7 @@ func _ui():
 		_pose())
 	less.pressed.connect(_radius.bind(-10))
 	more.pressed.connect(_radius.bind(10))
-	hint.text="ЛКМ или WASD   сдвиг       ПКМ   поворот и наклон       Колесо   масштаб       F1   интерфейс       F11   полный экран       Esc   выход"
+	hint.text="ЛКМ / WASD   сдвиг     ПКМ   поворот     Колесо   масштаб     F1   меню     F11   экран     Esc   выход"
 	lab_hint=hint.text
 	hint.add_theme_stylebox_override("normal",_box(Color("10202be6")))
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)

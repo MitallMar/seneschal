@@ -69,6 +69,7 @@ func run():
 	scene=load("res://cavern.tscn").instantiate()
 	root.add_child(scene)
 	scene.set_trial(false)
+	scene.pick_style(0) # The original projection assumes vertical sides.
 	for i in 6: await process_frame
 	verify_mesh()
 	var f=scene.world.field
