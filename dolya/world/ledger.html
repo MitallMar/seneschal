@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доля искателя · Расчёт у весов</title>
+<style>
+:root{color-scheme:light;--text:#21372f;--muted:#62695f;--paper:#f8f5eb;--ink:#123b32;--line:#d5d4c3;--accent:#a64d24;--gold:#efd197}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse at 70% 0,#f6f1e0,transparent 55%),#eae8db;font:16px/1.48 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1110px,93%);margin:0 auto;padding:30px 0}
+a{color:inherit;text-underline-offset:4px}
+.mast,nav,.line,.pair,.score,.tail,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{padding:0 0 15px;border-bottom:1px solid #aeb19e}
+.mast div{display:flex;gap:13px;align-items:center}
+.kicker,.stamp{font-size:.77rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650}
+.kicker{color:var(--accent)}
+.stamp{color:var(--muted);font-size:.69rem}
+h1,h2,.hero,.quote{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+h1{font-size:clamp(2rem,4vw,3rem);margin:.42em 0;letter-spacing:-.03em;line-height:1.04}
+h2{font-size:1.48rem;margin:0 0 12px}
+p{margin:0 0 10px}
+nav{margin:8px 0 20px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;border:1px solid #b7baa7;border-radius:6px;color:var(--ink);background:var(--paper);padding:9px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ba6827;outline-offset:3px}
+#reset{border:none;background:none;text-decoration:underline;text-underline-offset:4px;padding-right:2px}
+.grid{display:grid;grid-template-columns: minmax(0,.94fr) minmax(0,1.14fr);gap:22px;align-items:start}
+.card,.account{background:var(--paper);box-shadow:0 3px 14px #21372f09;border:1px solid var(--line);border-radius:11px}
+.card,.rows{padding:24px 27px}
+.account{overflow:hidden;scroll-margin-top:54px}
+.small,.tail,.note,footer{font-size:.9rem;color:var(--muted)}
+.group{padding:15px 0;border-top:1px solid var(--line);margin-top:5px}
+.group:last-of-type{padding-bottom:0}
+label{font-weight:550;font-size:.95rem}
+.value{font-size:1.13rem;color:var(--accent);font-weight:650;text-align:right}
+input[type=range]{accent-color:var(--accent);width:100%;margin:8px 0 0;min-height:25px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--ink);width:18px;height:18px;margin:0;flex-shrink:0}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;margin:12px 0 2px}
+select{display:block;width:100%;font-size:.91rem;padding:9px 5px;margin:6px 0 0}
+.result{padding:23px 27px 19px;background:var(--ink);color:white;position:relative;isolation:isolate}
+.result .kicker{color:var(--gold)}
+.result svg{position:absolute;right:0;top:0;width:62%;height:100%;z-index:-1;opacity:.27}
+.hero{font-size:clamp(2rem,3.8vw,3rem);line-height:1.22;margin:9px 0 13px;color:#fffbef;overflow-wrap:anywhere}
+.score{gap:24px;font-size:.86rem;color:#c3d9cd;border-top:1px solid #ffffff36;padding-top:12px;align-items:start;justify-content:start}
+.score b{display:block;font-size:1.14rem;color:#ffedc8}
+.line{align-items:baseline;margin:6px 0;font-size:.96rem}
+.line b{font-weight:600;white-space:nowrap}
+.sub{padding:9px 0 0;border-top:1px solid var(--line);font-size:1rem}
+.bad{color:#973c22}
+.note{border-left:3px solid #c18947;padding:4px 0 4px 13px;margin:18px 0 0}
+.note strong{color:var(--ink)}
+.quote{font-size:1.12rem;line-height:1.43;margin-top:12px}
+details{margin-top:22px;padding:13px 20px;border:1px solid #c4c6b4;border-radius:8px;background:#ffffff30}
+summary{font-weight:600;cursor:pointer}
+details p{max-width:90ch;margin:12px 0}
+footer{padding:20px 2px 0;flex-wrap:wrap}
+#receipt{margin-bottom:0}
+#bar{display:flex;gap:0;height:9px;overflow:hidden;border-radius:4px;margin:13px 0 9px;background:#e5e3d8}
+#bar i{display:block;min-width:0}
+.a{background:#a44c29}.b{background:#bd913f}.c{background:#47846d}.d{background:#21453c}
+.keys{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.79rem;color:#535d52}
+.keys i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+@media(max-width:850px){.grid{gap:13px}.card,.rows,.result{padding:18px}.line{font-size:.9rem}.kicker{font-size:.71rem}.pair{flex-wrap:wrap}main{width:96%}}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}main{padding-top:16px;width:93%}.mast .stamp{max-width:42%;text-align:right;font-size:.63rem}h1{margin-top:18px}.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.tabs button{padding:8px 5px;font-size:.91rem}#reset{padding:0 1px}nav{gap:10px;margin-bottom:12px}.score{gap:14px}.line{flex-wrap:wrap;gap:3px 8px}#phone{display:flex;position:sticky;top:4px;z-index:2;margin:0 0 12px;align-items:center;justify-content:space-between;background:#153e34;color:white;border-radius:6px;padding:10px 12px;font-size:.87rem;box-shadow:0 2px 9px #0002}#phone b{color:#ffebbf}}
+@media(min-width:701px){#phone{display:none}}
+@media print{body{background:white}main{width:100%;padding:0}#phone,#reset,footer,details{display:none}.grid{grid-template-columns:1fr 1.15fr}.result{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.rows,.result{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+<div><svg width="35" height="38" viewBox="0 0 36 40" fill="none" stroke="#98512d" stroke-width="1.5" aria-hidden="true"><path d="M18 2 32 12 28 30 18 38 8 30 4 12Z M18 2 12 13 18 38 24 13Z M4 12 12 13 24 13 32 12 M8 30 14 21 M22 21 28 30"/></svg><span class="kicker">Доля искателя</span></div>
+<span class="stamp">Устье · Пробная смета</span>
+</header>
+<h1>Расчёт у весов</h1>
+<nav aria-label="Сценарии">
+<div class="tabs"><button id="near" aria-pressed="true">Первый заработок</button><button id="far" aria-pressed="false">Восьмой ярус</button></div>
+<button id="reset">Вернуть исходные условия</button>
+</nav>
+<a id="phone" href="#account"><span>Личный итог</span><b id="phoneTotal"></b></a>
+<div class="grid">
+<section class="card" aria-labelledby="team">
+<h2 id="team">Условия похода</h2>
+<p id="teamText" class="small"></p>
+<div class="group">
+<div class="pair"><label for="sale">Продали на</label><output class="value" id="price" for="sale"></output></div>
+<input id="sale" type="range" min="0" max="15" step="0.25" value="6">
+<div class="tail"><span>Пустые руки</span><span id="maxPrice"></span></div>
+<p class="quote" id="example"></p>
+</div>
+<div class="group">
+<label for="fee">С чего берут сборы</label>
+<select id="fee">
+<option value="both">Пятая и десятая с полной цены</option>
+<option value="after">Десятая после уплаты пятой</option>
+<option value="within">Двору десятая из самой пошлины</option>
+</select>
+<label class="check"><input type="checkbox" id="late">Опоздали и потеряли весь залог</label>
+</div>
+<div class="group">
+<div class="pair"><label for="rest">Восстановление дома</label><output class="value" id="duration" for="rest"></output></div>
+<input id="rest" type="range" min="0" max="35" step="1" value="1">
+<label for="delay">Когда скупщик отдаст деньги</label>
+<select id="delay"><option value="0">Сразу у весов</option><option value="10">Через декаду</option><option value="30">Через месяц</option><option value="90">Через три месяца</option></select>
+<p class="note" id="entry"></p>
+</div>
+</section>
+<section class="account" id="account" aria-label="Расчёт доли">
+<div class="result" aria-live="polite">
+<svg viewBox="0 0 320 210" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#a9cdb5" stroke-width=".92" aria-hidden="true"><g id="strata"></g><path stroke="#f3d9a1" stroke-dasharray="3 4" stroke-width="1.6" d="M168 0 Q133 37 183 49 T236 82 Q249 93 284 63 T320 66"/><circle cx="185" cy="50" r="5" stroke="#f3d9a1"/></svg>
+<span class="kicker">На руках после расчёта и отдыха</span>
+<div class="hero" id="outcome"></div>
+<div class="score"><div>При разделе<b id="share"></b></div><div>В день цикла<b id="pace"></b></div><div>Весь цикл<b id="cycle"></b></div></div>
+</div>
+<div class="rows">
+<div class="pair"><h2>Книга отряда</h2><span class="stamp">В медяках</span></div>
+<div id="items"></div>
+<div id="bar" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+<div class="keys"><span><i class="a"></i>Сборы</span><span><i class="b"></i>Затраты</span><span><i class="c"></i>Людям</span><span><i class="d"></i>В котёл</span></div>
+<p class="note" id="liquidity"></p>
+<p class="quote" id="receipt"></p>
+</div>
+</section>
+</div>
+<details><summary>Как устроен этот счёт</summary>
+<p>Одна серебряная монета равна 20 медякам. Наименьшая единица для выплат — четверть медяка. Каждый сбор округляется до ближайшей четверти. При расчёте из пятой части двор получает десятую долю этой пятой. Две остальные схемы имеют примеры в старых записях. Условия Устья ещё открыты.</p>
+<p>В начале в кассе ровно на первый выход. Капитан на обычной доле. Ещё одна доля и остаток от округления остаются отряду. Наёмный охранник получает только оговорённую плату. После убытка кассу надо пополнить. Кто из людей возместит недостачу, пока не решено.</p>
+<p>При регистрации оставляют по монете с человека. Вернувшийся залог снова доступен отряду. Питание стоит 2 медяка на человека в сутки. В ближнем походе на возврате платят ещё 3 медяка за ремонт. В дальнем заранее выделяют 12 монет на старые запасы кристаллов, инструмент, склад и подвоз. За охрану платят после выхода по монете за день. Опоздание показано отдельно, дни похода от флажка не меняются.</p>
+<p>Всё продано по оценке. Сборы, ремонт и жалованье платят при выходе, даже если покупатель пока дал только расписку. Для нового старта используем общую кассу после полного расчёта. Ожидание платежа идёт одновременно с отдыхом. При пустом выходе ждать нечего. За время дома человек тратит по 2 медяка в день. В расчёте нет платы за жильё, лечения, других доходов и процентов за долг.</p>
+<p>Сравнение с подённой работой предполагает занятость каждый день цикла, ставку 3–4 медяка и те же расходы на еду, по 2 медяка ежедневно. Это благоприятный для подёнщика случай. Сроки и расценки здесь пробные.</p>
+</details>
+<footer><span>1 монета = 20 медяков · 20 монет = 1 брусок</span><a href="SHARE.md">Записка о разделе добычи</a></footer>
+<noscript>Для расчёта нужен JavaScript. Готовые примеры приведены в записке.</noscript>
+</main>
+<script>
+'use strict';
+// All monetary amounts below are whole quarters of a copper.
+function ledger({deep, gross, rule, lost, rest, delay}) {
+  const members = deep ? 5 : 4;
+  const heads = deep ? 6 : 4;
+  const days = deep ? 30 : 2;
+  const food = days * heads * 8;
+  const load = deep ? 12*80 : 0;
+  const onReturn = deep ? days*80 : 12;
+  const deposit = heads*80;
+  const returned = lost ? 0 : deposit;
+  const entry = deposit + food + load;
+  const fifth = Math.round(gross/5);
+  const base = rule === 'within' ? fifth : rule === 'after' ? gross-fifth : gross;
+  const guild = Math.round(base/10);
+  const owner = rule === 'within' ? fifth-guild : fifth;
+  const tax = owner + guild;
+  const spent = food + load + onReturn + deposit - returned;
+  const pool = gross - tax - spent;
+  const share = Math.floor(Math.max(0,pool)/(members+1));
+  const pot = Math.max(0,pool) - share*members;
+  const wait = gross ? delay : 0;
+  const idle = Math.max(rest, wait);
+  const cycle = days + idle;
+  const home = idle*8;
+  const net = share - home;
+  const cash = returned - tax - onReturn + (wait ? 0 : gross);
+  const gap = Math.max(0,-cash);
+  const next = entry + pool - share*members;
+  return {gross,members,heads,days,food,load,onReturn,deposit,returned,entry,guild,owner,
+          tax,spent,pool,share,pot,wait,idle,cycle,home,net,cash,gap,next};
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const show = (id,str) => { $(id).textContent = str; };
+const format = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const n = q => format.format(q/4).replace('-', '−');
+const med = q => n(q)+' мед.';
+const mon = q => format.format(q/80)+' мон.';
+const day = d => d+' '+(d%100>10 && d%100<15 ? 'дней' : d%10===1 ? 'день' : d%10>1 && d%10<5 ? 'дня':'дней');
+let deep = false;
+function draw() {
+  const gross = Number($('sale').value)*80;
+  const rest = Number($('rest').value);
+  const x = ledger({deep, gross, rest, rule:$('fee').value, lost:$('late').checked, delay:Number($('delay').value)});
+  show('teamText', deep ? '30 дней внизу · Пять дольщиков и охранник за плату. Котлу одна доля.' :
+    '2 дня внизу · Четверо на равных долях. Пятая доля идёт в котёл.');
+  show('price', mon(gross));
+  show('maxPrice', $('sale').max+' монет');
+  show('duration',day(rest));
+  $('sale').setAttribute('aria-valuetext',mon(gross));
+  $('rest').setAttribute('aria-valuetext',day(rest));
+  show('example',!gross ? 'Пустой выход. Покупателя ждать не придётся.' :
+    deep ? 'Если идти прямо к цели, за пять рабочих дней нужно добывать в среднем на '+mon(gross/5)+' в день.' :
+    gross%240===0 ? ['','Один полный кристалл','Два полных кристалла','Три полных кристалла','Четыре полных кристалла','Пять полных кристаллов'][gross/240]+' с ноготь. За каждый дают 3 монеты.' :
+    'У весовщика один полный кристалл с ноготь может стоить 3–4 монеты.');
+  show('entry','До спуска нужно '+med(x.entry)+', из них '+med(x.deposit)+' заморожено в залоге. '+(deep?'В сумму включена стоимость прежних запасов.':'За ремонт платим по возвращении.'));
+  show('outcome',med(x.net));
+  show('phoneTotal',med(x.net));
+  show('share',med(x.share));
+  show('pace',med(x.net/x.cycle));
+  show('cycle',day(x.cycle));
+  const rows = [];
+  function row(name, amount, bold=false) {
+    const div = document.createElement('div');
+    div.className='line'+(bold?' sub':'')+(bold&&amount<0?' bad':'');
+    const label = document.createElement('span'), value=document.createElement('b');
+    label.textContent=name;
+    value.textContent=n(amount);
+    div.append(label,value);
+    rows.push(div);
+  }
+  row(x.wait ? 'Выручка по расписке' : 'Выручка у весов',gross);
+  row('Владельцу входа',-x.owner);
+  row('Двору',-x.guild);
+  row('Провизия',-x.food);
+  if(deep) row('Запас, инструмент, подвоз',-x.load);
+  row(deep?'Жалованье охраннику':'Ремонт',-x.onReturn);
+  if(!x.returned)row('Утрачен залог',-x.deposit);
+  row(x.pool<0 ? 'Убыток отряда' : 'К разделу',x.pool,true);
+  row('Дольщикам на руки, всего',x.share*x.members);
+  row('В общий котёл',x.pot);
+  row('Мои расходы дома за '+day(x.idle),-x.home);
+  row('Моя доля после расходов',x.net,true);
+  $('items').replaceChildren(...rows);
+  const values = [x.tax, x.spent, x.share*x.members, x.pot];
+  Array.from($('bar').children).forEach((item,i)=>{item.style.flex=values[i]+' 0 0px'});
+  const due = x.wait ? 'Деньги придут через '+day(x.wait)+'. ' : '';
+  const gap = x.gap ? 'В день выхода на поверхность нужно ещё '+med(x.gap)+' для срочных выплат. ' :
+    'Срочные платежи покрыты. ';
+  const repeat = x.next<x.entry ? 'Для следующего выхода после расчёта надо добавить '+med(x.entry-x.next) :
+    'После расчёта в кассе '+med(x.next)+' На такой же выход хватает.';
+  show('liquidity',due+gap+repeat);
+  show('receipt',x.pool<0 ? 'Общая недостача ещё не разложена на людей. Личные расходы дома показаны отдельно.' :
+    'За тот же срок подёнщик после еды оставил бы от '+x.cycle+' до '+(x.cycle*2)+' мед. при работе каждый день.');
+}
+function openBook(isDeep) {
+  deep=isDeep;
+  $('near').setAttribute('aria-pressed',String(!deep));
+  $('far').setAttribute('aria-pressed',String(deep));
+  $('sale').max=deep?'300':'15';
+  $('sale').value=deep?'180':'6';
+  $('rest').value=deep?'11':'1';
+  $('fee').value='both';
+  $('late').checked=false;
+  $('delay').value='0';
+  draw();
+}
+$('near').addEventListener('click',()=>openBook(false));
+$('far').addEventListener('click',()=>openBook(true));
+$('reset').addEventListener('click',()=>openBook(deep));
+for(const el of document.querySelectorAll('input,select')) el.addEventListener('input',draw);
+for(let i=0;i<18;i++){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const r=i*8;
+  path.setAttribute('d','M '+(143+r)+' -30 c -80 98 99 40 25 139 s 119 35 33 151');
+  $('strata').append(path);
+}
+openBook(location.hash==='#deep');
+</script>
+</body>
+</html>
