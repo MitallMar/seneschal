@@ -1,0 +1,23 @@
+{
+  "id": "classes.kit.v1",
+  "status": "proposal",
+  "roles": {
+    "classes.guard": {"name": "Страж", "skill": "G", "actions": ["classes.cover", "classes.brace"]},
+    "classes.scout": {"name": "Разведчик", "skill": "R", "actions": ["classes.inspect", "classes.rally"]},
+    "classes.mage": {"name": "Маг Велиса", "skill": "V", "actions": ["classes.light", "classes.screen"]}
+  },
+  "common": ["classes.look", "classes.call", "classes.withdraw", "classes.extract", "classes.carry"],
+  "actions": {
+    "classes.look": {"name": "Осмотреть", "requires": ["visible", "reachable"], "intent": "inspect_local"},
+    "classes.call": {"name": "Позвать", "requires": ["channel"], "intent": "notify_receivers"},
+    "classes.withdraw": {"name": "Отойти", "requires": ["known_route"], "intent": "withdraw"},
+    "classes.extract": {"name": "Добыть", "requires": ["inspected", "reachable", "tool", "stock", "room"], "intent": "work"},
+    "classes.carry": {"name": "Вынести", "requires": ["casualty", "reachable", "second_carrier", "return_ok"], "intent": "evacuate"},
+    "classes.cover": {"name": "Прикрыть", "skill": "G", "requires": ["shield", "near_ally", "sector"], "intent": "cover_sector"},
+    "classes.brace": {"name": "Встретить", "skill": "G", "requires": ["spear", "sector", "footing"], "intent": "brace_sector"},
+    "classes.inspect": {"name": "Прочесть след", "skill": "R", "requires": ["visible", "reachable", "evidence"], "intent": "read_clue"},
+    "classes.rally": {"name": "Звать и отходить", "skill": "R", "requires": ["known_route", "channel"], "intent": "signal_and_return"},
+    "classes.light": {"name": "Косой свет", "skill": "V", "requires": ["visible", "focus", "can_cast"], "intent": "light_patch", "spend": 1},
+    "classes.screen": {"name": "Держать щит", "skill": "V", "requires": ["sector", "focus", "can_cast"], "intent": "sustain_screen", "spend": 2}
+  }
+}
