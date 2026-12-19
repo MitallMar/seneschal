@@ -89,7 +89,7 @@ function daily(w) {
   })
 }
 // Only public data, clock and this captain. No world reference.
-export function plan(c,a,t) {
+export function plan(c,a,t,estimate=null) {
   let best=null,reason='Нет доступной дороги'
   for(const [i,r] of c.routes.entries()){
     if(c.blocked.includes(i)||(!a.rope&&r.rope)||r.out+r.back+2>c.hours)continue
@@ -101,7 +101,7 @@ export function plan(c,a,t) {
     }
     const danger=m&&age<96?m.nest:1
     if(danger>a.guard+a.risk-1){reason='Помнит опасность';continue}
-    const expected=m?Math.min(r.prior,m.stock+age*r.prior/480):r.prior*.55
+    const expected=estimate?estimate(a.id,i,t,r.prior):m?Math.min(r.prior,m.stock+age*r.prior/480):r.prior*.55
     if(m&&c.whole&&expected<1){reason='Ждёт целую партию';continue}
     const trail=m?.trace!=null&&t-m.trace<48
     const [grams,ml]=c.capacity[Math.min(Math.floor(r.out/24),c.capacity.length-1)]
@@ -116,8 +116,8 @@ export function plan(c,a,t) {
   }
   return best||{i:-1,reason}
 }
-function wake(w,a) {
-  const p=plan(w.c,a,w.t)
+function wake(w,a,estimate) {
+  const p=plan(w.c,a,w.t,estimate)
   a.reason=p.reason
   if(p.i<0){a.until=w.t+12;a.wait++;log(w,'wait',[a.id],-1,p.reason);return}
   const r=w.c.routes[p.i]
@@ -159,14 +159,14 @@ function visit(w,a) {
   log(w,'see',[a.id],a.route,'Осмотр · '+s.stock+' ед. · гнездо '+s.nest+
     (a.memory[a.route].trace!=null?' · свежие следы':''),{stock:s.stock})
 }
-function tick(w,a) {
+function tick(w,a,estimate) {
   const c=w.c,r=c.routes[a.route]
   if(a.phase==='rest'){
     if(a.id===0&&w.t<=c.absentUntil)return
     const v=depth(c,a.dose,null,'rest')
     a.dose=v.dose
     if(w.t>=a.injury)a.injured=-1
-    if(w.t>=a.until&&v.ready&&a.injured<0)wake(w,a)
+    if(w.t>=a.until&&v.ready&&a.injured<0)wake(w,a,estimate)
     return
   }
   a.elapsed++;a.active++
@@ -233,7 +233,7 @@ function work(w,a,list,actors,command) {
 // An hour is atomic. Previous work settles before the next hour is planned.
 // A new arrival spends the first interval observing. A command binds to the
 // current physical meeting only. It cannot affect another trip.
-export function step(w,near=-1,command=null) {
+export function step(w,near=-1,command=null,estimate=null) {
   if(command){
     const a=w.teams[command.id]
     if(command.type!=='yield'||command.t!==w.t||a?.phase!=='site'||near!==a.route||
@@ -243,7 +243,7 @@ export function step(w,near=-1,command=null) {
   if(w.t%24===0)daily(w)
   const groups=new Map()
   for(const a of w.teams){
-    tick(w,a)
+    tick(w,a,estimate)
     if(a.phase==='site'){
       if(!groups.has(a.route))groups.set(a.route,[])
       groups.get(a.route).push(a)

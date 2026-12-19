@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Устье · Книга искателей</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1a20;--card:#172931;--line:#334650;--ink:#f3eee1;--faint:#a8b9bc;--gold:#edc489;--mint:#81d0bb;--red:#ffa78f}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(14px,3vw,50px);max-width:1700px;background:radial-gradient(ellipse at 38% 0,#223943,transparent 58%),var(--bg);color:var(--ink);font:15px/1.45 'Segoe UI',sans-serif}
+button,select,input{font:inherit;font-size:14px;background:#1a3039;border:1px solid #425761;color:inherit;padding:8px 11px;border-radius:6px;cursor:pointer;max-width:100%}input[type=number]{width:90px}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled),button:focus-visible,select:hover{border-color:var(--gold);background:#294449}
+.primary,button.primary:hover{background:var(--gold);color:#15232b;border-color:var(--gold);font-weight:600}
+h1,h2,h3,p{margin:0}h1,h2{font:normal 35px/1.2 Georgia,serif}h2{font-size:25px}h3{font-size:16px}
+small,.small,footer{font-size:13px;color:var(--faint)}.tag{font-weight:600;font-size:11px;letter-spacing:1.9px;text-transform:uppercase;color:var(--gold)}
+header,nav,.line,.tools,.stack{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+header,.line{justify-content:space-between}
+header{margin-bottom:18px}nav{gap:4px;padding-top:8px;border-top:1px solid var(--line)}
+nav button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 16px}
+nav button.active{border-bottom-color:var(--gold);color:var(--gold)}
+#status{color:var(--mint);font-size:14px;min-height:26px;margin-top:8px}
+#date{min-width:215px;color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+.controls{border-top:1px solid var(--line);padding-top:14px}
+input[type=range]{accent-color:var(--gold);flex:1;min-width:140px;padding:0;margin:6px 0}
+.grid,.twocol,.tiles,.stats{display:grid;gap:14px;align-items:start}
+.grid{grid-template-columns:minmax(220px,.8fr) minmax(380px,1.7fr) minmax(245px,1fr)}
+.twocol{grid-template-columns:minmax(300px,1fr) minmax(370px,1.5fr)}
+.tiles{grid-template-columns:repeat(5,1fr);margin:14px 0;align-items:stretch}
+.stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+section,.tile{border:1px solid var(--line);border-radius:11px;background:var(--card);overflow:hidden}
+.pad{padding:16px}.cut{border-top:1px solid var(--line)}.gap{margin-top:14px}.green{color:var(--mint)}.red{color:var(--red)}.gold{color:var(--gold)}
+.num{font:24px Georgia,serif;display:block;color:var(--gold)}
+.row{display:block;width:100%;text-align:left;background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:10px 15px}
+.row.active{background:#26433f;box-shadow:inset 3px 0 var(--gold)}
+.row .line{flex-wrap:nowrap}.row small{font-size:12px}
+.bar{margin:7px 0 4px;height:4px;background:#344954}.bar i{display:block;height:100%;background:var(--mint)}
+.entry{display:grid;grid-template-columns:76px 1fr;gap:10px;border-top:1px solid var(--line);padding:10px 14px;font-size:14px;text-align:left}
+.entry strong{font-weight:500;color:var(--mint)}
+.entry time{color:var(--faint);font:12px/1.5 Consolas,monospace}
+.entry.wound strong,.entry.loss strong{color:var(--red)}
+.entry.rescue strong,.entry.meet strong,.entry.command strong{color:var(--gold)}
+.scroll{max-height:740px;overflow:auto;scrollbar-color:#506876 transparent}
+button.text{background:none;border:none;color:var(--mint);padding:0;text-align:left;font-size:inherit}
+.note{padding:12px 15px;background:#32372f;color:var(--gold);border-left:3px solid var(--gold)}
+.tile{padding:13px}.tile.active{border-color:var(--gold)}
+svg{display:block;width:100%}.crew{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;padding:8px 0;font-size:14px}
+.timeline{border-left:1px solid var(--gold);margin:10px 0 10px 10px}
+.story{position:relative;padding:3px 0 16px 21px}.story:before{content:'';position:absolute;left:-5px;top:11px;background:var(--gold);width:9px;height:9px;border-radius:50%}
+.story button{float:right;padding:4px 9px}.faded{color:var(--faint)}
+footer{margin-top:18px}.space{margin:8px 0}#main:empty{padding:50px 0}
+@media(max-width:1100px){.grid{grid-template-columns:1fr 2fr}.grid>section:last-child{grid-column:1/-1}.tiles{grid-template-columns:repeat(3,1fr)}.scroll{max-height:550px}}
+@media(max-width:720px){body{padding:12px}.grid,.twocol{display:flex;flex-direction:column}.grid>section,.twocol>section{width:100%}.tiles{grid-template-columns:repeat(2,1fr);gap:7px}.pad,.tile{padding:12px}nav button{padding:7px}h1{font-size:28px}.grid>section:first-child .scroll{max-height:190px}.stats{grid-template-columns:repeat(2,1fr)}}
+[hidden]{display:none!important}
+</style>
+<header><div class="tools"><div style="width:48px"><svg viewBox="0 0 48 55" stroke="#edc489" fill="none" stroke-width="1.5"><path d="M24 2L45 22 36 45 24 53 11 45 3 22ZM24 2L15 22 24 53 33 22ZM3 22H45M11 45L15 22M36 45L33 22"/></svg></div>
+<div><div class="tag">Устье · Доля искателя &nbsp; / &nbsp; 03.2</div><h1>Книга искателей</h1></div></div>
+<div class="tools" id="settings"><select id="scenario" aria-label="Условия">
+<option value="base">Обычный год · 5%</option><option value="dry">Истощение · 0%</option>
+<option value="spring">Возобновление после 10 лет</option><option value="rich">Богатые участки · 20%</option>
+<option value="silent">Без обмена записями</option><option value="single">Одна цель за выход</option>
+<option value="fatal">Опыт с гибелью</option></select>
+<label class="small">Зерно <input type="number" id="seed" value="1847" min="0"></label>
+<button id="new">Новый мир</button></div></header>
+<nav><button data-tab="world">Общество</button><button data-tab="captain">Глазами капитана</button><button data-tab="bio">Биографии</button><button data-tab="dara">Весть от Дары</button></nav>
+<div id="controls" class="controls">
+<div class="tools"><span id="date"></span><button id="play" class="primary">▶ Ход</button>
+<select id="speed" aria-label="Скорость"><option value="1">Час/с</option><option value="24">Сутки/с</option><option value="720">30 дней/с</option></select>
+<button data-h="1">+1 ч</button><button data-h="24">+ сутки</button><button data-h="720">+30 дней</button>
+<button data-h="8760">+ год</button><button id="meet">До встречи</button>
+<button id="life">20 лет Ильи</button><button id="fifty">50 лет</button>
+<button id="save">Сохранить</button><button id="open">Загрузить</button></div>
+<div class="tools space"><button id="undo">↶ 1 ч</button><input id="rewind" type="range" min="0" max="1" value="0" aria-label="Отмотать время"><small>Отмотка стирает будущие решения</small></div>
+</div>
+<div id="status" role="status"></div>
+<main id="main"></main>
+<footer>Лаборатория 03.2. Условные дороги, роли, ставки и даты. День состоит из 24 часов, год из 365 дней. Денежная оценка идёт по прейскуранту без продажи и расходов. Спорные решения проверяются на отдельном мире. Первый стенд сохранён отдельно.</footer>
+<script type="module" src="view.mjs"></script>
+</html>
