@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Два рывка · Доля искателя</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#112425;color:#f8efd9;font:19px/1.48 Georgia,serif}
+main{width:min(720px,92%);margin:clamp(16px,3vh,60px) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;font:14px/1.4 system-ui;color:#ecc78c}
+header{letter-spacing:.13em;text-transform:uppercase}
+svg{width:120px;height:34px}
+h1{font-size:clamp(32px,5vw,47px);line-height:1.04;font-weight:normal;margin:16px 0}
+p{margin:10px 0}
+nav{display:grid;gap:9px;margin:22px 0 16px}
+button{color:inherit;background:#1a3433;text-align:left;border:1px solid #536964;border-radius:4px;padding:10px 16px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:#244341;border-color:#efb264}
+small,details{display:block;color:#c0d3ca;font:15px/1.4 system-ui}
+small{margin-top:4px}
+summary{cursor:pointer;color:#efc480}
+footer{border-top:1px solid #455d59;margin-top:24px;padding-top:12px}
+footer button{border:0;background:transparent;padding:6px 0}
+button:disabled{opacity:.5;cursor:default}
+strong{font-weight:normal;color:#ffdc9d}
+@media(max-width:500px){body{font-size:17px;line-height:1.35}nav{margin:12px 0}button{padding:9px 13px}header{font-size:12px}svg{width:85px}h1{margin:10px 0}}
+</style>
+<main>
+<header>Устье · Доля искателя
+<svg viewBox="0 0 120 34" fill="none" stroke="#ddae71" stroke-width="2.5" aria-hidden="true">
+<path d="M1 22H34C65 22 47 0 36 8S43 29 60 17S86 2 89 13S68 32 68 20S83 11 119 11"/>
+<path stroke="#e37b63" d="M7 17L11 27M13 17L17 27M103 6L107 16M109 6L113 16"/>
+</svg></header>
+<article aria-live="polite"></article>
+<nav></nav><aside></aside>
+<footer><button id="prev">← Назад</button><span>Читка · 07</span><button id="reset">К началу</button></footer>
+</main>
+<script>
+/*STORY*/
+const $=q=>document.querySelector(q)
+const ids=[]
+function draw(){
+ const p=prologue.page(prologue.walk(ids))
+ $('article').innerHTML='<h1>'+p.title+'</h1>'+p.lines.map(s=>'<p>'+s+'</p>').join('')
+ $('aside').innerHTML=p.detail?'<details><summary>Договор и расчёт</summary>'+p.detail+'</details>':''
+ $('nav').replaceChildren()
+ for(const o of p.options){
+   const b=document.createElement('button')
+   b.dataset.id=o.id
+   b.innerHTML='<strong>'+o.label+'</strong><small>'+o.hint+'</small>'
+   b.onclick=()=>{ids.push(o.id);draw()}
+   $('nav').append(b)
+ }
+ if(!p.options.length)$('nav').textContent='Конец читки · отряд собран'
+ $('#prev').disabled=!ids.length
+ $('#reset').disabled=!ids.length
+ window.scrollTo(0,0)
+}
+$('#prev').onclick=()=>{ids.pop();draw()}
+$('#reset').onclick=()=>{ids.length=0;draw()}
+draw()
+</script></html>
