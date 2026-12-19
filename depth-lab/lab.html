@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тяга глубины · Устье</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f30;--muted:#586965;--paper:#f4f1e8;--line:#d8d8ca;--white:#fffef9;--teal:#086f67;--red:#af4322;--brass:#936322;--violet:#735681;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1380px;margin:auto;padding:0 36px}
+header,nav,.row,.entry,.split,.brand,.caps,.legend{display:flex;align-items:center;gap:12px}
+header,.split{justify-content:space-between}
+header{padding-top:24px;padding-bottom:22px}
+.brand svg{height:60px;width:50px}
+.caps,legend,.unit{font-size:11px;letter-spacing:1.55px;font-weight:700;text-transform:uppercase;color:var(--teal)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:var(--serif);font-weight:normal;line-height:1.12}
+h1{font-size:36px;letter-spacing:-1px}
+h2{font-size:30px}
+h3{font-size:23px}
+nav,.row,.legend{flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%;border:1px solid #bec9c0;background:var(--white);border-radius:5px;padding:7px 10px}
+button,select,input[type=range],summary{cursor:pointer}
+button{font-weight:600;font-size:14px}
+button:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+button.accent{background:var(--teal);border-color:var(--teal);color:white}
+button.accent:hover{background:#005750}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #dd9f41;outline-offset:2px}
+input[type=range]{accent-color:var(--teal);padding:0;margin:6px 0;width:100%}
+input[type=number]{font-weight:600;width:100%;padding:5px 7px}
+input:invalid{border-color:var(--red)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 362px;gap:22px;align-items:start}
+section,aside{background:var(--white);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+section+section{margin-top:18px}
+.pad,aside{padding:21px 24px}
+aside{padding:20px}
+.hero{background:#113d3d;color:#fffef5;position:relative;padding:22px 26px 23px}
+.hero .caps{color:#ebc892;margin-bottom:8px}
+.hero h2{font-size:34px}
+.hero p{margin:8px 0 18px;font-size:16px;max-width:680px}
+.hero .art{position:absolute;inset:0 0 0 auto;opacity:.15;height:100%;width:50%;pointer-events:none}
+.hero>div{position:relative}
+.barset,.metrics,.two,.trio,.live,.figures{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.barset{gap:25px}
+.barset .split{font-size:14px}
+.barset b{color:#f4d293;font-size:17px}
+.rail{height:7px;background:#416562;position:relative;margin:7px 0 6px}
+.rail i{position:absolute;top:-3px;height:13px;width:2px;background:#f7f0cc}
+.rail span{display:block;height:100%;background:#76d3b9}
+.danger .rail span{background:#ff986a}
+.danger b{color:#ffb48c}
+small,.small,footer,details{font-size:13px;color:var(--muted)}
+.hero small{color:#c1dad1}
+.metrics,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics{gap:0;padding:19px 0}
+.metrics>div{padding:0 20px}
+.metrics>div+div{border-left:1px solid var(--line)}
+.metrics .big{font-size:31px;color:var(--teal);margin:4px 0}
+.metrics small{display:block}
+.big .small{font:16px 'Segoe UI',sans-serif;color:inherit}
+.legend{gap:6px 16px;margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:17px;height:3px;vertical-align:middle;margin-right:6px;border-radius:4px}
+#chart{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+#cursor{display:block;margin-left:22px;width:calc(100% - 48px)}#mainContent{min-width:0}
+.live{margin:12px 0;background:#f5f4ed;border-radius:6px;padding:13px 15px;grid-template-columns:repeat(4,1fr);gap:10px}
+.live b{display:block;font-size:18px}
+.live .split{grid-column:1/-1}
+.note{padding:12px 15px;margin-top:12px;border-left:3px solid var(--brass);background:#faf4e5;color:#66471c}
+.note.good{color:#145c52;border-color:var(--teal);background:#edf5ee}
+.note.bad{color:#8e3118;border-color:var(--red);background:#fdf0e8}
+label{display:block;font-size:13px;color:#425853}
+label input,label select{display:block;margin-top:4px;width:100%;color:var(--ink);font-size:15px}
+fieldset{padding:0;border:0;border-top:1px solid var(--line);margin:19px 0 0;min-width:0}
+legend{padding-right:10px;margin-bottom:12px}
+#preset{width:100%;margin:12px 0 0}
+.two{gap:10px 12px}
+.entry{display:grid;grid-template-columns:48px minmax(0,1fr) 78px 29px;gap:6px;margin:5px 0}
+.entry button,.entry select,.entry input{padding:5px 4px;width:100%;font-size:14px}
+.entry button{border-color:transparent;background:transparent;color:var(--red);font-size:17px;padding:2px}
+.entry button:hover{border-color:var(--red)}
+.entry input{padding-left:6px}
+.sum{padding:12px;background:#edf3ec;border-radius:5px;margin-top:10px;font-size:14px}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+summary{font-size:15px;font-weight:600;color:var(--ink)}
+details p,details .two{margin-top:10px}
+.figures{gap:12px;margin:15px 0}
+.figures>div{border-top:1px solid var(--line);padding-top:8px}
+.figures b{display:block;font-size:18px;margin:3px 0}
+#loop{margin:12px 0 6px}
+#loopDay{color:var(--teal)}
+footer{padding-top:20px;padding-bottom:32px}
+#problem{color:#8e3118;background:#ffefdd;border:1px solid #b25d35;border-radius:6px;margin:0 0 12px;padding:10px 14px;position:sticky;top:8px;z-index:5}
+#problem:empty{display:none}
+#mainContent[aria-busy=true]{opacity:.45}
+hr{border:none;border-top:1px solid var(--line);margin:15px 0}
+@media(min-width:1500px){main,header,footer{max-width:1450px}}
+@media(max-width:1090px){main,header,footer{padding-left:18px;padding-right:18px}.layout{grid-template-columns:minmax(0,1fr) 320px;gap:14px}.pad,.hero,aside{padding:17px}.metrics>div{padding:0 13px}.metrics .big{font-size:27px}.hero h2{font-size:30px}.live{grid-template-columns:1fr 1fr}.entry{grid-template-columns:48px minmax(0,1fr) 72px 25px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{flex-wrap:wrap}aside{grid-row:2}.live{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:575px){body{font-size:14px}main,header,footer{padding-left:11px;padding-right:11px}header{padding-top:16px;padding-bottom:14px}.pad,.hero{padding:14px}.brand svg{width:38px;height:50px}h1{font-size:30px}h3{font-size:21px}.hero h2{font-size:27px}.hero p{font-size:14px}.barset{grid-template-columns:1fr;gap:12px}.metrics{padding:12px 0}.metrics>div{padding:0 9px}.metrics .big{font-size:24px}.metrics small{font-size:12px}.metrics .big .small{font-size:13px}.live{grid-template-columns:1fr 1fr}.legend{gap:5px 11px}nav{gap:6px}nav button{font-size:13px;padding:7px 9px}.caps{font-size:10px}.split{gap:6px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+ <svg viewBox="0 0 54 64" aria-hidden="true"><path fill="#123d3c" d="M27 1 51 15v31L27 62 3 46V15Z"/><g stroke="#d7bb82" stroke-width="1.5" fill="none"><path d="M9 29 27 41 45 29M9 37 27 49 45 37M27 10V54M18 22 27 10 36 22 27 34Z"/><path fill="#d7bb82" d="m27 10 9 12-9 12Z"/></g></svg>
+ <div><div class="caps">Устье · Доля искателя · 05</div><h1>Тяга глубины</h1></div>
+ </div>
+ <nav><button id="go">К маршруту ↓</button><button id="load">Открыть</button><button id="save" class="accent">Сохранить</button><input id="file" hidden type="file" accept=".json,application/json"></nav>
+</header>
+<main>
+ <div id="problem" role="alert"></div>
+ <div class="layout">
+ <div id="mainContent">
+ <section>
+ <div class="hero">
+ <svg class="art" viewBox="0 0 400 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g id="strata" stroke="#aad7be" fill="none"></g></svg>
+ <div><div class="caps" id="where"></div><h2 id="verdict"></h2>
+ <p id="why"></p><div class="barset" id="bars"></div>
+ <small id="limit"></small><div style="font-weight:600;margin-top:8px" id="cutoff"></div></div>
+ </div>
+ <div class="metrics" id="times" aria-live="polite"></div>
+ </section>
+ <section class="pad">
+ <div class="split"><h3>От спуска до отдыха</h3><span id="duration" class="small"></span></div>
+ <div class="legend"><span><i style="background:var(--red)"></i>Отравление</span><span><i style="background:var(--teal)"></i>Усталость</span><span><i style="background:var(--violet)"></i>Тяга</span><span id="injuryKey"><i style="background:var(--brass)"></i>Рана</span></div>
+ <svg id="chart" role="img" aria-label="График отравления, усталости, тяги и глубины по времени"></svg>
+ <input id="cursor" aria-label="Время с начала похода" type="range" min="0" step="1">
+ <div class="live" id="live"></div>
+ <p id="explain" class="small"></p>
+ <div id="ledger" class="figures"></div>
+ <details><summary>Как читать показания</summary>
+ <p>Предел добычи проверяется по одному часу до первого нарушения или до 336 ч. Потяните ползунок или укажите место на графике. Слева отравление, усталость и рана в сутках обычного отдыха. Справа тяга по шкале до 100. Внизу профиль ярусов. На графике фактический план без непредвиденной задержки. Верхние полосы учитывают и вариант с задержкой.</p>
+ <p>Каждый ярус добавляет отравление, даже на обратном пути. На более слабом ярусе часть накопленного следа вытесняется. Лагерь снимает усталость, но воздействие продолжается. Ступени утомляют. Тяга усиливается при выходе из высокого фона и может сохраняться после отдыха.</p>
+ <p>Пределы пробы — 12,5 суток отравления с учётом долгого следа и 3 суток усталости. Берём худшую долю любого предела за весь путь. Полосы показывают нагрузку, а не вероятность гибели. Оценка последствий за пределом условна.</p>
+ </details>
+ </section>
+ <section class="pad">
+ <div class="split"><h3>Когда идти снова</h3><b id="loopDay"></b></div>
+ <input type="range" id="loop" min="0" max="30" step="1" value="7" aria-label="Дней отдыха до повторного похода">
+ <div id="repeat" class="note"></div>
+ <div class="figures" id="comparison"></div>
+ <p class="small" id="recovery"></p><p class="small">Для сравнения взят выход на четвёртый ярус с тремя сутками спуска, пятью у жилы, шестью на подъём и запасом в сутки.</p>
+ <details><summary>Три разных срока</summary>
+ <p>«Можно выйти» означает, что рана затянулась, осталось не более 4 суток отравления и 18 часов усталости. «Повтор» — первый целый день, когда тот же маршрут с новым комплектом защиты проходит оба прогноза. Поиск ограничен 90 днями. Прочерк означает, что подходящего дня в этом окне нет.</p>
+ <p>«Полный отдых» относится к отравлению, усталости и травме. Тяга, адаптация и долгий след превышения могут остаться. Все три причины отдыха проходят одновременно. Целитель расходует запас самого искателя, храм даёт уход. Чудеса не учтены.</p>
+ </details>
+ </section>
+ </div>
+ <aside id="controls">
+ <div class="split"><h3>План похода</h3><button id="reset">Сбросить</button></div>
+ <select id="preset" aria-label="Сценарий">
+ <option value="base">Месяц до восьмого</option>
+ <option value="near">Промысел на четвёртом</option>
+ <option value="extra">Лишние сутки у жилы</option>
+ <option value="wound">Рана при выходе</option>
+ <option value="heavy">Срыв защиты на глубине</option>
+ <option value="zero">Без магического фона</option>
+ </select>
+ <fieldset><legend>У жилы</legend>
+ <div class="two">
+ <label>Ярус<input id="target" type="number" min="1" max="15" required></label>
+ <label>Работа, сут.<input id="workDays" type="number" min="0" max="60" step="any" required></label>
+ </div>
+ <input id="shift" aria-label="Дни работы у жилы" type="range" min="0" max="12" step=".25">
+ <div class="two">
+ <label>Задержка, ч<input id="delay" type="number" min="0" max="720" step="any" required></label>
+ <label>Лимит пути, сут.<input id="budget" type="number" min="0" max="1800" step="any" placeholder="Без лимита"></label>
+ </div>
+ <p class="small" style="margin-top:9px">На случай задержки закладываем привал у жилы перед уходом. Лимит пути задаётся извне.</p>
+ </fieldset>
+ <div class="sum" id="summary"></div>
+ <details id="route"><summary>Изменить дорогу по ярусам</summary>
+ <p>Каждая строка задаёт время на одном ярусе. Длительность в часах, включая ночлег. Проверьте оба направления после смены цели.</p>
+ <div id="legs"></div>
+ </details>
+ <fieldset><legend>Искатель и оберег</legend>
+ <div class="two">
+ <label>Опыт из 100<input id="skill" type="number" min="0" max="100" required></label>
+ <label>Сила фона, %<input id="fieldPct" type="number" min="0" max="200" required></label>
+ <label>Защита, %<input id="wardPct" type="number" min="0" max="60" required></label>
+ <label>Запас, сут.<input id="wardDays" type="number" min="0" max="300" step="any" required></label>
+ </div>
+ <p class="small" style="margin-top:9px">Оберег работает с шестого яруса. Его запас расходуется и на привалах.</p>
+ </fieldset>
+ <fieldset><legend>По возвращении</legend>
+ <div class="two">
+ <label>Помощь<select id="aid"><option value="none">Дома</option><option value="healer">Целитель</option><option value="temple">Храм</option></select></label>
+ <label>Рана, сут.<input id="wound" type="number" min="0" max="120" step="any" required></label>
+ </div>
+ <p class="small" style="margin-top:9px">Рана возникает при выходе на поверхность. Второй поход начинается с оставшимся отравлением и привыканием.</p>
+ </fieldset>
+ <details><summary>Дополнительные условия</summary>
+ <div class="two"><label>Вытеснение, %<input id="reliefPct" type="number" min="0" max="200" required></label><label>Запас сил, сут.<input id="manaDays" type="number" min="0" max="4" step="any" required></label></div>
+ <p>Вытеснение меняет скорость облегчения при подъёме. Запас сил ограничивает помощь целителя. Вылечиться одним визитом нельзя.</p>
+ <p>Сохранение в JSON включает настройки, состояние на выходе и срок проверки повторного похода. При открытии расчёт сверяется заново.</p>
+ </details>
+ </aside>
+ </div>
+</main>
+<footer>Устье · Лаборатория 05 · Один искатель старого лабиринта. Все состояния вымышлены. Числа пробные, ярусы 9–15 служат для проверки перегрузки. Сроки и снабжение задаёт капитан.</footer>
+<script type="module" src="./ui.js"></script>
+</body>
+</html>

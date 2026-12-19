@@ -1,0 +1,11 @@
+import {readFileSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
+const load=name=>readFileSync(new URL(name,import.meta.url),"utf8").replaceAll("\r\n","\n");
+const model=load("depth.mjs").replace(/^export /gm,"");
+const ui=load("ui.js").replace(/^import .*?;\n/,"");
+const tag='<script type="module" src="./ui.js"></script>';
+const html=load("lab.html");
+if(!html.includes(tag) || /<\/script/i.test(model+ui)) throw Error("cannot inline module");
+const output=resolve(process.argv[2]??"Depth.html");
+writeFileSync(output,html.replace(tag,()=>'<script type="module">\n'+model+"\n"+ui+"</script>"));
+console.log(output);
