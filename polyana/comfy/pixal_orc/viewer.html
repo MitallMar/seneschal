@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Орк · сравнение моделей</title>
+<style>
+*{box-sizing:border-box}body{background:#12161b;color:#eff4f7;margin:0 auto;padding:3vw;max-width:1800px;font:16px/1.5 "Segoe UI",sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(23px,3vw,40px);font-weight:550;margin:0}
+p{color:#acb8c5;margin:.8em 0}nav{margin:1.5em 0}
+button,select{background:#202730;border:1px solid #3c4652;color:#edf2f7;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#86cabb}button.on{background:#9ee3d6;color:#111a21;border-color:#9ee3d6}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+figure{position:relative;margin:0;overflow:hidden;border-radius:12px;background:#20252b}
+img{width:100%;display:block}figcaption{position:absolute;top:10px;left:10px;font-weight:600;background:#11171dd9;padding:5px 13px;border-radius:6px;pointer-events:none}
+#b{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}#b figcaption{left:auto;right:10px}
+#line{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #9ee3d6}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
+main.split{display:block;position:relative;width:min(100%,78vh);margin:16px auto}main:not(.split) #b{position:relative;clip-path:none!important}
+main:not(.split) #line,main:not(.split) input{display:none}#tip{text-align:center;font-size:14px}
+@media(max-width:680px){main{grid-template-columns:1fr}figcaption{font-size:13px}}
+</style>
+<header><h1>Голова орка</h1><div class="row"><button id="pbr">Материалы</button><button id="clay">Форма</button><button id="split">Наложение</button></div></header>
+<nav id="nav"></nav>
+<div class="row"><span>Сравнить Pixal3D с</span><select id="target"></select></div>
+<main id="stage">
+<figure><img id="first" alt="Модель Pixal3D"><figcaption>Pixal3D</figcaption></figure>
+<figure id="b"><img id="second" alt="Образец для сравнения"><figcaption id="caption"></figcaption></figure>
+<div id="line"></div><input id="pos" type="range" min="0" max="100" value="50" aria-label="Граница сравнения">
+</main>
+<p id="tip"></p>
+<p>Для сеток использованы одинаковые ортографические камеры и высота головы. В режиме «Форма» показана геометрия без карт нормалей. В режиме «Материалы» обе головы освещены одной студийной схемой. Референсы показаны после удаления фона.</p>
+<script>
+const data=/*FRAMES*/{}, el=id=>document.getElementById(id)
+const names={TripoHD:'Tripo HD',Smart1:'Tripo Smart 1',Ref:'Референс'}
+const angles=[0,45,90,135,180,225,270,315,360,405]
+const labels=['Анфас','45°','Профиль','135°','Затылок','225°','Второй профиль','315°','Сверху','Снизу']
+let mode='pbr',angle=0,other='TripoHD'
+function render(){
+  const allowed=angles.filter(d=>data['Pixal_'+mode+'_'+d])
+  if(!allowed.includes(angle))angle=0
+  for(const key of ['pbr','clay'])el(key).classList.toggle('on',key===mode)
+  el('nav').replaceChildren()
+  for(const d of allowed){
+    const b=document.createElement('button')
+    b.textContent=labels[angles.indexOf(d)]
+    b.onclick=()=>{angle=d;render()}
+    b.classList.toggle('on',d===angle)
+    el('nav').append(b)
+  }
+  const key=n=>n==='Ref'?'Ref_'+angle:n+'_'+mode+'_'+angle
+  if(!data[key(other)])other='TripoHD'
+  el('target').replaceChildren()
+  for(const [k,v] of Object.entries(names))if(data[key(k)])el('target').add(new Option(v,k))
+  el('target').value=other
+  el('first').src=data[key('Pixal')]
+  el('second').src=data[key(other)]
+  el('caption').textContent=names[other]
+  const split=el('stage').classList.contains('split')
+  el('split').classList.toggle('on',split)
+  el('tip').textContent=split?'Потяните границу между изображениями.':'Стрелки влево и вправо меняют ракурс.'
+}
+el('target').onchange=e=>{other=e.target.value;render()}
+el('pos').oninput=e=>{el('b').style.clipPath='inset(0 0 0 '+e.target.value+'%)';el('line').style.left=e.target.value+'%'}
+el('split').onclick=()=>{el('stage').classList.toggle('split');render()}
+for(const m of ['clay','pbr'])el(m).onclick=()=>{mode=m;render()}
+document.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight'].includes(e.key)||['INPUT','SELECT'].includes(e.target.tagName))return
+  const options=Array.from(el('nav').children)
+  const i=options.findIndex(b=>b.classList.contains('on'))
+  options[(i+(e.key==='ArrowRight'?1:-1)+options.length)%options.length].click()
+}
+render()
+</script></html>
