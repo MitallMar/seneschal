@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Устье · Шестеро у жилы</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1b332f;--dim:#4d625d;--teal:#086155;--paper:#fbf9f2;--rust:#9c452c;--rule:#d8dacf;--pale:#e7efe6;--yellow:#f4d288}
+html{scroll-padding-top:14px}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.58 "Segoe UI",sans-serif}a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--rust)}
+button,select,input{font:inherit;color:inherit}button,select,input[type=search]{border:1px solid #aebdb5;border-radius:6px;padding:.42rem .7rem;background:#fffef9;max-width:100%}button,select{cursor:pointer}button:hover{background:var(--pale)}:focus-visible{outline:3px solid #c2790d;outline-offset:3px}
+#layout{display:grid;grid-template-columns:255px 1fr;max-width:1520px;margin:auto}
+aside{background:#122f2b;color:#e3ebe5;min-height:100vh}
+#rail{padding:42px 21px 20px;position:sticky;top:0;max-height:100vh;overflow:auto}
+.brand{font-family:Georgia,serif;font-size:38px;line-height:1.2;color:#fff4d8;letter-spacing:-.03em}.label{font-size:11px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}.brand+.label{color:#c6d5cd}
+.crest{width:37px;height:37px;float:right;margin:5px 5px 0 0}
+nav{display:grid;gap:4px;padding-top:34px}
+nav a{font-size:15px;display:flex;align-items:center;gap:13px;border-radius:6px;padding:10px 12px;color:#e2eee7;text-decoration:none}
+nav i{font:13px Georgia,serif;color:#b1c8b7}nav a:hover,nav a.active{background:#234c44;color:#fff}nav a.active{box-shadow:inset 3px 0 var(--yellow)}nav a.active i{color:var(--yellow)}
+.note{margin:34px 9px 0;padding-top:16px;border-top:1px solid #416157;font-size:13px;color:#bfd0cb;line-height:1.5}
+main{width:100%;min-width:0;padding:40px clamp(20px,4.2vw,72px) 68px}header{display:flex;align-items:center;justify-content:space-between;gap:1em;border-bottom:1px solid var(--rule);padding-bottom:12px;color:var(--dim)}header button{font-size:13px;border:0;background:transparent;text-decoration:underline}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.16;font-weight:normal;text-wrap:balance}h1{font-size:clamp(34px,4vw,60px);letter-spacing:-.037em;margin:28px 0 20px}h2{font-size:clamp(26px,2.1vw,36px);border-top:1px solid var(--rule);padding-top:27px;margin:42px 0 16px;letter-spacing:-.01em}h3{font-size:24px;margin-top:30px}
+p,li{max-width:84ch;overflow-wrap:anywhere}p{margin:14px 0}li{margin:12px 0;padding-left:.3em}ul,ol{padding-left:1.25em}li::marker{font-weight:700;color:var(--rust)}pre{background:var(--pale);padding:16px;border-radius:6px;max-width:100%;overflow:auto;white-space:pre-wrap}code{font:14px Consolas,monospace;overflow-wrap:anywhere}strong{font-weight:650}
+#overview h1{max-width:19ch}#overview h1+p{font-size:14px;letter-spacing:.025em;color:var(--dim)}
+[data-jump]{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0;}
+[data-jump] a{background:var(--pale);font-size:14px;border-radius:4px;text-decoration:none;padding:6px 10px}
+.scroll{overflow:auto;border:1px solid var(--rule);border-radius:8px;margin:20px 0;background:#fffef9}table{width:100%;border-spacing:0;font-size:15px;line-height:1.48}th{text-align:left;font-weight:650;background:#e6ede5}th,td{padding:12px 14px;vertical-align:top}td{border-top:1px solid var(--rule);min-width:9ch}td:first-child{font-weight:600}tr:nth-child(even) td{background:#f7f7ee}tr:hover td{background:#f3f0de}
+#map td:first-child,#map th:first-child{min-width:4ch;color:var(--rust)}#map td:nth-child(2){font-weight:600;min-width:14ch}#map td:nth-child(3){min-width:13ch}#map td:nth-child(4){width:47%;min-width:25ch}
+#probe td:first-child{width:21%}#probe td{min-width:15ch}
+#evidence th:not(:first-child),#evidence td:not(:first-child){text-align:center;min-width:6ch;white-space:normal;font-variant-numeric:tabular-nums}#evidence td:not(:first-child){white-space:nowrap}#evidence table{font-size:14px}#evidence th,#evidence td{padding:10px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0;background:var(--ink);color:var(--paper);border-radius:9px;overflow:hidden}.metrics a{display:block;color:inherit;text-decoration:none;padding:18px 22px}.metrics a:hover{background:#2c514a}.metrics a+a{border-left:1px solid #557169}.metrics b{display:block;font:39px Georgia;color:var(--yellow)}.metrics span{font-size:14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 14px;align-items:end}.filters label, .controls label{font-size:14px;font-weight:600;display:grid;gap:5px}.filters input,.filters select,.filters button{font-size:15px;font-weight:400}.filters label{max-width:100%}
+#tally{font-weight:650;color:var(--teal)}#reviewList{margin-top:12px;padding:0}
+.entry{border-top:1px solid var(--rule);padding:16px 0;display:grid;grid-template-columns:115px 1fr;gap:12px;font-size:16px}
+.entry b{font-variant-numeric:tabular-nums}.entry small{color:var(--dim);display:block}.tag{display:inline-block;font-size:13px;border-radius:4px;padding:2px 6px;background:#dfece1;color:#255848;margin:5px 4px 0 0}.neg{color:#87381f;background:#f4e4d8}.muted{color:var(--dim);font-size:14px}
+.sourceID{font-size:.87em;text-decoration-style:dotted;white-space:nowrap}nav a:focus-visible{outline-color:var(--yellow)}.jumpback{position:fixed;right:13px;bottom:15px;z-index:5;box-shadow:0 2px 10px #18342d24;border-radius:22px;background:#fffef9;color:var(--ink);font-weight:bold;line-height:1;width:40px;height:40px;text-align:center;padding:11px 0;text-decoration:none}
+@media(min-width:901px),print{.jumpback{display:none}}
+#timer{margin:25px 0;border-radius:10px;background:#e7eee6;padding:22px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:19px 28px}.controls label span{display:flex;justify-content:space-between;gap:10px}.controls output{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer}
+#timers{margin:20px 0 5px}#timers b{font:34px Georgia,serif}
+.track{display:flex;height:25px;background:#d1dbd6;border-radius:5px;overflow:hidden;margin:5px 0 12px}.track span{background:#27675a}.track i{background:#b55838}#timer button{font-size:14px}
+.seg{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 2fr;gap:10px;font-size:14px;align-items:center;margin:8px 0}.seg b{font-weight:600}.bar{height:13px;background:var(--teal);border-radius:3px}.bar.crit{background:var(--rust)}.barbox{display:grid;grid-template-columns:1fr 24px;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}.backtop{font-size:14px;display:inline-block;margin-top:24px}
+@media(max-width:900px){#layout{display:block}aside{min-height:0}#rail{position:static;padding:13px 15px 11px}.brand{font-size:27px;display:inline-block}.brand+.label{margin-left:10px}.crest,.note{display:none}nav{display:flex;gap:3px;flex-wrap:wrap;padding-top:9px}nav a{padding:5px 8px;font-size:14px}nav i{display:none}main{padding:14px 17px 45px}.metrics a{padding:12px}.metrics b{font-size:30px}.metrics span{font-size:12px;line-height:1.22;display:inline-block}body{font-size:16px}}
+@media(max-width:620px){.controls{grid-template-columns:1fr}.entry{grid-template-columns:90px 1fr}#timer{padding:16px}.seg{grid-template-columns:110px 1fr 1fr;font-size:13px}.scroll{border-radius:4px}td,th{padding:10px}#games table,#probe table{min-width:590px}#overview table{font-size:14px}header .label{font-size:10px}}
+@media print{body{background:white;color:black;font-size:10pt}#layout{display:block}aside,header,button,.filters,[data-jump],.backtop,.controls,#reviews{display:none!important}main{padding:0}article.paper[hidden]{display:block!important}article{break-before:page}#overview{break-before:auto}.scroll{overflow:visible}table,#games table,#probe table,#evidence table{font-size:8pt;min-width:0}th,td,#evidence th,#evidence td{min-width:0;padding:5px}tr,h1,h2,h3{break-inside:avoid}h1,h2,h3{break-after:avoid}.metrics{background:none;color:black}.metrics b{color:var(--teal)}h1{font-size:25pt}h2{font-size:17pt}.bar,.track{print-color-adjust:exact}a{text-decoration:none}*{box-shadow:none}}
+@media screen and (max-width:680px){
+ .scroll.stacked{border:none;background:none;overflow:visible}
+ .stacked table,.stacked tbody,.stacked tr,.stacked td{display:block;width:100%!important;min-width:0!important}
+ .stacked tr{border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:12px 0}
+ .stacked thead{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(100%)}
+ .stacked td{padding:10px 12px;border-top:0;background:#fffef9!important;overflow-wrap:anywhere}
+ .stacked td:first-child{background:var(--pale)!important;color:var(--ink)!important}
+ .stacked td:not(:first-child)::before{content:attr(data-caption);display:block;color:var(--dim);font-size:12px;font-weight:600;margin-bottom:3px}
+ #map .stacked td:nth-child(2)::before{display:none}
+ #map .stacked td:first-child::before{content:"Решение "}
+ #map .stacked td:nth-child(2){font-size:18px}
+}
+</style></head>
+<body><div id="layout">
+<aside><div id="rail"><svg viewBox="0 0 40 40" class="crest" aria-hidden="true"><g fill="none" stroke="#f4d288" stroke-width="1.6"><path d="M6 35V14L20 5l14 9v21H6Z M12 35V17l8-5 8 5v18M17 35V21l3-2 3 2v14"/></g></svg><span class="brand">Устье</span><span class="label" style="display:block">Доля искателя</span>
+<nav aria-label="Разделы исследования">
+<a href="#overview"><i>01</i>Выводы</a><a href="#games"><i>02</i>Десять RPG</a><a href="#map"><i>03</i>Карта решений</a><a href="#early"><i>04</i>Первые часы · 38</a><a href="#probe"><i>05</i>Бой у жилы</a><a href="#evidence"><i>06</i>Мнения игроков</a><a href="#reviews"><i>07</i>199 карточек</a><a href="#check"><i>08</i>Проверка</a>
+</nav><div class="note">20 декабря 2026<br>Проектирование боя<br>и экспедиции
+<br><br>Текст и расчёты доступны без сети. Ссылки на источники откроются отдельно.</div></div></aside>
+<main><header><span class="label">У Старого озера · Action01</span><button type="button" id="print">Печать отчёта</button></header>
+<!--PAGES-->
+<article id="reviews"><h1>Карточки отзывов</h1>
+<p>Краткий пересказ оценок механик. Знак в коде означает общую рекомендацию игры. Метки под текстом показывают мнение о конкретной теме. <a href="#evidence">Как собрали выборку</a></p>
+<div class="filters">
+<label>Игра<select id="game"><option value="">Все игры</option></select></label>
+<label>Язык<select id="lang"><option value="">Оба языка</option><option value="R">Русский</option><option value="E">Английский</option></select></label>
+<label>Отзыв<select id="vote"><option value="">Все оценки</option><option value="+">Рекомендуют</option><option value="-">Не рекомендуют</option></select></label>
+<label>Тема<select id="topic"><option value="">Все темы</option></select></label>
+<label>В тексте<select id="stance"><option value="">Любое мнение</option><option value="praise">Похвала</option><option value="criticism">Критика</option><option value="both">Обе стороны</option></select></label>
+<label>Код или фрагмент пересказа<input type="search" id="query" placeholder="Бой или BGE+4"></label>
+<button id="reset">Сбросить</button></div><div id="tally" aria-live="polite"></div><div id="reviewList"></div></article>
+</main></div><a class="jumpback" href="#overview" aria-label="К началу раздела" hidden>↑</a>
+<script>
+const reviews=/*REVIEWS*/[];
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const games={BG:'Baldur’s Gate 3',DO:'Divinity: Original Sin 2',SO:'Solasta',PF:'Pathfinder: WotR',RT:'Rogue Trader',WL:'Wasteland 3',WT:'Wartales',BB:'Battle Brothers',DD:'Darkest Dungeon',EX:'Expedition 33'};
+const themes={N:'История и выбор',T:'Бой',B:'Развитие',E:'Поход и хозяйство',F:'Баланс и случайность',U:'Ясность и управление',P:'Темп и повторы'};
+function options(id,values){for(let [s,v] of Object.entries(values))$(id).add(new Option(v,s))}
+options('#game',games);options('#topic',themes);
+function showReviews(){
+ const val=id=>$('#'+id).value,t=val('topic'),st=val('stance'),q=val('query').trim().toLowerCase().replaceAll('−','-'),items=reviews.filter(r=>{
+  if(!r.sample.startsWith(val('game'))||val('lang')&&r.sample[2]!==val('lang')||val('vote')&&r.sample[3]!==val('vote'))return false;
+  if(q&&!(r.sample+' '+r.summary_ru).toLowerCase().includes(q))return false;
+  const yes=!!r.praise&&r.praise.includes(t),no=!!r.criticism&&r.criticism.includes(t);
+  return st==='both'?yes&&no:st==='praise'?yes:st==='criticism'?no:!t||yes||no
+ });
+ $('#tally').textContent=items.length+' из '+reviews.length+' · '+items.filter(r=>r.sample[3]==='+').length+' рекомендуют игру';
+ const root=$('#reviewList');root.replaceChildren();
+ for(const r of items){const d=document.createElement('div');d.className='entry';
+  const info=document.createElement('div'),id=document.createElement('b'),desc=document.createElement('small'),msg=document.createElement('div');
+  id.textContent=r.sample;desc.textContent=games[r.sample.slice(0,2)]+' · '+(r.sample[2]==='R'?'рус.':'англ.');info.append(id,desc);
+  const c=document.createElement('div');c.textContent=r.summary_ru;msg.append(c);
+  for(let field of ['praise','criticism'])for(let k of r[field]){const e=document.createElement('span'),good=field==='praise';e.className='tag'+(good?'':' neg');e.textContent=(good?'+ ':'− ')+themes[k];msg.append(e)}d.append(info,msg);root.append(d)
+ }
+}
+function reset(){for(let it of $$('.filters select,.filters input'))it.value='';showReviews()}
+$('.filters').addEventListener('input',showReviews);$('#reset').onclick=reset;
+$('#print').onclick=()=>window.print();
+$('#overview h1+p').insertAdjacentHTML('afterend','<div class="metrics"><a href="#games"><b>10</b><span>пошаговых RPG</span></a><a href="#reviews"><b>199</b><span>основных отзывов</span></a><a href="#map"><b>30</b><span>игровых решений</span></a></div>');
+const chapters={};
+for(const table of $$('#games table, #early table, #map table, #probe table')){
+ const headers=Array.from(table.tHead.rows[0].cells,th=>th.textContent);
+ table.parentElement.classList.add('stacked');
+ for(const row of table.tBodies[0].rows)Array.from(row.cells).forEach((td,i)=>td.dataset.caption=headers[i]);
+}
+// Only known, anonymous codes in the research point into the embedded review index.
+const ids=new Set(reviews.map(r=>r.sample));
+for(const p of $$('#games p,#evidence p,#evidence li')){
+ const children=Array.from(p.childNodes);
+ for(const t of children){
+  if(t.nodeType!==3)continue;
+  const fr=document.createDocumentFragment(),chunks=t.textContent.split(/(\b[A-Z]{2}[ER][+−-]\d\b)/g);
+  if(chunks.length<2)continue;
+  for(let c of chunks){
+   const key=c.replace('−','-');
+   if(!ids.has(key)){fr.append(c);continue}
+   const link=document.createElement('a');link.textContent=c;link.className='sourceID';link.href='#reviews-'+key;link.title='Открыть карточку';fr.append(link);
+  }
+  t.replaceWith(fr);
+ }
+}
+for(const part of $$('article.paper')){
+ const h=$$('#'+part.id+' h2'),index=document.createElement('div');index.setAttribute('data-jump','');
+ for(let i=0;i<h.length;i++){
+  const name=h[i].textContent,key=part.id+'-'+i;chapters[key]=part.id;h[i].id=key;
+  const a=document.createElement('a');a.href='#'+key;a.textContent=name.includes(' · ')?name.split(' · ')[part.id==='games'?1:0]:name;
+  if(part.id==='probe'&&name.includes('паузы'))a.textContent='Калькулятор времени';
+  index.append(a)
+ }
+ if(h.length>1&&part.id!=='overview')part.querySelector('h1').after(index);
+ for(const title of h){
+   if(part.id==='games'&&/^[A-Z]{2} · /.test(title.textContent)){
+    let g=title.textContent.slice(0,2);
+    title.insertAdjacentHTML('afterend','<a class="muted" href="#reviews-'+g+'">Отзывы · '+reviews.filter(r=>r.sample.startsWith(g)).length+'</a>')
+   }
+ }
+ const end=document.createElement('a');end.href='#'+part.id;end.className='backtop';end.textContent='↑ К началу раздела';part.append(end);
+}
+const chart=document.createElement('div');
+chart.innerHTML='<div class="seg"><b>Темы в 199 отзывах</b><b>Хвалят</b><b>Критикуют</b></div>';
+for(const [k,name] of Object.entries(themes)){
+ const row=document.createElement('div');row.className='seg';
+ let link=document.createElement('a');link.textContent=name;link.href='#reviews-'+k;row.append(link);
+ for(const f of ['praise','criticism']){const n=reviews.filter(x=>x[f].includes(k)).length,box=document.createElement('div');
+   box.className='barbox';box.innerHTML='<div class="bar '+(f==='criticism'?'crit':'')+'" style="width:'+n/70*100+'%"></div><span>'+n+'</span>';row.append(box)}
+ chart.append(row)
+}
+chart.insertAdjacentHTML('beforeend','<p class="muted">Общая шкала до 70 текстов. Выберите тему, чтобы открыть карточки. Группы пересекаются.</p>');
+$('#evidence .scroll').before(chart);
+const timer=document.createElement('section');timer.id='timer';
+timer.innerHTML='<div class="label">Модель времени · измените условия</div><p>Сколько времени экономит предварительный приказ щитоносцу? Обе полосы включают 20 секунд на начало и конец боя.</p><div class="controls"></div><div id="timers" aria-live="polite"></div><button id="defaults">Вернуть пример</button>';
+const parameters=[
+ ['rounds','Раундов',1,12,1,4],['answers','Запросов за раунд',1,18,1,6],['heroes','Решений по бойцам за раунд',1,6,1,5],['heroSec','Секунд на решение',1,30,1,8],['foes','Действий врагов за раунд',1,18,1,6],['foeSec','Секунд на действие врага',0.5,6,0.5,1.5],['delay','Секунд на подтверждение',1,12,1,3],['other','Запросов после настройки',0,18,1,1]
+];
+for(const [id,title,min,max,step,v] of parameters){
+ timer.querySelector('.controls').insertAdjacentHTML('beforeend','<label><span>'+title+'<output id="v'+id+'" for="'+id+'"></output></span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'"></label>');
+}
+$$('#probe h2').find(h=>h.textContent.includes('паузы')).nextElementSibling.after(timer);
+function tm(n){return Math.floor(n/60)+' мин '+(n%60).toLocaleString('ru')+' с'}
+function refresh(){
+ let vals=parameters.map(([id])=>{let v=Number($('#'+id).value);$('#v'+id).textContent=v.toLocaleString('ru');return v});
+ let [r,q,h,s,f,t,x,j]=vals,base=20+r*(h*s+f*t),a=base+r*q*x,b=base+r*j*x,scale=Math.max(a,b);
+ let result='<p><b>'+(a===b?'Без разницы':(a>b?'Экономия ':'Дольше на ')+tm(Math.abs(a-b)))+'</b></p>';
+ for(let [label,v] of [['Исходный режим',a],['С настройкой',b]]){result+='<div>'+label+' · '+tm(v)+'</div><div class="track"><span style="width:'+100*base/scale+'%"></span><i style="width:'+100*(v-base)/scale+'%"></i></div>'}
+ $('#timers').innerHTML=result+'<p class="muted">Зелёный участок — одинаковые действия и решения. Терракотовый — время на запросы. Число действий задано в среднем за раунд, вся остальная сцена одинакова.</p>'
+}
+timer.addEventListener('input',refresh);$('#defaults').onclick=()=>{for(const range of timer.querySelectorAll('input'))range.value=range.defaultValue;refresh()};refresh();
+function reveal(){
+ const raw=decodeURIComponent(location.hash.slice(1)),q=raw.startsWith('reviews-')?raw.slice(8):'';
+ let tab=chapters[raw]||((q||raw==='reviews')?'reviews':raw);
+ if(!$$('article').some(el=>el.id===tab))tab='overview';
+ for(let p of $$('article'))p.hidden=p.id!==tab;
+ for(let a of $$('nav a')){const active=a.hash==='#'+tab;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ $('.jumpback').href='#'+tab;
+ if(tab==='reviews'){
+   if(q){reset();if(games[q])$('#game').value=q;else if(themes[q])$('#topic').value=q;else $('#query').value=q}
+   else reset();
+   showReviews();
+ }
+ window.scrollTo(0,0);
+ if(chapters[raw])document.getElementById(raw).scrollIntoView()
+}
+window.addEventListener('hashchange',reveal);
+window.addEventListener('scroll',()=>{$('.jumpback').hidden=window.scrollY<430},{passive:true});
+document.addEventListener('click',event=>{let a=event.target.closest('a');if(a&&a.hash&&a.hash===location.hash&&a.getAttribute('href').startsWith('#')){event.preventDefault();reveal()}});
+reveal();
+</script>
+</body></html>
