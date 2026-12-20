@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pin",
+    "name": "Запоздалая пряжка",
+    "source": "Атлас, VI ярус, Намёт, atlas_pin. Реликтовая пряжка с язычком, который щёлкает дважды.",
+    "prompt": "An upright single open rectangular black iron frame with rounded corners, two tiny copper rivets ONLY in its upper corners. A golden brass belt buckle pin points straight up from the bottom center like a clock hand at twelve, suspended inside the large empty opening. Thick cylindrical black hinge across the bottom. Simple medieval hardware, restrained matte gouache painting, worn earthy colors. Head-on, isolated on pale gray, soft even light and broad margins.",
+    "mv": "Thin metal belt buckle. Single open frame, bottom hinge with one upward brass pin, two copper rivets only on the front.",
+    "criteria": [
+      "Лицо — один латунный язычок, две медные заклёпки и сквозные просветы рамки.",
+      "Профиль — язычок слегка выступает вперёд, нижняя перекладина заметно толще рамки.",
+      "Оборот — виден цилиндрический шарнир, декоративные медные головки отсутствуют."
+    ]
+  },
+  {
+    "id": "chalktower",
+    "name": "Меловая башня",
+    "source": "Атлас Устья, группа грибов. В плане изготовления отнесена к чашам и плодовым телам.",
+    "prompt": "Three distinct wide semicircular bracket fungi stacked vertically like stairs along the front of a single short dark crooked stump. A small shelf near the top, a medium shelf halfway up, and a wide bottom shelf. Clearly separated overlapping chalk white conks, ochre gills, narrow vertical rusty red crack across the center. Low fantasy inventory illustration, broad matte gouache strokes, straight-on elevation. Entire tiered object centered against light gray with margins.",
+    "mv": "Three chalk-white shelf mushrooms growing on the front of one dark woody spine. Rust line only on front, solid dark bark at back.",
+    "criteria": [
+      "Лицо — три выраженных яруса, нижний самый широкий, спереди рыжий вертикальный рубец.",
+      "Профиль — шляпки выступают вперёд ступенями и соединены общей толстой ножкой.",
+      "Оборот — сплошной волокнистый ствол с примыканиями шляпок, без повторения лицевого рубца."
+    ]
+  }
+]

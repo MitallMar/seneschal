@@ -69,7 +69,7 @@ def save(p, data):
         json.dump(data,f,ensure_ascii=False,indent=2)
 
 
-def main(a):
+def main(a, custom_jobs=None):
     s=Probe()
     a.dest.mkdir(parents=True,exist_ok=False)
     s.start()
@@ -95,7 +95,7 @@ def main(a):
                     peak_reserved_mib=round(torch.cuda.max_memory_reserved()/2**20,2))
         save(a.dest/'load.json',data)
         print(data,flush=True)
-    for label,path,prompt in jobs(a.images,a.split):
+    for label,path,prompt in (custom_jobs if custom_jobs is not None else jobs(a.images,a.split)):
         if a.only and label not in a.only: continue
         row=dict(label=label,png_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                  prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest())

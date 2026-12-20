@@ -1,0 +1,17 @@
+{
+  "tag": {
+    "slot": "F",
+    "by": "Codex",
+    "prompt": "Engrave three identical deep parallel slashes /// in the copper, one on the left, one in the center and one on the right, with wide flat metal spaces between them. The original long diagonal line becomes the middle slash. Each slash has a black recessed core and bright copper edges. Preserve the hanging hole, outline, metal, light, framing and black background."
+  },
+  "prong": {
+    "slot": "B",
+    "by": "Codex",
+    "prompt": "Repaint both forked blades with broad solid facets of dark petrol blue and deep teal, using only deep cool tones for the entire crystals. Replace the pale ivory stripes with deep blue-green. Preserve the same outline, brown stem, black background, lighting and orientation."
+  },
+  "vessel": {
+    "slot": "B",
+    "by": "Codex",
+    "prompt": "Repaint the back of the blue-gray stoneware bottle as one smooth uninterrupted rounded surface with a continuous ochre stripe around the shoulder. Remove the white droplet completely. Keep the cork, shape, camera, scale, soft brushwork, blue glaze and black background unchanged."
+  }
+}

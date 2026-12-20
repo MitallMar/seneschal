@@ -1,0 +1,62 @@
+[
+  {
+    "id": "tag",
+    "name": "Третья зарубка",
+    "source": "Атлас, I ярус, Ламповая ниша, atlas_tag. Медный жетон пропавшего проводника.",
+    "prompt": "A single thick pentagonal copper expedition token with clipped upper corners and a small suspension hole near the top. Three deep diagonal tally cuts cross its front, the last catching warm golden light. Its reverse is plain hammered copper with green patina along the bottom edge. Hand-painted realistic medieval gouache, broad brushstrokes, muted earth tones, cool edge highlights. Straight-on frontal view, minimal perspective, soft diffuse lighting, fully visible with generous margins against a plain light gray background.",
+    "mv": "Pentagonal weathered copper token with three diagonal front cuts, a suspension hole, thick beveled edges and a plain hammered back.",
+    "criteria": [
+      "Лицо — три косые зарубки и одно отверстие сверху.",
+      "Профиль — равномерная толщина медной пластины и скошенная кромка.",
+      "Оборот — гладкая кованая поверхность с патиной снизу, без повторения зарубок."
+    ]
+  },
+  {
+    "id": "prong",
+    "name": "Камертонный сучок",
+    "source": "Атлас, V ярус, Лужайка прях, atlas_prong. Раздвоенный кристалл на остатке стебля.",
+    "prompt": "A single Y-shaped mineral crystal growing from a short knotted brown stem. Two thick angular smoky teal branches rise from a common base, the left branch slightly taller. A narrow ivory mineral vein crosses the front face diagonally. The reverse has broad uninterrupted dark teal facets. Hand-painted gouache with confident angular brushwork, restrained natural colors and cool edge highlights. Straight-on frontal view, weak perspective, soft diffuse light, entire object centered with ample margins against plain pale gray.",
+    "mv": "Forked teal crystal with two unequal prongs, short woody base, ivory front vein and plain dark faceted reverse.",
+    "criteria": [
+      "Лицо — две ветви с открытым промежутком, левая выше, спереди светлая диагональная жила.",
+      "Профиль — объёмное гранёное сечение ветвей и общий утолщённый корень.",
+      "Оборот — тёмные грани без светлой жилы, высокая ветвь оказывается справа."
+    ]
+  },
+  {
+    "id": "pin",
+    "name": "Запоздалая пряжка",
+    "source": "Атлас, VI ярус, Намёт, atlas_pin. Реликтовая пряжка с язычком, который щёлкает дважды.",
+    "prompt": "A single medieval belt buckle with a thick rounded rectangular frame of blackened iron. One broad brass tongue extends upward from the lower crossbar into the center of the open frame. Two small copper studs decorate the upper corners. The reverse exposes a sturdy cylindrical hinge and smooth iron surfaces. Realistic hand-painted gouache, broad strokes, worn metal, muted warm browns and cool highlights. Direct frontal view, minimal perspective, diffuse light, full object with clear margins on plain light gray.",
+    "mv": "Open rectangular iron buckle with one brass tongue, two copper front studs and an exposed cylindrical hinge on the back.",
+    "criteria": [
+      "Лицо — один латунный язычок, две медные заклёпки и сквозные просветы рамки.",
+      "Профиль — язычок слегка выступает вперёд, нижняя перекладина заметно толще рамки.",
+      "Оборот — виден цилиндрический шарнир, декоративные медные головки отсутствуют."
+    ]
+  },
+  {
+    "id": "chalktower",
+    "name": "Меловая башня",
+    "source": "Атлас Устья, группа грибов. В плане изготовления отнесена к чашам и плодовым телам.",
+    "prompt": "A single squat cave fungus shaped like a tapering chalk tower. Three broad overlapping shelf caps grow from one thick crooked stalk, with the largest shelf at the bottom. Their pale limestone surfaces have dusty ochre undersides and a rust-colored vertical scar across the front. The reverse reveals a continuous darker fibrous spine. Painterly realistic gouache, simplified sculptural masses, restrained colors and cool highlights. Straight-on front view, soft diffuse lighting, minimal perspective, generous margins on plain light gray.",
+    "mv": "Three-tier chalk-white cave fungus with ochre shelf undersides, a rusty front scar and a continuous dark fibrous back.",
+    "criteria": [
+      "Лицо — три выраженных яруса, нижний самый широкий, спереди рыжий вертикальный рубец.",
+      "Профиль — шляпки выступают вперёд ступенями и соединены общей толстой ножкой.",
+      "Оборот — сплошной волокнистый ствол с примыканиями шляпок, без повторения лицевого рубца."
+    ]
+  },
+  {
+    "id": "vessel",
+    "name": "Сосуд для Колодезной слезы",
+    "source": "Атлас Устья, Колодезная слеза, группа жидкостей. Авторская проба походной тары для хранения находки.",
+    "prompt": "A single squat pear-shaped medieval stoneware flask with a broad flat base, narrow neck and tightly fitted cork stopper. Dark blue-gray glazed clay covers the rounded body. One raised ivory teardrop emblem decorates the front, beneath a thick ochre band encircling the shoulder. The back is plain curved ceramic. Hand-painted realistic gouache with broad brushstrokes, earthy pigments and restrained highlights. Strict frontal view, minimal perspective, diffuse lighting, entire flask centered with ample margins against plain pale gray.",
+    "mv": "Pear-shaped blue-gray ceramic flask with a cork stopper, continuous ochre shoulder band, raised ivory front droplet and plain rounded back.",
+    "criteria": [
+      "Лицо — одна светлая рельефная капля, охристая полоса на плечиках и пробка.",
+      "Профиль — округлое объёмное тулово, узкая горловина и слегка выступающий рельеф капли.",
+      "Оборот — непрерывная охристая полоса вокруг сосуда, гладкая синевато-серая поверхность без эмблемы."
+    ]
+  }
+]

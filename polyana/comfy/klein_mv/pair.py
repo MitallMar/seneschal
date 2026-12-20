@@ -1,7 +1,10 @@
 """Remove only the side conditions for the two-view control."""
 import json,sys
 from pathlib import Path
-src,dst=map(Path,sys.argv[1:])
+src,dst=map(Path,sys.argv[1:3])
+old,new=sys.argv[3:5] if len(sys.argv)==5 else ("hybrid_v1","hybrid_pair")
+import re
+assert old!=new and all(re.fullmatch(r"[a-z0-9_-]+",s) for s in (old,new))
 stem='03_MV_Pixal3D'
 api=json.loads((src/(stem+'_api.json')).read_text(encoding="utf-8"))
 ui=json.loads((src/(stem+'.json')).read_text(encoding="utf-8"))
@@ -20,4 +23,6 @@ for n in ui['nodes']:
     if n["id"]==324: n["title"]="Анфас и оборот"
 dst.mkdir(parents=True,exist_ok=False)
 for suffix,data in [('',ui),('_api',api)]:
-    (dst/(stem+suffix+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2).replace("Seneschal/hybrid_v1/mesh","Seneschal/hybrid_pair/mesh"),encoding='utf-8')
+    text=json.dumps(data,ensure_ascii=False,indent=2)
+    assert f"Seneschal/{old}/mesh/" in text
+    (dst/(stem+suffix+'.json')).write_text(text.replace(f"Seneschal/{old}/mesh/",f"Seneschal/{new}/mesh/"),encoding='utf-8')

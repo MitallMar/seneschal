@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pin",
+    "name": "Запоздалая пряжка",
+    "source": "Атлас, VI ярус, Намёт, atlas_pin. Реликтовая пряжка с язычком, который щёлкает дважды.",
+    "prompt": "Close front view of a single square medieval buckle, a short thick dark iron frame, one broad brass prong pointing straight upward from the center of the bottom bar. The brass prong tip rests on the top bar. Only two small round copper rivets in the upper corners. An empty opening either side of the gold prong. Rustic iron, gouache still life, cool edge highlights, restrained natural colors, pale gray background, full view with margins.",
+    "mv": "Thin metal belt buckle. Single open frame, bottom hinge with one upward brass pin, two copper rivets only on the front.",
+    "criteria": [
+      "Лицо — один латунный язычок, две медные заклёпки и сквозные просветы рамки.",
+      "Профиль — язычок слегка выступает вперёд, нижняя перекладина заметно толще рамки.",
+      "Оборот — виден цилиндрический шарнир, декоративные медные головки отсутствуют."
+    ]
+  },
+  {
+    "id": "chalktower",
+    "name": "Меловая башня",
+    "source": "Атлас Устья, группа грибов. В плане изготовления отнесена к чашам и плодовым телам.",
+    "prompt": "A single three-tier mushroom shaped like a small pagoda, with exactly three wide cream mushroom caps on one thick central stem, small cap at top, medium cap in middle, largest cap at bottom. The caps have ochre gills underneath, a thin rust red vertical scar marks the front. Soft matte hand-painted gouache, pale chalk white and brown, front elevation, plain pale grey background, centered with generous margins.",
+    "mv": "Three chalk-white shelf mushrooms growing on the front of one dark woody spine. Rust line only on front, solid dark bark at back.",
+    "criteria": [
+      "Лицо — три выраженных яруса, нижний самый широкий, спереди рыжий вертикальный рубец.",
+      "Профиль — шляпки выступают вперёд ступенями и соединены общей толстой ножкой.",
+      "Оборот — сплошной волокнистый ствол с примыканиями шляпок, без повторения лицевого рубца."
+    ]
+  }
+]

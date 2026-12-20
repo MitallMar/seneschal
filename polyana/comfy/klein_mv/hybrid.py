@@ -14,18 +14,20 @@ PROMPT = ("Repaint the entire interior of this round object as a smooth convex i
           "black background, framing and matte gouache brushwork.")
 
 
-def make(port, ref, prefix, prompt, seed):
+def make(port, ref, prefix, prompt, seed, slot="B", closed=True):
+    index = "FLBR".index(slot)
+    x,y = index%2*1024,index//2*1024
     g = Graph(port, "Hybrid/"+prefix, .46)
     a = g.add
     sheet = a("LoadImage", [0,0], "01   Лист MV · 2048 × 2048", [370,428], image=ref)
-    back = a("ImageCrop", [0,500], "Оборот · нижний левый квадрат", [370,145],
-             image=sheet, width=1024, height=1024, x=0, y=1024)
+    back = a("ImageCrop", [0,500], "Ракурс "+slot, [370,145],
+             image=sheet, width=1024, height=1024, x=x, y=y)
     model = a("UNETLoader", [450,0], "Klein 4B · FP8", [360,85], unet_name=MODEL, weight_dtype="default")
     clip = a("CLIPLoader", [450,160], "Qwen 3 · 4B", [360,110],
              clip_name="qwen_3_4b.safetensors", type="flux2", device="default")
     vae = a("VAELoader", [450,330], "FLUX.2", [360,65], vae_name="flux2-vae.safetensors")
-    ref = a("VAEEncode", [450,490], "Исходная изнанка", [360,58], pixels=back, vae=vae)
-    c = a("CLIPTextEncode", [880,0], "02   Правка изнанки", [445,280], clip=clip, text=prompt)
+    ref = a("VAEEncode", [450,490], "Исходный ракурс", [360,58], pixels=back, vae=vae)
+    c = a("CLIPTextEncode", [880,0], "02   Правка ракурса", [445,280], clip=clip, text=prompt)
     pos = a("ReferenceLatent", [880,355], "Привязка к рисунку", [340,62], conditioning=c, latent=ref)
     neg = a("ConditioningZeroOut", [880,495], "CFG 1", [340,58], conditioning=pos)
     cfg = a("CFGGuider", [1390,0], "Управление", [290,120],
@@ -39,15 +41,15 @@ def make(port, ref, prefix, prompt, seed):
     edit = a("VAEDecode", [1740,220], "Декодирование", [310,63], samples=sample, vae=vae)
     a("SaveImage", [2120,0], "Klein · до маски", [380,430], images=edit, filename_prefix=prefix+"/Raw")
     channel = a("ImageToMask", [0,765], "Светлый предмет на чёрном", [323,65], image=back,channel="red")
-    mask = a("ThresholdMask", [420,765], "Контур исходника", [310,65], mask=channel,value=.135)
-    mask = a("GrowMask", [820,765], "Закрыть тёмные пятна", [325,92], mask=mask,expand=42,tapered_corners=True)
-    mask = a("GrowMask", [820,942], "Сохранить кромку", [325,92], mask=mask,expand=-58,tapered_corners=True)
+    mask = a("ThresholdMask", [420,765], "Контур исходника", [310,65], mask=channel,value=.135 if closed else .095)
+    mask = a("GrowMask", [820,765], "Закрыть тёмные пятна", [325,92], mask=mask,expand=42 if closed else 1,tapered_corners=True)
+    mask = a("GrowMask", [820,942], "Сохранить кромку", [325,92], mask=mask,expand=-58 if closed else -17,tapered_corners=True)
     mask = a("ImageBlur", [1210,950], "Мягкий переход", [295,100], image=mask,blur_radius=7,sigma=3.0)
     fixed = a("ImageCompositeMasked", [1730,850], "03   Вернуть контур MV", [320,160],
               destination=back,source=edit,x=0,y=0,resize_source=False,mask=mask)
-    a("SaveImage", [2120,570], "Исправленный оборот", [380,430], images=fixed,filename_prefix=prefix+"/Back")
-    result = a("ImageCompositeMasked", [2580,0], "04   Только нижний левый квадрат", [410,157],
-               destination=sheet,source=fixed,x=0,y=1024,resize_source=False)
+    a("SaveImage", [2120,570], "Исправленный вид "+slot, [380,430], images=fixed,filename_prefix=prefix+("/Back" if slot=="B" else "/Edit"))
+    result = a("ImageCompositeMasked", [2580,0], "04   Только ракурс "+slot, [410,157],
+               destination=sheet,source=fixed,x=x,y=y,resize_source=False)
     a("SaveImage", [2580,230], "Лист для проверки · Pixal3D", [674,756],images=result,filename_prefix=prefix+"/Sheet")
     return g.finish()
 
