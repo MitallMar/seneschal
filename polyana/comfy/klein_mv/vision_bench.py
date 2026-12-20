@@ -18,7 +18,14 @@ os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TOKENIZERS_P
 GROUPS = {"vision01":"ACBDEF", "guided01":"ABCDEGH", "crop01":"ABCDEGH"}
 
 
-def jobs(folder):
+def jobs(folder,split=False):
+    if split:
+        for key in "ABCDEFGH":
+            question = (baseline.CROP if key!="F" else
+                        "Describe this head only as seen here. State viewing direction, visible tusks, ears, eyes and any repeated facial features. Use 55 words or fewer.")
+            for slot in ("front","left","back","right"):
+                yield key+"_"+slot,folder/(key+".png"),question
+        return
     for group, keys in GROUPS.items():
         for key in keys:
             name = key+("_back" if group=="crop01" else "")+".png"
@@ -88,7 +95,7 @@ def main(a):
                     peak_reserved_mib=round(torch.cuda.max_memory_reserved()/2**20,2))
         save(a.dest/'load.json',data)
         print(data,flush=True)
-    for label,path,prompt in jobs(a.images):
+    for label,path,prompt in jobs(a.images,a.split):
         if a.only and label not in a.only: continue
         row=dict(label=label,png_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                  prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest())
@@ -97,6 +104,16 @@ def main(a):
             s.start()
             with Image.open(path) as im:
                 image=im.convert("RGB")
+            if a.split:
+                assert image.size==(1024,1024)
+                key,slot=label.split("_")
+                i=("front","left","back","right").index(slot)
+                x,y=512*(i%2),512*(i//2)
+                image=image.crop((x,y,x+512,y+512))
+                row["crop_sha256"]=hashlib.sha256(image.tobytes()).hexdigest()
+                if key!="F" and slot=="back":
+                    with Image.open(a.images/(key+"_back.png")) as old:
+                        assert old.convert("RGB").tobytes()==image.tobytes()
             msg=[{"role":"user","content":[{"type":"image","image":image},{"type":"text","text":prompt}]}]
             with torch.inference_mode():
                 inputs=processor.apply_chat_template(msg,add_generation_prompt=True,tokenize=True,
@@ -137,5 +154,6 @@ if __name__=="__main__":
     p.add_argument("--model",type=Path,help="Local Molmo folder. Omit for local ComfyUI Qwen.")
     p.add_argument("--max-crops",type=int,default=8)
     p.add_argument("--only",nargs="+")
+    p.add_argument("--split",action="store_true",help="Independent 512 px view descriptions")
     p.add_argument("--release",action="store_true",help="Only on a dedicated, idle ComfyUI instance")
     main(p.parse_args())
