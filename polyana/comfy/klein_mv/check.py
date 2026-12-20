@@ -30,7 +30,7 @@ def verify(workflow, api):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("folder", type=Path)
-    p.add_argument("--run", choices=["01_Klein_Edit", "01_Klein_Text", "01_Ustye_Style", "02_MV_Adapter", "02_Klein_Turn", "03_MV_Pixal3D"])
+    p.add_argument("--run", choices=["01_Klein_Edit", "01_Klein_Text", "01_Ustye_Style", "02_MV_Adapter", "02_Klein_Turn", "02_MV_Klein_Back", "03_MV_Pixal3D"])
     p.add_argument("--port", type=int, default=8193)
     args = p.parse_args()
     base = f"http://127.0.0.1:{args.port}"

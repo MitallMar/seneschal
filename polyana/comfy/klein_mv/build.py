@@ -45,6 +45,9 @@ class Graph:
                 if isinstance(value, tuple):
                     j, slot = value
                     out = self.nodes[j-1]["outputs"][slot]
+                    if kind == "ImageBlur" and typ == "COMFY_MATCHTYPE_V3":
+                        typ = out["type"]
+                        info["output"][0] = typ
                     if out["type"] != typ:
                         raise TypeError((kind, name, typ, out["type"]))
                     i = len(self.edges)+1
