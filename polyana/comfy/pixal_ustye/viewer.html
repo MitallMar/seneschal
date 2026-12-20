@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · примерка Pixal3D</title>
+<style>
+body{background:#12181b;color:#e3e8ec;max-width:1750px;margin:auto;padding:2vw;font:16px/1.45 "Segoe UI",sans-serif}
+h1{font-size:clamp(24px,3vw,38px);font-weight:550;margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+button{font:inherit;border:1px solid #48545a;background:#20282b;padding:7px 13px;color:inherit;border-radius:6px;cursor:pointer}
+button.active{background:#98e3cf;color:#131d20;border-color:transparent}
+button:hover{border-color:#98e3cf}#views button{font-size:14px}
+main{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px auto}
+figure{flex:1;min-width:225px;max-width:72vh;margin:0}
+img{display:block;width:100%;border-radius:8px}figcaption{font-size:18px;margin-bottom:8px}
+.hi{color:#98e3cf}p{color:#bac5cb;max-width:95ch}
+</style>
+<h1>Устье · четыре ракурса на модель</h1>
+<nav id="items"></nav><nav id="views"></nav><main></main><p id="note"></p>
+<p>Студийный осмотр в Godot 4.8 с общей камерой и светом. Рост выровнен для сравнения. «Сверху» показывает пробный игровой ракурс. «Примерка» снята отдельно в Blender, фигура и вещи не деформировались.</p>
+<script>
+const data=/*DATA*/{}, names={human_m:'Человек',coat:'Страж',orc_m:'Орк',jacket:'Стёганка',pack:'Ранец',fit:'Примерка'}
+const angles={front:'Анфас',angle:'Три четверти',side:'Профиль',back:'Спина',other:'Другой бок',rear:'Сзади под углом',head:'Лицо',hands:'Кисти',clay:'Форма',game:'Сверху',above:'Ворот и верх',below:'Изнутри и снизу'}
+const notes={human_m:'Проверьте глаза, кончики пальцев и положение стоп.',coat:'Pixal3D объединил одежду и снаряжение с телом. У Tripo HD 15 сеток.',orc_m:'Сравните клыки, оттенок кожи и форму кистей.',jacket:'Вид снизу показывает изнанку и манжеты.',pack:'На виде сбоку видны просветы под лямками. Сзади видна стёганая стенка.',fit:'При жёсткой примерке плечи и руки проходят сквозь ткань. Нужна подгонка к конкретной фигуре.'}
+let key='coat', view='front'
+const el=s=>document.querySelector(s)
+function tabs(sel,dict,value,fn){
+ const nav=el(sel);nav.replaceChildren()
+ for(const [id,title] of Object.entries(dict)){
+  const b=document.createElement('button');b.textContent=title
+  b.classList.toggle('active',value===id);b.onclick=()=>{fn(id);show()};nav.append(b)
+ }
+}
+function card(id,title,focus){
+ const f=document.createElement('figure'),im=document.createElement('img'),t=document.createElement('figcaption')
+ im.src=data[id];im.alt=t.textContent=title;if(focus)t.className='hi'
+ f.append(t,im);el('main').append(f)
+}
+function show(){
+ tabs('#items',names,key,v=>{key=v})
+ const fit=key==='fit'
+ const options=fit?{front:'Вместе',back:'Сзади'}:Object.fromEntries(Object.entries(angles).filter(([a])=>data[key+'_pixal_'+a]))
+ if(!(view in options))view='front'
+ tabs('#views',options,view,v=>{view=v})
+ el('main').replaceChildren();el('#note').textContent=notes[key]
+ if(fit){card('fit_front','Спереди');card('fit_'+(view==='front'?'angle':'back'),view==='front'?'В три четверти':'Со спины',true);card('fit_profile','Сбоку');return}
+ if(data[key+'_ref_'+view])card(key+'_ref_'+view,'Рисунок')
+ card(key+'_pixal_'+view,'Pixal3D · 4 вида',true)
+ card(key+'_tripo_'+view,key.endsWith('_m')?'Tripo P2':'Tripo HD')
+}
+show()
+</script></html>
