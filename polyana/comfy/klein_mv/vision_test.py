@@ -15,6 +15,8 @@ Side differences:
 Suggested edit for a consistent reverse side:"""
 ORC = """Inspect one head in a 2x2 turnaround, front, side, rear, opposite side in reading order. Describe the number of tusks in front, the direction the nose points in both profiles, and whether a second face is visible on the rear. Flag only clear contradictions."""
 BRIEF = """Check a four-view game prop against its design. Top left front, top right side A, bottom left back, bottom right side B. The design calls for four charcoal dots around a dimple on the concave front only. The back should be a plain smooth convex ivory dome, with one amber lobe upper right. Judge ONLY the bottom left panel. Describe what is actually visible there, including any black spots, rings and indentations, then say PASS or FIX. For FIX give a short English edit instruction keeping the silhouette and amber lobe. For PASS give no edit."""
+CROP = "Describe only visible features of this circular object. How many dark painted dots? Is the center indented, flat or bulging? Is there a raised circular lip, a spiral pattern or a smooth continuous surface? Describe any amber colored areas and their location. Use 55 words or fewer."
+
 def api(path, body=None):
     req=urllib.request.Request("http://127.0.0.1:8193/"+path, None if body is None else json.dumps(body).encode(), {"Content-Type":"application/json"})
     try:
@@ -68,7 +70,6 @@ if __name__=="__main__":
             im=im.crop((0,512,512,1024))
         if not target.exists(): im.save(target)
         assert Image.open(target).convert("RGB").tobytes()==im.tobytes()
-        query="Describe only visible features of this circular object. How many dark painted dots? Is the center indented, flat or bulging? Is there a raised circular lip, a spiral pattern or a smooth continuous surface? Describe any amber colored areas and their location. Use 55 words or fewer."
-        data=run(name,query if args.crop else ORC if k=="F" else BRIEF if args.brief else TASK)
+        data=run(name,CROP if args.crop else ORC if k=="F" else BRIEF if args.brief else TASK)
         path.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
         print(k,data,flush=True)
