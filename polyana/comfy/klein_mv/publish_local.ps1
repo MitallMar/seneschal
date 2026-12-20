@@ -5,6 +5,7 @@ $root=Join-Path $env:LOCALAPPDATA 'Seneschal\Views'
 $comfy=Join-Path $env:LOCALAPPDATA 'Comfy-Desktop\ComfyUI-Installs\ComfyUI\ComfyUI'
 $names=@('01_Klein_Edit','01_Klein_Text','02_MV_Adapter','03_MV_Pixal3D')
 if (Test-Path "$Graphs/01_Ustye_Style.json") {$names+='01_Ustye_Style'}
+if (Test-Path "$Graphs/02_Klein_Turn.json") {$names+='02_Klein_Turn'}
 foreach($base in @("$root\server",$comfy)) {
     $nodes=Join-Path $base 'custom_nodes\SeneschalMV'
     $dest=Join-Path $base 'user\default\workflows\Seneschal'
