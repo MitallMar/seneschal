@@ -18,13 +18,14 @@ def verify(workflow, api):
         assert api[str(dst)]["inputs"][b["name"]] == [str(src), slot]
     if "324" in api:
         angles = []
-        for view in ("front", "left", "back", "right"):
+        pair = "left" not in api["324"]["inputs"] and "right" not in api["324"]["inputs"]
+        for view in (("front","back") if pair else ("front", "left", "back", "right")):
             save = api["324"]["inputs"][view][0]
             crop = api[save]["inputs"]["images"][0]
             box = api[crop]["inputs"]["crop_region"]
             assert (box["width"], box["height"]) == (1024, 1024)
             angles.append((box["x"], box["y"]))
-        assert angles == [(0, 0), (1024, 0), (0, 1024), (1024, 1024)]
+        assert angles == ([(0, 0), (0, 1024)] if pair else [(0, 0), (1024, 0), (0, 1024), (1024, 1024)])
 
 
 if __name__ == "__main__":

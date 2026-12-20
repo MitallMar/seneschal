@@ -143,6 +143,10 @@ def multi(port, name, ref, subject):
       [590, 685], images=sheet, filename_prefix="Seneschal/MV/Sheet")
     a("SaveImage", [1550, 0], "Отдельные PNG", [410, 500],
       images=(sheet[0], 1), filename_prefix="Seneschal/MV/views/View")
+    compact = a("ImageScale", [895, 760], "Копия для осмотра", [320,140], image=sheet,
+                upscale_method="lanczos", width=1024, height=1024, crop="disabled")
+    a("SaveImage", [1550, 600], "Обзор 1024 · только для осмотра", [420,480],
+      images=compact, filename_prefix="Seneschal/MV/Review")
     return g.finish()
 
 
