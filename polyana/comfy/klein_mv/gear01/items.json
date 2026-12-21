@@ -1,0 +1,191 @@
+[
+  {
+    "id": "sword_q01",
+    "name": "Артельный меч «Кромка»",
+    "source": "Авторская серия оружия кузнецов Устья. Простое изделие для первого похода. Качество изготовления условное.",
+    "quality": 1,
+    "condition": "Целый.",
+    "prompt": "One plain medieval one-handed arming sword, upright with its point upward and the broad blade face toward the viewer. Straight double-edged gray steel blade tapering to a triangular point, short straight rectangular iron crossguard, cylindrical brown leather grip and small round iron disc pommel. Simple sturdy construction with broad flat surfaces. Moderately realistic matte gouache, confident brushwork, restrained natural colors. Strict frontal orthographic view, isolated complete weapon, soft diffuse light, plain light gray background, generous margins, no text or characters.",
+    "mv": "Four orthographic views of the same upright sword. Plain steel blade, short straight guard, brown grip, round disc pommel. Both profiles show the thin blade edge and guard end. Both broad faces are plain.",
+    "criteria": [
+      "F — короткая прямая гарда без дополнительных дуг.",
+      "L и R — клинок виден узким ребром, гарда торцом.",
+      "B — гладкая плоскость клинка и круглое навершие."
+    ],
+    "views": {
+      "F": "Остриё вверх. Широкая плоскость клинка, прямая гарда, кожаная рукоять и круглое навершие.",
+      "L": "Перед направлен влево. Узкое ребро клинка, торец гарды, который в анфас находится справа, и узкий край навершия.",
+      "B": "Вторая гладкая плоскость клинка. Гарда и навершие симметричны лицевому виду.",
+      "R": "Перед направлен вправо. Противоположное ребро клинка, второй торец гарды и край навершия."
+    },
+    "read": "Прямой клинок, короткая перекладина и маленькое круглое навершие образуют простой крест.",
+    "inventory": "Paint this exact sword on dark charcoal in restrained medieval gouache. Preserve its plain blade, short straight guard and small round pommel. Cool steel highlights, warm leather shadows, full silhouette.",
+    "turn_prompts": {
+      "L": "A thin edge-on blade, the near end of the short iron crossguard hiding the far end, the leather grip and the narrow edge of the disc pommel.",
+      "B": "The opposite broad face of the plain double-edged blade, same short straight iron guard, brown grip and round iron pommel.",
+      "R": "Show the other thin blade edge, opposite end of the guard, leather grip and the rim of the pommel."
+    }
+  },
+  {
+    "id": "sword_q02",
+    "name": "Артельный меч «Дозор»",
+    "source": "Авторская серия оружия кузнецов Устья. Улучшенная конструкция той же мастерской с развитой гардой.",
+    "quality": 2,
+    "condition": "Целый.",
+    "prompt": "One medieval one-handed arming sword, upright point upward, broad blade face visible. A straight double-edged steel blade has a single wide central fuller. A long iron crossguard sweeps symmetrically upward toward the blade, ending in broad flattened tips. A dark leather grip sits between bronze collars and a substantial octagonal disc pommel. Moderately realistic hand-painted matte gouache, strong shapes and cool metal highlights. Strict frontal orthographic view, complete isolated weapon, pale gray background, generous margins, no text or characters.",
+    "mv": "Four orthographic views of the same upright sword. One fuller on each blade face, symmetrical upward-swept guard, bronze grip collars and octagonal disc pommel. Both profiles are edge-on.",
+    "criteria": [
+      "F — оба широких конца гарды загнуты к острию.",
+      "L и R — видны узкое ребро клинка и торец поднятого конца гарды.",
+      "B — один продольный дол и восьмиугольное навершие."
+    ],
+    "views": {
+      "F": "Остриё вверх. Один широкий дол, длинная приподнятая гарда, две обоймицы рукояти и гранёное навершие.",
+      "L": "Перед направлен влево. Клинок ребром. Ближний конец гарды перекрывает дальний, обоймицы охватывают рукоять.",
+      "B": "На второй плоскости один такой же дол. Сохраняются изгиб гарды и восемь граней навершия.",
+      "R": "Перед направлен вправо. Противоположное ребро клинка, второй торец гарды и узкая сторона навершия."
+    },
+    "read": "Улучшенный меч узнаётся по длинной гарде с двумя поднятыми концами и тяжёлому гранёному навершию.",
+    "inventory": "Illustrate the exact sword in matte gouache on charcoal. Preserve the single fuller, swept guard, two bronze collars and octagonal pommel. Emphasize broad polished planes and the upward guard silhouette.",
+    "turn_prompts": {
+      "L": "Show the thin blade edge, the end of one swept arm of the crossguard hiding the other, both grip collars and the narrow edge of the faceted pommel.",
+      "B": "One broad central fuller on this blade face too. Keep both raised guard tips, two bronze collars and the octagonal pommel.",
+      "R": "Show the other blade edge, the opposite end of the swept guard, both grip collars and the edge of the faceted pommel."
+    }
+  },
+  {
+    "id": "sword_q03",
+    "name": "Артельный меч «Старший дозор»",
+    "source": "Авторская серия оружия кузнецов Устья. Мастерское исполнение с дополнительной защитой кисти.",
+    "quality": 3,
+    "condition": "Целый.",
+    "prompt": "One finely crafted medieval one-handed sword, upright point upward, broad blade face visible. A straight double-edged steel blade carries one wide fuller. A long crossguard with both tips swept up towards the blade supports a broad steel knuckle bow on the viewer's right, curving down to the octagonal pommel with a clear opening around the dark leather grip. Two substantial bronze collars finish the handle. Realistic matte gouache, bold polished planes. Strict frontal orthographic view, complete isolated weapon, diffuse light, light gray background, generous margins, no lettering or characters.",
+    "mv": "Four orthographic views of one upright sword. Single knuckle bow on the front viewer's right and rear viewer's left. The bow overlaps the grip in one profile and sits behind it in the other. Thin blade edges.",
+    "criteria": [
+      "F — справа от рукояти одна замкнутая защитная дуга с просветом.",
+      "L и R — клинок ребром, в одном профиле дуга перед рукоятью, в другом за ней.",
+      "B — единственная защитная дуга находится слева."
+    ],
+    "views": {
+      "F": "Остриё вверх. Изогнутая гарда, один дол и крупная дуга справа от рукояти. Внутри дуги свободный просвет.",
+      "L": "Перед направлен влево. Дуга ближе к наблюдателю и частично перекрывает рукоять. Клинок виден ребром.",
+      "B": "Широкая плоскость с одним долом. Дуга переходит на левую сторону изображения.",
+      "R": "Перед направлен вправо. Рукоять закрывает основную часть дальней дуги. Клинок виден противоположным ребром."
+    },
+    "read": "Даже в одноцветном силуэте крупная защитная дуга отделяет мастерский меч от двух младших изделий.",
+    "inventory": "Paint the exact masterwork sword in rich matte gouache. Preserve the single right-hand knuckle bow and its open space, swept guard and octagonal pommel. Cool steel, muted bronze, dark charcoal ground.",
+    "turn_prompts": {
+      "L": "The single knuckle bow is on the near side and partly covers the grip. Show the blade edge-on and the end of the swept guard.",
+      "B": "The one knuckle bow now appears on the viewer's left with a gap between bow and grip. Show the second broad blade face with one fuller, two bronze collars and the octagonal pommel.",
+      "R": "The knuckle bow is on the far side, mostly hidden by the grip. Show only a thin blade edge and the end of the guard."
+    }
+  },
+  {
+    "id": "shield_q01",
+    "name": "Щит артели «Спуск»",
+    "source": "Авторская серия щитов Устья с парой зарубок. Простой деревянный щит показан после столкновения в лабиринте.",
+    "quality": 1,
+    "condition": "Боевое повреждение. На левой кромке в верхней трети отсутствует кусок щита, на лицевой стороне два широких светлых задира.",
+    "prompt": "One battle-damaged medieval wooden heater shield with a flat top and pointed bottom. Five broad vertical oak boards have a narrow dark leather rim. A large irregular bite is missing from the upper left edge, exposing pale broken wood. Two broad pale diagonal gouges cross the front. Show the broad bare wood of the two gouges, with no ornament or front handle. Moderately realistic matte gouache, bold earthy shapes. Strict frontal orthographic view, complete isolated shield, diffuse light, light gray background, clear margins, no characters or lettering.",
+    "mv": "Four orthographic views of the same wooden shield. One missing upper-left edge section seen from the front, upper-right from behind. The front alone has two gouges. The damaged edge is near in R (front faces right), far in L. Thin wooden profiles and one rear horizontal grip.",
+    "criteria": [
+      "F — одна крупная выбоина на левой верхней кромке и два широких задира.",
+      "L и R — повреждение открывается на одном боковом крае, противоположный край цел.",
+      "B — та же выбоина справа, поперёк досок одна рукоять."
+    ],
+    "views": {
+      "F": "Пять вертикальных досок. Слева в верхней трети отсутствует кусок края. Два светлых задира проходят только по лицу.",
+      "L": "Перед направлен влево. Ближняя правая по анфасу кромка цела. За щитом выступает ручка.",
+      "B": "Пролом виден справа в верхней трети. Открытая древесина, одна горизонтальная рукоять. Лицевых задиров нет.",
+      "R": "Перед направлен вправо. Повреждённая кромка ближе к наблюдателю. Видны обрыв окантовки и неровный скол древесины."
+    },
+    "read": "Простая дощатая основа и сломанный край должны различаться независимо от окраски щита.",
+    "inventory": "Paint this exact damaged wooden shield in earthy matte gouache. Preserve the single missing upper-left section and exactly two pale front gouges. Show exposed wood against dark leather, charcoal background, entire silhouette.",
+    "turn_prompts": {
+      "L": "The near edge is intact. The chipped edge is on the far side and largely hidden. Show the thin wooden body and the rear grip projecting to the right.",
+      "B": "The same large missing piece is now at the upper right edge. Five vertical boards with a single horizontal wooden handgrip across the back. The two pale front gouges are hidden.",
+      "R": "The broken edge is near. Show the torn leather rim and exposed pale wood in the upper third, with the rear grip projecting to the left. Keep the opposite edge intact."
+    }
+  },
+  {
+    "id": "shield_q03",
+    "name": "Щит артели «Глубокий спуск»",
+    "source": "Авторская серия щитов Устья. Мастерская версия щита «Спуск» с выпуклой основой и усиленными плечами.",
+    "quality": 3,
+    "condition": "Целый.",
+    "prompt": "One finely crafted convex medieval heater shield with a pointed bottom and two raised angular shoulders separated by a shallow central dip. A thick continuous steel rim surrounds dark oak panels. A prominent faceted diamond-shaped steel boss rises from the center. Two broad ivory diagonal marks occupy the upper face. Keep the entire front clear of straps. Hand-painted realistic matte gouache, restrained colors. Strict frontal orthographic view, whole isolated shield, light gray background, soft light, generous margins, no lettering.",
+    "mv": "Four orthographic views of the same convex shield. Twin raised shoulders, central diamond boss, continuous steel rim, two ivory front marks and two horizontal leather straps on the concave reverse.",
+    "criteria": [
+      "F — два приподнятых плеча и один крупный ромбовидный умбон.",
+      "L и R — оба профиля показывают выпуклую дугу щита с выступающим вперёд умбоном.",
+      "B — две горизонтальные кожаные полосы на вогнутой изнанке."
+    ],
+    "views": {
+      "F": "Усиленные плечи с неглубокой выемкой между ними, ромбовидный умбон и две светлые косые отметины.",
+      "L": "Перед направлен влево. Выпуклая лицевая поверхность и умбон выступают влево, ремни находятся справа.",
+      "B": "Вогнутая деревянная поверхность с двумя ремнями. Видна внутренняя сторона металлической окантовки. Умбон и отметины скрыты.",
+      "R": "Перед направлен вправо. Выпуклость и умбон выступают вправо, ремни слева. Кромка целая."
+    },
+    "read": "Поднятые плечи, выпуклая форма и крупный умбон выделяют старший щит даже при взгляде сверху.",
+    "inventory": "Hand-paint the exact shield on charcoal in restrained gouache. Preserve the raised shoulders, diamond boss, continuous steel rim and two ivory marks. Use broad cool highlights to reveal its convex construction.",
+    "turn_prompts": {
+      "L": "The shield curves toward the left with its raised boss projecting left and the two leather straps behind it to the right.",
+      "B": "A concave wooden back with two horizontal leather straps, continuous metal edging, twin raised shoulders and pointed base. The face markings and front boss are hidden.",
+      "R": "The shield curves toward the right with its raised boss projecting right and two leather straps behind it to the left."
+    }
+  },
+  {
+    "id": "helm_q03_breach",
+    "name": "Расколотый шлем «Последний спуск»",
+    "source": "Авторское предложение для квестовой находки Устья. Изделие высокого качества с отдельным необратимым повреждением. История владельца не установлена.",
+    "quality": 3,
+    "condition": "Расколот. Справа в анфас утрачен крупный клин нащёчника вместе с участком нижней кромки. Пролом проходит через металл нащёчника, затылок цел.",
+    "prompt": "One shattered masterwork medieval steel helmet with a rounded crown, broad central crest, reinforced brow and flared cheek guards. A large jagged wedge is completely missing from the viewer's right cheek guard, breaking its outer and lower silhouette. The light gray background is visible through the open edge of the gap. The breach exposes torn warm brown lining and an intact darker inner wall. The opposite cheek and rear skull remain whole. Realistic hand-painted matte gouache, broad metal planes. Strict frontal orthographic view, isolated empty helmet, soft light, pale gray background, generous margins, no lettering.",
+    "mv": "Four orthographic views of one damaged crested helmet. A single deep open-edged breach destroys the front viewer's right cheek guard. Expose jagged metal thickness and torn brown lining. L faces left and shows the breach close up. R faces right and shows the intact cheek. Rear skull intact. Preserve the same missing material across views.",
+    "criteria": [
+      "F — справа в нащёчнике крупный сквозной вылом, разрывающий внешний и нижний контур.",
+      "L и R — в L открыт пролом с подкладкой, в R ближний нащёчник цел.",
+      "B — затылочная стенка целая, отдельной второй пробоины нет."
+    ],
+    "views": {
+      "F": "Гребень и надбровье целы. Справа отсутствует крупный клин нащёчника. В открытом крае видны толщина металла и обрыв подкладки. У края сквозь вылом виден фон, ближе к центру — внутренняя стенка.",
+      "L": "Перед направлен влево. Повреждённый нащёчник находится спереди слева в кадре. Видна настоящая пустота на месте металла, за ней подкладка и дальняя внутренняя стенка.",
+      "B": "Целый округлый затылок и заднее продолжение гребня. Слева допустим небольшой отступ контура дальней повреждённой пластины. Затылок не пробит.",
+      "R": "Перед направлен вправо. Ближняя нащёчная пластина полностью сохранена. Дальний пролом преимущественно закрыт корпусом."
+    },
+    "read": "Тяжёлый гребень и усиленное надбровье показывают качество, а крупный односторонний разрыв контура сразу выдаёт квестовое повреждение.",
+    "inventory": "Paint this exact shattered helmet in dramatic restrained gouache. Preserve the single missing right cheek section, exposed torn lining, intact crown and opposite cheek. Emphasize broken steel thickness with cool highlights against charcoal. Keep the breach genuinely open.",
+    "turn_prompts": {
+      "L": "The broken cheek guard is nearest the viewer, in the lower front at left. Show a large missing wedge open to the bottom, thick broken metal edges, torn brown lining and shadowed inner wall. Keep the rear shell solid.",
+      "B": "The back of the rounded skull and the crest are intact. The missing cheek section is on the far side at the viewer's left, at most a small change to the lower outline. No puncture through the rear shell.",
+      "R": "The near cheek guard is intact. The far cheek breach is mostly occluded. Do not copy the cutout onto the near side. Show the reinforced brow and crest."
+    }
+  },
+  {
+    "id": "shovel_q02",
+    "name": "Походная лопатка «Берег»",
+    "source": "Авторская проба инструмента для отряда искателей, обустраивающего стоянки и закладки на влажных ярусах.",
+    "quality": 2,
+    "condition": "Целая.",
+    "prompt": "One compact medieval expedition shovel standing upright with its blade downward. A broad pentagonal steel blade has a shallow concave face and two raised side lips. A short ash shaft ends in a thick horizontal wooden T-grip. One bronze collar surrounds the shaft. Keep the concave blade face clear. Hand-painted matte gouache, realistic materials, broad readable shapes. Strict frontal orthographic view, isolated complete tool, soft diffuse light, uniform light gray background, generous margins, no lettering.",
+    "mv": "Four orthographic views of the same compact shovel. Pentagonal concave blade with raised side edges, wooden T-grip, single bronze collar and long central reinforcing socket on the rear.",
+    "criteria": [
+      "F — пятиугольное полотно и широкая Т-образная рукоять.",
+      "L и R — оба профиля показывают изгиб полотна и короткий торец поперечной рукояти.",
+      "B — одна длинная усиливающая втулка по центру тыльной стороны полотна."
+    ],
+    "views": {
+      "F": "Полотно внизу, рабочая вогнутая сторона обращена к наблюдателю. Видны два боковых бортика и поперечная рукоять.",
+      "L": "Перед направлен влево. Бортик загнут влево, тыльная втулка выступает вправо. Поперечная рукоять видна с торца.",
+      "B": "По центру выпуклой стороны проходит одна сужающаяся втулка, продолжающая линию древка. Видна полная ширина рукояти.",
+      "R": "Перед направлен вправо. Бортик загнут вправо, втулка выступает влево. Виден противоположный торец рукояти."
+    },
+    "read": "Т-образный хват и широкое угловатое полотно позволяют узнать инструмент на поясе или поверх походной скатки.",
+    "inventory": "Illustrate this exact expedition shovel in matte gouache against charcoal. Keep its pentagonal blade, raised lips, single bronze collar and wooden T-grip. Use cool steel highlights and warm ash wood tones, with the entire tool visible.",
+    "turn_prompts": {
+      "L": "The concave blade lip turns to the left, its rear reinforcing socket rises on the right. Show the short end of the T-grip and one bronze collar.",
+      "B": "Show the convex back of the pentagonal blade, one long tapered central socket continuing the ash shaft, one bronze collar and a broad horizontal T-grip.",
+      "R": "The concave blade lip turns to the right, with the reinforcing socket to the left. Show the opposite short end of the T-grip and one bronze collar."
+    }
+  }
+]
