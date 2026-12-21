@@ -4,7 +4,9 @@ import path from 'node:path'
 import {zstdDecompressSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
-const root=path.join(process.env.LOCALAPPDATA,'SeneschalVision121')
+const direct=process.argv.includes('--direct')
+if(direct && process.argv.includes('--draft')) throw Error('Support draft is only for the Sail case')
+const root=path.join(process.env.LOCALAPPDATA,direct?'SeneschalDirect121':'SeneschalVision121')
 const sessions=path.join(process.env.USERPROFILE,'.dsh/sessions')
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''))
 const owner=fs.readFileSync(path.join(root,'owner.txt'),'utf8').trim()
@@ -33,7 +35,7 @@ for(const job of fs.readdirSync(jobs)){
   const sid=r.executor.session_id
   assert(!ids.has(sid) && /^session-[a-f0-9-]+$/.test(sid))
   ids.add(sid)
-  assert.equal(r.executor.provider,'hf-sail')
+  assert.equal(r.executor.provider,direct?'deepseek-official':'hf-sail')
   const folder='--'+path.resolve(r.result_dir).replace(/[^a-zA-Z0-9]+/g,'-')+'--'
   const log=fs.readFileSync(path.join(sessions,folder,sid,'session.v4.jsonl.zstd'))
   const events=zstdDecompressSync(log,{maxOutputLength:64*1024*1024}).toString().trim().split('\n').map(l=>JSON.parse(l))
@@ -45,6 +47,30 @@ for(const job of fs.readdirSync(jobs)){
   const users=all('user/message')
   assert.equal(users[0].source.kind,'user')
   assert.equal(users.filter(m=>m.source.kind==='user').length,1)
+  if(direct){
+    assert.equal(r.executor.model,'deepseek-flash')
+    assert.equal(r.state,'succeeded')
+    assert.equal(r.steps,1)
+    assert.equal(all('assistant/message').length,1)
+    assert.equal(all('assistant/attempt').length,0)
+    assert.deepEqual(calls,[])
+    assert.equal(all('request/context').length,1)
+    const [context]=all('request/context')
+    assert.equal(context.provider,r.executor.provider)
+    assert.equal(context.model,r.executor.model)
+    assert.equal(path.resolve(r.result_dir),path.join(root,'results',q.request_key))
+    assert.deepEqual(users[0].content.map(p=>p.type),q.vision?['text','image']:['text'])
+    if(key==='official01'){
+      const digest=file=>createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')
+      assert.equal(digest('verifier/expected.json'),'a83ca7c0958fcc9f13876c212934a957f4aa3584e0b62d760bf29495d3ee9f67')
+      assert.equal(digest('trial/sample.png'),'e7b50cea03404c5e9d7a8b215ab098e6783129cb04e7fe9b2c59e1b1f25e4235')
+      assert.equal(q.vision.mode,'single_image')
+      assert.equal(q.input_files[0].sha256.toLowerCase(),digest('trial/sample.png'))
+      const code=read(path.join(root,'verifier/expected.json')).code
+      assert(!JSON.stringify(q).includes(code))
+      assert(!JSON.stringify(all('system/message')).includes(code))
+    }
+  }
   if(q.vision){
     const ask=key==='ask01'
     assert.deepEqual(calls,ask?['request_image']:[])
@@ -75,7 +101,7 @@ for(const job of fs.readdirSync(jobs)){
     assert.equal(r.answer.text.trim(),'MARKER')
     assert.deepEqual(calls,[])
   }else assert(calls.every(t=>t==='inspect_trial'))
-  if(key.startsWith('pair')){
+  if(direct || key.startsWith('pair')){
     assert.equal(q.constraints.max_steps,100)
     assert.equal(q.constraints.max_output_tokens,65536)
     assert(r.limits.max_steps.applied && r.limits.max_output_tokens.applied)
@@ -90,6 +116,7 @@ for(const job of fs.readdirSync(jobs)){
   console.log(key,r.errors[0]?.code??r.state,r.steps,q.constraints.max_steps,r.duration_ms,u.total_tokens,calls.length,note.receipt.resume_status,fs.existsSync(path.join(notifications,note.notification_id+'.ack')))
 }
 assert.equal(unique.size,notes.length)
+if(direct) assert(unique.has(owner+'-official01') && unique.has(owner+'-plain01'))
 console.log(totals)
 if(process.argv.includes('--draft')){
   assert.equal(new Set(failures.map(f=>f.split(' | ').at(-1))).size,failures.length)
