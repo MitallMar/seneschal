@@ -48,7 +48,7 @@ function extraChecks(){
   else fs.writeFileSync(dest,JSON.stringify(rows,null,2)+'\n',{flag:'wx'})
   console.log('design and four rotation sessions verified')
 }
-for(const series of process.argv.slice(2)){
+for(const series of import.meta.main?process.argv.slice(2):[]){
   if(series==='rotation'){extraChecks();continue}
   const paired=['base','trial'].includes(series)
   assert(paired || ['old','new'].includes(series))
@@ -79,7 +79,7 @@ for(const series of process.argv.slice(2)){
   else fs.writeFileSync(target,JSON.stringify(report,null,2)+'\n',{flag:'wx'})
   console.log(series,Object.keys(report).length,'sessions verified')
 }
-function verify(id,key,task,packet,series,obj){
+export function verify(id,key,task,packet,series,obj){
     assert.match(id,/^job-[a-f0-9]{32}$/)
     const loc=path.join(state,'jobs',id)
     const q=read(loc+'/request.json'),r=read(loc+'/result.json')

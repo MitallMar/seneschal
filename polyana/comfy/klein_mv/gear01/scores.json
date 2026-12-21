@@ -1,0 +1,123 @@
+{
+  "rows": {
+    "sword_q01": {
+      "codex": "PXPX",
+      "direct": "PXPX",
+      "compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "schema_errors": [],
+      "width_px": 219.0,
+      "depth_px": 930.0,
+      "height_px": 920.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH"
+      ]
+    },
+    "sword_q02": {
+      "codex": "XXXX",
+      "direct": "XXPX",
+      "compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "schema_errors": [],
+      "width_px": 315.0,
+      "depth_px": 316.0,
+      "height_px": 931.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH",
+        "HOLE_SHAPE_MISMATCH",
+        "HOLE_TOPOLOGY_MISMATCH",
+        "COMPONENT_TOPOLOGY_MISMATCH"
+      ]
+    },
+    "sword_q03": {
+      "codex": "XXXU",
+      "direct": "XPPP",
+      "compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "schema_errors": [],
+      "width_px": 388.5,
+      "depth_px": 97.0,
+      "height_px": 931.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH",
+        "HOLE_TOPOLOGY_MISMATCH"
+      ]
+    },
+    "shield_q01": {
+      "codex": "XPXX",
+      "direct": "XUXX",
+      "compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "schema_errors": [],
+      "width_px": 782.0,
+      "depth_px": 320.5,
+      "height_px": 931.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH",
+        "HOLE_TOPOLOGY_MISMATCH"
+      ]
+    },
+    "shield_q03": {
+      "codex": "XXXX",
+      "direct": "XXXX",
+      "compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "RECHECK",
+      "schema_errors": [
+        "spatial.rotation_90.basis must be a non-empty string"
+      ],
+      "width_px": 797.5,
+      "depth_px": 874.5,
+      "height_px": 931.0,
+      "warnings": []
+    },
+    "helm_q03_breach": {
+      "codex": "XPPP",
+      "direct": "PPPP",
+      "compatibility": "COMPATIBLE",
+      "action": "NONE",
+      "route": "ACCEPT",
+      "schema_errors": [],
+      "width_px": 626.0,
+      "depth_px": 840.0,
+      "height_px": 931.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH",
+        "HOLE_TOPOLOGY_MISMATCH"
+      ]
+    },
+    "shovel_q02": {
+      "codex": "PXPX",
+      "direct": "PPPP",
+      "compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "schema_errors": [],
+      "width_px": 329.5,
+      "depth_px": 108.0,
+      "height_px": 931.0,
+      "warnings": [
+        "SILHOUETTE_MISMATCH"
+      ]
+    }
+  },
+  "counts": {
+    "PP": 7,
+    "XX": 13,
+    "XP": 6,
+    "UP": 1,
+    "PU": 1
+  },
+  "direct": {
+    "ms": 699003,
+    "fresh": 31786,
+    "cache": 28672,
+    "output": 145948,
+    "total": 206406,
+    "offpeak_usd": 0.092422716
+  }
+}
