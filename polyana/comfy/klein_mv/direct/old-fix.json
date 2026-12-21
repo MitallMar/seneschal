@@ -1,0 +1,22 @@
+{
+  "helm": {
+    "slot": "B",
+    "prompt": "Back view only: replace the smooth nape panel with two clearly separate overlapping horizontal steel plates, with the upper plate lapping over the lower one across the back of the helmet. Keep the existing rear silhouette, flared lower rim, central crest, dark blue-brown patinated metal, black background and all other details unchanged."
+  },
+  "cloak": {
+    "slot": "B",
+    "prompt": "On this back view, replace the wide curved brown shoulder yoke with a single large triangular leather patch centered between the shoulders: straight diagonal sides tapering to a clear downward point, neat stitched edges. Keep the green oilskin cloak silhouette, collar, folds, seams, ochre hem stripe, lighting, and black background unchanged."
+  },
+  "hammer": {
+    "slot": "B",
+    "prompt": "Edit only the central fitting on the iron head: remove the round bronze dome completely and replace it with a recessed square iron socket, with a dark forged square opening and beveled inner edges, centered where the bronze dome was. Keep the existing square iron surround, head silhouette, pointed beak, handle, black background, lighting, wear and materials unchanged."
+  },
+  "whetcase": {
+    "slot": "B",
+    "prompt": "Edit only the bottom-left back view. Remove the front-like triangular flap and narrow tongue; add one wide vertical brown leather belt loop centered on the back, running from the top seam down under the existing horizontal band. Match the leather grain and stitching. Keep the black background, back-view silhouette, horizontal band, stitched lower panel, lighting, camera angle, and material unchanged."
+  },
+  "liftbell": {
+    "slot": "F",
+    "prompt": "Edit only the bell in this square. Replace the two mirrored diagonal ribs on the green body with two parallel oblique recessed notches, both slanted the same way like //, equal in length and evenly spaced, with dark grooves and worn beveled edges. Preserve the bell's frontal projection, silhouette, top handle, green patina, bronze lower rim, lighting, and black background."
+  }
+}

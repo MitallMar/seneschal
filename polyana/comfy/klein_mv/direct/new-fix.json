@@ -1,0 +1,22 @@
+{
+  "coffer": {
+    "slot": "B",
+    "prompt": "Edit only the bottom-left back view. Add two matching vertical dark iron hinges on the rear face, symmetrically placed left and right, each crossing the horizontal seam between the lid and the body with a clearly visible pivot knuckle. Preserve the exact back projection, chest silhouette, solid black background, wood planks, metal bands, ring pulls, colors, lighting and painted texture; leave all other details unchanged."
+  },
+  "bellows": {
+    "slot": "B",
+    "prompt": "Edit only the back view. Add exactly one clearly raised longitudinal wooden stiffening rib along the vertical centerline of the brown back panel, from near the top to near the bottom, with beveled edges, matching wood grain and subtle side shadows. Keep the two dark square fasteners, red side lobes, brass fitting, base, existing silhouette, projection, lighting and black background unchanged."
+  },
+  "greave": {
+    "slot": "B",
+    "prompt": "Edit only the back-view greave. Preserve the outer silhouette, black background, steel material, red top cuff, side fittings, lighting and perspective. Remove the closed central steel panel between the strap ends to show a dark open-back opening, and extend the existing upper and lower brown leather straps continuously across it as two transverse riveted bands."
+  },
+  "reel": {
+    "slot": "R",
+    "prompt": "Edit only the bottom-right profile tile. Preserve the black background, exact silhouette, orthographic projection, lighting, and the two outer wooden discs unchanged. Replace the central wooden divider and exposed inner wood with matching thick twisted blue rope coils, forming one broad, dense winding filling the whole space between the outer discs. Keep natural wood grain and blue rope color and twist texture; add nothing outside the outline."
+  },
+  "waystone": {
+    "slot": "B",
+    "prompt": "Edit only the bottom-left back view. Replace the three round recesses currently aligned in a horizontal row on the lower base band with exactly three circular recesses arranged in a clear triangle: one centered above, two symmetrically below. Keep each recess round and shallow-carved. Preserve the arched blank panel, pedestal contour, silhouette, black background, weathered concrete material and lighting."
+  }
+}

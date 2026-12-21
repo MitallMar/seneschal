@@ -1,0 +1,114 @@
+{
+  "old": {
+    "control": "2364331595879e97b3765fabbd69bbe639d0cbef5efda6a13574a0ef727c0604",
+    "rows": {
+      "helm": {
+        "Codex": "XPXP",
+        "Direct": "XPXP",
+        "grade": "XUUU",
+        "recheck": "XUUU"
+      },
+      "cloak": {
+        "Codex": "PPXP",
+        "Direct": "PPXP",
+        "grade": "UUUU",
+        "recheck": "XUXU"
+      },
+      "hammer": {
+        "Codex": "PXXX",
+        "Direct": "PXXX",
+        "grade": "UXUU",
+        "recheck": "UXUU"
+      },
+      "whetcase": {
+        "Codex": "PXXX",
+        "Direct": "PPXP",
+        "grade": "UUUU",
+        "recheck": "UPXU"
+      },
+      "liftbell": {
+        "Codex": "XPPP",
+        "Direct": "XPPP",
+        "grade": "UUUU",
+        "recheck": "UPUP"
+      }
+    },
+    "counts": {
+      "Direct": {
+        "XX": 8,
+        "PX": 0,
+        "XP": 2,
+        "PP": 10,
+        "XU": 0,
+        "PU": 0
+      },
+      "grade": {
+        "XX": 2,
+        "PX": 0,
+        "XP": 0,
+        "PP": 0,
+        "XU": 8,
+        "PU": 10
+      },
+      "recheck": {
+        "XX": 4,
+        "PX": 1,
+        "XP": 1,
+        "PP": 2,
+        "XU": 5,
+        "PU": 7
+      }
+    },
+    "stats": {
+      "fresh": 12329,
+      "cache": 20480,
+      "output": 34041,
+      "total": 66850,
+      "ms": 164087,
+      "usd_offpeak": 0.02233539
+    }
+  },
+  "new": {
+    "control": "60e7520baf591ad0bbc758d3f009f52bf1491d2254c1c3a4606108a67b684cce",
+    "rows": {
+      "coffer": {
+        "Codex": "PXPX",
+        "Direct": "PXXX"
+      },
+      "bellows": {
+        "Codex": "PXXX",
+        "Direct": "PXXX"
+      },
+      "greave": {
+        "Codex": "PPXP",
+        "Direct": "PPXP"
+      },
+      "reel": {
+        "Codex": "PXPX",
+        "Direct": "PPPX"
+      },
+      "waystone": {
+        "Codex": "PPXP",
+        "Direct": "PXXX"
+      }
+    },
+    "counts": {
+      "Direct": {
+        "XX": 8,
+        "PX": 3,
+        "XP": 1,
+        "PP": 8,
+        "XU": 0,
+        "PU": 0
+      }
+    },
+    "stats": {
+      "fresh": 12317,
+      "cache": 20480,
+      "output": 44971,
+      "total": 77768,
+      "ms": 214775,
+      "usd_offpeak": 0.02889159
+    }
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "coffer",
+    "name": "Ларец скупщика",
+    "source": "Авторская проба для лавки скупщика в надземном Устье. Предназначен для хранения ценных находок.",
+    "prompt": "A single closed medieval merchant's chest with a rectangular oak body and gently arched lid. One large diamond-shaped iron lock plate occupies the center of the front. Each side carries a single heavy iron ring handle. Two broad vertical strap hinges connect the lid to the back. Hand-painted matte gouache, moderately realistic construction, broad deliberate brushstrokes and muted earthy colors. Strict frontal orthographic view, soft diffuse lighting, entire isolated object centered with generous margins against a uniform light gray background.",
+    "mv": "Small arched wooden chest with a diamond-shaped front lock, one iron ring handle on each side and two vertical rear hinges.",
+    "criteria": [
+      "Анфас — одна крупная ромбовидная замочная пластина.",
+      "Оба профиля — по одной кольцевой ручке на каждой боковой стенке.",
+      "Оборот — две вертикальные петли между крышкой и корпусом."
+    ]
+  },
+  {
+    "id": "bellows",
+    "name": "Мехи подземного кузнеца",
+    "source": "Авторский предмет кузнечного двора Устья. Компактные ручные мехи для небольшого горна.",
+    "prompt": "A single pear-shaped medieval hand bellows standing upright with its short brass nozzle pointing upward and wooden grip below. A large circular black air intake occupies the front wooden board. Three broad folds of dark red leather separate the two wooden boards along both sides. A single raised vertical wooden brace runs down the back. Realistic hand-painted matte gouache, restrained colors and broad brushstrokes. Direct frontal view, minimal perspective, soft diffuse light, complete object with ample margins on plain light gray.",
+    "mv": "Pear-shaped hand bellows with a circular front intake, three red leather folds along both sides and a single vertical rear brace.",
+    "criteria": [
+      "Анфас — одно крупное круглое воздухозаборное отверстие.",
+      "Оба профиля — три красные складки между деревянными стенками.",
+      "Оборот — одно продольное деревянное ребро жёсткости."
+    ]
+  },
+  {
+    "id": "greave",
+    "name": "Понож дозорного",
+    "source": "Авторская проба отдельной детали защитного снаряжения искателя. Конструкция не закреплена в игровом каноне.",
+    "prompt": "A single upright medieval shin guard shaped as a curved steel shell, wide at the knee and tapering toward the ankle. A pronounced vertical ridge runs down the center of the front. A broad dark red padded cuff wraps around the upper edge. Two horizontal brown leather straps span the open rear of the guard. Hand-painted matte gouache, realistic worn armor, subdued metal highlights and earthy shadows. Isolated empty greave, strict frontal view, diffuse lighting, generous margins against uniform light gray.",
+    "mv": "Tapered steel greave with a central front ridge, a continuous red padded upper cuff and two leather straps across the open back.",
+    "criteria": [
+      "Анфас — одно выступающее вертикальное ребро по центру.",
+      "Оба профиля — красная полоса по верхнему краю поножа.",
+      "Оборот — две поперечные кожаные полосы через открытую тыльную сторону."
+    ]
+  },
+  {
+    "id": "reel",
+    "name": "Катушка путевого шнура",
+    "source": "Авторское походное снаряжение для разметки пути в лабиринте. Отдельная проба геометрии катушки с намоткой.",
+    "prompt": "A single compact wooden cord reel viewed directly along its axle. Two circular wooden discs enclose a thick winding of faded blue rope. The front disc carries one raised square bronze hub at its center. The rear disc bears a broad white painted stripe running vertically across its diameter. Hand-painted medieval inventory illustration in matte gouache, convincing wood grain, broad brushwork and restrained pigments. Strict frontal orthographic view, diffuse lighting, full circular silhouette centered with ample margins on plain light gray.",
+    "mv": "Circular wooden reel with a square bronze front hub, thick blue rope between two wooden discs and one vertical white stripe on the rear disc.",
+    "criteria": [
+      "Анфас — квадратная бронзовая ступица в центре круглой стенки.",
+      "Оба профиля — широкая синяя намотка между двумя деревянными дисками.",
+      "Оборот — одна белая вертикальная полоса через весь диск."
+    ]
+  },
+  {
+    "id": "waystone",
+    "name": "Путевой камень у стоянки",
+    "source": "Авторская проба предмета окружения для устойчивой стоянки искателей. Опирается на практику обозначения подземных маршрутов.",
+    "prompt": "A single squat freestanding stone waymarker with a rectangular base, thick upright body and rounded arch-shaped top. A large recessed downward-pointing arrow painted ochre occupies its front face. A deep horizontal groove encircles the entire lower third of the marker. The back features three round depressions arranged in a triangle. Hand-painted matte gouache, weathered gray limestone, broad sculptural planes and muted natural colors. Straight frontal view, minimal perspective, diffuse lighting, entire isolated marker with generous margins on uniform light gray.",
+    "mv": "Arched limestone waymarker with an ochre downward arrow on the front, a continuous lower horizontal groove and three circular depressions on the back.",
+    "criteria": [
+      "Анфас — одна охристая стрелка остриём вниз.",
+      "Оба профиля — горизонтальная канавка в нижней трети камня.",
+      "Оборот — три круглые выемки, расположенные треугольником."
+    ]
+  }
+]

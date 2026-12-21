@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Проверка четырёх видов</title>
+<style>
+*{box-sizing:border-box}html{background:#121918;color:#eee9dc;font:16px/1.45 "Segoe UI",sans-serif}main{margin:auto;max-width:1640px;padding:4vw}
+h1,h2,h3{font:normal clamp(31px,4.6vw,78px)/1.08 Georgia,serif;margin:14px 0 18px}h2{font-size:clamp(28px,3vw,46px);margin-top:62px}h3{font-size:clamp(23px,2.4vw,36px);flex:1}
+h4{font-size:17px;font-weight:600;margin:12px 0 6px}p{color:#c6ccc6;margin:0 0 14px;max-width:78ch;font-size:15px}
+span,summary,a{color:#e6bc7e}a{text-underline-offset:.25em}nav,header{display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}a:hover{color:white}
+article{margin-top:30px;border-top:1px solid #53605a;padding:12px 0 8px}article span,body>main>span{font-size:13px;font-weight:600;letter-spacing:.18em}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin:18px 0}td,th{text-align:right;border-bottom:1px solid #394641;padding:.75em .9em;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:#abbfb5;font-weight:500}tr:first-child td{color:#ffe0a6;background:#20312e}
+section,aside{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}aside{grid-template-columns:1fr 1fr 2fr;background:#1e2b29;padding:18px;margin-top:18px;gap:24px}summary{cursor:pointer}details{font-size:14px;color:#c5d5d0}
+button{display:block;color:inherit;background:#000;cursor:zoom-in;border:0;padding:0;width:100%;aspect-ratio:1}img{display:block;width:100%;height:auto}button:hover,button:focus-visible{outline:2px solid #cfa871}
+.verdict{font-size:14px;color:#f8f2e7;border-top:1px solid #34413c;padding:8px 0 4px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+strong{font-weight:600}.X{color:#ff9983}.P{color:#8cdebb}.U{color:#ffd27c}dialog{border:none;background:black;padding:0;color:white;max-width:94vw;cursor:zoom-out}dialog::backdrop{background:#050908ed}dialog img{max-height:86vh;width:auto;max-width:93vw}dialog div{padding:10px 15px;color:#e6bc7e}footer{margin-top:36px;color:#a6bcb5}
+@media(max-width:1050px){section{grid-template-columns:repeat(2,1fr)}section>div:first-child{grid-column:1/-1;max-width:360px}aside{grid-template-columns:1fr 1fr}aside>div:last-child{grid-column:1/-1}}
+@media(max-width:540px){section{grid-template-columns:1fr}header a{display:none}aside{gap:10px;padding:10px}}
+</style></head>
+<body><dialog aria-label="Увеличенный вид"><img alt=""><div></div></dialog>
+<script>
+const modal=document.querySelector('dialog');
+document.addEventListener('click',event=>{
+ if(modal.open){modal.close();return}
+ const image=event.target.closest('button')?.querySelector('img');
+ if(!image)return;
+ modal.querySelector('img').src=image.src;
+ modal.querySelector('img').alt=image.alt;
+ modal.querySelector('div').textContent=image.alt+'  ·  Закрыть по щелчку или Esc';
+ modal.showModal();
+});
+</script>
+<main id="top"><span>УСТЬЕ &nbsp; / &nbsp; МАСТЕРСКАЯ &nbsp; · &nbsp; 21.12.2026</span>
+<h1>Проверка четырёх видов</h1>
+<p>Пять новых предметов и пять архивных. У каждого вида проверялся один признак художника. Оценка Codex зафиксирована до чтения ответов DeepSeek. Direct обозначает официальный API DeepSeek с изображением в первом сообщении.</p>
+<p>Нажмите на рисунок, чтобы рассмотреть деталь. Результаты правок показаны отдельно и не меняют исходный счёт.</p>
+<nav><a href="#new">Новые предметы ↓</a><a href="#old">Архив ↓</a></nav>

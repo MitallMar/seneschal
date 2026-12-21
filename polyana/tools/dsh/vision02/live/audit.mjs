@@ -17,10 +17,15 @@ assert.deepEqual(targets.map(t=>t.thread_id),[owner])
 const box=path.join(notifications,'outbox')
 const notes=fs.readdirSync(box).filter(n=>n.endsWith('.json')).map(n=>read(path.join(box,n)))
 const jobs=path.join(state,'jobs')
+// The Direct worker also serves later experiments with different answer schemas.
+// Select the two original requests before reading results or counting receipts.
+const smokeKeys=new Set(['official01','plain01'].map(key=>owner+'-'+key))
+const selected=fs.readdirSync(jobs).filter(job=>!direct ||
+  smokeKeys.has(read(path.join(jobs,job,'request.json')).request_key))
 const unique=new Set(), ids=new Set()
 const failures=[]
 const totals={ms:0,fresh:0,cached:0,output:0,tokens:0}
-for(const job of fs.readdirSync(jobs)){
+for(const job of selected){
   const dir=path.join(jobs,job)
   const r=read(path.join(dir,'result.json')), q=read(path.join(dir,'request.json'))
   assert(r.terminal && r.job_id===job && q.job_id===job && q.request_key===r.request_key)
@@ -115,8 +120,8 @@ for(const job of fs.readdirSync(jobs)){
   totals.tokens+=u.total_tokens
   console.log(key,r.errors[0]?.code??r.state,r.steps,q.constraints.max_steps,r.duration_ms,u.total_tokens,calls.length,note.receipt.resume_status,fs.existsSync(path.join(notifications,note.notification_id+'.ack')))
 }
-assert.equal(unique.size,notes.length)
-if(direct) assert(unique.has(owner+'-official01') && unique.has(owner+'-plain01'))
+assert.equal(unique.size,direct?notes.filter(n=>selected.includes(n.job_id)).length:notes.length)
+if(direct) assert.deepEqual(unique,smokeKeys)
 console.log(totals)
 if(process.argv.includes('--draft')){
   assert.equal(new Set(failures.map(f=>f.split(' | ').at(-1))).size,failures.length)
