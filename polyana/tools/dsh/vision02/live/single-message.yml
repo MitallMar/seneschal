@@ -1,0 +1,8 @@
+- id: system-prompt
+  name: '@deepseek-ai/dsh-system-prompt'
+  config:
+    includeRuntimeContext: false
+- id: working-directory-context
+  name: '@deepseek-ai/dsh-working-directory-context'
+  config:
+    required: false
