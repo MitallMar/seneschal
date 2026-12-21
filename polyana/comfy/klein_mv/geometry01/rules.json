@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "objects": {
+    "tag": {"max_depth_width_ratio": 0.35},
+    "pin": {"max_depth_width_ratio": 0.35},
+    "prong": {"max_depth_width_ratio": 0.55},
+    "liftbell": {"min_depth_width_ratio": 0.75, "max_depth_width_ratio": 1.30},
+    "vessel": {"min_depth_width_ratio": 0.75, "max_depth_width_ratio": 1.30}
+  }
+}

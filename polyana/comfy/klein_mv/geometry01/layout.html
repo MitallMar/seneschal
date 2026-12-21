@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Проверка проекций</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#101719;color:#ece9df;font:16px/1.45 "Segoe UI",sans-serif;max-width:1800px;padding:28px 3vw 60px}
+header,section,.tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #364345;padding-bottom:18px;margin-bottom:25px}h1,h2{font:normal clamp(26px,3vw,48px)/1.15 Georgia,serif;margin:5px 0}
+small,.muted,figcaption{color:#b0bfbd}small{font-size:12px;letter-spacing:.13em;text-transform:uppercase}main{display:grid;grid-template-columns:minmax(235px,21%) 1fr;gap:3vw}
+nav{margin-top:14px}button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}button:hover,button:focus-visible{color:#ffcb83;outline:1px solid #966438}
+nav button{display:flex;gap:7px;align-items:baseline;text-align:left;width:100%;padding:12px 8px;border-top:1px solid #2a393c}
+nav b{margin-left:auto;font-size:14px;font-weight:500;white-space:nowrap}nav button[aria-pressed=true]{background:#263638;box-shadow:inset 3px 0 #f6bd73;color:#ffe1b3}
+nav span{font:13px monospace;color:#afbfbb}.tools{justify-content:flex-start;font-size:14px}.tools button,select{border:1px solid #465556;padding:6px 12px;border-radius:4px}select{color:#eee;background:#1a2527;font:inherit;width:100%}
+article{min-width:0}.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}figure{margin:0;min-width:0}figure img{display:block;width:100%;cursor:zoom-in;object-fit:contain;aspect-ratio:1;background:black}
+figcaption{padding:7px 0;font-size:14px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:15px}
+.metrics div{border-top:1px solid #3a494c;padding:9px 0;color:#a6b6b7;font-size:14px}.metrics b{display:block;font-weight:500;font-size:clamp(20px,1.9vw,31px);color:#e8e4d7}
+.accent,#rules{color:#f5bc79}.maps{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.maps figure{background:#0f1619;border:1px solid #334145;padding:10px 14px}
+.maps img{height:215px;aspect-ratio:auto;background:#0f1619;image-rendering:pixelated}.legend{justify-content:flex-start;font-size:14px;margin:18px 0 10px}.cyan{color:#4dd8e7}.orange{color:#ffa03f}p,ul{margin:10px 0}
+li{margin:4px 0}aside{font-size:15px}.muted{font-size:14px}dialog{border:none;background:#0f1619;color:white;padding:10px}dialog img{max-height:85vh;max-width:90vw;min-height:60vh;object-fit:contain;cursor:zoom-out;image-rendering:pixelated}dialog::backdrop{background:#050808dc}
+@media(max-width:850px){main{grid-template-columns:1fr}nav{max-height:155px;overflow:auto}.photos{grid-template-columns:1fr 1fr}.maps{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.maps img{height:190px}}
+</style></head>
+<body>
+<header><div><small class="accent">Устье &nbsp; / &nbsp; Мастерская &nbsp; · &nbsp; 01</small><h1>Геометрия проекций</h1></div><div id="totals"></div></header>
+<main><aside><select aria-label="Отбор предметов"><option value="all">Все предметы</option><option value="limit">Вне пробного допуска</option><option value="alert">Расхождения контуров</option><option value="quiet">Без сигналов</option></select>
+<nav></nav><p class="muted">Справа от названия — глубина в процентах от ширины. Звёздочка означает выход за пробный допуск формы.</p></aside>
+<article><section><h2></h2><div class="tools"><button id="prev">← Назад</button><button id="next">Дальше →</button></div></section>
+<div class="photos"></div><div class="metrics"></div><p id="rules"></p><ul></ul>
+<div class="legend"><b>Наложение</b><span class="orange">■ Только первый вид</span><span class="cyan">■ Только отражённый</span><span class="muted">■ Совпадение</span></div>
+<div class="maps"></div>
+<p class="muted">Перед сравнением второй силуэт отражён, высоты выровнены, центры совмещены. Расхождение — доля несовпавшей площади в объединении масок. Просветы от 512 пикселей могут оказаться тёмными участками рисунка.</p>
+<p class="muted">Открытая развилка — самая длинная серия строк с широким зазором между частями силуэта, в процентах от высоты профиля. Замкнутые отверстия исключены. Ни один показатель сам по себе не подтверждает пригодность для 3D.</p>
+</article></main><dialog><img alt=""><div>Закрыть по щелчку или Esc</div></dialog>
+<script>
+const cards=/*DATA*/;
+const $=s=>document.querySelector(s), pct=(v,n=1)=>v==null?'—':(100*v).toFixed(n).replace('.',',')+'%',bad=c=>c.checks.some(r=>r.status==='fail');
+const labels={FB:'Анфас и оборот',LR:'Оба профиля','FB/LR':'Уровень двух пар',F:'Анфас',L:'Первый профиль',R:'Второй профиль',B:'Оборот'};
+const msg={SILHOUETTE_MISMATCH:'расходятся контуры',HOLE_TOPOLOGY_MISMATCH:'разное число крупных просветов',HOLE_SHAPE_MISMATCH:'не совпадают крупные просветы'};
+let visible=[],idx=0;
+function make(parent,tag,txt){let e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent.append(e);return e}
+function figure(parent,src,caption){const f=make($(parent),'figure'),pic=make(f,'img');pic.alt=caption;pic.src=src;pic.tabIndex=0;
+pic.onclick=()=>{$('dialog img').src=pic.src;$('dialog img').alt=caption;$('dialog').showModal()};pic.onkeydown=e=>{if(e.key==='Enter')pic.click()};make(f,'figcaption',caption)}
+function render(i){
+ idx=visible.length?(i+visible.length)%visible.length:0;
+ $('article').hidden=!visible.length;
+ $('nav').replaceChildren();
+ if(!visible.length){$('nav').textContent='Нет подходящих предметов';return}
+ visible.forEach((c,j)=>{const b=make($('nav'),'button');b.setAttribute('aria-pressed',j===idx);make(b,'span',String(j+1).padStart(2,'0'));make(b,'div',c.name);const v=make(b,'b',c.reliable?pct(c.ratio,0)+(bad(c)?' *':''):'?');if(bad(c))v.className='accent';b.onclick=()=>render(j)});
+ const c=visible[idx];$('h2').textContent=c.name;
+ for(const sel of ['.photos','.metrics','.maps','ul'])$(sel).replaceChildren();
+ c.images.forEach((src,j)=>figure('.photos',src,labels['FLBR'[j]]));
+ const measure=(k,v)=>{const d=make($('.metrics'),'div',k);make(d,'b',v)};
+ if(c.reliable){
+ measure('Ширина / глубина, пикс.',c.width+' / '+c.depth);measure('Глубина к ширине',pct(c.ratio));measure('Развилка слева / справа',c.split.map(x=>pct(x)).join(' / '));
+ c.pairs.forEach((p,j)=>figure('.maps',p.img,(j?'Профили':'Анфас и оборот')+' · расхождение '+pct(p.loss,2)+' · просветы '+p.holes.join(' / ')))}
+ const limits=c.checks.filter(r=>r.rule.endsWith('depth_width_ratio')).map(r=>(r.rule.startsWith('max')?'до ':'от ')+pct(r.limit,0));
+ $('#rules').textContent=!c.reliable?'Недостаточно данных для оценки':(limits.length?'Пробный допуск глубины '+limits.join(', ')+(bad(c)?' · перепроверить':' · в пределах'):'Допуск глубины не задан');
+ c.issues.forEach(w=>make($('ul'),'li',(labels[w.pair||w.view]||'Лист')+' — '+(msg[w.code]||w.message)));
+ if(!c.issues.length)make($('ul'),'li','Общие пороги предупреждений не превышены.');
+}
+function filter(){let mode=$('select').value;visible=cards.filter(c=>mode==='all'||(mode==='limit'&&bad(c))||(mode==='alert'&&c.issues.length)||(mode==='quiet'&&!c.issues.length&&!bad(c)));render(0)}
+$('#totals').textContent='Предметов '+cards.length+'  ·  Сигналов '+cards.reduce((s,c)=>s+c.issues.length,0)+'  ·  Вне пробного допуска '+cards.filter(bad).length;
+$('select').onchange=filter;$('#prev').onclick=()=>render(idx-1);$('#next').onclick=()=>render(idx+1);$('dialog').onclick=()=>$('dialog').close();
+document.onkeydown=e=>{if($('dialog').open||e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')render(idx+1);if(e.key==='ArrowLeft')render(idx-1)};
+filter();
+</script></body></html>

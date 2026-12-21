@@ -1,0 +1,245 @@
+{
+  "bellows": {
+    "depth_width": 0.760701,
+    "raw_at_4_8_16": [
+      0.7607,
+      0.7607,
+      0.7607
+    ],
+    "profile_open_split": [
+      0.013963,
+      0.015038
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH",
+      "LR SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "chalktower": {
+    "depth_width": 1.088215,
+    "raw_at_4_8_16": [
+      1.0882,
+      1.0882,
+      1.0882
+    ],
+    "profile_open_split": [
+      0.0,
+      0.0
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "cloak": {
+    "depth_width": 0.700723,
+    "raw_at_4_8_16": [
+      0.7007,
+      0.7007,
+      0.7007
+    ],
+    "profile_open_split": [
+      0.017186,
+      0.017186
+    ],
+    "warnings": [
+      "LR SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "coffer": {
+    "depth_width": 0.76985,
+    "raw_at_4_8_16": [
+      0.7698,
+      0.7698,
+      0.7698
+    ],
+    "profile_open_split": [
+      0.0,
+      0.001425
+    ],
+    "warnings": [
+      "LR HOLE_SHAPE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "greave": {
+    "depth_width": 1.210865,
+    "raw_at_4_8_16": [
+      1.2109,
+      1.2109,
+      1.2109
+    ],
+    "profile_open_split": [
+      0.013963,
+      0.013963
+    ],
+    "warnings": [],
+    "rule_alert": false
+  },
+  "hammer": {
+    "depth_width": 1.549542,
+    "raw_at_4_8_16": [
+      1.5495,
+      1.5495,
+      1.5495
+    ],
+    "profile_open_split": [
+      0.002167,
+      0.001083
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "helm": {
+    "depth_width": 1.307074,
+    "raw_at_4_8_16": [
+      1.3071,
+      1.3071,
+      1.3071
+    ],
+    "profile_open_split": [
+      0.0,
+      0.0
+    ],
+    "warnings": [],
+    "rule_alert": false
+  },
+  "liftbell": {
+    "depth_width": 1.091265,
+    "raw_at_4_8_16": [
+      1.0913,
+      1.0913,
+      1.0913
+    ],
+    "profile_open_split": [
+      0.001074,
+      0.001074
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH",
+      "FB HOLE_SHAPE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "pin": {
+    "depth_width": 0.963401,
+    "raw_at_4_8_16": [
+      0.9634,
+      0.9634,
+      0.9634
+    ],
+    "profile_open_split": [
+      0.019334,
+      0.01826
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH",
+      "LR SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": true
+  },
+  "prong": {
+    "depth_width": 1.356304,
+    "raw_at_4_8_16": [
+      1.3563,
+      1.3563,
+      1.3563
+    ],
+    "profile_open_split": [
+      0.439313,
+      0.437164
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH",
+      "LR SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": true
+  },
+  "reel": {
+    "depth_width": 1.058556,
+    "raw_at_4_8_16": [
+      1.0586,
+      1.0586,
+      1.0586
+    ],
+    "profile_open_split": [
+      0.001101,
+      0.003304
+    ],
+    "warnings": [
+      "LR SILHOUETTE_MISMATCH",
+      "LR HOLE_TOPOLOGY_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "tag": {
+    "depth_width": 0.140149,
+    "raw_at_4_8_16": [
+      0.1401,
+      0.1401,
+      0.1401
+    ],
+    "profile_open_split": [
+      0.0,
+      0.0
+    ],
+    "warnings": [
+      "FB HOLE_SHAPE_MISMATCH",
+      "LR SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "vessel": {
+    "depth_width": 1.236413,
+    "raw_at_4_8_16": [
+      1.2364,
+      1.2364,
+      1.2364
+    ],
+    "profile_open_split": [
+      0.0,
+      0.0
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH"
+    ],
+    "rule_alert": false
+  },
+  "waystone": {
+    "depth_width": 0.628289,
+    "raw_at_4_8_16": [
+      0.6283,
+      0.6283,
+      0.6283
+    ],
+    "profile_open_split": [
+      0.001074,
+      0.001074
+    ],
+    "warnings": [],
+    "rule_alert": false
+  },
+  "whetcase": {
+    "depth_width": 0.662014,
+    "raw_at_4_8_16": [
+      0.662,
+      0.662,
+      0.662
+    ],
+    "profile_open_split": [
+      0.0,
+      0.001074
+    ],
+    "warnings": [
+      "FB SILHOUETTE_MISMATCH",
+      "FB HOLE_TOPOLOGY_MISMATCH",
+      "LR SILHOUETTE_MISMATCH",
+      "LR HOLE_TOPOLOGY_MISMATCH"
+    ],
+    "rule_alert": false
+  }
+}

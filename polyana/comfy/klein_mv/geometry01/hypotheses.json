@@ -1,0 +1,8 @@
+{
+  "description": "Exploratory shape assumptions set by Codex after prior visual review, before measuring ratios. Never automatic rejection.",
+  "profiles": {
+    "flat": {"max_depth_over_width": 0.35, "items": ["tag", "pin"]},
+    "planar_fork": {"max_depth_over_width": 0.55, "items": ["prong"]},
+    "round": {"min_depth_over_width": 0.75, "max_depth_over_width": 1.30, "items": ["liftbell", "vessel"]}
+  }
+}
