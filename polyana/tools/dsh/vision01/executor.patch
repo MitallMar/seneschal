@@ -1,0 +1,79 @@
+diff --git a/plugin/lib/dsh-executor.js b/plugin/lib/dsh-executor.js
+--- a/plugin/lib/dsh-executor.js
++++ b/plugin/lib/dsh-executor.js
+@@ -10,6 +10,13 @@
+   writeTextAtomic,
+ } from './fsutil.js'
+ import { checkRuntimeIntegrity } from './integrity.js'
++import {
++  assertVisionCapability,
++  assertVisionService,
++  prepareVisionContent,
++  selectVisionInput,
++  visionFailure,
++} from './vision.js'
+
+ function textFromAssistantMessage(message) {
+   if (!message || !Array.isArray(message.content)) return ''
+@@ -548,7 +555,30 @@
+       : {}),
+   })
+   const allowMissingGuard = !runtime.request.result_guard
++  let visionSelected = null
++  let visionPrepared = null
++  const visionFailureResult = (error) => withProgress({
++    kind: 'error',
++    answerText: null,
++    errors: [visionFailure(error)],
++    usageRaw: null,
++    executor: {
++      kind: 'dsh', provider: selection.provider, model: selection.model,
++      reasoning_effort: selection.reasoningEffort ?? null, session_id: sessionId,
++    },
++  })
+   try {
++    // Vision is explicit per request. Resolve and preflight it before creating
++    // an agent or allowing any provider submission. No text/task/path sniffing.
++    try {
++      visionSelected = selectVisionInput(runtime.request, runtime.store?.jobPaths?.(runtime.jobId)?.dir)
++      if (visionSelected) {
++        assertVisionService(ctx)
++        await assertVisionCapability(ctx, selection)
++      }
++    } catch (error) {
++      return visionFailureResult(error)
++    }
+     const initialIntegrity = checkRuntimeIntegrity(runtime, { allowMissingGuard })
+     if (!initialIntegrity.ok) {
+       return withProgress({
+@@ -561,6 +591,20 @@
+           reasoning_effort: selection.reasoningEffort ?? null, session_id: null,
+         },
+       })
++    }
++    if (visionSelected) {
++      runtime.setAction('Validating the selected staged image and admitting it through Harness attachments.')
++      try {
++        visionPrepared = await prepareVisionContent({
++          ctx,
++          selected: visionSelected,
++          prompt: buildTaskPrompt(runtime, workingDirectory),
++          signal: runtime.signal,
++        })
++      } catch (error) {
++        return visionFailureResult(error)
++      }
++      if (runtime.signal.aborted) throw abortError(runtime.signal)
+     }
+     runtime.setAction('Creating an isolated Harness session and workspace policy.')
+     const created = await createJobAgent(ctx, runtime, workingDirectory)
+@@ -688,8 +732,8 @@
+     agent.followup({
+       id: randomUUID(),
+       role: 'user',
+-      content: [{ type: 'text', text: buildTaskPrompt(runtime, workingDirectory) }],
++      content: visionPrepared || [{ type: 'text', text: buildTaskPrompt(runtime, workingDirectory) }],
+       source: { kind: 'user' },
+     })
+
+     while (true) {
