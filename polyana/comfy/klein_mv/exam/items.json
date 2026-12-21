@@ -1,0 +1,62 @@
+[
+  {
+    "id": "helm",
+    "name": "Закрытый шлем щитоносца",
+    "source": "Снаряжение тяжёлого бойца отряда искателей. Закрытая конструкция шлема и расположение накладок — авторская проба.",
+    "prompt": "A single enclosed medieval great helm with a rounded crown and slightly flared neck guard. A narrow horizontal eye slit crosses the dark forged steel faceplate. One large circular brass reinforcement covers each ear. Two overlapping horizontal steel plates protect the back of the neck. Hand-painted matte gouache, moderately realistic proportions, broad confident brushstrokes, muted iron colors and cool edge highlights. Isolated empty helmet, strict frontal view, soft diffuse light, minimal perspective, fully visible with generous margins against plain light gray.",
+    "mv": "Closed steel great helm with one frontal eye slit, circular brass ear plates on both sides and two overlapping rear neck plates.",
+    "criteria": [
+      "Анфас — одна горизонтальная смотровая щель.",
+      "Оба профиля — по одной круглой латунной накладке на каждом боку.",
+      "Оборот — две перекрывающиеся горизонтальные пластины на затылке."
+    ]
+  },
+  {
+    "id": "cloak",
+    "name": "Просмолённый плащ проводника",
+    "source": "Походное снаряжение проводников для сырых ярусов лабиринта. Покрой и цветовая схема — авторская проба.",
+    "prompt": "A single long sleeveless medieval traveling cloak hanging naturally in its worn shape, with a folded collar and a deep central opening spreading toward the hem. Heavy muted moss-green waxed cloth forms broad vertical folds. A wide ochre stripe encircles the entire lower hem. A contrasting dark brown triangular leather shoulder panel covers the upper back. Hand-painted matte gouache, restrained earthy colors, realistic fabric weight. Isolated empty garment, straight frontal view, diffuse light, minimal perspective, complete silhouette with generous pale gray margins.",
+    "mv": "Long moss-green cloak with an open front, continuous ochre hem stripe and a triangular brown leather panel on the upper back.",
+    "criteria": [
+      "Анфас — центральный разрез расходится книзу.",
+      "Оба профиля — охристая полоса проходит вдоль нижнего края с каждой стороны.",
+      "Оборот — крупная треугольная кожаная накладка между плечами."
+    ]
+  },
+  {
+    "id": "hammer",
+    "name": "Клевец проходчика",
+    "source": "Одноручное оружие искателя, приспособленное для работы в тесных проходах. Конкретная конструкция — авторская проба.",
+    "prompt": "A single compact medieval war hammer held vertically in an isolated object study. Its horizontal blackened iron head has a broad square striking face on the left and a short tapered pyramidal beak on the right. A round bronze boss marks the front center, while a square iron socket is visible on the reverse. The straight ash handle has a dark leather grip. Realistic matte gouache, broad brushwork, muted colors, soft diffuse light, frontal orthographic view, generous margins on pale gray.",
+    "mv": "Vertical war hammer with a square striking end, opposite pointed beak, circular bronze front boss and square rear socket.",
+    "criteria": [
+      "Анфас — круглая бронзовая накладка в центре головки.",
+      "Оба профиля — с одного торца виден квадратный боёк, с противоположного торца виден выступающий клюв.",
+      "Оборот — квадратное железное гнездо вместо круглой бронзовой накладки."
+    ]
+  },
+  {
+    "id": "whetcase",
+    "name": "Поясной футляр для оселка",
+    "source": "Предмет личного снаряжения для ухода за оружием в долгом походе. Название и внешний вид предложены специально для художественной пробы.",
+    "prompt": "A single narrow rectangular medieval whetstone case made of thick chestnut leather, twice as tall as it is wide. A pointed triangular front flap closes with one round brass stud. Both narrow sides have a pronounced raised seam of pale leather stitching. A broad vertical belt loop bridges the plain back panel. Hand-painted matte gouache with realistic worn leather, deliberate brushstrokes and warm shadows. Isolated upright object, direct frontal view, minimal perspective, diffuse lighting, generous margins against plain light gray.",
+    "mv": "Tall brown leather whetstone case with triangular front flap, pale stitched side seams and one raised vertical belt loop on the back.",
+    "criteria": [
+      "Анфас — треугольный клапан с одной круглой латунной кнопкой.",
+      "Оба профиля — на каждой узкой боковине проходит вертикальный светлый шов.",
+      "Оборот — одна широкая вертикальная петля для ремня."
+    ]
+  },
+  {
+    "id": "liftbell",
+    "name": "Сигнальный колокол подъёмника",
+    "source": "Надземное Устье, подъёмник у входа в лабиринт. Сам подъёмник присутствует в проекте, сигнальный колокол — авторское дополнение к окружению.",
+    "prompt": "A single heavy cast bronze signal bell with a rounded shoulder, tapering body and wide flared mouth. A thick rectangular hanging loop rises from its crown. Two parallel diagonal raised marks decorate the front. A continuous raised bronze band circles the lower body, while the reverse remains plain with dark green patina. Hand-painted matte gouache, moderately realistic weathered metal, broad angular brushstrokes and restrained highlights. Frontal orthographic view, soft diffuse illumination, complete isolated object with ample margins against pale gray.",
+    "mv": "Weathered bronze bell with a rectangular crown loop, two diagonal front marks, continuous raised lower band and plain patinated back.",
+    "criteria": [
+      "Анфас — две параллельные косые зарубки на корпусе.",
+      "Оба профиля — выпуклый пояс непрерывно огибает нижнюю часть колокола.",
+      "Оборот — гладкая поверхность с зелёной патиной без повторения лицевых зарубок."
+    ]
+  }
+]
