@@ -1,0 +1,12 @@
+{
+  "grade": "PPPP",
+  "requirement_verdict": "PASS",
+  "compatibility": "COMPATIBLE",
+  "spatial": "all P",
+  "action": "NONE",
+  "defects": [],
+  "questions": [],
+  "fix": null,
+  "controller": "ACCEPT",
+  "center_ray_hit": {"F": false, "L": true, "B": false, "R": true}
+}
