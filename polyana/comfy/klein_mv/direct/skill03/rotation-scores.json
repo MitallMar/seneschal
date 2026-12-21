@@ -1,0 +1,30 @@
+{
+  "expected": {
+    "tag": "PP",
+    "prong": "XX",
+    "pin": "XX",
+    "greave": "PP"
+  },
+  "observed": {
+    "tag": "PP",
+    "prong": "PX",
+    "pin": "PP",
+    "greave": "PP"
+  },
+  "stats": {
+    "fresh": 9460,
+    "cache": 16384,
+    "output": 88617,
+    "total": 114461,
+    "ms": 440020,
+    "usd_offpeak": 0.054638352
+  },
+  "overall": {
+    "fresh": 39907,
+    "cache": 61440,
+    "output": 210864,
+    "total": 312211,
+    "ms": 996951,
+    "usd_offpeak": 0.13268877
+  }
+}

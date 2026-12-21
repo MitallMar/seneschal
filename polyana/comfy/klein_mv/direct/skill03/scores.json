@@ -1,0 +1,73 @@
+{
+  "development": {
+    "fresh": 3104,
+    "cache": 4096,
+    "output": 28366,
+    "total": 35566,
+    "ms": 110301,
+    "usd_offpeak": 0.017497488
+  },
+  "base": {
+    "grades": {
+      "tag": "XPXP",
+      "prong": "PPXP",
+      "pin": "XPXP",
+      "chalktower": "XXXX",
+      "vessel": "PXXX"
+    },
+    "counts": {
+      "XX": 11,
+      "PX": 1,
+      "XP": 4,
+      "PP": 4,
+      "XU": 0,
+      "PU": 0
+    },
+    "stats": {
+      "fresh": 12414,
+      "cache": 20480,
+      "output": 45006,
+      "total": 77900,
+      "ms": 214207,
+      "usd_offpeak": 0.02892714
+    },
+    "valid": 5,
+    "lock": "c344b6e42b7e0504b560ed74e86f69d57eb3f2f592c411b01e94a9fa333fd5a3"
+  },
+  "trial": {
+    "grades": {
+      "tag": "XPPP",
+      "prong": "PPXP",
+      "pin": "XPXP",
+      "chalktower": "XXXX",
+      "vessel": "PXXX"
+    },
+    "counts": {
+      "XX": 11,
+      "PX": 0,
+      "XP": 4,
+      "PP": 5,
+      "XU": 0,
+      "PU": 0
+    },
+    "stats": {
+      "fresh": 14929,
+      "cache": 20480,
+      "output": 48875,
+      "total": 84284,
+      "ms": 232423,
+      "usd_offpeak": 0.03162579
+    },
+    "valid": 4,
+    "lock": "7ce772d1fb533138912961de18cd6e5970048350b09e6d3aee99cae5c2f01fc8"
+  },
+  "combined": {
+    "fresh": 30447,
+    "cache": 45056,
+    "output": 122247,
+    "total": 197750,
+    "ms": 556931,
+    "usd_offpeak": 0.078050418
+  },
+  "adopt": false
+}
