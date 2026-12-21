@@ -14,7 +14,7 @@ def read(n):
 
 
 qa = read("qa.py").replace(
-    "C:/Polyana_Archive_2026-12-14/Unreal/Forest59_1212/Polyana.uproject",
+    "D:/01/Polyana/Unreal/Forest59_1212/Polyana.uproject",
     (src / "Polyana.uproject").as_posix(),
 )
 init = qa + read("initial.py")

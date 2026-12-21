@@ -3,7 +3,7 @@ def params():
     runpy.run_path(
         str(Path.home() / ".codex/skills/unreal-editor-automation/scripts/guard.py")
     )["require_copy"](
-        "C:/Polyana_Archive_2026-12-14/Unreal/Forest59_1212/Polyana.uproject",
+        "D:/01/Polyana/Unreal/Forest59_1212/Polyana.uproject",
         str(project),
         "5.9",
         "/Game/Polyana/FX",
