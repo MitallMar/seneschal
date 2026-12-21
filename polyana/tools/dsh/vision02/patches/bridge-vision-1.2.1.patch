@@ -1,0 +1,847 @@
+diff --git a/bin/dsh-bridge.ps1 b/bin/dsh-bridge.ps1
+--- a/bin/dsh-bridge.ps1
++++ b/bin/dsh-bridge.ps1
+@@ -23,6 +23,9 @@
+     [Alias('InputFiles')]
+     [string[]]$InputFile,
+ 
++    [switch]$Vision,
++    [string]$VisionInputId,
++
+     [string]$ResultDir,
+ 
+     [string]$Constraints,
+@@ -61,7 +64,7 @@
+ $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+ 
+ $script:BridgeProtocol = 1
+-$script:BridgeVersion = '1.2.0'
++$script:BridgeVersion = '1.2.1'
+ $script:TestedDshVersion = '0.3.0-rc.4'
+ $script:CommandName = ''
+ $script:StateDirOverride = $StateDir
+@@ -1301,7 +1304,8 @@
+         $ConstraintsObject,
+         [Parameter(Mandatory = $true)][string]$ExecutorName,
+         $MockObject,
+-        $NotificationBinding = $null
++        $NotificationBinding = $null,
++        $VisionObject = $null
+     )
+     $inputs = New-Object System.Collections.Generic.List[object]
+     if ($null -ne $InputEntries) {
+@@ -1347,6 +1351,15 @@
+             mock = $MockObject
+         }
+     }
++    if ($null -ne $VisionObject) {
++        # Added only for explicit vision requests. Text-only requests keep the
++        # original fingerprint bytes and therefore their existing idempotency.
++        $model['vision'] = [ordered]@{
++            mode = [string]$VisionObject.mode
++            input_id = [string]$VisionObject.input_id
++        }
++        $model['vision_protocol'] = 1
++    }
+     return (Get-StringSha256 (ConvertTo-CanonicalJson $model))
+ }
+ 
+@@ -1354,7 +1367,7 @@
+     param([string]$JobId, $ExistingRequest)
+     $built = Build-StatusObject $JobId
+     $status = $built.Status
+-    return [ordered]@{
++    $out = [ordered]@{
+         ok = $true
+         command = 'submit'
+         job_id = $JobId
+@@ -1370,6 +1383,12 @@
+         notification = $status.notification
+         message = 'An identical request already exists for this key; it was not executed again.'
+     }
++    $existingVision = Get-ObjectProperty $ExistingRequest 'vision'
++    if ($null -ne $existingVision) {
++        $out['vision'] = $existingVision
++        $out['vision_protocol'] = Get-ObjectProperty $ExistingRequest 'vision_protocol'
++    }
++    return $out
+ }
+ 
+ function Confirm-ExistingSubmit {
+@@ -1445,6 +1464,58 @@
+ 
+     $inputEntries = @(Get-InputEntries -Paths $P.InputFile)
+ 
++    # Explicit single-image opt-in. The selected input is named only by the
++    # input_id assigned to a submitted -InputFile entry; an arbitrary path is
++    # never accepted here. With one input, -Vision selects it. With more than
++    # one input, -VisionInputId must name the one staged entry.
++    $visionObject = $null
++    if ($P.Vision -or -not [string]::IsNullOrWhiteSpace([string]$P.VisionInputId)) {
++        if (-not $P.Vision) {
++            Throw-Bridge 'VISION_INPUT_ID_WITHOUT_VISION' 'VisionInputId requires the explicit -Vision switch; nothing was submitted.' 2
++        }
++        if ($executor -ne 'dsh') {
++            Throw-Bridge 'VISION_EXECUTOR_UNSUPPORTED' 'Vision is available only with -Executor dsh; nothing was submitted.' 2
++        }
++        if ($inputEntries.Count -eq 0) {
++            Throw-Bridge 'VISION_INPUT_REQUIRED' 'Pass exactly one selected -InputFile together with -Vision; nothing was submitted.' 2
++        }
++        $selectedVisionId = [string]$P.VisionInputId
++        if ([string]::IsNullOrWhiteSpace($selectedVisionId)) {
++            if ($inputEntries.Count -ne 1) {
++                Throw-Bridge 'VISION_INPUT_ID_REQUIRED' 'Several inputs were supplied: pass -VisionInputId <input_id> to select exactly one; nothing was submitted.' 2
++            }
++            $selectedVisionId = [string]$inputEntries[0].input_id
++        }
++        if ($selectedVisionId -ne $selectedVisionId.Trim()) {
++            Throw-Bridge 'VISION_INPUT_ID_INVALID' 'VisionInputId must not have leading or trailing whitespace.' 2
++        }
++        $matchingInputs = @($inputEntries | Where-Object { [string]$_.input_id -ceq $selectedVisionId })
++        if ($matchingInputs.Count -ne 1) {
++            Throw-Bridge 'VISION_INPUT_NOT_STAGED' 'VisionInputId does not name one of the -InputFile entries assigned for this submission; nothing was submitted.' 2
++        }
++        $health = Get-HealthSnapshotReadOnly
++        $capabilities = Get-ObjectProperty $health 'capabilities'
++        $visionCapability = Get-ObjectProperty $capabilities 'vision'
++        $visionProtocol = Get-ObjectProperty $visionCapability 'protocol'
++        $visionModes = @(Get-ObjectProperty $visionCapability 'modes')
++        $visionMediaTypes = @(Get-ObjectProperty $visionCapability 'media_types')
++        $visionSupported = ((Get-ObjectProperty $visionCapability 'supported') -eq $true) -and
++            ($null -ne $visionProtocol) -and ([int]$visionProtocol -eq 1) -and
++            ($visionModes -contains 'single_image') -and
++            ($visionMediaTypes -contains 'image/png') -and
++            ($visionMediaTypes -contains 'image/jpeg') -and
++            ((Get-ObjectProperty $visionCapability 'explicit_only') -eq $true) -and
++            ((Get-ObjectProperty $visionCapability 'default_mode') -eq 'text') -and
++            ((Get-ObjectProperty $visionCapability 'requires_input_id') -eq $true)
++        if (-not $visionSupported) {
++            Throw-Bridge 'VISION_UNSUPPORTED' ("The running bridge plugin (version {0}) does not confirm the explicit single_image vision protocol 1; nothing was submitted." -f $(if ($null -eq (Get-ObjectProperty $health 'version')) { 'unknown' } else { [string](Get-ObjectProperty $health 'version') })) 2
++        }
++        $visionObject = [ordered]@{
++            mode = 'single_image'
++            input_id = [string]$matchingInputs[0].input_id
++        }
++    }
++
+     $mock = $null
+     if ($executor -eq 'mock') {
+         $scenario = [string]$P.MockScenario
+@@ -1474,7 +1545,7 @@
+         $notificationBinding = Resolve-NotifyBinding -ThreadId ([string]$P.NotifyThread)
+     }
+ 
+-    $fingerprint = Get-Fingerprint -RequestKey ([string]$P.Key) -TaskText $taskText -ResultPath $resultPath -InputEntries $inputEntries -ConstraintsObject $constraintsObject -ExecutorName $executor -MockObject $mock -NotificationBinding $notificationBinding
++    $fingerprint = Get-Fingerprint -RequestKey ([string]$P.Key) -TaskText $taskText -ResultPath $resultPath -InputEntries $inputEntries -ConstraintsObject $constraintsObject -ExecutorName $executor -MockObject $mock -NotificationBinding $notificationBinding -VisionObject $visionObject
+     $jobId = Get-JobIdForKey ([string]$P.Key)
+     $jobsRoot = Join-Path (Get-StateRoot) 'jobs'
+     $jobDir = Join-Path $jobsRoot $jobId
+@@ -1640,6 +1711,10 @@
+         if ($null -ne $notificationBinding) {
+             $request.Add('notification_binding', $notificationBinding)
+         }
++        if ($null -ne $visionObject) {
++            $request.Add('vision', $visionObject)
++            $request.Add('vision_protocol', 1)
++        }
+         $action = 'Queued; waiting for an available DSH bridge worker.'
+         $state = [ordered]@{
+             protocol = $script:BridgeProtocol
+@@ -1733,6 +1808,10 @@
+         fingerprint = $fingerprint
+         notification_binding = $notificationBinding
+     }
++    if ($null -ne $visionObject) {
++        $output['vision'] = $visionObject
++        $output['vision_protocol'] = 1
++    }
+     Write-BridgeOutput -Object $output -ExitCode 0
+ }
+ 
+@@ -2179,7 +2258,7 @@
+ function Show-Help {
+     $usage = @(
+         'dsh-bridge.ps1 doctor',
+-        'dsh-bridge.ps1 submit -Key <key> (-Task <text> | -TaskFile <path>) -ResultDir <dir> [-InputFile <path>[,<path>...]] [-Constraints <json> | -ConstraintsFile <path>] [-Executor dsh|mock] [-NotifyThread <thread-id>]',
++        'dsh-bridge.ps1 submit -Key <key> (-Task <text> | -TaskFile <path>) -ResultDir <dir> [-InputFile <path>[,<path>...]] [-Vision [-VisionInputId <input_id>]] [-Constraints <json> | -ConstraintsFile <path>] [-Executor dsh|mock] [-NotifyThread <thread-id>]',
+         'dsh-bridge.ps1 status (-Job <id> | -Key <key>)',
+         'dsh-bridge.ps1 wait (-Job <id> | -Key <key>) [-AfterSeq <n>] [-TimeoutSeconds <seconds>]',
+         'dsh-bridge.ps1 events (-Job <id> | -Key <key>) [-AfterSeq <n>] [-Follow] [-TimeoutSeconds <seconds>]',
+@@ -2215,6 +2294,8 @@
+                 Task = $Task
+                 TaskFile = $TaskFile
+                 InputFile = $InputFile
++                Vision = [bool]$Vision
++                VisionInputId = $VisionInputId
+                 ResultDir = $ResultDir
+                 Constraints = $Constraints
+                 ConstraintsFile = $ConstraintsFile
+diff --git a/plugin/lib/bridge.js b/plugin/lib/bridge.js
+--- a/plugin/lib/bridge.js
++++ b/plugin/lib/bridge.js
+@@ -26,6 +26,15 @@
+ import { normalizeFailure, runDshJob, runDshSandboxProbe } from './dsh-executor.js'
+ import { buildResult } from './result.js'
+ import {
++  MAX_IMAGE_BYTES,
++  VISION_MODE,
++  VISION_PROTOCOL,
++  hasExplicitVisionRequest,
++  selectVisionInput,
++  visionFailure,
++  visionRuntimeAvailable,
++} from './vision.js'
++import {
+   NOTIFICATION_VERSION,
+   notifyTerminal,
+   notifyWaiting,
+@@ -36,7 +45,7 @@
+ const ACTIVE_GLOBAL = Symbol.for('codex-dsh-bridge.active-instance')
+ const JOB_ID_RE = /^job-[0-9a-f]{32}$/
+ const REQUIRED_SERVICES = ['agents', 'agentDefaultModel', 'permissionPresets', 'approval', 'sandboxPolicy', 'fs']
+-const OPTIONAL_SERVICES = ['agentPresets', 'shell', 'sessions', 'subagents']
++const OPTIONAL_SERVICES = ['agentPresets', 'shell', 'sessions', 'subagents', 'attachments', 'llm']
+ const HALT_CODES = new Set(['PROVIDER_AUTH_REQUIRED', 'PROVIDER_INSUFFICIENT_FUNDS'])
+ 
+ function detectDshVersion(explicit) {
+@@ -942,7 +951,7 @@
+   }
+ 
+   function servicesSnapshot() {
+-    const keys = ['agents', 'agentDefaultModel', 'permissionPresets', 'approval', 'sandboxPolicy', 'fs', 'shell', 'sessions', 'subagents']
++    const keys = ['agents', 'agentDefaultModel', 'permissionPresets', 'approval', 'sandboxPolicy', 'fs', 'shell', 'sessions', 'subagents', 'attachments', 'llm']
+     const out = {}
+     for (const key of keys) {
+       try { out[key] = Boolean(ctx.get(key)) } catch { out[key] = false }
+@@ -1036,6 +1045,21 @@
+             applied_by: 'bridge session-event observer',
+             ...(testedVersionConfirmed ? {} : { reason: 'Untested or unknown DSH version; explicit limits are refused before submit.' }),
+           },
++          vision: {
++            supported: testedVersionConfirmed && visionRuntimeAvailable(ctx),
++            protocol: VISION_PROTOCOL,
++            modes: [VISION_MODE],
++            media_types: ['image/png', 'image/jpeg'],
++            max_bytes: MAX_IMAGE_BYTES,
++            explicit_only: true,
++            default_mode: 'text',
++            requires_input_id: true,
++            ...(testedVersionConfirmed
++              ? (visionRuntimeAvailable(ctx)
++                ? {}
++                : { reason: 'attachments.admitPromptContent or llm.resolveModel is unavailable; explicit vision requests are refused before submit.' })
++              : { reason: 'Untested or unknown DSH version; explicit vision requests are refused before submit.' }),
++          },
+           isolated_python_verification: { supported: false, result_verification: 'unverified' },
+           write_sandbox: { supported: true, mode: 'workspace-write' },
+           read_allowlist: { supported: false },
+@@ -1150,12 +1174,41 @@
+       const runtime = makeRuntime(active)
+       let execResult
+       try {
+-        const preflight = checkRuntimeIntegrity(runtime, { allowMissingGuard: !request.result_guard })
+-        if (!preflight.ok) {
++        const visionRequested = hasExplicitVisionRequest(request)
++        let visionPreflightError = null
++        try {
++          // Worker-side envelope preflight happens before any integrity error,
++          // mock execution or provider setup. It does not read image bytes.
++          selectVisionInput(request, store.jobPaths(id).dir)
++        } catch (error) {
++          visionPreflightError = error
++        }
++        const preflight = visionPreflightError
++          ? null
++          : checkRuntimeIntegrity(runtime, { allowMissingGuard: !request.result_guard })
++        if (visionPreflightError) {
+           execResult = {
+             kind: 'error',
+             answerText: null,
+-            errors: [{ code: preflight.code, message: preflight.message, stage: 'preflight', retryable: false }],
++            errors: [visionFailure(visionPreflightError)],
++            usageRaw: null,
++            steps: active.steps,
++            steps_complete: active.stepsComplete,
++            limits: { ...active.appliedLimits },
++            executor: active.executorInfo,
++          }
++        } else if (!preflight.ok) {
++          execResult = {
++            kind: 'error',
++            answerText: null,
++            errors: [{
++              code: preflight.code,
++              message: visionRequested
++                ? 'A staged input failed integrity verification before vision submission; no model call was made.'
++                : preflight.message,
++              stage: 'preflight',
++              retryable: false,
++            }],
+             usageRaw: null,
+             steps: active.steps,
+             steps_complete: active.stepsComplete,
+diff --git a/plugin/lib/dsh-executor.js b/plugin/lib/dsh-executor.js
+--- a/plugin/lib/dsh-executor.js
++++ b/plugin/lib/dsh-executor.js
+@@ -10,6 +10,13 @@
+   writeTextAtomic,
+ } from './fsutil.js'
+ import { checkRuntimeIntegrity } from './integrity.js'
++import {
++  assertVisionCapability,
++  assertVisionService,
++  prepareVisionContent,
++  selectVisionInput,
++  visionFailure,
++} from './vision.js'
+ 
+ function textFromAssistantMessage(message) {
+   if (!message || !Array.isArray(message.content)) return ''
+@@ -52,15 +59,33 @@
+   }
+ }
+ 
+-function buildTaskPrompt(runtime, canonicalResultDir) {
++function buildTaskPrompt(runtime, canonicalResultDir, visionSelected = null) {
+   const request = runtime.request
+   const jobDir = runtime.store?.jobPaths?.(runtime.jobId)?.dir
+-  const inputLines = (request.input_files || []).length > 0
+-    ? request.input_files.map((file) => {
++  let inputLines
++  if (visionSelected) {
++    // The selected image is supplied as an actual prompt part. Do not repeat
++    // its staged/original path, basename, hash, byte size or input id in text:
++    // those are metadata hints the model does not need. Other (non-selected)
++    // input files keep the existing textual listing so mixed jobs still work.
++    const otherFiles = (request.input_files || [])
++      .filter((file) => !(file && file.input_id === visionSelected.inputId))
++    const otherLines = otherFiles.map((file) => {
+       const staged = jobDir && file.stored_as ? path.join(jobDir, file.stored_as) : file.original_path
+       return `- ${staged} (sha256: ${file.sha256}; bytes: ${file.bytes})`
+-    }).join('\n')
+-    : '- (no input files were supplied)'
++    })
++    inputLines = [
++      '- One explicitly selected image is attached directly to this message; its path, hash, size and input id are intentionally omitted.',
++      ...(otherLines.length > 0 ? otherLines : ['- (no other input files are listed in text)']),
++    ].join('\n')
++  } else {
++    inputLines = (request.input_files || []).length > 0
++      ? request.input_files.map((file) => {
++        const staged = jobDir && file.stored_as ? path.join(jobDir, file.stored_as) : file.original_path
++        return `- ${staged} (sha256: ${file.sha256}; bytes: ${file.bytes})`
++      }).join('\n')
++      : '- (no input files were supplied)'
++  }
+   const constraints = request.constraints || {}
+   const constraintLines = [
+     `- total job time: ${constraints.timeout_seconds ?? 900} seconds (bridge wall-clock timer; a job timeout is terminal)`,
+@@ -548,19 +573,63 @@
+       : {}),
+   })
+   const allowMissingGuard = !runtime.request.result_guard
++  let visionSelected = null
++  let visionPrepared = null
++  const visionFailureResult = (error) => withProgress({
++    kind: 'error',
++    answerText: null,
++    errors: [visionFailure(error)],
++    usageRaw: null,
++    executor: {
++      kind: 'dsh', provider: selection.provider, model: selection.model,
++      reasoning_effort: selection.reasoningEffort ?? null, session_id: sessionId,
++    },
++  })
+   try {
++    // Vision is explicit per request. Resolve and preflight it before creating
++    // an agent or allowing any provider submission. No text/task/path sniffing.
++    try {
++      visionSelected = selectVisionInput(runtime.request, runtime.store?.jobPaths?.(runtime.jobId)?.dir)
++      if (visionSelected) {
++        assertVisionService(ctx)
++        await assertVisionCapability(ctx, selection)
++      }
++    } catch (error) {
++      return visionFailureResult(error)
++    }
+     const initialIntegrity = checkRuntimeIntegrity(runtime, { allowMissingGuard })
+     if (!initialIntegrity.ok) {
+       return withProgress({
+         kind: 'error',
+         answerText: null,
+-        errors: [{ code: initialIntegrity.code, message: initialIntegrity.message, stage: 'preflight', retryable: false }],
++        errors: [{
++          code: initialIntegrity.code,
++          message: visionSelected
++            ? 'A staged input failed integrity verification before vision submission; no model call was made.'
++            : initialIntegrity.message,
++          stage: 'preflight',
++          retryable: false,
++        }],
+         usageRaw: null,
+         executor: {
+           kind: 'dsh', provider: selection.provider, model: selection.model,
+           reasoning_effort: selection.reasoningEffort ?? null, session_id: null,
+         },
+       })
++    }
++    if (visionSelected) {
++      runtime.setAction('Validating the selected staged image and admitting it through Harness attachments.')
++      try {
++        visionPrepared = await prepareVisionContent({
++          ctx,
++          selected: visionSelected,
++          prompt: buildTaskPrompt(runtime, workingDirectory, visionSelected),
++          signal: runtime.signal,
++        })
++      } catch (error) {
++        return visionFailureResult(error)
++      }
++      if (runtime.signal.aborted) throw abortError(runtime.signal)
+     }
+     runtime.setAction('Creating an isolated Harness session and workspace policy.')
+     const created = await createJobAgent(ctx, runtime, workingDirectory)
+@@ -674,7 +743,14 @@
+       return withProgress({
+         kind: 'error',
+         answerText: null,
+-        errors: [{ code: preSubmitIntegrity.code, message: preSubmitIntegrity.message, stage: 'pre-submit', retryable: false }],
++        errors: [{
++          code: preSubmitIntegrity.code,
++          message: visionSelected
++            ? 'A staged input failed integrity verification before vision submission; no model call was made.'
++            : preSubmitIntegrity.message,
++          stage: 'pre-submit',
++          retryable: false,
++        }],
+         usageRaw: null,
+         executor: {
+           kind: 'dsh', provider: selection.provider, model: selection.model,
+@@ -688,7 +764,7 @@
+     agent.followup({
+       id: randomUUID(),
+       role: 'user',
+-      content: [{ type: 'text', text: buildTaskPrompt(runtime, workingDirectory) }],
++      content: visionPrepared || [{ type: 'text', text: buildTaskPrompt(runtime, workingDirectory) }],
+       source: { kind: 'user' },
+     })
+ 
+diff --git a/plugin/lib/fsutil.js b/plugin/lib/fsutil.js
+--- a/plugin/lib/fsutil.js
++++ b/plugin/lib/fsutil.js
+@@ -3,7 +3,7 @@
+ import path from 'node:path'
+ 
+ export const PROTOCOL = 1
+-export const BRIDGE_VERSION = '1.2.0'
++export const BRIDGE_VERSION = '1.2.1'
+ export const TESTED_DSH_VERSION = '0.3.0-rc.4'
+ export const TERMINAL_STATES = new Set(['succeeded', 'error', 'cancelled'])
+ 
+diff --git a/plugin/lib/vision.js b/plugin/lib/vision.js
+new file mode 100644
+--- /dev/null
++++ b/plugin/lib/vision.js
+@@ -0,0 +1,348 @@
++import fs from 'node:fs'
++import path from 'node:path'
++import { createHash } from 'node:crypto'
++import { isPathWithin, normalizePath } from './fsutil.js'
++import { resolveExistingNoLinks, sameFilePath } from './integrity.js'
++
++/**
++ * Bridge 1.2.x vision extension (explicit single-image protocol).
++ *
++ * There are two barriers in this module:
++ *   1. request envelope: the client must send `vision` together with
++ *      `vision_protocol: 1`, using only the dsh executor and an input id that
++ *      was assigned to a submitted, staged input;
++ *   2. staged bytes: only that staged copy is opened. Its size, plain-file
++ *      status, SHA-256 and PNG/JPEG magic are checked before admission.
++ *
++ * Nothing here looks at task text, filenames, original_path or an arbitrary
++ * caller-supplied path to decide whether an image should be attached.
++ */
++export const VISION_MODE = 'single_image'
++export const VISION_PROTOCOL = 1
++export const MAX_IMAGE_BYTES = 10 * 1024 * 1024
++const MAX_INPUT_ID_LENGTH = 256
++const SUPPORTED_MEDIA_TYPES = Object.freeze(['image/png', 'image/jpeg'])
++
++export class VisionError extends Error {
++  constructor(code, message) {
++    super(message)
++    this.name = 'VisionError'
++    this.code = code
++  }
++}
++
++function reject(code, message) {
++  throw new VisionError(code, message)
++}
++
++function own(object, key) {
++  return Object.prototype.hasOwnProperty.call(object, key)
++}
++
++/** True only for a non-null/non-false explicit vision request field. */
++export function hasExplicitVisionRequest(request) {
++  const raw = request?.vision
++  return raw !== undefined && raw !== null && raw !== false
++}
++
++/**
++ * Validate the request envelope without touching the filesystem. A request
++ * with no vision field is the unchanged text-only protocol.
++ */
++function validateVisionEnvelope(request) {
++  const raw = request?.vision
++  if (raw === undefined || raw === null || raw === false) {
++    if (request && own(request, 'vision_protocol')) {
++      reject('VISION_PROTOCOL_UNEXPECTED', 'vision_protocol is only valid together with an explicit vision request.')
++    }
++    return false
++  }
++  if (request.executor !== 'dsh') {
++    reject('VISION_EXECUTOR_UNSUPPORTED', 'Vision requires the dsh executor; it is never silently downgraded to mock or text.')
++  }
++  if (request.vision_protocol !== VISION_PROTOCOL) {
++    reject('VISION_PROTOCOL_UNSUPPORTED', `Vision requires vision_protocol ${VISION_PROTOCOL}; nothing was submitted.`)
++  }
++  return true
++}
++
++/**
++ * Return null for the default, text-only path. For an explicit vision request,
++ * return a descriptor of the one allowlisted staged input selected by input_id.
++ * Only metadata and paths inside <jobDir>/input are inspected here; bytes are
++ * checked by readVerifiedImage after metadata-only integrity checks.
++ */
++export function selectVisionInput(request, jobDir) {
++  if (!validateVisionEnvelope(request)) return null
++  const raw = request.vision
++  if (typeof raw !== 'object' || Array.isArray(raw)) {
++    reject('VISION_REQUEST_INVALID', 'vision must be an object when present.')
++  }
++  for (const key of Object.keys(raw)) {
++    if (key !== 'mode' && key !== 'input_id') {
++      reject('VISION_REQUEST_INVALID', 'vision contains an unsupported field.')
++    }
++  }
++  if (raw.mode !== VISION_MODE) {
++    reject('VISION_MODE_UNSUPPORTED', `The only supported vision.mode is "${VISION_MODE}".`)
++  }
++  if (typeof raw.input_id !== 'string' || raw.input_id.length === 0
++    || raw.input_id.length > MAX_INPUT_ID_LENGTH || raw.input_id.trim() !== raw.input_id) {
++    reject('VISION_INPUT_ID_INVALID', 'vision.input_id must be a non-empty, trimmed input id.')
++  }
++  if (typeof jobDir !== 'string' || jobDir.length === 0) {
++    reject('VISION_JOB_DIR_UNAVAILABLE', 'The job directory is unavailable for vision preflight.')
++  }
++  const files = request.input_files
++  if (!Array.isArray(files)) {
++    reject('VISION_INPUT_NOT_FOUND', 'vision.input_id does not name a submitted input.')
++  }
++  const matches = files.filter((entry) => entry && entry.input_id === raw.input_id)
++  if (matches.length === 0) {
++    reject('VISION_INPUT_NOT_FOUND', 'vision.input_id does not name a submitted input.')
++  }
++  if (matches.length !== 1) {
++    reject('VISION_INPUT_AMBIGUOUS', 'vision.input_id is not unique in input_files.')
++  }
++  const entry = matches[0]
++  if (typeof entry.stored_as !== 'string' || entry.stored_as.length === 0 || path.isAbsolute(entry.stored_as)) {
++    reject('VISION_INPUT_PATH_INVALID', 'The selected input has no safe relative staged path.')
++  }
++  if (!Number.isSafeInteger(entry.bytes) || entry.bytes <= 0) {
++    reject('VISION_IMAGE_SIZE_INVALID', 'The selected image metadata has an invalid byte size.')
++  }
++  if (typeof entry.sha256 !== 'string' || !/^[0-9a-f]{64}$/i.test(entry.sha256)) {
++    reject('VISION_IMAGE_HASH_INVALID', 'The selected image metadata has an invalid SHA-256.')
++  }
++  if (entry.bytes > MAX_IMAGE_BYTES) {
++    reject('VISION_IMAGE_TOO_LARGE', `The selected image exceeds the ${MAX_IMAGE_BYTES}-byte vision cap.`)
++  }
++  const normalizedJobDir = normalizePath(jobDir)
++  const inputDir = path.join(normalizedJobDir, 'input')
++  const target = normalizePath(path.join(normalizedJobDir, entry.stored_as))
++  if (!isPathWithin(target, inputDir) || sameFilePath(target, inputDir)) {
++    reject('VISION_INPUT_PATH_ESCAPE', 'The selected input resolves outside the job input directory.')
++  }
++  // Deliberately do not expose original_path, basename, size or hash as text.
++  return Object.freeze({
++    inputId: raw.input_id,
++    jobDir: normalizedJobDir,
++    target,
++    bytes: entry.bytes,
++    sha256: entry.sha256.toLowerCase(),
++  })
++}
++
++export function getAttachmentService(ctx) {
++  let service
++  try {
++    if (typeof ctx?.get === 'function') service = ctx.get('attachments')
++  } catch { /* the fallback below is still checked */ }
++  if (!service) service = ctx?.attachments
++  return service
++}
++
++function getLlmService(ctx) {
++  try {
++    return typeof ctx?.get === 'function' ? ctx.get('llm') : undefined
++  } catch {
++    return undefined
++  }
++}
++
++/**
++ * Whether the worker can even announce the vision capability. This does not
++ * claim any model support; that is resolved per selected provider/model.
++ */
++export function visionRuntimeAvailable(ctx) {
++  const attachments = getAttachmentService(ctx)
++  if (!attachments || typeof attachments.admitPromptContent !== 'function') return false
++  const llm = getLlmService(ctx)
++  return Boolean(llm && typeof llm.resolveModel === 'function')
++}
++
++export function assertVisionService(ctx) {
++  const service = getAttachmentService(ctx)
++  if (!service || typeof service.admitPromptContent !== 'function') {
++    reject(
++      'VISION_SERVICE_UNAVAILABLE',
++      'The Harness attachments service is unavailable; no image or text prompt was submitted.',
++    )
++  }
++  return service
++}
++
++/**
++ * Require an explicit, known image+text input capability. A missing resolver,
++ * a resolver failure, or absent/malformed inputModalities is UNKNOWN, never an
++ * optimistic pass. Support is never inferred from a provider or model name.
++ */
++export async function assertVisionCapability(ctx, selection) {
++  const llm = getLlmService(ctx)
++  if (!llm || typeof llm.resolveModel !== 'function') {
++    reject(
++      'VISION_MODEL_CAPABILITY_UNKNOWN',
++      'The selected model input modalities cannot be resolved; no image or text prompt was submitted.',
++    )
++  }
++  let resolved
++  try {
++    resolved = await llm.resolveModel(selection?.provider, selection?.model)
++  } catch {
++    reject(
++      'VISION_MODEL_CAPABILITY_UNKNOWN',
++      'The selected model input modalities could not be resolved; no image or text prompt was submitted.',
++    )
++  }
++  if (!resolved || typeof resolved !== 'object' || Array.isArray(resolved)
++    || !Array.isArray(resolved.inputModalities) || resolved.inputModalities.length === 0
++    || resolved.inputModalities.some((item) => typeof item !== 'string' || item.trim().length === 0)) {
++    reject(
++      'VISION_MODEL_CAPABILITY_UNKNOWN',
++      'The selected model does not declare valid input modalities; no image or text prompt was submitted.',
++    )
++  }
++  const declared = new Set(resolved.inputModalities.map((item) => item.trim().toLowerCase()))
++  if (!declared.has('image') || !declared.has('text')) {
++    reject(
++      'VISION_MODEL_UNSUPPORTED',
++      'The selected model does not declare both text and image input modalities.',
++    )
++  }
++  return { checked: true }
++}
++
++function detectImageType(bytes) {
++  const png = bytes.length >= 8
++    && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
++    && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
++  if (png) return 'image/png'
++  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg'
++  return null
++}
++
++function abort(signal) {
++  if (signal?.aborted) reject('VISION_ABORTED', 'Image preparation was aborted before model submission.')
++}
++
++/**
++ * Read only the verified staged copy, with bounded I/O and a hash check on the
++ * exact bytes actually admitted. original_path is never read or resolved.
++ * Diagnostics are fixed strings: no exception text, paths or bytes are copied.
++ */
++export function readVerifiedImage(selected, signal) {
++  let fd = null
++  try {
++    abort(signal)
++    resolveExistingNoLinks(selected.target)
++    const before = fs.lstatSync(selected.target, { bigint: true })
++    if (before.isSymbolicLink() || !before.isFile() || before.nlink !== 1n) {
++      reject('VISION_IMAGE_PATH_INVALID', 'The selected staged image is not one plain independent file.')
++    }
++    if (Number(before.size) !== selected.bytes) {
++      reject('VISION_IMAGE_SIZE_MISMATCH', 'The selected staged image changed size after submission.')
++    }
++    fd = fs.openSync(selected.target, 'r')
++    const opened = fs.fstatSync(fd, { bigint: true })
++    if (!opened.isFile() || opened.nlink !== 1n || Number(opened.size) !== selected.bytes) {
++      reject('VISION_IMAGE_CHANGED', 'The selected staged image changed while it was being opened.')
++    }
++    const bytes = Buffer.alloc(selected.bytes)
++    let offset = 0
++    while (offset < bytes.length) {
++      abort(signal)
++      const count = fs.readSync(fd, bytes, offset, bytes.length - offset, offset)
++      if (count <= 0) reject('VISION_IMAGE_CHANGED', 'The selected staged image became shorter while it was being read.')
++      offset += count
++    }
++    const extra = Buffer.alloc(1)
++    if (fs.readSync(fd, extra, 0, 1, bytes.length) !== 0) {
++      reject('VISION_IMAGE_CHANGED', 'The selected staged image grew while it was being read.')
++    }
++    const actual = createHash('sha256').update(bytes).digest('hex')
++    if (actual !== selected.sha256) {
++      reject('VISION_IMAGE_HASH_MISMATCH', 'The selected staged image does not match its submitted SHA-256.')
++    }
++    const mediaType = detectImageType(bytes)
++    if (!mediaType || !SUPPORTED_MEDIA_TYPES.includes(mediaType)) {
++      reject('VISION_IMAGE_TYPE_UNSUPPORTED', 'Only PNG and JPEG magic bytes are supported for image admission.')
++    }
++    return { bytes, mediaType }
++  } catch (error) {
++    if (error instanceof VisionError) throw error
++    reject('VISION_IMAGE_READ_FAILED', 'The selected staged image could not be read safely before submission.')
++  } finally {
++    if (fd !== null) {
++      try { fs.closeSync(fd) } catch { /* the verified bytes are already detached */ }
++    }
++  }
++}
++
++function rejectedByAttachmentService() {
++  // A validator may quote filenames, base64 or arbitrary content in its error.
++  // Never copy exception text, names or codes: only a fixed diagnostic survives.
++  return new VisionError(
++    'VISION_ATTACHMENT_REJECTED',
++    'The attachments service rejected the selected image. No model call was made.',
++  )
++}
++
++/**
++ * Admit exactly one text part followed by one PNG/JPEG part through the public
++ * attachments service and return the internal first-message content blocks.
++ * The text passed here is the unchanged normal bridge prompt, minus the
++ * selected image's metadata (see buildTaskPrompt).
++ */
++export async function prepareVisionContent({ ctx, selected, prompt, signal }) {
++  const attachments = assertVisionService(ctx)
++  const { bytes, mediaType } = readVerifiedImage(selected, signal)
++  let encoded = bytes.toString('base64')
++  let admitted
++  try {
++    admitted = await attachments.admitPromptContent([
++      { type: 'text', text: prompt },
++      { type: 'image', data: encoded, mediaType },
++    ])
++  } catch {
++    throw rejectedByAttachmentService()
++  } finally {
++    encoded = ''
++  }
++  if (!Array.isArray(admitted) || admitted.length !== 2) {
++    reject('VISION_ATTACHMENT_RESPONSE_INVALID', 'The attachments service returned an unexpected prompt-content shape.')
++  }
++  const [textPart, imagePart] = admitted
++  if (!textPart || textPart.type !== 'text' || typeof textPart.text !== 'string'
++    || textPart.text !== prompt) {
++    reject('VISION_ATTACHMENT_RESPONSE_INVALID', 'The admitted prompt must begin with exactly the original text block.')
++  }
++  if (!imagePart || imagePart.type !== 'image' || !imagePart.attachment
++    || typeof imagePart.attachment !== 'object' || Array.isArray(imagePart.attachment)
++    || typeof imagePart.attachment.attachmentId !== 'string'
++    || imagePart.attachment.attachmentId.trim().length === 0) {
++    reject('VISION_ATTACHMENT_RESPONSE_INVALID', 'The admitted image reference is missing a non-empty attachmentId.')
++  }
++  return [
++    { type: 'text', text: textPart.text },
++    { type: 'image', attachment: imagePart.attachment },
++  ]
++}
++
++export function visionFailure(error) {
++  if (error instanceof VisionError) {
++    return {
++      code: error.code,
++      message: error.message,
++      stage: 'vision-preflight',
++      retryable: false,
++    }
++  }
++  // Unexpected failures are deliberately not echoed: they may contain paths,
++  // prompt text, or binary-admission internals.
++  return {
++    code: 'VISION_PREFLIGHT_FAILED',
++    message: 'Vision preflight failed without submitting a model call.',
++    stage: 'vision-preflight',
++    retryable: false,
++  }
++}
+diff --git a/plugin/package.json b/plugin/package.json
+--- a/plugin/package.json
++++ b/plugin/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@local/codex-dsh-bridge",
+-  "version": "1.2.0",
++  "version": "1.2.1",
+   "private": true,
+   "description": "Local current-user-only file-queue bridge that lets Codex submit tasks to DeepSeek Harness Desktop and receive allowlisted local notifications with v1.2.",
+   "type": "module",
+diff --git a/project/bridge.ps1 b/project/bridge.ps1
+--- a/project/bridge.ps1
++++ b/project/bridge.ps1
+@@ -3,6 +3,7 @@
+     [ValidateSet('start','doctor','submit','status','ack','stop')][string]$Action='doctor',
+     [string]$Key,[string]$TaskFile,[string]$TaskName,[string]$Notification,
+     [string]$InputFile,[string]$ConstraintsFile,
++    [switch]$Vision,[string]$VisionInputId,
+     [switch]$ConfirmIdle
+ )
+ $ErrorActionPreference='Stop'
+@@ -22,9 +23,19 @@
+         $health=Get-Content "$state/health.json" -Raw|ConvertFrom-Json
+         return ((Get-ScheduledTask -TaskName $service).State -eq 'Running' -and
+           (Test-Path $runtime.socket) -and (Get-Process -Id $runtime.server).ProcessName -eq 'codex' -and
+-          $health.version -eq '1.2.0' -and $health.default_model.provider -eq 'hf-sail' -and
++          $health.version -eq '1.2.1' -and $health.default_model.provider -eq 'hf-sail' -and
+           $health.required_services_ok -and ([datetime]::UtcNow-([datetime]$health.heartbeat_at).ToUniversalTime()).TotalSeconds -lt 12)
+     } catch {return $false}
++}
++
++function Get-BridgeExtraArguments {
++    param([bool]$VisionRequested,[string]$VisionInputIdValue,[string]$InputFilePath,[string]$ConstraintsFilePath)
++    $extra=@()
++    if($VisionRequested){$extra+=@('-Vision')}
++    if($VisionInputIdValue){$extra+=@('-VisionInputId',$VisionInputIdValue)}
++    if($InputFilePath){$extra+=@('-InputFile',(Resolve-Path -LiteralPath $InputFilePath).Path)}
++    if($ConstraintsFilePath){$extra+=@('-ConstraintsFile',(Resolve-Path -LiteralPath $ConstraintsFilePath).Path)}
++    return @($extra)
+ }
+ if($Action -eq 'doctor'){
+     [pscustomobject]@{task=(Get-ScheduledTask -TaskName $service).State.ToString();ready=(Test-LocalBridge);root=$root}
+@@ -77,9 +88,7 @@
+ $mutex=[Threading.Mutex]::new($false,'Local\SeneschalBridge12Submit')
+ if(!$mutex.WaitOne(30000)){throw 'Submission lock busy'}
+ try {
+-    $extra=@()
+-    if($InputFile){$extra+=@('-InputFile',(Resolve-Path -LiteralPath $InputFile).Path)}
+-    if($ConstraintsFile){$extra+=@('-ConstraintsFile',(Resolve-Path -LiteralPath $ConstraintsFile).Path)}
++    $extra=@(Get-BridgeExtraArguments -VisionRequested ([bool]$Vision) -VisionInputIdValue $VisionInputId -InputFilePath $InputFile -ConstraintsFilePath $ConstraintsFile)
+     $result="C:/DSHJobs/$qualified"
+     & python -B -X utf8 "$PSScriptRoot/meter.py" register $result $TaskName
+     if($LASTEXITCODE){throw 'Unable to register metrics'}

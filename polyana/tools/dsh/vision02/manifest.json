@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "bridge_version": "1.2.1",
+  "base_sha256": {
+    "bin/dsh-bridge.ps1": "5bc909810713812951b3919588aea55f9f036a0211b8f1b7e1779dfb7d99ee72",
+    "plugin/index.js": "33b287055cf068584f5aafbae3d80319ae992933910c33e636f11168bdbc97b7",
+    "plugin/lib/bridge.js": "6fa27375d9cf33d262bdeb36496e4fc18755db4381458976e696e5830d8ad59c",
+    "plugin/lib/dsh-executor.js": "fdea9596ebfd9d67f1ac2727a92176e292d2b07dbab6d208056cc507761da3f9",
+    "plugin/lib/fsutil.js": "52556677501055711fcce616052847c21cd2bcba8368883d3d5f63d7c02bf7ed",
+    "plugin/lib/integrity.js": "7e0bdbd3effa1354737357211d4995ed41923ad31cbdfcc260a922a15396dcd0",
+    "plugin/lib/mock-executor.js": "fdc0fc490f8262227a2ef044309eeb8fef17c3999d691418dc7a1e366b4f13bf",
+    "plugin/lib/notifications.js": "c6caa988037ea6b4e419010bd0c50f6230bb64bcb60ad8f9623f9fcd29c11017",
+    "plugin/lib/queue-appx.mjs": "6e7c3c1b7a0b9f34025fd35a351137e64504a2fd44686f136835271ce392b488",
+    "plugin/lib/result.js": "879150b81ee7cd672c9589d5b42c451f46c3c421b94629dd8602474b2fa07296",
+    "plugin/package.json": "c45a9dba089a50a50f7325615ea8803afbd20ebc1547d570f324037fdd9aa2d2",
+    "project/bridge.ps1": "d2b3be0b6e06bc4f6de2d9d4666f716a7089162a511561164737522f73d452c1"
+  },
+  "overlay_sha256": {
+    "bin/dsh-bridge.ps1": "59a46e5011cca0c7d442c10082da18ef5c483593a691fbb348f4bfd668eae8ff",
+    "plugin/index.js": "33b287055cf068584f5aafbae3d80319ae992933910c33e636f11168bdbc97b7",
+    "plugin/lib/bridge.js": "f0647d33653cc2c18bc485c273f1a5f253fc24a37de5e840a9c6ab311893e2e1",
+    "plugin/lib/dsh-executor.js": "962224364f4bce5dc85a32a409de5a67c7f5468e0360430787bab628defa274c",
+    "plugin/lib/fsutil.js": "34d4cd905963cd5190fdb4c1601a94f8540f96b4e4dd00eb4d36c4914069302b",
+    "plugin/lib/integrity.js": "7e0bdbd3effa1354737357211d4995ed41923ad31cbdfcc260a922a15396dcd0",
+    "plugin/lib/mock-executor.js": "fdc0fc490f8262227a2ef044309eeb8fef17c3999d691418dc7a1e366b4f13bf",
+    "plugin/lib/notifications.js": "c6caa988037ea6b4e419010bd0c50f6230bb64bcb60ad8f9623f9fcd29c11017",
+    "plugin/lib/queue-appx.mjs": "6e7c3c1b7a0b9f34025fd35a351137e64504a2fd44686f136835271ce392b488",
+    "plugin/lib/result.js": "879150b81ee7cd672c9589d5b42c451f46c3c421b94629dd8602474b2fa07296",
+    "plugin/lib/vision.js": "6580d7aee39f9dcd20a1f7d58275fbfc414831c90d084df70d05febc47710983",
+    "plugin/package.json": "ad7021aba485195b81a3359c7f0716f7b453cbee07e30db89febeab050853a1e",
+    "project/bridge.ps1": "dd872c11dccf4083511499613d22269ee0875a42edbf4af430b1393b8669f962"
+  },
+  "changed": [
+    "bin/dsh-bridge.ps1",
+    "plugin/lib/bridge.js",
+    "plugin/lib/dsh-executor.js",
+    "plugin/lib/fsutil.js",
+    "plugin/package.json",
+    "project/bridge.ps1"
+  ],
+  "added": [
+    "plugin/lib/vision.js"
+  ],
+  "removed": [],
+  "patch": "patches/bridge-vision-1.2.1.patch",
+  "patch_sha256": "c017924728f9c1f8df98a54ae8f34ce65d79a7cf5e331f65449cfe443241b297"
+}
