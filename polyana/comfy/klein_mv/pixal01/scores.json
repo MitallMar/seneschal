@@ -1,0 +1,280 @@
+{
+  "rows": {
+    "sword_q01": {
+      "base6": "PXPX",
+      "base4": "PXPX",
+      "beta4": "PXPX",
+      "pick": "PXPX",
+      "pixal": "PPPP",
+      "direct": "PPPP",
+      "preferred": "pixal",
+      "pick_index": 3,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "COMPATIBLE",
+      "action": "NONE",
+      "route": "ACCEPT",
+      "errors": [],
+      "triangles": 194394,
+      "generation": 33.086,
+      "render": 3.69,
+      "iou": [
+        0.998846165840272,
+        0.9974589240853571
+      ],
+      "widths": [
+        216,
+        192,
+        216,
+        191
+      ],
+      "sha256": "1c203761a1400f337b3d096c6f373939c69cf7472fe95ba3c13c56b61d85857c",
+      "sheet": "dd2beefdf5d1f18511421d2917c075407e25c2510a6c78c1ac6e3b3efea5e8ad"
+    },
+    "sword_q02": {
+      "base6": "XXXX",
+      "base4": "XXXX",
+      "beta4": "XXXX",
+      "pick": "XXXX",
+      "pixal": "XUUU",
+      "direct": "XPPP",
+      "preferred": "pixal",
+      "pick_index": 0,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 201208,
+      "generation": 24.08,
+      "render": 3.61,
+      "iou": [
+        0.9981723779854621,
+        0.9976376452657649
+      ],
+      "widths": [
+        300,
+        182,
+        300,
+        182
+      ],
+      "sha256": "4a6d8b71247693aef4b5486161474df0c447cd729a5072e704e848f9d09090fd",
+      "sheet": "2e70b7622ccb5fff7587ec8be1cc3d01eeb19d46bd2e21cb992dc88a166c12aa"
+    },
+    "sword_q03": {
+      "base6": "XXXU",
+      "base4": "XXXX",
+      "beta4": "XXXX",
+      "pick": "PXPX",
+      "pixal": "XXXX",
+      "direct": "XPPX",
+      "preferred": "pixal",
+      "pick_index": 3,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239996,
+      "generation": 26.233,
+      "render": 3.64,
+      "iou": [
+        0.9979667990240635,
+        0.9963617158617452
+      ],
+      "widths": [
+        384,
+        76,
+        384,
+        76
+      ],
+      "sha256": "a87665e4ad1efcee1d57bca565a29274c47dff531f873a4419cc1e9cf06086bc",
+      "sheet": "e932e45a72fa539b6a3ccb6df56ea4fb72bcbb6c2891889887c5f43eb46649f8"
+    },
+    "shield_q01": {
+      "base6": "XPXX",
+      "base4": "XXXX",
+      "beta4": "XUXX",
+      "pick": "PPPP",
+      "pixal": "XPXX",
+      "direct": "PUXX",
+      "preferred": "pixal",
+      "pick_index": 3,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239978,
+      "generation": 37.07,
+      "render": 3.86,
+      "iou": [
+        0.9998010552872638,
+        0.9992244994856374
+      ],
+      "widths": [
+        722,
+        286,
+        722,
+        286
+      ],
+      "sha256": "ef4612265cee0ec48187cfb0d331c545f8516a42815dcc86183bc5db5f243786",
+      "sheet": "09bb43587a3e823539f2ecf81f6cef162435b132a585e85e925c9e6039f8705d"
+    },
+    "shield_q03": {
+      "base6": "XXXX",
+      "base4": "XXXX",
+      "beta4": "XXXX",
+      "pick": "PPUP",
+      "pixal": "XPXP",
+      "direct": "PPXP",
+      "preferred": "pixal",
+      "pick_index": 2,
+      "compatible": "CONTRADICTION",
+      "ready": false,
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239950,
+      "generation": 34.484,
+      "render": 3.86,
+      "iou": [
+        0.9997752307687108,
+        0.9991016983185906
+      ],
+      "widths": [
+        798,
+        216,
+        798,
+        216
+      ],
+      "sha256": "f45048109070613aee12f215da588cadc313609c9d4d8208a3e0f92b58dad348",
+      "sheet": "1a38ccc15093550fc240b26e9037289ac323ed32e71e38aff870fa1dd067a19d"
+    },
+    "helm_q03_breach": {
+      "base6": "XPPP",
+      "base4": "XPPP",
+      "beta4": "XXPP",
+      "pick": "XPPP",
+      "pixal": "XPPP",
+      "direct": "XPPP",
+      "preferred": "pixal",
+      "pick_index": 3,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239962,
+      "generation": 47.452,
+      "render": 4.0,
+      "iou": [
+        0.9997655911766605,
+        0.9997833758030772
+      ],
+      "widths": [
+        682,
+        930,
+        682,
+        930
+      ],
+      "sha256": "826c5556da0c7b3693f218e624a8bd1fb73c6fa7e26d675f916b284961886261",
+      "sheet": "6c495d209bf3dd5de3efdf31f18768baaf02be87c06ec40051d6e3ce5d5e547f"
+    },
+    "shovel_q02": {
+      "base6": "PXPX",
+      "base4": "PXPX",
+      "beta4": "PXPX",
+      "pick": "PXPX",
+      "pixal": "PXUX",
+      "direct": "PPXP",
+      "preferred": "base6",
+      "pick_index": 2,
+      "compatible": "COMPATIBLE",
+      "ready": false,
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239934,
+      "generation": 25.336,
+      "render": 3.75,
+      "iou": [
+        0.9992088917947042,
+        0.9974381300023442
+      ],
+      "widths": [
+        326,
+        246,
+        326,
+        246
+      ],
+      "sha256": "770249e72e87208b67191781074b57e27be984eea51a08fcd576fbce9daa0bdf",
+      "sheet": "4ca722e47f1759419291145ca6890d2e66ff2f0e47ebe2f04e4a74c7a5bbe74f"
+    }
+  },
+  "passed": {
+    "pixal": [
+      2,
+      4,
+      2,
+      3
+    ],
+    "direct": [
+      4,
+      6,
+      4,
+      5
+    ],
+    "base6": [
+      2,
+      2,
+      3,
+      1
+    ],
+    "base4": [
+      2,
+      1,
+      3,
+      1
+    ],
+    "beta4": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "pick": [
+      5,
+      3,
+      5,
+      3
+    ]
+  },
+  "pairs": {
+    "PP": 10,
+    "XX": 7,
+    "UP": 3,
+    "XP": 6,
+    "PU": 1,
+    "UX": 1
+  },
+  "usage": {
+    "fresh": 32011,
+    "cache": 28544,
+    "output": 167339,
+    "total": 227894,
+    "ms": 813295,
+    "usd_offpeak": 0.105290682
+  },
+  "seconds": {
+    "generation": 227.74,
+    "render": 26.41
+  },
+  "lock": "d53a0d49ce3527293629dc909e64540266c7304fe5ae7f2b3a795acecc265ae3"
+}

@@ -1,0 +1,71 @@
+<!doctype html><html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Семь предметов · Pixal3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3%;max-width:1640px;background:#14191c;color:#eee8dd;font:16px/1.5 "Segoe UI",sans-serif}h1{font-size:clamp(26px,3vw,44px);line-height:1.15;letter-spacing:-.03em;margin:10px 0}h2{font-size:22px;margin:12px 0}a,summary,b,small{color:#ebc58b}a{text-underline-offset:4px}small{font-weight:bold;letter-spacing:.13em}nav,header,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}nav{margin:20px 0}button,select{background:#242d32;color:#e5e9e9;font:inherit;border:1px solid #465057;border-radius:6px;padding:7px 12px;cursor:pointer}button:hover,select:hover{border-color:#e4be84}button.on{color:#101618;background:#99d5c9}main{display:grid;grid-template-columns:1fr 1fr;gap:15px}img{display:block;width:100%;cursor:zoom-in;background:black;object-fit:contain}figure{margin:0;min-width:0}figcaption{padding:10px 0;color:#ddd}figure canvas{display:block;width:100%;height:min(45vw,68vh);object-fit:contain;cursor:zoom-in;background:black}section{display:grid;grid-template-columns:1fr 1fr;gap:25px}p,li{max-width:82ch}details{margin:14px 0}summary{cursor:pointer}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:8px 11px;text-align:left;border-bottom:1px solid #364044}tr.sel{background:#253437}td:not(:first-child){font-family:Consolas,monospace;letter-spacing:.07em}.P{color:#97dec9}.X{color:#ff9e87}.U{color:#e6c576}dialog{border:none;background:#080a0b;padding:0;max-width:98vw;max-height:97vh}dialog::backdrop{background:#000c}dialog canvas{width:auto;max-height:none;max-width:none;cursor:zoom-out}dialog button{position:fixed;right:3vw;top:3vh}footer{margin-top:24px;color:#b1bfbe}.scroll{overflow:auto}@media(max-width:750px){section{display:block}main{gap:5px}button,select{padding:6px;font-size:14px}body{font-size:14px}}
+</style>
+<header><div><small>УСТЬЕ　 /　 СНАРЯЖЕНИЕ　 07</small><h1>Один рисунок, четыре проекции</h1></div><div><a href="pixal.jpg">С исходниками ↗</a>　<a href="comparison.jpg">Все версии ↗</a></div></header>
+<p id="summary"></p><nav id="nav"></nav>
+<header><h2 id="title"></h2><div class="bar"><a id="source">Исходник Klein</a>　<a id="model">Модель GLB</a>　<a id="full">Лист PNG</a></div></header>
+<div class="bar"><div id="angles" class="bar"></div>　Сравнить с <select id="other"></select></div>
+<main><figure><figcaption id="cap1"></figcaption><canvas id="a" aria-label="Pixal3D"></canvas></figure><figure><figcaption id="cap2"></figcaption><canvas id="b" aria-label="Предыдущий вариант"></canvas></figure></main>
+<section><div><h2>Проверка по карточке</h2><div id="brief"></div><p id="note"></p></div><div><h2>Две оценки</h2><div id="judges"></div></div></section>
+<details><summary>Наблюдения DeepSeek по каждому виду</summary><div id="evidence"></div></details>
+<h2>Семь предметов</h2>
+<p>Порядок F L B R. <span class="P">P — подтверждено</span> · <span class="X">X — нарушено</span> · <span class="U">U — не разобрать</span>. Последняя колонка — оценка DeepSeek по Pixal3D. Остальные — Codex.</p>
+<div class="scroll"><table id="board"></table></div>
+<footer>Отбор учитывает исходную серию и три попытки доработки. Нажмите на изображение для просмотра в полном разрешении. Esc закрывает увеличение. Стрелки ← → переключают предметы. <span id="cost"></span></footer>
+<dialog id="zoom"><canvas id="large" aria-label="Увеличение"></canvas><button id="close">Закрыть ×</button></dialog>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id),keys=Object.keys(data.labels),names=['Кромка','Дозор','Старший дозор','Спуск','Глубокий спуск','Шлем','Лопатка']
+const grades=s=>[...s].map(x=>'<span class="'+x+'">'+x+'</span>').join('')
+const count=k=>data.score.passed[k].reduce((a,b)=>a+b)
+const comp={COMPATIBLE:'совместимы',UNDETERMINED:'неясно',CONTRADICTION:'противоречие'}
+const line=(id,text)=>$(id).textContent=text
+let index=0,angle=-1
+function buttons(id,titles,active,fn){
+ $(id).replaceChildren(...titles.map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.className=i===active?'on':'';b.onclick=()=>{fn(i);show()};return b}))
+}
+function picture(id,path){
+ const img=$(id),pos=angle,size=pos<0?2048:1024,tmp=new Image()
+ img.dataset.src=path
+ img.width=img.height=size
+ img.onclick=null
+ tmp.onload=()=>{
+   if(img.dataset.src!==path||pos!==angle)return
+   const x=pos<0?0:pos%2*1024,y=pos<0?0:Math.floor(pos/2)*1024
+   const draw=c=>c.getContext('2d').drawImage(tmp,x,y,size,size,0,0,size,size)
+   draw(img)
+   img.onclick=()=>{
+     const big=$('large'),z=$('zoom')
+     big.width=big.height=size
+     draw(big);z.showModal()
+     z.scrollTo((size-z.clientWidth)/2,(size-z.clientHeight)/2)
+   }
+ }
+ tmp.src=path
+}
+function show(){
+ const x=data.items[index],s=x.score,d='case'+(index+1)+'/',k=$('other').value
+ buttons('nav',names,index,i=>index=i)
+ buttons('angles',['Лист','F · Анфас','L · Влево','B · Оборот','R · Вправо'],angle+1,i=>angle=i-1)
+ line('title',x.name)
+ $('model').href=d+'model.glb';$('full').href=d+'views.png';$('source').href=d+'concept.png'
+ picture('a',x.paths.pixal);picture('b',x.paths[k])
+ $('cap1').innerHTML='Pixal3D　'+grades(s.pixal)+'　·　'+s.triangles.toLocaleString('ru')+' тр.'
+ $('cap2').innerHTML=data.labels[k]+(k==='pick'?'　v'+s.pick_index:'')+'　'+grades(s[k])
+ $('brief').replaceChildren(...x.criteria.map(t=>{const p=document.createElement('div');p.textContent=t;return p}))
+ line('note',x.codex.note)
+ $('judges').innerHTML='Codex　'+grades(s.pixal)+'　·　'+comp[s.compatible]+'　·　'+(s.ready?'готово':'доработать')+'<br>DeepSeek v0.5　'+grades(s.direct)+'　·　'+comp[s.direct_compatibility]+'　·　'+s.action+'<br>Контроллер　'+s.route+'<p></p>'
+ $('judges').lastChild.textContent=x.audit.priority==='NONE'?'DeepSeek пропустил лист. Для полной приёмки нужно проверить и описание художника.':x.audit.priority
+ $('evidence').replaceChildren(...[...'FLBR'].map(key=>{const p=document.createElement('p'),v=x.audit.views[key];p.textContent=key+' · '+v.grade+'　'+v.observed+' '+v.basis;return p}))
+ const cols=keys.concat(['direct'])
+ $('board').innerHTML='<tr><th>Предмет</th>'+cols.map(k=>'<th>'+(data.labels[k]||'DeepSeek')+'</th>').join('')+'</tr>'+data.items.map((row,i)=>'<tr class="'+(i===index?'sel':'')+'"><td>'+names[i]+'</td>'+cols.map(k=>'<td>'+grades(row.score[k])+'</td>').join('')+'</tr>').join('')+'<tr><th>Подтверждено</th>'+cols.map(k=>'<th>'+count(k)+' / 28</th>').join('')+'</tr>'
+}
+for(const k of keys.slice(1))$('other').add(new Option(data.labels[k],k))
+$('other').onchange=show
+$('large').onclick=$('close').onclick=()=>$('zoom').close()
+document.onkeydown=e=>{if($('zoom').open||e.target.tagName==='SELECT')return;if(['ArrowLeft','ArrowRight'].includes(e.key)){index=(index+(e.key==='ArrowLeft'?6:1))%7;show()}}
+line('summary','Pixal3D подтвердил '+count('pixal')+' из 28 признаков по оценке Codex. В двух профилях — '+(data.score.passed.pixal[1]+data.score.passed.pixal[3])+' из 14. Каждая четвёрка снята с одной модели без правки сетки.')
+line('cost','Генерация '+data.score.seconds.generation+' с. Рендер '+data.score.seconds.render+' с. DeepSeek ≈ $'+data.score.usage.usd_offpeak.toFixed(5)+'.')
+show()
+</script></html>
