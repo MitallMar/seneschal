@@ -1,0 +1,346 @@
+{
+  "items": {
+    "sword_q01": {
+      "codex": 3,
+      "deepseek": 3,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "PXPX",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "PXPX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 14.453
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "FLIP",
+          "method": "KLEIN",
+          "grade": "PXPX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 16.406
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "PXPX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 3,
+          "seconds": 14.484
+        }
+      ]
+    },
+    "sword_q02": {
+      "codex": 0,
+      "deepseek": 2,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "XXXX",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "XXXX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 20.531
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "XXXX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 14.469
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "XXXX",
+          "direct": "XXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 14.297
+        }
+      ]
+    },
+    "sword_q03": {
+      "codex": 3,
+      "deepseek": 3,
+      "accepted": false,
+      "route": "RECHECK",
+      "baseline": "XXXU",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "XXXX",
+          "direct": "XXXX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 0,
+          "seconds": 20.422
+        },
+        {
+          "n": 2,
+          "source": 0,
+          "front": "NEW",
+          "method": "KLEIN",
+          "grade": "PXXX",
+          "direct": "PXXX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 20.39
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "PXPX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "RECHECK",
+          "best": 3,
+          "seconds": 14.343
+        }
+      ]
+    },
+    "shield_q01": {
+      "codex": 3,
+      "deepseek": 3,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "XPXX",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "NEW",
+          "method": "KLEIN",
+          "grade": "XXXX",
+          "direct": "XXXX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 0,
+          "seconds": 20.5
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "XPXP",
+          "direct": "XPXP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 20.453
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "PPPP",
+          "direct": "PPXP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 3,
+          "seconds": 20.547
+        }
+      ]
+    },
+    "shield_q03": {
+      "codex": 2,
+      "deepseek": 3,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "XXXX",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "PPUP",
+          "direct": "PXUX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 20.438
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "PPUP",
+          "direct": "PPPP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 14.485
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "KEEP",
+          "method": "KLEIN",
+          "grade": "PPUP",
+          "direct": "PPPP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 3,
+          "seconds": 14.437
+        }
+      ]
+    },
+    "helm_q03_breach": {
+      "codex": 3,
+      "deepseek": 1,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "XPPP",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "XPPP",
+          "direct": "XPPP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 20.593
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "NEW",
+          "method": "KLEIN",
+          "grade": "XPPP",
+          "direct": "XPPP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 20.578
+        },
+        {
+          "n": 3,
+          "source": 1,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "XPPP",
+          "direct": "XXPP",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 1,
+          "seconds": 24.657
+        }
+      ]
+    },
+    "shovel_q02": {
+      "codex": 2,
+      "deepseek": 3,
+      "accepted": false,
+      "route": "REBUILD",
+      "baseline": "PXPX",
+      "versions": [
+        {
+          "n": 1,
+          "source": 0,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "PXUX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 0,
+          "seconds": 24.5
+        },
+        {
+          "n": 2,
+          "source": 1,
+          "front": "NEW",
+          "method": "MV",
+          "grade": "PXPX",
+          "direct": "PXXX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 2,
+          "seconds": 70.656
+        },
+        {
+          "n": 3,
+          "source": 2,
+          "front": "EDIT",
+          "method": "KLEIN",
+          "grade": "PXPX",
+          "direct": "PXPX",
+          "action": "REBUILD",
+          "route": "REBUILD",
+          "best": 3,
+          "seconds": 20.563
+        }
+      ]
+    }
+  },
+  "grades": {
+    "PP": 33,
+    "XX": 37,
+    "XP": 5,
+    "PX": 5,
+    "UU": 1,
+    "UP": 3
+  },
+  "operations": {
+    "KEEP": 8,
+    "FLIP": 1,
+    "EDIT": 8,
+    "NEW": 4
+  },
+  "turns": {
+    "KLEIN": 20,
+    "MV": 1
+  },
+  "jobs": 34,
+  "usage": {
+    "fresh": 174733,
+    "cache": 114688,
+    "output": 478227,
+    "tokens": 767648,
+    "ms": 2236295,
+    "usd_offpeak": 0.313490214
+  }
+}
