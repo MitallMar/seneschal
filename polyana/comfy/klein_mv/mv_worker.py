@@ -63,7 +63,8 @@ def run(a):
     # No training initialization. Check that weights cover every new parameter.
     from safetensors import safe_open
     pipe.init_custom_adapter(num_views=a.views, copy_attn_weights=False)
-    weights = ROOT / "adapter/mvadapter_i2mv_sdxl.safetensors"
+    weights = ROOT / ("adapter-beta/mvadapter_i2mv_sdxl_beta.safetensors"
+                      if getattr(a,"beta",False) else "adapter/mvadapter_i2mv_sdxl.safetensors")
     with safe_open(weights, framework="pt", device="cpu") as f:
         keys = set(f.keys())
     wanted = {k for k in pipe.unet.state_dict() if ".processor." in k}
@@ -105,7 +106,7 @@ def run(a):
                       generator=torch.Generator(device="cuda").manual_seed(a.seed)).images
     for angle, image in zip(angles, images, strict=True):
         image.save(a.directory / f"angle_{angle:03}.png")
-    data = dict(angles=angles, size=a.size, steps=a.steps, seed=a.seed, strength=a.strength,
+    data = dict(angles=angles, weights=weights.name, size=a.size, steps=a.steps, seed=a.seed, strength=a.strength,
                 seconds=round(time.perf_counter()-start, 2),
                 peak_torch_mib=round(torch.cuda.max_memory_allocated() / 2**20))
     (a.directory / "run.json").write_text(json.dumps(data, indent=2))
@@ -116,6 +117,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("directory", type=Path, nargs="?")
     p.add_argument("--check", action="store_true")
+    p.add_argument("--beta", action="store_true", help="Load the separate SDXL beta checkpoint")
     p.add_argument("--views", type=int, choices=[4, 6], default=6)
     p.add_argument("--size", type=int, choices=[512, 640, 768], default=768)
     p.add_argument("--steps", type=int, default=30)

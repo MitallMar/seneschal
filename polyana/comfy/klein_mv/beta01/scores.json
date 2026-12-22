@@ -1,0 +1,295 @@
+{
+  "rows": {
+    "sword_q01": {
+      "base6": "PXPX",
+      "direct6": "PXPX",
+      "pick": "PXPX",
+      "direct": "PXXX",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          218,
+          931,
+          220,
+          929
+        ],
+        "base4": [
+          219,
+          911,
+          219,
+          904
+        ],
+        "beta4": [
+          221,
+          223,
+          221,
+          221
+        ]
+      },
+      "base4": "PXPX",
+      "beta4": "PXPX"
+    },
+    "sword_q02": {
+      "base6": "XXXX",
+      "direct6": "XXPX",
+      "pick": "XXXX",
+      "direct": "XXPX",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          316,
+          315,
+          314,
+          317
+        ],
+        "base4": [
+          269,
+          368,
+          270,
+          367
+        ],
+        "beta4": [
+          313,
+          228,
+          315,
+          240
+        ]
+      },
+      "base4": "XXXX",
+      "beta4": "XXXX"
+    },
+    "sword_q03": {
+      "base6": "XXXU",
+      "direct6": "XPPP",
+      "pick": "PXPX",
+      "direct": "XXPX",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          389,
+          97,
+          388,
+          97
+        ],
+        "base4": [
+          408,
+          591,
+          408,
+          600
+        ],
+        "beta4": [
+          385,
+          311,
+          387,
+          235
+        ]
+      },
+      "base4": "XXXX",
+      "beta4": "XXXX"
+    },
+    "shield_q01": {
+      "base6": "XPXX",
+      "direct6": "XUXX",
+      "pick": "PPPP",
+      "direct": "PPXP",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          784,
+          319,
+          780,
+          322
+        ],
+        "base4": [
+          785,
+          824,
+          784,
+          821
+        ],
+        "beta4": [
+          785,
+          315,
+          787,
+          177
+        ]
+      },
+      "base4": "XXXX",
+      "beta4": "XUXX"
+    },
+    "shield_q03": {
+      "base6": "XXXX",
+      "direct6": "XXXX",
+      "pick": "PPUP",
+      "direct": "PXXP",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          798,
+          872,
+          797,
+          877
+        ],
+        "base4": [
+          799,
+          838,
+          800,
+          837
+        ],
+        "beta4": [
+          799,
+          799,
+          800,
+          727
+        ]
+      },
+      "base4": "XXXX",
+      "beta4": "XXXX"
+    },
+    "helm_q03_breach": {
+      "base6": "XPPP",
+      "direct6": "PPPP",
+      "pick": "XPPP",
+      "direct": "PPPP",
+      "action": "NONE",
+      "compatibility": "COMPATIBLE",
+      "route": "ACCEPT",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          628,
+          839,
+          624,
+          841
+        ],
+        "base4": [
+          627,
+          822,
+          623,
+          827
+        ],
+        "beta4": [
+          626,
+          694,
+          622,
+          705
+        ]
+      },
+      "base4": "XPPP",
+      "beta4": "XXPP"
+    },
+    "shovel_q02": {
+      "base6": "PXPX",
+      "direct6": "PPPP",
+      "pick": "PXPX",
+      "direct": "PPPP",
+      "action": "REBUILD",
+      "compatibility": "CONTRADICTION",
+      "route": "REBUILD",
+      "errors": [],
+      "dimensions": {
+        "base6": [
+          330,
+          108,
+          329,
+          108
+        ],
+        "base4": [
+          386,
+          215,
+          384,
+          217
+        ],
+        "beta4": [
+          324,
+          103,
+          325,
+          92
+        ]
+      },
+      "base4": "PXPX",
+      "beta4": "PXPX"
+    }
+  },
+  "passed": {
+    "base6": [
+      2,
+      2,
+      3,
+      1
+    ],
+    "base4": [
+      2,
+      1,
+      3,
+      1
+    ],
+    "beta4": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "direct": [
+      5,
+      3,
+      4,
+      4
+    ],
+    "pick": [
+      5,
+      3,
+      5,
+      3
+    ],
+    "direct6": [
+      3,
+      3,
+      5,
+      3
+    ]
+  },
+  "pairs": {
+    "PP": 5,
+    "XX": 11,
+    "PX": 1,
+    "XP": 10,
+    "UP": 1
+  },
+  "generation": {
+    "base6": {
+      "seconds": 446.05,
+      "peak_torch_mib": 13790
+    },
+    "base4": {
+      "seconds": 250.56,
+      "peak_torch_mib": 12081
+    },
+    "beta4": {
+      "seconds": 237.44,
+      "peak_torch_mib": 12081
+    }
+  },
+  "usage": {
+    "fresh": 31786,
+    "cache": 28672,
+    "output": 156093,
+    "total": 216551,
+    "ms": 727906,
+    "usd_offpeak": 0.098509716
+  }
+}
