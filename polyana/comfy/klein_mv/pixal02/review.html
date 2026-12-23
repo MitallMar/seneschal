@@ -1,0 +1,46 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Устье · Две реконструкции</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1600px;padding:22px 4%;background:#151c21;color:#eee8de;font:16px/1.5 "Segoe UI",sans-serif}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px}header{justify-content:space-between}h1{font-size:clamp(23px,3vw,40px);margin:0}h2{font-size:22px;margin:12px 0}a,summary,b,small{color:#f2c690}small{letter-spacing:.14em}button{background:#222e36;color:inherit;padding:8px 13px;border:1px solid #49545d;border-radius:6px;cursor:pointer;font:inherit}button.on{background:#9cd9cc;color:#10242a}button:hover{border-color:#f2c690}main{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}img{background:#000;display:block;cursor:zoom-in}figure img{width:100%;height:min(45vw,62vh);object-fit:contain}figcaption{padding:9px 0}dialog{padding:0;border:0;max-width:98vw;max-height:97vh}dialog img{cursor:zoom-out}dialog::backdrop{background:#000d}dialog button{position:fixed;right:3vw;top:3vh}p{max-width:100ch}summary{cursor:pointer}details{margin:14px 0}table{border-collapse:collapse;white-space:nowrap;width:100%}td,th{text-align:left;padding:7px;border-bottom:1px solid #39444b}td{font-variant-numeric:tabular-nums}tr.active{background:#233b41}.P{color:#94dfc8}.X{color:#ffa98c}.U{color:#f2d579}.scroll{overflow:auto}footer{margin-top:22px;color:#a6bcc4}@media(max-width:700px){body{font-size:14px}button{padding:6px}}
+</style>
+<small>УСТЬЕ　/　СНАРЯЖЕНИЕ</small>
+<header><h1>Что изменил второй проход</h1><a href="comparison.jpg">Все семь пар ↗</a></header>
+<p id="sum"></p><nav id="items"></nav>
+<header><h2 id="title"></h2><a id="concept">Рисунок Klein ↗</a></header><nav id="angles"></nav>
+<main><figure><figcaption>01　Single　<a id="m1">GLB ↓</a>　<span id="t1"></span></figcaption><img id="a" alt="Первая модель"></figure>
+<figure><figcaption>02　Multi-View　<a id="m2">GLB ↓</a>　<span id="t2"></span></figcaption><img id="b" alt="Вторая модель"></figure></main>
+<p id="note"></p><p id="stat"></p>
+<details><summary>Критерии художника</summary><div id="brief"></div></details>
+<details><summary>Оценка DeepSeek v0.5 после второго прохода</summary><div id="audit"></div></details>
+<h2>Сравнение оценок</h2><p>Порядок F L B R. <span class="P">P — подтверждено</span> · <span class="X">X — нарушено</span> · <span class="U">U — неясно</span>. Решение контроллера относится ко второй модели.</p>
+<div class="scroll"><table id="board"></table></div>
+<footer>Нажмите на вид для увеличения. Стрелки ← → меняют предмет. Оба ракурса ¾ сняты дополнительно, в реконструкции они не участвовали.</footer>
+<dialog id="zoom"><img id="big" alt="Увеличение"><button id="close">Закрыть ×</button></dialog>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id)
+const names=['Кромка','Дозор','Старший дозор','Спуск','Глубокий спуск','Шлем','Лопатка'],keys=['single','pixal','direct1','direct']
+const total=k=>data.summary[k].reduce((a,b)=>a+b),grades=s=>[...s].map(g=>'<span class="'+g+'">'+g+'</span>').join('')
+let i=0,j=0
+function buttons(id,titles,active,set){$(id).replaceChildren(...titles.map((t,v)=>{const b=document.createElement('button');b.textContent=t;b.className=v===active?'on':'';b.onclick=()=>{set(v);show()};return b}))}
+function list(id,strings){$(id).replaceChildren(...strings.map(t=>{const p=document.createElement('p');p.textContent=t;return p}))}
+function show(){
+ const x=data.rows[i],r=x.r,d='case'+(i+1)+'/',p='../gear07pixal/'+d
+ buttons('items',names,i,v=>i=v)
+ buttons('angles',['Лист','F · Анфас','L · Влево','B · Оборот','R · Вправо','¾ · Спереди','¾ · Сзади'],j,v=>j=v)
+ $('title').textContent=x.name
+ $('concept').href=p+'concept.png'
+ $('m1').href=p+'model.glb';$('m2').href=d+'model.glb'
+ $('t1').textContent=x.first.toLocaleString('ru')+' тр.';$('t2').textContent=r.triangles.toLocaleString('ru')+' тр.'
+ const f=['views','F','L','B','R','front','rear'][j]+'.png'
+ $('a').src=j<5?p+f:d+'one-'+f;$('b').src=j<5?d+f:d+'two-'+f
+ $('note').textContent=x.note
+ $('stat').textContent='Совпадение силуэтов по видам F L B R　'+r.iou.map(v=>(v*100).toFixed(1)+'%').join('　')+'. Это мера сходства, а не оценка качества.'
+ list('brief',x.criteria)
+ list('audit',[r.action+' · '+r.direct_compatibility,...[...'FLBR'].map(k=>k+' · '+x.audit.views[k].grade+'　'+x.audit.views[k].basis)])
+ $('board').innerHTML='<tr><th>Предмет</th><th>Codex 01</th><th>Codex 02</th><th>DeepSeek 01</th><th>DeepSeek 02</th><th>Решение</th></tr>'+data.rows.map((v,n)=>'<tr class="'+(n===i?'active':'')+'"><td>'+names[n]+'</td>'+keys.map(k=>'<td>'+grades(v.r[k])+'</td>').join('')+'<td>'+v.r.route+'</td></tr>').join('')+'<tr><th>Всего P</th>'+keys.map(k=>'<th>'+total(k)+' / 28</th>').join('')+'<th></th></tr>'
+}
+for(const id of ['a','b'])$(id).onclick=()=>{const z=$('zoom');$('big').src=$(id).src;z.showModal();const size=j?1024:2048;z.scrollTo((size-z.clientWidth)/2,(size-z.clientHeight)/2)}
+$('big').onclick=$('close').onclick=()=>$('zoom').close()
+document.onkeydown=e=>{if(!$('zoom').open&&['ArrowLeft','ArrowRight'].includes(e.key)){i=(i+(e.key==='ArrowLeft'?6:1))%7;show()}}
+$('sum').textContent='Первую модель получили из одного рисунка, вторую — из четырёх проекций первой без исправлений. По оценке Codex подтверждено '+total('single')+' из 28 признаков до повторной сборки и '+total('pixal')+' после.'
+show()
+</script></html>

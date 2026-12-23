@@ -1,0 +1,207 @@
+{
+  "rows": {
+    "sword_q01": {
+      "single": "PPPP",
+      "direct1": "PPPP",
+      "pixal": "PPPP",
+      "direct": "PPPP",
+      "compatible": "COMPATIBLE",
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 221054,
+      "generation": 49.837,
+      "render": 7.16,
+      "iou": [
+        0.958,
+        0.9516,
+        0.9575,
+        0.9515
+      ],
+      "sha256": "aa2f4b7f2c18692a4a49470eead9ac613ce003aca7b5dff53b5bf992954a24b4",
+      "sheet": "f78984819cd05bc3fff6f2c2ed4a7af6f84fe11d32e380c65aded7d3c0c671a2"
+    },
+    "sword_q02": {
+      "single": "XUUU",
+      "direct1": "XPPP",
+      "pixal": "XUUU",
+      "direct": "XPPP",
+      "compatible": "COMPATIBLE",
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "RECHECK",
+      "errors": [
+        "spatial.mirror_180.basis must be a non-empty string",
+        "spatial.rotation_90.basis must be a non-empty string"
+      ],
+      "triangles": 239998,
+      "generation": 27.914,
+      "render": 3.66,
+      "iou": [
+        0.9554,
+        0.8581,
+        0.9552,
+        0.8581
+      ],
+      "sha256": "b003e3af270aafe99310002c1945b7664f7dd3d22ade826bd2a8656d24305f07",
+      "sheet": "c02ecc406b394732fed3682b75aaea3d5fa0f12f8ee5b1d47802a339718c1e5d"
+    },
+    "sword_q03": {
+      "single": "XXXX",
+      "direct1": "XPPX",
+      "pixal": "XXXX",
+      "direct": "XPXP",
+      "compatible": "COMPATIBLE",
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239998,
+      "generation": 28.761,
+      "render": 3.61,
+      "iou": [
+        0.9495,
+        0.913,
+        0.9497,
+        0.9137
+      ],
+      "sha256": "6500cc0e199a540ffff2263b070b5f776132d6d38cb4980aef59388086ba3848",
+      "sheet": "8394f0c001fc81478645ef729f293c601e73f131cb0f85a3fdc8332ec41f695f"
+    },
+    "shield_q01": {
+      "single": "XPXX",
+      "direct1": "PUXX",
+      "pixal": "XPXX",
+      "direct": "XUXX",
+      "compatible": "CONTRADICTION",
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239932,
+      "generation": 42.595,
+      "render": 3.72,
+      "iou": [
+        0.9913,
+        0.9215,
+        0.9913,
+        0.9215
+      ],
+      "sha256": "e5614b1b81c74d9292ea097f7fb13e9a820024d3ba61a4c180a7b2951f7589f7",
+      "sheet": "7250bdf6cdbeb8e1a2fd1094a80ca13ca3a9e49a6e0ab00194115f46e085a285"
+    },
+    "shield_q03": {
+      "single": "XPXP",
+      "direct1": "PPXP",
+      "pixal": "XPXP",
+      "direct": "PPXP",
+      "compatible": "CONTRADICTION",
+      "direct_compatibility": "CONTRADICTION",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239913,
+      "generation": 43.545,
+      "render": 3.75,
+      "iou": [
+        0.9842,
+        0.9384,
+        0.9842,
+        0.9385
+      ],
+      "sha256": "073ac6e848042ef8a5b4bff621586abba752a6d27d21f831bd7686f11c4c6b5d",
+      "sheet": "c52ef13ed56cb14691976292a26a61a76c105c278899017a5ed4b2fc90fb01b3"
+    },
+    "helm_q03_breach": {
+      "single": "XPPP",
+      "direct1": "XPPP",
+      "pixal": "XPPP",
+      "direct": "XPPP",
+      "compatible": "COMPATIBLE",
+      "direct_compatibility": "COMPATIBLE",
+      "action": "REBUILD",
+      "route": "REBUILD",
+      "errors": [],
+      "triangles": 239982,
+      "generation": 57.391,
+      "render": 3.81,
+      "iou": [
+        0.9878,
+        0.9804,
+        0.9879,
+        0.9804
+      ],
+      "sha256": "57111f7a388ea2f38c4d15a816c1d4f7f2a85e392872b591c3a42429e908e8d9",
+      "sheet": "22131d87b61f6b90a4216273674ca8f92fd126919eab5724803985bee310176b"
+    },
+    "shovel_q02": {
+      "single": "PXUX",
+      "direct1": "PPXP",
+      "pixal": "PXUX",
+      "direct": "PPPP",
+      "compatible": "COMPATIBLE",
+      "direct_compatibility": "COMPATIBLE",
+      "action": "NONE",
+      "route": "ACCEPT",
+      "errors": [],
+      "triangles": 239874,
+      "generation": 30.15,
+      "render": 3.56,
+      "iou": [
+        0.9778,
+        0.9587,
+        0.9779,
+        0.9588
+      ],
+      "sha256": "39bcc4fda702e2c2b1b6918d864058f91aa40bb3f281007ea40d4ec6926d2a64",
+      "sheet": "d5a45211821657dbf4c3847c3b0b4ff6a62310a83fb516fd565823d2d725dd6e"
+    }
+  },
+  "passed": {
+    "pixal": [
+      2,
+      4,
+      2,
+      3
+    ],
+    "direct": [
+      3,
+      6,
+      4,
+      6
+    ],
+    "single": [
+      2,
+      4,
+      2,
+      3
+    ],
+    "direct1": [
+      4,
+      6,
+      4,
+      5
+    ]
+  },
+  "pairs": {
+    "PP": 10,
+    "XX": 8,
+    "UP": 4,
+    "XP": 5,
+    "PU": 1
+  },
+  "usage": {
+    "fresh": 31915,
+    "cache": 28544,
+    "output": 163658,
+    "total": 224117,
+    "ms": 800354,
+    "usd_offpeak": 0.103067682
+  },
+  "seconds": {
+    "generation": 280.19,
+    "render": 29.27
+  },
+  "lock": "a52dea077a9952b55d286929df8f316a0e7af73a96a65313c4df91f458d67cc7"
+}
