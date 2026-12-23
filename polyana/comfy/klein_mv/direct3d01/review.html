@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Семь предметов в Direct3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3vw;background:#121619;color:#eeeae1;font:16px/1.45 system-ui;max-width:1680px}
+header,nav,.flex,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:clamp(23px,3vw,36px);margin:7px 0 15px;letter-spacing:-.04em}
+small,.sub{color:#a6b0b3}small{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+button,a{color:inherit;background:#22292e;border:1px solid #374147;border-radius:6px;padding:8px 13px;font:inherit;cursor:pointer;text-decoration:none}
+button:hover,a:hover{border-color:#e4b979}button[aria-pressed=true]{color:#11191d;background:#edc58e;border-color:#edc58e}
+nav{margin:12px 0 20px}nav button{padding:7px 12px}.flex{justify-content:space-between;margin:10px 0}
+#stage{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#111;position:relative;touch-action:none;cursor:grab;overflow:hidden;border-radius:9px}
+figure{margin:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#343f47,#1e262b);height:min(58vh,48vw);min-height:265px}
+img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+figcaption{position:absolute;top:10px;left:12px;font-weight:600;background:#141a1edb;padding:4px 9px;border-radius:4px;font-size:14px}
+#stage.layer{display:block}#stage.layer figure+figure{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+#stage.layer figure+figure figcaption{left:auto;right:12px}#stage.layer:after{content:'';position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:#f3c277}
+#split{width:100%;accent-color:#edc58e}#note{max-width:87ch;font-size:18px;margin:12px 0}#stats{font-variant-numeric:tabular-nums;color:#c1cdcf}
+footer{margin-top:16px;font-size:14px}input{accent-color:#edc58e}kbd{color:#edc58e}
+@media(max-width:700px){body{padding:12px}button,a{font-size:13px;padding:7px}figcaption{font-size:11px;top:3px;left:3px}}
+</style>
+<header><small>Устье &nbsp; / &nbsp; Мастерская &nbsp; / &nbsp; 23 декабря 2026</small><a href="comparison.jpg">Общий лист ↗</a></header>
+<nav id="items"></nav><h1 id="title"></h1>
+<div class="flex"><div id="views" class="flex"></div><div><button id="mode">Совместить</button> <button id="reset">Сбросить</button></div></div>
+<div id="stage" style="--cut:50%">
+<figure><img id="a" alt="Исходный объём Pixal3D"><figcaption>До · Pixal3D</figcaption></figure>
+<figure><img id="b" alt="После уточнения Direct3D"><figcaption>После · Direct3D‑V3 1.1</figcaption></figure></div>
+<input type="range" min="0" max="100" id="split" hidden aria-label="Граница сравнения">
+<div class="flex"><div>Масштаб <input id="zoom" type="range" min="1" max="6" step=".1" value="1"> <span id="factor"></span></div><div class="sub">Перетащите для осмотра · <kbd>← →</kbd> предмет · <kbd>↑ ↓</kbd> ракурс</div></div>
+<div id="note"></div><div id="stats"></div>
+<footer><a id="art" target="_blank">Рисунок ↗</a><a id="orig">GLB до</a><a id="new">GLB после</a><a id="pair" target="_blank">Лист предмета ↗</a></footer>
+<p class="sub">В обеих колонках один материал и один свет. Камера закреплена по исходной модели. Процент показывает пересечение силуэтов относительно их объединения для выбранного ракурса. Он не оценивает качество. Новый GLB содержит только геометрию.</p>
+<script>
+const data=/*DATA*/, $=s=>document.getElementById(s), stage=$('stage'), views=['F','L','B','R','Q'];
+let i=0,v=0,x=0,y=0,z=1,drag;
+function buttons(id,names,cb){names.forEach((s,j)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{cb(j);show()};$(id).append(b)})}
+buttons('items',data.map(d=>d.short),j=>i=j);buttons('views',['Анфас','Левый профиль','Оборот','Правый профиль','Под углом'],j=>v=j);
+function pan(){for(const id of ['a','b'])$(id).style.transform='translate('+x+'px,'+y+'px) scale('+z+')';$('factor').textContent=z.toFixed(1)+'×';$('zoom').value=z}
+function reset(){x=y=0;z=1;pan()}
+function show(){reset();let d=data[i],p='case'+(i+1)+'/',s=views[v],m=d.metrics;
+$('title').textContent=d.name;$('note').textContent=d.note;
+for(let [id,k] of [['items',i],['views',v]])[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',j===k));
+$('a').src=p+'before/'+s+'.png';$('b').src=p+'after/'+s+'.png';
+$('art').href='../gear07pixal/'+p+'concept.png';$('orig').href='../gear07pixal/'+p+'model.glb';$('new').href=p+'model.glb';$('pair').href=p+'sheet.jpg';
+$('stats').textContent='Силуэт '+m.iou[s].toFixed(1)+'%   ·   Треугольники '+m.before.triangles.toLocaleString('ru')+' → '+m.after.triangles.toLocaleString('ru')+'   ·   Проход '+m.seconds.toFixed(1)+' с';}
+$('mode').onclick=()=>{let on=stage.classList.toggle('layer');$('mode').textContent=on?'Рядом':'Совместить';$('split').hidden=!on;reset()};
+$('split').oninput=e=>stage.style.setProperty('--cut',e.target.value+'%');
+$('zoom').oninput=e=>{z=+e.target.value;if(z===1)x=y=0;pan()};$('reset').onclick=reset;
+stage.onpointerdown=e=>{drag=[e.clientX-x,e.clientY-y];stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];pan()}};
+stage.onlostpointercapture=()=>drag=null;
+window.onkeydown=e=>{if(e.target.tagName==='INPUT'||!e.key.startsWith('Arrow'))return;e.preventDefault();i=(i+data.length+(e.key==='ArrowRight')-(e.key==='ArrowLeft'))%data.length;v=(v+5+(e.key==='ArrowDown')-(e.key==='ArrowUp'))%5;show()};show()
+</script></html>
