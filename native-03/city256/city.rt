@@ -1,0 +1,132 @@
+#![targets("x86_64-windows")]
+
+#[total]
+fn credit(balance: u32, amount: u32) -> u32
+    requires { balance + amount ≤ 4294967295 }
+    ensures { result ≡ balance + amount }
+{
+    balance + amount
+}
+
+fn mix(i: u64) -> u64 {
+    let mut z = (i + 1).wrapping_mul(0x9e3779b97f4a7c15).wrapping_add(42);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+    z ^ (z >> 31)
+}
+
+use std::sync::{Arc, Barrier};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+const B: usize = 32768;
+#[derive(Drop)]
+struct Person { money: AtomicU32, fields: [u32;63] }
+#[derive(Drop)]
+struct City { people: Vec<Person>, tasks: Vec<AtomicU64>, gate: Barrier }
+
+fn event(i: usize) -> u64 {
+    let v = mix(i as u64);
+    let a = ((v & 0xffffff) * 1000000) >> 24;
+    let mut b = (((v >> 24) & 0xffffff) * 999999) >> 24;
+    if b >= a { b += 1; }
+    let n = 1 + (((v >> 48) * 200) >> 16);
+    a | (b << 20) | (n << 40)
+}
+
+fn apply(p: &[Person], t: u64) -> u64 {
+    let a = (t & 0xfffff) as usize;
+    let b = ((t >> 20) & 0xfffff) as usize;
+    let n = (t >> 40) as u32;
+    let from = p[a].money.load(Ordering::Relaxed);
+    let to = p[b].money.load(Ordering::Relaxed);
+    if n > from || n > u32::MAX - to { return 0; }
+    p[a].money.store(from-n,Ordering::Relaxed);
+    p[b].money.store(credit(to,n),Ordering::Relaxed);
+    (1u64 << 32) + n as u64
+}
+
+#[unconfined]
+fn worker(c: &City, count: usize, threads: usize, id: usize) -> (u64,u64) {
+    let mut ok=0u64;
+    let mut volume=0u64;
+    if threads==1 {
+        for i in 0..count {
+            let r=apply(&c.people,event(i));
+            ok+=r>>32;
+            volume+=r&0xffffffff;
+        }
+        return (ok,volume);
+    }
+    let mut seen=vec![0u32; if id==0 {1000000} else {0}];
+    let mut late=Vec::with_capacity(B);
+    let mut base=0usize;
+    while base<count {
+        let len=if count-base<B {count-base} else {B};
+        if id==0 {
+            let tag=(base/B+1) as u32;
+            late.clear();
+            for j in 0..len {
+                let t=event(base+j);
+                let a=(t&0xfffff) as usize;
+                let b=((t>>20)&0xfffff) as usize;
+                let conflict=seen[a]==tag || seen[b]==tag;
+                seen[a]=tag;
+                seen[b]=tag;
+                if conflict { late.push(t); }
+                c.tasks[j].store(if conflict {0} else {t},Ordering::Relaxed);
+            }
+        }
+        c.gate.wait();
+        for j in len*id/threads..len*(id+1)/threads {
+            let t=c.tasks[j].load(Ordering::Relaxed);
+            if t!=0 {
+                let r=apply(&c.people,t);
+                ok+=r>>32;
+                volume+=r&0xffffffff;
+            }
+        }
+        c.gate.wait();
+        if id==0 {
+            for j in 0..late.len() {
+                let r=apply(&c.people,late[j]);
+                ok+=r>>32;
+                volume+=r&0xffffffff;
+            }
+        }
+        base+=len;
+    }
+    (ok,volume)
+}
+
+#[unconfined]
+fn main() {
+    let count=std::env::args().nth(1).unwrap().parse::<usize>().unwrap();
+    let threads=std::env::args().nth(2).unwrap().parse::<usize>().unwrap();
+    assert!(std::mem::size_of::<Person>()==256 && threads>=1 && threads<=16 && count<=1000000000);
+    let mut people=Vec::with_capacity(1000000);
+    for i in 0..1000000 { people.push(Person{money:AtomicU32::new(1000),fields:[i as u32;63]}); }
+    let mut tasks=Vec::with_capacity(B);
+    for _i in 0..B { tasks.push(AtomicU64::new(0)); }
+    let city=Arc::new(City{people,tasks,gate:Barrier::new(threads)});
+    let mut jobs=Vec::new();
+    let start=std::time::Instant::now();
+    for id in 1..threads {
+        let c=city.clone();
+        jobs.push(std::thread::spawn(move || worker(&c,count,threads,id)));
+    }
+    let (mut ok,mut volume)=worker(&city,count,threads,0);
+    for job in jobs {
+        let (x,y)=job.join();
+        ok+=x;
+        volume+=y;
+    }
+    let elapsed=start.elapsed();
+    let mut data=Vec::with_capacity(4000000);
+    for i in 0..1000000 {
+        assert!(city.people[i].fields[62]==i as u32);
+        data.extend_from_slice(&city.people[i].money.load(Ordering::Relaxed).to_le_bytes());
+    }
+    std::fs::write("city_rt.bin",&data).unwrap();
+    println!("{} {} {}",ok,volume,elapsed.as_secs()*1000000000+elapsed.subsec_nanos() as u64);
+}
+
+
