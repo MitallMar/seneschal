@@ -1,0 +1,44 @@
+#![targets("x86_64-windows")]
+
+#[total]
+fn credit(balance: u32, amount: u32) -> u32
+    requires { balance + amount ≤ 4294967295 }
+    ensures { result ≡ balance + amount }
+{
+    balance + amount
+}
+
+fn transfer(a: u32, b: u32, n: u32) -> (u32, u32, bool) {
+    if n > a || n > u32::MAX - b {
+        (a, b, false)
+    } else {
+        (a - n, credit(b, n), true)
+    }
+}
+
+fn next(x: u32) -> u32 {
+    x.wrapping_mul(1664525).wrapping_add(1013904223)
+}
+
+#[unconfined]
+fn emit(a: u32, b: u32, n: u32) {
+    let (left, right, ok) = transfer(a, b, n);
+    println!("{} {} {}", left, right, ok);
+}
+
+#[unconfined]
+fn main() {
+    let edges = [0u32, 1, 2, 99, 100, 101, 2147483647, 2147483648, 4294967294, 4294967295];
+    for a in edges {
+        for b in edges {
+            for n in edges { emit(a, b, n); }
+        }
+    }
+    let mut x = 42u32;
+    for _i in 0..100000 {
+        let a = next(x);
+        let b = next(a);
+        x = next(b);
+        emit(a, b, x);
+    }
+}
