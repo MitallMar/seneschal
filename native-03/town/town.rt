@@ -1,0 +1,45 @@
+#![targets("x86_64-windows")]
+
+#[total]
+fn credit(balance: u32, amount: u32) -> u32
+    requires { balance + amount ≤ 4294967295 }
+    ensures { result ≡ balance + amount }
+{
+    balance + amount
+}
+
+fn mix(i: u64) -> u64 {
+    let mut z = (i + 1).wrapping_mul(0x9e3779b97f4a7c15).wrapping_add(42);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+    z ^ (z >> 31)
+}
+
+#[unconfined]
+fn main() {
+    let count = std::env::args().nth(1).unwrap().parse::<u32>().unwrap();
+    let mut money = vec![1000u32; 1000000];
+    let mut ok = 0u64;
+    let mut volume = 0u64;
+    let start = std::time::Instant::now();
+    for i in 0..count {
+        let v = mix(i as u64);
+        let a = (((v & 0xffffff) * 1000000) >> 24) as usize;
+        let mut b = ((((v >> 24) & 0xffffff) * 999999) >> 24) as usize;
+        if b >= a { b += 1; }
+        let n = 1 + (((v >> 48) * 200) >> 16) as u32;
+        let from = money[a];
+        let to = money[b];
+        if n <= from && n <= u32::MAX - to {
+            money[a] = from - n;
+            money[b] = credit(to, n);
+            ok += 1;
+            volume += n as u64;
+        }
+    }
+    let elapsed = start.elapsed();
+    let mut data = Vec::with_capacity(4000000);
+    for value in money { data.extend_from_slice(&value.to_le_bytes()); }
+    std::fs::write("town_rt.bin", &data).unwrap();
+    println!("{} {} {}", ok, volume, elapsed.as_secs()*1000000000 + elapsed.subsec_nanos() as u64);
+}
