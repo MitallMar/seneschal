@@ -1,0 +1,40 @@
+#![targets("x86_64-windows")]
+
+#[total]
+fn credit(balance: u32, amount: u32) -> u32
+    requires { balance + amount ≤ 4294967295 }
+    ensures { result ≡ balance + amount }
+{
+    balance + amount
+}
+
+fn transfer(a: u32, b: u32, n: u32) -> (u32, u32, bool) {
+    if n > a || n > u32::MAX - b {
+        (a, b, false)
+    } else {
+        (a - n, credit(b, n), true)
+    }
+}
+
+fn next(x: u32) -> u32 {
+    x.wrapping_mul(1664525).wrapping_add(1013904223)
+}
+
+#[unconfined]
+fn main() {
+    let count = std::env::args().nth(1).unwrap().parse::<u32>().unwrap();
+    let mut x = 42u32;
+    let mut left = 0u64;
+    let mut right = 0u64;
+    let mut successes = 0u64;
+    for _i in 0..count {
+        let a = next(x);
+        let b = next(a);
+        x = next(b);
+        let (l, r, ok) = transfer(a, b, x);
+        left += l as u64;
+        right += r as u64;
+        successes += ok as u64;
+    }
+    println!("{} {} {} {}", successes, left, right, x);
+}
