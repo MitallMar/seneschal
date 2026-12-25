@@ -1,5 +1,7 @@
 # Сенешаль
 
+**[Устье · Доля искателя](https://github.com/MitallMar/seneschal/blob/codex/anna-c1/polyana/ustye/START.md) · [Карта всех веток](https://github.com/MitallMar/seneschal/blob/codex/anna-c1/NAVIGATION.md) · [Указатель обсуждений](https://github.com/MitallMar/seneschal/blob/codex/anna-c1/thread-index/CATALOG.md)**
+
 RPG о маленьком месте и его людях. Сенешаль растит выморочную марку на кромке Великого леса чужими руками, платит за каждое решение доверием, временем или людьми и видит, как место меняется вместе с ним. Развитие места — ось игры, а не хаб; управление непрямое, через решения и людей.
 
 **Играть прототип:** скачать [`dist/index.html`](dist/index.html) и открыть в браузере — один файл, установка и сеть не нужны. Вторая страница — эмулятор натуры, [`dist/natura.html`](dist/natura.html).
