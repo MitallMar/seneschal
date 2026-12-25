@@ -39,7 +39,23 @@ def read_cards(text, header=HEADER):
         raise ValueError("В индексе нет карточек")
 
 
+def public_cards(cards):
+    """Личные карточки и локальные примечания остаются на компьютере."""
+    result = []
+    for section, card in cards:
+        if ("только локально" in normalize(card)
+                or normalize(section) in {"без раздела", "только локально"}):
+            continue
+        lines = [line for line in card.splitlines()
+                 if not line.lstrip().startswith("- **Локально**")]
+        result.append((section, "\n".join(lines)))
+    return result
+
+
 def export_catalog(cards):
+    cards = public_cards(cards)
+    if not cards:
+        raise ValueError("Нет карточек для публикации")
     rows = ["# Сенешаль · Указатель обсуждений", "",
             "Ищите по теме, старому названию или коду через Ctrl+F. "
             "Код связывает карточку с локальным реестром Codex. "
@@ -63,6 +79,7 @@ def export_catalog(cards):
     if len(list(read_cards(text, PUBLIC))) != len(cards):
         raise ValueError("Количество карточек изменилось при экспорте")
     CATALOG.write_text(text, encoding="utf-8")
+    return len(cards)
 
 
 def main():
@@ -80,8 +97,8 @@ def main():
     try:
         cards = list(read_cards(source.read_text(encoding="utf-8-sig"), PUBLIC if public else HEADER))
         if args.export:
-            export_catalog(cards)
-            print(f"Создан {CATALOG.name}. Карточек — {len(cards)}.")
+            count = export_catalog(cards)
+            print(f"Создан {CATALOG.name}. Карточек — {count}. Только локально — {len(cards) - count}.")
             return
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

@@ -1,0 +1,33 @@
+# Устье · Доля искателя
+
+[Память и последние решения](README.md) · [Указатель обсуждений](../../thread-index/CATALOG.md#устье) · [Все ветки](../../NAVIGATION.md)
+
+## Продолжить ГДД 02
+
+[Задание](GDD-02-TASK.md) → [А01–А22 и продолжение в памяти](README.md) → [Р01–Р21 и В01–В05](GDD-AUDIT-02-DISCUSSION.md) → [Д01–Д15](GDD-DISCUSSIONS.md) → [ГДД 01](GDD.md).
+
+Последнее явное решение автора имеет приоритет. Если ранний вариант и более позднее уточнение расходятся, оставляйте ссылку на основание изменения. Текущий вопрос отмечен наверху памяти. На 25.12.2026 идёт обсуждение, выпуск второй редакции ждёт отдельной команды автора.
+
+## Куда идти за деталями
+
+| Задача | Материалы |
+|---|---|
+| Понять происхождение решения | [Первый аудит](GDD-AUDIT.md) · [покрытие 119 пунктов](GDD-AUDIT-02.md#coverage) · [прежние вопросы](GDD-QUESTIONS-02.md) |
+| Проверить лор | [Канон](https://github.com/MitallMar/seneschal/blob/lore2/kanon/README.md) · [магия](https://github.com/MitallMar/seneschal/blob/lore2/kanon/02-magiya.md) · [лабиринты](https://github.com/MitallMar/seneschal/blob/lore2/kanon/03-labirinty.md) · [добыча](https://github.com/MitallMar/seneschal/blob/lore2/kanon/04-labirinty-dobycha.md) |
+| Разобрать план прототипа | [План 02](PROTOTYPE-02-PLAN.md) · [П01](PROTOTYPE-FIRST-TASK.md) · [архитектура](PROTOTYPE-ARCHITECTURE.md) · [риски](PROTOTYPE-TECH-RISKS.md) · [исходники](PROTOTYPE-REUSE.md) |
+| Выбрать предмет или внешний вид | [Атлас](ART-LIST.md) · [предметы I](ITEMS-I.md) · [производственный план](ASSET-PLAN.md) · [проверки проекций](../comfy/klein_mv/README.md) |
+| Вернуться к опытам | [Семь лабораторий](CHECKPOINT-01.md) · [разбор проверок](REVIEW-20.md) · [дневники](THREADS-20.md) · [инструменты](audit/README.md) |
+
+## Рабочие папки
+
+В этом проекте ведём замысел и исследования. Разработка игры идёт отдельно. Судить о готовности функции можно по отчёту и проверке конкретной версии. В планах остаются и будущие возможности.
+
+Текущая папка в общем репозитории — `polyana/ustye`. Ветка `codex/ustye` хранит «Право на город». Чтобы из этой папки найти прежнее обсуждение или открыть канон, достаточно выполнить
+
+```powershell
+$repo = git rev-parse --show-toplevel
+python -I -B -X utf8 "$repo/thread-index/search.py" снабжение
+git -C $repo show origin/lore2:kanon/03-labirinty.md
+```
+
+[Правила «Сенешаля»](../../AGENTS.md) · [Поиск опыта](../codex-skills/experience/GUIDE.md) · [Как вести указатель](../../thread-index/README.md)

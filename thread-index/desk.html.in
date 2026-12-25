@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Устье · Рабочий стол</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--text:#172d29;--accent:#205c50;--line:#cbd4cb;--low:#50665d;--paper:#f8f7f1}
+body{margin:0;color:var(--text);background:var(--paper);font:16px/1.45 'Segoe UI',sans-serif}
+main{width:min(1040px,93%);margin:0 auto 36px}
+header{display:flex;align-items:center;gap:14px;padding:27px 0 23px}
+svg{width:53px;height:53px;color:var(--accent)}
+h1{font:600 36px/1.07 Georgia,serif;margin:0}
+header span,h2{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:var(--low)}
+h2{margin:0 0 9px}
+header label{margin-left:auto;width:min(45%,400px)}
+input{padding:10px 15px;border:1px solid #9cad9f;border-radius:8px;font:inherit;width:100%;background:#fff;color:inherit}
+input::placeholder{color:#536760}
+a,summary{cursor:pointer;color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #ba6a27;outline-offset:2px}
+.item,summary{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+small{font-size:12px;color:var(--low);margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item:hover,summary:hover{background:#e2ece4;color:#154e43}
+details{margin:0}summary{font-weight:550;list-style:none;padding-inline:5px}
+summary::before{content:'›';font:23px/.8 Georgia;color:var(--accent);width:12px}
+details[open] summary::before{transform:rotate(90deg)}
+details[open] summary{color:var(--accent)}
+details a{font-size:15px;margin-left:12px}
+section{margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#key .item{border-radius:8px;background:#1a493f;color:#fff;padding:19px;font-weight:600;font-size:18px;border:0}
+#key .item:hover{background:#226051}
+#key small{color:#c6e7d8}
+#key small::after{content:' ↗'}
+#docs{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#docs .item{padding:9px 10px;font-size:14px;border:1px solid var(--line);border-radius:5px}
+#docs small{font-size:10px}
+.columns{display:grid;grid-template-columns:1.04fr 1fr;gap:4%}
+.columns>*{min-width:0}
+footer{color:var(--low);font-size:13px;border-top:1px solid var(--line);padding-top:13px}
+footer a{text-decoration:underline}
+.columns section:last-child .item{font-size:14px}
+@media(min-width:661px) and (max-height:900px){
+ main{margin-bottom:10px}header{padding:16px 0}
+ section{margin-bottom:17px}summary{padding-block:8px}
+ #key .item{padding:14px}#docs .item{padding-block:7px}
+ footer{padding-top:8px}
+}
+[hidden]{display:none!important}
+@media(max-width:850px){#docs{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}#key .item{padding:12px 14px;font-size:16px}}
+@media(min-width:661px) and (max-width:850px) and (max-height:800px){
+ section{margin-bottom:10px}summary{padding-block:5px}
+ #key .item{padding-block:8px}#docs .item{padding-block:4px}header{padding:10px 0}
+}
+@media(max-width:660px){header{flex-wrap:wrap;padding:16px 0}header label{width:100%}.columns{display:block}#docs{grid-template-columns:1fr 1fr}#docs small{display:none}.item{padding-inline:7px}h1{font-size:30px}}
+</style>
+<main>
+<header>
+<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+<path d="M30 2 55 16v28L30 58 5 44V16Z"/><path d="M13 38V26a17 17 0 0 1 34 0v12M21 34v-8a9 9 0 0 1 18 0v8M29 31v-6"/><path d="M13 42q8-10 17-3t17-3M20 47q6-6 11-2t9-1" stroke="#ad6534"/>
+</svg>
+<div><span>Сенешаль</span><h1>Устье</h1></div>
+<label><input type="search" aria-label="Поиск по темам и названиям" placeholder="Поиск по темам и прежним названиям" id="q" autocomplete="off"></label>
+</header>
+<section><h2>В работе</h2><div class="grid" id="key">@@quick@@</div></section>
+<section><h2>Под рукой</h2><div class="grid" id="docs">@@docs@@</div></section>
+<div class="columns">
+<section><h2>Обсуждения</h2>@@groups@@</section>
+<section><h2>Ветки GitHub</h2>@@branches@@</section>
+</div>
+<p role="status" id="empty" hidden>Совпадений нет. Попробуйте часть названия или короткий код обсуждения.</p>
+<footer>Ссылки на чаты открываются в Codex. Клавиша / переводит в поиск, Esc очищает запрос. <a href="../INDEX.md">Полный указатель</a></footer>
+</main>
+<script>
+const input=document.querySelector('#q');
+const norm=s=>s.toLowerCase().replaceAll('ё','е');
+const entries=[...document.querySelectorAll('.item')].map(a=>[a,norm([a.textContent,a.dataset.terms,a.closest('details')?.querySelector('summary')?.firstChild?.textContent||''].join(' '))]);
+const groups=[...document.querySelectorAll('details')];
+let previous=null;
+function filter(){
+ const words=norm(input.value).trim().split(/\s+/).filter(Boolean);
+ if(words.length&&!previous)previous=groups.map(g=>g.open);
+ let n=0;
+ for(const [a,text] of entries){a.hidden=!words.every(w=>text.includes(w));if(!a.hidden)n++}
+ groups.forEach((g,i)=>{
+  const count=g.querySelectorAll('.item:not([hidden])').length;
+  g.hidden=!count;
+  g.querySelector('summary small').textContent=count;
+  if(words.length)g.open=!!count;else if(previous)g.open=previous[i];
+ });
+ if(!words.length)previous=null;
+ for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('.item:not([hidden])');
+ document.querySelector('#empty').hidden=!!n;
+}
+input.addEventListener('input',filter);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){input.value='';filter();input.focus()}
+ if(e.key==='/'&&document.activeElement!==input&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();input.focus()}
+});
+</script>
+</html>
