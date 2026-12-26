@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Передняя лапа</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#e9ecf1;--dim:#a3b2c2;--line:#35414f;--sea:#75e0ca;--gold:#ffbc7a;--blue:#8ebceb}
+body{margin:0;background:#10161e;color:var(--text);font:15px/1.4 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1500px,96%);margin:0 auto;padding:clamp(10px,2vh,30px) 0}
+header,.row,.group,.zone{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:14px}h1{font-size:clamp(21px,2.1vw,32px);font-weight:550;letter-spacing:-.7px;margin:0}
+small,.small{color:var(--dim);font-size:13px}
+button,select{cursor:pointer;background:#202b38;border:1px solid #3b4858;border-radius:8px;color:var(--text);font:inherit;font-weight:500;min-height:37px;padding:7px 12px}
+button:hover,select:hover{background:#304155;border-color:#7892ae}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #9dc5ff}
+button[aria-pressed=true]{background:#24403f;color:#96f4db;border-color:#509489}
+.group{gap:5px}
+#stage{overflow:hidden;position:relative;border:1px solid var(--line);border-radius:14px;background:#1a2530}
+#scene{display:block;width:100%;height:clamp(330px,55vh,690px);touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#error{color:var(--gold);padding:10px}
+#control{padding:10px 0}
+#clock{font-weight:600;min-width:120px}
+.timeline{position:relative;margin:0 6px 6px;height:26px}
+#track{width:100%;height:100%;display:block}
+#timeline{position:absolute;margin:0;inset:0;width:100%;cursor:pointer;appearance:none;background:transparent}
+#timeline::-webkit-slider-thumb{appearance:none;width:7px;height:25px;border:1px solid #07121e;border-radius:4px;background:white}
+#timeline::-moz-range-thumb{width:7px;height:25px;border:1px solid #07121e;border-radius:4px;background:white}
+#play{min-width:104px;background:var(--sea);border-color:transparent;color:#0c1a21;font-weight:650}
+#play:hover{background:#97f4dd}
+#bars{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+#caption{color:#d3dce6;margin:0;font-size:15px}
+details{margin-top:12px;color:var(--dim)}summary{cursor:pointer}details p{max-width:92ch;margin:7px 0}
+#state{min-width:145px}#state b{color:var(--sea)}
+a{color:var(--blue)}
+@media(max-width:900px){body{font-size:14px}header,.row,.group{gap:6px}button,select{padding:5px 8px;min-height:34px}#scene{height:clamp(300px,47vh,490px)}.small,small{font-size:12px}}
+@media(max-width:600px){#scene{height:310px}header .zone{gap:5px}#control{gap:8px}#filmhint{display:none}#caption{font-size:14px}main{width:97%}button,select{font-size:13px}#mode{max-width:180px}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Гончая · Передняя лапа</h1><small>Макет по движению костей · 240 отсчётов в секунду</small></div>
+<div class="zone">
+<select id="clip" aria-label="Движение"></select>
+<select id="side" aria-label="Сторона"><option value="R">Правая лапа</option><option value="L">Левая лапа</option></select>
+<select id="mode" aria-label="Проба справа"><option value="wrist">Только пясть</option><option value="toe">Только пальцы</option><option value="both">Пясть и пальцы</option><option value="weights">Только веса</option><option value="finish">Пясть и веса</option></select>
+</div></header>
+<div id="stage"><canvas id="scene" aria-label="Слева контроль, справа проба. Потяните мышью, чтобы повернуть оба вида."></canvas></div>
+<div id="error" hidden></div>
+<div class="row" id="control">
+<div class="group"><button id="play">▶ Пуск</button><button id="back" title="На кадр назад" aria-label="На кадр назад">−1</button><button id="next" title="На кадр вперёд" aria-label="На кадр вперёд">+1</button>
+<select id="speed" aria-label="Скорость"><option value=".1">× 0,1</option><option value=".25" selected>× 0,25</option><option value=".5">× 0,5</option><option value="1">× 1</option></select>
+<span id="clock"></span></div>
+<div class="group"><span id="state"></span><button id="takeoff">Толчок</button><button id="apex">Верх</button><button id="touch">Касание</button><button id="peak">Пик сгиба</button></div>
+</div>
+<div class="timeline"><canvas id="track"></canvas><input id="timeline" type="range" min="0" max="180" step="1" value="89" aria-label="Время"></div>
+<div class="row" id="bars">
+<div class="group"><button id="shot">Как на снимке</button><button id="profile">Сбоку</button><button id="front">Спереди</button><button id="orbit">Облёт</button></div>
+<div class="group"><label for="strength" class="small">Поправка пясти</label><select id="strength"><option value="low">Мягкая · 55%</option><option value="mid" selected>Средняя · 83%</option><option value="high">Полная · 100%</option></select></div>
+<div class="group"><button id="full">Вся лапа</button><button id="bones">Оси костей</button><button id="solid">Оболочка</button><button id="reset">Сброс</button></div>
+</div>
+<p id="caption"></p>
+<details><summary>Как читать макет</summary>
+<p>Потяните за любую половину, чтобы повернуть обе камеры. Колесо меняет масштаб. Пробел запускает движение, стрелки идут по кадру, с Shift — по четверти кадра. Положение на шкале задано в кадрах при 60 Гц.</p>
+<p>Бирюзовые полосы на шкале отмечают опору выбранной передней лапы. В полёте направление отсчитывается от корпуса. «Как на снимке» возвращает левый разворот на 180°, правую лапу и ближайший к снимку отсчёт 22,25. Камера следит за разворотом корпуса только в этом режиме.</p>
+<p>Кружки отмечают запястье и основание пальцев. Первое число показывает угол между предплечьем и пястью, второе — между пястью и отрезком к концу пальцев. При 0° звенья продолжают друг друга. Это пространственные углы макета. Отдельных суставов пальцев в исходной схеме нет.</p>
+<p>Сила поправки определяет, какую долю наклона пясти назад мы убираем в верхней фазе. При подъёме и посадке влияние уменьшается плавно. Поворот пальцев в двух пробах одинаковый и не зависит от силы поправки пясти.</p>
+<p>В режиме «Пясть и веса» поправка пясти действует в обеих половинах. Справа дополнительно сглажены веса. Для проверки складки можно отключить оси костей и приблизить запястье колесом.</p>
+<p>У левой и правой половины одинаковые плечо, цель у основания пальцев, масштаб и фаза. Оболочка собрана из простых сечений и эллипсоидов. Изменения видны только на ней. Старые движения добавлены для проверки гипотезы о похожем изгибе.</p>
+</details>
+</main>
+<script>const DATA=/*POSES*/;</script>
+<script>/*STUDIO*/</script>
+</body></html>
