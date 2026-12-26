@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Угол запястья</title>
+<style>
+/*COMMON*/
+#curve{width:100%;height:64px;display:block}
+#timeline{appearance:auto;accent-color:#86daca;height:14px}
+.timeline{height:16px;margin:0 6px 9px}
+#caption{margin-bottom:5px}
+#scene{height:clamp(320px,50vh,650px)}
+#choices{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#choices button{min-width:55px}
+#old{color:var(--gold)}
+#graph-title{display:flex;align-items:center;gap:16px;padding:0 6px 4px;flex-wrap:wrap}
+#fallback{color:var(--gold)}
+@media(max-width:600px){#scene{height:315px}#graph-title{gap:4px}#choices button{min-width:44px}}
+</style></head>
+<body><main><header>
+<div><h1>Гончая · Угол запястья</h1><small>Проба на макете · 0° соответствует прямой линии</small></div>
+<div class="zone"><select id="clip" aria-label="Движение"></select>
+<select id="side" aria-label="Сторона"><option value="R">Правая лапа</option><option value="L">Левая лапа</option></select>
+<select id="old" aria-label="Контроль слева">
+<option value="old">Слева · прежняя проба</option><option value="raw">Слева · оригинал</option><option value="20">Слева · 20°</option>
+<option value="12">Слева · 12°</option><option value="6">Слева · 6°</option></select></div>
+</header>
+<div class="row" style="margin-bottom:10px">
+<div id="choices"><span class="small">Справа в верхней фазе</span>
+<button id="a20">20°</button><button id="a12">12°</button><button id="a6">6°</button></div>
+<div class="group"><button id="full">Вся лапа</button><button id="bones">Оси костей</button><button id="solid">Оболочка</button><button id="soft">Плавные веса</button></div>
+</div>
+<div id="stage"><canvas id="scene" aria-label="Две синхронные проекции. Тяните мышью для вращения"></canvas></div>
+<div id="error" hidden></div>
+<div class="row" id="control">
+<div class="group"><button id="play">▶ Пуск</button><button id="back">−1</button><button id="next">+1</button>
+<select id="speed" aria-label="Скорость"><option value=".1">× 0,1</option><option value=".25" selected>× 0,25</option><option value=".5">× 0,5</option><option value="1">× 1</option></select>
+<span id="clock"></span></div>
+<div class="group"><span id="state"></span><button id="takeoff">Толчок</button><button id="apex">Верх</button><button id="touch">Касание</button><button id="reset">Сброс</button></div>
+</div>
+<div id="graph-title" class="small"><span>Сгиб в запястье</span><span id="range"></span><span style="color:#80cec0">Полосы внизу — опора лапы</span></div>
+<div style="margin:0 7px"><canvas id="curve" aria-label="Углы в запястье за весь прыжок"></canvas></div>
+<div class="timeline"><input id="timeline" type="range" min="0" max="180" step="1" value="89" aria-label="Время"></div>
+<div class="row" id="bars">
+<div class="group"><button id="shot">Как на снимке</button><button id="profile">Сбоку</button><button id="front">Спереди</button><button id="orbit">Облёт</button></div>
+<small>Тяните мышью для поворота · Колесо меняет масштаб · Пробел запускает движение</small>
+</div>
+<p id="caption">Ориентир 12° взят для пробы. Положение и поворот пальцев совпадают в обеих половинах.</p>
+<details><summary>Как устроена проба</summary>
+<p>Запястье — верхний цветной кружок. Показан пространственный угол между предплечьем и пястью. При полностью прямой линии он равен 0°. В верхней фазе ограничиваем сгиб, на подъёме и к опоре отдаём управление прежней пробе.</p>
+<p>График охватывает весь прыжок. Цвета соответствуют левой и правой половинам. Щёлкните на графике для выбора кадра. Стрелки идут по одному кадру при 60 Гц, с Shift — по четверти кадра. «Как на снимке» возвращает правую лапу на 22,25 в левом прыжке 180° и включает камеру ролика.</p>
+<p>Плавные веса действуют на обе половины одинаково. Выключите их, чтобы увидеть сжатие оболочки над пальцами. Оси костей при этом остаются на месте.</p>
+<p>Видеонаблюдения для выбора фазы · <a target="_blank" rel="noopener noreferrer" href="https://www.storyblocks.com/video/stock/canadian-wildlife-juvenile-wolf-walking-in-slow-motion-1-348501573">Шаг молодого волка, 2–6 с</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=geNKoiN_GmQ&amp;t=38s">Два волка в беге, 38–40 с</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.shutterstock.com/video/clip-32957122-wolf-jump-through-forest-slow-motion-rate">Бревно, 5–7 с</a>. Численные углы относятся только к макету.</p>
+</details>
+</main><script>const DATA=/*POSES*/;</script><script>/*STUDIO*/</script></body></html>

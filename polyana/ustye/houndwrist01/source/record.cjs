@@ -2,7 +2,8 @@ const {chromium}=require(process.env.PW_CORE||'playwright-core')
 const {spawn}=require('node:child_process'),{once}=require('node:events')
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url')
 const root=path.dirname(__dirname)
-const file=path.join(root,'Лапа.mp4')
+const line=process.argv.includes('--line')
+const file=path.join(root,line?'Запястье.mp4':'Лапа.mp4')
 const check=require('node:assert/strict')
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHR_BIN,headless:true,
@@ -11,11 +12,11 @@ const check=require('node:assert/strict')
   const p=await b.newPage({viewport:{width:1250,height:840}})
   const errors=[]
   p.on('pageerror',e=>errors.push(String(e)))
-  await p.goto(pathToFileURL(path.join(root,'index.html')).href)
-  await p.addScriptTag({path:path.join(__dirname,'film.js')})
+  await p.goto(pathToFileURL(path.join(root,line?'line.html':'index.html')).href)
+  await p.addScriptTag({path:path.join(__dirname,line?'line_film.js':'film.js')})
   const n=await p.evaluate(()=>window.totalFrames)
   const frame=async(i,png)=>Buffer.from((await p.evaluate(([i,png])=>window.frameAt(i,png),[i,png])).split(',')[1],'base64')
-  for(const [id,title] of [[0,'Ракурс'],[119,'Профиль'],[258,'Целиком'],[687,'Левая']]){
+  for(const [id,title] of line?[[0,'Угол12'],[180,'Верх12'],[252,'Локоть12'],[420,'Сравнение6'],[640,'Исходная12']]:[[0,'Ракурс'],[119,'Профиль'],[258,'Целиком'],[687,'Левая']]){
     fs.writeFileSync(path.join(root,title+'.png'),await frame(id,true))
   }
   check.equal(errors.length,0)
@@ -35,7 +36,7 @@ const check=require('node:assert/strict')
   const [code]=await exited
   check.equal(code,0,msg);check.equal(msg,'');check.deepEqual(errors,[])
   const result={frames:n,seconds:n/30,width:1920,height:1080,version:b.version(),errors}
-  fs.writeFileSync(path.join(root,'review','film.json'),JSON.stringify(result,null,2))
+  fs.writeFileSync(path.join(root,'review',line?'line_film.json':'film.json'),JSON.stringify(result,null,2))
   console.log(result)
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

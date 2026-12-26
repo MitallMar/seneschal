@@ -5,11 +5,13 @@ import numpy as np
 import json
 cv.setNumThreads(2)
 root=Path(__file__).resolve().parents[1]
-film=root/'Лапа.mp4'
+import sys
+line='--line' in sys.argv
+film=root/('Запястье.mp4' if line else 'Лапа.mp4')
 cap=cv.VideoCapture(str(film))
 assert cap.isOpened() and abs(cap.get(cv.CAP_PROP_FPS)-30)<.001
-summary=json.loads((root/'review/film.json').read_text())
-stills={0:'Ракурс',119:'Профиль',258:'Целиком',687:'Левая'}
+summary=json.loads((root/('review/line_film.json' if line else 'review/film.json')).read_text())
+stills={0:'Угол12',180:'Верх12',252:'Локоть12',420:'Сравнение6',640:'Исходная12'} if line else {0:'Ракурс',119:'Профиль',258:'Целиком',687:'Левая'}
 deltas={}
 low=1e6
 i=0
@@ -30,7 +32,7 @@ while True:
         deltas[i]=round(mean,3)
     i+=1
 cap.release()
-assert i==summary['frames']==906 and len(deltas)==4
+assert i==summary['frames']==(705 if line else 906) and len(deltas)==len(stills)
 report=dict(decoded=i,selected_mae=deltas,minimum_bright_samples=int(low))
-(root/'review/decode.json').write_text(json.dumps(report,indent=2))
+(root/('review/line_decode.json' if line else 'review/decode.json')).write_text(json.dumps(report,indent=2))
 print(report)
