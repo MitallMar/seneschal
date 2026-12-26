@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="586" viewBox="0 0 1000 586" role="img" aria-labelledby="t d">
+<title id="t">Разрыв сухого этажа и боковые галереи</title>
+<desc id="d">Верхняя галерея разорвана шахтой. Вода идёт почти отвесно. Потенциальный путь уходит за плоскость разреза и возвращается на средней отметке к единственной арке. У нижнего озера есть завал и затопленная ветвь.</desc>
+<defs><pattern id="r" width="147" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)"><rect width="147" height="82" fill="#534f47"/><path d="M0 21L57 23L147 21M0 66L67 63L147 66M57 23L37 64M109 65L113 78" stroke="#766b58" fill="none" stroke-width="1.5"/></pattern></defs>
+<rect width="1000" height="586" fill="#13252c"/><path d="M97 25H978V523H97Z" fill="url(#r)"/>
+<g fill="#0c1b21" stroke="#b09b7d" stroke-width="2">
+<path d="M96 62Q147 39 228 54L313 52L355 39L413 48L442 78L395 127L415 154L379 193L392 205L339 234L247 247L206 275L128 272L98 257L171 219L264 201L317 174L350 111L311 97L226 107L174 97L97 104"/>
+<path d="M392 42L501 57L523 106L492 141L508 173L486 220L530 258L521 292L567 322L556 376L596 386L661 349L718 358L760 379L799 358L852 344L916 376L928 422L903 459L977 458V490L876 479L811 457L734 490L572 478L503 451L489 396L454 371L474 318L427 291L442 252L403 206L423 156L397 121L414 83Z"/>
+<path d="M528 60L616 48L786 58L884 43L976 66V108L864 98L812 115L715 95L622 109L556 94Z"/>
+<path d="M511 202L579 161L657 170L721 158L784 174L866 161L943 193L884 223L820 215L769 244L758 276L715 279L692 237L631 211L546 232Z"/>
+<path d="M696 271L754 262L792 292L843 275L906 305L872 331L807 326L752 331L720 298Z"/>
+<path d="M369 195L452 177L514 177L561 203L523 223L473 208L402 224L374 215Z" stroke="none"/>
+</g>
+<path d="M381 214L456 208L542 209L557 229Q503 214 490 225L437 231L415 253L397 239Z" fill="url(#r)" stroke="#bba787" stroke-width="2"/>
+<path d="M470 63L459 128L474 151L463 181L478 199L493 241L485 286L527 325L519 368L558 396L566 450" fill="none" stroke="#68bdc8" stroke-width="5"/>
+<path d="M523 441H894L918 454L977 461V488L875 477L811 455L734 488L575 476Z" fill="#337989"/>
+<path d="M530 441H893" stroke="#9cd8d7" stroke-width="3"/>
+<path d="M113 82L327 77L359 96L318 162L249 217L172 242L311 249L383 210L454 197L560 197L623 182L714 198L740 248L753 305L813 318L876 306" fill="none" stroke="#f8cb7c" stroke-dasharray="8 7" stroke-width="4" stroke-linecap="round"/>
+<g fill="#6d6151" stroke="#c5af88" stroke-width="2"><path d="M594 455L611 429L642 432L655 466Z"/><path d="M649 470L658 410L701 417L718 461Z"/><path d="M627 429L643 393L679 397L666 423Z"/></g>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f3e7ce" font-size="18">
+<g text-anchor="end" fill="#b9d1cf"><text x="79" y="83">0 м</text><text x="79" y="221">−180</text><text x="79" y="322">−320</text><text x="79" y="453">−500</text></g>
+<path d="M87 76V447M76 76H97M76 215H97M76 316H97M76 447H97" stroke="#b9d1cf" fill="none"/>
+<text x="146" y="71">Верхняя галерея</text><text x="628" y="83">Продолжение за провалом</text>
+<text x="127" y="306">Ход уходит в сторону</text><text x="572" y="264">Короткая арка</text>
+<path d="M563 258L505 220M281 286L268 248" stroke="#e0cba3" stroke-width="2"/>
+<text x="156" y="389">Спуск воды по разлому</text><path d="M378 384L516 364" stroke="#87cfd1" stroke-width="2"/>
+<text x="738" y="423">Нижнее озеро</text>
+<text x="98" y="553" fill="#f8cb7c">⇢   Возможный обход</text><text x="336" y="553" fill="#8ad6df">━   Вода</text>
+<text x="471" y="553" fill="#b9d1cf">Развёртка идеи. Отметки условны. Длины искажены.</text>
+</g></svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="586" viewBox="0 0 1000 586" role="img" aria-labelledby="t d">
+<title id="t">Как меняется сечение</title>
+<desc id="d">Затопленная труба, тот же ход после вреза, слияние галерей и верхний канал над наносами. Изображения условны.</desc>
+<defs>
+ <pattern id="rock" width="95" height="62" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><rect width="95" height="62" fill="#534f47"/><path d="M0 10L32 10L71 8L95 10M0 45L21 43L63 47L95 45M32 10L21 43M69 46L74 57" fill="none" stroke="#847763" stroke-width="1.4"/></pattern>
+ <pattern id="sed" width="31" height="22" patternUnits="userSpaceOnUse"><rect width="31" height="22" fill="#b68e59"/><path d="M0 9L25 7M7 16h24" stroke="#d7bb8d" stroke-width="1.5"/><circle cx="6" cy="3" r="1.8" fill="#655441"/></pattern>
+ <g id="man" stroke="#fff4cc" stroke-width="4" stroke-linecap="round" fill="none"><circle cy="-26" r="3" fill="#fff4cc"/><path d="M0-19v9l-4 10M0-10l4 10M-5-13l5-6l6 5"/></g>
+</defs>
+<rect width="1000" height="586" fill="#142329"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f3e7ce">
+<g font-size="21" font-weight="600">
+<text x="36" y="38">1   Поток заполняет ход</text>
+<text x="518" y="38">2   Поток прорезает дно</text>
+<text x="36" y="309">3   Два хода объединились</text>
+<text x="518" y="309">4   Растворение ушло вверх</text></g>
+<path fill="url(#rock)" d="M36 58H479V255H36ZM518 58H961V255H518ZM36 328H479V525H36ZM518 328H961V525H518Z"/>
+<g transform="translate(36 58)">
+<path d="M40 104Q31 54 105 39C169 6 262 35 314 40Q402 51 388 100C381 141 343 152 288 149Q199 164 112 151Q44 139 40 104" fill="#38848e" stroke="#c4dbca" stroke-width="3"/>
+<path d="M87 102Q155 85 229 94T361 94M126 124Q218 109 326 121M139 61Q180 56 246 68" stroke="#88c9cb" fill="none" stroke-width="2"/>
+<text x="146" y="88" font-size="18">Вода под сводом</text>
+</g>
+<g transform="translate(518 58)">
+<path d="M40 86Q31 43 105 29C169 8 262 24 314 30Q402 41 388 82C379 118 341 117 314 117L296 137Q264 144 287 168L278 185L201 183Q216 164 202 146L228 123L213 106L141 108Q44 132 40 86" fill="#101c22" stroke="#c0b49c" stroke-width="3"/>
+<path d="M209 166L286 166L278 184H202Z" fill="#408f9c"/><path d="M210 166H285" stroke="#aae4e6" stroke-width="2"/>
+<use href="#man" x="170" y="106"/><text x="89" y="68" font-size="17">Полка</text><path d="M126 76L137 102M334 154L285 168" fill="none" stroke="#ecd099" stroke-width="2"/><text x="332" y="150" font-size="17">Врез</text>
+</g>
+<g transform="translate(36 328)">
+<path d="M44 76Q39 35 137 30L228 16Q392 9 382 62L303 83L322 104L389 106Q423 137 362 170L109 180L72 164L95 115L154 106L162 86L83 101Z" fill="#0f1d22" stroke="#c0b49c" stroke-width="3"/>
+<path d="M153 175l35-33 34 8 23-26 46 8 8 19 43 9 13 10Z" fill="#746b5c" stroke="#c3b397" stroke-width="2"/><path d="M184 145l26 29 22-21 36 16 21-35" stroke="#bcaf99" stroke-width="2" fill="none"/>
+<use href="#man" x="122" y="90"/><text x="181" y="60" font-size="17">Край бывшего пола</text><path d="M199 66L157 86" stroke="#ecd099" stroke-width="2"/>
+</g>
+<g transform="translate(518 328)">
+<path d="M55 114L83 69Q110 58 147 64Q189 79 208 38Q225 8 269 19Q301 31 293 57L313 72Q368 71 394 104L373 141L68 149Z" fill="#378893" stroke="#bfe7df" stroke-width="3"/>
+<path d="M53 109L135 88L212 102L254 87L353 92L396 107L380 164Q234 194 82 169Z" fill="url(#sed)"/>
+<path d="M177 133H298V163H177Z" fill="#3c372f"/><text x="199" y="154" font-size="18">Наносы</text>
+<path d="M235 74V35M227 44L235 35L243 44" fill="none" stroke="#ffedbc" stroke-width="3"/>
+<text x="318" y="33" font-size="17">Рост</text><text x="318" y="53" font-size="17">свода</text>
+</g>
+<text x="37" y="563" fill="#bed2ce" font-size="18">Первые два рисунка связаны. Нижний ряд показывает два других процесса. Масштаб условный.</text>
+</g></svg>
