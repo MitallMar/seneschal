@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая В+ · сравнение окраски</title>
+<style>
+:root{color-scheme:dark;--a:#f2c487;--text:#f4efe6;--sub:#b1bfcc;--line:#36404a}
+*{box-sizing:border-box}body{margin:0;background:#10141a;color:var(--text);font:16px/1.5 "Segoe UI",sans-serif}main{width:95%;max-width: min(1640px,max(940px,calc((100vh - 250px)*1.78)));margin:22px auto 60px}
+header,.row,nav,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.tools{justify-content:space-between;margin-bottom:12px}
+h1{font:normal clamp(27px,3vw,39px)/1.2 Georgia,serif;margin:3px 0}
+small{color:var(--a);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+a,button,select{font:inherit;font-size:15px;cursor:pointer;color:var(--text);background:#1b222a;border:1px solid var(--line);border-radius:8px;padding:8px 13px;text-decoration:none}
+button[aria-pressed=true],#play{background:var(--a);color:#271e14;border-color:var(--a);font-weight:600}
+a{color:var(--a)}a:hover,button:hover,select:hover{border-color:var(--a)}
+[hidden]{display:none!important}.frame{position:relative;aspect-ratio:16/9;border-radius:12px;background:#161c23;overflow:hidden}
+video,canvas,#wipe{position:absolute;width:100%;height:100%;inset:0;display:block}
+video{cursor:pointer}canvas{object-fit:contain}
+#cut{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#wipe{--split:50%;background:#151921}#line{position:absolute;top:0;bottom:0;left:var(--split);width:2px;background:#ffe4b9;box-shadow:0 0 6px #0008}
+#line:after{content:"‹  ›";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);white-space:pre;width:42px;height:42px;text-align:center;font:600 24px/39px "Segoe UI";color:var(--a);border:1px solid;border-radius:50%;background:#101820dc}
+.tag{position:absolute;top:14px;background:#10151de8;border-radius:6px;padding:6px 12px;color:#ffdea7;font-weight:600}
+#lt{left:16px}#rt{right:16px}
+#track{flex:1;min-width:100px;accent-color:var(--a);cursor:pointer}#player{margin:12px 0}#clock{font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub)}
+#play{min-width:90px}#chapters button{font-size:14px;padding:5px 10px;background:transparent}#chapters button[aria-pressed=true]{color:var(--a)}
+p,footer{color:var(--sub);font-size:15px}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}b{color:var(--text)}
+@media(max-width:680px){main{margin-top:14px}button,a,select{font-size:13px;padding:7px}.tag{top:6px;font-size:12px;padding:3px 6px}#lt{left:6px}#rt{right:6px}#clock{font-size:12px}#play{min-width:65px}#rate{max-width:68px}#line:after{width:28px;height:28px;font-size:17px;line-height:24px}}
+</style></head>
+<body><main>
+<header><div><small>Борзые &nbsp; / &nbsp; M2-1</small><h1>Гончая В+</h1></div>
+<nav><button id="grid" aria-pressed="true">Все три</button><button id="detail" aria-pressed="false">Сравнить в движении</button><a href="Гончая В+ 4К.mp4">Открыть 4К ↗</a></nav></header>
+<div id="options" class="tools" hidden><div class="row"><select id="left" aria-label="Левая сторона"></select><button id="swap" title="Поменять стороны" aria-label="Поменять стороны">⇄</button><select id="right" aria-label="Правая сторона"></select></div><div class="row"><button id="onlyL">Слева</button><button id="center">50 / 50</button><button id="onlyR">Справа</button></div></div>
+<div class="frame"><video id="v" src="Гончая В+ 4К.mp4" poster="50-trials/mix01/0-110.png" preload="auto" muted playsinline></video>
+<div id="wipe" hidden><canvas id="canvas" width="1264" height="700"></canvas><div id="line"></div><span class="tag" id="lt"></span><span class="tag" id="rt"></span><input id="cut" type="range" min="0" max="1000" value="500" aria-label="Граница сравнения"></div></div>
+<div class="row" id="player"><button id="play">Пуск</button><input id="track" type="range" min="0" max="1991" value="0" step="1" aria-label="Кадр"><span id="clock">0,0 / 33,2 с</span><select id="rate" aria-label="Скорость"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select></div>
+<div class="row" id="chapters"></div>
+<p id="info">Вверху виден весь зверь. Внизу крупно показаны оплечья или морда в тот же момент. Пробел ставит на паузу, стрелки перемещают на один кадр.</p>
+<footer><div class="row"><b>Модели</b><a href="40-stage/Stand/Hound/O.glb">Оригинал</a><a href="40-stage/Stand/Hound/C.glb">Чистый В</a><a href="v01/Hound_Mix.glb">Новая смесь В+</a><a href="Гончая В+.mp4">Ролик 1080p</a><a href="RESULT.md">Проверки</a></div>
+<p>Шерсть В, оплечья Д и мягкий акцент Б на щеке и шее. Сетка и движения одинаковы.</p></footer>
+</main><script>
+const $=id=>document.getElementById(id),v=$('v'),ctx=$('canvas').getContext('2d',{alpha:false});
+const names=['0 · Оригинал','В · Чистый гибрид','В+ · Новая смесь'];
+for(const id of ['left','right'])names.forEach((s,i)=>$(id).add(new Option(s,i)));
+$('left').value=1;$('right').value=2;
+let split=.5;
+function draw(){
+ if($('wipe').hidden||v.readyState<2)return;
+ const scale=v.videoWidth/3840;
+ const paint=(id)=>ctx.drawImage(v,(12+1276*Number($(id).value))*scale,1340*scale,1264*scale,700*scale,0,0,1264,700);
+ paint('right');ctx.save();ctx.beginPath();ctx.rect(0,0,Math.round(1264*split),700);ctx.clip();paint('left');ctx.restore()
+}
+function adjust(value){
+ split=value/1000;$('cut').value=value;$('wipe').style.setProperty('--split',split*100+'%');
+ $('lt').textContent=names[$('left').value];$('rt').textContent=names[$('right').value];
+ $('lt').hidden=split<.12;$('rt').hidden=split>.88;draw()
+}
+function mode(on){
+ $('wipe').hidden=!on;$('options').hidden=!on;
+ $('grid').setAttribute('aria-pressed',!on);$('detail').setAttribute('aria-pressed',on);
+ $('info').textContent=on?'Потяните границу на видео. В обоих фрагментах один и тот же кадр. Пробел — пауза, стрелки — соседние кадры.':'Вверху весь зверь, внизу синхронный крупный план. Пробел — пауза, стрелки — соседние кадры.';
+ adjust(500)
+}
+function play(){if(v.paused)v.play().catch(()=>{$('info').textContent='Если браузер не воспроизводит 4К, откройте ролик 1080p ниже.'});else v.pause()}
+v.addEventListener('error',()=>{if(!v.src.includes('4%D0%9A'))return;v.src='Гончая В+.mp4'});
+$('grid').onclick=()=>mode(false);$('detail').onclick=()=>mode(true);
+$('onlyL').onclick=()=>adjust(1000);$('onlyR').onclick=()=>adjust(0);$('center').onclick=()=>adjust(500);
+$('swap').onclick=()=>{const l=$('left').value;$('left').value=$('right').value;$('right').value=l;adjust(500)};
+$('cut').oninput=e=>adjust(+e.target.value);
+$('left').onchange=$('right').onchange=()=>adjust(500);
+v.onclick=$('play').onclick=play;
+$('rate').onchange=e=>v.playbackRate=+e.target.value;
+const chapters=[[0,'Стойка'],[4.6,'Шаг и рысь'],[10,'Морда'],[14.4,'Бег'],[19.2,'Выпад'],[24.8,'Тропа'],[29.2,'Тёплый свет']];
+for(const [sec,title] of chapters){
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>{v.currentTime=sec;if(v.paused)play()};$('chapters').append(b)
+}
+function update(){
+ $('play').textContent=v.paused?'Пуск':'Пауза';
+ $('track').value=Math.floor(v.currentTime*60+.0001);
+ $('clock').textContent=v.currentTime.toFixed(1).replace('.',',')+' / 33,2 с';
+ [...$('chapters').children].forEach((b,i)=>b.setAttribute('aria-pressed',v.currentTime>=chapters[i][0]&&(!chapters[i+1]||v.currentTime<chapters[i+1][0])));
+ draw()
+}
+function loop(){update();if(!v.paused)requestAnimationFrame(loop)}
+v.onplay=loop;v.onpause=v.onseeked=v.onloadeddata=v.onended=update;
+$('track').oninput=e=>{v.pause();v.currentTime=(Number(e.target.value)+.025)/60};
+window.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return;
+ if(e.code==='Space'){e.preventDefault();play()}
+ if(['ArrowRight','ArrowLeft'].includes(e.code)){
+  e.preventDefault();v.pause();v.currentTime=(Math.min(1991,Math.max(0,Math.floor(v.currentTime*60+.0001)+(e.code==='ArrowRight'?1:-1)))+.025)/60
+ }
+};
+</script></body></html>

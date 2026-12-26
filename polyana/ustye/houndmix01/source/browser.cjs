@@ -1,0 +1,46 @@
+const {chromium}=require(process.env.PW_CORE||'playwright-core')
+const path=require('node:path'),fs=require('node:fs'),{fileURLToPath,pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const root=path.dirname(__dirname),out=path.join(root,'review',process.argv[2])
+ fs.mkdirSync(out)
+ const browser=await chromium.launch({executablePath:process.env.CHR_BIN,headless:true,args:['--disable-gpu','--mute-audio','--disable-background-networking']})
+ try{
+  const p=await browser.newPage({viewport:{width:1440,height:940}})
+  const errs=[]
+  p.on('pageerror',e=>errs.push(String(e)))
+  p.setDefaultTimeout(15000)
+  await p.goto(pathToFileURL(path.join(root,'index.html')).href)
+  const click=id=>p.locator('#'+id).click()
+  const shot=id=>p.screenshot({path:path.join(out,id+'.png')})
+  await p.waitForFunction(()=>document.querySelector('video').readyState>=2)
+  const meta=await p.locator('#v').evaluate(v=>[v.duration,v.videoWidth,v.videoHeight])
+  assert.deepEqual(meta,[33.2,3840,2160])
+  for(const a of await p.locator('a').evaluateAll(ns=>ns.map(n=>n.href)))assert(fs.existsSync(fileURLToPath(a)))
+  await click('play');await p.waitForFunction(()=>document.querySelector('video').currentTime>.18)
+  await click('detail');await p.waitForFunction(()=>document.querySelector('video').currentTime>.5)
+  await click('play');await shot('shoulder')
+  await p.getByRole('button',{name:'Морда',exact:true}).click()
+  await p.waitForFunction(()=>document.querySelector('video').currentTime>11.76)
+  await click('play');await click('onlyL');assert.equal(await p.locator('#cut').inputValue(),'1000')
+  await click('onlyR');assert.equal(await p.locator('#cut').inputValue(),'0')
+  await click('center');await shot('cheek')
+  await click('swap');assert.equal(await p.locator('#left').inputValue(),'2')
+  await p.locator('#left').selectOption('0')
+  await p.locator('#right').selectOption('2')
+  await p.locator('#track').evaluate(n=>{n.value=1220;n.dispatchEvent(new Event('input'))})
+  await p.waitForFunction(()=>!document.querySelector('video').seeking)
+  await p.keyboard.press('ArrowRight')
+  await p.waitForFunction(()=>!document.querySelector('video').seeking&&document.querySelector('#track').value==='1221')
+  await click('grid');await shot('grid')
+  for(const w of [360,390,768,1280,1920]){
+   await p.setViewportSize({width:w,height:820})
+   for(const id of ['detail','grid']){
+    await click(id)
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'layout '+w)
+   }
+  }
+  assert.deepEqual(errs,[])
+  console.log('PASS',meta,'play / wipe / seek / step / 5 widths / links')
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

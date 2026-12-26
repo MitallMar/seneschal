@@ -1,0 +1,25 @@
+{
+  "protected": 3035304,
+  "protected_sha256": "9c897858065ee606e01757cc7a336bec92098a1b9deb1e97165079bd5a494449",
+  "covered": 3398776,
+  "plate": 527539,
+  "accent_max": 0.5599834322929382,
+  "maps": {
+    "albedo": {
+      "plate_changed": 527523,
+      "face_changed": 144905,
+      "sha256": "300a4a466ecf0f876356cfd2deec8aefac9a5eb273f0f1a4e8cd683abe8c0089"
+    },
+    "normal": {
+      "plate_changed": 525367,
+      "face_changed": 73333,
+      "sha256": "a8b86980b7a9461d996937e27517819ab1816b66f4dd39f8db3ab0e6245bbaad"
+    },
+    "orm": {
+      "plate_changed": 524839,
+      "face_changed": 79228,
+      "sha256": "a8b9106f341d33f99e0fb489cdbfe6684af815e4c01c339e721c7ce2a7094ebb"
+    }
+  },
+  "glb": "4f80a1a552cea30da964a84da62143bbea505824acdb18910cb9dc05135f770a"
+}
