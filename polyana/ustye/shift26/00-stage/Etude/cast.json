@@ -1,0 +1,36 @@
+{
+  "F01": {
+    "move": "F01_Sidestep",
+    "act": "F01_Sweep",
+    "brake": "F01_Brake",
+    "stop_x": -0.0853333333,
+    "sx": -0.32,
+    "sz": 0.0,
+    "stance": 0.6
+  },
+  "F02": {
+    "move": "F02_Run",
+    "act": "F02_Duck",
+    "sx": 0.0,
+    "sz": 0.42,
+    "action_z": 0.18,
+    "stance": 0.4444444444,
+    "brake": "F02_Brake",
+    "stop_z": 0.0933333333
+  },
+  "F04": {
+    "move": "F04_Perch",
+    "act": "F04_Open",
+    "sx": 0.0,
+    "sz": 0.0
+  },
+  "F03": {
+    "move": "F03_Sidestep",
+    "act": "F03_Snatch",
+    "brake": "F03_Brake",
+    "stop_x": -0.0853333333,
+    "sx": -0.32,
+    "sz": 0.0,
+    "stance": 0.6
+  }
+}

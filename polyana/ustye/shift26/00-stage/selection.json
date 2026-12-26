@@ -1,0 +1,58 @@
+{
+  "F01": {
+    "rig": "v02",
+    "tex": "v02",
+    "model": "F01_v02_ink",
+    "clip": "Motion/F01.mp4",
+    "poster": "frames/trial04/F01_0.png",
+    "cost": "9 588 треугольников"
+  },
+  "F02": {
+    "rig": "v02",
+    "tex": "v01",
+    "model": "F02_v01_ink",
+    "clip": "Motion/v02/F02.mp4",
+    "poster": "frames/paint02/vole_0.png",
+    "cost": "10 376 треугольников"
+  },
+  "F03": {
+    "rig": "v01",
+    "tex": "v01",
+    "model": "F03_v01_ink",
+    "clip": "Motion/v02/F03.mp4",
+    "poster": "frames/setup06/hook_55.png",
+    "cost": "9 880 треугольников"
+  },
+  "F04": {
+    "rig": "v01",
+    "model": "F04_v01",
+    "cost": "14 818 треугольников"
+  },
+  "F05": {},
+  "F06": {},
+  "matrix": "angles02",
+  "pair": "Motion/v02/pair.mp4",
+  "cover": "frames/setup06/pair_0.png",
+  "extras": [
+    [
+      "00-stage/assets/stone01/Strata.blend",
+      "Камень G01–03"
+    ],
+    [
+      "00-stage/assets/stone02/Strata.blend",
+      "Камень G04–06"
+    ],
+    [
+      "00-stage/Etude/project.godot",
+      "Проект стенда"
+    ],
+    [
+      "90-review/RESULT.md",
+      "Отчёт"
+    ],
+    [
+      "90-review/RIGHTS.md",
+      "Условия выпуска"
+    ]
+  ]
+}
