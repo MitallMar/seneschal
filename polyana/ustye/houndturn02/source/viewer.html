@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Развороты и проверка лап</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#eaf1f8;--dim:#aebfd1;--line:#344255;--mint:#85e8d3;--gold:#ffbf7e}
+body{margin:0;background:#0d141e;color:var(--text);font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(97vw,1640px);margin:0 auto;padding:15px 0}
+header,.group,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:13px}
+h1{font-size:clamp(22px,2.1vw,30px);margin:0;font-weight:600;letter-spacing:-.7px}
+h2{font-size:19px;font-weight:600;margin:0 0 7px}
+small,.small,summary{font-size:14px;color:var(--dim)}
+button,select{cursor:pointer;background:#1a2534;border:1px solid var(--line);border-radius:8px;color:var(--text);font:500 14px "Segoe UI",sans-serif;min-height:37px;padding:7px 12px}
+button:hover,select:hover{background:#304155;border-color:#7892ae}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #9dc5ff}
+button[aria-pressed=true]{background:#1b3738;color:var(--mint);border-color:#49988a}
+a{color:#afd8ff;text-decoration:none}a:hover{text-decoration:underline}
+[hidden]{display:none!important}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) clamp(294px,23vw,370px);gap:14px;align-items:start}
+#screen{background:#101720;overflow:hidden;border:1px solid var(--line);position:relative;border-radius:10px;aspect-ratio:16/9}
+#screen:fullscreen{height:100%;width:100%;border:0}
+video,img{width:100%;height:100%;object-fit:contain;display:block;cursor:pointer}
+aside{background:#111c29;border:1px solid #2e3b4e;border-radius:10px;padding:14px}
+#buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#buttons.audit{display:flex;flex-direction:column;max-height:clamp(260px,48vh,620px);overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+#buttons.audit button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px}
+#buttons.audit span{font-size:12px;color:#c5d3df;font-weight:400}
+#buttons.audit span.flag{color:var(--gold)}
+#buttons button{padding:10px 6px}
+#filter{width:100%;margin-bottom:9px}
+#note{margin:10px 0;max-width:92ch;color:#cfdae5}
+#action{font-weight:600;margin:14px 0 0}
+#bar{display:block;width:100%;margin:12px 0;accent-color:var(--mint);cursor:pointer}
+#time{min-width:76px;color:var(--dim)}
+#play{background:var(--mint);color:#0a171e;font-weight:650;min-width:104px}
+#choices{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#media{display:flex;flex-wrap:wrap;gap:11px 20px;margin-top:12px}
+#sideNote{margin:14px 0 0;color:var(--dim);font-size:14px}
+details{margin-top:17px;color:var(--dim);max-width:97ch}summary{cursor:pointer}
+@media(max-width:980px){#panel{display:block}aside{margin-top:12px}#buttons{grid-template-columns:repeat(3,minmax(0,1fr))}#buttons.audit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#buttons.audit button{height:100%}#buttons.audit span{font-size:11px}}
+@media(max-width:580px){main{width:96vw}#buttons,#buttons.audit{grid-template-columns:repeat(2,minmax(0,1fr))}#buttons.audit button{flex-wrap:wrap}button,select{min-height:34px;padding:6px 9px;font-size:13px}#buttons button{padding:7px}aside{padding:9px}#buttons.audit{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Гончая · Передние лапы</h1><small>Развороты на 90°, 180° и 360° · Проверка всех 33 движений</small></div>
+<div class="group"><button id="jumps" aria-pressed="true">6 прыжков</button><button id="audit" aria-pressed="false">27 других движений</button></div>
+</header>
+<div id="panel"><div>
+<div id="screen">
+<video id="v" muted playsinline preload="auto" poster="50-trials/proof/leapLeft90.jpg" src="Развороты.mp4" aria-label="Синхронный показ"></video>
+<img id="pic" hidden alt="Выбранная фаза движения">
+</div>
+<div id="controls">
+<input id="bar" type="range" min="0" max="1933" value="0" step="1" aria-label="Кадр видео">
+<div class="row"><div class="group">
+<button id="play">▶ Смотреть</button><button id="back" title="Кадр назад">−1</button><button id="next" title="Кадр вперёд">+1</button>
+<select id="speed" aria-label="Скорость"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option><option value="2">× 2</option></select>
+<span id="time">0,00 с</span></div>
+<div class="group"><button id="key">Стоп-кадр</button><button id="loop" aria-pressed="false">Повтор клипа</button><button id="expand">Во весь экран</button></div></div>
+</div>
+<div class="group" id="choices"></div>
+<div id="action"></div>
+<p id="note"></p>
+<div id="media"><a href="Развороты.mp4">Шесть прыжков</a><a href="Развороты 4К.mp4">Видео 4К</a><a href="Проверка лап.mp4">Проверка лап</a><a id="open" target="_blank">Открыть кадр</a></div>
+</div>
+<aside>
+<h2 id="sideTitle">Выбрать прыжок</h2>
+<select id="filter" hidden aria-label="Фильтр движения">
+<option value="all">Все 27 движений</option><option value="bend">Двойной сгиб · 8</option><option value="skin">Пересечение сетки · 7</option><option value="both">Оба признака · 5</option><option value="other">Остальные · 17</option>
+</select>
+<div id="buttons"></div><p id="sideNote"></p>
+</aside></div>
+<details><summary>Как проверяли и как управлять стендом</summary>
+<p>В прыжках слева исходное движение, справа обновлённое. 12° — угол между предплечьем и пястью в верхней фазе. При 0° они продолжают друг друга. Веса и геометрия прежние. В других движениях слева общий план, справа тот же кадр с увеличением. Они сохранены без правок.</p>
+<p>Для поиска похожего зигзага оба соседних сгиба должны быть встречными и не меньше 60° в продольной плоскости и в 3D, пясть отходит назад более чем на 3 см, лапа свободна. Это фильтр для просмотра. В шаге и переходе на рысь возможен похожий, менее выраженный контур. Пересечение проверено на участке сетки от основания лапы до предплечья. У двух признаков могут быть разные кадры.</p>
+<p>Видеоролик проверки охватывает десять клипов с найденными признаками и шаг для сравнения. Отдельные снимки есть для всех движений. Пробел запускает или останавливает ролик. Стрелки идут по одному кадру видео. Щёлкните по снимку для увеличения.</p>
+<p>В ярлыке «Гончая — стенд» клавиши 1–3 выбирают угол, R меняет сторону, S показывает верхнюю фазу, X переключает ракурс. Tab открывает просмотр прежних движений, PgUp и PgDn меняют клип. В этом режиме X выбирает другой проблемный момент при его наличии, R меняет лапу. Пробел ставит паузу, стрелки идут по кадру, с Shift — по четверти. Камера вращается мышью.</p>
+</details></main>
+<script>
+const cards=/*CASES*/
+const $=id=>document.getElementById(id),v=$('v'),pic=$('pic')
+let type='jumps',d=cards[0],loop=false,still=false,filter='all'
+const press=(b,on)=>b.setAttribute('aria-pressed',String(on))
+const labels={both:'Оба признака',bend:'Двойной сгиб',skin:'Пересечение',other:'Контроль'}
+const files={jumps:'Развороты.mp4',audit:'Проверка лап.mp4'}
+const tabList=()=>cards.filter(t=>type==='jumps'?t.code==='jump':t.code!=='jump'&&(filter==='all'||filter===t.code||t.code==='both'&&['bend','skin'].includes(filter)))
+const limit=()=>type==='jumps'?1934:1775
+const frame=()=>Math.min(limit()-1,Math.floor(v.currentTime*60+.002))
+function button(container,label,fn){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;container.append(b);return b
+}
+function menu(){
+ const jump=type==='jumps'
+ press($('jumps'),jump);press($('audit'),!jump)
+ $('filter').hidden=jump
+ $('sideTitle').textContent=jump?'Выбрать прыжок':'Проверка по клипам'
+ $('sideNote').textContent=jump?'Слева оригинал, справа 12° с отведением локтей. Сначала обычный темп, затем замедление и лапы крупно. Переключите вкладку, чтобы посмотреть другие движения.':'Восемь клипов с выраженным двойным сгибом, семь с пересечением сетки. Пять входят в обе группы. Веса и все 27 движений оставлены без изменений.'
+ const box=$('buttons');box.replaceChildren();box.className=jump?'':'audit'
+ for(const t of tabList()){
+  const b=button(box,jump?t.title.replace('Прыжок на ',''):t.title,()=>select(t,true))
+  b.dataset.clip=t.id
+  if(!jump){const span=document.createElement('span');span.textContent=labels[t.code];span.className=t.code==='other'?'':'flag';b.append(span)}
+ }
+}
+function select(item,play){
+ d=item
+ for(const b of $('buttons').children)press(b,b.dataset.clip===d.id)
+ $('action').textContent=d.title+'   ·   '+d.id
+ const group=$('choices');group.replaceChildren()
+ if(d.cut){
+  button(group,'В движении',()=>seek(d.cut.begin,true))
+  if(type==='jumps'){button(group,'Медленно',()=>seek(d.cut.slow,true));button(group,'Лапы крупно',()=>seek(d.cut.detail,true))}
+ }
+ for(const [i,t] of d.pictures.entries()){
+  const b=button(group,t[0],()=>photo(i));b.dataset.photo=i
+ }
+ $('open').href=d.pictures[0][1]
+ if(type==='jumps'){
+  const c=d.transfer.apex
+  $('note').textContent='Верхняя фаза, кадр '+d.samples[0][0]+'. Исходные углы слева и справа '+Math.round(c.L[0])+'° и '+Math.round(c.R[0])+'°. После правки на обеих лапах 12°. Пересечений на проверенном участке лапы не найдено.'
+ }else{
+  const a=['bend','both'].includes(d.code),b=['skin','both'].includes(d.code)
+  let msg=[]
+  if(a)msg.push('Двойной сгиб. Посмотрите кадр '+String(d.samples[0][0]).replace('.',',')+'.')
+  if(b)msg.push('Сетка пересекается сама с собой. Сильнее всего на кадре '+String(d.peak[2]).replace('.',',')+'.')
+  if(!a&&!b)msg.push('Оба признака ниже порога проверки или отсутствуют. Можно оценить контур по снимку.')
+  if(['walk','walkIn','walkOut','walkTrot'].includes(d.id))msg.push('При переносе лапы заметен более мягкий изгиб.')
+  if(d.id==='fall')msg.push('В падении лапу лучше видно с противоположной стороны.')
+  $('note').textContent=msg.join(' ')
+ }
+ if(!d.cut){photo(0);return}
+ if(play)seek(d.cut.begin,true)
+}
+function photo(i){
+ v.pause();still=true;v.hidden=true;pic.hidden=false;$('controls').hidden=true
+ pic.src=d.pictures[i][1];pic.alt=d.title+' · '+d.pictures[i][0];$('open').href=d.pictures[i][1]
+ for(const b of $('choices').children)press(b,b.dataset.photo===String(i))
+}
+function seek(f,play=false){
+ if(!d.cut)return
+ still=false;pic.hidden=true;v.hidden=false;$('controls').hidden=false
+ if(!play)v.pause()
+ const end=limit()-1
+ f=Math.max(0,Math.min(end,f))
+ const target=cards.find(t=>t.movie===type&&t.cut.begin<=f&&t.cut.end>f)
+ if(target!==d)select(target,false)
+ for(const b of $('choices').children)press(b,false)
+ v.currentTime=(f+.1)/60
+ if(play)v.play().catch(()=>{})
+}
+function change(name){
+ if(name===type)return
+ v.pause();type=name;filter='all';$('filter').value=filter
+ v.poster=type==='jumps'?'50-trials/proof/leapLeft90.jpg':'50-trials/proof/run_0.jpg'
+ v.src=files[type];v.playbackRate=+$('speed').value;$('bar').max=limit()-1
+ menu();select(tabList()[0],true)
+}
+$('filter').onchange=e=>{filter=e.target.value;menu();select(tabList()[0],true)}
+$('jumps').onclick=()=>change('jumps');$('audit').onclick=()=>change('audit')
+$('play').onclick=v.onclick=()=>{if(v.ended)seek(0,true);else if(v.paused)v.play().catch(()=>{});else v.pause()}
+$('back').onclick=()=>seek(frame()-1);$('next').onclick=()=>seek(frame()+1)
+$('bar').oninput=e=>seek(+e.target.value)
+$('speed').onchange=()=>v.playbackRate=+$('speed').value
+$('key').onclick=()=>seek(d.cut.still)
+$('loop').onclick=()=>{loop=!loop;press($('loop'),loop)}
+$('expand').onclick=pic.onclick=()=>document.fullscreenElement?document.exitFullscreen():$('screen').requestFullscreen()
+v.onended=()=>{if(loop)seek(d.cut.begin,true)}
+window.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.code==='Space'){e.preventDefault();if(still&&d.cut)seek(d.cut.begin,true);else if(!still)$('play').click()}
+ if(!still&&['ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();seek(frame()+(e.code==='ArrowLeft'?-1:1))}
+}
+function tick(){
+ if(!still&&!v.seeking&&v.readyState>=1&&d.cut){
+  let f=frame()
+  if(!v.paused&&f>=d.cut.end&&(loop||filter!=='all')){
+   if(loop)seek(d.cut.begin,true)
+   else {v.pause();seek(d.cut.end-1)}
+  }else if(!loop&&filter==='all'&&(f<d.cut.begin||f>=d.cut.end)){
+   const t=cards.find(x=>x.movie===type&&x.cut.begin<=f&&f<x.cut.end)
+   if(t)select(t,false)
+  }
+  $('bar').value=f;$('time').textContent=(f/60).toFixed(2).replace('.',',')+' с'
+  $('play').textContent=v.paused?'▶ Смотреть':'Ⅱ Пауза'
+ }
+ requestAnimationFrame(tick)
+}
+menu();select(d,false);tick()
+</script></body></html>

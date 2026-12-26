@@ -1,0 +1,863 @@
+{
+  "version": "6dcc79179fbeaf5274946945c52d651ec7782ead66cfe169b24f5e663748b1e2",
+  "donor": "1fbd226d49144c8381eca7a5bb81c86eb89e3bc12441ae5b295bb15ae8531a70",
+  "selected": "5285e9bdb8ce3dca3bcd57f8358b15a343db3bfc7370d67dec9a3bb8c732dd85",
+  "motion": "3ae622e0a8d1835ee03305f0d985c3a2a4220189d6524b563ba392bc226c201a",
+  "sampling": {
+    "hz": 240,
+    "poses": 6725,
+    "joins": 457
+  },
+  "native": {
+    "kept": {
+      "geometry": "94ef8811fd2729df5e262322df5d421a862303624226c79b92bc81110774e589",
+      "protected": "ef593a8f5e9e785f4c52e03cb75b1ac5a1d005ac711378d862999dd2b68d6d52",
+      "keys": 372800
+    },
+    "changed": 1102,
+    "checked": 2336,
+    "matrix_peak": 6.258487701416016e-07,
+    "sha256": "5f276dbfad4cfcc27c36607f52e2de79a8f4d9fe07155d5d988d57996795fdb1"
+  },
+  "protected": [
+    "alert",
+    "bite",
+    "fall",
+    "hit",
+    "interrupt",
+    "left180",
+    "left90",
+    "miss",
+    "prepare",
+    "right180",
+    "right90",
+    "run",
+    "runTrot",
+    "start",
+    "stop",
+    "strike",
+    "trot",
+    "trotIn",
+    "trotOut",
+    "trotRun",
+    "trotWalk",
+    "walk",
+    "walkIn",
+    "walkOut",
+    "walkTrot",
+    "stepLeft45",
+    "stepRight45"
+  ],
+  "jumps": {
+    "leapLeft90": {
+      "contacts": {
+        "elbowL": [
+          40,
+          40
+        ],
+        "foreL": [
+          0,
+          0
+        ],
+        "elbowR": [
+          143,
+          143
+        ],
+        "foreR": [
+          44,
+          42
+        ]
+      },
+      "before": 30,
+      "after": 0,
+      "slip_mm": 0.6263642311096191,
+      "floor_mm": -0.6099138855934143,
+      "tip_mm": 0.58924,
+      "apex": {
+        "L": [
+          68.81249,
+          11.99904
+        ],
+        "R": [
+          75.29526,
+          11.99592
+        ]
+      }
+    },
+    "leapRight90": {
+      "contacts": {
+        "elbowL": [
+          143,
+          143
+        ],
+        "foreL": [
+          44,
+          42
+        ],
+        "elbowR": [
+          40,
+          40
+        ],
+        "foreR": [
+          0,
+          0
+        ]
+      },
+      "before": 30,
+      "after": 0,
+      "slip_mm": 0.6263642311096191,
+      "floor_mm": -0.6099138855934143,
+      "tip_mm": 0.58924,
+      "apex": {
+        "L": [
+          75.29526,
+          11.99592
+        ],
+        "R": [
+          68.81249,
+          11.99904
+        ]
+      }
+    },
+    "leapLeft180": {
+      "contacts": {
+        "elbowL": [
+          44,
+          44
+        ],
+        "foreL": [
+          0,
+          0
+        ],
+        "elbowR": [
+          179,
+          179
+        ],
+        "foreR": [
+          74,
+          73
+        ]
+      },
+      "before": 88,
+      "after": 0,
+      "slip_mm": 0.7622267603874207,
+      "floor_mm": -0.7086991667747498,
+      "tip_mm": 0.59203,
+      "apex": {
+        "L": [
+          80.9607,
+          11.99944
+        ],
+        "R": [
+          79.40586,
+          11.99675
+        ]
+      }
+    },
+    "leapRight180": {
+      "contacts": {
+        "elbowL": [
+          179,
+          179
+        ],
+        "foreL": [
+          74,
+          73
+        ],
+        "elbowR": [
+          44,
+          44
+        ],
+        "foreR": [
+          0,
+          0
+        ]
+      },
+      "before": 88,
+      "after": 0,
+      "slip_mm": 0.7622267603874207,
+      "floor_mm": -0.7086991667747498,
+      "tip_mm": 0.59202,
+      "apex": {
+        "L": [
+          79.40586,
+          11.99675
+        ],
+        "R": [
+          80.9607,
+          11.99944
+        ]
+      }
+    },
+    "leapLeft360": {
+      "contacts": {
+        "elbowL": [
+          57,
+          57
+        ],
+        "foreL": [
+          14,
+          14
+        ],
+        "elbowR": [
+          247,
+          247
+        ],
+        "foreR": [
+          127,
+          127
+        ]
+      },
+      "before": 175,
+      "after": 0,
+      "slip_mm": 1.2039235830307007,
+      "floor_mm": -0.9762507081031799,
+      "tip_mm": 0.91253,
+      "apex": {
+        "L": [
+          87.98942,
+          11.99941
+        ],
+        "R": [
+          81.29695,
+          11.99461
+        ]
+      }
+    },
+    "leapRight360": {
+      "contacts": {
+        "elbowL": [
+          247,
+          247
+        ],
+        "foreL": [
+          127,
+          127
+        ],
+        "elbowR": [
+          57,
+          57
+        ],
+        "foreR": [
+          14,
+          14
+        ]
+      },
+      "before": 175,
+      "after": 0,
+      "slip_mm": 1.2039576768875122,
+      "floor_mm": -0.9760404825210571,
+      "tip_mm": 0.91244,
+      "apex": {
+        "L": [
+          81.29695,
+          11.99461
+        ],
+        "R": [
+          87.98942,
+          11.99941
+        ]
+      }
+    }
+  },
+  "older": {
+    "run": {
+      "code": "both",
+      "frames": {
+        "L": [
+          [
+            14.75,
+            18.25
+          ]
+        ],
+        "R": [
+          [
+            19.0,
+            26.0
+          ]
+        ]
+      },
+      "cross": [
+        83,
+        49
+      ],
+      "score": 69.88,
+      "smallest": [
+        0.033726438879966736,
+        "R",
+        5.0,
+        "93"
+      ]
+    },
+    "start": {
+      "code": "both",
+      "frames": {
+        "L": [
+          [
+            28.0,
+            32.75
+          ]
+        ],
+        "R": [
+          [
+            33.0,
+            38.0
+          ]
+        ]
+      },
+      "cross": [
+        68,
+        17
+      ],
+      "score": 77.026,
+      "smallest": [
+        0.05985817685723305,
+        "L",
+        40.75,
+        "93"
+      ]
+    },
+    "stop": {
+      "code": "both",
+      "frames": {
+        "L": [
+          [
+            20.0,
+            22.25
+          ]
+        ],
+        "R": []
+      },
+      "cross": [
+        10,
+        23
+      ],
+      "score": 63.924,
+      "smallest": [
+        0.034574225544929504,
+        "R",
+        5.0,
+        "93"
+      ]
+    },
+    "trotRun": {
+      "code": "both",
+      "frames": {
+        "L": [
+          [
+            21.5,
+            27.0
+          ]
+        ],
+        "R": [
+          [
+            4.0,
+            5.75
+          ],
+          [
+            26.5,
+            31.25
+          ]
+        ]
+      },
+      "cross": [
+        61,
+        16
+      ],
+      "score": 78.438,
+      "smallest": [
+        0.060763053596019745,
+        "L",
+        32.75,
+        "93"
+      ]
+    },
+    "runTrot": {
+      "code": "both",
+      "frames": {
+        "L": [
+          [
+            20.5,
+            25.0
+          ]
+        ],
+        "R": []
+      },
+      "cross": [
+        13,
+        22
+      ],
+      "score": 68.927,
+      "smallest": [
+        0.032095637172460556,
+        "R",
+        5.0,
+        "93"
+      ]
+    },
+    "trot": {
+      "code": "bend",
+      "frames": {
+        "L": [
+          [
+            24.0,
+            27.25
+          ]
+        ],
+        "R": [
+          [
+            4.0,
+            7.25
+          ]
+        ]
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 67.768,
+      "smallest": [
+        0.17774540185928345,
+        "R",
+        6.0,
+        "163"
+      ]
+    },
+    "trotOut": {
+      "code": "bend",
+      "frames": {
+        "L": [],
+        "R": [
+          [
+            4.0,
+            6.25
+          ]
+        ]
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 66.07,
+      "smallest": [
+        0.19192847609519958,
+        "R",
+        5.0,
+        "163"
+      ]
+    },
+    "trotWalk": {
+      "code": "bend",
+      "frames": {
+        "L": [],
+        "R": [
+          [
+            4.0,
+            6.75
+          ]
+        ]
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 67.278,
+      "smallest": [
+        0.18185941874980927,
+        "R",
+        6.0,
+        "163"
+      ]
+    },
+    "strike": {
+      "code": "skin",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        28,
+        0
+      ],
+      "score": 49.193,
+      "smallest": [
+        0.017824223265051842,
+        "L",
+        15.75,
+        "93"
+      ]
+    },
+    "miss": {
+      "code": "skin",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        28,
+        0
+      ],
+      "score": 49.193,
+      "smallest": [
+        0.017824223265051842,
+        "L",
+        15.75,
+        "93"
+      ]
+    },
+    "walk": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 46.812,
+      "smallest": [
+        0.37966659665107727,
+        "L",
+        15.0,
+        "93"
+      ]
+    },
+    "walkTrot": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 57.296,
+      "smallest": [
+        0.20723673701286316,
+        "L",
+        39.0,
+        "163"
+      ]
+    },
+    "walkIn": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 47.157,
+      "smallest": [
+        0.428581178188324,
+        "L",
+        30.0,
+        "163"
+      ]
+    },
+    "walkOut": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 46.812,
+      "smallest": [
+        0.43412595987319946,
+        "L",
+        0.0,
+        "163"
+      ]
+    },
+    "trotIn": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 19.593,
+      "smallest": [
+        0.22767648100852966,
+        "L",
+        22.0,
+        "163"
+      ]
+    },
+    "alert": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.8731317520141602,
+        "R",
+        25.0,
+        "93"
+      ]
+    },
+    "bite": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.9194732904434204,
+        "L",
+        25.0,
+        "163"
+      ]
+    },
+    "prepare": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.43581485748291016,
+        "R",
+        30.0,
+        "163"
+      ]
+    },
+    "interrupt": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.16851188242435455,
+        "L",
+        9.0,
+        "163"
+      ]
+    },
+    "hit": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.2650826573371887,
+        "L",
+        10.0,
+        "163"
+      ]
+    },
+    "fall": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.050424639135599136,
+        "R",
+        33.5,
+        "93"
+      ]
+    },
+    "stepLeft45": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.4276653528213501,
+        "L",
+        7.0,
+        "163"
+      ]
+    },
+    "stepRight45": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.4276653528213501,
+        "R",
+        7.0,
+        "163"
+      ]
+    },
+    "left90": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.2935546040534973,
+        "L",
+        25.0,
+        "163"
+      ]
+    },
+    "right90": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.2771552801132202,
+        "R",
+        25.0,
+        "163"
+      ]
+    },
+    "left180": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.2910461127758026,
+        "L",
+        105.0,
+        "163"
+      ]
+    },
+    "right180": {
+      "code": "other",
+      "frames": {
+        "L": [],
+        "R": []
+      },
+      "cross": [
+        0,
+        0
+      ],
+      "score": 0,
+      "smallest": [
+        0.2736574411392212,
+        "R",
+        105.0,
+        "163"
+      ]
+    }
+  },
+  "media": {
+    "jumps": [
+      {
+        "path": "Развороты 4К.mp4",
+        "sha256": "e45e607bafbd5641b9d5609b6c3b27ed2ca42d0d46c3d3eee412850e3daa4922",
+        "video": {
+          "codec_name": "h264",
+          "width": 3840,
+          "height": 2160,
+          "avg_frame_rate": "60/1",
+          "duration": "32.233008",
+          "nb_frames": "1934"
+        },
+        "max_mean_error": 3.173287037037037,
+        "worst": 20
+      },
+      {
+        "path": "Развороты.mp4",
+        "sha256": "01f87a7a24006caf7e82d8c967ec2a332c466a4cab2a50905fcfdf1fb8925e4a",
+        "video": {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "avg_frame_rate": "60/1",
+          "duration": "32.233008",
+          "nb_frames": "1934"
+        },
+        "max_mean_error": 3.2045601851851853,
+        "worst": 20
+      }
+    ],
+    "audit": [
+      {
+        "path": "Проверка лап.mp4",
+        "sha256": "05686a1e0522b4adb82516c754153f80c32ad63c90a015914ee8c533776b9e8c",
+        "video": {
+          "codec_name": "h264",
+          "width": 1920,
+          "height": 1080,
+          "avg_frame_rate": "60/1",
+          "duration": "29.583008",
+          "nb_frames": "1775"
+        },
+        "max_mean_error": 3.1503935185185186,
+        "worst": 750
+      }
+    ]
+  }
+}
