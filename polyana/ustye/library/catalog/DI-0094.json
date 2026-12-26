@@ -1,0 +1,274 @@
+{
+  "id": "DI-0094",
+  "title": "Одноручный молот «Брус»",
+  "kind": "gear",
+  "family": "Молоты Устья",
+  "aliases": [
+    "E31-brus"
+  ],
+  "tags": [
+    "E31",
+    "снаряжение",
+    "одноручное оружие",
+    "молот",
+    "Sculta",
+    "ярус I"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Hammer01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Прямой боёк со скошенными углами и короткий обух. Два материала, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · сталь",
+          "path": "Hammer01/items/brus/steel.glb",
+          "bytes": 3649044,
+          "sha256": "eec26d806a4f7613fa4f1dee30a5c1c4a5af59038eb444793a207c26675694b6",
+          "model": {
+            "triangles": 3872,
+            "vertices": 4284,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · сталь",
+          "path": "Hammer01/items/brus/steel_lod.glb",
+          "bytes": 1009952,
+          "sha256": "ddda1fa758cb23570df70d1edf038653cba7aaf5424d450cc3af10c51f3716cf",
+          "model": {
+            "triangles": 888,
+            "vertices": 1200,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Особая отделка",
+          "path": "Hammer01/items/brus/special.glb",
+          "bytes": 3638096,
+          "sha256": "0c03fd59b648a976b1db82c85a3bb5997e47f1f489895223e732c3c4cc6f4c13",
+          "model": {
+            "triangles": 3872,
+            "vertices": 4284,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · особая отделка",
+          "path": "Hammer01/items/brus/special_lod.glb",
+          "bytes": 1009560,
+          "sha256": "59b16f4a6211308a8aeeb162a6a4c50b03b2b2afc1bd423e1843f344b252e34c",
+          "model": {
+            "triangles": 888,
+            "vertices": 1200,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Hammer01/items/brus/raw.sculta",
+          "bytes": 44155,
+          "sha256": "f9b663d5293c5776012b9784f9d8945b6d3fbf73bd4dd0a63598416d49240aff"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Hammer01/items/brus/raw_lod.sculta",
+          "bytes": 10703,
+          "sha256": "7a0434a3c6fa72ec1da80d9cc228930c9fb731ec469feb1de6b346a0a5b63760"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Hammer01/items/brus/raw.glb",
+          "bytes": 227896,
+          "sha256": "f3bc4faaf6746506a33c17611b5b2dc84eecfcd50346dd10c5290b3e05eea065",
+          "model": {
+            "triangles": 3872,
+            "vertices": 7376,
+            "meshes": 35,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Hammer01/items/brus/raw_lod.glb",
+          "bytes": 69608,
+          "sha256": "bcfece0bbb4ff714468047b0a67f2f24eeb79aff660a9a73acb6d4ce9d4a97fd",
+          "model": {
+            "triangles": 888,
+            "vertices": 1600,
+            "meshes": 23,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Hammer01/items/brus/recipe.json",
+          "bytes": 931,
+          "sha256": "e7e7050898830e03b8f9351befe96ee3128380af55b0606ddefde04cc82e9fca"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Hammer01/items/brus/edit.blend",
+          "bytes": 8978084,
+          "sha256": "34d06398ff9b806976fe0fec949f4f8f5f7b91757bd55881c12233826ba5bfad"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · сталь",
+          "path": "Hammer01/items/brus/steel.png",
+          "bytes": 315400,
+          "sha256": "f0080ad3e305be0a337d324c818e06dfc14715b9780a050f2d0b1f159c81d4fa"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · особая отделка",
+          "path": "Hammer01/items/brus/special.png",
+          "bytes": 314468,
+          "sha256": "04db17068eec2f59dca0485a54df8e2d90562be70d015ae12ac9326c4c2d3fbf"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Hammer01/frames/brus_special_near_3_front.png",
+          "bytes": 1100635,
+          "sha256": "5aa9e5e6e15ecc2fc8b2bad3320cd7285b5ab604162d0d9cad8c4240e7cf7f97"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Hammer01/frames/brus_steel_far_16_front.png",
+          "bytes": 303787,
+          "sha256": "ba7c68ce6497970775f76906c847183db29ce99363891b625327320d95773871"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Hammer01/source/forge01.zip",
+          "bytes": 40351,
+          "sha256": "a27bea5f1b7e2ae11a23ff559849556275858e3c6589c942e072e0f19b98be3b"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Hammer01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Hammer01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hammer01/REVIEW.md",
+          "bytes": 6426,
+          "sha256": "0102b8e6f7352ccd4c21642229a810fdac1defcd4e45bd004896ca9019aafd08"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Hammer01/items/brus/checks.json",
+          "bytes": 3009,
+          "sha256": "e18e1d0f129ce05ee29bc413dc152d0c924882cdcd9872624427c2567dd4571a"
+        }
+      ],
+      "fingerprint": "5a3343b420863e01a0dd1771d9563750b86ad65fab3d3b3a3fe763836ead32f5"
+    }
+  ]
+}

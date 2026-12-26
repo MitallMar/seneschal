@@ -29,7 +29,7 @@ ROLES = {"model":"Модель","rig":"Управление","master":"Маст�
          "source":"Исходник","reference":"Рисунок","map":"Карта","movie":"Видео",
          "image":"Кадр","anchors":"Опоры","report":"Проверка","package":"Комплект",
          "profile":"Профиль","material":"Материал","copy":"Сверенная копия"}
-EXT = {".glb",".blend",".png",".jpg",".jpeg",".webp",".fbx",".json",".csv",".md",".mp4",".zip",".txt",".tres",".gdshader"}
+EXT = {".glb",".blend",".png",".jpg",".jpeg",".webp",".fbx",".json",".csv",".md",".mp4",".zip",".txt",".tres",".gdshader",".sculta"}
 CARD_FIELDS = {"schema","id","title","family","kind","aliases","tags","links","current","versions"}
 VERSION_FIELDS = {"rev","state","rights","origin","note","primary","poster","files","fingerprint"}
 FILE_FIELDS = {"slot","role","label","path","sha256","bytes","model"}

@@ -1,0 +1,274 @@
+{
+  "id": "DI-0099",
+  "title": "Одноручный молот «Волна»",
+  "kind": "gear",
+  "family": "Молоты Устья",
+  "aliases": [
+    "E31-wave"
+  ],
+  "tags": [
+    "E31",
+    "снаряжение",
+    "одноручное оружие",
+    "молот",
+    "Sculta",
+    "ярус III"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Hammer01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Загнутая спинка с тёмным гребнем и округлой пяткой. Два материала, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · сталь",
+          "path": "Hammer01/items/wave/steel.glb",
+          "bytes": 3450548,
+          "sha256": "6e2b9d00e34d550e3dcbf3930d8ca371362a48e31e19d0ef8c7c4a20425282dc",
+          "model": {
+            "triangles": 4256,
+            "vertices": 4696,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · сталь",
+          "path": "Hammer01/items/wave/steel_lod.glb",
+          "bytes": 974168,
+          "sha256": "9bb390c0f281064f4c2c227187d78dacd9715a89540d7b30ab547d9193bb78fb",
+          "model": {
+            "triangles": 1060,
+            "vertices": 1422,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Особая отделка",
+          "path": "Hammer01/items/wave/special.glb",
+          "bytes": 3546376,
+          "sha256": "ab33fb79b82480b886ac894cedf4cb79be5c290ca67fe1a30db1310f4eb7e1e7",
+          "model": {
+            "triangles": 4256,
+            "vertices": 4696,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · особая отделка",
+          "path": "Hammer01/items/wave/special_lod.glb",
+          "bytes": 1008776,
+          "sha256": "03c98eca0aaae495eeb5f6e1024c7ec9613e2b4b76f0ddfb982f9f45619af4a8",
+          "model": {
+            "triangles": 1060,
+            "vertices": 1422,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Hammer01/items/wave/raw.sculta",
+          "bytes": 48921,
+          "sha256": "2c3a2eb293b40027f9de31649477007e7223cd63adcd2c0e40f55d157c3c58f9"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Hammer01/items/wave/raw_lod.sculta",
+          "bytes": 12541,
+          "sha256": "4de6f2b71a3ab1e44d3b136cf0440c6950b34fc5b73caea83fc97e13fd4e7677"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Hammer01/items/wave/raw.glb",
+          "bytes": 245296,
+          "sha256": "8ee63e0a85bef88bea537093e8cbbfc9663778fa2694d19942b4b405b83f5734",
+          "model": {
+            "triangles": 4256,
+            "vertices": 8128,
+            "meshes": 37,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Hammer01/items/wave/raw_lod.glb",
+          "bytes": 76000,
+          "sha256": "aa938bd78be5a3799e9a9e3cb5e1c3d134430b14de30ceacdf229ec8f1dfacc8",
+          "model": {
+            "triangles": 1060,
+            "vertices": 1924,
+            "meshes": 26,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Hammer01/items/wave/recipe.json",
+          "bytes": 937,
+          "sha256": "117359f00d352225518fd5d8e74522f7f17d1b9f77e7f237be2ff925e86d38d1"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Hammer01/items/wave/edit.blend",
+          "bytes": 8596791,
+          "sha256": "ba5d886eed1a7dec5d144152e7f598320b5e631912ee45df4e817923da4d8aba"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · сталь",
+          "path": "Hammer01/items/wave/steel.png",
+          "bytes": 323024,
+          "sha256": "fa8248ae5d04b0604db512733bfa3b1aec254304ac2bb1579dfe7c789b50a19f"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · особая отделка",
+          "path": "Hammer01/items/wave/special.png",
+          "bytes": 326629,
+          "sha256": "606bd8fd49669d5a4b369cfe281d8da20ccfed6eed5e8d2076d467ee9c362236"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Hammer01/frames/wave_special_near_3_front.png",
+          "bytes": 1102165,
+          "sha256": "c7d7fc3f5ea192889e7215da0ce3c7e1c5902c00b4906acbb13379fbdc3d431a"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Hammer01/frames/wave_steel_far_16_front.png",
+          "bytes": 303818,
+          "sha256": "304ded66ef3b46b56e8890c780b600a67bf75f3f382b9f952e68247bec3c985e"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Hammer01/source/forge01.zip",
+          "bytes": 40351,
+          "sha256": "a27bea5f1b7e2ae11a23ff559849556275858e3c6589c942e072e0f19b98be3b"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Hammer01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Hammer01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hammer01/REVIEW.md",
+          "bytes": 6426,
+          "sha256": "0102b8e6f7352ccd4c21642229a810fdac1defcd4e45bd004896ca9019aafd08"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Hammer01/items/wave/checks.json",
+          "bytes": 3015,
+          "sha256": "eed0bb7c11b07f68fc007d4709c101b7d794fcb1bcd23a4fa72db911ac79230f"
+        }
+      ],
+      "fingerprint": "b5855b5ebff6a616314b692522aa856f509058962aee5225b0c6124dd1fc2792"
+    }
+  ]
+}

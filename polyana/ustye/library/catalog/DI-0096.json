@@ -1,0 +1,274 @@
+{
+  "id": "DI-0096",
+  "title": "Одноручный молот «Уступ»",
+  "kind": "gear",
+  "family": "Молоты Устья",
+  "aliases": [
+    "E31-ledge"
+  ],
+  "tags": [
+    "E31",
+    "снаряжение",
+    "одноручное оружие",
+    "молот",
+    "Sculta",
+    "ярус II"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Hammer01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Глубоко опущенный боёк и пара ступеней к узкому обуху. Два материала, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · сталь",
+          "path": "Hammer01/items/ledge/steel.glb",
+          "bytes": 3833368,
+          "sha256": "ba8bc143d4bae53a93cdf98350b45e9b5bfa86adaf72bf0fd2d6d5e69971b01c",
+          "model": {
+            "triangles": 4368,
+            "vertices": 4776,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · сталь",
+          "path": "Hammer01/items/ledge/steel_lod.glb",
+          "bytes": 1014984,
+          "sha256": "68bfb4dcbe5329eec5f0f8f902a7206a0a0e328f58b1eb1f1954473266ea500d",
+          "model": {
+            "triangles": 948,
+            "vertices": 1260,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Особая отделка",
+          "path": "Hammer01/items/ledge/special.glb",
+          "bytes": 3914384,
+          "sha256": "5bbdac82be507c6a49042a17ee8a2860d97cdb235fa63b2055293fcc9270e1c8",
+          "model": {
+            "triangles": 4368,
+            "vertices": 4776,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · особая отделка",
+          "path": "Hammer01/items/ledge/special_lod.glb",
+          "bytes": 1054400,
+          "sha256": "35b53b4d4af661086636590061c8c2eb925deea60c44af881e317d3840f4ead5",
+          "model": {
+            "triangles": 948,
+            "vertices": 1260,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Hammer01/items/ledge/raw.sculta",
+          "bytes": 49902,
+          "sha256": "a8c11f8c413759eb8680293a95cddb0be243fbf44797d71a5bc26c323255456f"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Hammer01/items/ledge/raw_lod.sculta",
+          "bytes": 11396,
+          "sha256": "622070bfa4d1920b9f212008df851dcd64b9a79c1c782166deb5d707c5eb13e2"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Hammer01/items/ledge/raw.glb",
+          "bytes": 238340,
+          "sha256": "6044646361a1007dd616435c7b21ebbeaa2ffd9aa62c893d26a7252cd7ef8b61",
+          "model": {
+            "triangles": 4368,
+            "vertices": 8252,
+            "meshes": 43,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Hammer01/items/ledge/raw_lod.glb",
+          "bytes": 74564,
+          "sha256": "d66dd6dafb9cd5a3901f0c8235c3493bf3568e98054c0a04c2f1c9968502e681",
+          "model": {
+            "triangles": 948,
+            "vertices": 1708,
+            "meshes": 24,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Hammer01/items/ledge/recipe.json",
+          "bytes": 921,
+          "sha256": "3f710cd1b195df4a8f0952f7ef530f00a31a1cfd5908f45bc279334fb9ddd8f8"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Hammer01/items/ledge/edit.blend",
+          "bytes": 9442524,
+          "sha256": "a718b5e8705aafbec01597d809e053a0cd6cda19cb00319dd9f228cd22521df3"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · сталь",
+          "path": "Hammer01/items/ledge/steel.png",
+          "bytes": 321817,
+          "sha256": "b83b822c45b1ca3e2cfe0e1e104113fc43d50e14367c3ad04292d492d33943a2"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · особая отделка",
+          "path": "Hammer01/items/ledge/special.png",
+          "bytes": 324198,
+          "sha256": "a3847068921fe08cc293933242c9a690802579397944c3f0e9953747c97d83e0"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Hammer01/frames/ledge_special_near_3_front.png",
+          "bytes": 1102359,
+          "sha256": "b2c9fca9ae6d844d41ec0f757903f8792f3c7d9d681a9bcc4e2921f8523c107c"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Hammer01/frames/ledge_steel_far_16_front.png",
+          "bytes": 303798,
+          "sha256": "067797278fae467072bcbd3c2099c6c9230e1349132648b73421a5bc6396e881"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Hammer01/source/forge01.zip",
+          "bytes": 40351,
+          "sha256": "a27bea5f1b7e2ae11a23ff559849556275858e3c6589c942e072e0f19b98be3b"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Hammer01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Hammer01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hammer01/REVIEW.md",
+          "bytes": 6426,
+          "sha256": "0102b8e6f7352ccd4c21642229a810fdac1defcd4e45bd004896ca9019aafd08"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Hammer01/items/ledge/checks.json",
+          "bytes": 3028,
+          "sha256": "9dddf75d17361024aed05a445638be63aaff15a677031dc0fc995db3c005561d"
+        }
+      ],
+      "fingerprint": "02051e5ca7365ab189475ca73cb9cc51caa4a84a53fc16cfc30788248464b283"
+    }
+  ]
+}

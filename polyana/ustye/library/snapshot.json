@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "digest": "30f05c1c3dc9ef8a2cfb620d0d0f8e75873a20f1f4973f1d8e88192ec646c45a",
+  "digest": "3b03cd6bec1620218174aea157bf19d299948263d495bf4bdbc6171943a1b02e",
   "stats": {
-    "cards": 84,
-    "versions": 121,
-    "primary_glb": 68,
+    "cards": 90,
+    "versions": 128,
+    "primary_glb": 74,
     "animated": 13,
     "clips": 115,
-    "paths": 550,
-    "unique_files": 498,
+    "paths": 659,
+    "unique_files": 607,
     "same_bytes": 40,
-    "glb_hashes": 142,
-    "unique_bytes": 3932200107
+    "glb_hashes": 186,
+    "unique_bytes": 4118957745
   },
   "entries": {
     "DI-0001": {
@@ -547,6 +547,43 @@
       "current": "v01",
       "revisions": {
         "v01": "2c32b6695cf5212dc11e2aee81bc44e6e8ee16541b772e8eaeed78d304aefb9d"
+      }
+    },
+    "DI-0094": {
+      "current": "v01",
+      "revisions": {
+        "v01": "5a3343b420863e01a0dd1771d9563750b86ad65fab3d3b3a3fe763836ead32f5"
+      }
+    },
+    "DI-0095": {
+      "current": "v01",
+      "revisions": {
+        "v01": "ae757913d409a2b4ef5059c60dca14780db67a7ae1949aa827f07fe063798b38"
+      }
+    },
+    "DI-0096": {
+      "current": "v01",
+      "revisions": {
+        "v01": "02051e5ca7365ab189475ca73cb9cc51caa4a84a53fc16cfc30788248464b283"
+      }
+    },
+    "DI-0097": {
+      "current": "v02",
+      "revisions": {
+        "v01": "061cfe01e605ab99d4627ddbbf7e90930ec0608c095876f53e6a7c1adeab26db",
+        "v02": "1367587707d6081e4de291d00858f51577c1cf63af307529df8fa417f466d401"
+      }
+    },
+    "DI-0098": {
+      "current": "v01",
+      "revisions": {
+        "v01": "0009b1fa8af5d2afbcdfb5af9fe112a05c3ba538bdfd8137d352aadbb6605cd9"
+      }
+    },
+    "DI-0099": {
+      "current": "v01",
+      "revisions": {
+        "v01": "b5855b5ebff6a616314b692522aa856f509058962aee5225b0c6124dd1fc2792"
       }
     },
     "DI-0100": {

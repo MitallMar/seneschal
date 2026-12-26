@@ -51,6 +51,19 @@ class Isolated(unittest.TestCase):
         return reg.admit(self.catalog,self.art,d or build_draft(),commit)
     def read(self):
         return reg.read_catalog(self.catalog)
+    def test_sculta_source_slot(self):
+        src=self.art/"A/hammer.sculta"
+        src.write_text('units("m")\nHead = box(.1,.05,.04)\n',encoding="utf-8")
+        d=build_draft()
+        d['version']['files'].append(dict(slot="sculta",role="source",path="A/hammer.sculta",label="Исходник Sculta"))
+        c,v=self.post(d)
+        saved=reg.slot(reg.resolve(self.read(),c["id"]+"@v1")[1],"sculta")
+        self.assertEqual(saved["sha256"],hashlib.sha256(src.read_bytes()).hexdigest())
+        self.assertIn("hammer.sculta",reg.terms(c,v))
+        with self.assertRaises(ValueError):
+            reg.rel("A/hammer.sculta.exe")
+        src.write_text("changed",encoding="utf-8")
+        self.assertFalse(reg.check_files(self.art,[(c,v)])["ok"])
     def test_preview_has_no_entry(self):
         c,v=self.post(commit=False)
         self.assertEqual(self.read(),{})

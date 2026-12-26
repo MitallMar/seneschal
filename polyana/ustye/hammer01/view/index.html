@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Доля искателя · Одноручные молоты</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="hammer-viewer.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
+  <symbol id="crest" viewBox="0 0 52 60"><path d="M2 13 13 2h26l11 11v17Q50 46 26 58 2 46 2 30Z" stroke-width="1.8"/><path d="M6 15 15 6h22l9 9v15q0 12-20 23Q6 42 6 30Z" opacity=".55"/><path d="M12 37 26 15 29 15 16 38ZM22 42 37 18 40 18 26 42Z" fill="currentColor"/></symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 4 7 2H17L19 4V22L12 17 5 22Z"/></symbol>
+  <symbol id="panes" viewBox="0 0 24 24"><rect x="2.5" y="4" width="7.5" height="16" rx="1"/><rect x="14" y="4" width="7.5" height="16" rx="1"/></symbol>
+  <symbol id="shutter" viewBox="0 0 24 24"><path d="M12 1V23M9 5H2V19H9M15 5H22V19H15M8 10L6 12 8 14M16 10L18 12 16 14"/></symbol>
+  <symbol id="arrows" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12H19M12 5V19"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12H19"/></symbol>
+  <symbol id="glass" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16L22 22M7 10.5H14M10.5 7V14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol>
+  <symbol id="resetMark" viewBox="0 0 24 24"><path d="M4.6 8a8.6 8.6 0 1 1-1 7M4 3V9H10"/></symbol>
+  <symbol id="mesh" viewBox="0 0 24 24"><path d="M12 2 22 8 22 16 12 22 2 16V8ZM12 22V12L22 8M12 12 2 8M2 16L12 12 12 2M12 12L22 16"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1V4M12 20V23M1 12H4M20 12H23M4 4L6.5 6.5M17.5 17.5L20 20M4 20L6.5 17.5M17.5 6.5L20 4"/></symbol>
+  <symbol id="path" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 9 15M20 15v5H4V4h5"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M14 5C3 4-2 12 6 16M10 19C21 20 26 12 18 8M11 16 8 19 11 22M13 2 16 5 13 8"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12 12 12 13 12 14M12 17v.15"/></symbol>
+  <symbol id="hammer" viewBox="0 0 24 24"><path d="M2 8V5L5 2H17L22 4V10L17 11H5ZM10 11V22H14V11M7 2V11M17 3V10"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M9 5L16 12 9 19"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg><use href="#crest"/></svg><div>Доля искателя<small>Мастерские у спуска</small></div></div>
+  <nav aria-label="Режим просмотра">
+    <button id="solo" aria-pressed="true">Молоты</button>
+    <button id="held" aria-pressed="false">В руке</button>
+    <a href="field.html" id="field">На ярусе <svg><use href="#path"/></svg></a>
+  </nav>
+  <div class="memory">
+    <button id="remember" title="Запомнить образец и исполнение · M"><svg><use href="#bookmark"/></svg>Запомнить<kbd>M</kbd></button>
+    <button id="compare" title="Сравнить с сохранённым образцом · Tab" aria-pressed="false"><svg><use href="#panes"/></svg>Сравнить<kbd>Tab</kbd></button>
+  </div>
+</header>
+<main>
+  <aside class="shelf" aria-label="Выбор молота">
+    <div class="shelf-head"><h2>Оружейная</h2><span id="counter"></span></div>
+    <div id="rack"></div>
+    <div class="shelf-tail"><svg><use href="#hammer"/></svg>Одноручные молоты</div>
+  </aside>
+  <section class="work" aria-label="Трёхмерная модель">
+    <div id="stages" class="seg" role="group" aria-label="Этап изготовления">
+      <button data-stage="raw">Sculta</button>
+      <button data-stage="near">Blender</button>
+      <button data-stage="far">Поход</button>
+    </div>
+    <div class="comparison" id="comparison" hidden>
+      <div class="tag sample"><b>А</b><div><strong id="nameA"></strong><small id="factsA"></small></div></div>
+      <div class="seg">
+        <button id="side" title="Рядом" aria-label="Рядом"><svg><use href="#panes"/></svg></button>
+        <button id="wipe" title="Наложить с разделителем" aria-label="Наложить с разделителем"><svg><use href="#shutter"/></svg></button>
+        <button id="swap" title="Поменять образцы местами" aria-label="Поменять образцы местами"><svg><use href="#arrows"/></svg></button>
+      </div>
+      <div class="tag current"><b>Б</b><div><strong id="nameB"></strong><small id="factsB"></small></div></div>
+    </div>
+    <div id="view" aria-busy="true">
+      <canvas id="canvas" tabindex="0" aria-label="Вращайте мышью. Колесо меняет масштаб."></canvas>
+      <div id="cut" hidden><span></span></div>
+      <div id="busy" role="status">Открываем мастерскую…</div>
+      <div id="partLabel" hidden></div>
+      <div class="tools">
+        <button id="expandScene" title="Без панелей · H" aria-label="Без панелей"><svg><use href="#expand"/></svg></button>
+        <button id="light" title="Свет фонаря · L" aria-label="Свет фонаря"><svg><use href="#sun"/></svg></button>
+        <button id="wire" title="Показать сетку оружия · W" aria-label="Сетка"><svg><use href="#mesh"/></svg></button>
+      </div>
+      <div class="zoom">
+        <button id="closer" aria-label="Увеличить" title="Увеличить"><svg><use href="#plus"/></svg></button>
+        <button id="farther" aria-label="Уменьшить" title="Уменьшить"><svg><use href="#minus"/></svg></button>
+        <button id="reset" aria-label="Вернуть ракурс" title="Вернуть начальный ракурс · R"><svg><use href="#resetMark"/></svg></button>
+      </div>
+      <div id="scale"><span></span></div>
+      <div class="compact-title" id="compact"></div>
+      <div class="flash" id="flash" role="status" hidden></div>
+    </div>
+    <div id="presets" role="group" aria-label="Ракурс" class="seg">
+      <button data-preset="hero">Общий</button>
+      <button data-preset="front">Профиль</button>
+      <button data-preset="head">Головка</button>
+      <button data-preset="grip">Хват</button>
+      <button data-preset="end">Торец</button>
+    </div>
+  </section>
+  <aside class="detail">
+    <section class="identity">
+      <div id="kind" class="overline"></div>
+      <h1 id="title"></h1>
+      <a class="code" id="identifier" target="_blank" rel="noopener noreferrer"><span></span><svg><use href="#path"/></svg></a>
+      <p id="note"></p>
+    </section>
+    <section class="finish" id="finish">
+      <h2>Исполнение</h2>
+      <div id="samples">
+        <button data-finish="steel"><img alt="" draggable="false"><span>Железо</span></button>
+        <button data-finish="special"><img alt="" draggable="false"><span>Особое</span></button>
+      </div>
+      <button id="photo"><svg><use href="#glass"/></svg>Иконка предмета</button>
+    </section>
+    <section id="parts" hidden>
+      <div class="range-title"><h2>Разборка</h2><output id="rate" for="spread">0%</output></div>
+      <input id="spread" aria-label="Разнести детали" type="range" min="0" max="100" step="1" value="0">
+      <button id="explode">Разнести детали</button>
+      <label id="pieceTitle" for="piece">Детали</label><select id="piece"></select>
+      <small id="pieceInfo">Можно выбрать на модели</small>
+    </section>
+    <section class="measure">
+      <div><span>Длина</span><strong id="length"></strong></div>
+      <div><span>Треугольники</span><strong id="triangles"></strong></div>
+    </section>
+    <section class="saved">
+      <div class="overline"><svg><use href="#bookmark"/></svg>Для сравнения</div>
+      <button id="openSample"><img alt="" draggable="false"><div><strong id="sampleName"></strong><small id="sampleFacts"></small></div><svg><use href="#chevron"/></svg></button>
+    </section>
+  </aside>
+</main>
+<footer><span><svg><use href="#rotate"/></svg>Левая кнопка — поворот</span><span>Правая — сдвиг</span><span>Колесо — масштаб</span><button id="showHelp"><svg><use href="#help"/></svg>Управление</button></footer>
+<dialog id="modal">
+  <div class="dialogHead"><strong id="modalTitle"></strong><button id="closeDialog" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+  <img id="image" alt="Иконка предмета" hidden>
+  <div id="guide" hidden>
+    <p>Запомните первый образец, выберите второй и нажмите «Сравнить». Ракурс и масштаб останутся общими. В режиме наложения двигайте золотую границу.</p>
+    <dl>
+      <dt>Вращение</dt><dd>Левая кнопка мыши</dd>
+      <dt>Сдвиг</dt><dd>Правая кнопка или Shift</dd>
+      <dt>Масштаб</dt><dd>Колесо или два пальца</dd>
+      <dt>Ракурсы</dt><dd>1 – 5</dd>
+      <dt>Сменить молот</dt><dd>← &nbsp; →</dd>
+      <dt>Запомнить</dt><dd>M</dd>
+      <dt>Сравнить</dt><dd>Tab</dd>
+      <dt>Вид сравнения</dt><dd>V</dd>
+      <dt>Деталь Sculta</dt><dd>Щелчок по детали</dd>
+      <dt>Показать образец А</dt><dd>Удерживать пробел</dd>
+      <dt>Вернуть ракурс</dt><dd>R</dd>
+      <dt>Без панелей</dt><dd>H</dd>
+      <dt>Сетка / фонарь</dt><dd>W / L</dd>
+    </dl>
+  </div>
+</dialog>
+<script src="hammer-viewer.js"></script>
+</body>
+</html>

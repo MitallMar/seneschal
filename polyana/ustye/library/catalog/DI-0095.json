@@ -1,0 +1,274 @@
+{
+  "id": "DI-0095",
+  "title": "Одноручный молот «Бочонок»",
+  "kind": "gear",
+  "family": "Молоты Устья",
+  "aliases": [
+    "E31-barrel"
+  ],
+  "tags": [
+    "E31",
+    "снаряжение",
+    "одноручное оружие",
+    "молот",
+    "Sculta",
+    "ярус I"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Hammer01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Стянутый обручами двойной молот с круглыми бойками. Два материала, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · сталь",
+          "path": "Hammer01/items/barrel/steel.glb",
+          "bytes": 3550512,
+          "sha256": "fbd60b34626ca745fc8795b892cdcf1f1fbb4406fc81f8291026a0a23c8f13c7",
+          "model": {
+            "triangles": 4480,
+            "vertices": 4860,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · сталь",
+          "path": "Hammer01/items/barrel/steel_lod.glb",
+          "bytes": 1025940,
+          "sha256": "45810216165c54b14c237d69d84bd592c7fe68bbec66dcbe69ae6b56d11f865a",
+          "model": {
+            "triangles": 988,
+            "vertices": 1396,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Особая отделка",
+          "path": "Hammer01/items/barrel/special.glb",
+          "bytes": 3539372,
+          "sha256": "35c6c60152aa92decf0857a1b59d115101895472843a5170834d976e2c5de62d",
+          "model": {
+            "triangles": 4480,
+            "vertices": 4860,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · особая отделка",
+          "path": "Hammer01/items/barrel/special_lod.glb",
+          "bytes": 1026500,
+          "sha256": "acd90c09a54fa0969bc13a9f7ad2edaa9b46881d290d55dd4380c1916c00570a",
+          "model": {
+            "triangles": 988,
+            "vertices": 1396,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Hammer01/items/barrel/raw.sculta",
+          "bytes": 52313,
+          "sha256": "7ffe4c962998461b7f8ae970facd186b133bf4bd1a22df8180c0c0c3e55e378d"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Hammer01/items/barrel/raw_lod.sculta",
+          "bytes": 13035,
+          "sha256": "e1d1cce699747735ced3dcefef7611ab7f437abaa23d15bf3a92da5dcdc35050"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Hammer01/items/barrel/raw.glb",
+          "bytes": 235204,
+          "sha256": "5567ea35cdb9df3d8eb4cd4b9ca2d3a602ccfa09b70c55527d3b35c4bbaee652",
+          "model": {
+            "triangles": 4480,
+            "vertices": 8388,
+            "meshes": 47,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Hammer01/items/barrel/raw_lod.glb",
+          "bytes": 81320,
+          "sha256": "ad9124497143cabc358c5732f83639d0e4e27283637654d5382d8584ab9e1cd2",
+          "model": {
+            "triangles": 988,
+            "vertices": 1764,
+            "meshes": 26,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Hammer01/items/barrel/recipe.json",
+          "bytes": 941,
+          "sha256": "e3ca998a0b4174276e5ffde4d0792b6d386bbdd05af97a33699ee28d054a1630"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Hammer01/items/barrel/edit.blend",
+          "bytes": 8753331,
+          "sha256": "9fdd6b1835da40ded71e067a6d5c5a66e553d5a285370b2e4dca408c56e556f0"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · сталь",
+          "path": "Hammer01/items/barrel/steel.png",
+          "bytes": 348940,
+          "sha256": "6cc1f6dd1286ed493d9fdcb9713a88b69a269473716287167f4ab4909b3c9254"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · особая отделка",
+          "path": "Hammer01/items/barrel/special.png",
+          "bytes": 349405,
+          "sha256": "e9d837eb6e04662cf107d90f1dc317efd42241b7bd5d2851e3f36e7c92c5a0f0"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Hammer01/frames/barrel_special_near_3_front.png",
+          "bytes": 1101391,
+          "sha256": "46b43151c8685798b4ee64a4a89ea72ebc0971e26eef38600d2055ab675f346d"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Hammer01/frames/barrel_steel_far_16_front.png",
+          "bytes": 303853,
+          "sha256": "adaca39a128efc5982a6c6801e9c0fabae57d13500e3e6db575a8abab5ee37b8"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Hammer01/source/forge01.zip",
+          "bytes": 40351,
+          "sha256": "a27bea5f1b7e2ae11a23ff559849556275858e3c6589c942e072e0f19b98be3b"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Hammer01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Hammer01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hammer01/REVIEW.md",
+          "bytes": 6426,
+          "sha256": "0102b8e6f7352ccd4c21642229a810fdac1defcd4e45bd004896ca9019aafd08"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Hammer01/items/barrel/checks.json",
+          "bytes": 3046,
+          "sha256": "29e58dc614cf43261ce6893a9cbf47f9601733ba0178073c20e66ff26105f29d"
+        }
+      ],
+      "fingerprint": "ae757913d409a2b4ef5059c60dca14780db67a7ae1949aa827f07fe063798b38"
+    }
+  ]
+}
