@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Старый двор · Сжатие текстур</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3ddcf;background:#121b1b;font:15px/1.49 system-ui,sans-serif}
+main{width:min(1660px,96%);margin:auto;padding:20px 0}
+h1,h2,h3{font:normal clamp(27px,2.4vw,39px)/1.17 Georgia,serif;margin:5px 0}
+h2{font-size:clamp(22px,1.9vw,31px)}h3{font-size:21px}
+header,nav,footer,.row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+header,footer,.spread{justify-content:space-between}
+header{margin-bottom:20px}
+small,.key{font-size:11px;letter-spacing:.14em;color:#d9b677}
+p{font-size:15px;line-height:1.55;color:#c3c6bc;margin:11px 0}
+a{color:#e4c799;text-underline-offset:3px}
+button{color:#d8d6ca;font:inherit;font-size:15px;background:#1f2a2a;border:1px solid #485451;cursor:pointer;border-radius:4px;padding:9px 12px}
+button[aria-pressed=true]{color:#1b201d;background:#d6b987;border-color:#d6b987}
+button:hover{border-color:#d6b987}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f6d395;outline-offset:3px}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(282px,24vw,368px);gap:clamp(16px,2vw,34px);align-items:start}
+figure{margin:0}
+#frame{cursor:ew-resize;position:relative;overflow:hidden;border-radius:5px;user-select:none;touch-action:pan-y;background:#23312f;isolation:isolate;aspect-ratio:16/9}
+.pair{position:absolute;inset:0;overflow:hidden}
+#frame img{display:block;position:absolute;pointer-events:none;max-width:none;transform-origin:top left}
+#right{clip-path:inset(0 0 0 var(--at))}
+#frame.diff .pair{isolation:isolate;filter:brightness(8)}
+#frame.diff #right{clip-path:none;mix-blend-mode:difference}
+#frame.diff #bar,#frame.diff .edge{display:none}
+#frame.diff:after{content:"Разница ×8";position:absolute;top:10px;left:12px;padding:3px 8px;border-radius:2px;background:#0d1616cc;color:#ebd3a9;font-size:13px}
+#bar{position:absolute;top:0;bottom:0;left:var(--at);width:2px;background:#eedeb9;box-shadow:0 0 7px #17131099;pointer-events:none}
+#bar:after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:pre;width:39px;height:39px;line-height:35px;font:24px/35px Georgia;text-align:center;border-radius:50%;box-shadow:0 0 0 2px #dec8a1;background:#182221f0}
+.edge{position:absolute;top:13px;font-size:13px;background:#122020df;border-radius:3px;padding:5px 10px}
+#oa{left:12px}#ob{right:12px}
+#rail{margin:12px 0}
+#rail input{flex:1;min-width:50px;accent-color:#e3c18c;cursor:ew-resize}
+aside .row{margin:10px 0 14px}
+aside .key{display:block;border-top:1px solid #42504c;padding-top:13px}
+aside button,#tools button{font-size:14px;padding:7px 10px}
+figcaption,footer,aside a{font-size:14px}
+footer{padding:16px 0;border-top:1px solid #41504f;gap:14px}
+#hint,.quiet{font-size:13px;color:#acb7b0}
+[hidden]{display:none!important}
+#metrics{margin-top:24px;border-top:1px solid #49504e;padding:21px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;font-size:15px;font-weight:400;padding:9px;border-bottom:1px solid #394441}
+th:first-child,td:first-child{text-align:left;padding-left:0}th{color:#bec6bf;font-size:13px}
+th:last-child,td:last-child{padding-right:0}
+tr.focus td{color:#e5c27b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:12px}
+#tiny{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+#tiny>div{min-width:0}
+.lens{width:100%;aspect-ratio:1.63;background-repeat:no-repeat;image-rendering:pixelated;background-color:#202927}
+#tiny b{display:block;font-weight:500;letter-spacing:.03em;padding:8px 0;color:#e6d5b9;font-size:14px}
+#fine{margin:20px 0;padding-top:20px;border-top:1px solid #3b4845}
+.note{color:#e1c08d}
+#where{font-size:14px;color:#c7c7b9}
+@media(max-width:980px){section,.two{display:block}main{width:94%}aside{margin-top:20px}button{padding:9px;font-size:14px}.two>div{margin-bottom:15px}}
+@media(max-width:540px){#rail button{font-size:13px;padding:8px}#tiny{grid-template-columns:1fr}.lens{max-height:210px}th,td{font-size:12px;padding:7px 3px}.edge{font-size:11px}nav{width:100%}}
+</style>
+<main>
+<header><div><small>ДОЛЯ ИСКАТЕЛЯ　/　GODOT 4.8　/　1920 × 1080</small><h1>Старый двор · 40 зданий</h1></div>
+<nav id="modes" aria-label="Правая сторона"><button data-mode="bc">Стандарт · BC1 / BC5</button><button data-mode="hq">Высокое · BC7</button></nav>
+</header>
+<section>
+<figure>
+<div id="frame" style="--at:50%">
+ <div class="pair"><img id="left" alt="Без сжатия"><img id="right" alt="Со сжатием"></div>
+ <div id="bar"></div><span class="edge" id="oa">Без сжатия</span><span class="edge" id="ob">Стандарт</span>
+</div>
+<div class="row" id="rail"><button id="allraw">Исходник</button><input id="range" type="range" min="0" max="100" value="50" aria-label="Доля исходного кадра"><button id="half">50 / 50</button><button id="allbc">Сжатие</button></div>
+<div id="tools" class="row spread"><div class="row" id="zoom"><button data-z="0">Вписать</button><button data-z="1">1:1</button><button data-z="2">2×</button><button data-z="4">4×</button></div><button id="diff" aria-pressed="false">Разница ×8</button></div>
+<figcaption><p class="quiet">Тяните разделитель. Двойной щелчок увеличит выбранное место. При увеличении перемещайте кадр с Shift. Пробел меняет сторону.</p></figcaption>
+</figure>
+<aside>
+<h2 id="title"></h2><p id="desc"></p>
+<div class="key">КАМЕРЫ ЗАМЕРА</div><div class="row" id="points"></div>
+<div class="key">ПРОВЕРКА ВБЛИЗИ</div><div class="row" id="close"></div>
+<div class="key">ОТКЛОНЕНИЕ ОТ ИСХОДНИКА</div><p id="error" aria-live="polite"></p>
+<p id="hint">Средняя абсолютная разница в уровнях RGB по всему кадру. Диапазон канала от 0 до 255. В режиме «Разница ×8» чёрный означает совпадение.</p>
+<div class="row"><a id="rawlink" target="_blank">Исходный PNG</a> · <a id="bclink" target="_blank">Сжатый PNG</a></div>
+</aside>
+</section>
+<div id="fine">
+<div class="row spread"><h2>Одна деталь в трёх режимах</h2><span id="where"></span></div>
+<div id="tiny"><div><b>Без сжатия</b><div class="lens"></div></div><div><b>Стандарт · BC1 / BC5</b><div class="lens"></div></div><div><b>Высокое · BC7</b><div class="lens"></div></div></div>
+<p class="quiet">Фрагменты из одних координат с увеличением вдвое. Щёлкните в основном кадре, чтобы выбрать другое место.</p>
+</div>
+<div id="metrics"><h2>Замеры на RTX 5070 Ti</h2>
+<p id="benchinfo"></p>
+<div class="two">
+<div><h3>Видеопамять, МиБ</h3>
+<table><thead><tr><th>Режим</th><th>Текстуры¹</th><th>Godot²</th><th>Windows³</th></tr></thead><tbody id="mem"></tbody></table>
+<p class="quiet">¹ Все текстуры по счётчику движка, включая буферы кадра. ² Общий расход по данным Godot. ³ Выделенная видеопамять процесса по счётчику Windows. Эти значения не складываются.</p></div>
+<div><h3>Частота кадров, FPS</h3>
+<table><thead><tr><th>Режим</th><th>40 домов</th><th>32 м</th><th>16 м</th></tr></thead><tbody id="frames"></tbody></table>
+<p class="quiet">Медиана 12 замеров на один режим с частым чередованием. Метры обозначают вертикальный охват камеры. Прогрев и съёмка PNG вынесены за границы замеров.</p></div>
+</div>
+<p class="note" id="note"></p>
+<details><summary>Посмотреть разброс FPS в отдельных запусках</summary>
+<p>Шесть отдельных запусков на режим, по 1 200 кадров на маршрут после прогрева. Значения представлены медианой и диапазоном. В основном сравнении выше используется дополнительная проверка в одном процессе. В ней менялся только набор текстур, все три варианта оставались в памяти.</p>
+<div style="overflow:auto"><table><thead><tr><th>Режим</th><th>Все здания</th><th>32 м</th><th>16 м</th></tr></thead><tbody id="separate"></tbody></table></div>
+</details>
+<p class="quiet">20 постоялых дворов, 16 кузниц и 4 весовые. Девять статичных искателей, направленные тени, SSAO и MSAA 4×. В кадре используются повторяющиеся дома с общей 41 картой. Нет симуляции города и перемещения жителей. Просмотр квартала ограничен 60 FPS, замеры выполнены без ограничения.</p>
+</div>
+<footer><span>Снимки Godot · 9 ракурсов · 27 исходных PNG</span><div class="row"><a href="views/">Все кадры</a> · <a href="tables/runs.csv">18 запусков</a> · <a href="tables/pairs.csv">Чередование</a> · <a href="tables/results.json">Данные</a></div></footer>
+</main>
+<script src="tables/results.js"></script>
+<script>
+const data=[
+['town','Весь квартал','Все 40 зданий в одном кадре. Сравните дальние скаты и светлые кромки между рядами.',1069,477],
+['street','Улица · 32 м','На среднем плане посмотрите на слуховое окно под черепицей и доски галереи.',801,254],
+['small','Улица · 16 м','На ближнем игровом плане видны фронтоны, лестница и тень от галереи.',667,321],
+['timber','Галерея','Узкие перила и тёмные волокна хорошо показывают, какие мелкие переходы сохраняются.',975,590],
+['forge','Кузница','Посмотрите на ржавый кожух малой печи слева. Он показывает разницу между режимами лучше общего плана.',440,484],
+['arch','Арки весовой','Сравните кромки арок, пятна выветривания и швы между камнями.',868,493],
+['roof','Черепица','Посмотрите на сколы по нижним граням черепицы и переходы цвета на скате.',1005,375],
+['grain','Древесина','Предельно близкий ракурс. На потёртых досках легче увидеть квадратные пятна цвета.',889,418],
+['metal','Весы','Крупный план чаш и следов окисления. Сравните металлические блики с фоном и полутенями.',932,535]
+];
+const names={raw:'Без сжатия',bc:'Стандарт',hq:'Высокое'},profiles=Object.keys(names),q=id=>document.getElementById(id);
+let angle=4,mode='bc',zoom=0,x=440,y=484,cx=960,cy=540,width=0,height=0,ox=0,oy=0,scale=1,hold=null;
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+const path=k=>'views/'+k+'/'+data[angle][0]+'.png';
+const fmt=(n,d=1)=>n.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+function lenses(){
+ document.querySelectorAll('.lens').forEach((el,i)=>{
+ const w=el.clientWidth,h=el.clientHeight;
+ const l=clamp(Math.round(x-w/4),0,1920-w/2),t=clamp(Math.round(y-h/4),0,1080-h/2);
+ el.style.backgroundImage='url("'+path(profiles[i])+'")';el.style.backgroundSize='3840px 2160px';el.style.backgroundPosition=(-l*2)+'px '+(-t*2)+'px';
+ });
+ q('where').textContent=data[angle][1]+' · '+Math.round(x)+', '+Math.round(y)
+}
+function position(){
+ let frame=q('frame');width=frame.clientWidth;height=frame.clientHeight;
+ scale=zoom?Math.max(zoom,width/1920):width/1920;
+ ox=clamp(Math.round(width/2-cx*scale),Math.min(0,width-1920*scale),0);
+ oy=clamp(Math.round(height/2-cy*scale),Math.min(0,height-1080*scale),0);
+ for(let img of [q('left'),q('right')]){
+ img.style.left=ox+'px';img.style.top=oy+'px';img.style.width=1920*scale+'px';img.style.height=1080*scale+'px';img.style.imageRendering=scale>1?'pixelated':'auto'
+ }
+ for(let b of q('zoom').children)b.setAttribute('aria-pressed',String(+b.dataset.z===zoom));
+ lenses()
+}
+function difference(show){q('frame').classList.toggle('diff',show);q('diff').setAttribute('aria-pressed',String(show))}
+function split(v){
+ q('range').value=v;v=+q('range').value;q('frame').style.setProperty('--at',v+'%');
+ q('oa').hidden=v<20;q('ob').hidden=v>80;q('bar').hidden=v===0||v===100;
+ difference(false)
+}
+function show(i,reset=true){
+ angle=i;let [key,title,desc,X,Y]=data[i];
+ if(reset){zoom=0;x=X;y=Y;cx=960;cy=540;split(50)}
+ q('title').textContent=title;q('desc').textContent=desc;q('ob').textContent=names[mode];
+ q('left').src=q('rawlink').href=path('raw');q('right').src=q('bclink').href=path(mode);
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===angle)));
+ for(let b of q('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+ q('error').textContent='Стандарт   '+fmt(Stats.images[key].bc.mae,2)+'  ·  Высокое   '+fmt(Stats.images[key].hq.mae,2);
+ document.querySelectorAll('[data-r]').forEach(tr=>tr.classList.toggle('focus',tr.dataset.r===mode));
+ position()
+}
+data.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[1];b.dataset.k=i;b.onclick=()=>show(i);q(i<3?'points':'close').appendChild(b)});
+for(let b of q('modes').children)b.onclick=()=>{mode=b.dataset.mode;show(angle,false)};
+for(let b of q('zoom').children)b.onclick=()=>{zoom=+b.dataset.z;cx=x;cy=y;position()};
+q('range').oninput=e=>split(e.target.value);
+q('diff').onclick=()=>difference(!q('frame').classList.contains('diff'));
+q('allraw').onclick=()=>split(100);q('half').onclick=()=>split(50);q('allbc').onclick=()=>split(0);
+const pt=e=>{let b=q('frame').getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+q('frame').onpointerdown=e=>{
+ const [a,b]=pt(e);hold=[a,b,cx,cy,e.shiftKey&&zoom];q('frame').setPointerCapture(e.pointerId)
+};
+q('frame').onpointermove=e=>{if(!hold)return;const [a,b]=pt(e);if(hold[4]){cx=clamp(hold[2]-(a-hold[0])/scale,0,1920);cy=clamp(hold[3]-(b-hold[1])/scale,0,1080);position()}else if(Math.abs(a-hold[0])>2)split(100*a/width)};
+q('frame').onpointerup=e=>{if(!hold)return;const [a,b]=pt(e);if(!hold[4]&&Math.hypot(a-hold[0],b-hold[1])<5){x=clamp((a-ox)/scale,0,1919);y=clamp((b-oy)/scale,0,1079);lenses()}hold=null};
+q('frame').onpointercancel=()=>hold=null;
+q('frame').ondblclick=()=>{cx=x;cy=y;zoom=zoom?0:2;position()};
+window.onkeydown=e=>{if(e.target.type==='range')return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)split(+q('range').value===100?0:100)}if(e.key==='ArrowRight')show((angle+1)%data.length);if(e.key==='ArrowLeft')show((angle+data.length-1)%data.length)};
+function row(id,k,ns,d){const tr=document.createElement('tr');tr.dataset.r=k;for(let v of [names[k],...ns.map(n=>fmt(n,d))]){let td=document.createElement('td');td.textContent=v;tr.appendChild(td)}q(id).appendChild(tr)}
+for(let k of profiles){
+ let r=Stats.profiles[k];row('mem',k,[r.texture,r.godot,r.windows],1);row('frames',k,['town','32m','16m'].map(t=>Stats.paired[t][k].fps),0)
+ const tr=document.createElement('tr');for(let v of [names[k],...r.routes.map(t=>fmt(t.fps,0)+' ('+fmt(t.min_fps,0)+'–'+fmt(t.max_fps,0)+')')]){let td=document.createElement('td');td.textContent=v;tr.appendChild(td)}q('separate').appendChild(tr)
+}
+q('benchinfo').textContent='Godot 4.8 · Vulkan Forward+ · 1920 × 1080 · VSync выключена. Память измерена в 18 отдельных запусках, FPS уточнены в 12 циклах чередования.';
+q('note').textContent='На всех маршрутах медиана парной разницы FPS по модулю меньше 0,7%. Стабильного ускорения не обнаружено. '+Stats.note;
+new ResizeObserver(position).observe(q('frame'));show(4)
+</script></html>

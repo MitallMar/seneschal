@@ -1,0 +1,352 @@
+{
+  "profiles": {
+    "raw": {
+      "texture": 637.3467,
+      "godot": 707.4157,
+      "windows": 926.5078,
+      "formats": {
+        "FORMAT_RGB8": 41
+      },
+      "rd_formats": [
+        "36"
+      ],
+      "windows_range": [
+        926.5078,
+        926.5078
+      ],
+      "routes": [
+        {
+          "fps": 380.8186,
+          "gpu_ms": 1.1464,
+          "cpu_ms": 0.8106,
+          "ms": 2.6455,
+          "p99_ms": 3.2481,
+          "draws": 350.7917,
+          "triangles_visible": 1887123.0,
+          "min_fps": 331.6903,
+          "max_fps": 423.0351
+        },
+        {
+          "fps": 505.5888,
+          "gpu_ms": 0.8399,
+          "cpu_ms": 0.4649,
+          "ms": 1.9783,
+          "p99_ms": 2.6431,
+          "draws": 214.4625,
+          "triangles_visible": 462594.2925,
+          "min_fps": 444.9111,
+          "max_fps": 578.0029
+        },
+        {
+          "fps": 603.6535,
+          "gpu_ms": 0.7038,
+          "cpu_ms": 0.3121,
+          "ms": 1.6566,
+          "p99_ms": 2.1936,
+          "draws": 122.8442,
+          "triangles_visible": 180863.7208,
+          "min_fps": 533.3269,
+          "max_fps": 694.1693
+        }
+      ]
+    },
+    "bc": {
+      "texture": 306.3018,
+      "godot": 376.3707,
+      "windows": 670.4336,
+      "formats": {
+        "FORMAT_DXT1": 27,
+        "FORMAT_RGTC_RG": 14
+      },
+      "rd_formats": [
+        "130",
+        "140"
+      ],
+      "windows_range": [
+        670.4336,
+        670.4336
+      ],
+      "routes": [
+        {
+          "fps": 388.3257,
+          "gpu_ms": 1.0733,
+          "cpu_ms": 0.8074,
+          "ms": 2.5753,
+          "p99_ms": 3.3681,
+          "draws": 350.7917,
+          "triangles_visible": 1887123.0,
+          "min_fps": 349.7558,
+          "max_fps": 407.9668
+        },
+        {
+          "fps": 522.2118,
+          "gpu_ms": 0.8041,
+          "cpu_ms": 0.4618,
+          "ms": 1.9169,
+          "p99_ms": 2.549,
+          "draws": 214.4625,
+          "triangles_visible": 462594.2925,
+          "min_fps": 485.0043,
+          "max_fps": 568.688
+        },
+        {
+          "fps": 646.6342,
+          "gpu_ms": 0.6772,
+          "cpu_ms": 0.2985,
+          "ms": 1.549,
+          "p99_ms": 2.1226,
+          "draws": 122.8442,
+          "triangles_visible": 180863.7208,
+          "min_fps": 594.5427,
+          "max_fps": 679.6041
+        }
+      ]
+    },
+    "hq": {
+      "texture": 340.0454,
+      "godot": 410.1144,
+      "windows": 670.5078,
+      "formats": {
+        "FORMAT_BPTC_RGBA": 41
+      },
+      "rd_formats": [
+        "144"
+      ],
+      "windows_range": [
+        670.5078,
+        670.5078
+      ],
+      "routes": [
+        {
+          "fps": 400.7598,
+          "gpu_ms": 1.0731,
+          "cpu_ms": 0.7882,
+          "ms": 2.4957,
+          "p99_ms": 3.1682,
+          "draws": 350.7917,
+          "triangles_visible": 1887123.0,
+          "min_fps": 349.7188,
+          "max_fps": 424.0307
+        },
+        {
+          "fps": 554.7794,
+          "gpu_ms": 0.7877,
+          "cpu_ms": 0.4327,
+          "ms": 1.8026,
+          "p99_ms": 2.298,
+          "draws": 214.4625,
+          "triangles_visible": 462594.2925,
+          "min_fps": 449.2489,
+          "max_fps": 564.0595
+        },
+        {
+          "fps": 613.4831,
+          "gpu_ms": 0.6854,
+          "cpu_ms": 0.3119,
+          "ms": 1.6352,
+          "p99_ms": 2.1807,
+          "draws": 122.8442,
+          "triangles_visible": 180863.7208,
+          "min_fps": 569.4677,
+          "max_fps": 666.9164
+        }
+      ]
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "version": "4.8-stable (official)",
+  "mismatched_frames": 0,
+  "images": {
+    "town": {
+      "bc": {
+        "mae": 0.3214,
+        "p99_rgb_max": 6,
+        "percent_gt10": 0.0564,
+        "psnr": 48.1349
+      },
+      "hq": {
+        "mae": 0.077,
+        "p99_rgb_max": 2,
+        "percent_gt10": 0.0,
+        "psnr": 58.6718
+      }
+    },
+    "street": {
+      "bc": {
+        "mae": 0.6153,
+        "p99_rgb_max": 7,
+        "percent_gt10": 0.1524,
+        "psnr": 45.0525
+      },
+      "hq": {
+        "mae": 0.1607,
+        "p99_rgb_max": 2,
+        "percent_gt10": 0.0009,
+        "psnr": 55.3149
+      }
+    },
+    "small": {
+      "bc": {
+        "mae": 0.6386,
+        "p99_rgb_max": 7,
+        "percent_gt10": 0.2432,
+        "psnr": 44.6421
+      },
+      "hq": {
+        "mae": 0.1631,
+        "p99_rgb_max": 2,
+        "percent_gt10": 0.0003,
+        "psnr": 55.42
+      }
+    },
+    "timber": {
+      "bc": {
+        "mae": 1.4774,
+        "p99_rgb_max": 10,
+        "percent_gt10": 0.7057,
+        "psnr": 40.7935
+      },
+      "hq": {
+        "mae": 0.4,
+        "p99_rgb_max": 3,
+        "percent_gt10": 0.0006,
+        "psnr": 50.9755
+      }
+    },
+    "forge": {
+      "bc": {
+        "mae": 1.0461,
+        "p99_rgb_max": 14,
+        "percent_gt10": 1.7636,
+        "psnr": 40.1749
+      },
+      "hq": {
+        "mae": 0.2589,
+        "p99_rgb_max": 3,
+        "percent_gt10": 0.0082,
+        "psnr": 52.2872
+      }
+    },
+    "arch": {
+      "bc": {
+        "mae": 1.322,
+        "p99_rgb_max": 9,
+        "percent_gt10": 0.446,
+        "psnr": 41.4295
+      },
+      "hq": {
+        "mae": 0.3776,
+        "p99_rgb_max": 3,
+        "percent_gt10": 0.0035,
+        "psnr": 50.9638
+      }
+    },
+    "roof": {
+      "bc": {
+        "mae": 1.3651,
+        "p99_rgb_max": 8,
+        "percent_gt10": 0.2141,
+        "psnr": 42.036
+      },
+      "hq": {
+        "mae": 0.3845,
+        "p99_rgb_max": 2,
+        "percent_gt10": 0.0004,
+        "psnr": 51.6829
+      }
+    },
+    "grain": {
+      "bc": {
+        "mae": 1.6539,
+        "p99_rgb_max": 10,
+        "percent_gt10": 0.9491,
+        "psnr": 40.0969
+      },
+      "hq": {
+        "mae": 0.467,
+        "p99_rgb_max": 3,
+        "percent_gt10": 0.0002,
+        "psnr": 49.9569
+      }
+    },
+    "metal": {
+      "bc": {
+        "mae": 1.9574,
+        "p99_rgb_max": 11,
+        "percent_gt10": 1.2954,
+        "psnr": 38.7187
+      },
+      "hq": {
+        "mae": 0.53,
+        "p99_rgb_max": 3,
+        "percent_gt10": 0.0112,
+        "psnr": 49.0787
+      }
+    }
+  },
+  "layout": "['IFSIFFII', 'FIFIIFSI', 'IFIFFIIF', 'SIIFIFIF', 'IFFISIFI']",
+  "paired": {
+    "town": {
+      "raw": {
+        "fps": 369.2654,
+        "fps_change_pct": 0.0,
+        "wins": 0,
+        "gpu_change_pct": 0.0
+      },
+      "bc": {
+        "fps": 370.7615,
+        "fps_change_pct": -0.3033,
+        "wins": 5,
+        "gpu_change_pct": -0.0313
+      },
+      "hq": {
+        "fps": 367.4035,
+        "fps_change_pct": -0.423,
+        "wins": 5,
+        "gpu_change_pct": -0.8722
+      }
+    },
+    "32m": {
+      "raw": {
+        "fps": 497.5985,
+        "fps_change_pct": 0.0,
+        "wins": 0,
+        "gpu_change_pct": 0.0
+      },
+      "bc": {
+        "fps": 504.3451,
+        "fps_change_pct": 0.2496,
+        "wins": 6,
+        "gpu_change_pct": -2.3067
+      },
+      "hq": {
+        "fps": 497.6076,
+        "fps_change_pct": -0.1904,
+        "wins": 5,
+        "gpu_change_pct": -1.6902
+      }
+    },
+    "16m": {
+      "raw": {
+        "fps": 598.1469,
+        "fps_change_pct": 0.0,
+        "wins": 0,
+        "gpu_change_pct": 0.0
+      },
+      "bc": {
+        "fps": 607.6618,
+        "fps_change_pct": 0.6249,
+        "wins": 8,
+        "gpu_change_pct": -2.4072
+      },
+      "hq": {
+        "fps": 606.3394,
+        "fps_change_pct": 0.4707,
+        "wins": 7,
+        "gpu_change_pct": -1.4703
+      }
+    }
+  },
+  "info": "Godot 4.8 · Vulkan Forward+ · 1920 × 1080 · 6 запусков каждого режима · 1 200 кадров на маршрут · VSync выключена.",
+  "note": "На крупном плане сравните ржавый кожух малой печи. В режиме BC7 лучше сохраняются тёмные участки и переходы цвета."
+}
