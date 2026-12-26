@@ -15,7 +15,7 @@
     "одежда"
   ],
   "links": [],
-  "current": "pack_hd",
+  "current": "E21_model01",
   "versions": [
     {
       "rev": "pack_hd",
@@ -117,6 +117,178 @@
       "primary": "glb",
       "poster": "view",
       "fingerprint": "73e3dcbc510f2a5a3bdd34d2049bea9ccdce537a0e38c1e3128310d5892960af"
+    },
+    {
+      "rev": "E21_ink01",
+      "state": "concept",
+      "rights": "external",
+      "origin": "Мастерские у спуска · рисунок 01 · встроенный художник",
+      "note": "Походный ранец. Самостоятельная прозрачная иконка для инвентаря и художественный образец перед моделированием. Право выпуска отдельно.",
+      "primary": "icon",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Инвентарь · E21",
+          "path": "Gear26/icons/E21.png",
+          "bytes": 2871827,
+          "sha256": "15341edb034fcbef9bae5984b2a074a138fcafd5014b9e5c6838868b8f93970b"
+        }
+      ],
+      "fingerprint": "9f2eb412f083b6a66af6724c81dbe29243dedf64343595100da5e210fcbd9271"
+    },
+    {
+      "rev": "E21_model01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерские у спуска · 01 · E21_ink01 · локальное построение в Blender",
+      "note": "Походный ранец. Новый объём по рисунку со скаткой. Лямки по фигуре в узле Harness общей сборки. Статическая примерка на одном человеке, просмотр в Godot 4.8. Движение и право выпуска отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Вблизи",
+          "path": "Gear26/leather/E21.glb",
+          "bytes": 11825500,
+          "sha256": "acc804155aedb0c7a6f66a67dd65668f9e5ab1da7e66e5bafa25079b0858ff07",
+          "model": {
+            "triangles": 19670,
+            "vertices": 12660,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Студия · Вблизи",
+          "path": "Gear26/studio/E21.png",
+          "bytes": 580320,
+          "sha256": "af8d5e54649089d326a2966d9aeddc38ae18899bbf54e9d177d0ea35e7833dec"
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Gear26/leather/E21_lod.glb",
+          "bytes": 772880,
+          "sha256": "28e9b651e54c34fa77b337976abc5b087de6ac653abf0e8958e8698e73769671",
+          "model": {
+            "triangles": 1908,
+            "vertices": 1984,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view_lod",
+          "role": "image",
+          "label": "Студия · В походе",
+          "path": "Gear26/studio/E21_lod.png",
+          "bytes": 513639,
+          "sha256": "b8668e15a1e0c6f564715fe0d4c2d2bc040456d34d93ebd530704da406aa772a"
+        },
+        {
+          "slot": "icon64",
+          "role": "reference",
+          "label": "Ячейка · 64",
+          "path": "Gear26/icons/64/E21.png",
+          "bytes": 10831,
+          "sha256": "39f66e810ba3605224d7153dedcbe3ab365e0956be12b0be1b92bb5da0cce129"
+        },
+        {
+          "slot": "icon128",
+          "role": "reference",
+          "label": "Ячейка · 128",
+          "path": "Gear26/icons/128/E21.png",
+          "bytes": 37530,
+          "sha256": "7897616defd9916c4aa9b7c1a40b31a9bb17bae8d232dc0cb9aa33f59b1cc389"
+        },
+        {
+          "slot": "icon256",
+          "role": "reference",
+          "label": "Ячейка · 256",
+          "path": "Gear26/icons/256/E21.png",
+          "bytes": 135782,
+          "sha256": "07c0932426fea6778ffe9f90d00a6d287a1b1352f973a9cdf4272f8e7e18bf08"
+        },
+        {
+          "slot": "icon512",
+          "role": "reference",
+          "label": "Ячейка · 512",
+          "path": "Gear26/icons/512/E21.png",
+          "bytes": 505850,
+          "sha256": "6445b43a0aa3c70ac6d43b77267e27f3a49bb5e7630c728337f9b43ecb22db1e"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена",
+          "path": "Gear26/leather/leather.blend",
+          "bytes": 15619008,
+          "sha256": "ad07cab4c1cfa02650c502a96546c2b55090a30bc5e2577649c9a41b58117365"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Gear26/REVIEW.md",
+          "bytes": 5668,
+          "sha256": "9dd42aed7a79435cee0c3c1a6e1eea52ec1cc0cd1d73469dba6931cf101c6388"
+        },
+        {
+          "slot": "equipped",
+          "role": "model",
+          "label": "На искателе, общая сцена",
+          "path": "Gear26/scene/team.glb",
+          "bytes": 38018968,
+          "sha256": "71e5b2d2d037868c1a26262280543cb80311e586179210a1e6428cdaac119b9d",
+          "model": {
+            "triangles": 87644,
+            "vertices": 73943,
+            "meshes": 7,
+            "images": 23,
+            "materials": 18,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "equipped_lod",
+          "role": "model",
+          "label": "Походная фигура, общая сцена",
+          "path": "Gear26/scene/team_lod.glb",
+          "bytes": 3539444,
+          "sha256": "a86440a0a0bc47f6b6291dbd70bc271547dfe5832a7b317fba697c4fb1c5e75d",
+          "model": {
+            "triangles": 12403,
+            "vertices": 12405,
+            "meshes": 7,
+            "images": 16,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "12bb317d0ff6fa9db047db1519ce5069817e8bb584cb97ae1fbddda33ab33b2e"
     }
   ]
 }

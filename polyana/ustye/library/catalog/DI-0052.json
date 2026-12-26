@@ -19,7 +19,7 @@
     "одежда"
   ],
   "links": [],
-  "current": "jacket_direct",
+  "current": "E37_model01",
   "versions": [
     {
       "rev": "jacket_hd",
@@ -541,6 +541,216 @@
       "primary": "glb",
       "poster": "view",
       "fingerprint": "0e250f653c1292d6a403a1fb8e99c5dbf8fc02217a6d55cd6caaf67df7db5d37"
+    },
+    {
+      "rev": "E37_ink01",
+      "state": "concept",
+      "rights": "external",
+      "origin": "Мастерские у спуска · рисунок 01 · встроенный художник",
+      "note": "Лёгкая стёганая куртка. Самостоятельная прозрачная иконка для инвентаря и художественный образец перед моделированием. Право выпуска отдельно.",
+      "primary": "icon",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Инвентарь · E37",
+          "path": "Gear26/icons/E37.png",
+          "bytes": 2211080,
+          "sha256": "7ed867c02f74632f7c00d7ce59206a6ad872ce045dcd6562fc6b8c99c722edae"
+        }
+      ],
+      "fingerprint": "941169b42ab5c1e7ade9e70b268bb1c9f6cb29bbe47364283df20fba537f63cf"
+    },
+    {
+      "rev": "E37_model01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерские у спуска · 01 · E37_ink01 · локальное построение в Blender",
+      "note": "Лёгкая стёганая куртка. Новый крой с опорой на jacket_direct. Согнутые руки в примерке, опущенные для осмотра. Статическая примерка на одном человеке, просмотр в Godot 4.8. Движение и право выпуска отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Вблизи",
+          "path": "Gear26/tailor/E37.glb",
+          "bytes": 5141552,
+          "sha256": "34ead0fed5cc78d63311bf9a31ab9456cc1059713a25d239fb10e9fc945bbca0",
+          "model": {
+            "triangles": 17218,
+            "vertices": 13990,
+            "meshes": 1,
+            "images": 4,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Студия · Вблизи",
+          "path": "Gear26/studio/E37.png",
+          "bytes": 506499,
+          "sha256": "9e1343fa031e9042fd5e9d6c3ad1a2a31bce1072ca90588bffda67e1f4a5d725"
+        },
+        {
+          "slot": "display",
+          "role": "model",
+          "label": "Куртка с опущенными рукавами · Вблизи",
+          "path": "Gear26/tailor/E37_display.glb",
+          "bytes": 5141560,
+          "sha256": "ed75a53e81aaa9fb7e4a4f30e6f9386ed72dfaa52f0271fcc8adaf13c2fc15b3",
+          "model": {
+            "triangles": 17218,
+            "vertices": 13990,
+            "meshes": 1,
+            "images": 4,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Gear26/tailor/E37_lod.glb",
+          "bytes": 161068,
+          "sha256": "805776f75a3f6359780ed968fbc3802a642e04e860dc9ae7603673309d7496d1",
+          "model": {
+            "triangles": 1434,
+            "vertices": 1144,
+            "meshes": 1,
+            "images": 1,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view_lod",
+          "role": "image",
+          "label": "Студия · В походе",
+          "path": "Gear26/studio/E37_lod.png",
+          "bytes": 463042,
+          "sha256": "8a43b65a0ccfd1bdf55b5c1a73abbfce5b829a46ce6262fc7231a318c3b540d9"
+        },
+        {
+          "slot": "display_lod",
+          "role": "model",
+          "label": "Куртка с опущенными рукавами · В походе",
+          "path": "Gear26/tailor/E37_display_lod.glb",
+          "bytes": 161072,
+          "sha256": "e9c50bf4868bfaff57b23031324441059aff9ed3b983a4ab47be11681ede5b81",
+          "model": {
+            "triangles": 1434,
+            "vertices": 1144,
+            "meshes": 1,
+            "images": 1,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "icon64",
+          "role": "reference",
+          "label": "Ячейка · 64",
+          "path": "Gear26/icons/64/E37.png",
+          "bytes": 8665,
+          "sha256": "5a7a84d1aa152dc31582e30b0e6e548c8fac3a20742a6c9a5e085b151daff003"
+        },
+        {
+          "slot": "icon128",
+          "role": "reference",
+          "label": "Ячейка · 128",
+          "path": "Gear26/icons/128/E37.png",
+          "bytes": 29461,
+          "sha256": "22f808421c56c465ac34f1ae70c894b13901f1facc67c391467e9c7af1c58a08"
+        },
+        {
+          "slot": "icon256",
+          "role": "reference",
+          "label": "Ячейка · 256",
+          "path": "Gear26/icons/256/E37.png",
+          "bytes": 105341,
+          "sha256": "9bb025987e35ac9f5d2d29a526448073d4d3de20f1ab50f1d83fe24b180f8809"
+        },
+        {
+          "slot": "icon512",
+          "role": "reference",
+          "label": "Ячейка · 512",
+          "path": "Gear26/icons/512/E37.png",
+          "bytes": 385877,
+          "sha256": "59ed46f4fb863d07ca714c45237214ed7d5e68f1410b54cb88665b44f42e8160"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена",
+          "path": "Gear26/scene/kit.blend",
+          "bytes": 36441583,
+          "sha256": "81e166734c71cd495c689d4ddc11baa7d27ab509e9a03bf1f927e97bb61f991e"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Gear26/REVIEW.md",
+          "bytes": 5668,
+          "sha256": "9dd42aed7a79435cee0c3c1a6e1eea52ec1cc0cd1d73469dba6931cf101c6388"
+        },
+        {
+          "slot": "equipped",
+          "role": "model",
+          "label": "На искателе, общая сцена",
+          "path": "Gear26/scene/team.glb",
+          "bytes": 38018968,
+          "sha256": "71e5b2d2d037868c1a26262280543cb80311e586179210a1e6428cdaac119b9d",
+          "model": {
+            "triangles": 87644,
+            "vertices": 73943,
+            "meshes": 7,
+            "images": 23,
+            "materials": 18,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "equipped_lod",
+          "role": "model",
+          "label": "Походная фигура, общая сцена",
+          "path": "Gear26/scene/team_lod.glb",
+          "bytes": 3539444,
+          "sha256": "a86440a0a0bc47f6b6291dbd70bc271547dfe5832a7b317fba697c4fb1c5e75d",
+          "model": {
+            "triangles": 12403,
+            "vertices": 12405,
+            "meshes": 7,
+            "images": 16,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "99db3dc5cf3ed65bf47551e89552f4346637192dd0103306472c2fc993140131"
     }
   ]
 }

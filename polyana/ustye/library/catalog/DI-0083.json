@@ -1,0 +1,152 @@
+{
+  "id": "DI-0083",
+  "title": "Меч «Кромка»",
+  "kind": "gear",
+  "family": "Походный комплект",
+  "aliases": [
+    "E02"
+  ],
+  "tags": [
+    "снаряжение",
+    "Устье"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "E02_model01",
+  "versions": [
+    {
+      "rev": "E02_ink01",
+      "state": "concept",
+      "rights": "external",
+      "origin": "Мастерские у спуска · рисунок 01 · встроенный художник",
+      "note": "Меч «Кромка». Самостоятельная прозрачная иконка для инвентаря и художественный образец перед моделированием. Право выпуска отдельно.",
+      "primary": "icon",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Инвентарь · E02",
+          "path": "Gear26/icons/E02.png",
+          "bytes": 500124,
+          "sha256": "7945a1aec54391198143bdc2199a83c7aece4b024cd6d55393692d333665263e"
+        }
+      ],
+      "fingerprint": "05bd00639c0f5193c90816bd0e99c909476bc8f430e9a2dcdba9258c126fd99f"
+    },
+    {
+      "rev": "E02_model01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерские у спуска · 01 · E02_ink01 · локальное построение в Blender",
+      "note": "Меч «Кромка». Центр хвата, прямая гарда, кожаная обмотка и круглое навершие. Статическая примерка на одном человеке, просмотр в Godot 4.8. Движение и право выпуска отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Вблизи",
+          "path": "Gear26/arms/E02.glb",
+          "bytes": 1168332,
+          "sha256": "d9f94d2ae1f05dee22b3641ed0b50ee209c665f31070b12cc9e982553826c769",
+          "model": {
+            "triangles": 2960,
+            "vertices": 3024,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Студия · Вблизи",
+          "path": "Gear26/studio/E02.png",
+          "bytes": 210247,
+          "sha256": "84db5dc90c42d43a6636dd38e4eeee2956c6a99e27407fc3eecd9abee3f2dfbd"
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Gear26/arms/E02_lod.glb",
+          "bytes": 261836,
+          "sha256": "58b284be83d778ed1c83851a9c1e2a49ed6366ec1c705a8e350871c4e7522f33",
+          "model": {
+            "triangles": 376,
+            "vertices": 496,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view_lod",
+          "role": "image",
+          "label": "Студия · В походе",
+          "path": "Gear26/studio/E02_lod.png",
+          "bytes": 200234,
+          "sha256": "d392b6f58a78651ae146e4c41c904f631f454853022078f3bb7f1172af5f9073"
+        },
+        {
+          "slot": "icon64",
+          "role": "reference",
+          "label": "Ячейка · 64",
+          "path": "Gear26/icons/64/E02.png",
+          "bytes": 3110,
+          "sha256": "5f0803d03eaa64f45513a0c0d36ce981eb5827abd9907a4f85497c8ababf352f"
+        },
+        {
+          "slot": "icon128",
+          "role": "reference",
+          "label": "Ячейка · 128",
+          "path": "Gear26/icons/128/E02.png",
+          "bytes": 9008,
+          "sha256": "82d7f8d083492627313f1b65148ce73fc929495de8992ff78d4f6514fe46abd9"
+        },
+        {
+          "slot": "icon256",
+          "role": "reference",
+          "label": "Ячейка · 256",
+          "path": "Gear26/icons/256/E02.png",
+          "bytes": 28032,
+          "sha256": "404a656295f957a2259367ab8da7e5c5b6614215905137a48144a0a631db93cf"
+        },
+        {
+          "slot": "icon512",
+          "role": "reference",
+          "label": "Ячейка · 512",
+          "path": "Gear26/icons/512/E02.png",
+          "bytes": 94906,
+          "sha256": "129c5692688642de58d39b3de9c64e9e2c70b66b084caaa1c6da78982eea108a"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена",
+          "path": "Gear26/arms/arms.blend",
+          "bytes": 6781814,
+          "sha256": "eb322e7e8b0f8fb883c1d996826e283ac73a77c517b08312a6135186de0e38fb"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Gear26/REVIEW.md",
+          "bytes": 5668,
+          "sha256": "9dd42aed7a79435cee0c3c1a6e1eea52ec1cc0cd1d73469dba6931cf101c6388"
+        }
+      ],
+      "fingerprint": "c85a29e41d5db8f49dcff96226aef764f815ec2eeb7ad1158b8ebf014f3ba092"
+    }
+  ]
+}

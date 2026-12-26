@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "digest": "bb475f95b4fb002885f1e52a27d57b5cead7768f74813ae6c8ecc734776583d9",
+  "digest": "e556b886a95ea084a4f4f22c70c36d20a4dc8b582727f3a88ad4d50e6fd30ea4",
   "stats": {
-    "cards": 79,
-    "versions": 109,
-    "primary_glb": 64,
+    "cards": 82,
+    "versions": 119,
+    "primary_glb": 67,
     "animated": 13,
     "clips": 115,
-    "paths": 489,
-    "unique_files": 437,
+    "paths": 542,
+    "unique_files": 490,
     "same_bytes": 40,
-    "glb_hashes": 127,
-    "unique_bytes": 3776091275
+    "glb_hashes": 141,
+    "unique_bytes": 3927394604
   },
   "entries": {
     "DI-0001": {
@@ -323,19 +323,23 @@
       }
     },
     "DI-0052": {
-      "current": "jacket_direct",
+      "current": "E37_model01",
       "revisions": {
         "jacket_hd": "bccbeb5cc7899ad415b68b4281b33921803d3a76fb8a5f071a00eedaeda45193",
         "jacket_hd_tex": "7272d7e158e2400ede68eb6da7491087188dc3523c93b4419db4e9fc581aa6d2",
         "jacket_full": "40937cd246424caa715a89c0945a619be9791711ca8cc93c750721d8c1681c64",
         "jacket_full_baked": "43e45b4553b84ce7f868b2940152de3f1dc683353ed00f85441a47c3708eb0b4",
-        "jacket_direct": "0e250f653c1292d6a403a1fb8e99c5dbf8fc02217a6d55cd6caaf67df7db5d37"
+        "jacket_direct": "0e250f653c1292d6a403a1fb8e99c5dbf8fc02217a6d55cd6caaf67df7db5d37",
+        "E37_ink01": "941169b42ab5c1e7ade9e70b268bb1c9f6cb29bbe47364283df20fba537f63cf",
+        "E37_model01": "99db3dc5cf3ed65bf47551e89552f4346637192dd0103306472c2fc993140131"
       }
     },
     "DI-0053": {
-      "current": "pack_hd",
+      "current": "E21_model01",
       "revisions": {
-        "pack_hd": "73e3dcbc510f2a5a3bdd34d2049bea9ccdce537a0e38c1e3128310d5892960af"
+        "pack_hd": "73e3dcbc510f2a5a3bdd34d2049bea9ccdce537a0e38c1e3128310d5892960af",
+        "E21_ink01": "9f2eb412f083b6a66af6724c81dbe29243dedf64343595100da5e210fcbd9271",
+        "E21_model01": "12bb317d0ff6fa9db047db1519ce5069817e8bb584cb97ae1fbddda33ab33b2e"
       }
     },
     "DI-0060": {
@@ -474,6 +478,27 @@
       "current": "1k",
       "revisions": {
         "1k": "323073117d2cca6d40077967ee6938390c6bd38dd6ad4d40e1b9b32b2953da38"
+      }
+    },
+    "DI-0083": {
+      "current": "E02_model01",
+      "revisions": {
+        "E02_ink01": "05bd00639c0f5193c90816bd0e99c909476bc8f430e9a2dcdba9258c126fd99f",
+        "E02_model01": "c85a29e41d5db8f49dcff96226aef764f815ec2eeb7ad1158b8ebf014f3ba092"
+      }
+    },
+    "DI-0084": {
+      "current": "E11_model01",
+      "revisions": {
+        "E11_ink01": "53895cc6d17f5f5093b552d136a132ab74380aa6f53bf70a61100587048b2acb",
+        "E11_model01": "10628582a0033f9b77b0b30e8ad1d3380407bad9b5c8fff10713b843c96d1968"
+      }
+    },
+    "DI-0085": {
+      "current": "EQ34_model01",
+      "revisions": {
+        "EQ34_ink01": "9629ae66e8b3e7eea6d9a4cf2dfbdc53aa80d10be16200807d9a08f9171d1e97",
+        "EQ34_model01": "2477f0a1f07a6271bec04d94fb0d7a2b80ffdeec2edc8b0c7e48127fd0235c60"
       }
     },
     "DI-0086": {

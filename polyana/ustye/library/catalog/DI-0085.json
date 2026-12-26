@@ -1,0 +1,152 @@
+{
+  "id": "DI-0085",
+  "title": "Сумка личного аварийного запаса",
+  "kind": "gear",
+  "family": "Походный комплект",
+  "aliases": [
+    "EQ34"
+  ],
+  "tags": [
+    "снаряжение",
+    "Устье"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "EQ34_model01",
+  "versions": [
+    {
+      "rev": "EQ34_ink01",
+      "state": "concept",
+      "rights": "external",
+      "origin": "Мастерские у спуска · рисунок 01 · встроенный художник",
+      "note": "Сумка личного аварийного запаса. Самостоятельная прозрачная иконка для инвентаря и художественный образец перед моделированием. Право выпуска отдельно.",
+      "primary": "icon",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Инвентарь · EQ34",
+          "path": "Gear26/icons/EQ34.png",
+          "bytes": 2643314,
+          "sha256": "1a322e68e32a1e6caf164d74b86c2f21b04b115005c558e68a135c34c56a2d10"
+        }
+      ],
+      "fingerprint": "9629ae66e8b3e7eea6d9a4cf2dfbdc53aa80d10be16200807d9a08f9171d1e97"
+    },
+    {
+      "rev": "EQ34_model01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерские у спуска · 01 · EQ34_ink01 · локальное построение в Blender",
+      "note": "Сумка личного аварийного запаса. Две петли. Остаётся на поясе после снятия ранца. Статическая примерка на одном человеке, просмотр в Godot 4.8. Движение и право выпуска отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Вблизи",
+          "path": "Gear26/leather/EQ34.glb",
+          "bytes": 2853776,
+          "sha256": "ed8eb835c8c52c1355ff5605ec8751108a952b01248f0b0263ccbbf8d9b46cf1",
+          "model": {
+            "triangles": 5956,
+            "vertices": 4112,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Студия · Вблизи",
+          "path": "Gear26/studio/EQ34.png",
+          "bytes": 392051,
+          "sha256": "dab4451e2437a7e544b751485a323cf5ebfe1f7da95c8ad4a9621281cf1e237c"
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Gear26/leather/EQ34_lod.glb",
+          "bytes": 682596,
+          "sha256": "ab95f00b616b31fac4daeea376aca5f69379373cd49230d183bf890087337fc0",
+          "model": {
+            "triangles": 880,
+            "vertices": 919,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view_lod",
+          "role": "image",
+          "label": "Студия · В походе",
+          "path": "Gear26/studio/EQ34_lod.png",
+          "bytes": 348076,
+          "sha256": "afe25aa9ec0fb5fb76583614f53b1448d89eaeb9608f7d2372a8b16b70569955"
+        },
+        {
+          "slot": "icon64",
+          "role": "reference",
+          "label": "Ячейка · 64",
+          "path": "Gear26/icons/64/EQ34.png",
+          "bytes": 5892,
+          "sha256": "a3239f83fb7ce6e0880c22973a1764cf46006dd2f7444b9c85eec05ed89ac4cd"
+        },
+        {
+          "slot": "icon128",
+          "role": "reference",
+          "label": "Ячейка · 128",
+          "path": "Gear26/icons/128/EQ34.png",
+          "bytes": 19342,
+          "sha256": "4ce73bf08fe4c84a19732d66dcc1ebd0c59fecdf22fa21911d997786b611fb57"
+        },
+        {
+          "slot": "icon256",
+          "role": "reference",
+          "label": "Ячейка · 256",
+          "path": "Gear26/icons/256/EQ34.png",
+          "bytes": 67066,
+          "sha256": "cb798a54b7b55041657845d28c94ef622b5bda14979d89acd4a1664bd7669952"
+        },
+        {
+          "slot": "icon512",
+          "role": "reference",
+          "label": "Ячейка · 512",
+          "path": "Gear26/icons/512/EQ34.png",
+          "bytes": 247782,
+          "sha256": "53e93cdb3cff6cacf6572c54ebb9c32fc7cd1404f10d710b6d6a796559007091"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена",
+          "path": "Gear26/leather/leather.blend",
+          "bytes": 15619008,
+          "sha256": "ad07cab4c1cfa02650c502a96546c2b55090a30bc5e2577649c9a41b58117365"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Gear26/REVIEW.md",
+          "bytes": 5668,
+          "sha256": "9dd42aed7a79435cee0c3c1a6e1eea52ec1cc0cd1d73469dba6931cf101c6388"
+        }
+      ],
+      "fingerprint": "2477f0a1f07a6271bec04d94fb0d7a2b80ffdeec2edc8b0c7e48127fd0235c60"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доля искателя · Мастерские у спуска</title><link rel="icon" href="icons/E11.png">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 52 60" fill="none" stroke="currentColor"><path d="M2 13 13 2h26l11 11v17Q50 46 26 58 2 46 2 30Z" stroke-width="1.8"/><path d="M6 15 15 6h22l9 9v15q0 12-20 23Q6 42 6 30Z" opacity=".55"/><path d="M12 37 26 15 29 15 16 38ZM22 42 37 18 40 18 26 42Z" fill="currentColor"/></svg><div>Доля искателя<small>Мастерские у спуска</small></div></div>
+<nav><button data-tab="fitting" class="active">Сборы</button><button data-tab="compare">Пять вещей</button><button data-tab="field">На ярусе</button></nav>
+<div class="edition"><span>Устье</span>Первая партия</div></header>
+<main>
+<section id="fitting" class="page">
+<aside class="wardrobe">
+<div class="over">Перед выходом</div><h1>Снаряжение</h1>
+<div id="equipped" class="zone"><div class="cap">На искателе <span id="amount"></span></div><div id="rows"></div></div>
+<div class="zone" id="stash"><div class="cap">Поклажа <span id="total"></span></div><div id="slots"></div></div>
+<p class="hint">Перетащите вещь в поклажу или обратно. Двойной щелчок тоже сработает.</p>
+</aside>
+<div class="mannequin">
+<div class="switch" id="quality"><button data-q="full" class="active">Вблизи</button><button data-q="low">В походе</button></div>
+<div id="viewport"><div class="halo"></div><div class="floor"></div><div id="canvas"></div><div id="loading">Открываем мастерскую…</div></div>
+<div class="tools"><button id="prev" title="Повернуть влево" aria-label="Повернуть влево">↶</button><button id="turn">Со спины</button><button id="next" title="Повернуть вправо" aria-label="Повернуть вправо">↷</button><i></i><button id="zoom" aria-label="Изменить масштаб">＋</button></div>
+<div class="readout" id="triangles"></div></div>
+<aside class="detail">
+<div class="cap"><span id="kind"></span><span id="code"></span></div>
+<div class="art"><div class="diamond"></div><button id="enlarge" title="Посмотреть рисунок целиком"><img id="icon" alt=""><b>⤢</b></button></div>
+<div class="line"><i></i></div><h2 id="name"></h2>
+<p id="info"></p>
+<div id="state" aria-live="polite"></div><button class="gold" id="equip"></button>
+</aside>
+<div class="foot"><span id="message" aria-live="polite">Поверните фигуру мышью. Колесо меняет масштаб.</span>
+<div><button id="pack">Снять ранец</button><button id="reset">Надеть всё</button></div></div>
+</section>
+<section id="compare" class="page" hidden>
+<div class="heading"><div><div class="over">Из инвентаря на персонажа</div><h1>Пять вещей</h1></div>
+<p>Один ракурс для двух моделей каждой вещи. Нажмите на изображение, чтобы рассмотреть его крупно.</p></div>
+<div class="plate"><div id="table"></div></div>
+<div class="foot"><span>В ячейке и в карточке один и тот же рисунок. Модели сняты после импорта GLB.</span><button id="compareGo">Примерить</button></div>
+</section>
+<section id="field" class="page" hidden>
+<div class="heading"><div><div class="over">I ярус · Берег у Расщелины</div><h1>На ярусе</h1></div>
+<div class="switch" id="span"><button data-w="4">4 м</button><button data-w="16" class="active">16 м</button><button data-w="32">32 м</button></div>
+<div class="switch" id="mesh"><button data-r="full">Вблизи</button><button data-r="low" class="active">В походе</button></div></div>
+<div class="stage"><button id="bigFrame" title="Кадр в исходном размере"><img id="shot" alt="Кадр из Godot"><b>⤢</b></button></div>
+<div class="foot"><span id="fieldCaption"></span><div><button id="face">Спереди</button><button id="drop">Снять ранец</button></div></div>
+</section>
+</main>
+<dialog id="pop"><div class="bar"><span id="caption"></span><button aria-label="Закрыть" id="close">×</button></div><div class="full"><img id="preview" alt=""></div></dialog>
+<script src="viewer.js"></script>
+</body></html>

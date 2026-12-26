@@ -1,0 +1,152 @@
+{
+  "id": "DI-0084",
+  "title": "Щит «Спуск»",
+  "kind": "gear",
+  "family": "Походный комплект",
+  "aliases": [
+    "E11"
+  ],
+  "tags": [
+    "снаряжение",
+    "Устье"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "E11_model01",
+  "versions": [
+    {
+      "rev": "E11_ink01",
+      "state": "concept",
+      "rights": "external",
+      "origin": "Мастерские у спуска · рисунок 01 · встроенный художник",
+      "note": "Щит «Спуск». Самостоятельная прозрачная иконка для инвентаря и художественный образец перед моделированием. Право выпуска отдельно.",
+      "primary": "icon",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Инвентарь · E11",
+          "path": "Gear26/icons/E11.png",
+          "bytes": 2628205,
+          "sha256": "8eca08e98744ae00b24943024ddb4d445261a73143c40d654246bdfa698da55b"
+        }
+      ],
+      "fingerprint": "53895cc6d17f5f5093b552d136a132ab74380aa6f53bf70a61100587048b2acb"
+    },
+    {
+      "rev": "E11_model01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерские у спуска · 01 · E11_ink01 · локальное построение в Blender",
+      "note": "Щит «Спуск». Срезанные углы, окантовка из сыромяти, тыльная рукоять и ремень. Статическая примерка на одном человеке, просмотр в Godot 4.8. Движение и право выпуска отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Вблизи",
+          "path": "Gear26/arms/E11.glb",
+          "bytes": 4665180,
+          "sha256": "860ecb0a093fcdbe2a45fb4de4fa0806573038e0df3fd8309ed058ba9af2022c",
+          "model": {
+            "triangles": 6456,
+            "vertices": 7154,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Студия · Вблизи",
+          "path": "Gear26/studio/E11.png",
+          "bytes": 426090,
+          "sha256": "c8515bbc322310463f2c72357454199f08527d31f24a5fd5d549d8b88a079d7b"
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Gear26/arms/E11_lod.glb",
+          "bytes": 1043836,
+          "sha256": "cf3dc6a3aea885cb7d982f79b3b3bbf141801e95ee38c63dc05f27fbd5f44685",
+          "model": {
+            "triangles": 700,
+            "vertices": 890,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view_lod",
+          "role": "image",
+          "label": "Студия · В походе",
+          "path": "Gear26/studio/E11_lod.png",
+          "bytes": 388492,
+          "sha256": "9b9a626486de2842cd58121ad909dd3aa6e02fcdf0e7dfeeb8a4750cd3723626"
+        },
+        {
+          "slot": "icon64",
+          "role": "reference",
+          "label": "Ячейка · 64",
+          "path": "Gear26/icons/64/E11.png",
+          "bytes": 6896,
+          "sha256": "38b230aa7a6b6f837aa17be2d4e61be6ce07a89f6caffb6f5ba10953d9b4b7df"
+        },
+        {
+          "slot": "icon128",
+          "role": "reference",
+          "label": "Ячейка · 128",
+          "path": "Gear26/icons/128/E11.png",
+          "bytes": 23210,
+          "sha256": "85f1bfdb5efcd0350fc68059abc92ed3f277513761705b782475943acb4194f5"
+        },
+        {
+          "slot": "icon256",
+          "role": "reference",
+          "label": "Ячейка · 256",
+          "path": "Gear26/icons/256/E11.png",
+          "bytes": 84477,
+          "sha256": "a7c0a603ad3180ee4576ba96a5cea4af74f5b234d8863e8b3c7d5931feed7ae1"
+        },
+        {
+          "slot": "icon512",
+          "role": "reference",
+          "label": "Ячейка · 512",
+          "path": "Gear26/icons/512/E11.png",
+          "bytes": 325358,
+          "sha256": "2a4924b5868fe889cd89eea9cf8041f3b2108f4028ce8c316fbb8db09825c1ab"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена",
+          "path": "Gear26/arms/arms.blend",
+          "bytes": 6781814,
+          "sha256": "eb322e7e8b0f8fb883c1d996826e283ac73a77c517b08312a6135186de0e38fb"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Gear26/REVIEW.md",
+          "bytes": 5668,
+          "sha256": "9dd42aed7a79435cee0c3c1a6e1eea52ec1cc0cd1d73469dba6931cf101c6388"
+        }
+      ],
+      "fingerprint": "10628582a0033f9b77b0b30e8ad1d3380407bad9b5c8fff10713b843c96d1968"
+    }
+  ]
+}
