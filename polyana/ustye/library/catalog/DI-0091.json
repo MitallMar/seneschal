@@ -1,0 +1,209 @@
+{
+  "id": "DI-0091",
+  "title": "Базальт · девять профилей",
+  "kind": "land",
+  "family": "Порода и жила",
+  "aliases": [
+    "Strata01-rock2"
+  ],
+  "tags": [
+    "Старые озёра",
+    "Rootcause"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Порода и жила 01 · стенд",
+      "note": "Девять сеток Rootcause в метрах. Расстановка и общий рисунок пластов в Godot, материал strata.gdshader.",
+      "primary": "r20",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "r20",
+          "role": "model",
+          "label": "Камень 1",
+          "path": "Strata01/Etude/kits/r20.glb",
+          "bytes": 918156,
+          "sha256": "f2c3a1ab18aa22f1098412f53e05c0b979d49382064fb0e9bfb97f3379a4d22d",
+          "model": {
+            "triangles": 11976,
+            "vertices": 5990,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r21",
+          "role": "model",
+          "label": "Камень 2",
+          "path": "Strata01/Etude/kits/r21.glb",
+          "bytes": 923632,
+          "sha256": "e4f725e94565466cbe2ed8c878b9d342e4f8180d9433048e2c6ce21c231a91f4",
+          "model": {
+            "triangles": 12064,
+            "vertices": 6034,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r22",
+          "role": "model",
+          "label": "Камень 3",
+          "path": "Strata01/Etude/kits/r22.glb",
+          "bytes": 924284,
+          "sha256": "aba8ada8f029f370667f81e0952fc7dcce82975fc98eca5bf6404bc58cdae716",
+          "model": {
+            "triangles": 12076,
+            "vertices": 6040,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r23",
+          "role": "model",
+          "label": "Камень 4",
+          "path": "Strata01/Etude/kits/r23.glb",
+          "bytes": 960036,
+          "sha256": "2b56ca1c4a47d43534e3c48db4c1d9ec574bc615750930310a09c629ea8df77d",
+          "model": {
+            "triangles": 12680,
+            "vertices": 6342,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r24",
+          "role": "model",
+          "label": "Камень 5",
+          "path": "Strata01/Etude/kits/r24.glb",
+          "bytes": 919400,
+          "sha256": "dfed82696aa44fe83a282fba0547b65c39ef54db5dcdec48cb048f874c643fbf",
+          "model": {
+            "triangles": 12008,
+            "vertices": 6006,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r25",
+          "role": "model",
+          "label": "Камень 6",
+          "path": "Strata01/Etude/kits/r25.glb",
+          "bytes": 906392,
+          "sha256": "7a1c695e61c01bec6a9845a0a26d58daf8157b739e7230ac9d9ff2377a50229e",
+          "model": {
+            "triangles": 11784,
+            "vertices": 5894,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r26",
+          "role": "model",
+          "label": "Камень 7",
+          "path": "Strata01/Etude/kits/r26.glb",
+          "bytes": 951508,
+          "sha256": "062d97892e9be0ee1d0d333ab8102c70acc2a637eb5e092dee7a52e6a993b465",
+          "model": {
+            "triangles": 12532,
+            "vertices": 6268,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r27",
+          "role": "model",
+          "label": "Камень 8",
+          "path": "Strata01/Etude/kits/r27.glb",
+          "bytes": 935880,
+          "sha256": "897f42cd09ba720f97637fd741e5507a361084320e46834aa275a201f55d142f",
+          "model": {
+            "triangles": 12276,
+            "vertices": 6140,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "r28",
+          "role": "model",
+          "label": "Камень 9",
+          "path": "Strata01/Etude/kits/r28.glb",
+          "bytes": 977884,
+          "sha256": "a97d2d58899528aec65b235cf07be5cbb6d88f3ccd586ed1194fe6d6e46576ef",
+          "model": {
+            "triangles": 12972,
+            "vertices": 6488,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Strata01/frames/stone0_3.png",
+          "bytes": 2338871,
+          "sha256": "92365238f28eb233ea2aa22bbfe5075b0496a0c2132231c8ea276ed0749f8d21"
+        }
+      ],
+      "fingerprint": "4ba1306dddb97a2ac25e2f128fe99bd4bc6cf9ff470835e1789f0c07008effdd"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "DI-0087",
+  "title": "Иглы · семь гнёзд",
+  "kind": "land",
+  "family": "Порода и жила",
+  "aliases": [
+    "Strata01-needle"
+  ],
+  "tags": [
+    "Старые озёра",
+    "Sculta"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Порода и жила 01 · стенд",
+      "note": "Sculta. В Godot три съёмные группы, четыре состояния, шейдер prism.gdshader. Условное название.",
+      "primary": "needle",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "needle",
+          "role": "model",
+          "label": "Кристаллы и порода",
+          "path": "Strata01/Etude/kits/needle.glb",
+          "bytes": 193640,
+          "sha256": "c43a25b23b762d5f5582cd70eb708fbd54a3706f6f7bfc5ea60cbce726117c5e",
+          "model": {
+            "triangles": 1514,
+            "vertices": 3540,
+            "meshes": 61,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Strata01/frames/ore2_0.png",
+          "bytes": 2813800,
+          "sha256": "931bec58c82f3aa5948cacfac34b335254c31cbba4c2d6f11192caa913008d16"
+        }
+      ],
+      "fingerprint": "4a70e23ab93e200c1f4cae99c6a4bb6cf9787385486232b58c5aebe1be3b7eab"
+    }
+  ]
+}

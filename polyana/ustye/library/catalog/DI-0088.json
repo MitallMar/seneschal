@@ -1,0 +1,57 @@
+{
+  "id": "DI-0088",
+  "title": "Крепь старой выработки",
+  "kind": "prop",
+  "family": "Порода и жила",
+  "aliases": [
+    "Strata01-pit"
+  ],
+  "tags": [
+    "Старые озёра",
+    "Sculta"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Порода и жила 01 · стенд",
+      "note": "Sculta. Отдельные детали, оформление древесины и лампы в Godot.",
+      "primary": "shoring",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "shoring",
+          "role": "model",
+          "label": "Крепь с фонарём",
+          "path": "Strata01/Etude/kits/shoring.glb",
+          "bytes": 203920,
+          "sha256": "c2beb778ce21cc0ebda0d0e73d49b6d8cda8c6a4156db3e690c3d2a5abc1e4e6",
+          "model": {
+            "triangles": 2148,
+            "vertices": 4614,
+            "meshes": 52,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Strata01/frames/view3.png",
+          "bytes": 2596510,
+          "sha256": "5a922d036c34414ddb95565cc232394c164ca23c7817242b3c089981f7b450c2"
+        }
+      ],
+      "fingerprint": "3e4232836f552613b46310bc01d6248a062f060bb3270d24d1c2954eb51f4ba2"
+    }
+  ]
+}

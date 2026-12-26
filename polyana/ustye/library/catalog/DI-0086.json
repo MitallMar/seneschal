@@ -1,0 +1,57 @@
+{
+  "id": "DI-0086",
+  "title": "Медовый шпат · семь гнёзд",
+  "kind": "land",
+  "family": "Порода и жила",
+  "aliases": [
+    "Strata01-amber"
+  ],
+  "tags": [
+    "Старые озёра",
+    "Sculta"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Порода и жила 01 · стенд",
+      "note": "Sculta. В Godot три съёмные группы, четыре состояния, шейдер prism.gdshader. Условное название.",
+      "primary": "amber",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "amber",
+          "role": "model",
+          "label": "Кристаллы и порода",
+          "path": "Strata01/Etude/kits/amber.glb",
+          "bytes": 193644,
+          "sha256": "e8d7521b5fdc1b77516aad5dcd169de288ac549cac137a37b3739ac2f7e00306",
+          "model": {
+            "triangles": 1514,
+            "vertices": 3540,
+            "meshes": 61,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Strata01/frames/ore1_0.png",
+          "bytes": 2805763,
+          "sha256": "0b76b3852020d541b4ef77416951d92d0c8bd80d0882cb584e46b9f2f98ef451"
+        }
+      ],
+      "fingerprint": "ea7dfa513217e697a3f30238b32fe251d64d2d7ed7905f772b8cefb7df43d7d6"
+    }
+  ]
+}

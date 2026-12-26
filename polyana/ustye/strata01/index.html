@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Порода и жила · Сравнение в Godot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101718;color:#eae5da;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1512px;width:94%;margin:24px auto 70px}
+.top,nav,header,footer,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.top{border-bottom:1px solid #49504a;padding-bottom:14px;color:#cead75;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+a{color:#e2c48e;text-decoration-color:#8c725a;text-underline-offset:4px}h1,h2{font:normal clamp(30px,3vw,49px)/1.2 Georgia;margin:21px 0}h2{font-size:30px}
+button{color:#d8d5c9;background:#192324;cursor:pointer;border:1px solid #47524e;padding:9px 16px;font:inherit;border-radius:4px}
+button:hover{background:#304040}button[aria-pressed=true]{color:#ffe0a2;background:#483d2c;border-color:#967950}button:focus-visible{outline:2px solid #e7c783}
+nav,.line{justify-content:flex-start;gap:6px}#meters{margin-left:auto}
+figure{margin:14px 0;aspect-ratio:16/9;position:relative;background:#080e10;overflow:hidden;border:1px solid #52605a;--pos:40%}img{width:100%;height:auto;display:block}
+figure img,figure input,figure i{position:absolute;inset:0}figure input{height:100%;width:100%;opacity:0;margin:0;cursor:ew-resize}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure i{left:var(--pos);width:2px;background:#ffe8b7;box-shadow:0 0 6px black}figure i:after{position:absolute;top:50%;transform:translate(-50%,-50%);content:"‹  ›";border-radius:50%;display:grid;place-items:center;background:#111b1ade;width:44px;height:44px;font:26px Georgia;color:#ffe9bb;border:1px solid #dac290}
+figure b{position:absolute;top:14px;background:#0c1415da;padding:5px 13px;font-weight:400;border-left:2px solid #cbb483;pointer-events:none}
+#l{left:14px}#r{right:14px}figure:focus-within{outline:1px solid #d5b786}
+p,footer{color:#a7b6b3;margin:10px 0}section{margin-top:32px;padding-top:6px;border-top:1px solid #374441}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tiles a{display:block;text-decoration:none}.tiles img{border:1px solid #465654;margin-bottom:6px}
+#sample{margin:14px 0 0}small{color:#d9bd89}label{cursor:pointer;display:flex;align-items:center;gap:6px}input{accent-color:#caa970}
+@media(min-height:700px) and (min-width:1000px){figure{max-width:calc((100vh - 258px)*1.7778);margin:14px auto}}
+@media(max-width:850px){.tiles{grid-template-columns:1fr}#meters{margin:5px 0}button{padding:7px 10px;font-size:14px}figure b{font-size:12px}.top{letter-spacing:1px}}
+</style>
+<main><div class="top"><span>Доля искателя　 /　 Старые озёра　 ·　 01</span><span>Godot 4.8　 /　 1920 × 1080</span></div>
+<header><h1>Порода и жила</h1><nav><a href="#ore">Выработка</a>　 <a href="#walk">Вдоль берега</a>　 <a href="views/guide.png">Управление</a></nav></header>
+<nav><div class="line" id="rocks"></div><div class="line" id="meters"></div>　<label><input id="alone" type="checkbox"> Только порода</label></nav>
+<figure><img id="fresh" alt="Новый берег"><img id="old" alt="Этюд Две зарубки"><b id="l">Две зарубки</b><b id="r"></b><i></i><input aria-label="Граница сравнения" id="divider" type="range" min="0" max="100" value="40"></figure>
+<footer><span>Потяните границу или используйте стрелки на клавиатуре. Камера и свет совпадают.</span><a id="open">Новый кадр целиком ↗</a></footer>
+<section id="ore"><header><h2>Семь гнёзд в камне</h2><nav id="phase"></nav></header>
+<p>Первые четыре кадра показывают одну друзу по мере добычи. Ещё два показывают другие формы кристаллов на том же основании.</p>
+<a id="full"><img id="sample" alt="Состояние жилы"></a></section>
+<section id="walk"><h2>Вдоль берега</h2><div class="tiles" id="views"></div></section>
+<section><h2>Как смотреть в Godot</h2><p>Запустите ярлык «Порода и жила 01» в этой же папке. 1–4 выбирают породу, Tab возвращает исходный берег, G оставляет только смену скал. Клавиши F1–F7 меняют точку обзора. Перетащите сцену левой кнопкой, для поворота держите правую, для приближения крутите колесо.</p>
+<p>E меняет стадию выработки, C меняет кристаллы, пробел запускает движение Осыпника. H скрывает меню, R возвращает начальный вид, Esc закрывает стенд. Названия находок и количество кристаллов условны. Карта игры не менялась.</p></section>
+</main><script>
+const el=x=>document.getElementById(x), rocks=['Известняк','Песчаник','Базальт'];
+const file=n=>'views/'+n+'.png';
+let rock=0,dist=0;
+function render(){
+  const url=file((el('alone').checked?'stone':'shore')+dist+'_'+(rock+1));
+  el('fresh').src=el('open').href=url;el('old').src=file('shore'+dist+'_0'); el('r').textContent=rocks[rock];
+}
+function buttons(id,arr,select){
+  const nav=el(id);
+  arr.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;
+  b.onclick=()=>{Array.from(nav.children).forEach(o=>o.setAttribute('aria-pressed',o===b)); select(i)};nav.append(b)});
+  nav.firstChild.click()
+}
+buttons('rocks',rocks,i=>{rock=i;render()});
+buttons('meters',['16 м','32 м'],i=>{dist=i;render()});
+el('alone').onchange=render;
+el('divider').oninput=e=>{let v=+e.target.value;document.querySelector('figure').style.setProperty('--pos',v+'%');el('l').hidden=v<20;el('r').hidden=v>80};
+buttons('phase',['7 · Нетронутая','3 · Снят край','1 · Центр','0 · Пустая','Медовый шпат','Иглы'],i=>el('sample').src=el('full').href=file(i<4?'ore0_'+i:'ore'+(i-3)+'_0'));
+for(const [f,s] of [['view5','Дорога туда'],['view6','Обратный путь'],['view4','Осыпник в засаде'],['swing','Замах'],['view3','Старая крепь'],['stone0_1','Известняк с прежней друзой']]){
+const a=document.createElement('a'),img=document.createElement('img');img.src=a.href=file(f);img.alt=s;a.append(img,s);el('views').append(a)}
+</script></html>

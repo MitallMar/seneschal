@@ -1,0 +1,57 @@
+{
+  "id": "DI-0092",
+  "title": "Друза · семь гнёзд",
+  "kind": "land",
+  "family": "Порода и жила",
+  "aliases": [
+    "Strata01-vein"
+  ],
+  "tags": [
+    "Старые озёра",
+    "Sculta"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Порода и жила 01 · стенд",
+      "note": "Sculta. В Godot три съёмные группы, четыре состояния, шейдер prism.gdshader. Условное название.",
+      "primary": "vein",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "vein",
+          "role": "model",
+          "label": "Кристаллы и порода",
+          "path": "Strata01/Etude/kits/vein.glb",
+          "bytes": 194520,
+          "sha256": "3a2cca92bbf57a9cb0696846259dba7cf687be0ad378c1e06583f9ae5fe0525b",
+          "model": {
+            "triangles": 1514,
+            "vertices": 3540,
+            "meshes": 61,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Strata01/frames/ore0_0.png",
+          "bytes": 2805675,
+          "sha256": "1e66d2552b8a9865689cd8e4f009e750b89645e57c5b11274f02b3a5c0e5bcfe"
+        }
+      ],
+      "fingerprint": "36f6ebcea2486178a2c2fe7c63471af1f040bd4e36a51c105c378001fca954f9"
+    }
+  ]
+}
