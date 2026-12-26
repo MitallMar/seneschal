@@ -1,0 +1,17 @@
+{
+  "M": {
+    "glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+    "motion": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9",
+    "ref": "DI-0001@v08"
+  },
+  "T": {
+    "glb": "9c020d2476fe60cb32108edca08e606e0e0ea1941b4bd01dcf07da45f034091e",
+    "motion": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e",
+    "ref": "DI-0002@v08"
+  },
+  "F": {
+    "glb": "126f62053fe46220a284c1f3359dfc061086d305afbf83da8c4ef62807d73474",
+    "motion": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1",
+    "ref": "DI-0003@v02"
+  }
+}

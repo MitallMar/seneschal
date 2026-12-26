@@ -1,0 +1,140 @@
+{
+  "id": "DI-0001",
+  "version": {
+    "rev": "v09",
+    "state": "tested",
+    "rights": "review",
+    "origin": "Borzye01 · DI-0001@v08",
+    "note": "2,25 м с хвостом, 1,04 м в холке. Сетка M. Общий материал В, морда В+. Геометрия, привязка и все движения совпадают с v08. Импорт 60 Гц без оптимизатора и авто-LOD. Путь из motion.json применить один раз.",
+    "primary": "glb",
+    "poster": "front",
+    "files": [
+      {
+        "slot": "glb",
+        "role": "model",
+        "label": "Гончая · В с мордой В+",
+        "path": "Borzye01/v02/Hound/Hound.glb"
+      },
+      {
+        "slot": "blend",
+        "role": "rig",
+        "label": "Blender · 25 действий и упакованные карты",
+        "path": "Borzye01/v02/Hound/Hound.blend"
+      },
+      {
+        "slot": "motion",
+        "role": "motion",
+        "label": "Путь, опоры и события",
+        "path": "Borzye01/v02/Hound/motion.json"
+      },
+      {
+        "slot": "rest",
+        "role": "anchors",
+        "label": "Суставы в покое",
+        "path": "Hound01/20-motion/source/rest.json"
+      },
+      {
+        "slot": "profile",
+        "role": "profile",
+        "label": "Профиль мастерской",
+        "path": "Borzye01/v02/Hound/workshop.json"
+      },
+      {
+        "slot": "paws",
+        "role": "anchors",
+        "label": "Локальные точки лап",
+        "path": "Borzye01/v02/Hound/paws.json"
+      },
+      {
+        "slot": "controls",
+        "role": "rig",
+        "label": "Скелет с управлением лапами",
+        "path": "Hound01/20-motion/v08/Hound-Controls.blend"
+      },
+      {
+        "slot": "terms",
+        "role": "report",
+        "label": "Происхождение",
+        "path": "Hound01/90-review/RIGHTS.md"
+      },
+      {
+        "slot": "albedo-2k",
+        "role": "map",
+        "label": "Цвет · 2K",
+        "path": "Borzye01/v02/maps/albedo.png"
+      },
+      {
+        "slot": "normal-2k",
+        "role": "map",
+        "label": "Нормали · 2K",
+        "path": "Borzye01/v02/maps/normal.png"
+      },
+      {
+        "slot": "orm-2k",
+        "role": "map",
+        "label": "Затенение, шероховатость и металл · 2K",
+        "path": "Borzye01/v02/maps/orm.png"
+      },
+      {
+        "slot": "art",
+        "role": "reference",
+        "label": "Рисунок формы",
+        "path": "ShiftI26/10-art/ready/M2/семейство/v01/01.png"
+      },
+      {
+        "slot": "front",
+        "role": "image",
+        "label": "Новый окрас",
+        "path": "Borzye01/pairs/Mfront1.png"
+      },
+      {
+        "slot": "side",
+        "role": "image",
+        "label": "Шаг в профиль",
+        "path": "Borzye01/pairs/Mside1.png"
+      },
+      {
+        "slot": "back",
+        "role": "image",
+        "label": "Вид со спины",
+        "path": "Borzye01/pairs/Mback1.png"
+      },
+      {
+        "slot": "before",
+        "role": "image",
+        "label": "До окраски · тот же ракурс",
+        "path": "Borzye01/pairs/Mfront0.png"
+      },
+      {
+        "slot": "family",
+        "role": "image",
+        "label": "Семейство в движении",
+        "path": "Borzye01/pairs/pack1.png"
+      },
+      {
+        "slot": "video",
+        "role": "movie",
+        "label": "Борзые · три формы · 1080p60",
+        "path": "Borzye01/Борзые — три формы.mp4"
+      },
+      {
+        "slot": "video4k",
+        "role": "movie",
+        "label": "Борзые · три формы · 4K60",
+        "path": "Borzye01/Борзые — три формы 4К.mp4"
+      },
+      {
+        "slot": "proof",
+        "role": "report",
+        "label": "Проверки и управление",
+        "path": "Borzye01/RESULT.md"
+      },
+      {
+        "slot": "measure",
+        "role": "report",
+        "label": "Проверка опор и стыков",
+        "path": "Borzye01/50-trials/posesM/ground.json"
+      }
+    ]
+  }
+}

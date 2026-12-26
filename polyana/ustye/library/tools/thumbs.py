@@ -13,7 +13,7 @@ def plan(art,cards):
         if not m or m["extensions"] or m["triangles"]>240000 or v["rights"]=="external":
             continue
         i=int(c["id"][3:])
-        if c["id"]=="DI-0001" and v["rev"]!="v08" or c['kind']=="people" and v["rev"]=="models02" and i>=43:continue
+        if c["id"]=="DI-0001" and v["rev"] not in ("v08","v09") or c['kind']=="people" and v["rev"]=="models02" and i>=43:continue
         require(files.describe(f["path"])["sha256"]==f["sha256"],"Изменён "+f["path"])
         yaw,tilt=(206,11) if c['kind']=="people" else (218,26)
         if c['kind'] in ("land","prop"):yaw,tilt=150,26
@@ -27,7 +27,7 @@ def plan(art,cards):
         action,sec={1:("strike",13/60),2:("run",0),3:("flankRight",34/60),4:("K01_Ambush",.9),8:("M3_Charge",.35),
                     12:("M4_Cover",.58),14:("M5_Wait",.33),17:("M6_Wait",.16),
                     20:("F02_Run",.18),21:("F04_Open",.4),22:("F05_Wait",0)}.get(i,("",0))
-        if i==2 and v["rev"]=="v08":yaw,tilt,action,sec=226,33,"alert",0.0
+        if i==2 and v["rev"] in ("v08","v09"):yaw,tilt,action,sec=226,33,"alert",0.0
         jobs.append(dict(id=c["id"]+"@"+v["rev"],name=f["sha256"],sha256=f["sha256"],
            path=(art/f["path"]).resolve().as_posix(),yaw=yaw,tilt=tilt,triangles=m["triangles"],
            action=action,sec=sec,style="clay" if i==2 and v["rev"]=="v07" else "auto"))

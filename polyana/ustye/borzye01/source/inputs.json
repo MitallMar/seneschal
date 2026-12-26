@@ -1,0 +1,18 @@
+{
+  "Hound01/30-surface/v05/Hound-M-2k-v08.glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+  "Hound01/20-motion/v08/H/motion.json": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9",
+  "Hound01/30-surface/v05/bake/model.bin": "b42f3851473514c27e5e3a627ac1ea8c6fe0ac55062919328cf4afa5cb88beea",
+  "Matron01/v08/M/Matron.glb": "9c020d2476fe60cb32108edca08e606e0e0ea1941b4bd01dcf07da45f034091e",
+  "Matron01/v08/M/motion.json": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e",
+  "Flanker01/v02/Flanker.glb": "126f62053fe46220a284c1f3359dfc061086d305afbf83da8c4ef62807d73474",
+  "Flanker01/v02/motion.json": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1",
+  "Flanker01/v02/Tail.png": "8ddbbecd81475c1a97bbe2da20e5631cfae000b43372a98ac4edbafd3a2bd218",
+  "HoundLook01/looks/v04/C/Hound_C.glb": "1be40211185f613018e1aa24c4997d6e14abd016984b1c2b7a9e77777dc91c73",
+  "HoundMix01/v01/Hound_Mix.glb": "4f80a1a552cea30da964a84da62143bbea505824acdb18910cb9dc05135f770a",
+  "HoundLook01/source/raster.cpp": "32d5822ca72dda7e2221441b8e273ee8f253a9104782e7790d3b245cd45e927d",
+  "HoundLook01/source/verified.json": "d04da9ca7a03042b727d3b41509b98e720b7f6f6924849a6fe42069e4cf9fe59",
+  "HoundMix01/v01/checks.json": "0d9105565a317498d48756f7ec471c5e598c975a8e6439c20b31d851bc37c5be",
+  "Hound01/20-motion/v08/M/Hound.blend": "03ba5eea116fe5374538d6934fe73a0e05246bfaa1b7dbda45eb9b3bc5b52bd2",
+  "Matron01/v08/M/Matron.blend": "708aadef9606b29b1ab2bf82151d18242174deb8acb00f7129b6dd1891d882c0",
+  "Flanker01/v02/Flanker.blend": "c806274107f27d5822fbf77a521ee3f7cc21b03db2fb2f5d0a030e6ca9538213"
+}

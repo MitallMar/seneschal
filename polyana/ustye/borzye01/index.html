@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Борзые · Гончая, Матёрая и Обходчица</title>
+<style>
+:root{color-scheme:dark;--ink:#eeeee9;--muted:#a3afbc;--gold:#ffcc8a;--hair:#39404a;--card:#1a2028}
+*{box-sizing:border-box}body{margin:0;background:#101419;color:var(--ink);font:16px/1.49 "Segoe UI",sans-serif}main{max-width:1512px;width:94%;margin:24px auto 40px}
+h1{font:500 clamp(31px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-.02em;margin:4px 0 0}
+.kicker{font-size:12px;color:var(--gold);letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+header,.row,.tools,.links,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between;margin-bottom:18px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;color:var(--ink);background:var(--card);border-radius:8px;padding:8px 14px;border:1px solid var(--hair);text-decoration:none}
+button[aria-pressed=true],a.on{background:var(--gold);color:#281c13;border-color:var(--gold);font-weight:600}
+button:hover,a:hover,select:hover{border-color:var(--gold)}a{color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#15191f;border-radius:12px;box-shadow:0 12px 40px #0003}
+video,.frame img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;pointer-events:none;user-select:none}video{pointer-events:auto}
+#swipe{--pos:50%}#lhs{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}#divider{position:absolute;top:0;bottom:0;left:var(--pos);background:#ffe0ae;width:2px;box-shadow:0 0 9px #0008}
+#divider:after{content:"‹  ›";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font:600 25px/41px "Segoe UI";text-align:center;white-space:pre;width:45px;height:45px;border-radius:50%;background:#15191ee8;color:var(--gold);border:1px solid}
+#split{width:100%;height:100%;margin:0;opacity:0;position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y}#swipe:focus-within{outline:2px solid var(--gold)}
+.tag{position:absolute;top:3%;padding:5px 13px;background:#0d1017df;border-radius:6px;color:#fff4df;font-weight:600;pointer-events:none}#l{left:2%}#r{right:2%}
+.bar{margin:14px 0}.tools{margin:0 0 13px}.links{padding-top:16px;margin-top:22px;border-top:1px solid var(--hair)}
+.note{color:var(--muted);max-width:1060px;font-size:15px;margin:12px 0}
+#jump button{font-size:14px;padding:6px 11px;background:transparent}#jump button[aria-pressed=true]{color:var(--gold)}
+label{color:var(--muted);font-size:14px}select{margin-left:6px}#legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+#legend button{text-align:left;padding:13px 15px;display:grid;align-content:start;gap:5px;color:var(--ink)}#legend strong{color:var(--gold);font-weight:600}#legend span{font-size:14px;color:var(--muted)}
+@media(min-width:1050px){main{max-width:min(1512px,calc((100vh - 185px)*1.778));min-width:880px}}
+@media(max-width:850px){#legend{grid-template-columns:repeat(2,minmax(0,1fr))}.tag{font-size:12px}main{margin-top:14px}}
+@media(max-width:540px){#legend{grid-template-columns:1fr}.tag{font-size:10px;padding:4px 7px}button,a,select{font-size:13px;padding:7px 9px}.tools{gap:7px}nav{width:100%}nav button{flex:1}#divider:after{width:29px;height:29px;line-height:24px;font-size:17px}}
+#legend article{padding:16px;background:var(--card);border-radius:8px}article h2{font:500 24px Georgia,serif;margin:4px 0 9px}article p{font-size:14px;color:var(--muted);margin:7px 0 14px}article a{padding:6px 10px;font-size:14px}
+@media(min-width:541px){#legend{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#legend article button{padding:6px 10px;background:#101419;font-size:14px}#legend article button:hover{color:var(--gold)}
+</style></head>
+<body><main>
+<header><div><div class="kicker">Доля искателя &nbsp; / &nbsp; M2 &nbsp; / &nbsp; Окраска</div><h1>Борзые</h1></div>
+<nav><button id="film" aria-pressed="true">В движении</button><button id="pair" aria-pressed="false">До и после</button></nav></header>
+<section id="reel">
+<div class="frame"><video id="video" controls muted playsinline preload="metadata" poster="pairs/portrait1.png" src="Борзые — три формы.mp4"></video></div>
+<div class="bar"><div class="row" id="jump"></div><a href="Борзые — три формы 4К.mp4">Открыть 4К ↗</a></div>
+</section>
+<section id="compare" hidden>
+<div class="tools"><label>Ракурс<select id="camera"></select></label><button id="onlyL">До</button><button id="reset">50 / 50</button><button id="onlyR">После</button></div>
+<div class="frame" id="swipe"><img id="rhs" alt="Новый окрас"><img id="lhs" alt="Прежний окрас"><div id="divider"></div><div class="tag" id="l">До</div><div class="tag" id="r">После</div><input id="split" type="range" min="0" max="1000" value="500" aria-label="Граница сравнения"></div>
+<p class="note">Потяните разделитель или используйте стрелки. В каждой паре совпадают поза, масштаб, ракурс и освещение.</p>
+</section>
+<div id="legend"></div>
+<p class="note">Основной окрас и оплечья взяты из В, щёки и шея — из В+. В первом кадре слева Гончая, в центре Матёрая, справа Обходчица. Габариты сохранены. Встреча с отрядом постановочная.</p>
+<div class="links"><a href="Борзые — три формы.mp4">Ролик 1080p</a><a href="RESULT.md">Проверки и управление</a><span class="note">Стенд запускается ярлыком «Борзые» в папке Borzye01.</span></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const items=[['M','Гончая','Hound','M2-1','DI-0001@v09','2,25','1,04',25],['T','Матёрая','Matron','M2-3','DI-0002@v09','3,21','1,54',33],['F','Обходчица','Flanker','M2-2','DI-0003@v03','2,62','0,95',27]];
+for(const [id,title] of Object.entries({portrait:'Семейство',pack:'Бег',trail:'Рысь на тропе',field16:'Поле 16 м',field32:'Поле 32 м'}))$('camera').add(new Option(title,id));
+for(const [id,name,file,code,ref,len,h,n] of items){
+ for(const [suffix,angle] of [['front','три четверти'],['side','профиль'],['back','со спины']])$('camera').add(new Option(name+' · '+angle,id+suffix));
+ const el=document.createElement('article');
+ el.innerHTML='<div class="kicker">'+code+' &nbsp; / &nbsp; '+ref+'</div><h2>'+name+'</h2><p>Длина '+len+' м · холка '+h+' м · '+n+' клипов</p><div class="row"><button>Сравнить</button></div>';
+ const row=el.querySelector('.row');
+ el.querySelector('button').onclick=()=>{$('camera').value=id+'front';setPos(500);switchView(true);window.scrollTo(0,0)};
+ for(const [label,f] of [['GLB',file+'.glb'],['Blender',file+'.blend'],['Путь','motion.json']]){
+  const a=document.createElement('a');a.textContent=label;a.href='v02/'+file+'/'+f;row.append(a)
+ }
+ $('legend').append(el)
+}
+function update(){const id=$('camera').value;$('lhs').src='pairs/'+id+'0.png';$('rhs').src='pairs/'+id+'1.png'}
+function setPos(n){$('split').value=n;$('swipe').style.setProperty('--pos',(n/10)+'%');$('l').hidden=n<110;$('r').hidden=n>890}
+function switchView(pair){$('reel').hidden=pair;$('compare').hidden=!pair;$('film').setAttribute('aria-pressed',!pair);$('pair').setAttribute('aria-pressed',pair);if(pair){$('video').pause();update()}}
+$('pair').onclick=()=>switchView(true);$('film').onclick=()=>switchView(false);
+$('split').oninput=e=>setPos(+e.target.value);
+$('reset').onclick=()=>setPos(500);$('onlyL').onclick=()=>setPos(1000);$('onlyR').onclick=()=>setPos(0);
+$('camera').onchange=()=>{update();setPos(500)};
+const chapters=[[0,'Стойка'],[3.55,'Шаг'],[8.4,'Рысь'],[12.65,'Бег'],[17.65,'Гончая'],[20.5,'Матёрая'],[23.35,'Обходчица'],[26.2,'Хватка'],[30,'Дорога'],[36.45,'16 м'],[41.4,'32 м'],[46,'Вместе']];
+for(const [at,name] of chapters){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('video').currentTime=at;$('video').play()};$('jump').append(b)}
+$('video').ontimeupdate=()=>{const t=$('video').currentTime;[...$('jump').children].forEach((el,i)=>el.setAttribute('aria-pressed',t>=chapters[i][0]&&(!chapters[i+1]||t<chapters[i+1][0])))}
+update();
+</script></body></html>

@@ -1,0 +1,50 @@
+{
+  "coat": "1be40211185f613018e1aa24c4997d6e14abd016984b1c2b7a9e77777dc91c73",
+  "accent": "4f80a1a552cea30da964a84da62143bbea505824acdb18910cb9dc05135f770a",
+  "maps": {
+    "albedo": {
+      "sha256": "fe64545724cdd75d50282d519a21630e8b50bb94100fb13b71162616da2ca275",
+      "face_changed": 144905,
+      "plates_preserved": 527539
+    },
+    "normal": {
+      "sha256": "c6d0bd5b0b0c23ea3e7d0930d37fdbc85e076c950591eb86b813a39d90e089e7",
+      "face_changed": 73333,
+      "plates_preserved": 527539
+    },
+    "orm": {
+      "sha256": "e96a375ce4e997fe84e56d2e83ebf63a8dd665d716506ce4098a749a860c81cf",
+      "face_changed": 79228,
+      "plates_preserved": 527539
+    }
+  },
+  "models": {
+    "M": {
+      "sha256": "2013b47c103e1bdfb1fd10f29d2f78d8f9b18b638aa69b10f7055b462f5f1b37",
+      "protected_views": 2392,
+      "protected_sha256": "9c897858065ee606e01757cc7a336bec92098a1b9deb1e97165079bd5a494449",
+      "actions": 25,
+      "bones": 32,
+      "motion": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9",
+      "original": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2"
+    },
+    "F": {
+      "sha256": "7f7d25f656a10323294a38a96a0779cf5861b1e5a1c081be6969babdaf8a896e",
+      "protected_views": 2590,
+      "protected_sha256": "a6ef15a722ed87c4f228287ae0ec0414eba46aec37a331c58bff7ddcc5ed60c8",
+      "actions": 27,
+      "bones": 32,
+      "motion": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1",
+      "original": "126f62053fe46220a284c1f3359dfc061086d305afbf83da8c4ef62807d73474"
+    },
+    "T": {
+      "sha256": "1138fafb6761f539982ce1f81a5778c6918c3816f81b81b0b49714142b736397",
+      "protected_views": 3118,
+      "protected_sha256": "f060aec25cd0c6f3e3d0ae2d8da7e9570fddba109e0c2ac6b31ff7ab175efb5e",
+      "actions": 33,
+      "bones": 32,
+      "motion": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e",
+      "original": "9c020d2476fe60cb32108edca08e606e0e0ea1941b4bd01dcf07da45f034091e"
+    }
+  }
+}
