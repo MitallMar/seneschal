@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · развороты в прыжке</title>
+<style>
+:root{color-scheme:dark;--a:#f2c487;--text:#f4efe6;--sub:#b1bfcc;--line:#36404a}
+*{box-sizing:border-box}body{margin:0;background:#10141a;color:var(--text);font:16px/1.5 "Segoe UI",sans-serif}main{width:95%;max-width: min(1640px,max(810px,calc((100vh - 346px)*1.78)));margin:22px auto 60px}
+header,.row,nav,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.tools{justify-content:space-between;margin-bottom:12px}
+h1{font:normal clamp(27px,3vw,39px)/1.2 Georgia,serif;margin:3px 0}
+small{color:var(--a);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+a,button,select{font:inherit;font-size:15px;cursor:pointer;color:var(--text);background:#1b222a;border:1px solid var(--line);border-radius:8px;padding:8px 13px;text-decoration:none}
+button[aria-pressed=true],#play{background:var(--a);color:#271e14;border-color:var(--a);font-weight:600}
+a{color:var(--a)}a:hover,button:hover,select:hover{border-color:var(--a)}
+[hidden]{display:none!important}.frame{position:relative;aspect-ratio:16/9;border-radius:12px;background:#161c23;overflow:hidden}
+video{position:absolute;width:100%;height:100%;inset:0;display:block}
+video{cursor:pointer}canvas{object-fit:contain}
+#track{flex:1;min-width:100px;accent-color:var(--a);cursor:pointer}#player{margin:12px 0}#clock{font-variant-numeric:tabular-nums;font-size:14px;color:var(--sub)}
+#play{min-width:90px}#chapters button{font-size:14px;padding:5px 10px;background:transparent}#chapters button[aria-pressed=true]{color:var(--a)}
+p,footer{color:var(--sub);font-size:15px}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}b{color:var(--text)}
+@media(max-width:680px){main{margin-top:14px}button,a,select{font-size:13px;padding:7px}.tag{top:6px;font-size:12px;padding:3px 6px}#lt{left:6px}#rt{right:6px}#clock{font-size:12px}#play{min-width:65px}#rate{max-width:68px}#line:after{width:28px;height:28px;font-size:17px;line-height:24px}}
+
+.frame{background:#151a20}.timing{display:flex;justify-content:space-between;margin:9px 0;gap:14px;align-items:center;flex-wrap:wrap}
+#chapters{margin-top:12px}#chapters button{font-size:15px}#marks button{background:#151d25;border:0;color:#a8e4d7;font-size:14px;padding:6px 11px}#marks span{color:var(--sub);font-size:14px}
+#caption{display:block;color:#ffdcab;font-size:16px;margin:6px 0}#note{margin:8px 0 16px}
+#clock{min-width:100px;text-align:center}#player{display:grid;grid-template-columns:90px 40px 40px minmax(100px,1fr) 123px 88px 101px}#player button{padding:8px 3px}
+#track{width:100%}#jump{display:flex;align-items:center;gap:12px}a{font-size:14px}#frameCount{color:var(--sub);font-variant-numeric:tabular-nums}
+footer .row{margin-bottom:14px}
+@media(max-width:720px){#player{grid-template-columns:70px 34px 34px 1fr 70px 80px}#track{grid-row:1;grid-column:1/-1}#clock{min-width:64px}#player button{font-size:12px}#player{gap:4px}#rate{max-width:65px}#chapters button{font-size:13px}}
+@media(max-width:430px){#player{grid-template-columns:64px 32px 32px 1fr 62px}#repeat{grid-column:1/-1}nav{width:100%}nav button{flex:1}}
+</style></head>
+<body><main>
+<header><div><small>Борзые &nbsp; / &nbsp; M2-1 &nbsp; / &nbsp; Проба движения</small><h1>Гончая</h1></div>
+<nav><button id="turns" aria-pressed="true">Развороты</button><button id="combo" aria-pressed="false">Промах и повторная атака</button></nav>
+</header>
+<div class="frame"><video id="v" poster="50-trials/turns02/compare180-051.png" muted playsinline preload="auto"></video></div>
+<div class="row" id="player"><button id="play">Пуск</button><button id="prev" aria-label="На кадр назад">◀</button><button id="next" aria-label="На кадр вперёд">▶</button>
+<input id="track" type="range" min="0" max="2009" step="1" value="0" aria-label="Положение в ролике">
+<span id="clock">0,00 / 33,50</span><select id="rate" aria-label="Дополнительное замедление"><option value="1">1×</option><option value=".5">0,5×</option><option value=".25">0,25×</option></select><button id="repeat" aria-pressed="false">Повтор</button></div>
+<div class="timing"><span id="caption"></span><div id="jump"><span id="frameCount"></span><a id="open">MP4</a><a id="full">4К ↗</a></div></div>
+<div class="row" id="chapters"></div>
+<p id="note"></p>
+<div class="row" id="marks"></div>
+<footer><div class="row"><a href="v02/Hound_preview.glb">GLB с поворотами внутри</a><a href="v02/Hound.blend">Blender</a><a href="v02/Hound.glb">Игровой GLB</a><a href="v02/motion.json">Путь и опоры</a><a href="RESULT.md">Отчёт</a></div>
+Пробел — пауза, стрелки — по одному кадру. Повтор зацикливает текущий фрагмент. Скорость плеера применяется поверх темпа, указанного в кадре. Ярлык «Гончая — развороты» открывает стенд с вращением камеры.</footer>
+</main><script>
+const $=id=>document.getElementById(id),v=$('v');
+const pages=[
+ ['Гончая — развороты','turns','50-trials/turns02/compare180-051.png',2010,
+ [[0,'180° · сравнение'],[185,'45° · шаг'],[266,'45° сверху'],[392,'90° · сравнение'],[512,'90° крупно'],[696,'180° сверху'],[860,'180° крупно'],[1096,'360° · сравнение'],[1392,'360° сверху'],[1630,'360° сбоку'],[1847,'180° · повтор']],
+ [[42,'Отрыв'],[51,'В полёте'],[62,'Посадка'],[74,'Готова после прыжка'],[149,'Завершение старого разворота'],[1512,'Середина полного оборота']],
+ 'В парных кадрах на 90°, 180° и 360° слева прежние движения, справа прыжок. Для 360° слева два разворота по 180°. На 45° показаны два направления доворота на лапах.'],
+ ['Гончая — повторная атака','combo','50-trials/combo02/real-154.png',1571,
+ [[0,'В реальном времени'],[306,'Вид сверху'],[702,'Замедленно'],[1271,'На тропе']],
+ [[74,'Промах'],[131,'Начало разворота'],[154,'В полёте'],[176,'Готова'],[223,'Касание'],[236,'Отскок']],
+ 'Одна подвижная мишень. Первый выпад проходит мимо, Гончая разворачивается на 180° и задевает мяч второй атакой. Кольцо отмечает касание. Вся связка занимает четыре секунды и показана четырежды.']
+];
+let page,repeat=false,chapter=0;
+const fmt=t=>t.toFixed(2).replace('.',',');
+function setRepeat(flag){repeat=flag;$('repeat').setAttribute('aria-pressed',flag)}
+function seek(frame,play=false){
+ if(!play)v.pause();
+ v.currentTime=(Math.max(0,Math.min(frame,page[3]-1))+.02)/60;
+ if(play)v.play()
+}
+function show(index){
+ v.pause();window.scrollTo(0,0);page=pages[index];chapter=0;setRepeat(false);
+ v.poster=page[2];v.src=page[0]+'.mp4';v.playbackRate=+$('rate').value;
+ $('open').href=v.src;$('full').href=page[0]+' 4К.mp4';$('track').max=page[3]-1;
+ $('turns').setAttribute('aria-pressed',!index);$('combo').setAttribute('aria-pressed',!!index);
+ $('note').textContent=page[6];$('chapters').replaceChildren();$('marks').replaceChildren();
+ const label=document.createElement('span');label.textContent='Стоп-кадр';$('marks').append(label);
+ for(const [i,[start,title]] of page[4].entries()){
+  const b=document.createElement('button');b.textContent=title;b.onclick=()=>{chapter=i;seek(start,true)};$('chapters').append(b)
+ }
+ for(const [frame,name] of page[5]){
+  const b=document.createElement('button');b.textContent=name;b.onclick=()=>{setRepeat(false);seek(frame)};$('marks').append(b)
+ }
+ update()
+}
+function update(){
+ const f=Math.min(page[3]-1,Math.floor(v.currentTime*60+.0001))
+ if(repeat&&!v.paused&&!v.seeking&&f>=(page[4][chapter+1]?.[0]??page[3]-1)){seek(page[4][chapter][0],true);return}
+ if(!repeat)chapter=page[4].findLastIndex(([start])=>f>=start)
+ $('play').textContent=v.paused?'Пуск':'Пауза';$('track').value=f;
+ $('clock').textContent=fmt(v.currentTime)+' / '+fmt(page[3]/60)
+ $('frameCount').textContent='Кадр '+f;$('caption').textContent=page[4][chapter][1]
+ Array.from($('chapters').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===chapter))
+}
+function frame(d){setRepeat(false);seek(+$('track').value+d)}
+function loop(){update();if(!v.paused)requestAnimationFrame(loop)}
+v.onplay=loop;v.onseeked=v.onpause=v.onloadeddata=update;
+v.onended=()=>{if(repeat)seek(page[4][chapter][0],true);else update()}
+v.onclick=$('play').onclick=()=>v.paused?v.play():v.pause();
+$('turns').onclick=()=>show(0);$('combo').onclick=()=>show(1);
+$('track').oninput=e=>{setRepeat(false);seek(+e.target.value)};
+$('prev').onclick=()=>frame(-1);$('next').onclick=()=>frame(1);
+$('repeat').onclick=()=>setRepeat(!repeat);
+$('rate').onchange=e=>v.playbackRate=+e.target.value;
+window.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.code==='Space'){e.preventDefault();$('play').click()}
+ if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();frame(e.code==='ArrowRight'?1:-1)}
+}
+document.querySelector('#marks').addEventListener('click',()=>window.scrollTo(0,0))
+document.querySelector('#chapters').addEventListener('click',()=>window.scrollTo(0,0))
+show(location.hash==='#combo'?1:0)
+</script></body></html>

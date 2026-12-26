@@ -1,0 +1,8 @@
+{
+ "fps":60, "gravity":9.81, "step45":26,
+ "jumps":{
+   "90":{"load":11,"flight":15,"catch":10,"turn_in":8,"turn_out":9,"lateral":0.34,"forward":0.18,"compression":0.121,"fold":0.158},
+   "180":{"load":13,"flight":20,"catch":12,"turn_in":13,"turn_out":14,"lateral":0.16,"forward":0.42,"compression":0.151,"fold":0.205},
+   "360":{"load":16,"flight":30,"catch":16,"turn_in":17,"turn_out":18,"lateral":0.075,"forward":0.24,"compression":0.184,"fold":0.244}
+ }
+}
