@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Геологическая лаборатория · Камень 01 и 02</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#efe9dd;background:#0d171a;font:16px/1.5 "Segoe UI",sans-serif}main{width:94%;max-width:1450px;margin:20px auto 60px}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #49504a;padding-bottom:13px;font-size:13px;color:#d4b87b;letter-spacing:1.9px;text-transform:uppercase}
+a{color:#e6c591;text-underline-offset:4px}h1,h2{font:normal clamp(30px,3vw,44px)/1.2 Georgia;margin:17px 0}
+h2{font-size:30px}
+button{color:#dfddd4;background:#192628;cursor:pointer;border:1px solid #47524e;padding:9px 16px;font:inherit;border-radius:4px}
+button:hover{background:#304040}button[aria-pressed=true]{color:#ffe0a2;background:#483d2c;border-color:#967950}
+nav{justify-content:flex-start;gap:7px}figure{margin:14px auto;aspect-ratio:16/9;position:relative;background:#080e10;overflow:hidden;border:1px solid #52605a;--pos:45%}
+img{width:100%;height:auto;display:block}figure img,figure input,figure i{position:absolute;inset:0}figure input{height:100%;width:100%;opacity:0;margin:0;cursor:ew-resize}
+#original{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+figure i{left:var(--pos);width:2px;background:#ffe8b7;box-shadow:0 0 6px #030707}figure i:after{position:absolute;top:50%;transform:translate(-50%,-50%);content:"‹  ›";border-radius:50%;display:grid;place-items:center;background:#111b1ade;width:44px;height:44px;font:26px Georgia;color:#ffe9bb;border:1px solid #dac290}
+figure b{position:absolute;top:14px;background:#0c1415da;padding:5px 13px;font-weight:400;border-left:2px solid #cbb483;pointer-events:none}
+#l{left:14px}#r{right:14px}figure:focus-within{outline:2px solid #d5b786}
+p,footer{color:#a7b6b3;margin:10px 0}section{margin-top:32px;padding-top:6px;border-top:1px solid #374441}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.tiles a{display:block;text-decoration:none}.tiles img{border:1px solid #465654;margin-bottom:6px}
+@media(min-height:700px) and (min-width:1000px){figure{max-width:calc((100vh - 247px)*1.7778)}}
+@media(max-width:850px){.tiles{grid-template-columns:1fr}button{padding:7px 10px;font-size:14px}figure b{font-size:12px;padding:4px 8px}header{letter-spacing:1px}}
+</style>
+<main><header><span>Доля искателя　 /　 Лаборатория 02</span><span>Godot 4.8　 ·　 1920 × 1080</span></header>
+<div class="row"><h1>Порода и рельеф</h1><nav><a href="#bore">Круглый ход</a>　<a href="#height">Уступы</a>　<a href="#turn">Обход озера</a></nav></div>
+<nav id="pick"></nav>
+<figure><img id="new" alt="Второй вариант"><img id="original" alt="Первый вариант"><b id="l"></b><b id="r"></b><i></i><input aria-label="Граница сравнения" id="divider" type="range" min="0" max="100" value="45"></figure>
+<footer><span>Потяните границу по кадру или сдвиньте её стрелками.</span><nav><a id="open1">Левый кадр ↗</a>　<a id="open2">Правый кадр ↗</a></nav></footer>
+<section><h2>В самой лаборатории</h2><p>Откройте ярлык «Геологическая лаборатория 02» в этой же папке. B переключает материалы. Кнопка «Сглаживание» даёт сравнить форму скал в новой палитре. Tab сравнивает два состояния выбранного участка, M запоминает текущее до выхода. H скрывает панель. На всех трёх участках доступны камеры 1–6, поворот правой кнопкой и масштаб колесом.</p></section>
+<section id="bore"><h2>Круглый ход · F8</h2><p>Непрерывное сечение от пола до свода. Сравните плавность изгиба, глядя вдоль хода и поперёк него.</p><div class="tiles"></div></section>
+<section id="height"><h2>Уступы · F9</h2><p>Камера 5 показывает разрез. В Godot нажмите отметку высоты, чтобы посмотреть на переход вблизи. Разрезы автоматически вписаны в кадр, масштаб разный.</p><div class="tiles"></div></section>
+<section id="turn"><h2>Озеро · F7</h2><p>Четыре направления вокруг того же участка при одинаковом наклоне камеры.</p><div class="tiles"></div></section>
+</main><script>
+const el=id=>document.getElementById(id), frame=s=>'frames/'+s+'.png';
+const pairs=[['Озеро','lake-old','lake-new'],['Обвал','face-old','face-new'],['Сглаживание','lake-hard','lake-new','Исходная сетка','Сглаженные скалы'],['Камень в тоннеле','tunnel-old','tunnel0'],['Переход пола в свод','tunnel-box','tunnel-round','Плоское дно','Круглый ход'],['Спад воды','03-high','02-low','Высокая вода','Межень']];
+for(const [title,a,b,left='Камень 01',right='Камень 02'] of pairs){
+ const btn=document.createElement('button');btn.textContent=title;
+ btn.onclick=()=>{for(const other of el('pick').children)other.setAttribute('aria-pressed',String(other===btn));el('open1').href=el('original').src=frame(a);el('open2').href=el('new').src=frame(b);el('l').textContent=left;el('r').textContent=right};el('pick').append(btn)
+}
+el('pick').firstChild.click();
+el('divider').oninput=e=>{let v=+e.target.value;document.querySelector('figure').style.setProperty('--pos',v+'%');el('l').hidden=v<25;el('r').hidden=v>75};
+function plates(group,images){
+ for(const [id,title] of images){
+  const a=document.createElement('a'),img=document.createElement('img');img.src=a.href=frame(id);img.alt=title;img.loading='lazy';a.append(img,title);el(group).querySelector('.tiles').append(a)
+ }
+}
+plates('bore',[['tunnel0','Изнутри'],['tunnel4','В обратную сторону'],['tunnel2','Вид сверху'],['tunnel-section','Продольный срез']]);
+plates('height',[['deep','Верхняя арка'],['abyss','Взгляд в глубину'],['height2','Подъём за поворотом'],['height3','Нижнее озеро'],['section0','Разрез 50 м'],['section2','Разрез 500 м']]);
+plates('turn',[['angle0','0°'],['angle1','90°'],['angle2','180°'],['angle3','270°']]);
+</script></html>

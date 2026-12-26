@@ -1,0 +1,74 @@
+{
+  "id": "DI-0100",
+  "title": "Скалы Старых озёр · Камень 02",
+  "kind": "material",
+  "family": "Камень и грунт",
+  "aliases": [
+    "Geology02-marl"
+  ],
+  "tags": [
+    "геология",
+    "известняк",
+    "карниз",
+    "пласты",
+    "Godot"
+  ],
+  "links": [
+    {
+      "to": "DI-0080",
+      "note": "Исходные карты поверхности камня."
+    },
+    {
+      "to": "DI-0093",
+      "note": "Профиль арки для деформации по ширине."
+    }
+  ],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Геологическая лаборатория 02",
+      "note": "Групповой материал скал. Карты face, detail и grit из DI-0080. Применение см. в palette.gd и sector.gd. Сглаживание сетки выполняется отдельно при запуске. Художественный выбор остаётся за автором.",
+      "primary": "stone",
+      "poster": "frame",
+      "files": [
+        {
+          "slot": "stone",
+          "role": "material",
+          "label": "Скальная поверхность",
+          "path": "Geology02/Etude/marl.gdshader",
+          "bytes": 4601,
+          "sha256": "249f96f243b93eeada997275ad710245f3c7dca27d3dd4184d1bccb60112f806"
+        },
+        {
+          "slot": "soil",
+          "role": "material",
+          "label": "Грунт",
+          "path": "Geology02/Etude/silt.gdshader",
+          "bytes": 1891,
+          "sha256": "eecc7dbab4e69e1b727d2a126722db7f4b03d0ca271a9671ac023381e7f0a162"
+        },
+        {
+          "slot": "pool",
+          "role": "material",
+          "label": "Вода",
+          "path": "Geology02/Etude/pool.gdshader",
+          "bytes": 2498,
+          "sha256": "442ce61b17c5ec6c40e13bd5ef27aaeb6745e652f6d7e418dbf3dcf971a7769d"
+        },
+        {
+          "slot": "frame",
+          "role": "image",
+          "label": "Берег в Godot",
+          "path": "Geology02/frames/lake-new.png",
+          "bytes": 2510216,
+          "sha256": "6069d6efdb0af6674f8075a50bf01a8a743fc19a81001228b750a406657a7a08"
+        }
+      ],
+      "fingerprint": "d3ef577187e52eefe1a34d3db55756bf622e38b518a70cf8d22c1beb6aef0fd1"
+    }
+  ]
+}
