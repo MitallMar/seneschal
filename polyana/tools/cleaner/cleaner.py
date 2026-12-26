@@ -70,6 +70,10 @@ def valid(p):
         allowed.append(RUNS)
     if not any(p != r and p.is_relative_to(r) for r in allowed):
         raise ValueError(f"Вне временных каталогов: {p}")
+    check_path(p)
+
+
+def check_path(p):
     for node in [*reversed(p.parents), p]:
         if (
             node.name.lower() in (".git", ".codex", ".agents")
@@ -122,8 +126,11 @@ def approved_files():
     return result
 
 
-def stamp(p, approved=None):
-    valid(p)
+def stamp(p, approved=None, project=None):
+    if project is None:
+        valid(p)
+    else:
+        project_file(project, p)
     s = p.stat()
     if (
         not stat.S_ISREG(s.st_mode)
@@ -169,6 +176,7 @@ def connect():
     CREATE TABLE IF NOT EXISTS files(id TEXT,path TEXT,stamp TEXT,marked REAL,due REAL,note TEXT,status TEXT,PRIMARY KEY(id,path));
     CREATE UNIQUE INDEX IF NOT EXISTS active ON files(path COLLATE NOCASE) WHERE status IN ('pending','deleting');
     CREATE TABLE IF NOT EXISTS approvals(digest TEXT PRIMARY KEY, batch TEXT UNIQUE NOT NULL);
+    CREATE TABLE IF NOT EXISTS project_proofs(id TEXT,path TEXT,proof TEXT,PRIMARY KEY(id,path));
     CREATE TABLE IF NOT EXISTS events(at REAL,id TEXT,path TEXT,action TEXT,bytes INTEGER,note TEXT);
     """)
     return db
@@ -216,7 +224,120 @@ def mark_humanoit(db, paths, note):
     return enqueue(db, snapshot, note, APPROVAL)
 
 
-def enqueue(db, snapshot, note, digest=None):
+
+DOLYA = Path("C:/Polyana/Dolya")
+
+
+def project_scope(root):
+    if (not root.is_relative_to(DOLYA) or ".." in root.parts
+            or root.is_relative_to(DOLYA_QA)):
+        raise ValueError("Invalid project root")
+
+
+def project_file(root, p):
+    if (not p.is_relative_to(root) or p == root or p.is_relative_to(DOLYA_QA)
+            or any(part.endswith((" ", ".")) or part.startswith(".")
+                   or ":" in part for part in p.parts[1:])):
+        raise ValueError(f"Outside project scope: {p}")
+    check_path(p)
+    st = p.stat()
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise ValueError(f"Expected single regular file: {p}")
+    return st
+
+
+def project_policy(root, p, kind, keep):
+    import re
+    if p == keep:
+        raise ValueError("Cannot retain deletion target")
+    parents = [x.lower() for x in p.relative_to(DOLYA).parts[:-1]]
+    tokens = set(re.split(r"[\W_]+", "/".join(parents + [p.stem.lower()])))
+    if tokens & {"final", "release", "backup", "backups", "assets", "gallery",
+                 "production", "original", "originals", "clean", "reserve", "saved", "releases",
+                 "чистовик", "архив", "резерв", "канон", "исходники"}:
+        raise ValueError(f"Protected project material: {p}")
+    ext = p.suffix.lower()
+    if kind == "cache":
+        if (ext == ".pyc" and p.parent.name == "__pycache__"
+                and keep == p.parent.parent / (p.name.split(".")[0] + ".py")):
+            return
+    elif not tokens & {"src", "source", "scripts", "content", "addons"}:
+        temp = any(re.fullmatch(r"(?:\d+-)?(?:trials|check|rebuild|drafts?|temp|scratch|intermediate|cache|пробы|черновики)\d*", x)
+                   for x in parents)
+        if temp and kind == "film" and ext in {".jpg", ".jpeg", ".png"} and keep.suffix.lower() == ".mp4":
+            return
+        if temp and kind == "duplicate" and ext in {
+                ".jpg", ".jpeg", ".png", ".bin", ".rgb", ".json", ".log", ".csv", ".txt"
+        } and keep.suffix.lower() == ext:
+            return
+        if temp and kind == "draft" and ext in {".jpg", ".jpeg", ".png", ".log", ".csv"}:
+            return
+    raise ValueError(f"Not a disposable project file: {p}")
+
+
+def keep_stamp(root, keep, cache):
+    try:
+        st = project_file(root, keep)
+    except FileNotFoundError as e:
+        raise ValueError("Missing retained file") from e
+    if not st.st_size:
+        raise ValueError("Empty retained file")
+    meta = [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
+    if keep not in cache or cache[keep][:5] != meta:
+        with keep.open("rb") as f:
+            cache[keep] = meta + [hashlib.file_digest(f, "sha256").hexdigest()]
+    return cache[keep]
+
+
+def project_snapshot(p, proof, cache):
+    root, digest, kind, retained, expected = proof
+    root, keep = Path(root), Path(retained)
+    project_scope(root)
+    project_policy(root, p, kind, keep)
+    if keep_stamp(root, keep, cache) != expected:
+        raise ValueError("Retained file changed")
+    actual = stamp(p, project=root)
+    if kind == "duplicate" and json.loads(actual)[-1] != expected[-1]:
+        raise ValueError("Duplicate differs from original")
+    return actual
+
+
+def project_csv(db, root, manifest, digest, note):
+    import csv, io
+    digest = digest.lower()
+    project_scope(root)
+    project_file(root, manifest)
+    raw = manifest.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError("CSV changed")
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
+    if reader.fieldnames != ["path", "bytes", "type", "retained"]:
+        raise ValueError("Expected path,bytes,type,retained")
+    snapshot, proofs, cache = {}, {}, {}
+    for row in reader:
+        if None in row or not all(row.values()):
+            raise ValueError("Invalid CSV row")
+        for name in (row["path"], row["retained"]):
+            if Path(name).anchor or ".." in Path(name).parts or ":" in name:
+                raise ValueError("Expected relative path")
+        p, keep = root / row["path"], root / row["retained"]
+        if p in snapshot or p == manifest.absolute():
+            raise ValueError("Duplicate path or manifest target")
+        proof = [str(root), digest, row["type"], str(keep), keep_stamp(root, keep, cache)]
+        saved = project_snapshot(p, proof, cache)
+        if json.loads(saved)[2] != int(row["bytes"]):
+            raise ValueError(f"Size mismatch: {p}")
+        snapshot[p], proofs[p] = saved, proof
+    if not snapshot or snapshot.keys() & cache.keys():
+        raise ValueError("Empty group or retained file selected")
+    print("Verified", len(snapshot), sum(json.loads(v)[2] for v in snapshot.values()))
+    if db is not None:
+        if not note or not note.strip():
+            raise ValueError("Missing reason")
+        return enqueue(db, snapshot, note, proofs=proofs)
+
+
+def enqueue(db, snapshot, note, digest=None, proofs=None):
     if not snapshot:
         raise ValueError("Нет файлов")
     key = uuid.uuid4().hex[:16]
@@ -226,6 +347,16 @@ def enqueue(db, snapshot, note, digest=None):
             if not db.execute("INSERT OR IGNORE INTO approvals VALUES(?,?)",
                               (digest, key)).rowcount:
                 raise ValueError("Approval already used")
+        if proofs:
+            active = {Path(r[0]) for r in db.execute(
+                "SELECT path FROM files WHERE status IN ('pending','deleting')")}
+            kept = {Path(json.loads(r[0])[3]) for r in db.execute(
+                "SELECT proof FROM project_proofs JOIN files USING(id,path) "
+                "WHERE status IN ('pending','deleting')")}
+            if snapshot.keys() & kept or any(Path(x[3]) in active for x in proofs.values()):
+                raise ValueError("Conflict with retained files")
+            db.executemany("INSERT INTO project_proofs VALUES(?,?,?)",
+                           [(key, str(p), json.dumps(v)) for p,v in proofs.items()])
         now = time.time()
         for p, s in snapshot.items():
             db.execute(
@@ -260,6 +391,7 @@ def cancel(db, key):
 def sweep(db):
     result = {}
     approved = None
+    retained_cache = {}
     db.execute("BEGIN IMMEDIATE")
     with db:
         # После прерывания между unlink и записью результата не повторять удаление.
@@ -292,7 +424,15 @@ def sweep(db):
                         approved = approved_files()
                     if approved.get(r["path"]) != r["stamp"]:
                         raise ValueError("Queue differs from approval")
-                if stamp(p, approved if special else None) != r["stamp"]:
+                record = db.execute(
+                    "SELECT proof FROM project_proofs WHERE id=? AND path=?", tuple(row)
+                ).fetchone()
+                if record:
+                    proof = json.loads(record[0])
+                    actual = project_snapshot(p, proof, retained_cache)
+                else:
+                    actual = stamp(p, approved if special else None)
+                if actual != r["stamp"]:
                     status = "changed"
                 else:
                     event(db, r, "deleting")
@@ -309,7 +449,11 @@ def sweep(db):
                         # Recheck the pinned bytes and the complete file after commit.
                         verified_bytes()
                         stamp(p, approved)
-                    valid(p)
+                    if record:
+                        if project_snapshot(p, proof, retained_cache) != r["stamp"]:
+                            raise ValueError("Project file changed")
+                    else:
+                        valid(p)
                     s = p.stat()
                     if [
                         s.st_dev,
@@ -371,9 +515,20 @@ if __name__ == "__main__":
     actions.add_parser("cancel").add_argument("id")
     actions.add_parser("list")
     actions.add_parser("run")
+    for operation in ("check-csv", "mark-csv"):
+        csv_action = actions.add_parser(operation)
+        csv_action.add_argument("--root", type=Path, required=True)
+        csv_action.add_argument("--sha256", required=True)
+        csv_action.add_argument("--reason", required=operation == "mark-csv")
+        csv_action.add_argument("manifest", type=Path)
     args = parser.parse_args()
+    if args.action == "check-csv":
+        project_csv(None, args.root, args.manifest, args.sha256, None)
+        raise SystemExit(0)
     HOME.mkdir(exist_ok=True)
     db = connect()
+    if args.action == "mark-csv":
+        project_csv(db, args.root, args.manifest, args.sha256, args.reason)
     if args.action == "mark":
         action = mark_humanoit if args.humanoit_20261219 else mark
         action(db, [Path(x) for x in args.paths], args.reason)

@@ -206,3 +206,62 @@ for mode in ("cancel", "digest", "queue", "after_commit", "normal"):
         assert sum(p.exists() for p in paths) == (1 if mode in ("queue", "normal") else 4)
         db.close()
 print("One-shot OK")
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    c.HOME = Path(tmp).resolve()
+    c.DOLYA = root = c.HOME / "Dolya"
+    c.DOLYA_QA = root / "qa"
+    c.ROOTS = []
+    db = c.connect()
+    manifest = root / "review.csv"
+    targets = ["trials/frame.jpg", "check01/test.bin", "source/__pycache__/x.abc.pyc",
+               "draft/test.png", "draft/edit.png"]
+    originals = ["film.mp4", "keep.bin", "source/x.py", "image.png", "image.png"]
+    kinds = ["film", "duplicate", "cache", "draft", "draft"]
+    for name in targets + originals:
+        p = root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"test")
+
+    def submit(names, scope=root):
+        raw = ("path,bytes,type,retained\n" + "".join(
+            f"{a},4,{b},{d}\n" for a,b,d in zip(names, kinds, originals))).encode()
+        manifest.write_bytes(raw)
+        digest = c.hashlib.sha256(raw).hexdigest()
+        return c.project_csv(db, scope, manifest, digest, "test")
+
+    denied(c.mark, db, [root / targets[0]], "deny")
+    denied(submit, targets, c.HOME)
+    for name in ("qa/trials/a.jpg", "trials/release/a.jpg", "trials/a.gd",
+                 "trials/backup/a.jpg", "assets/trials/a.jpg", "final/a.jpg",
+                 "trials/a.blend", "trials/a.db", "trials/a.uasset", "other/a.jpg"):
+        p = root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"test")
+        denied(submit, [name])
+    denied(submit, ["../frame.jpg"])
+    denied(submit, [targets[0], targets[0]])
+    denied(c.project_csv, db, root, manifest, "0"*64, "test")
+    alias = root / "trials/link.jpg"
+    alias.hardlink_to(root / "image.png")
+    denied(submit, ["trials/link.jpg"])
+    alias.unlink()
+    (root / "keep.bin").write_bytes(b"nope")
+    denied(submit, targets)
+    assert db.execute("SELECT COUNT(*) FROM files").fetchone()[0] == 0
+    (root / "keep.bin").write_bytes(b"test")
+    c.cancel(db, submit(targets))
+    with patch.object(c.time, "time", return_value=1000000):
+        group = submit(targets)
+    with patch.object(c.time, "time", return_value=1259199):
+        c.sweep(db)
+    assert all((root / p).exists() for p in targets)
+    (root / "keep.bin").write_bytes(b"edit")
+    (root / targets[-1]).write_bytes(b"edit")
+    with patch.object(c.time, "time", return_value=1259200):
+        c.sweep(db)
+    assert [i for i,p in enumerate(targets) if (root / p).exists()] == [1,4]
+    assert all((root / p).exists() for p in originals)
+    db.close()
+    print("Dolya CSV OK")
