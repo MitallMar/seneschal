@@ -1,0 +1,192 @@
+{
+  "id": "DI-0101",
+  "title": "Кузница с точильней",
+  "kind": "land",
+  "family": "Старый двор",
+  "aliases": [
+    "OldYard01-forge"
+  ],
+  "tags": [
+    "Устье",
+    "здание",
+    "Sculta",
+    "кузня"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 01 · Sculta 0.5.1 и Blender 5.2.1, карты Poly Haven",
+      "note": "Наружная архитектура. Показ в Godot 4.8 с масштабной фигурой. Без навигации и коллизий. Общая сцена OldYard01/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard01/models/forge.glb",
+          "bytes": 5927616,
+          "sha256": "e6906afeca8cbfd477385f4281862f21d647f61246ab912edf8f7c2a3ebdfcd5",
+          "model": {
+            "triangles": 31108,
+            "vertices": 70966,
+            "meshes": 15,
+            "images": 7,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard01/views/forge.png",
+          "bytes": 2762944,
+          "sha256": "1b295cd1ed42e94edf9cc4962160a6eccd65238ef23c6e6ba2942c43a415772e"
+        },
+        {
+          "slot": "foot",
+          "role": "model",
+          "label": "Основание",
+          "path": "OldYard01/models/states/forge_foot.glb",
+          "bytes": 1256448,
+          "sha256": "6000b53f81d425832742144453a6d8b1a8dc54bbbaaa6a8aa61d2e1ce5e95298",
+          "model": {
+            "triangles": 264,
+            "vertices": 576,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "posts",
+          "role": "model",
+          "label": "Каркас",
+          "path": "OldYard01/models/states/forge_posts.glb",
+          "bytes": 2024192,
+          "sha256": "ba9e708b27303e42a5fb36bd7c709dac1082801c5ecd147cf9fe6e721ffb096a",
+          "model": {
+            "triangles": 1628,
+            "vertices": 3729,
+            "meshes": 2,
+            "images": 5,
+            "materials": 4,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "rafters",
+          "role": "model",
+          "label": "Стропила",
+          "path": "OldYard01/models/states/forge_rafters.glb",
+          "bytes": 3438672,
+          "sha256": "4301c84e5699f67a65316b1d803c84a268feab4d19d5ae98905f29a157660375",
+          "model": {
+            "triangles": 5928,
+            "vertices": 13456,
+            "meshes": 4,
+            "images": 7,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "building",
+          "role": "model",
+          "label": "Кровля",
+          "path": "OldYard01/models/states/forge_building.glb",
+          "bytes": 4685544,
+          "sha256": "3da5156793e3afb911074556703f327521ca7f79661a120e7d67679d70cee59f",
+          "model": {
+            "triangles": 19300,
+            "vertices": 42211,
+            "meshes": 8,
+            "images": 7,
+            "materials": 12,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "start",
+          "role": "model",
+          "label": "Один горн",
+          "path": "OldYard01/models/states/forge_start.glb",
+          "bytes": 5551844,
+          "sha256": "f3572844d63a3c8fae0fe794f1dc56651d7889ddc2fa6c3594e5bd7908cebca5",
+          "model": {
+            "triangles": 27616,
+            "vertices": 62444,
+            "meshes": 10,
+            "images": 7,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "repair",
+          "role": "model",
+          "label": "Точильня",
+          "path": "OldYard01/models/states/forge_repair.glb",
+          "bytes": 5839740,
+          "sha256": "39b404ed3cb9d222003893b6dc1019fd0db9da6acbc699f8ab0dfec5d77837f3",
+          "model": {
+            "triangles": 30220,
+            "vertices": 69062,
+            "meshes": 13,
+            "images": 7,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "ruin",
+          "role": "model",
+          "label": "Запустение",
+          "path": "OldYard01/models/states/forge_ruin.glb",
+          "bytes": 5087360,
+          "sha256": "9d3fd0db24707120854be58d2b12f9a03e3ec85a1f9ad6b5c0fd0ceed377a859",
+          "model": {
+            "triangles": 23156,
+            "vertices": 51477,
+            "meshes": 10,
+            "images": 7,
+            "materials": 14,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "6773d0136b31e7c35b570a3132677133003317707ab2e8b2913f77b337610880"
+    }
+  ]
+}

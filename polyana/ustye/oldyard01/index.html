@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Старый двор</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171c1d;color:#e3ddcf;font:16px/1.48 system-ui,sans-serif}
+main{width:min(1660px,96%);margin:auto;padding:20px 0}
+header,nav,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+header,footer{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2{font-weight:normal;font-family:Georgia,serif;margin:0}
+h1{font-size:clamp(26px,3vw,42px)}
+h2{font-size:clamp(24px,2.1vw,36px);line-height:1.13}
+small{font-size:11px;color:#c5ab7d;letter-spacing:.18em}
+button{color:#d5d3c9;background:#212829;border:1px solid #485052;font:inherit;cursor:pointer;padding:9px 13px;border-radius:4px}
+button:hover{border-color:#c3b28f}
+button[aria-pressed=true]{color:#1b201d;background:#d6b987;border-color:#d6b987}
+a{color:#dfc599;text-underline-offset:.2em}
+section{display:grid;grid-template-columns:1fr clamp(270px,24vw,368px);gap:clamp(14px,2vw,34px);align-items:start}
+figure{margin:0;min-width:0}
+figure img{width:100%;display:block;background:#222926;aspect-ratio:1.524;object-fit:contain}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-top:12px}
+p{font-size:15px;color:#babeb8;margin:15px 0}
+aside .row{margin:16px 0}
+aside button{font-size:14px}
+aside .label{margin-top:19px;border-top:1px solid #3c4444;padding-top:16px}
+#mesh{font-size:14px}
+footer{padding-top:16px;margin-top:19px;border-top:1px solid #3c4444;font-size:14px;color:#acb3ae}
+@media(max-width:890px){section{display:block}aside{margin-top:14px}main{width:94%}button{padding:10px;font-size:14px}figcaption{flex-wrap:wrap}}
+</style>
+<main><header><div><small>ДОЛЯ ИСКАТЕЛЯ &nbsp; / &nbsp; УСТЬЕ</small><h1>Старый двор</h1></div><nav id="houses"></nav></header>
+<section><figure><a id="raw" target="_blank"><img id="shot" alt=""></a>
+<figcaption><button id="prev" aria-label="Предыдущий кадр">←</button><span id="cap" aria-live="polite"></span><button id="next" aria-label="Следующий кадр">→</button></figcaption></figure>
+<aside><h2 id="heading"></h2><p id="desc"></p>
+<div class="label"><small id="kind"></small></div><div class="row" id="phases"></div>
+<div class="label"><small>РАКУРСЫ И ДЕТАЛИ</small></div><div class="row" id="angles"></div>
+<a id="mesh">Открыть GLB</a>
+<p id="info"></p>
+</aside></section>
+<footer><span>Blender 5.2 · Кадр открывается в полном размере. Стрелки переключают виды.</span><div class="row"><a href="models/OldYard.blend">Исходник Blender</a> · <a href="models/">Все модели</a> · <a href="views/">Все кадры</a></div></footer>
+</main>
+<script>
+const houses=[
+ ['Кузница','Горн и точильня','Слева за каменной стеной вынесена малая печь. Большой горн стоит под высокой трубой. Справа под низким скатом хранят дрова и точат инструмент.',
+ [['foot','Основание','forge_foot'],['posts','Каркас','forge_posts'],['rafters','Стропила','forge_rafters'],['building','Кровля','forge_building'],['first','Один горн','forge_start'],['repair','Точильня','forge_repair'],['forge','Закалка'],['ruin','Запустение','forge_ruin']],
+ [['grind','Под навесом'],['coals','Угли'],['backsmith','Со двора']],6,'forge'],
+ ['Постоялый двор','Комнаты над трактиром','Верхний этаж вынесен на балки. Ночлежники поднимаются по уличной лестнице на галерею. Прежняя дверь в трактир остаётся у фонарей.',
+ [['inn0','Трактир','inn_start'],['inn','Два этажа']],[['gallery','Галерея'],['above','Сверху'],['backinn','Со двора']],1,'inn'],
+ ['Весовая','Под гильдейским колоколом','За левой аркой сложены тюки, в средней оставлен проход. Правую занимает приёмный стол с подвесными весами. От площади хорошо видна звонница.',
+ [['scales','Со ступеней']],[['balance','Весы'],['back','Со двора']],0,'scales']
+];
+const q=id=>document.getElementById(id);
+let group=0,index=6;
+function button(id,title,on,action){let b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(on));b.onclick=action;q(id).append(b)}
+function show(g,i){
+ group=g;index=i;const [name,title,story,states,views,def,main]=houses[g],all=[...states,...views],f=all[i];
+ let file='views/'+f[0]+'.png';
+ q('shot').alt=name+' · '+f[1];q('shot').src=file;q('raw').href=file;
+ q('cap').textContent=(i+1)+' / '+all.length+'　'+name+' · '+f[1];q('heading').textContent=title;q('desc').textContent=story;
+ q('kind').textContent=g===2?'ОБЩИЙ ВИД':'СОСТОЯНИЯ';
+ q('mesh').href='models/'+(f[2]?'states/'+f[2]:main)+'.glb';q('mesh').textContent='GLB · '+(i<states.length?f[1]:states[def][1]);
+ q('info').textContent=i>=states.length?'Деталь показана на развитом здании.':'Фигура искателя задаёт масштаб. Рост 1,75 м.';
+ for(let id of ['phases','angles'])q(id).replaceChildren();
+ for(let [n,e] of all.entries())button(n<states.length?'phases':'angles',e[1],n===i,()=>show(g,n));
+ [...q('houses').children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===g)));
+}
+houses.forEach((v,i)=>button('houses',v[0],false,()=>show(i,v[5])));
+function cycle(n){const k=houses[group][3].length+houses[group][4].length;show(group,(index+k+n)%k)}
+q('next').onclick=()=>cycle(1);q('prev').onclick=()=>cycle(-1);
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')cycle(1);if(e.key==='ArrowLeft')cycle(-1)});
+show(0,6)
+</script></html>

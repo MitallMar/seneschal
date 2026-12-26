@@ -1,0 +1,59 @@
+{
+  "id": "DI-0103",
+  "title": "Гильдейская весовая",
+  "kind": "land",
+  "family": "Старый двор",
+  "aliases": [
+    "OldYard01-scales"
+  ],
+  "tags": [
+    "Устье",
+    "здание",
+    "Sculta",
+    "аркада"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 01 · Sculta 0.5.1 и Blender 5.2.1, карты Poly Haven",
+      "note": "Наружная архитектура. Показ в Godot 4.8 с масштабной фигурой. Без навигации и коллизий. Общая сцена OldYard01/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard01/models/scales.glb",
+          "bytes": 5533740,
+          "sha256": "13611ecc2a6bdccdea5cb209c585822cbb32bae6eb2d1aac2061928b5f258a41",
+          "model": {
+            "triangles": 35100,
+            "vertices": 75326,
+            "meshes": 6,
+            "images": 6,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard01/views/scales.png",
+          "bytes": 2812563,
+          "sha256": "7e2ec9a3a7ac0a40f65465363c0c6be11bac29ab29acf084518d5f64bf8a0219"
+        }
+      ],
+      "fingerprint": "f18c61b9f85724e86ca9dd24bae90a457ab931e5fd66004a3ef2455780c2abec"
+    }
+  ]
+}

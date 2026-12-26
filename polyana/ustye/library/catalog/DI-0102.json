@@ -1,0 +1,78 @@
+{
+  "id": "DI-0102",
+  "title": "Постоялый двор с галереей",
+  "kind": "land",
+  "family": "Старый двор",
+  "aliases": [
+    "OldYard01-inn"
+  ],
+  "tags": [
+    "Устье",
+    "здание",
+    "Sculta",
+    "гостиница"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 01 · Sculta 0.5.1 и Blender 5.2.1, карты Poly Haven",
+      "note": "Наружная архитектура. Показ в Godot 4.8 с масштабной фигурой. Без навигации и коллизий. Общая сцена OldYard01/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard01/models/inn.glb",
+          "bytes": 9229648,
+          "sha256": "7bf9d7a27e546a02603bc162f8cb77e87823c57fb2780f3ff6ebb9d20fb0b6e9",
+          "model": {
+            "triangles": 63312,
+            "vertices": 138523,
+            "meshes": 7,
+            "images": 8,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard01/views/inn.png",
+          "bytes": 2879206,
+          "sha256": "e04c81f8d6f9c73d11189772d413e2a3ade23f7a3f22ac0f12576811288ee799"
+        },
+        {
+          "slot": "start",
+          "role": "model",
+          "label": "Трактир",
+          "path": "OldYard01/models/states/inn_start.glb",
+          "bytes": 6578408,
+          "sha256": "81563eee6846b716e2d0adf5bb2d02923cddfcae9afce661eac7dafba1ac8765",
+          "model": {
+            "triangles": 35788,
+            "vertices": 76688,
+            "meshes": 5,
+            "images": 8,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "1b37fa0c30eb92a3946af081bb0b20e210eaecd8137fbe3d1edadc97339ded05"
+    }
+  ]
+}
