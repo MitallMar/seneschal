@@ -1,0 +1,1179 @@
+{
+  "version": "NVIDIA RTXNTC 0.10.1 beta",
+  "sizes": {
+    "raw": 313524138,
+    "bc": 69905928,
+    "hq": 104509360,
+    "n4": 13556640,
+    "n8": 23802932
+  },
+  "materials": {
+    "blackiron": {
+      "raw": {
+        "material": "blackiron",
+        "profile": "raw",
+        "bytes": 12582909,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "blackiron",
+        "profile": "bc",
+        "bytes": 2796256,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 3.888,
+        "normal_deg": 0.8571,
+        "occlusion_mae": 5.2326,
+        "roughness_mae": 14.6739,
+        "metalness_mae": 13.3434
+      },
+      "hq": {
+        "material": "blackiron",
+        "profile": "hq",
+        "bytes": 4194384,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 1.4637,
+        "normal_deg": 0.5555,
+        "occlusion_mae": 2.3498,
+        "roughness_mae": 0.5783,
+        "metalness_mae": 4.621
+      },
+      "n4": {
+        "material": "blackiron",
+        "profile": "n4",
+        "bytes": 547020,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.7414,
+        "normal_deg": 1.7649,
+        "occlusion_mae": 3.8438,
+        "roughness_mae": 2.8604,
+        "metalness_mae": 5.1613
+      },
+      "n8": {
+        "material": "blackiron",
+        "profile": "n8",
+        "bytes": 951420,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.3409,
+        "normal_deg": 1.5244,
+        "occlusion_mae": 3.2855,
+        "roughness_mae": 2.5559,
+        "metalness_mae": 3.9088
+      }
+    },
+    "bronze": {
+      "raw": {
+        "material": "bronze",
+        "profile": "raw",
+        "bytes": 3145725,
+        "maps": 3,
+        "width": 512,
+        "mips": 10
+      },
+      "bc": {
+        "material": "bronze",
+        "profile": "bc",
+        "bytes": 699104,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 2.3197,
+        "normal_deg": 0.2084,
+        "occlusion_mae": 4.1661,
+        "roughness_mae": 5.3552,
+        "metalness_mae": 5.4683
+      },
+      "hq": {
+        "material": "bronze",
+        "profile": "hq",
+        "bytes": 1048656,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 0.6331,
+        "normal_deg": 0.388,
+        "occlusion_mae": 1.5232,
+        "roughness_mae": 0.3153,
+        "metalness_mae": 2.6372
+      },
+      "n4": {
+        "material": "bronze",
+        "profile": "n4",
+        "bytes": 153712,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 1.5243,
+        "normal_deg": 0.222,
+        "occlusion_mae": 2.1564,
+        "roughness_mae": 1.7409,
+        "metalness_mae": 2.5378
+      },
+      "n8": {
+        "material": "bronze",
+        "profile": "n8",
+        "bytes": 253556,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 1.2148,
+        "normal_deg": 0.2282,
+        "occlusion_mae": 1.7341,
+        "roughness_mae": 1.5019,
+        "metalness_mae": 1.7561
+      }
+    },
+    "clay": {
+      "raw": {
+        "material": "clay",
+        "profile": "raw",
+        "bytes": 28311534,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11
+      },
+      "bc": {
+        "material": "clay",
+        "profile": "bc",
+        "bytes": 6291552,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 3.9495,
+        "normal_deg": 1.6302,
+        "occlusion_mae": 6.7838,
+        "roughness_mae": 6.03,
+        "metalness_mae": 1.7423
+      },
+      "hq": {
+        "material": "clay",
+        "profile": "hq",
+        "bytes": 9437328,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 1.1708,
+        "normal_deg": 2.0416,
+        "occlusion_mae": 2.8285,
+        "roughness_mae": 0.8513,
+        "metalness_mae": 1.7587
+      },
+      "n4": {
+        "material": "clay",
+        "profile": "n4",
+        "bytes": 1202424,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 4.476,
+        "normal_deg": 4.6975,
+        "occlusion_mae": 5.9718,
+        "roughness_mae": 3.6114,
+        "metalness_mae": 1.7527
+      },
+      "n8": {
+        "material": "clay",
+        "profile": "n8",
+        "bytes": 2120200,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 3.0609,
+        "normal_deg": 3.6055,
+        "occlusion_mae": 4.68,
+        "roughness_mae": 3.1093,
+        "metalness_mae": 1.5818
+      }
+    },
+    "cloth": {
+      "raw": {
+        "material": "cloth",
+        "profile": "raw",
+        "bytes": 3145725,
+        "maps": 3,
+        "width": 512,
+        "mips": 10
+      },
+      "bc": {
+        "material": "cloth",
+        "profile": "bc",
+        "bytes": 699104,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 5.5553,
+        "normal_deg": 1.477,
+        "occlusion_mae": 3.2293,
+        "roughness_mae": 2.445,
+        "metalness_mae": 0.8853
+      },
+      "hq": {
+        "material": "cloth",
+        "profile": "hq",
+        "bytes": 1048656,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 1.2484,
+        "normal_deg": 1.8797,
+        "occlusion_mae": 1.4153,
+        "roughness_mae": 0.2811,
+        "metalness_mae": 1.0428
+      },
+      "n4": {
+        "material": "cloth",
+        "profile": "n4",
+        "bytes": 153712,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 2.46,
+        "normal_deg": 1.7473,
+        "occlusion_mae": 3.2888,
+        "roughness_mae": 1.8127,
+        "metalness_mae": 0.9643
+      },
+      "n8": {
+        "material": "cloth",
+        "profile": "n8",
+        "bytes": 253556,
+        "maps": 3,
+        "width": 512,
+        "mips": 10,
+        "base_mae": 2.243,
+        "normal_deg": 2.1831,
+        "occlusion_mae": 3.1368,
+        "roughness_mae": 1.7774,
+        "metalness_mae": 1.0365
+      }
+    },
+    "cut": {
+      "raw": {
+        "material": "cut",
+        "profile": "raw",
+        "bytes": 12582909,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "cut",
+        "profile": "bc",
+        "bytes": 2796256,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 5.7574,
+        "normal_deg": 2.305,
+        "occlusion_mae": 10.4812,
+        "roughness_mae": 10.1793,
+        "metalness_mae": 4.5225
+      },
+      "hq": {
+        "material": "cut",
+        "profile": "hq",
+        "bytes": 4194384,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 1.3749,
+        "normal_deg": 2.8839,
+        "occlusion_mae": 5.137,
+        "roughness_mae": 1.722,
+        "metalness_mae": 3.8709
+      },
+      "n4": {
+        "material": "cut",
+        "profile": "n4",
+        "bytes": 547020,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 6.5602,
+        "normal_deg": 7.7377,
+        "occlusion_mae": 9.3309,
+        "roughness_mae": 7.475,
+        "metalness_mae": 3.9739
+      },
+      "n8": {
+        "material": "cut",
+        "profile": "n8",
+        "bytes": 951420,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.1503,
+        "normal_deg": 6.3384,
+        "occlusion_mae": 8.0059,
+        "roughness_mae": 6.1026,
+        "metalness_mae": 3.808
+      }
+    },
+    "field": {
+      "raw": {
+        "material": "field",
+        "profile": "raw",
+        "bytes": 50331645,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12
+      },
+      "bc": {
+        "material": "field",
+        "profile": "bc",
+        "bytes": 11184864,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 7.2334,
+        "normal_deg": 1.9044,
+        "occlusion_mae": 3.366,
+        "roughness_mae": 2.5784,
+        "metalness_mae": 1.0922
+      },
+      "hq": {
+        "material": "field",
+        "profile": "hq",
+        "bytes": 16777296,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 1.6107,
+        "normal_deg": 2.219,
+        "occlusion_mae": 1.4319,
+        "roughness_mae": 0.3042,
+        "metalness_mae": 1.2255
+      },
+      "n4": {
+        "material": "field",
+        "profile": "n4",
+        "bytes": 2119984,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 8.2375,
+        "normal_deg": 5.9662,
+        "occlusion_mae": 3.5511,
+        "roughness_mae": 2.6105,
+        "metalness_mae": 1.2419
+      },
+      "n8": {
+        "material": "field",
+        "profile": "n8",
+        "bytes": 3742276,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 4.2556,
+        "normal_deg": 4.6291,
+        "occlusion_mae": 3.1436,
+        "roughness_mae": 2.3751,
+        "metalness_mae": 1.1941
+      }
+    },
+    "fired": {
+      "raw": {
+        "material": "fired",
+        "profile": "raw",
+        "bytes": 12582909,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "fired",
+        "profile": "bc",
+        "bytes": 2796256,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.6406,
+        "normal_deg": 2.1667,
+        "occlusion_mae": 4.3016,
+        "roughness_mae": 3.3775,
+        "metalness_mae": 1.2646
+      },
+      "hq": {
+        "material": "fired",
+        "profile": "hq",
+        "bytes": 4194384,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 1.3324,
+        "normal_deg": 2.6504,
+        "occlusion_mae": 1.8902,
+        "roughness_mae": 0.4798,
+        "metalness_mae": 1.3548
+      },
+      "n4": {
+        "material": "fired",
+        "profile": "n4",
+        "bytes": 547020,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 5.8547,
+        "normal_deg": 6.4262,
+        "occlusion_mae": 4.7955,
+        "roughness_mae": 2.9041,
+        "metalness_mae": 1.3807
+      },
+      "n8": {
+        "material": "fired",
+        "profile": "n8",
+        "bytes": 951420,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.1871,
+        "normal_deg": 4.8557,
+        "occlusion_mae": 4.2509,
+        "roughness_mae": 2.6241,
+        "metalness_mae": 1.3494
+      }
+    },
+    "hewn": {
+      "raw": {
+        "material": "hewn",
+        "profile": "raw",
+        "bytes": 50331645,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12
+      },
+      "bc": {
+        "material": "hewn",
+        "profile": "bc",
+        "bytes": 11184864,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 4.89,
+        "normal_deg": 1.1992,
+        "occlusion_mae": 3.9257,
+        "roughness_mae": 3.1549,
+        "metalness_mae": 1.1171
+      },
+      "hq": {
+        "material": "hewn",
+        "profile": "hq",
+        "bytes": 16777296,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 1.2319,
+        "normal_deg": 1.4377,
+        "occlusion_mae": 1.7254,
+        "roughness_mae": 0.4119,
+        "metalness_mae": 1.2524
+      },
+      "n4": {
+        "material": "hewn",
+        "profile": "n4",
+        "bytes": 2119984,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 4.7008,
+        "normal_deg": 3.6823,
+        "occlusion_mae": 4.0106,
+        "roughness_mae": 2.4363,
+        "metalness_mae": 1.2442
+      },
+      "n8": {
+        "material": "hewn",
+        "profile": "n8",
+        "bytes": 3742276,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 3.0838,
+        "normal_deg": 2.8753,
+        "occlusion_mae": 3.2811,
+        "roughness_mae": 2.1792,
+        "metalness_mae": 1.2164
+      }
+    },
+    "lime": {
+      "raw": {
+        "material": "lime",
+        "profile": "raw",
+        "bytes": 12582909,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "lime",
+        "profile": "bc",
+        "bytes": 2796256,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.1949,
+        "normal_deg": 1.4406,
+        "occlusion_mae": 4.3761,
+        "roughness_mae": 3.8134,
+        "metalness_mae": 1.3138
+      },
+      "hq": {
+        "material": "lime",
+        "profile": "hq",
+        "bytes": 4194384,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 1.2116,
+        "normal_deg": 1.7952,
+        "occlusion_mae": 1.9875,
+        "roughness_mae": 0.4863,
+        "metalness_mae": 1.4325
+      },
+      "n4": {
+        "material": "lime",
+        "profile": "n4",
+        "bytes": 547020,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.2764,
+        "normal_deg": 4.8819,
+        "occlusion_mae": 4.1799,
+        "roughness_mae": 2.9649,
+        "metalness_mae": 1.3699
+      },
+      "n8": {
+        "material": "lime",
+        "profile": "n8",
+        "bytes": 951420,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.865,
+        "normal_deg": 3.8462,
+        "occlusion_mae": 3.6259,
+        "roughness_mae": 2.6329,
+        "metalness_mae": 1.2968
+      }
+    },
+    "paint": {
+      "raw": {
+        "material": "paint",
+        "profile": "raw",
+        "bytes": 12582909,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "paint",
+        "profile": "bc",
+        "bytes": 2796256,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 4.218,
+        "normal_deg": 1.0084,
+        "occlusion_mae": 3.9406,
+        "roughness_mae": 3.2509,
+        "metalness_mae": 1.3349
+      },
+      "hq": {
+        "material": "paint",
+        "profile": "hq",
+        "bytes": 4194384,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 1.5651,
+        "normal_deg": 0.8397,
+        "occlusion_mae": 1.4706,
+        "roughness_mae": 0.3426,
+        "metalness_mae": 1.3336
+      },
+      "n4": {
+        "material": "paint",
+        "profile": "n4",
+        "bytes": 547020,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.8488,
+        "normal_deg": 2.1775,
+        "occlusion_mae": 2.7359,
+        "roughness_mae": 1.8462,
+        "metalness_mae": 1.1665
+      },
+      "n8": {
+        "material": "paint",
+        "profile": "n8",
+        "bytes": 951420,
+        "maps": 3,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.3142,
+        "normal_deg": 1.8539,
+        "occlusion_mae": 2.3987,
+        "roughness_mae": 1.6517,
+        "metalness_mae": 0.8487
+      }
+    },
+    "rock": {
+      "raw": {
+        "material": "rock",
+        "profile": "raw",
+        "bytes": 8388606,
+        "maps": 2,
+        "width": 1024,
+        "mips": 11
+      },
+      "bc": {
+        "material": "rock",
+        "profile": "bc",
+        "bytes": 2097192,
+        "maps": 2,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 3.0281,
+        "normal_deg": 1.2536,
+        "occlusion_mae": null,
+        "metalness_mae": null,
+        "roughness_mae": null
+      },
+      "hq": {
+        "material": "rock",
+        "profile": "hq",
+        "bytes": 2796256,
+        "maps": 2,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 0.8716,
+        "normal_deg": 1.5325,
+        "occlusion_mae": null,
+        "metalness_mae": null,
+        "roughness_mae": null
+      },
+      "n4": {
+        "material": "rock",
+        "profile": "n4",
+        "bytes": 546892,
+        "maps": 2,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 3.3281,
+        "normal_deg": 3.4738,
+        "occlusion_mae": null,
+        "metalness_mae": null,
+        "roughness_mae": null
+      },
+      "n8": {
+        "material": "rock",
+        "profile": "n8",
+        "bytes": 951292,
+        "maps": 2,
+        "width": 1024,
+        "mips": 11,
+        "base_mae": 2.0683,
+        "normal_deg": 2.4609,
+        "occlusion_mae": null,
+        "metalness_mae": null,
+        "roughness_mae": null
+      }
+    },
+    "shake": {
+      "raw": {
+        "material": "shake",
+        "profile": "raw",
+        "bytes": 28311534,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11
+      },
+      "bc": {
+        "material": "shake",
+        "profile": "bc",
+        "bytes": 6291552,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 3.809,
+        "normal_deg": 1.1189,
+        "occlusion_mae": 4.317,
+        "roughness_mae": 3.6696,
+        "metalness_mae": 1.2397
+      },
+      "hq": {
+        "material": "shake",
+        "profile": "hq",
+        "bytes": 9437328,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 1.077,
+        "normal_deg": 1.3373,
+        "occlusion_mae": 1.8628,
+        "roughness_mae": 0.4419,
+        "metalness_mae": 1.3625
+      },
+      "n4": {
+        "material": "shake",
+        "profile": "n4",
+        "bytes": 1202424,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 3.5923,
+        "normal_deg": 3.4261,
+        "occlusion_mae": 3.8388,
+        "roughness_mae": 2.6587,
+        "metalness_mae": 1.35
+      },
+      "n8": {
+        "material": "shake",
+        "profile": "n8",
+        "bytes": 2120200,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 2.5035,
+        "normal_deg": 2.5982,
+        "occlusion_mae": 3.1207,
+        "roughness_mae": 2.2955,
+        "metalness_mae": 1.1501
+      }
+    },
+    "slate": {
+      "raw": {
+        "material": "slate",
+        "profile": "raw",
+        "bytes": 28311534,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11
+      },
+      "bc": {
+        "material": "slate",
+        "profile": "bc",
+        "bytes": 6291552,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 4.2855,
+        "normal_deg": 1.2711,
+        "occlusion_mae": 1.0748,
+        "roughness_mae": 2.1243,
+        "metalness_mae": 1.1479
+      },
+      "hq": {
+        "material": "slate",
+        "profile": "hq",
+        "bytes": 9437328,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 1.3352,
+        "normal_deg": 1.5945,
+        "occlusion_mae": 0.8936,
+        "roughness_mae": 0.2282,
+        "metalness_mae": 1.3288
+      },
+      "n4": {
+        "material": "slate",
+        "profile": "n4",
+        "bytes": 1202424,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 4.3888,
+        "normal_deg": 3.9616,
+        "occlusion_mae": 1.081,
+        "roughness_mae": 2.7421,
+        "metalness_mae": 1.203
+      },
+      "n8": {
+        "material": "slate",
+        "profile": "n8",
+        "bytes": 2120200,
+        "maps": 3,
+        "width": 1536,
+        "mips": 11,
+        "base_mae": 2.7745,
+        "normal_deg": 3.0041,
+        "occlusion_mae": 1.0209,
+        "roughness_mae": 2.328,
+        "metalness_mae": 1.0597
+      }
+    },
+    "wall": {
+      "raw": {
+        "material": "wall",
+        "profile": "raw",
+        "bytes": 50331645,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12
+      },
+      "bc": {
+        "material": "wall",
+        "profile": "bc",
+        "bytes": 11184864,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 5.0857,
+        "normal_deg": 2.1933,
+        "occlusion_mae": 4.0286,
+        "roughness_mae": 3.1316,
+        "metalness_mae": 1.1904
+      },
+      "hq": {
+        "material": "wall",
+        "profile": "hq",
+        "bytes": 16777296,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 1.3103,
+        "normal_deg": 2.6694,
+        "occlusion_mae": 1.6366,
+        "roughness_mae": 0.3559,
+        "metalness_mae": 1.364
+      },
+      "n4": {
+        "material": "wall",
+        "profile": "n4",
+        "bytes": 2119984,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 6.61,
+        "normal_deg": 6.2445,
+        "occlusion_mae": 3.8651,
+        "roughness_mae": 2.8251,
+        "metalness_mae": 1.37
+      },
+      "n8": {
+        "material": "wall",
+        "profile": "n8",
+        "bytes": 3742276,
+        "maps": 3,
+        "width": 2048,
+        "mips": 12,
+        "base_mae": 4.1396,
+        "normal_deg": 4.8297,
+        "occlusion_mae": 3.5213,
+        "roughness_mae": 2.5844,
+        "metalness_mae": 1.2942
+      }
+    }
+  },
+  "sets": {
+    "bc": {
+      "base_mae": 4.8963,
+      "normal_deg": 1.5717,
+      "occlusion_mae": 4.2415,
+      "roughness_mae": 4.0952,
+      "metalness_mae": 1.9076
+    },
+    "hq": {
+      "base_mae": 1.3055,
+      "normal_deg": 1.874,
+      "occlusion_mae": 1.8685,
+      "roughness_mae": 0.473,
+      "metalness_mae": 1.6047
+    },
+    "n4": {
+      "base_mae": 5.2605,
+      "normal_deg": 4.6621,
+      "occlusion_mae": 3.9778,
+      "roughness_mae": 2.9156,
+      "metalness_mae": 1.6099
+    },
+    "n8": {
+      "base_mae": 3.3057,
+      "normal_deg": 3.6252,
+      "occlusion_mae": 3.3986,
+      "roughness_mae": 2.5707,
+      "metalness_mae": 1.454
+    }
+  },
+  "images": {
+    "town": {
+      "bc": {
+        "mae": 0.3214,
+        "psnr": 48.135,
+        "p99": 6,
+        "over10": 0.0564
+      },
+      "hq": {
+        "mae": 0.077,
+        "psnr": 58.672,
+        "p99": 2,
+        "over10": 0.0
+      },
+      "n4": {
+        "mae": 0.1229,
+        "psnr": 55.598,
+        "p99": 2,
+        "over10": 0.0
+      },
+      "n8": {
+        "mae": 0.0802,
+        "psnr": 58.457,
+        "p99": 2,
+        "over10": 0.0
+      }
+    },
+    "street": {
+      "bc": {
+        "mae": 0.6153,
+        "psnr": 45.053,
+        "p99": 7,
+        "over10": 0.1524
+      },
+      "hq": {
+        "mae": 0.1607,
+        "psnr": 55.315,
+        "p99": 2,
+        "over10": 0.0009
+      },
+      "n4": {
+        "mae": 0.2771,
+        "psnr": 51.742,
+        "p99": 3,
+        "over10": 0.0015
+      },
+      "n8": {
+        "mae": 0.1925,
+        "psnr": 54.286,
+        "p99": 2,
+        "over10": 0.0006
+      }
+    },
+    "small": {
+      "bc": {
+        "mae": 0.6386,
+        "psnr": 44.642,
+        "p99": 7,
+        "over10": 0.2432
+      },
+      "hq": {
+        "mae": 0.1631,
+        "psnr": 55.42,
+        "p99": 2,
+        "over10": 0.0003
+      },
+      "n4": {
+        "mae": 0.2542,
+        "psnr": 52.336,
+        "p99": 3,
+        "over10": 0.001
+      },
+      "n8": {
+        "mae": 0.1874,
+        "psnr": 54.42,
+        "p99": 2,
+        "over10": 0.0001
+      }
+    },
+    "timber": {
+      "bc": {
+        "mae": 1.4774,
+        "psnr": 40.793,
+        "p99": 10,
+        "over10": 0.7057
+      },
+      "hq": {
+        "mae": 0.4,
+        "psnr": 50.976,
+        "p99": 3,
+        "over10": 0.0006
+      },
+      "n4": {
+        "mae": 0.8119,
+        "psnr": 45.044,
+        "p99": 6,
+        "over10": 0.0701
+      },
+      "n8": {
+        "mae": 0.6174,
+        "psnr": 47.307,
+        "p99": 5,
+        "over10": 0.0089
+      }
+    },
+    "forge": {
+      "bc": {
+        "mae": 1.0461,
+        "psnr": 40.175,
+        "p99": 14,
+        "over10": 1.7636
+      },
+      "hq": {
+        "mae": 0.2589,
+        "psnr": 52.287,
+        "p99": 3,
+        "over10": 0.0082
+      },
+      "n4": {
+        "mae": 0.434,
+        "psnr": 47.747,
+        "p99": 6,
+        "over10": 0.2029
+      },
+      "n8": {
+        "mae": 0.3383,
+        "psnr": 49.412,
+        "p99": 5,
+        "over10": 0.0948
+      }
+    },
+    "arch": {
+      "bc": {
+        "mae": 1.322,
+        "psnr": 41.429,
+        "p99": 9,
+        "over10": 0.446
+      },
+      "hq": {
+        "mae": 0.3776,
+        "psnr": 50.964,
+        "p99": 3,
+        "over10": 0.0035
+      },
+      "n4": {
+        "mae": 0.891,
+        "psnr": 43.425,
+        "p99": 8,
+        "over10": 0.3281
+      },
+      "n8": {
+        "mae": 0.6535,
+        "psnr": 46.157,
+        "p99": 5,
+        "over10": 0.0679
+      }
+    },
+    "roof": {
+      "bc": {
+        "mae": 1.3651,
+        "psnr": 42.036,
+        "p99": 8,
+        "over10": 0.2141
+      },
+      "hq": {
+        "mae": 0.3845,
+        "psnr": 51.683,
+        "p99": 2,
+        "over10": 0.0004
+      },
+      "n4": {
+        "mae": 0.7261,
+        "psnr": 47.128,
+        "p99": 4,
+        "over10": 0.0098
+      },
+      "n8": {
+        "mae": 0.5605,
+        "psnr": 48.948,
+        "p99": 3,
+        "over10": 0.005
+      }
+    },
+    "grain": {
+      "bc": {
+        "mae": 1.6539,
+        "psnr": 40.097,
+        "p99": 10,
+        "over10": 0.9491
+      },
+      "hq": {
+        "mae": 0.467,
+        "psnr": 49.957,
+        "p99": 3,
+        "over10": 0.0002
+      },
+      "n4": {
+        "mae": 1.3253,
+        "psnr": 41.69,
+        "p99": 9,
+        "over10": 0.4177
+      },
+      "n8": {
+        "mae": 0.9929,
+        "psnr": 44.228,
+        "p99": 6,
+        "over10": 0.064
+      }
+    },
+    "metal": {
+      "bc": {
+        "mae": 1.9574,
+        "psnr": 38.719,
+        "p99": 11,
+        "over10": 1.2954
+      },
+      "hq": {
+        "mae": 0.53,
+        "psnr": 49.079,
+        "p99": 3,
+        "over10": 0.0112
+      },
+      "n4": {
+        "mae": 1.4364,
+        "psnr": 41.096,
+        "p99": 8,
+        "over10": 0.2473
+      },
+      "n8": {
+        "mae": 1.1659,
+        "psnr": 42.815,
+        "p99": 7,
+        "over10": 0.0773
+      }
+    }
+  },
+  "cameras": [
+    "town",
+    "street",
+    "small",
+    "timber",
+    "forge",
+    "arch",
+    "roof",
+    "grain",
+    "metal"
+  ],
+  "containers": {
+    "raw": 313526270,
+    "bc": 69908060,
+    "hq": 104511492
+  },
+  "base_bpp": {
+    "n4": [
+      3.75
+    ],
+    "n8": [
+      6.667
+    ]
+  },
+  "cuda_ms": {
+    "n4": 40.641,
+    "n8": 37.518
+  },
+  "elapsed_s": {
+    "n4": 117.439,
+    "n8": 129.122
+  },
+  "mips": 454
+}
