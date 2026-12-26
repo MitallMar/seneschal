@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · мастерская окраски</title>
+<style>
+:root{color-scheme:dark;--ink:#eeeee9;--muted:#a3afbc;--gold:#ffcc8a;--hair:#39404a;--card:#1a2028}
+*{box-sizing:border-box}body{margin:0;background:#101419;color:var(--ink);font:16px/1.49 "Segoe UI",sans-serif}main{max-width:1512px;width:94%;margin:24px auto 40px}
+h1{font:500 clamp(31px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-.02em;margin:4px 0 0}
+.kicker{font-size:12px;color:var(--gold);letter-spacing:.18em;font-weight:600;text-transform:uppercase}
+header,.row,.tools,.links,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between;margin-bottom:18px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button,select,a{font:inherit;font-size:15px;cursor:pointer;color:var(--ink);background:var(--card);border-radius:8px;padding:8px 14px;border:1px solid var(--hair);text-decoration:none}
+button[aria-pressed=true],a.on{background:var(--gold);color:#281c13;border-color:var(--gold);font-weight:600}
+button:hover,a:hover,select:hover{border-color:var(--gold)}a{color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#15191f;border-radius:12px;box-shadow:0 12px 40px #0003}
+video,.frame img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;pointer-events:none;user-select:none}video{pointer-events:auto}
+#swipe{--pos:50%}#lhs{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}#divider{position:absolute;top:0;bottom:0;left:var(--pos);background:#ffe0ae;width:2px;box-shadow:0 0 9px #0008}
+#divider:after{content:"‹  ›";position:absolute;left:0;top:50%;transform:translate(-50%,-50%);font:600 25px/41px "Segoe UI";text-align:center;white-space:pre;width:45px;height:45px;border-radius:50%;background:#15191ee8;color:var(--gold);border:1px solid}
+#split{width:100%;height:100%;margin:0;opacity:0;position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y}#swipe:focus-within{outline:2px solid var(--gold)}
+.tag{position:absolute;top:3%;padding:5px 13px;background:#0d1017df;border-radius:6px;color:#fff4df;font-weight:600;pointer-events:none}#l{left:2%}#r{right:2%}
+.bar{margin:14px 0}.tools{margin:0 0 13px}.links{padding-top:16px;margin-top:22px;border-top:1px solid var(--hair)}
+.note{color:var(--muted);max-width:1060px;font-size:15px;margin:12px 0}
+#jump button{font-size:14px;padding:6px 11px;background:transparent}#jump button[aria-pressed=true]{color:var(--gold)}
+label{color:var(--muted);font-size:14px}select{margin-left:6px}#legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+#legend button{text-align:left;padding:13px 15px;display:grid;align-content:start;gap:5px;color:var(--ink)}#legend strong{color:var(--gold);font-weight:600}#legend span{font-size:14px;color:var(--muted)}
+@media(min-width:1050px){main{max-width:min(1512px,calc((100vh - 185px)*1.778));min-width:880px}}
+@media(max-width:850px){#legend{grid-template-columns:repeat(2,minmax(0,1fr))}.tag{font-size:12px}main{margin-top:14px}}
+@media(max-width:540px){#legend{grid-template-columns:1fr}.tag{font-size:10px;padding:4px 7px}button,a,select{font-size:13px;padding:7px 9px}.tools{gap:7px}nav{width:100%}nav button{flex:1}#divider:after{width:29px;height:29px;line-height:24px;font-size:17px}}
+</style></head>
+<body><main>
+<header><div><div class="kicker">Борзые &nbsp; / &nbsp; M2-1 &nbsp; / &nbsp; Проба окраски</div><h1>Гончая</h1></div>
+<nav><button id="film" aria-pressed="true">В движении</button><button id="pair" aria-pressed="false">Сравнить детали</button></nav></header>
+<section id="reel">
+<div class="frame"><video id="video" controls muted playsinline preload="metadata" poster="50-trials/motion04/hero.png" src="Гончая — сравнение.mp4"></video></div>
+<div class="bar"><div class="row" id="jump"></div><a href="Гончая — сравнение 4К.mp4">Открыть 4К ↗</a></div>
+</section>
+<section id="compare" hidden>
+<div class="tools"><label>Слева<select id="left"></select></label><button id="reverse" title="Поменять стороны" aria-label="Поменять стороны">⇄</button><label>Справа<select id="right"></select></label><label>Кадр<select id="camera"></select></label><button id="reset">50 / 50</button></div>
+<div class="frame" id="swipe"><img id="rhs" alt="Правый вариант"><img id="lhs" alt="Левый вариант"><div id="divider"></div><div class="tag" id="l"></div><div class="tag" id="r"></div><input id="split" type="range" min="0" max="1000" value="500" aria-label="Граница сравнения"></div>
+<div class="bar"><div class="row"><button id="onlyL">Только слева</button><button id="onlyR">Только справа</button></div><div class="row"><a id="linkL">GLB слева</a><a id="linkR">GLB справа</a></div></div>
+</section>
+<p class="note">Выберите карточку, чтобы сравнить её с оригиналом в одном ракурсе. В режиме деталей потяните разделитель или используйте стрелки. Можно сопоставить любые две версии.</p>
+<div id="legend"></div>
+<p class="note">У всех вариантов одинаковые сетка, UV, скелет и 25 движений. У Г и Д изменена только карта цвета. На пробе Г видны ошибки на носу, глазах и ушах. Д сохраняет исходную окраску мелких деталей.</p>
+<div class="links"><a href="Гончая — сравнение.mp4">Ролик 1080p</a><a href="RESULT.md">Проверки и управление</a><span class="note">Интерактивный стенд открывается ярлыком «Гончая» в папке HoundLook01.</span></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const items=[
+ ['0 · Оригинал','Гончая DI-0001@v08. Базовые карты 2К.','O','04'],
+ ['А · Процедурный','Мягкие мазки, тёмные лапы, светлые щёки.','A','04'],
+ ['Б · Klein','Окрас по боковой проекции. Тёмная спина, яркая шерсть.','B','04'],
+ ['В · Гибрид','Рисунок по анатомии, локальные фактуры шерсти и рога.','C','04'],
+ ['Г · GameAsset-Tex','Прямая окраска по рисунку с десяти ракурсов.','D','tex01'],
+ ['Д · GameAsset + маски','Окраска с защитой глаз, пасти, ушей и скрытых участков.','E','fix01']];
+const frames={hero:'Общий вид',face:'Морда и плечо',side:'Профиль',rear:'Бег',back:'Рысь сверху'};
+for(const [id,title] of Object.entries(frames))$('camera').add(new Option(title,id));
+items.forEach(([name,desc],i)=>{
+ for(const id of ['left','right'])$(id).add(new Option(name,i));
+ const b=document.createElement('button'),a=document.createElement('strong'),p=document.createElement('span');
+ a.textContent=name;p.textContent=desc;b.append(a,p);$('legend').append(b);
+ b.onclick=()=>{$('left').value=0;$('right').value=i||3;setPos(i?500:1000);switchView(true);window.scrollTo(0,0)}
+});
+$('right').value=3;
+function update(){
+ for(const [id,short,side] of [['left','l','lhs'],['right','r','rhs']]){
+  const [name,,tag,rev]=items[$(id).value];
+  $(short).textContent=name;
+  $(side).src='50-trials/detail'+rev+'/'+$('camera').value+tag+'.png';
+  $('link'+short.toUpperCase()).href='40-stage/Stand/Hound/'+tag+'.glb'
+ }
+}
+function setPos(n){$('split').value=n;$('swipe').style.setProperty('--pos',(n/10)+'%');$('l').hidden=n<110;$('r').hidden=n>890}
+function switchView(pair){$('reel').hidden=pair;$('compare').hidden=!pair;$('film').setAttribute('aria-pressed',!pair);$('pair').setAttribute('aria-pressed',pair);if(pair){$('video').pause();update()}}
+$('pair').onclick=()=>switchView(true);$('film').onclick=()=>switchView(false);
+$('split').oninput=e=>setPos(+e.target.value);
+$('reset').onclick=()=>setPos(500);$('onlyL').onclick=()=>setPos(1000);$('onlyR').onclick=()=>setPos(0);
+$('reverse').onclick=()=>{const v=$('left').value;$('left').value=$('right').value;$('right').value=v;update()};
+for(const k of ['camera','left','right'])$(k).onchange=update;
+const chapters=[[0,'Стойка'],[4.2,'Шаг'],[8.8,'Оплечья'],[12.6,'Морда'],[16.5,'Бег'],[21.1,'Выпад'],[25.95,'Тропа'],[29.55,'16 / 32 м'],[35.15,'GameAsset'],[43,'Маски'],[49.85,'Итог']];
+for(const [at,name] of chapters){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{$('video').currentTime=at;$('video').play()};$('jump').append(b)}
+$('video').ontimeupdate=()=>{const t=$('video').currentTime;[...$('jump').children].forEach((el,i)=>el.setAttribute('aria-pressed',t>=chapters[i][0]&&(!chapters[i+1]||t<chapters[i+1][0])))}
+update();
+</script></body></html>

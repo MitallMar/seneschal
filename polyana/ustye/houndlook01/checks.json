@@ -1,0 +1,341 @@
+{
+  "files": 3171,
+  "bytes": 5633995539,
+  "3840": {
+    "width": 3840,
+    "frames": 3171,
+    "mean": 3.5424488394262386,
+    "worst": 788,
+    "peak": 4.009629991319445,
+    "worst_quadrant": [
+      4.035374149659864,
+      1522
+    ],
+    "min_quadrant_std": [
+      12.620664123271956,
+      1957
+    ]
+  },
+  "1920": {
+    "width": 1920,
+    "frames": 3171,
+    "mean": 2.9311263889983885,
+    "worst": 784,
+    "peak": 3.409035011574074,
+    "worst_quadrant": [
+      3.4756802721088436,
+      892
+    ],
+    "min_quadrant_std": [
+      12.696201306550355,
+      1977
+    ]
+  },
+  "timeline": {
+    "errors": [],
+    "fang_m": 0.0,
+    "frames": 3171,
+    "paw_m": 0.0,
+    "proof": false,
+    "samples": 13684,
+    "shots": [
+      [
+        "hero",
+        0,
+        252,
+        "Окрас и силуэт",
+        1.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "walk",
+        252,
+        276,
+        "От шага к рыси",
+        0.88,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "flank",
+        528,
+        228,
+        "Оплечья и направление шерсти",
+        0.57,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "bite",
+        756,
+        234,
+        "Морда и клыки",
+        0.55,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "run",
+        990,
+        276,
+        "Бег и работа лап",
+        0.86,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "strike",
+        1266,
+        291,
+        "Разворот и выпад",
+        1.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "road",
+        1557,
+        216,
+        "На тропе",
+        0.91,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "field16",
+        1773,
+        180,
+        "Игровая камера",
+        1.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "field32",
+        1953,
+        156,
+        "Игровая камера",
+        1.0,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        "amber",
+        2109,
+        264,
+        "Проба GameAsset-Tex",
+        1.0,
+        [
+          0,
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "amberwalk",
+        2373,
+        207,
+        "Сравнение в профиль",
+        0.95,
+        [
+          0,
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "amberbite",
+        2580,
+        207,
+        "Глаза, пасть и лобные пластины",
+        0.6,
+        [
+          0,
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "amberrun",
+        2787,
+        204,
+        "Опора и движение",
+        0.74,
+        [
+          0,
+          3,
+          4,
+          5
+        ]
+      ],
+      [
+        "last",
+        2991,
+        180,
+        "Исходник и три варианта",
+        0.46,
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    ]
+  },
+  "blender_pose_sets": 6,
+  "comparisons": {
+    "v04": {
+      "original": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+      "protected_bytes": 3035304,
+      "protected_sha": "9c897858065ee606e01757cc7a336bec92098a1b9deb1e97165079bd5a494449",
+      "actions": 25,
+      "bones": 32,
+      "files": {
+        "A": {
+          "glb": "10d1c670ba5c50cf648bf44aea03b291109ff6e429d9a65e6f02667cd49ed279",
+          "maps": {
+            "albedo": {
+              "mean_byte_difference": 13.7951,
+              "sha256": "31cf1b86e18a1005c5761af536cbe1a38dc856fc2ff7a998dd69e101e88b63ba"
+            },
+            "normal": {
+              "mean_byte_difference": 2.4649,
+              "sha256": "796abf9160388afd9bf6ccce56e8e9aca18470dd6db2c3687e7c5436fcb732a1"
+            },
+            "orm": {
+              "mean_byte_difference": 4.6125,
+              "sha256": "4addf72e237951b0f6f5e6713805be16a0a66fa4cfa67a143ec65be104d6aff3"
+            }
+          }
+        },
+        "B": {
+          "glb": "61fe6902ce0eba7965c4cfc5f832d6cf715215f7f01052609b27142187d39ea5",
+          "maps": {
+            "albedo": {
+              "mean_byte_difference": 18.6205,
+              "sha256": "c61af2a2b28c02b73f060ccc9f5bf6332ec6e9af842510ffe09b71400104a0d0"
+            },
+            "normal": {
+              "mean_byte_difference": 2.0314,
+              "sha256": "dfa553a9c5a8934c2091d578fc058f7fdeddac42fa7265c9fa0e41d00f656135"
+            },
+            "orm": {
+              "mean_byte_difference": 4.6861,
+              "sha256": "3cf8077212cd06243f32073aa1ccada9708104312800c8aff9bf20d63175f731"
+            }
+          }
+        },
+        "C": {
+          "glb": "1be40211185f613018e1aa24c4997d6e14abd016984b1c2b7a9e77777dc91c73",
+          "maps": {
+            "albedo": {
+              "mean_byte_difference": 20.9211,
+              "sha256": "97944289f2c3e37a06543544c5cb79237c39b45d1c11abb41ac84a364227125e"
+            },
+            "normal": {
+              "mean_byte_difference": 3.0463,
+              "sha256": "c1111929db22b6d0dea1c53ded802336427c0b9d5e631cf365c646684a24eca3"
+            },
+            "orm": {
+              "mean_byte_difference": 4.6369,
+              "sha256": "f52ec5e66405726bffd05d922c1fcdd66b2fd4f9069ec61d2b8bfb6f88f9bbd8"
+            }
+          }
+        }
+      }
+    },
+    "tex01": {
+      "original": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+      "protected_bytes": 3035304,
+      "protected_sha": "9c897858065ee606e01757cc7a336bec92098a1b9deb1e97165079bd5a494449",
+      "actions": 25,
+      "bones": 32,
+      "files": {
+        "D": {
+          "glb": "56dbd0a8c3f184f983e7f32562b4ab10b436a87bf086e6d795878fb00f7ade05",
+          "maps": {
+            "albedo": {
+              "mean_byte_difference": 28.2863,
+              "sha256": "4c951e5f806f7e0109e70b286a9b663265bff170b9ad9b845790a8897e3fcbfd"
+            },
+            "normal": {
+              "mean_byte_difference": 0.0,
+              "sha256": "1a91847ccbc7d42b820d840f83bdcb1ba8c808f28d7613a02c59aa88e0b2cc5c"
+            },
+            "orm": {
+              "mean_byte_difference": 0.0,
+              "sha256": "27f6282cfa5c31b07488f6dc65238da15d431ab2e3192c85b15853fad680e52f"
+            }
+          }
+        }
+      }
+    },
+    "fix01": {
+      "original": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+      "protected_bytes": 3035304,
+      "protected_sha": "9c897858065ee606e01757cc7a336bec92098a1b9deb1e97165079bd5a494449",
+      "actions": 25,
+      "bones": 32,
+      "files": {
+        "E": {
+          "glb": "08159121ff2f7c2d03f2964773faf520df1d5d04ca99825e16d1a3d770db591b",
+          "maps": {
+            "albedo": {
+              "mean_byte_difference": 10.2325,
+              "sha256": "23666364ddb169e2012ad5d2797b93e8d5a4e85dac456475444754dc9e097b08"
+            },
+            "normal": {
+              "mean_byte_difference": 0.0,
+              "sha256": "1a91847ccbc7d42b820d840f83bdcb1ba8c808f28d7613a02c59aa88e0b2cc5c"
+            },
+            "orm": {
+              "mean_byte_difference": 0.0,
+              "sha256": "27f6282cfa5c31b07488f6dc65238da15d431ab2e3192c85b15853fad680e52f"
+            }
+          }
+        }
+      }
+    }
+  }
+}

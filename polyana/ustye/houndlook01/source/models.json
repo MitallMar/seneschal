@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "GameAsset-dev/GameAsset-Tex-4B",
+    "revision": "9aee3611cb70d55a79745618b7d938d7bd2a9a87",
+    "file": "comfyui/empty_pos_4b.pt",
+    "sha256": "f3e8d48bd6c6c79b742a5a97c5736f0b6e20ab782d200de7f73cfcef59d40f36",
+    "bytes": 15747214
+  },
+  {
+    "repo": "GameAsset-dev/GameAsset-Tex-4B",
+    "revision": "9aee3611cb70d55a79745618b7d938d7bd2a9a87",
+    "file": "vae/gameasset_tex_4b_decoder.pt",
+    "sha256": "b9a6e420cad87411d87920d4c6dca223f0ede854124f4d48aabfd0acdf7c43ec",
+    "bytes": 99284635
+  },
+  {
+    "repo": "GameAsset-dev/GameAsset-Tex-4B",
+    "revision": "9aee3611cb70d55a79745618b7d938d7bd2a9a87",
+    "file": "comfyui/gameasset_tex_4b_lora_comfy.safetensors",
+    "sha256": "8c1f6c7017d176176474f680b180451754117dcbaea8964bc1516441357c8772",
+    "bytes": 1478523024
+  },
+  {
+    "repo": "black-forest-labs/FLUX.2-klein-base-4B",
+    "revision": "a3b4f4849157f664bdbc776fd7453c2783562f4d",
+    "file": "flux-2-klein-base-4b.safetensors",
+    "sha256": "9c5fed22b76baea749d88fc2abe3ad53245e7b21a0d353a762665eea00043b92",
+    "bytes": 7751105712
+  }
+]

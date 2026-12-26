@@ -1,0 +1,62 @@
+{
+  "nap": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 3818213,
+    "prompt": "A seamless game texture of extraordinarily short fine sleek brindle greyhound fur filling the entire square. A flat animal pelt macro, all short hairs combed from left to right with subtle natural ripples. Soft dense smooth velvet. Dark chestnut and muted reddish umber with delicate cinnamon heather fibers. Even shadowless overcast lighting, straight perpendicular top down flat diffuse albedo scan. Consistent scale from edge to edge, no object, only the texture. Hand-painted gouache fantasy RPG surface detail."
+  },
+  "keratin": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 225553,
+    "prompt": "Seamless texture scan, macro of the weathered surface of amber honey brown natural bighorn horn. The entire image is a flat and solid continuous piece of matte keratin material. Subtle tightly layered ivory growth lines and striations flowing almost horizontally left to right like grass, changes of translucency, very fine wear scratches, restrained rich amber tones, ochres. Uniform diffuse ambient light, flat albedo, no shadows. Tactile hand painted fantasy game material. Cropped edge to edge, no background or borders."
+  },
+  "hide": {
+    "size": [
+      1536,
+      896
+    ],
+    "image": "coat_guide.png",
+    "seed": 340129,
+    "prompt": "Retexture only this exact lean hunting hound. Keep the precise silhouette, proportions, position, head, legs, raised tail, anatomy and camera identical. It has a very short rich burnt chestnut coat with extremely fine directional hairs, subtly brindled russet flanks, muted dark sepia saddle and shaded charcoal muzzle. Fawn cream countershading on the throat, underside of the ribs and inner thighs. Dark socks and ear tips. Clear amber eye. Tasteful stylized painterly natural history gouache painting for a low fantasy RPG. Smooth velvety organic hide draped tightly over its athletic anatomy, warm and earthy, subtle asymmetrical mottling, no large patches or spots. Flat even diffuse ambient light, absolutely plain grey background as before. No ground or cast shadows. No armor or gear."
+  },
+  "hornpaint": {
+    "size": [
+      1536,
+      896
+    ],
+    "image": "horn_guide.png",
+    "seed": 22994,
+    "prompt": "Keep this exact layout of three natural horn scales with precisely the same silhouettes, shape, spacing and location. Paint the surfaces as ancient unpolished bison horn, translucent golden amber layered keratin with thin curved growth striations along their lengths, dark caramel brown rugged bases on the right, pale abraded ivory edges and pointed left tips, streaks of soft honey ochre, fine hairline cracks. Subtle uneven natural wear. Painterly natural history gouache, under broad diffuse light. Matte and organic. Neutral flat grey background as before. No metallic shine, no cast shadows."
+  },
+  "hide2": {
+    "size": [
+      1536,
+      896
+    ],
+    "image": "coat_guide.png",
+    "seed": 518503,
+    "prompt": "Keep exactly the same creature in precisely this pose and outline, do not move, change its coat only. A game field guide plate. Very short smooth warm seal-brown and dusky plum fur, subtle dark tiger brindling down the ribs, sooty ears and ankles. Tawny buff fallow markings on brow, cheek and throat. The coat is fine dense velvet, fine wisps along muscles, with individual short hairs. Keep the pose and facial features, grey background. Same framing and composition. Even flat lighting, richly illustrated in hand-painted gouache. Do not add a floor or shadow."
+  },
+  "rust": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 40907,
+    "prompt": "Diffuse albedo map of lush fine very short sleek fur of a russet vizsla dog. Flat seamless texture swatch for a fantasy roleplaying game, uniform warm mahogany reddish brown, very subtle darker and lighter tufts and streaks. Tight short fibers in one direction from left to right with slight ripples. Hand painted with a fine brush, understated. Flat orthogonal view, broad even overcast shadowless lighting. Texture edge to edge, no objects, no face, no border."
+  },
+  "patina": {
+    "size": [
+      1536,
+      896
+    ],
+    "image": "horn_guide.png",
+    "seed": 99178,
+    "prompt": "Preserve exactly the shapes, locations, silhouettes and spacing of all three scales. Change just their surface. Hand painted natural history illustration of three dark honey-amber organic keratin growths, brown shadows. Fine parallel growth lines along their entire length with curved ridges along the grain, layers of translucent horn underneath a thinner weathered outer layer. Smoky umber edges with irregular pale abrasions and ochre streaks. Matte. Very restrained, same values as original, desaturated warm ochre and brown palette, no polished gold highlights. Neutral flat grey background."
+  }
+}

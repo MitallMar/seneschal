@@ -1,0 +1,100 @@
+{
+  "ref": "DI-0001@v08",
+  "labels": {
+    "O": {
+      "glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+      "version": "original",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    },
+    "A": {
+      "glb": "10d1c670ba5c50cf648bf44aea03b291109ff6e429d9a65e6f02667cd49ed279",
+      "version": "v04",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    },
+    "B": {
+      "glb": "61fe6902ce0eba7965c4cfc5f832d6cf715215f7f01052609b27142187d39ea5",
+      "version": "v04",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    },
+    "C": {
+      "glb": "1be40211185f613018e1aa24c4997d6e14abd016984b1c2b7a9e77777dc91c73",
+      "version": "v04",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    },
+    "D": {
+      "glb": "56dbd0a8c3f184f983e7f32562b4ab10b436a87bf086e6d795878fb00f7ade05",
+      "version": "tex01",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    },
+    "E": {
+      "glb": "08159121ff2f7c2d03f2964773faf520df1d5d04ca99825e16d1a3d770db591b",
+      "version": "fix01",
+      "import.json": "cbb0084bddc54401ee16fcd286b78882d15240289ac35477a8c02b6bd3db6edd",
+      "ground.json": "44309c45a88719cd6e5391db6b1aa3a2db22a3c66e675068d2f47b3f7096210e",
+      "binds.bin": "243b17d6a14a72a12a39623949086983a330e366fce191454cde9b1f6a34ef05",
+      "binds.json": "b1485df703fea9487c54c7b0345238e2baf8dbbf77be014a4d6120c8cf3c2282"
+    }
+  },
+  "inputs": {
+    "30-surface/v05/Hound-M-2k-v08.glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+    "20-motion/v08/H/motion.json": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9",
+    "30-surface/v05/bake/model.bin": "b42f3851473514c27e5e3a627ac1ea8c6fe0ac55062919328cf4afa5cb88beea",
+    "30-surface/v05/bake/charts.json": "cec24a7d285fe0dd385ff96d5d2e002dfb4f90c40f9e32018c34e7d411559746",
+    "30-surface/v05/maps/2k/albedo.png": "76c827f4e31902eeb6aa0f1807d23c76be24e0098bce5fae3cf01f3afd441e85",
+    "30-surface/v05/maps/2k/normal.png": "1a91847ccbc7d42b820d840f83bdcb1ba8c808f28d7613a02c59aa88e0b2cc5c",
+    "30-surface/v05/maps/2k/orm.png": "27f6282cfa5c31b07488f6dc65238da15d431ab2e3192c85b15853fad680e52f"
+  },
+  "reads": {
+    "coat_guide.png": "2135342686b7438b0f98f33ada1e1537d880b029e7f42ac4da14971130f4178d",
+    "hide.png": "cc7b771851f4e1860867938b9d535563909bfbd60fb5641e759db652711722ab",
+    "hide2.png": "e430c0cdf3d927b8231617d73fd5cc62618f6cba6829b907efeb01464f640962",
+    "horn_guide.png": "5fe75b434cfa3b3f6cbbac6e4b81b1f72b8b3b189e514a392a93337716d46b08",
+    "hornpaint.png": "83803d9519a07c3ef069a56265afcaef8251498f83caaceec4cc1db76200741a",
+    "keratin.png": "f70064bd9458769e083463fe4b25dbd5b5a95c4b3ddea60d6b1140d27a38e2d0",
+    "nap.png": "e52b39d664a7f6ee1f76ee0e632126a68c7d0c89fb6bfbae1cb34b5618272792",
+    "patina.png": "7eab49dd4405827e4fedf4280243674bc46bccced0d471cec673f6c14e1586b2",
+    "probe01_aligned_00001_.png": "2bda74b1efb3d537d526bf7d2f42a35a4cc6066f63e055f58df576945bee7514",
+    "probe01_normals_00001_.png": "81017cff02762d3a64ee7bcec9ea28229769f02c004afb239c2839bb678746cf",
+    "probe01_normals_00002_.png": "bcdfc0e523f3def46ff7358a2d34727c0a841a37f7a27c4703cb6bd17a0dad88",
+    "probe01_normals_00003_.png": "e458c4caec5e9e0c81726199bf54299a7b1cb64cfabf7aeae2ae01595a8abd5b",
+    "probe01_normals_00004_.png": "7c52da25262924ed7f496ac5a2b4529fa938db45ed79bb6b1275e6757227939c",
+    "probe01_normals_00005_.png": "d1cb66ece8774e9e28a94b67da742f1a7aa23b44b9f642d8058bf4ef2a4d1d96",
+    "probe01_normals_00006_.png": "22616adc7ac57126c753f99d34840e55c7e489c244a5401eedecf3355c39b326",
+    "probe02_aligned_00001_.png": "48f6fe08805af699653700aa7c32dc39e9703444b2d7e5a920e7836faeb45510",
+    "probe02_normals_00001_.png": "81017cff02762d3a64ee7bcec9ea28229769f02c004afb239c2839bb678746cf",
+    "probe02_normals_00002_.png": "bcdfc0e523f3def46ff7358a2d34727c0a841a37f7a27c4703cb6bd17a0dad88",
+    "probe02_normals_00003_.png": "e458c4caec5e9e0c81726199bf54299a7b1cb64cfabf7aeae2ae01595a8abd5b",
+    "probe02_normals_00004_.png": "7c52da25262924ed7f496ac5a2b4529fa938db45ed79bb6b1275e6757227939c",
+    "probe02_normals_00005_.png": "d1cb66ece8774e9e28a94b67da742f1a7aa23b44b9f642d8058bf4ef2a4d1d96",
+    "probe02_normals_00006_.png": "22616adc7ac57126c753f99d34840e55c7e489c244a5401eedecf3355c39b326",
+    "rust.png": "d1288d1141ae6da12ac981f891d9623ba589f94f4178f1898df9d01813af73f1",
+    "tex01_base_00001_.png": "4c951e5f806f7e0109e70b286a9b663265bff170b9ad9b845790a8897e3fcbfd",
+    "tex01_seen_00001_.png": "f56805b38571602557ddd502af09a9ae229e7d4e24e9d0cfb873d4cb12c5e00a",
+    "tex01_views_00001_.png": "f9049ca3cb2e389398bbcccc4b442ec63dd56e097e7891a3f41a183af805937b",
+    "tex01_views_00002_.png": "d297cd327a5df53e9fe33edfb8f94332b68491a2019cb66dcee576af881884f1",
+    "tex01_views_00003_.png": "8b7545f5aae2eba5ea40f1ef05f5b20bf5f652ecc277133f553bd8b4bbef27f3",
+    "tex01_views_00004_.png": "2fecbc7816902e918bcb44b17da2f48f4238862714be21f17215da81b795cdc5",
+    "tex01_views_00005_.png": "e905a40af7357fb449649883985416b88f6a422b09887feea97dddc85ac9b339",
+    "tex01_views_00006_.png": "ff9b7de126572469c57848a75f416a5d4863c782a69232ee4516b8bd3f0c5939",
+    "tex01_views_00007_.png": "bd1ee5eabc196bcee3027707ad3747f7b3dfebb84cfb9dced697268462b0f553",
+    "tex01_views_00008_.png": "4e7ed61a3673c4cb3aad40b2b32575762bd1b2ffc1943fbd25052866211b58ac",
+    "tex01_views_00009_.png": "655a3b762eab163ee8c60534a36f39ffdc0f14699300c2fc412c3f6504a9bef5",
+    "tex01_views_00010_.png": "b7b50e9b67e4a995b9f3705a95e1ce6c17a9d8c8043619bd345d6a5616935884",
+    "whole_guide.png": "486d03901f4c7b210c44f2fced84059c95426738d4c560a53777dc843e9c7363"
+  }
+}
