@@ -1,0 +1,311 @@
+{
+  "id": "DI-0104",
+  "title": "Одноручный топор «Плёс»",
+  "kind": "gear",
+  "family": "Топоры Устья",
+  "aliases": [
+    "E05-ples"
+  ],
+  "tags": [
+    "E05",
+    "снаряжение",
+    "одноручное оружие",
+    "топор",
+    "Sculta",
+    "ярус I"
+  ],
+  "links": [
+    {
+      "to": "DI-0097",
+      "note": "Общая примерочная фигура из v02, слоты actor и actor_lod. Оружие собрано заново."
+    }
+  ],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Axe01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Короткая борода, ясень и железная проушина. Для работы у воды. Две отделки, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · основная отделка",
+          "path": "Axe01/items/ples/steel.glb",
+          "bytes": 3254324,
+          "sha256": "5d806525dc0a86c3c4beefa2b0f09be677af83bdf6a15aca03dc64e3d77ef306",
+          "model": {
+            "triangles": 3244,
+            "vertices": 3394,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · основная отделка",
+          "path": "Axe01/items/ples/steel_lod.glb",
+          "bytes": 943808,
+          "sha256": "3c64d4ce1b4ae7ee00f0ad6b4aee8e0c399388ce7ede654eb5c6c2aa292a36d3",
+          "model": {
+            "triangles": 796,
+            "vertices": 952,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Вторая отделка",
+          "path": "Axe01/items/ples/special.glb",
+          "bytes": 3257116,
+          "sha256": "6b24314738d698eaec2dc7627d944c3fd68e4aef8b5fdb5aec4e84b341b59b6e",
+          "model": {
+            "triangles": 3244,
+            "vertices": 3394,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · вторая отделка",
+          "path": "Axe01/items/ples/special_lod.glb",
+          "bytes": 944424,
+          "sha256": "f5561fd5a232d72daf1276edbf232c1d861d3a8f32e284b09e758c442ee12c70",
+          "model": {
+            "triangles": 796,
+            "vertices": 952,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Axe01/items/ples/raw.sculta",
+          "bytes": 39380,
+          "sha256": "9280b7358a754c147b011b3ba15d0115d51b8b6b6563c5c1dc6c95cc871dd470"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Axe01/items/ples/raw_lod.sculta",
+          "bytes": 9620,
+          "sha256": "d261782c9baf4f2375bb2e597c0524a30e92b50ce38610c4f1f5d04b1f744a9e"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Axe01/items/ples/raw.glb",
+          "bytes": 179340,
+          "sha256": "81b429d6fcfa3871ade66adae8e43ef562dfc32910877b8255f16b39cc23faec",
+          "model": {
+            "triangles": 3244,
+            "vertices": 6164,
+            "meshes": 26,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Axe01/items/ples/raw_lod.glb",
+          "bytes": 54484,
+          "sha256": "d7ab42b0e643eba669d23b644dbdb71374d4a52d428b5f68a566bd273be47f7b",
+          "model": {
+            "triangles": 796,
+            "vertices": 1504,
+            "meshes": 14,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Axe01/items/ples/recipe.json",
+          "bytes": 950,
+          "sha256": "58803bf5a5ceb67a5348cb6330680690c035cad44ffce2f0fee0631d1d5b1c3f"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Axe01/items/ples/edit.blend",
+          "bytes": 8150928,
+          "sha256": "a7ebf3c578a4ce42d145e5c02bea7fa4bb0ccac0514a66dd9ab09981199407e7"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · основная отделка",
+          "path": "Axe01/items/ples/steel.png",
+          "bytes": 321434,
+          "sha256": "c85bccd48c1fd0284eac740d0c9bd0130e6552a262ca563980d7c7573f4cabce"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · вторая отделка",
+          "path": "Axe01/items/ples/special.png",
+          "bytes": 319013,
+          "sha256": "a2ff5c5ad1a045049e00503c8b28e9d4bf67d16e47d986135f08984209988ee8"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Axe01/frames/ples_steel_near_3_front.png",
+          "bytes": 1181391,
+          "sha256": "96d7b18e31703d5cc30bb84a1340739b38afe4289682dfc310b218f4039f2ed2"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Axe01/frames/ples_steel_far_16_front.png",
+          "bytes": 328397,
+          "sha256": "43d3f2ada3b8260594f69bbdfb53ff8c73a70a9ed7ec8a8e3f45cf92625f5d58"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Axe01/source/forge01.zip",
+          "bytes": 69994,
+          "sha256": "ad689a1a86154de34ae9479bccf6c26adf5d5049395ec50a2cdc7701e4f54d8e"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Axe01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Axe01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Axe01/REVIEW.md",
+          "bytes": 5235,
+          "sha256": "54b3f8cfc81d95c4628bc9d568488e811616a3e9ffe25a46dfba4c8a4b606cc2"
+        },
+        {
+          "slot": "hand32",
+          "role": "image",
+          "label": "В походе · 32 м",
+          "path": "Axe01/frames/ples_steel_far_32_front.png",
+          "bytes": 288887,
+          "sha256": "00ead445a839e754a173578d13ef53d5c5baa95fc5230516a8207b43da3e1429"
+        },
+        {
+          "slot": "neutral",
+          "role": "image",
+          "label": "Форма без окраски",
+          "path": "Axe01/frames/ples_clay_solo.png",
+          "bytes": 39446,
+          "sha256": "709e65da34b471fda767bf1ec532748b3fd48d18145b431b094a0e2576c91009"
+        },
+        {
+          "slot": "grip",
+          "role": "image",
+          "label": "В правой руке",
+          "path": "Axe01/frames/ples_steel_grip_front.png",
+          "bytes": 953805,
+          "sha256": "f9174af1d9311d37d5bfbc342f1ccdec9787b630105251345ab973e083960d44"
+        },
+        {
+          "slot": "detail",
+          "role": "image",
+          "label": "В одном масштабе",
+          "path": "Axe01/frames/ples_steel_solo.png",
+          "bytes": 122531,
+          "sha256": "c65669940ccbf4c6e26fa520f3b0d1d734da4223cc7b753c5393a1ea656a5c9b"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Axe01/items/ples/checks.json",
+          "bytes": 5572,
+          "sha256": "79b5256601799cd676c6459cd5d2c8024b6493aa8bbe7b4cf69f573f616bc678"
+        }
+      ],
+      "fingerprint": "b0013a4ac37795510516ca4dc33ae8162fb09c50e9fb2eb4daa4fedf6fb3d7c5"
+    }
+  ]
+}

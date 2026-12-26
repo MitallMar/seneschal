@@ -1,0 +1,311 @@
+{
+  "id": "DI-0106",
+  "title": "Одноручный топор «Расклин»",
+  "kind": "gear",
+  "family": "Топоры Устья",
+  "aliases": [
+    "E05-rasklin"
+  ],
+  "tags": [
+    "E05",
+    "снаряжение",
+    "одноручное оружие",
+    "топор",
+    "Sculta",
+    "ярус VII"
+  ],
+  "links": [
+    {
+      "to": "DI-0097",
+      "note": "Общая примерочная фигура из v02, слоты actor и actor_lod. Оружие собрано заново."
+    }
+  ],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "origin": "Axe01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "state": "tested",
+      "rights": "review",
+      "note": "Гранёные пластины под двойной скобой. Ступенчатый обух. Две отделки, общий хват с E02. Одна статическая поза на фигуре. Право выпуска, бой и анимация отдельно.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Крупный план · основная отделка",
+          "path": "Axe01/items/rasklin/steel.glb",
+          "bytes": 3921324,
+          "sha256": "774d6bb2cf9570326cfbbf9b52a73fcb4b9b0e82f1d5c56019578937fccee494",
+          "model": {
+            "triangles": 4600,
+            "vertices": 5322,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · основная отделка",
+          "path": "Axe01/items/rasklin/steel_lod.glb",
+          "bytes": 1107156,
+          "sha256": "fa1315106e45b8c980b90b122eccd9f334a848f2c6f8074c63f01f000312682a",
+          "model": {
+            "triangles": 1476,
+            "vertices": 2098,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Вторая отделка",
+          "path": "Axe01/items/rasklin/special.glb",
+          "bytes": 3957220,
+          "sha256": "ea7a41913febe167f654b1c6a1452c12263d345e075fb32fb194daee6ecb6ca0",
+          "model": {
+            "triangles": 4600,
+            "vertices": 5322,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "В походе · вторая отделка",
+          "path": "Axe01/items/rasklin/special_lod.glb",
+          "bytes": 1116436,
+          "sha256": "4f96fb34915e28617d96abe19cc4324a82f7aa7a82014d21929d67b56d678d3f",
+          "model": {
+            "triangles": 1476,
+            "vertices": 2098,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Исходник Sculta",
+          "path": "Axe01/items/rasklin/raw.sculta",
+          "bytes": 55684,
+          "sha256": "f71d516b5056623028bc96497d3894336fd4d1d7d126cced4727e9053a08cd7e"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сборка Sculta",
+          "path": "Axe01/items/rasklin/raw_lod.sculta",
+          "bytes": 18409,
+          "sha256": "bcb5e8ccba38f275441c338cc76a081cfe0484899cc04d753b758e2d52506df7"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "До доводки · раздельные части",
+          "path": "Axe01/items/rasklin/raw.glb",
+          "bytes": 252292,
+          "sha256": "e163984687a3c3fb5f8324afc40a7736b862fb814f984b2566895e97785c6939",
+          "model": {
+            "triangles": 4600,
+            "vertices": 8718,
+            "meshes": 57,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "До доводки · облегчённый вариант",
+          "path": "Axe01/items/rasklin/raw_lod.glb",
+          "bytes": 99392,
+          "sha256": "b9a42f2d2b03b4971f766522b4a3b30239b355c6c19a2cef6f6c7c391ae8f798",
+          "model": {
+            "triangles": 1476,
+            "vertices": 2682,
+            "meshes": 44,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры, хват, контрольные суммы",
+          "path": "Axe01/items/rasklin/recipe.json",
+          "bytes": 965,
+          "sha256": "8bcec2598e521f3e69d824dde309acbe7b08f3f710dcedd9acd95f41683fd3bd"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойная сцена Blender",
+          "path": "Axe01/items/rasklin/edit.blend",
+          "bytes": 9630498,
+          "sha256": "bff5ebba7b6883ecbeab23ece16a2c2456d7843f6fd9e234b43e9c97d842e062"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · основная отделка",
+          "path": "Axe01/items/rasklin/steel.png",
+          "bytes": 328330,
+          "sha256": "82931c8387799423d64404d7a9c1bf0c6564f8378aaf955a6ab89b2c37ba4e20"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · вторая отделка",
+          "path": "Axe01/items/rasklin/special.png",
+          "bytes": 328608,
+          "sha256": "b63ec866009bd410193cfda6655a4dc615ea13c861d3ad545c7e91bc963be146"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "На искателе в Godot",
+          "path": "Axe01/frames/rasklin_steel_near_3_front.png",
+          "bytes": 1183200,
+          "sha256": "fab29f6e808ac7898b62abd028d9fc907cfd55753bcdaeb502988491b7418521"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "В походе · 16 м",
+          "path": "Axe01/frames/rasklin_steel_far_16_front.png",
+          "bytes": 328558,
+          "sha256": "5bcd2f18a5e4f53b805355ee3622829f2b56da4868ba750a99a5fb0b53f50241"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и скрипты Blender",
+          "path": "Axe01/source/forge01.zip",
+          "bytes": 69994,
+          "sha256": "ad689a1a86154de34ae9479bccf6c26adf5d5049395ec50a2cdc7701e4f54d8e"
+        },
+        {
+          "slot": "actor",
+          "role": "model",
+          "label": "Мерка с точкой SOCKET, без оружия",
+          "path": "Axe01/figure/near.glb",
+          "bytes": 36839416,
+          "sha256": "fc84e99dc53e336a650467dfcf6380470a544a4b8b1ef2c7c7abc297df45d268",
+          "model": {
+            "triangles": 84684,
+            "vertices": 70677,
+            "meshes": 6,
+            "images": 20,
+            "materials": 17,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "actor_lod",
+          "role": "model",
+          "label": "Походная мерка с точкой SOCKET",
+          "path": "Axe01/figure/far.glb",
+          "bytes": 3284484,
+          "sha256": "3c0c4c722239554f7a5e8dbaaf64de83e5dda5131b34fea9ffbc9033d1bddd16",
+          "model": {
+            "triangles": 12027,
+            "vertices": 11858,
+            "meshes": 6,
+            "images": 13,
+            "materials": 8,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Axe01/REVIEW.md",
+          "bytes": 5235,
+          "sha256": "54b3f8cfc81d95c4628bc9d568488e811616a3e9ffe25a46dfba4c8a4b606cc2"
+        },
+        {
+          "slot": "hand32",
+          "role": "image",
+          "label": "В походе · 32 м",
+          "path": "Axe01/frames/rasklin_steel_far_32_front.png",
+          "bytes": 288912,
+          "sha256": "a5ba1a198f03fd77711eb422a04c19f6189e1c67dff05cfff2efb4f780048a92"
+        },
+        {
+          "slot": "neutral",
+          "role": "image",
+          "label": "Форма без окраски",
+          "path": "Axe01/frames/rasklin_clay_solo.png",
+          "bytes": 61036,
+          "sha256": "4379ee2cca5bb4dfcf16c02ef270f623acf07f17e1501c94cf8771812f95ff33"
+        },
+        {
+          "slot": "grip",
+          "role": "image",
+          "label": "В правой руке",
+          "path": "Axe01/frames/rasklin_steel_grip_front.png",
+          "bytes": 969212,
+          "sha256": "9c205eb61f1339dc09698dca8ed11335b611c0a66fa9110453f98bd9b3af68c1"
+        },
+        {
+          "slot": "detail",
+          "role": "image",
+          "label": "В одном масштабе",
+          "path": "Axe01/frames/rasklin_steel_solo.png",
+          "bytes": 196996,
+          "sha256": "bb288851979589736f6a52abe9dc2370615bbc891ee5547b4ede9b63322f4695"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Мерки и контроль кадров",
+          "path": "Axe01/items/rasklin/checks.json",
+          "bytes": 5695,
+          "sha256": "e4ec23b437b1e7d9cb917c4975e7ab50360c79f67f461080b17b4dc2890e2ed1"
+        }
+      ],
+      "fingerprint": "babebfab371438ab967910a320083c94d52ae5e8cf2a8e9b1b89887e0ea1e05d"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Топоры Устья · На ярусе</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111b1c;color:#f2e7d0;font:15px "Segoe UI",sans-serif}main{max-width:1800px;margin:auto;padding:24px 3.4vw}
+a,button{color:inherit;text-decoration:none;cursor:pointer}header,nav,section,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #665b43;padding-bottom:18px}header b,small{font-size:12px;letter-spacing:2px;color:#dab87a;text-transform:uppercase}
+h1{font:normal clamp(23px,2.4vw,36px) Georgia,serif;margin:6px 0 0}
+a{color:#e4c487}nav{margin:20px 0 12px;justify-content:space-between}section{gap:4px}button{border:1px solid #465653;background:#1a2929;padding:9px 13px;font:inherit;border-radius:4px}
+button:hover,a:hover{color:white;border-color:#e4c487}button[aria-pressed=true],#shuffle{background:#e2bf7b;color:#142222;border-color:#e2bf7b}
+button:disabled{opacity:.35;cursor:default}#reveal{color:#ffdc9e}p{color:#b6c8c0;margin:13px 0;font-size:14px}
+#row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#1c292a}
+figure{margin:0;position:relative;overflow:hidden}figure>div{display:grid;place-items:center;overflow:hidden}img{display:block;width:100%;grid-area:1/1}
+figcaption{padding:14px 0;text-align:center;background:#162223;font:22px Georgia;color:#f1ddba}figure+figure{border-left:1px solid #354442}
+#row.solo figure>div{height:min(44vw,784px)}
+#row.solo figure>div{display:flex;justify-content:center}#row.solo img{flex:none;height:100%;width:auto}
+#row.field figure>div{height:310px;display:flex;justify-content:center;background:#192627}
+#row.field img{width:608px;height:364px;flex:none}#row.zoom img{width:1824px;height:1092px;image-rendering:pixelated}
+@media(max-width:850px){main{padding:16px}button{font-size:13px;padding:8px}figcaption{font-size:16px}#row.field figure>div{height:240px}#row.zoom img{width:1216px;height:728px}}
+</style>
+<main><header><div><b>Доля искателя　 /　 E05</b><h1>Три топора Устья</h1></div>
+<a href="index.html">← В мастерскую 3D</a></header>
+<nav><section id="views"></section><section id="paints"></section></nav>
+<nav><section><button id="reverse">Оборот</button><button id="turn">Вполоборота</button><button id="zoom">Увеличить</button></section>
+<section><button id="shuffle">Перемешать без подписей</button><button id="reveal">Открыть названия</button><button id="reset">По ярусам</button></section></nav>
+<div id="row"></div>
+<p id="info"></p><p>Кадры Godot 4.8 · Одна поза, один масштаб внутри ряда. 16 и 32 м обозначают высоту поля камеры. Для свободного вращения откройте ярлык «Топоры в Godot» рядом с этой страницей.</p>
+</main>
+<script>
+const data=CATALOG_JSON.items;
+const $=s=>document.querySelector(s),views=['Форма','В руке','Поход','16 м','32 м','Хват','Тёплый свет','Силуэт'],paints=['Общий материал','Основная','Вторая'];
+let view=0,paint=0,dir='front',blind=false,zoom=false,order=[0,1,2];
+function buttons(id,a,action){a.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{action(i);draw()};$(id).append(b)})}
+buttons('#views',views,i=>{view=i;if(i>=5)paint=1;if(i!==3&&i!==4){zoom=false;if(dir==='turn')dir='front'}});
+buttons('#paints',paints,i=>{paint=i;if(i!==1&&dir==='turn')dir='front'});
+function draw(){
+ const solo=view===0||view===7,field=view===3||view===4;
+ $('#views').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',view===i));
+ $('#paints').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',paint===i);b.disabled=view===7||(i!==1&&view>=5)});
+ $('#reverse').disabled=solo;$('#reverse').setAttribute('aria-pressed',dir==='back'&&!solo);
+ $('#turn').disabled=!field||paint!==1;$('#turn').setAttribute('aria-pressed',dir==='turn');
+ $('#zoom').disabled=!field;$('#zoom').setAttribute('aria-pressed',zoom);
+ $('#reveal').disabled=!blind;
+ $('#row').className=solo?'solo':field?'field'+(zoom?' zoom':''):'';
+ $('#row').replaceChildren(...order.map((idx,n)=>{
+   const item=data[idx],k=item.slug,kind=['clay','steel','special'][paint];
+   const file=[kind+'_solo',kind+'_near_3',kind+'_far_3',kind+'_far_16',kind+'_far_32','steel_grip','steel_warm','outline'][view];
+   const fig=document.createElement('figure'),box=document.createElement('div'),im=new Image(),label=document.createElement('figcaption');
+   im.src='frames/'+k+'_'+file+(solo?'':'_'+dir)+'.png';im.alt='Образец '+(n+1);im.draggable=false;
+   label.textContent=blind?'№ '+(n+1):item.tier+'  ·  '+item.title;box.append(im);fig.append(box,label);return fig;
+ }));
+ $('#info').textContent=blind?'Назовите ярусы слева направо. Материал и вид можно менять, порядок сохранится до нового перемешивания.':
+ field?(zoom?'Центральная часть кадра увеличена без сглаживания.':'Исходный масштаб, один пиксель кадра на один пиксель страницы при масштабе 100%.'):
+ 'Сначала сравните контуры, затем включите основную отделку. Для проверки на фигуре нажмите «Перемешать без подписей».';
+}
+$('#reverse').onclick=()=>{dir=dir==='back'?'front':'back';draw()};
+$('#turn').onclick=()=>{dir=dir==='turn'?'front':'turn';draw()};
+$('#zoom').onclick=()=>{zoom=!zoom;draw()};
+$('#shuffle').onclick=()=>{
+ const next=[0,1,2];
+ do{for(let i=2;i>0;i--){let j=Math.floor(Math.random()*(i+1));[next[i],next[j]]=[next[j],next[i]]}}while(String(next)===String(order));
+ order=next;blind=true;if(view===0||view===7){view=1;dir='front'}draw()
+};
+$('#reveal').onclick=()=>{blind=false;draw()};
+$('#reset').onclick=()=>{blind=false;order=[0,1,2];draw()};draw();
+</script></html>
