@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Материалы Старого двора</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e5dfd3;background:#121a1a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1660px,96%);margin:auto;padding:20px 0}
+h1,h2{font:normal clamp(27px,2.4vw,40px)/1.19 Georgia,serif;margin:3px 0}
+h2{font-size:clamp(22px,1.9vw,32px)}
+header,nav,footer,.row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+header,footer,.spread{justify-content:space-between}
+header{margin-bottom:20px}
+small,.key{font-size:11px;letter-spacing:.16em;color:#d4ad73}
+p{font-size:15px;line-height:1.55;color:#c3c6bc}
+a{color:#e4c799;text-underline-offset:3px}
+button{color:#d8d6ca;font:inherit;font-size:15px;background:#1f2a2a;border:1px solid #485451;cursor:pointer;border-radius:4px;padding:10px 12px}
+button[aria-pressed=true]{color:#1b201d;background:#d6b987;border-color:#d6b987}
+button:hover{border-color:#d6b987}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid #f6d395;outline-offset:3px}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,24vw,368px);gap:clamp(15px,2.3vw,34px);align-items:start}
+figure{margin:0}
+#frame{cursor:ew-resize;position:relative;overflow:hidden;border-radius:5px;user-select:none;touch-action:pan-y;background:radial-gradient(ellipse at 50% 70%,#727472,#2c3334)}
+#frame img{width:100%;aspect-ratio:1.524;object-fit:contain;display:block;pointer-events:none}
+#new{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at))}
+#bar{position:absolute;top:0;bottom:0;left:var(--at);width:2px;background:#eedeb9;box-shadow:0 0 7px #17131099;pointer-events:none}
+#bar:after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:pre;width:39px;height:39px;line-height:35px;font:24px/35px Georgia;text-align:center;border-radius:50%;box-shadow:0 0 0 2px #dec8a1;background:#182221f0}
+.edge{position:absolute;top:13px;font-size:13px;background:#122020d9;border-radius:3px;padding:5px 10px}
+#oa{left:12px}#ob{right:12px}
+#rail{margin:12px 0}
+#rail input{flex:1;min-width:40px;accent-color:#e3c18c;cursor:ew-resize}
+aside .row{margin:12px 0 18px}
+aside .key{display:block;border-top:1px solid #42504c;padding-top:14px}
+aside button{font-size:14px;padding:8px 11px}
+figcaption,footer,aside a{font-size:14px}
+footer{margin-top:22px;border-top:1px solid #41504f;padding-top:17px}
+#page{color:#c6c6b6}
+#hint{font-size:13px;color:#a6afa9}
+[hidden]{display:none!important}
+#rights{font-size:14px;line-height:1.65;color:#bbbdb5}
+@media(max-width:900px){section{display:block}main{width:94%}aside{margin-top:22px}#rail button{font-size:14px;padding:9px 11px}}
+</style>
+<main>
+<header><div><small>ДОЛЯ ИСКАТЕЛЯ　/　УСТЬЕ</small><h1>Материалы Старого двора</h1></div><nav id="houses"></nav></header>
+<section>
+<figure>
+<div id="frame" style="--at:46%">
+<img id="old" alt=""><img id="new" alt="">
+<div id="bar"></div><span class="edge" id="oa">01 · исходный</span><span class="edge" id="ob">02 · новый</span>
+</div>
+<div class="row" id="rail"><button id="after">Новый</button><input id="range" type="range" min="0" max="100" value="46" aria-label="Доля исходного кадра"><button id="half">50 / 50</button><button id="before">Исходный</button></div>
+<figcaption class="row spread"><a target="_blank" id="first">Кадр 01</a><span id="page" aria-live="polite"></span><a target="_blank" id="second">Кадр 02</a></figcaption>
+</figure>
+<aside><h2 id="title"></h2><p id="desc"></p>
+<div class="key" id="part">ВИДЫ</div><div class="row" id="stages"></div>
+<div class="key" id="more">РАКУРСЫ И ДЕТАЛИ</div><div class="row" id="angles"></div>
+<div class="row"><a id="open"></a></div>
+<p id="hint">Тяните разделитель по кадру. Стрелки переключают ракурсы. Нажмите пробел для быстрой смены материала.</p>
+</aside>
+</section>
+<footer><div class="row"><a href="models/OldYard.blend">Сцена Blender</a> · <a href="models/">Модели GLB</a> · <a href="shared/">Общие карты glTF</a></div><div class="row">Фактуры <a href="https://polyhaven.com/license">Poly Haven · CC0</a> · <a href="SOURCES.md">Авторы</a></div></footer>
+</main>
+<script>
+const groups=[
+ ['Кузница','Почерневшая дранка','На скате у трубы осела копоть. У земли кладка темнее. На железе проступает ржавчина. Уцелевшая вторая печь остаётся во дворе после закрытия кузницы.',
+ [['foot','Основание','forge_foot'],['posts','Каркас','forge_posts'],['rafters','Стропила','forge_rafters'],['building','Кровля','forge_building'],['first','Один горн','forge_start'],['repair','Точильня','forge_repair'],['forge','Закалка'],['ruin','Запустение','forge_ruin']],
+ [['grind','Под навесом'],['coals','Горн'],['backsmith','Со двора']],6,'forge'],
+ ['Постоялый двор','Следы работы плотника','Над каменным низом видны грубая штукатурка и открытые балки. Сравните волокна дерева на косоурах лестницы, на перилах и на козырьке галереи.',
+ [['inn0','Трактир','inn_start'],['inn','Два этажа']],[['gallery','Галерея'],['above','Сверху'],['backinn','Со двора']],1,'inn'],
+ ['Весовая','Камень под звонницей','Потемневшие швы, влажные основания колонн и отдельные сланцевые пластины. У чаш на приёмном столе и у колокола собственная обработка металла.',
+ [['scales','Со ступеней']],[['balance','Весы и арки'],['back','Со двора']],0,'scales'],
+ ['Опыт с нейросетью','Труба кузницы','На копии трубы с отдельной развёрткой GameAsset-Tex 4B по исходному виду создала карту цвета. В основные здания вошла обработка PBR с отдельными картами рельефа и шероховатости. Освещение и камера одинаковые.',
+ [['gameasset','Нейросеть'],['pbr','Материал PBR']],[],0,'']
+];
+const q=id=>document.getElementById(id);
+let group=1,index=2;
+function btn(id,title,on,action){let b=document.createElement('button');b.textContent=title;b.setAttribute('aria-pressed',String(on));b.onclick=action;q(id).append(b)}
+function show(g,i){
+ group=g;index=i;const [name,title,story,states,views,def,main]=groups[g],all=[...states,...views],f=all[i],test=g===3;
+ q('old').src=q('first').href=test?'neural/reference.png':'../OldYard01/views/'+f[0]+'.png';
+ q('new').src=q('second').href=test?'neural/'+f[0]+'.png':'views/'+f[0]+'.png';
+ q('old').alt=name+' · исходная версия';q('new').alt=name+' · '+f[1];
+ q('ob').textContent=test?f[1]:'02 · новый';q('second').textContent=test?f[1]:'Кадр 02';
+ q('page').textContent=(i+1)+' / '+all.length+'　'+name+' · '+f[1];q('title').textContent=title;q('desc').textContent=story;
+ q('part').textContent=test?'СРАВНИТЬ С ИСХОДНОЙ ТРУБОЙ':g===2?'ОБЩИЙ ВИД':'СОСТОЯНИЯ';
+ q('more').hidden=test;
+ q('open').href=test&&i===0?'neural/GameAsset.glb':'models/'+(test?'forge':(f[2]?'states/'+f[2]:main))+'.glb';
+ q('open').textContent='GLB · '+(test?(i?'Кузница':'Труба с окраской нейросети'):(i<states.length?f[1]:states[def][1]));
+ for(let id of ['stages','angles'])q(id).replaceChildren();
+ for(let [n,e] of all.entries())btn(n<states.length?'stages':'angles',e[1],n===i,()=>show(g,n));
+ [...q('houses').children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===g)));
+}
+groups.forEach((v,i)=>btn('houses',v[0],false,()=>show(i,v[5])));
+function cycle(n){const k=groups[group][3].length+groups[group][4].length;show(group,(index+k+n)%k)}
+function set(n){q('range').value=n;const a=Number(q('range').value);q('frame').style.setProperty('--at',a+'%');q('oa').hidden=a<22;q('ob').hidden=a>78;q('bar').hidden=a===0||a===100}
+q('range').oninput=e=>set(e.target.value);
+q('half').onclick=()=>set(50);q('after').onclick=()=>set(0);q('before').onclick=()=>set(100);
+function drag(e){const r=q('frame').getBoundingClientRect();set(100*(e.clientX-r.left)/r.width)}
+q('frame').onpointerdown=e=>{q('frame').setPointerCapture(e.pointerId);drag(e)};
+q('frame').onpointermove=e=>{if(q('frame').hasPointerCapture(e.pointerId))drag(e)};
+window.addEventListener('keydown',e=>{if(e.target.type==='range')return;if(e.key==='ArrowRight')cycle(1);if(e.key==='ArrowLeft')cycle(-1);if(e.code==='Space'&&!e.repeat){e.preventDefault();set(+q('range').value===0?100:0)}});
+show(1,2)
+</script></html>

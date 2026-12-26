@@ -187,6 +187,178 @@
         }
       ],
       "fingerprint": "6773d0136b31e7c35b570a3132677133003317707ab2e8b2913f77b337610880"
+    },
+    {
+      "rev": "v02",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 02 · карты Poly Haven CC0 и обработка в Blender, исходная сетка v01",
+      "note": "Вариант для сравнения. Проверены координаты треугольников, карты и смена материала в Godot. Исходная и новая версии имеют разные UV. Авторы и исходные карты в OldYard02/SOURCES.md. Полная сцена OldYard02/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard02/models/forge.glb",
+          "bytes": 26446700,
+          "sha256": "078baaa35385f19d57d497cdcb9593b1b002ada73a1ab76c37b0ea3a003321ac",
+          "model": {
+            "triangles": 31108,
+            "vertices": 70965,
+            "meshes": 15,
+            "images": 23,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard02/views/forge.png",
+          "bytes": 2830479,
+          "sha256": "489c72a8994eba5fe7defe4b6af923d9bb0ec6acdd77e17b0200db1b9c10fed8"
+        },
+        {
+          "slot": "foot",
+          "role": "model",
+          "label": "Основание",
+          "path": "OldYard02/models/states/forge_foot.glb",
+          "bytes": 9496856,
+          "sha256": "31cb7903b23b87dd6bab472880801d79e6adcd7315ee61dac6c792f25ce95056",
+          "model": {
+            "triangles": 264,
+            "vertices": 576,
+            "meshes": 1,
+            "images": 6,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "posts",
+          "role": "model",
+          "label": "Каркас",
+          "path": "OldYard02/models/states/forge_posts.glb",
+          "bytes": 16582608,
+          "sha256": "6f3dd2bd0169e80159971946baa63df2d8e176197626271e7951cd7bbfa21e1f",
+          "model": {
+            "triangles": 1628,
+            "vertices": 3733,
+            "meshes": 2,
+            "images": 12,
+            "materials": 4,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "rafters",
+          "role": "model",
+          "label": "Стропила",
+          "path": "OldYard02/models/states/forge_rafters.glb",
+          "bytes": 20156912,
+          "sha256": "cf35387334d87061e33ccfd1378fdec4e18e2acad57c5a86709cb48103c9fd53",
+          "model": {
+            "triangles": 5928,
+            "vertices": 13456,
+            "meshes": 4,
+            "images": 18,
+            "materials": 9,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "building",
+          "role": "model",
+          "label": "Кровля",
+          "path": "OldYard02/models/states/forge_building.glb",
+          "bytes": 24402788,
+          "sha256": "e37ee31b9335d773bc61fb8a2dfd75296dc9b2285d43237c09f22fe043f11a17",
+          "model": {
+            "triangles": 19300,
+            "vertices": 42217,
+            "meshes": 8,
+            "images": 21,
+            "materials": 12,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "start",
+          "role": "model",
+          "label": "Один горн",
+          "path": "OldYard02/models/states/forge_start.glb",
+          "bytes": 26071036,
+          "sha256": "46d7dcc9711df466a7a19f757f4c8b6396cbcd435d2f1f02f4a5c701a453758c",
+          "model": {
+            "triangles": 27616,
+            "vertices": 62447,
+            "meshes": 10,
+            "images": 23,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "repair",
+          "role": "model",
+          "label": "Точильня",
+          "path": "OldYard02/models/states/forge_repair.glb",
+          "bytes": 26358772,
+          "sha256": "ee51403b7fa1f50a1227ff010c4b17c2307279cd0699dd946de4244fa36479d6",
+          "model": {
+            "triangles": 30220,
+            "vertices": 69060,
+            "meshes": 13,
+            "images": 23,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "ruin",
+          "role": "model",
+          "label": "Запустение",
+          "path": "OldYard02/models/states/forge_ruin.glb",
+          "bytes": 25606428,
+          "sha256": "b87a62520e45b4b879370888b3e982efb82c78fdbfd556b17a52debf11a43153",
+          "model": {
+            "triangles": 23156,
+            "vertices": 51477,
+            "meshes": 10,
+            "images": 23,
+            "materials": 14,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "a0a175dfa5a4b86e828b97721f52a972085cb59de3212cdfc776c43f217a159b"
     }
   ]
 }

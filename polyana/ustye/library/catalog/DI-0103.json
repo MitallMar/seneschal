@@ -54,6 +54,45 @@
         }
       ],
       "fingerprint": "f18c61b9f85724e86ca9dd24bae90a457ab931e5fd66004a3ef2455780c2abec"
+    },
+    {
+      "rev": "v02",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 02 · карты Poly Haven CC0 и обработка в Blender, исходная сетка v01",
+      "note": "Вариант для сравнения. Проверены координаты треугольников, карты и смена материала в Godot. Исходная и новая версии имеют разные UV. Авторы и исходные карты в OldYard02/SOURCES.md. Полная сцена OldYard02/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard02/models/scales.glb",
+          "bytes": 31741128,
+          "sha256": "d82d4b8f54f66064462b675fb12b166d9a4dff1bf3a65f639ba997b4ff87b486",
+          "model": {
+            "triangles": 35100,
+            "vertices": 75328,
+            "meshes": 6,
+            "images": 27,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard02/views/scales.png",
+          "bytes": 2929996,
+          "sha256": "289282d5c13a80d3c119a8b24072805395e4b8ef2d443e0cf95f4357de869d49"
+        }
+      ],
+      "fingerprint": "9c2c8da3c602b34390c75649229ad427758d668b28c5a8a0c081f2dbcdedece4"
     }
   ]
 }

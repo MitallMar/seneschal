@@ -73,6 +73,64 @@
         }
       ],
       "fingerprint": "1b37fa0c30eb92a3946af081bb0b20e210eaecd8137fbe3d1edadc97339ded05"
+    },
+    {
+      "rev": "v02",
+      "state": "study",
+      "rights": "review",
+      "origin": "Старый двор 02 · карты Poly Haven CC0 и обработка в Blender, исходная сетка v01",
+      "note": "Вариант для сравнения. Проверены координаты треугольников, карты и смена материала в Godot. Исходная и новая версии имеют разные UV. Авторы и исходные карты в OldYard02/SOURCES.md. Полная сцена OldYard02/models/OldYard.blend.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Развитое здание",
+          "path": "OldYard02/models/inn.glb",
+          "bytes": 38372844,
+          "sha256": "5468dc997e6ee59a390ab21f653194ba6a79f8579d2d3dd7381a89492fd95a38",
+          "model": {
+            "triangles": 63312,
+            "vertices": 138534,
+            "meshes": 7,
+            "images": 30,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Вид с улицы в Blender",
+          "path": "OldYard02/views/inn.png",
+          "bytes": 3006103,
+          "sha256": "a928b7bcbaa13c81c10ef50d4b192f9612d0e4e5449d3eb342c0bfbe0f721286"
+        },
+        {
+          "slot": "start",
+          "role": "model",
+          "label": "Трактир",
+          "path": "OldYard02/models/states/inn_start.glb",
+          "bytes": 33073936,
+          "sha256": "c4b962db76158ef7b693fdc64ecd557b9b088e0923b6286e47d3c8179bcafad7",
+          "model": {
+            "triangles": 35788,
+            "vertices": 76706,
+            "meshes": 5,
+            "images": 27,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        }
+      ],
+      "fingerprint": "17dd53de64ff782d2291fe3e5625d6eef4909b942baaf5b14d1468a98bf76804"
     }
   ]
 }
