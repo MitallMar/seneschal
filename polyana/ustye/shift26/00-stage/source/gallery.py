@@ -31,7 +31,7 @@ descriptions=[
 'Смотрите на охристую лопату справа у самого зверя. Перед взмахом Осыпник делает три шага боком, переставляет свободные лапы и замирает на восьми опорах.',
 'Две бледные стружки выдают нору. Скребок сбрасывает скорость, пригибается и проходит под плитой. На самом узком участке над спиной осталось 12 мм.',
 'У родственника Осыпника тот же шаг. Вместо низкой лопаты он поднимает крюк над спиной и дёргает за край ремешка. Захват смещается на 43 см.',
-'Узнайте его по нависающей складке над глазами. На насесте зверь поворачивает голову к огню и раскрывает крылья под самым краем светлого камня.',
+'Узнайте его по нависающей складке над глазами. Это фоновая птица у норы Скребка. Рядом с насестом свет фонаря выдаёт движение крыла.',
 'Плетёнка держится между двумя продольными гребнями. Над мхом видны уши двух детёнышей. Взрослый прикрывает им путь к воде широким хвостом.',
 'Щитки над плечами переходят в короткий гребень. У матёрой борзой он выше, а на передней пластине виден скол. Размеры сверяли с архивной фигурой из Action01.']
 lengths=['Размах опор 1,65 м','Корпус 0,63 м','Высота крюка 0,85 м','Размах крыльев 1,85 м','Корпус 1,16 м','Длина на рисунке 2,17 м']
@@ -108,14 +108,14 @@ for part in extra_frames:
 body=f'''<!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Отвал и озеро · Доля искателя</title><style>{styles}</style></head>
-<body><nav><a href="#top"><b>Доля искателя</b></a><a href="#animals">Звери</a><a href="#camera">Камеры</a><a href="#plates">Атлас</a><a href="#rocks">Окружение</a><a href="#records">Исходники</a></nav>
+<body><nav><a href="index.html"><b>← Бестиарий</b></a><a href="#animals">Звери</a><a href="#camera">Камеры</a><a href="#plates">Атлас</a><a href="#rocks">Окружение</a><a href="#records">Исходники</a></nav>
 <main id="top">
-<div class="intro"><div class="kicker">Старые озёра &nbsp; / &nbsp; I ярус &nbsp; / &nbsp; 26 декабря 2026</div>
+<div class="intro"><div class="kicker">Мастерская &nbsp; / &nbsp; Пробы движения &nbsp; / &nbsp; 26 декабря 2026</div>
 <h1>Отвал и озеро</h1>
-<p>За каменным гребнем Осыпник заносит клешню. Справа Скребок ищет щель под плитой. Проследите за каждым из них на общем плане или откройте движение крупно.</p></div>
+<p>Сохранённые пробы до укрупнения противников. Осыпник заносит клешню, Скребок ищет щель под плитой. Актуальный боевой состав вынесен в бестиарий.</p></div>
 <figure class="hero"><video controls playsinline muted loop preload="none" poster="{url(cover)}" src="{url(movie)}"></video>
 <figcaption><span>Четверо искателей у отвала · 7 секунд</span><span>{link("Открыть MP4",movie)} &nbsp; {link("Кадр 1920 × 1080",cover)}</span></figcaption></figure>
-<section id="animals">{header('01','Полевой определитель','Шесть зверей первого яруса. Каждый рисунок можно открыть в полном размере.')}
+<section id="animals">{header('01','Полевой определитель','Ранние формы и фоновая фауна. Боевые взрослые крупнее. В актуальном бестиарии они показаны отдельно.')}
 <div class="choose" id="species"></div>
 <div class="entry"><div><div class="tabs" id="views"></div><div id="plate"></div><div class="caption" id="filehint"></div></div>
 <article id="entry"></article></div></section>
@@ -133,5 +133,5 @@ body=f'''<!doctype html>
 <article><h3>Две отметины на щите</h3><p>Для движения выбрали собственную сетку с раздельными суставами. Для цвета оставили средний вариант, сланец с охрой. Справа GameAsset-Tex-4B добавил лишние светлые отметины.</p><p>У Скребка в исходном GLB было по 19 ключей у каждого плеча. После стандартного импорта осталось 18. Сохранение ключей в копии стенда уменьшило провал лапы с 7,08 до 0,75 мм.</p><div class="links">{extras()}{link("Рисунки и материалы",review/"ART-I-RIGHTS.csv")}{link("Мерки",stage/"SCALE.md")}</div></article></div></section>
 <footer>Устье &nbsp; / &nbsp; Мастерская «Доли искателя» <a href="#top">Наверх ↑</a></footer>
 </main><script>const ANIMALS={js(fauna)},SHEETS={js(panels)},MATRIX={js(matrix)},STORIES={js(extra_frames)};{script}</script></body></html>'''
-(root/'index.html').write_text(body,encoding='utf8')
+(root/'workshop.html').write_text(body,encoding='utf8')
 print('Gallery',len(fauna),'species',len(panels),'plates',len(body),'characters')

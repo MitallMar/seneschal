@@ -1,0 +1,7 @@
+{
+  "prompt": "Localized addition to image ONE, which is an existing gouache painting. CRITICAL: Keep image ONE unchanged in ALL other areas, including the composition, FOUR tiny explorers, lighting, colors, both routes, jetty, rock outcrops, every shadow, no zoom, same frame. No UI, text or borders. Match naturalistic gouache brushwork. Only change the scale of the beaver family at the jetty approach: reduce the whole group of beavers to 70 percent of its current width and 70 percent of its current height, centered in place. The family now should be exactly as wide from head to tip of tail as the narrow pier directly below it in this image. Same pose and angle. Make BOTH tiny beaver kits on its reed mat visible with two little heads and their round ears poking up, one slightly raised above the other. The adult is about knee height next to an explorer. Keep the four explorers EXACTLY the same size, place, color and appearance as in image one. Reference 2 shows the two little heads of the kits ONLY. No other animals or paw prints elsewhere.",
+  "refs": [
+    "family",
+    "F05Parts/family"
+  ]
+}

@@ -48,7 +48,10 @@ def read(path):
                 u=[a-b for a,b in zip(y,x)];v=[a-b for a,b in zip(z,x)]
                 if sum((u[i]*v[i-1]-v[i]*u[i-1])**2 for i in range(3))<1e-22:out['zero_area']+=1
             if 'skin' in node:
-                assert all(k in a for k in ['JOINTS_0','WEIGHTS_0','TEXCOORD_0','NORMAL'])
+                assert all(k in a for k in ['JOINTS_0','WEIGHTS_0','NORMAL'])
+                if 'TEXCOORD_0' not in a:
+                    assert 'COLOR_0' in a and not gl.get('textures'), 'UV required for textured skins'
+                    out['vertex_colour_only']=True
                 assert all(gl['accessors'][j]['count']==n for j in a.values())
                 active=collections.Counter()
                 for w,b in zip(rows(a['WEIGHTS_0']),rows(a['JOINTS_0'])):
@@ -56,7 +59,8 @@ def read(path):
                     assert abs(sum(w)-1)<.001,'skin normalization'
                     out['max_weight_error']=max(out['max_weight_error'],abs(sum(w)-1))
                     active.update(i for x,i in zip(w,b) if x>0)
-                for uv in rows(a['TEXCOORD_0']):assert max(map(abs,uv))<100
+                if 'TEXCOORD_0' in a:
+                    for uv in rows(a['TEXCOORD_0']):assert max(map(abs,uv))<100
     for clip in gl.get('animations',[]):
         times=[]
         for channel in clip['channels']:

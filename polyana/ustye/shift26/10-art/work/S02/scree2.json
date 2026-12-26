@@ -1,0 +1,7 @@
+{
+  "prompt": "Precise anatomical correction to image 1. Keep the whole cave crab, camera, stance, colors, claws, rocks, light, brushwork, foreground crescent sweeping mark in dust and all textures unchanged. Correct only the walking legs. The crab has exactly FOUR separate pointed walking feet on EACH side plus the two pincers. In reference ONE there are only THREE feet easy to see on either side. Use reference TWO from its model sheet to restore a clear fourth leg with its tapered point on the dust on EACH side, especially between outer pairs of legs. It can overlap at the knee, just keep all eight tips discernible. Retain the existing right broad pincer at picture left. No other changes.",
+  "refs": [
+    "scree",
+    "F01/a1"
+  ]
+}

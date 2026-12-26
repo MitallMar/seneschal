@@ -1,0 +1,6 @@
+file,span_m,anchor_x,anchor_y,shell_z_m,max_claw_z_m,source
+K01.png,2.48,856,682,0.69,,k1
+K02.png,2.28,969,718,0.63,1.17,k2b
+K03.png,2.85,1006,770,0.98,1.65,k3b
+K04.png,3.35,882,653,1.14,,k4
+person.png,0.68,735,1220,,,person

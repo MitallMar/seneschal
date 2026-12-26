@@ -1,0 +1,7 @@
+{
+  "prompt": "Localized addition to image ONE, which is an existing gouache painting. CRITICAL: Keep image ONE unchanged in ALL other areas, including the composition, FOUR tiny explorers, lighting, colors, both routes, jetty, rock outcrops, every shadow, no zoom, same frame. No UI, text or borders. Match naturalistic gouache brushwork. Change only a TINY patch of dry ground at the approach to the wooden jetty, at 48% from left and 66% from top, just above the landing between it and the pass. On this path add the small wild brown beaver carrying its two tiny furry offspring exactly as illustrated in reference TWO, seen from above in the same isometric view as the explorers. The beaver is headed toward the pier with its broad flat dark paddle tail behind it to the right, and the tips of the two young animals' ears poke up over the moss in the wicker mat on the adult's back. Ground the beaver in the light with a gentle shadow, slightly darker than the brightly lit party. CRITICAL SCALE: total beaver length including tail must be about the same as the WIDTH of that narrow wooden pier, about 8 percent of picture width. The adult is knee high to a human. No other animals anywhere else. Upper trail completely empty and unmarked, no fresh prints or footprints. Water unchanged.",
+  "refs": [
+    "common",
+    "F05Parts/family"
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "file": "01.png",
+    "name": "Таран",
+    "source_sha256": "91a452690d06887fd8427d77ffe919e834469151b257a1bba54e7a72c3a827c4",
+    "rgba_equal": true,
+    "alpha128_bbox": [
+      171,
+      246,
+      1366,
+      1290
+    ],
+    "offset": [
+      164,
+      122
+    ],
+    "estimated_silhouette_width_m": 2.98,
+    "estimated_canvas_width_m": 3.8304,
+    "estimated_ground_center_px": [
+      907,
+      866
+    ]
+  },
+  {
+    "file": "02.png",
+    "name": "Поддевала",
+    "source_sha256": "13613f080b12d5ecba196f4766b9412e9f312b7cc9f03f5ee538316909aae395",
+    "rgba_equal": true,
+    "alpha128_bbox": [
+      209,
+      315,
+      1327,
+      1221
+    ],
+    "offset": [
+      165,
+      146
+    ],
+    "estimated_silhouette_width_m": 2.91,
+    "estimated_canvas_width_m": 3.998,
+    "estimated_ground_center_px": [
+      928,
+      884
+    ]
+  },
+  {
+    "file": "03.png",
+    "name": "Кряж",
+    "source_sha256": "7035fc139675f0da65bce93fe1730bf5b4389a4ad87eeaef12af90dad523cb05",
+    "rgba_equal": true,
+    "alpha128_bbox": [
+      160,
+      312,
+      1377,
+      1225
+    ],
+    "offset": [
+      142,
+      151
+    ],
+    "estimated_silhouette_width_m": 4.12,
+    "estimated_canvas_width_m": 5.1999,
+    "estimated_ground_center_px": [
+      962,
+      877
+    ]
+  }
+]

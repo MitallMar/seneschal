@@ -18,6 +18,36 @@
     "brake": "F02_Brake",
     "stop_z": 0.0933333333
   },
+  "M3": {
+    "move": "M3_Stand",
+    "act": "M3_Brace",
+    "sx": 0.0,
+    "sz": 0.0
+  },
+  "M4": {
+    "move": "M4_Wait",
+    "act": "M4_Cover",
+    "sx": 0.0,
+    "sz": 0.0
+  },
+  "M5": {
+    "move": "M5_Wait",
+    "act": "M5_Loop",
+    "sx": 0.0,
+    "sz": 0.0
+  },
+  "M6": {
+    "move": "M6_Wait",
+    "act": "M6_Snap",
+    "sx": 0.0,
+    "sz": 0.0
+  },
+  "F05": {
+    "move": "F05_Wait",
+    "act": "F05_Turn",
+    "sx": 0.0,
+    "sz": 0.0
+  },
   "F04": {
     "move": "F04_Perch",
     "act": "F04_Open",

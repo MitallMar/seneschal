@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бестиарий Старых озёр · Доля искателя</title><style>__STYLE__</style>
+</head>
+<body><div class="binding"><nav>
+<a href="#begin" class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M4 28 16 6h7L11 28zm14 0L30 6h7L25 28z" fill="currentColor"/><path d="M2 32H40" stroke="currentColor" stroke-width="2"/></svg>Доля искателя</a>
+<a href="#families">Семейства</a><a href="#motion">Движение</a><a href="#scale">Масштаб</a><a href="#routes">Ярус</a>
+<a href="workshop.html">Мастерская</a><a class="try" href="ambush.html">Сыграть засаду ↗</a>
+</nav></div>
+<main id="begin">
+<header><div class="eyebrow"><span>Полевой атлас</span> <em></em> I ярус</div><h1>Бестиарий Старых озёр</h1>
+<p>Шесть семейств, девятнадцать боевых форм. Выберите семейство, затем зверя. У каждого своя примета, способ нападения и уязвимость.</p></header>
+<section id="families"><div id="familynav"></div>
+<div class="spread">
+  <div class="paper">
+    <div class="line"><span id="figNo"></span><span id="place"></span></div>
+    <div id="paintbox"><a id="zoom" target="_blank"><img id="portrait" alt=""></a></div>
+    <div class="line bottom"><button id="prev" title="Предыдущий зверь" aria-label="Предыдущий зверь">←</button><span id="size"></span><button id="next" title="Следующий зверь" aria-label="Следующий зверь">→</button></div>
+  </div>
+  <article aria-live="polite">
+    <div class="eyebrow" id="trait"></div>
+    <h2 id="name"></h2>
+    <div class="variants" id="variants"></div>
+    <div class="text"><h3>Как узнать</h3><p id="tell"></p><h3>Чего ждать</h3><p id="threat"></p><h3>Как ответить</h3><p id="answer"></p></div>
+    <div class="links" id="links"></div>
+  </article>
+</div>
+<div class="below"><div><h3 id="family"></h3><p id="nature"></p></div><div><h3>Если их несколько</h3><p id="group"></p></div></div>
+</section>
+<section class="chapter" id="motion">
+<div class="eyebrow">Godot 4.8 · отдельная сцена</div><h2>Перед ударом</h2>
+<p>Посмотрите на замах вблизи и проверьте, как он читается с игровой камеры. У каждого семейства здесь один представитель. Перевозчик показывает, как меняется тот же шаг под другим оружием.</p>
+<div class="controls"><div id="actors"></div></div>
+<div class="stagePair"><div id="footage"></div><article><h2 id="actname"></h2><p id="actnote"></p>
+<div class="controls"><div id="quality"></div><div id="instants"></div></div><div id="actlinks" class="links"></div>
+<p class="fine">В папке смены есть ярлык «Стенд». Восемь сцен открываются клавишами 1–8. Пробел останавливает движение, F показывает ключевую позу. Камеру можно повернуть стрелками.</p></article></div>
+</section>
+<section class="chapter" id="scale">
+<div class="eyebrow">Сравнение с искательницей ростом 1,75 м</div>
+<h2>Кого видно с дороги</h2>
+<p>На ближней камере человек занимает 78 пикселей по высоте, на дальней — 35. Отключите цвет и посмотрите, какой силуэт всё ещё выдаёт противника.</p>
+<div class="controls"><div id="scales"></div><div id="inks"></div><div id="grounds"></div></div>
+<div id="measure"><canvas id="ruler" width="1400" height="340" aria-label="Силуэты рядом с человеком"></canvas></div>
+<p class="fine" id="measureNote"></p>
+<div class="links"><a href="90-review/lineup.png" target="_blank">Все 19 форм на одном листе ↗</a><a href="90-review/silhouettes.png" target="_blank">Силуэты на двух дистанциях ↗</a><a href="90-review/measurements.csv">Мерки рисунков</a></div>
+</section>
+<section class="chapter" id="routes">
+<div class="eyebrow">Пример расстановки</div><h2>Путь через первый ярус</h2>
+<p>У поста дорога раздваивается и сходится у старой жилы. На верхней тропе нет воды. На нижней у стока вместо Осыпника можно встретить его родственника с крюком.</p>
+<div class="routes">
+  <div class="route"><h3>Сухая тропа</h3><div id="upper"></div></div>
+  <div class="route"><h3>Вдоль озера</h3><div id="lower"></div></div>
+</div>
+<p class="fine">На каждой из двух дорог часть мест может быть свободна. Старую царапину можно перепроверить, занятую тропу обойти.</p>
+<div class="chaptertitle"><h2>Засада на отвале</h2><a class="try" href="ambush.html">Проверить наблюдательность ↗</a></div>
+<div class="field"><video controls loop muted playsinline preload="none" poster="00-stage/frames/field01/p2_road_detail.png" src="00-stage/Motion/K01.mp4"></video>
+<div><h3>Что даёт разведка</h3><p>Осыпник прижимается к крошке. Издали его выдаёт вычищенная в пыли дуга. Выберите один и тот же проход для новичка и знатока.</p><p>Если отряд успеет опознать угрозу, можно снять ранцы и зайти со стороны малой клешни. Если зверь окажется быстрее, прикрыть переднего придётся прямо на тропе.</p><a href="00-stage/Motion/K01.mp4">Открыть ролик ↗</a></div></div>
+</section>
+<section class="chapter last"><div class="eyebrow">Границы пробы</div><h2>Кто остался за кадром</h2>
+<p>Скребок и Кружник живут у нор и под сводом. Их погоня может подсказать, что площадка потревожена. Плотовик переводит выводок через берег. Эти встречи не входят в шесть боевых семейств.</p>
+<p>Размеры, повадки, состав встреч и названия предложены для обсуждения. Иллюстрации сделаны с помощью встроенного художника. Виды с игровой камеры и модели проверяются на отдельном стенде. Карта, ГДД и рабочая сборка игры не менялись.</p>
+<div class="links"><a href="workshop.html">Открыть мастерскую и исходные версии ↗</a><a href="90-review/ART-I-RIGHTS.csv">Происхождение материалов</a><a href="90-review/RESULT.md">Отчёт</a><a href="90-review/RIGHTS.md">Права и ограничения</a></div>
+</section>
+<footer>Устье · 26 декабря 2026 <a href="#begin">Наверх ↑</a></footer>
+</main><script>const BOOK=__DATA__;</script><script>__APP__</script>
+</body></html>

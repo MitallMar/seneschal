@@ -1,0 +1,7 @@
+{
+  "prompt": "A specific anatomical repair. Image ONE is almost finished, but it has THREE visible paws and we need the fourth. Add the far front foreleg and paw tucked back in the white space to the RIGHT of the shoulder at about 43 percent of frame width and 65 percent down. Copy ONLY the bent foreleg and its fourth paw at that position as seen in reference TWO, hanging in the white space beneath the chest. Make sure both forelegs extend from the chest toward different locations, a white gap separating them. Preserve the existing stretched near arm, rear legs, and the head looking down toward the LOWER LEFT with two fangs fully outlined against white from picture ONE exactly. Do not copy the direction of the face in reference two. Keep all other anatomy, two rudder blades at tail tip, pose, skin, lighting and margins of picture one intact. Pure white background, no text, no shadows.",
+  "refs": [
+    "p2c",
+    "p2"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "prompt": "Anatomy correction in image ONE. Keep the muzzle pointing diagonally DOWN AND LEFT. Show exactly TWO big ivory upper fangs as in image 2 with open white space between and behind them for readability. To achieve this, move the long leading foreground LEG now behind the jaw so that it extends downward from the near shoulder just to the RIGHT of the predator's head, its paw reaching forward all the way to lower center. Its silhouette must NEVER touch the fangs or jaw. Count and preserve all four paws. Retain the C-shaped banked turn, large muscular haunch and single tail split into two broad flattened rudder paddles. Everything else in image 1 stays as is, including the pure white background, pose, rich fur-free hide, face, color, lighting, ochre bony shoulder scutes. Reduce scale by 10% for generous white margin on all sides. Reference 2 only supplies the precise fang and jaw anatomy.",
+  "refs": [
+    "p2b",
+    "p1"
+  ]
+}

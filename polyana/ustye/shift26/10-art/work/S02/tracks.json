@@ -1,0 +1,7 @@
+{
+  "prompt": "Localized addition to image ONE, which is an existing gouache painting. CRITICAL: Keep image ONE unchanged in ALL other areas, including the composition, FOUR tiny explorers, lighting, colors, both routes, jetty, rock outcrops, every shadow, no zoom, same frame. No UI, text or borders. Match naturalistic gouache brushwork. Change only the open dusty ochre trail in the upper middle quarter, at top of picture ONE. Add two diverging trails of fresh deep dark canine paw prints pressed into the ochre dust, pointing toward the upper right up and around the rock spur, beginning just ahead of the four explorers. Group them in alternating pairs. Each dark impression has a pad and small toe marks and a bright displaced dust rim. Keep them clearly visible, natural, irregular and small, the size of one of their helmets or slightly smaller. Image TWO shows the PLACEMENT of the tracks ONLY, take nothing else from that image. No actual animals visible. The lower path, jetty and water remain absolutely empty and unchanged.",
+  "refs": [
+    "common",
+    "setup06_trial_tracks"
+  ]
+}

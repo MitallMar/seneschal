@@ -30,6 +30,30 @@ func shoot():
     stage.build(false)
     for arg in orders.slice(1):
         if arg.begins_with("F0") and "_v" in arg:stage.add_beast(arg)
+    if orders.has("camp"):
+        stage.locate("dry")
+        stage.state("empty")
+        stage.company.visible=false
+        stage.ground_mat.set_shader_parameter("feet",PackedVector3Array([Vector3.ONE*99.,Vector3.ONE*99.,Vector3.ONE*99.,Vector3.ONE*99.]))
+        var kit=preload("res://camp.gd").new()
+        stage.add_child(kit)
+        kit.setup(stage)
+        stage.camera_at(stage.center+Vector3(.74,0,0),6.87,18.,52.)
+        for stone in stage.geology["G03"]:stone.visible=false
+        for wall in stage.skirting:
+            if wall:wall.visible=false
+        for k in ["bivouac","service","open","neglect","empty","restored"]:
+            kit.set_stage(k)
+            await frame("post_"+k)
+        for tag in ["C01","C02","C03","C04"]:
+            var obj=kit.base[tag]
+            stage.camera_at(obj.position+Vector3(0,.63,0),2.27,obj.rotation_degrees.y+28.,27.)
+            for stone in stage.geology["G03"]:stone.visible=false
+            await frame(tag)
+            if tag=="C01" or tag=="C04":
+                kit.set_stage("open" if tag=="C01" else "neglect")
+                await frame(tag+"_after")
+                kit.set_stage("service")
     if orders.has("study"):
         stage.locate("dry")
         var owl=stage.beasts.F04

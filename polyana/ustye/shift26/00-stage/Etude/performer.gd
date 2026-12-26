@@ -100,6 +100,25 @@ func traverse(t:float):
         sample(action,clampf(t-3.2,1.2,1.6),step*3.+braking+Vector3(0.,0.,1.02))
 
 func play_take(seconds:float):
+    if key=="K01":
+        sample("K01_Ambush",clampf(seconds,0.,1.90),Vector3.ZERO)
+        return
+    if key.begins_with("M"):
+        if seconds<=cycle_length:sample(motion,seconds,Vector3.ZERO)
+        elif key!="M3" or seconds<=2.8:sample(action,clampf(seconds-cycle_length,0.,action_length),Vector3.ZERO)
+        elif seconds<=4.4:
+            var u=seconds-2.8
+            var dist=(5.*u*u/3.) if u<=1.2 else 2.4+4.*(u-1.2)
+            sample("M3_Ram",u,Vector3(0.,0.,dist))
+        else:
+            var u=minf(16./30.,seconds-4.4)
+            sample("M3_Charge",u,Vector3(0.,0.,4.+4.*u))
+        return
+    if key=="F05":
+        if seconds<=1.6:sample(motion,seconds,Vector3.ZERO)
+        elif seconds<=4.:sample(action,seconds-1.6,Vector3.ZERO)
+        else:sample("F05_Slap",clampf(seconds-4.,0.,1.6),Vector3.ZERO)
+        return
     if key=="F04":
         if seconds<=1.6:sample(motion,seconds,Vector3.ZERO)
         elif seconds<=2.8:sample(action,seconds-1.6,Vector3.ZERO)
@@ -115,4 +134,8 @@ func play_take(seconds:float):
 
 func duration()->float:
     if key=="F04":return 3.6
+    if key=="K01":return 1.90
+    if key=="M3":return 4.4+16./30.
+    if key.begins_with("M"):return cycle_length+action_length
+    if key=="F05":return 5.6
     return cycle_length*3.+brake_length+(4.8 if player.has_animation("F02_Crawl") else action_length)

@@ -14,7 +14,7 @@ const test=(ok,msg)=>{if(!ok)throw new Error(msg)};
  const failures=[];
  page.on('pageerror',err=>failures.push(err.message));
  page.on('requestfailed',r=>{if(!r.failure().errorText.includes('ABORTED'))failures.push(r.url())});
- await page.goto(pathToFileURL(path.join(root,'index.html')).href);
+ await page.goto(pathToFileURL(path.join(root,'workshop.html')).href);
  await page.waitForSelector('#species button');
  await page.screenshot({path:path.join(report,'wide.png')});
  const imgReady=async selector=>{await page.locator(selector).evaluate(async el=>{el.loading='eager';await el.decode();if(!el.naturalWidth)throw Error(el.src)})};
