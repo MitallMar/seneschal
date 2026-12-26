@@ -1,0 +1,75 @@
+{
+  "id": "DI-0093",
+  "title": "Перешеек Старых озёр",
+  "kind": "land",
+  "family": "Камень и проходы",
+  "aliases": [
+    "Geology01-arch"
+  ],
+  "tags": [
+    "арка",
+    "перемычка",
+    "мост",
+    "Sculta"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Геологическая лаборатория 01",
+      "note": "Пролёт 14 м. Исходная ширина в центре по верху 1,66 м. В Godot меняется шейдером. В проверке 49 сечений исходного профиля. Навигация и коллизии не настроены.",
+      "primary": "glb",
+      "poster": "frame",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Каменная арка",
+          "path": "Geology01/Etude/kits/neck.glb",
+          "bytes": 80028,
+          "sha256": "32ba9fd1b03a576415b5398c5f4c857fef5d6f166bede85cf513b2a43663c7dd",
+          "model": {
+            "triangles": 1466,
+            "vertices": 2910,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "frame",
+          "role": "image",
+          "label": "Арка в межень",
+          "path": "Geology01/frames/04-arch.png",
+          "bytes": 2203686,
+          "sha256": "2c9993cbcb5436da3e909b8acc52ee67693be965c627d4a6d09933131e1b1a65"
+        },
+        {
+          "slot": "material",
+          "role": "material",
+          "label": "Материал пластов и ширина арки",
+          "path": "Geology01/Etude/stone.gdshader",
+          "bytes": 2351,
+          "sha256": "b0cb11251fc4662264b21a3d5d6a7a2f600518a2fda474ae03681e46b7b8fdff"
+        },
+        {
+          "slot": "control",
+          "role": "report",
+          "label": "Профиль и кромка в Godot",
+          "path": "Geology01/frames/audit.txt",
+          "bytes": 232,
+          "sha256": "62d539ce8932844f4b6f669d355089d42d2822a702224ce4690098f91be941e1"
+        }
+      ],
+      "fingerprint": "2c32b6695cf5212dc11e2aee81bc44e6e8ee16541b772e8eaeed78d304aefb9d"
+    }
+  ]
+}
