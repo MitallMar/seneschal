@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Доля искателя</title>
+<link rel="stylesheet" href="60-gallery/journal.css">
+<script defer src="60-gallery/data.js"></script><script defer src="60-gallery/journal.js"></script></head>
+<body>
+<header><div class="top inner"><a class="brand" href="#beast"><svg width="40" height="44" viewBox="0 0 42 46" aria-hidden="true"><path fill="#f3d9a1" d="M1 22l3-10L32 1 17 15Z"/><path fill="#ecb96e" d="M5 33l4-11L41 6 25 24Z"/><path fill="#b4753c" d="M11 45l3-12L37 21 24 39Z"/></svg><span>ДОЛЯ ИСКАТЕЛЯ<small>Старые озёра</small></span></a>
+<nav aria-label="Разделы"><a href="#beast">Облик</a><a href="#studio">Сравнение</a><a href="#cost">Нагрузка</a><a href="#read">Повадки</a></nav>
+<a href="#files" class="last">Файлы <span>↘</span></a></div></header>
+<main>
+<section id="beast" class="hero">
+<div class="movie"><video muted loop autoplay playsinline id="loop" poster="50-trials/quality08/dive.png" src="60-gallery/films/loop.mp4" aria-label="Цикл бега Гончей в Godot"></video></div>
+<div class="inner lead"><div class="over">БОРЗЫЕ <i></i> M2-1</div>
+<h1>Гончая</h1><p class="intro">Держит прямую и отрезает путь отступающему. За каменным выступом у отряда есть шанс уйти с линии броска.</p>
+<dl><div><dt>В холке</dt><dd>1,04 м</dd></div><div><dt>Длина</dt><dd>2,25 м</dd></div><div><dt>Движения</dt><dd>25 клипов</dd></div></dl>
+<div class="heroactions"><button type="button" class="gold" data-film="portrait"><b>▶</b> Посмотреть в движении</button><button type="button" id="pause" aria-label="Приостановить фон">Ⅱ</button></div></div>
+<div class="credit">GODOT 4.8 　/　 БЕГ · 0,5×</div>
+</section>
+<div class="inner">
+<div class="films">
+<button data-film="portrait"><span class="num">01</span><strong>От шага до броска</strong><small>Пластика и крупный план</small><span class="play">▶</span></button>
+<button data-film="decisions"><span class="num">02</span><strong>Ответ щитоносца</strong><small>Щит, уход, срыв атаки и стая</small><span class="play">▶</span></button>
+<button data-film="family"><span class="num">03</span><strong>Матёрая</strong><small>Перенос бега и укуса</small><span class="play">▶</span></button>
+</div>
+<section id="studio" class="chapter">
+<div class="over">01 <i></i> МАСТЕРСКАЯ</div>
+<div class="row"><h2>Одна поза, разные сетки</h2><a href="00-contract/M2/01.png" target="_blank">Исходный рисунок ↗</a></div>
+<p class="text">Потяните границу между двумя кадрами. Для сравнения сеток оставьте одинаковые карты. Для сравнения карт выберите одну сетку с обеих сторон.</p>
+<div class="toolrow"><div id="features" class="buttons" aria-label="Ракурс"></div><label class="light">Свет <select id="view"><option value="day">Дневной</option><option value="fire">Факел</option></select></label></div>
+<div class="comparison" id="comparison">
+<div class="imgbox"><img id="imageB" alt="Вариант справа"></div><div class="imgbox leading"><img id="imageA" alt="Вариант слева"></div>
+<div class="divider"><span>‹ ›</span></div><input id="wipe" type="range" min="0" max="100" step="0.5" value="50" aria-label="Граница сравнения">
+</div>
+<div class="settings">
+<div class="options"><b>А</b><label>Сетка<select class="mesh" id="meshA"></select></label><label>Карты<select class="texture" id="sizeA"></select></label></div>
+<button id="swap" aria-label="Поменять местами">⇄</button>
+<div class="options"><b>Б</b><label>Сетка<select class="mesh" id="meshB"></select></label><label>Карты<select class="texture" id="sizeB"></select></label></div>
+</div>
+<p class="note" id="compareNote"></p>
+<div class="strip"><a href="50-trials/finalfilm08/stand.png" target="_blank"><img loading="lazy" src="50-trials/finalfilm08/stand.png" alt="Архивная, новая и щитоносец"><span>Архивная и новая модель</span></a><a href="50-trials/finalfilm08/branch_strike_contact.png" target="_blank"><img loading="lazy" src="50-trials/finalfilm08/branch_strike_contact.png" alt="Контакт клыка с кромкой"><span>Момент контакта</span></a><a href="50-trials/finalfilm08/many.png" target="_blank"><img loading="lazy" src="50-trials/finalfilm08/many.png" alt="Группа из 24 Гончих"><span>Двадцать четыре зверя</span></a></div>
+</section>
+<section class="chapter" id="cost">
+<div class="over">02 <i></i> GODOT 4.8　/　1920 × 1080</div>
+<h2>Сколько стоит стая</h2>
+<p class="text">На 16 м я бы оставил среднюю сетку. На 32 м можно перейти на лёгкую. Для одного комплекта на обе дистанции подойдёт M с картами 2K. Высокую детализацию стоит сохранить для близкого осмотра.</p>
+<div class="toolrow"><div id="distances" class="buttons"></div><div id="cameras" class="buttons"></div><label>Вариант<select id="costpick"><option value="M2">M · 2K</option><option value="M1">M · 1K</option><option value="L1">L · 1K</option><option value="H4">H · 4K</option></select></label></div>
+<div class="tablewrap"><table><thead><tr><th>В сцене</th><th>Кадр, мс</th><th>p95, мс</th><th>CPU анимации, мс</th><th>CPU отрисовки, мс</th><th>GPU, мс</th><th>Вызовы</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="verdict" id="delta"></p>
+<p class="note">Ryzen 7 7700 · RTX 5070 Ti · Forward+ · без VSync. Медиана и 95-й процентиль рассчитаны по 1 080 кадрам трёх проходов после прогрева. Времена CPU и GPU в миллисекундах могут перекрываться. Вызовы приведены для видимой геометрии без теневого прохода. Это отдельная сцена без логики игры. <a href="50-trials/field08-summary.csv">Все замеры в CSV ↗</a></p>
+</section>
+<section class="chapter" id="read">
+<div class="over">03 <i></i> ПОЛЕВОЙ ТЕСТ</div>
+<h2>Что сделает Гончая?</h2>
+<div class="quiz">
+<div class="station"><img id="pose" alt="Поза Гончей без подписи"><button id="enlarge">Увеличить</button></div>
+<div><div class="toolrow"><span id="counter"></span><button id="fresh">Начать заново</button></div>
+<p>Посмотрите на постановку лап, голову и хвост. Выберите действие по одному кадру с игровой камеры.</p>
+<div class="answers"><button data-response="start">Разгон</button><button data-response="prepare">Укус</button><button data-response="stop">Торможение</button></div>
+<p id="feedback" aria-live="polite"></p><button id="next" class="gold" disabled>Следующий кадр　→</button></div></div>
+<p class="note">В наборе 72 кадра версии v07 с четырёх сторон, в двух масштабах, при дневном свете, с факелом и в силуэте. В v08 поправлено крепление плечевой пластины. Результат видите только вы. Сохранение и отправка ответов отключены.</p>
+</section>
+<section class="chapter" id="files"><div class="over">04 <i></i> РАБОЧИЙ КОМПЛЕКТ</div><h2>Модель и стенд</h2>
+<p class="text">Для живого просмотра откройте ярлык «Гончая» в папке Hound01. Клавиши 1–4 меняют режим, пробел удерживает позу, G и T переключают сетку и карты, F1 показывает справку. В поединке дождитесь паузы и выберите ответ щитоносца.</p>
+<div class="links">
+<a href="M2-1-Godot48.zip">Пример для Godot 4.8<small>Проект с настройками импорта и маршрутом</small></a>
+<a href="30-surface/v05/Hound-M-2k-v08.glb">Игровая модель M · 2K<small>GLB с картами и 25 клипами</small></a>
+<a href="20-motion/v08/Hound-Controls.blend">Управление движением<small>Blender · скелет, стопы, ключи</small></a>
+<a href="30-surface/v05/Proof-Master.blend">Мастер · 2,30 млн треугольников<small>Blender · геометрия и рельеф</small></a>
+<a href="30-surface/v05/Proof-Hound-v08.blend">Анимированная модель H<small>Blender · просмотр при студийном свете</small></a>
+<a href="00-contract/construction-v01.png" target="_blank">Вспомогательные виды<small>Рисунок для построения формы</small></a>
+<a href="20-motion/v08/H/motion.json">Путь и события<small>Движение корня и контакты</small></a>
+<a href="00-contract/READY.md">Приёмка GLB<small>Выбранная версия и опоры</small></a>
+<a href="90-review/RESULT.md">Запись проверки<small>Версии, ограничения и воспроизведение</small></a>
+</div>
+<p class="note">Для Godot выберите 60 Гц и отключите оптимизацию ключей AnimationPlayer. В GLB клипы проигрываются на месте. Путь персонажа и момент удара читает стенд. Статус работы — художественная проба. <a href="90-review/RIGHTS.md">Источники и права ↗</a></p>
+</section>
+<footer>Доля искателя　 /　 Борзые　 /　 M2-1 <a href="#beast">В начало ↑</a></footer>
+</div></main>
+<dialog id="player"><div><strong id="filmName"></strong><button id="close">Закрыть ×</button></div><video controls playsinline id="screen"></video><a id="direct" href="#">Открыть MP4 ↗</a></dialog>
+</body></html>

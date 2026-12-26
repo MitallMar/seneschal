@@ -1,0 +1,15 @@
+{
+ "models":[{
+    "id":"HOUND_M","name":"Гончая","file":"Hound-M-2k-v08.glb",
+    "sha256":"54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+    "anchors":"paws.json","anchors_sha256":"92945796e43801cb4294d1b5b8d7b400cd13738f1555531a94118c6e2fac0cb4","rig":"v08","tex":"v05",
+    "bones":32,"feet":4,"triangles":26792,"keep_keys":true,"limit_mm":5,
+    "segments":{
+       "walk":{"clip":"walk","cycles":3,"delta":[0,-1.02],"stance":0.6,"min_feet":2,"watch":["PawFL","PawHL"]},
+       "move":{"clip":"run","cycles":3,"delta":[0,-2.45],"ground":"run","min_feet":0,"watch":["PawFL","PawFR","PawHL","PawHR"]},
+       "prep":{"clip":"prepare","min_feet":4,"watch":["Head"]},
+       "act":{"clip":"bite","min_feet":4,"watch":["Jaw","Head"]}
+    },
+    "poses":[["move",0.0],["prep",0.97],["act",0.52]],"portrait_m":2.5
+ }]
+}

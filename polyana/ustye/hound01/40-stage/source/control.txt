@@ -1,0 +1,15 @@
+actors/radan.glb
+actors/hound.glb
+actors/skin.gdshader
+geology/G01.glb
+geology/G02.glb
+geology/G03.glb
+geology/G05.glb
+geology/G06.glb
+art\rock_face_03\rock_face_03_diff_1k.jpg
+materials/gravelly_sand_diff_1k.jpg
+materials/gravelly_sand_nor_gl_1k.jpg
+materials/rocky_trail_diff_1k.jpg
+materials/rocky_trail_nor_gl_1k.jpg
+materials/rocky_trail_rough_1k.jpg
+strata.gdshader
