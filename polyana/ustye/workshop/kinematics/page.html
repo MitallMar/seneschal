@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кинематика существ · Доля искателя</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8eff5;background:#0d141b;font:16px/1.53 "Segoe UI",sans-serif}main{max-width:1170px;width:94%;margin:auto;padding:28px 0 42px}h1,h2,h3,p{margin:0}
+header,section{margin-bottom:26px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(25px,3vw,37px);letter-spacing:-.7px;font-weight:600;line-height:1.28}h2{font-size:clamp(20px,2.1vw,27px);letter-spacing:-.4px;margin-bottom:8px}h3{font-size:17px;font-weight:600}
+a{color:#9edfd4;text-underline-offset:4px}small,.dim,footer{font-size:14px;color:#aebccd}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{text-decoration:none;font-size:15px}
+.panel{display:grid;grid-template-columns:1.14fr 1fr;border:1px solid #334453;border-radius:16px;overflow:hidden;background:#16212c}
+aside{padding:clamp(18px,2.5vw,32px);align-self:center}aside p{color:#c3d0db;margin-bottom:14px}svg{display:block;width:100%;height:auto;max-height:474px;align-self:center;background:#111b26}
+text{font-family:"Segoe UI",sans-serif;font-size:14px;fill:#d7e3ed}text.hint{fill:#9eb0c4;font-size:13px}
+button{color:#eaf2fa;background:#1a2936;border:1px solid #405463;border-radius:8px;font:500 15px "Segoe UI",sans-serif;min-height:40px;padding:8px 14px;cursor:pointer}
+button:hover{background:#304657}button[aria-pressed=true]{color:#a1efdd;background:#1e403f;border-color:#629e94}button:focus-visible,input:focus-visible{outline:2px solid #fff}
+input{width:100%;accent-color:#7be2cb;cursor:pointer;margin:12px 0 9px}output{color:#87e8d2;font-weight:600;font-size:26px}
+#desc{margin:16px 0 0;color:#ffd092;font-size:15px;min-height:46px}.buttons{display:flex;gap:7px;flex-wrap:wrap}
+.card{border:1px solid #354554;background:#151f2a;border-radius:12px;padding:17px}
+.card p,.card>div{color:#b9c9d6;font-size:15px;margin-top:6px}
+#examples .panel{grid-template-columns:1.6fr 1fr;margin-top:12px}
+img{align-self:center;width:100%;display:block;cursor:zoom-in}
+#examples h3{margin-bottom:7px;color:#91e2d2}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#references a{font-weight:550}
+#references p{font-size:15px;color:#c3d0db}
+#references .card{padding:12px 15px}
+#references .card p{margin-top:5px}
+#refs-title{margin-top:24px}
+#steps b{color:#f3be80}
+footer{padding-top:12px;border-top:1px solid #3c4653}
+#examples .buttons{margin-top:12px}
+@media(max-width:850px){.panel,#examples .panel,.grid{grid-template-columns:1fr}svg{max-height:385px}aside{padding:16px}main{padding-top:16px}#desc{min-height:0}button{padding:7px 10px;font-size:14px}nav{gap:12px}}
+</style></head>
+<body><main>
+<header><div><small>Доля искателя &nbsp; / &nbsp; Мастерская существ</small><h1>Как проверить движение до детализации</h1></div>
+<nav><a href="#examples">Четыре случая</a><a href="#steps">Порядок проверки</a><a href="#references">Что читать</a></nav></header>
+<section class="panel">
+<svg viewBox="0 0 520 435" role="img" aria-label="Передняя лапа с фиксированным плечом и пальцами">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#293b4a" stroke-width=".8"/></pattern></defs>
+<rect width="520" height="435" fill="url(#grid)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="ghost" stroke="#f2b66e" opacity=".8" stroke-dasharray="5 7" stroke-width="3"/>
+<path id="outside" stroke="#2b4557" stroke-width="23"/>
+<path id="chain" stroke="#b3c9df" stroke-width="5"/>
+<path id="short" stroke="#77e6ce" stroke-width="11"/>
+<path d="M341 39H397 M243 323H397 M278 372H397" stroke="#648199" stroke-width="1.2"/>
+<path id="el" stroke="#648199" stroke-width="1.2"/>
+<path id="wl" stroke="#648199" stroke-width="1.2"/>
+<circle id="S" r="8" fill="#121e2c" stroke="#f3f8fa" stroke-width="3"/>
+<circle id="E" r="7" fill="#121e2c" stroke="#b7c8e3" stroke-width="3"/>
+<circle id="W" r="8" fill="#121e2c" stroke="#77e6ce" stroke-width="3"/>
+<circle id="P" r="8" fill="#121e2c" stroke="#77e6ce" stroke-width="3"/>
+<circle id="T" r="6" fill="#121e2c" stroke="#f3f8fa" stroke-width="3"/>
+</g>
+<text x="405" y="44">Плечо</text><text x="405" y="318">Основание</text><text x="405" y="335">пальцев</text><text x="405" y="377">Кончики</text>
+<text x="25" id="et">Локоть</text><text x="25" id="wt">Запястье</text>
+<path d="M25 35H62" stroke="#f2b66e" stroke-dasharray="5 6" stroke-width="3"/><text x="70" y="40" class="hint">Исходная поза</text>
+<text x="25" y="414" class="hint">Вид сбоку · вперёд →</text><text x="495" y="414" class="hint" text-anchor="end">Плоская схема</text>
+</svg>
+<aside><h2>Пальцы на месте. А локоть?</h2>
+<p>Передвиньте ползунок. Плечо, основание пальцев и их кончики закреплены. Длины звеньев постоянны. Изменение одного угла заставляет всю цепь принять другую позу.</p>
+<div class="row"><label for="bend">Сгиб в запястье</label><output id="deg" for="bend"></output></div>
+<input type="range" min="0" max="90" value="12" step="1" id="bend">
+<div id="angles" class="buttons"><button data-a="79">79° · исходный</button><button data-a="34">34° · проба</button><button data-a="12">12° · выбор</button></div>
+<p id="desc"></p>
+<small>Размеры взяты у Гончей. Ориентир — правая лапа в прыжке на 180°, кадр 22,25. Упрощение до одной плоскости исключает боковое отведение. 0° означает прямую линию.</small>
+</aside></section>
+<section id="examples"><h2>Зачем отдельно проверять кости и поверхность</h2>
+<p class="dim">Четыре контрольных случая из 33 движений Гончей v10. Изображения получены в Godot. Увеличение по щелчку.</p>
+<div class="buttons" id="tests"></div>
+<div class="panel"><img id="proof" alt="Движение и крупный план передней лапы" tabindex="0">
+<aside><h3 id="case"></h3><p id="explain"></p><small id="meta"></small></aside></div>
+<p class="dim" style="margin-top:10px">Примеры выбраны из полного прогона. Остальные эпизоды остаются в отчёте. Диагностический порог Гончей не задаёт норму для других существ.</p></section>
+<section id="steps"><h2>Предлагаемый порядок приёмки</h2><div class="grid">
+<div class="card"><h3><b>01</b> &nbsp;Что должен прочитать игрок</h3><p>Погоня, удар, отступление. Кто несёт вес, кто тянется к цели, что должно остаться жёстким? Определяем главный жест и допустимые странности.</p></div>
+<div class="card"><h3><b>02</b> &nbsp;Проверка на простых объёмах</h3><p>Оси, длины и сторона сгиба. Проверяем крайние позы с учётом толщины тела и панциря. Удар, торможение и разворот в обе стороны обычно дают разные ограничения.</p></div>
+<div class="card"><h3><b>03</b> &nbsp;Черновая сетка до серии клипов</h3><p>Один рабочий цикл, предельное сжатие и вытяжение. Смотрим опоры, движение суставов и поверхность по отдельности. Повторяем между ключами после импорта в движок.</p></div>
+<div class="card"><h3><b>04</b> &nbsp;Серия и короткий отчёт</h3><p>Компьютер проверяет все клипы. Человеку показываем отличия от принятой версии, худший случай каждого типа и обычный кадр для контроля. Понятность оцениваем в темпе игры на 16 и 32 м.</p></div>
+</div></section>
+<section id="references"><h2>Что читать в первую очередь</h2><div class="grid">
+<div class="card"><a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/inverse-kinematics-of-open-chains/">Modern Robotics · обратная кинематика</a><p>Видео и рисунки. Одна цель может допускать несколько положений суставов. Начать можно с <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/2-2-degrees-of-freedom-of-a-robot/">типов шарниров</a>.</p></div>
+<div class="card"><a href="https://www.cmlab.csie.ntu.edu.tw/~ming/images/new_reference_papers_ICG/Proj_10_Sporeanim-siggraph08_Real-time%20Motion%20Retargeting.pdf">Spore · разные тела и один замысел движения</a><p>Hecker и соавторы. Посмотрите рисунок 9 с таблицей испытаний. У нас её строки могли бы означать движения, столбцы — формы одного семейства.</p></div>
+<div class="card"><a href="https://theorangeduck.com/page/joint-limits">Joint Limits · наглядное руководство</a><p>Как раздельно ограничивать наклон и скручивание, почему резкая остановка у предела может сама испортить движение.</p></div>
+<div class="card"><a href="https://www.ahmadabdulkarim.com/publications/procedural-locomotion/">Многоногие существа · статья и видео</a><p>Как разнести управление ритмом шагов, выбор точек постановки и путь тела. Полезно для непохожих на человека существ.</p></div>
+<div class="card"><a href="https://pubmed.ncbi.nlm.nih.gov/34411999/">Прыжки собак с поворотом</a><p>Кинематику и силы регистрировали синхронно. Для нас важна разница ролей наружных и внутренних лап при приземлении.</p></div>
+<div class="card"><a href="https://pubmed.ncbi.nlm.nih.gov/18089130/">Крабы · движение вперёд и вбок</a><p>Сравнение трёх видов ракообразных. Преимущественное направление движения связано с пропорциями и подвижностью суставов.</p></div>
+</div></section>
+<footer>Доля искателя · 26.12.2026 · Исследовательский пример. Схема не меняет ни один игровой файл.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const add=(a,b)=>a.map((v,k)=>v+b[k]),sub=(a,b)=>a.map((v,k)=>v-b[k]),mul=(a,n)=>a.map(v=>v*n)
+const lengthOf=a=>Math.hypot(...a),perp=a=>[-a[1],a[0]]
+const S=[0,0],P=[-172.8214,497.881],T=[-110.7857,584.1729],a=322.6453161,b=344.8245931,c=109.767937
+function solve(deg){
+ const d=lengthOf(P),n=mul(P,1/d),w=deg*Math.PI/180
+ const h=Math.sqrt(b*b+c*c+2*b*c*Math.cos(w)),x=(a*a+d*d-h*h)/(2*d)
+ const E=add(mul(n,x),mul(perp(n),Math.sqrt(a*a-x*x)))
+ const v=mul(sub(P,E),1/h),W=add(E,add(mul(v,(b*b+h*h-c*c)/(2*h)),mul(perp(v),-b*c*Math.sin(w)/h)))
+ return {S,E,W,P,T}
+}
+const pos=q=>add([340,39],mul(q,.57))
+const path=(o,ids='SEWPT')=>[...ids].map((k,i)=>(i?'L':'M')+pos(o[k]).join(' ')).join(' ')
+function render(deg){
+ $('bend').value=deg;$('deg').value=deg+'°'
+ const q=solve(deg),old=solve(79)
+ for(const k of 'SEWPT'){
+  const [x,y]=pos(q[k]);$(k).setAttribute('cx',x);$(k).setAttribute('cy',y)
+  if(k==='E'||k==='W'){
+   const prefix=k.toLowerCase();$(prefix+'t').setAttribute('y',y+5)
+   $(prefix+'l').setAttribute('d','M'+(k==='E'?85:105)+' '+y+'H'+(x-12))
+  }
+ }
+ for(const id of ['chain','outside'])$(id).setAttribute('d',path(q))
+ $('short').setAttribute('d',path(q,'WP'));$('ghost').setAttribute('d',path(old))
+ const f=P[0]-q.W[0]
+ $('desc').textContent='Локоть сместился на '+(lengthOf(sub(q.E,old.E))/10).toFixed(1).replace('.',',')+' см от исходного положения. Пясть '+(Math.abs(f)<.5?'вертикальна.':'уходит на '+(Math.abs(f)/10).toFixed(1).replace('.',',')+' см '+(f>0?'вперёд.':'назад.'))
+ for(const b of document.querySelectorAll('[data-a]'))b.setAttribute('aria-pressed',String(+b.dataset.a===deg))
+}
+$('bend').oninput=e=>render(+e.target.value)
+for(const button of document.querySelectorAll('[data-a]'))button.onclick=()=>render(+button.dataset.a)
+render(12)
+const examples=/*EXAMPLES*/
+function setCase(n){
+ const d=examples[n];$('proof').src=d.image;$('proof').alt=d.name+' · '+d.title
+ $('case').textContent=d.title;$('explain').textContent=d.note;$('meta').textContent=d.meta
+ for(const [j,button] of [...$('tests').children].entries())button.setAttribute('aria-pressed',String(j===n))
+}
+examples.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.name;b.onclick=()=>setCase(i);$('tests').append(b)})
+$('proof').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('proof').requestFullscreen()
+$('proof').onkeydown=e=>{if(e.key==='Enter')$('proof').click()}
+setCase(0)
+</script></body></html>
