@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каменный затон · Доля искателя</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1419;color:#e8e5d7;font:17px/1.53 "Segoe UI",sans-serif}main{width:min(1210px,93%);margin:26px auto 60px}header,.row,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,b,button{letter-spacing:.11em;font:600 13px "Segoe UI",sans-serif;text-transform:uppercase;color:#dfc398}
+h1,h2{font:normal clamp(38px,4vw,62px)/1.14 Georgia,serif;margin:6px 0 15px}h2{font-size:30px}
+header{border-bottom:1px solid #334247;padding:0 0 7px}p{color:#b7c8c8;margin:10px 0 20px}a{color:#edd4a8;text-underline-offset:4px}nav{justify-content:start;gap:5px;margin:17px 0}
+button{border:1px solid #425158;padding:10px 15px;background:#101d23;cursor:pointer;letter-spacing:0;font-size:15px;text-transform:none;color:#bcd3d2}button[aria-pressed=true],button:hover{color:#142329;background:#edd4a8}
+figure{margin:0;position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#142327;--pos:40%}
+figure img,figure input{position:absolute;width:100%;height:100%;inset:0;display:block;margin:0}#new{clip-path:inset(0 0 0 var(--pos))}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:2px solid #dcb987}
+figure:before,figure:after{position:absolute;background:#f6d395;left:var(--pos);z-index:2;pointer-events:none;content:"";transform:translateX(-50%);width:2px;height:100%}figure:after{content:"‹  ›";text-align:center;top:calc(50% - 19px);color:#18242b;font:bold 24px/36px Georgia;width:38px;height:38px;border-radius:50%}
+.legend{padding:10px 0 4px}.legend a{font-size:15px}#caption{margin-top:5px}
+.row{margin-top:32px;padding-top:26px;align-items:start;border-top:1px solid #324046}.row>div{flex:1;min-width:0}.map{position:relative}.map img{display:block;width:100%;height:auto}.map i{position:absolute;left:39.6875%;top:81.5625%;width:2.91667%;height:5.9375%;outline:2px solid #ffbd62;box-shadow:0 0 0 4px #0a1620}.map i:after{content:"Затон";color:#ffce85;position:absolute;bottom:-6px;right:calc(100% + 9px);font-size:13px;font-style:normal;background:#0c1a21;padding:0 3px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;font-size:15px;border-bottom:1px solid #324046;padding:9px 5px}th{font-weight:500;color:#d4be9e}th:first-child,td:first-child{text-align:left}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.gallery img{width:100%;display:block;margin-bottom:6px}.gallery a{text-decoration:none}.gallery a:hover{text-decoration:underline}kbd{font:600 .91em "Segoe UI";color:#edce9d}footer{margin-top:30px;color:#90a4a8;font-size:14px}
+@media(max-width:760px){.row,.row>div{display:block}main{margin-top:15px}header{gap:0}nav{gap:5px}button{padding:6px 9px;font-size:14px}p{font-size:16px}.gallery{grid-template-columns:1fr 1fr}.legend{gap:5px}.legend a{font-size:13px}h2{margin-top:17px}.map{margin-bottom:20px}}
+</style>
+<main>
+<header><div><small>Доля искателя &nbsp; / &nbsp; Ярус I &nbsp; / &nbsp; Зерно 3262</small><h1>Каменный затон</h1></div>
+<div>Фрагмент 70 × 95 м<br><small>Godot 4.8 &nbsp; · &nbsp; Strata</small></div></header>
+<nav id="pick" aria-label="Сравнить кадры"></nav>
+<figure><img id="original" alt=""><img id="new" alt=""><input type="range" min="0" max="100" value="40" id="divider" aria-label="Граница сравнения"></figure>
+<div class="legend"><a target="_blank" id="open1"></a><a target="_blank" id="open2"></a></div>
+<p id="caption"></p>
+<section class="row"><div><h2>Где это на ярусе</h2>
+<div class="map"><img src="atlas.png" alt="Вырезка в юго-западной части яруса"><i></i></div></div>
+<div><h2>Два тупика у воды</h2>
+<p>Между центрами тупиков по прямой всего 3,54 м. В углу сходятся вода и скала. Обход по сетке занимает 14 шагов, или 35 м. В самом узком месте остаётся одна клетка шириной 2,5 м.</p>
+<p>Откройте рядом ярлык «Каменный затон». Нажмите <kbd>2</kbd> и <kbd>M</kbd>, чтобы увидеть обход, затем <kbd>4</kbd> и <kbd>Пробел</kbd>, чтобы пройти его с отрядом. <kbd>Tab</kbd> показывает схему, <kbd>R</kbd> меняет маршрут, <kbd>F1</kbd> открывает управление.</p>
+<p>Исходные высоты заданы в центрах клеток. Берег между ними, уровень воды и высоту скал задаёт стенд. Фигуры служат для оценки масштаба.</p></div></section>
+<section class="row"><div><h2>Камера в движении</h2>
+<table><thead><tr><th>Вид</th><th>Медиана</th><th>95-й перц.</th><th>Вызовы</th></tr></thead><tbody>
+<tr><td>Основа</td><td>1,11 мс</td><td>1,30 мс</td><td>27</td></tr>
+<tr><td>Камень 02</td><td>2,22 мс</td><td>2,70 мс</td><td>58</td></tr>
+<tr><td>Лёгкие скалы</td><td>2,07 мс</td><td>2,59 мс</td><td>58</td></tr></tbody></table></div>
+<div><h2>Предел проверки</h2><p>RTX 5070 Ti, Vulkan, 1920 × 1080. По два оборота камеры и 720 кадров на режим после прогрева. Только эта локация. Сборка участка заняла около 0,8 с. Полный ярус, бой и GTX 1060 здесь не проверялись.</p></div></section>
+<section class="row"><h2>Из окна сборки</h2></section><div class="gallery" id="gallery"></div>
+<footer>Каменный затон · 26.12.2026 &nbsp; / &nbsp; Контрольные кадры 1920 × 1080. Откройте снимок для просмотра в полном размере.</footer>
+</main>
+<script>
+const pairs=[
+["Схема и камень","grid-clean","inlet-clean","Клетки генератора","Камень 02","Сдвигайте границу. На обоих кадрах одна камера. Положение пола, скалы и воды взято из LYR2."],
+["До и после","base-clean","inlet-clean","Основа","С оформлением","В основе те же высоты и стены. Справа видны свет, фактура породы, осыпи и вода."],
+["Вся вырезка","06-plan","05-whole","Схема","Рельеф","Золотая линия отмечает обход. Слева вверху путь уходит за границу вырезки."],
+["Срез стены","11-solid","10-cut","Целая стена","Срез перед отрядом","Срез открывает отряд. Находка в противоположном тупике остаётся скрытой до подхода."],
+["Детализация","light-clean","inlet-clean","Лёгкие скалы","Полные скалы","Одни и те же 3 611 камней. Меняется только число треугольников в их сетках."],
+["Вблизи","17-light-party","08-party","Лёгкие скалы","Полные скалы","Сравните кромку у воды и изгиб камня возле фонаря. В стенде нажмите L."]];
+const by=id=>document.getElementById(id),img=name=>"frames/"+name+".png",range=by("divider");
+function shift(){document.querySelector("figure").style.setProperty("--pos",range.value+"%")}
+function show(i){const [label,a,b,l,r,t]=pairs[i];by("original").src=by("open1").href=img(a);by("new").src=by("open2").href=img(b);by("open1").textContent=l+" ↗";by("open2").textContent=r+" ↗";by("original").alt=l;by("new").alt=r;by("caption").textContent=t;Array.from(by("pick").children).forEach((el,k)=>el.setAttribute("aria-pressed",i===k));range.value=i===0?32:50;shift()}
+pairs.forEach(([label],i)=>{let b=document.createElement("button");b.textContent=label;b.onclick=()=>show(i);by("pick").append(b)});
+range.oninput=shift;show(0);
+for(const [file,title] of [["04-path","Обход скалы"],["15-clean","У фонаря"],["14-bank-walk","Путь по берегу"],["orbit-090","Поворот на 90°"],["orbit-180","Поворот на 180°"],["orbit-270","Поворот на 270°"]]){
+const a=document.createElement("a"),p=new Image();a.href=p.src=img(file);p.alt=title;a.target="_blank";a.append(p,title+" ↗");by("gallery").append(a)}
+</script></html>
