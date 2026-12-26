@@ -264,6 +264,148 @@
       "primary": "glb",
       "poster": "view",
       "fingerprint": "dc37a3fae7934179b8e21e9b76ecc71e570c88a57327857c3573d11a6496732e"
+    },
+    {
+      "rev": "rig01",
+      "origin": "DI-0048@p2/master · Tripo03 · Rig01 · Mesh2Motion CC0 для трёх движений",
+      "state": "study",
+      "rights": "review",
+      "note": "Пилот примерки, руки и метровый уступ. Пропорции учебные. Открыты пальцы, плечевые швы и полная проверка движения.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Шесть клипов · 61 кость",
+          "path": "Rig01/saive_f/body.glb",
+          "bytes": 13030652,
+          "sha256": "de12ff4295ca18bbea8cc2b2b529496f16fe81180baa8239536982708eabeaf9",
+          "model": {
+            "triangles": 52112,
+            "vertices": 44541,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "7a361d21a4f1fca69a99fb326279cd7238c4a8ea17bb4ab27c1ee77503062876",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "3d2639ec4f0f069f3c2407d51bc0648cc5d6b1d6e6ff44eeff670ac4bbb0aef6"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "d04329ee8129e36c541cbc75c64a7c740249991d737090dfd7b10bc0c592aaa2"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "44aa85e7579b9cf6e66471f25b4d5ef17e6ef47d226465eee2618859750241fd"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "6288f4a607cb7729e323809e4679ced3ac9a4e84534e2c4dc15265a79d8b0bb0"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "efdc93f9313997bd26290ade561ebe542fab9c8d81ef548e36980f30e281cf22"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "14df730b0d24eea2a1c29c5f1c580eaa5aedaa4ff2dda9e40508e3bbd1e9be41"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Риг и движения Blender",
+          "path": "Rig01/saive_f/master.blend",
+          "bytes": 5582006,
+          "sha256": "117ccc6a1bc496c8f2afea67fdd426f8cad5fa674825f6a2be3b3ee353cc2420"
+        },
+        {
+          "slot": "bind",
+          "role": "source",
+          "label": "Суставы и опоры",
+          "path": "Rig01/saive_f/bind.json",
+          "bytes": 19401,
+          "sha256": "5edeede94cfe127f8174c7c1cf3d2b0a7d5d0dd520dda5582ea184de30be3eb8"
+        },
+        {
+          "slot": "mapping",
+          "role": "source",
+          "label": "Перенос Mesh2Motion",
+          "path": "Rig01/saive_f/mapping.json",
+          "bytes": 2122,
+          "sha256": "650cf5be9e6896c58510cba0cdd555a11f616c65af3e3bf4f740a7f25a81e04e"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "На фигуре",
+          "path": "Rig01/frames/saive_f_Bend_1.png",
+          "bytes": 205417,
+          "sha256": "ceebb106a815045a5c693195b548c13710cc13b5a1f44df3d147732fa116bb7d"
+        },
+        {
+          "slot": "arm",
+          "role": "image",
+          "label": "Наруч",
+          "path": "Rig01/frames/saive_f_Bend_0.png",
+          "bytes": 395917,
+          "sha256": "28852bfb0bd961db57fd25b70e9f15b7d2715e7ee46c4e9b0e600474d64a367d"
+        },
+        {
+          "slot": "climb",
+          "role": "image",
+          "label": "Уступ",
+          "path": "Rig01/frames/saive_f_Climb_1.png",
+          "bytes": 172313,
+          "sha256": "0fb1aff6420056ffe498b62a30fc83f53be6b7aaae82b6bb2ba585d6d1935a35"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проба посадки и границы",
+          "path": "Rig01/REVIEW.md",
+          "bytes": 4084,
+          "sha256": "b1b05fc67494257a7d0188913d7b89440c1f9a1dcd406eacb04eab46a839412f"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Исходники и измеренные профили",
+          "path": "Rig01/source/pilot.zip",
+          "bytes": 309352,
+          "sha256": "34ebc8c1d9e73ab7037f4ca22755ce0cd22c31e7b9b82e54467a93a217e78203"
+        }
+      ],
+      "fingerprint": "d0a50c02b320422e96cd6fddd59963ff100f2bf4ac1cef54b84f08fc33360c3c"
     }
   ]
 }

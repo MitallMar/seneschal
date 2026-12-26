@@ -1,0 +1,787 @@
+{
+  "id": "DI-0107",
+  "title": "Наручи «Гончая»",
+  "kind": "gear",
+  "family": "Наручи Устья",
+  "aliases": [
+    "E18-hound"
+  ],
+  "tags": [
+    "E18",
+    "L09",
+    "наручи",
+    "панцирь",
+    "ярус I",
+    "примерка",
+    "Sculta"
+  ],
+  "links": [
+    {
+      "to": "DI-0001",
+      "note": "Щитки над лопаткой v09"
+    },
+    {
+      "to": "DI-0043",
+      "note": "Мерка rig01"
+    },
+    {
+      "to": "DI-0044",
+      "note": "Мерка rig01"
+    },
+    {
+      "to": "DI-0047",
+      "note": "Мерка rig01"
+    },
+    {
+      "to": "DI-0048",
+      "note": "Мерка rig01"
+    },
+    {
+      "to": "DI-0045",
+      "note": "Мерка rig01"
+    },
+    {
+      "to": "DI-0046",
+      "note": "Мерка rig01"
+    }
+  ],
+  "schema": 1,
+  "current": "pilot01",
+  "versions": [
+    {
+      "rev": "pilot01",
+      "origin": "Rig01 · DI-0001@v09 · Sculta 0.5.1 · Blender 5.2.1",
+      "state": "study",
+      "rights": "review",
+      "note": "Один рецепт для шести фигур на открытой руке. Основная выдача для human_m. Примерка на куртку, оружие и щит остаётся открытой.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробно · DI-0043",
+          "path": "Rig01/human_m/coat/steel.glb",
+          "bytes": 2837480,
+          "sha256": "0205e7652e6cc61c46f3ffdb990eba9b205c2c68829c7be4ea82a337252d5bed",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6294,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Походная · DI-0043",
+          "path": "Rig01/human_m/coat/steel_lod.glb",
+          "bytes": 946116,
+          "sha256": "36ad77cb5ff381212ee8a12c4fc4a677706a34961d3b96eb283bb289b0c252e3",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2790,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0043",
+          "path": "Rig01/human_m/coat/special.glb",
+          "bytes": 2794508,
+          "sha256": "fb587462b51310913ebca71e06901ee2565bb1f47200dbcef80f0cde641b11cd",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6294,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0043",
+          "path": "Rig01/human_m/coat/special_lod.glb",
+          "bytes": 935340,
+          "sha256": "cab7e1f2da7166345c89e4dfe814831c6b63147414da676ceaaa593f3430c6bc",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2790,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0043",
+          "path": "Rig01/human_m/recipe.json",
+          "bytes": 43065,
+          "sha256": "852c04e01a14cfd07e4975b0f2e739cae2953f74957bd37c5468dca540988453"
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Sculta · DI-0043",
+          "path": "Rig01/human_m/raw.sculta",
+          "bytes": 90775,
+          "sha256": "e34dc649ac7add0d1d646d996dc2d85569d3ce6d5ab2e27139e7ce7cd6f507a2"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0043",
+          "path": "Rig01/human_m/raw_lod.sculta",
+          "bytes": 35504,
+          "sha256": "6c05bb842e02e1798b84aa04ee033f06f275295fa81113ea3eaf9e50d1120271"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0043",
+          "path": "Rig01/human_m/coat/edit.blend",
+          "bytes": 6944917,
+          "sha256": "1c2277634551a0e03b886ff173d6b810aa5e6dbf826552eb740dc14887363600"
+        },
+        {
+          "slot": "human_f_glb",
+          "role": "model",
+          "label": "Подробно · DI-0044",
+          "path": "Rig01/human_f/coat/steel.glb",
+          "bytes": 2938368,
+          "sha256": "b76e5df799d6a212329a08684020d833934261c718ef9a4a92949d2021095e2e",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6277,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_lod",
+          "role": "model",
+          "label": "Походная · DI-0044",
+          "path": "Rig01/human_f/coat/steel_lod.glb",
+          "bytes": 989920,
+          "sha256": "90bd6cb0ab722e32294b8e9307b15edf1383c4b8cda5d51eac6d88e8e48bc175",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2783,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0044",
+          "path": "Rig01/human_f/coat/special.glb",
+          "bytes": 2889884,
+          "sha256": "964d37dd3f1c186c56cbbb8bc12b925c447b1b7cfbb79b02d84a424ab33665ea",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6277,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0044",
+          "path": "Rig01/human_f/coat/special_lod.glb",
+          "bytes": 978256,
+          "sha256": "bd132fdc39f375a59cd8914f90f958bcd0e21a7aa8de0169ff06136267428e5c",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2783,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0044",
+          "path": "Rig01/human_f/recipe.json",
+          "bytes": 42885,
+          "sha256": "6526ba84a5c8579090183381a4a075b892da89d3923981d2aa9e1a016edb2265"
+        },
+        {
+          "slot": "human_f_sculta",
+          "role": "source",
+          "label": "Sculta · DI-0044",
+          "path": "Rig01/human_f/raw.sculta",
+          "bytes": 90719,
+          "sha256": "1eddba7bee6f1af4cf80d3b06d9bddfbeefae08db78c2617b72964a4a8a9c93e"
+        },
+        {
+          "slot": "human_f_sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0044",
+          "path": "Rig01/human_f/raw_lod.sculta",
+          "bytes": 35458,
+          "sha256": "665cb75b10ea0505e7a2d2186d79db937137e6216012de3bc9927efc9e9a8cc1"
+        },
+        {
+          "slot": "human_f_master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0044",
+          "path": "Rig01/human_f/coat/edit.blend",
+          "bytes": 7235818,
+          "sha256": "7d5ee1e2c68d5d431e694c09ebbdd97012e848ce670db7c3109d135a4ca7ba4d"
+        },
+        {
+          "slot": "saive_m_glb",
+          "role": "model",
+          "label": "Подробно · DI-0047",
+          "path": "Rig01/saive_m/coat/steel.glb",
+          "bytes": 2949136,
+          "sha256": "d69a698a230468767907f8785660bfcdf3481698b284672a7630687de5250772",
+          "model": {
+            "triangles": 7510,
+            "vertices": 6385,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_lod",
+          "role": "model",
+          "label": "Походная · DI-0047",
+          "path": "Rig01/saive_m/coat/steel_lod.glb",
+          "bytes": 964888,
+          "sha256": "3f9362024ca113e9b678adcc2a1769fce187a9786196a9059f30505d43259d48",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2779,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0047",
+          "path": "Rig01/saive_m/coat/special.glb",
+          "bytes": 2902892,
+          "sha256": "4eac3d21120aef54615b2bf7f5d56b26e4afa1aec3464e6df9f80de7f85df10b",
+          "model": {
+            "triangles": 7510,
+            "vertices": 6385,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0047",
+          "path": "Rig01/saive_m/coat/special_lod.glb",
+          "bytes": 952628,
+          "sha256": "6e71f264bfadde600f0cf9124edf780e1a39dced9fc1f5a36afe566a0a74646f",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2779,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0047",
+          "path": "Rig01/saive_m/recipe.json",
+          "bytes": 44903,
+          "sha256": "68af12a776ce884fc0cd311bbbded8c7a9a1b92b3e1cdf8dd8d7f9bee4055c09"
+        },
+        {
+          "slot": "saive_m_sculta",
+          "role": "source",
+          "label": "Sculta · DI-0047",
+          "path": "Rig01/saive_m/raw.sculta",
+          "bytes": 91692,
+          "sha256": "46edef4b4bbd908f8f396aed7aa512b05ff9c79dc6b7c5be4fb6d622f9952bec"
+        },
+        {
+          "slot": "saive_m_sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0047",
+          "path": "Rig01/saive_m/raw_lod.sculta",
+          "bytes": 35498,
+          "sha256": "8e7feb58984f5d33f966775ea3728f35d5cebf05a2f9109a59e816083cc48ee5"
+        },
+        {
+          "slot": "saive_m_master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0047",
+          "path": "Rig01/saive_m/coat/edit.blend",
+          "bytes": 7200283,
+          "sha256": "9329629913ef6b3ddea21f89c02c8cc96f3fd3a47cd1a441924751d889cc7d53"
+        },
+        {
+          "slot": "saive_f_glb",
+          "role": "model",
+          "label": "Подробно · DI-0048",
+          "path": "Rig01/saive_f/coat/steel.glb",
+          "bytes": 2999136,
+          "sha256": "6c83eaca281b126a07b47bf8b6c475dbca6cde3cbbf611887c027d0a76635ec1",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6290,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_lod",
+          "role": "model",
+          "label": "Походная · DI-0048",
+          "path": "Rig01/saive_f/coat/steel_lod.glb",
+          "bytes": 1000052,
+          "sha256": "2a0ae080159d70a38f3b034ab2fdfe40b4a7b4f430c6222a4224795e7bf932e5",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2782,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0048",
+          "path": "Rig01/saive_f/coat/special.glb",
+          "bytes": 2948160,
+          "sha256": "c054733a626ecec3f19df34150e5e47e63dc2f1480da5a9046ed742272bacd88",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6290,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0048",
+          "path": "Rig01/saive_f/coat/special_lod.glb",
+          "bytes": 986944,
+          "sha256": "28a831b3fdbc4a4027d6f63c9aacffa89970e0155bb33cc3f1a66094e743cc56",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2782,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0048",
+          "path": "Rig01/saive_f/recipe.json",
+          "bytes": 43335,
+          "sha256": "9eeeb1c5e3abaf95c3f136a5d95bbc1d5e9ba7445aebe8df61c8caefa6017166"
+        },
+        {
+          "slot": "saive_f_sculta",
+          "role": "source",
+          "label": "Sculta · DI-0048",
+          "path": "Rig01/saive_f/raw.sculta",
+          "bytes": 90754,
+          "sha256": "86b04bc6b01a303fde2926b4d4d80fe8d8d0e13e6df0d47135821d2c29e30898"
+        },
+        {
+          "slot": "saive_f_sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0048",
+          "path": "Rig01/saive_f/raw_lod.sculta",
+          "bytes": 35452,
+          "sha256": "38253beda4b39c5aef4a540b8e56ddb732afd31208f66285b94b990728afb2f1"
+        },
+        {
+          "slot": "saive_f_master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0048",
+          "path": "Rig01/saive_f/coat/edit.blend",
+          "bytes": 7372452,
+          "sha256": "a04c97e4cab5360458724473bf85fbca669cce691dae2eb346de544e2a8e14c7"
+        },
+        {
+          "slot": "orc_m_glb",
+          "role": "model",
+          "label": "Подробно · DI-0045",
+          "path": "Rig01/orc_m/coat/steel.glb",
+          "bytes": 2702396,
+          "sha256": "c4559d1ca2c1874e51ae2cc45980c8607aa20e4b4e4e91f58d56c05ddf96d144",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6300,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_lod",
+          "role": "model",
+          "label": "Походная · DI-0045",
+          "path": "Rig01/orc_m/coat/steel_lod.glb",
+          "bytes": 896280,
+          "sha256": "8a55a68b77cda230aa87cfacfa3cf74bfd23c2eef732a993e4b45a9d09eb5f57",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2779,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0045",
+          "path": "Rig01/orc_m/coat/special.glb",
+          "bytes": 2665348,
+          "sha256": "312e29c8d8df080fe005d371af02d2e49368303776badc055b4abfe0c20db033",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6300,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0045",
+          "path": "Rig01/orc_m/coat/special_lod.glb",
+          "bytes": 885780,
+          "sha256": "9e42c6519c3c20db77f60fb88ed966a85c84bddd3a1c841c6f4ae35c3a7b036f",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2779,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0045",
+          "path": "Rig01/orc_m/recipe.json",
+          "bytes": 43428,
+          "sha256": "2c695e343836039cbcfac4fcb543691d537d42d3d53f19e641e4740794d86d8b"
+        },
+        {
+          "slot": "orc_m_sculta",
+          "role": "source",
+          "label": "Sculta · DI-0045",
+          "path": "Rig01/orc_m/raw.sculta",
+          "bytes": 90716,
+          "sha256": "d7206d699dca2c6de9d194772b4c157520102b3fe7436051ee7c0c690bb17820"
+        },
+        {
+          "slot": "orc_m_sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0045",
+          "path": "Rig01/orc_m/raw_lod.sculta",
+          "bytes": 35506,
+          "sha256": "268ebdd936ddd473339fe366cf8bd807fe19a84594ae89b97be20fb8056ea9ac"
+        },
+        {
+          "slot": "orc_m_master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0045",
+          "path": "Rig01/orc_m/coat/edit.blend",
+          "bytes": 6582842,
+          "sha256": "f2f4aaa7b44562f9455c8f712f381faae9f275081aeae47052745f1a1bda97e0"
+        },
+        {
+          "slot": "orc_f_glb",
+          "role": "model",
+          "label": "Подробно · DI-0046",
+          "path": "Rig01/orc_f/coat/steel.glb",
+          "bytes": 2846220,
+          "sha256": "127e23e79872af952807d9f932c72f2b4908bfce3bf4c331cbdcced5830ccf31",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6294,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_lod",
+          "role": "model",
+          "label": "Походная · DI-0046",
+          "path": "Rig01/orc_f/coat/steel_lod.glb",
+          "bytes": 943912,
+          "sha256": "36e75646902353a5e0fe802dd346fc3ddbe7b66596babc57e7053e6d59e02b02",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2778,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_dark",
+          "role": "model",
+          "label": "Тёмная отделка · DI-0046",
+          "path": "Rig01/orc_f/coat/special.glb",
+          "bytes": 2804552,
+          "sha256": "759c9de4a9db68bc1b4e7286a28b9f6862426f191e924442894c94cfe78463bc",
+          "model": {
+            "triangles": 7462,
+            "vertices": 6294,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_dark_lod",
+          "role": "model",
+          "label": "Тёмная в походе · DI-0046",
+          "path": "Rig01/orc_f/coat/special_lod.glb",
+          "bytes": 932400,
+          "sha256": "c07a683516363a612c2beb46c1a03349934d12aef93dcb740abd11b53bcbe107",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2778,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_recipe",
+          "role": "source",
+          "label": "Профиль и сборка · DI-0046",
+          "path": "Rig01/orc_f/recipe.json",
+          "bytes": 43230,
+          "sha256": "ebb2a43383310aaf68e9f1dda66ee90f7b49943e8743a5f5e818674fed27c618"
+        },
+        {
+          "slot": "orc_f_sculta",
+          "role": "source",
+          "label": "Sculta · DI-0046",
+          "path": "Rig01/orc_f/raw.sculta",
+          "bytes": 90769,
+          "sha256": "b5031e7ff0ad87283522bf2c23251c1710320d2f28f16b353a6522d2163991dc"
+        },
+        {
+          "slot": "orc_f_sculta_lod",
+          "role": "source",
+          "label": "Sculta, походная · DI-0046",
+          "path": "Rig01/orc_f/raw_lod.sculta",
+          "bytes": 35514,
+          "sha256": "2f0f8d62cf8707b2e6a7f0d0143a1eefe40c4fe609dba493677099254523f19f"
+        },
+        {
+          "slot": "orc_f_master",
+          "role": "master",
+          "label": "Послойный Blender · DI-0046",
+          "path": "Rig01/orc_f/coat/edit.blend",
+          "bytes": 6961181,
+          "sha256": "a88f1e48d74dffc37498f13a013e375e9df2cbba274026f7b70feda5152b2a76"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проба посадки и границы",
+          "path": "Rig01/REVIEW.md",
+          "bytes": 4084,
+          "sha256": "b1b05fc67494257a7d0188913d7b89440c1f9a1dcd406eacb04eab46a839412f"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Исходники и измеренные профили",
+          "path": "Rig01/source/pilot.zip",
+          "bytes": 309352,
+          "sha256": "34ebc8c1d9e73ab7037f4ca22755ce0cd22c31e7b9b82e54467a93a217e78203"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка с подробной модели",
+          "path": "Rig01/human_m/coat/steel.png",
+          "bytes": 615774,
+          "sha256": "d7db445d6215fc9525d6684059b93fe0f545ffd5517fb4daf696d183b1d44a9f"
+        },
+        {
+          "slot": "trophy",
+          "role": "model",
+          "label": "Щитки L09, исходная форма",
+          "path": "Rig01/scutes.glb",
+          "bytes": 11656488,
+          "sha256": "840dfd20fd7f0c1f203fe0794a5dd348b1336ad57d5e5a08c762277f3d724114",
+          "model": {
+            "triangles": 1968,
+            "vertices": 1153,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "origin",
+          "role": "image",
+          "label": "Над лопаткой",
+          "path": "Rig01/frames/hound.png",
+          "bytes": 502135,
+          "sha256": "1763a7219a4a17aacb493396d71c53d2e69025b1f2711c9b2f3dc2c04251ed17"
+        },
+        {
+          "slot": "cut",
+          "role": "image",
+          "label": "Снятый панцирь",
+          "path": "Rig01/frames/scutes.png",
+          "bytes": 352097,
+          "sha256": "1dfc9bf58fca825c747fa99edcbedd17b7850c4a702acc6c4367eef0fde6ed8e"
+        },
+        {
+          "slot": "fit",
+          "role": "image",
+          "label": "Посадка на руке",
+          "path": "Rig01/frames/human_m_Bend_0.png",
+          "bytes": 491741,
+          "sha256": "75965280c072cbd2730a177e21aec663b48c9bb65c2a451f2e39a8005e5b4126"
+        },
+        {
+          "slot": "audit",
+          "role": "source",
+          "label": "Результаты по деталям",
+          "path": "Rig01/source/finalparts.json",
+          "bytes": 3196,
+          "sha256": "bd1da728578fab19598c1c53e3a75b7d7fd65fbe1133d0566cc27fdd7f4ef51c"
+        }
+      ],
+      "fingerprint": "3a0ef4b5c863309712a047181ea824be699d01ce97127b09013a9d7231f63cb0"
+    }
+  ]
+}

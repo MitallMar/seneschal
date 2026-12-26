@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Примерочная Устья</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111b1c;color:#ecdebd;font:16px/1.53 "Segoe UI",sans-serif}main{max-width:1450px;padding:32px 4.5vw 64px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #48514b;padding-bottom:15px;letter-spacing:2px;color:#c69f66;font-size:13px;font-weight:650}h1,h2{font:normal clamp(32px,4vw,60px)/1.07 Georgia;margin:25px 0 16px}h2{font-size:30px}p{color:#bbccc1;max-width:85ch;margin:12px 0 20px}a{color:#edc382}button{border:1px solid #4b5e58;padding:9px 14px;background:#1a2a2a;color:#c2d1ca;cursor:pointer;font:inherit;border-radius:4px}button:hover{border-color:#e4c995}button.active{background:#e6c187;color:#122020}nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}article{min-width:0}figure{margin:0;background:#203030;border-radius:6px;overflow:hidden}img{display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:1.6}figcaption{padding:9px 17px 15px;color:#acc3b9}b{color:#f3e5ca;font-weight:600}small{font-size:14px;color:#9eb8ac}.line{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}select{font:600 19px "Segoe UI";color:#f7e4bf;background:#192627;border:0;padding:9px 6px;border-bottom:2px solid #ac925f;max-width:77%}.source{grid-template-columns:repeat(3,minmax(0,1fr))}hr{border:0;border-bottom:1px solid #40534c;margin:34px 0 20px}.tip{padding:14px 20px;background:#1c2a29;border-left:3px solid #b9935a;margin:22px 0;color:#ccdad2}summary{cursor:pointer;color:#deb876}summary:hover{text-decoration:underline}@media(max-width:850px){section,section.source{grid-template-columns:1fr}main{padding:16px}header{font-size:11px}button{padding:6px 9px}h1{font-size:34px}}
+</style>
+<main><header><span>УСТЬЕ &nbsp; / &nbsp; ПРИМЕРОЧНАЯ</span><span>01 &nbsp; · &nbsp; E18</span></header>
+<h1>«Гончая» на шести фигурах</h1>
+<p>Один наруч с тремя щитками. Сравните длину и ширину кожи на двух руках в одном масштабе. Пряжки остаются одного размера. Щёлкните по кадру, чтобы открыть его крупно.</p>
+<nav id="modes"></nav>
+<section id="compare"></section>
+<div class="tip"><b>В движении</b> &nbsp; Откройте ярлык «Примерить в Godot» рядом с этой страницей. Клавиши 1–6 меняют фигуру, ← → движение, Tab ракурс, B снимает наручи, M меняет материал, L детализацию. Пробел ставит на паузу, ↑ ↓ двигают на кадр. Мышь вращает и приближает. S меняет скорость, H прячет подсказки.</div>
+<hr><h2>От лопатки до наруча</h2>
+<section class="source">
+<figure><a href="frames/hound.png"><img alt="Гончая" src="frames/hound.png"></a><figcaption><b>Гончая · DI-0001</b><br>Три щитка над лопаткой</figcaption></figure>
+<figure><a href="frames/scutes.png"><img alt="Трофей" src="frames/scutes.png"></a><figcaption><b>Панцирь · L09</b><br>Неровный гребень и скол по краю</figcaption></figure>
+<figure><a href="human_m/coat/steel.png"><img alt="Наруч" src="human_m/coat/steel.png"></a><figcaption><b>Наруч · E18</b><br>Щитки подрезаны и посажены на кожу</figcaption></figure>
+</section>
+<h2>Что проверено</h2><p>На открытых руках в шести движениях наручи не пересекли тело ни в одной из 14 928 проверок. Вторая отделка и две сетки доступны в папке coat каждой фигуры. На поле 32 м различить отдельные щитки трудно.</p>
+<details><summary>Ограничения пилота</summary><p>Уступ высотой 1 м подготовлен для одного движения. Подгонка к произвольной скале, хват оружия, щит и куртка остаются открытыми. Есть огрехи швов у подмышек и пояса, при сгибе пальцы местами пересекаются. Изменения игры и правил экипировки не вносились.</p></details>
+</main>
+<script>
+const bodies=[['human_f','Человек · женщина',44,280,165],['human_m','Человек · мужчина',43,290,216],['orc_m','Орк · мужчина',45,302,338],['orc_f','Орк · женщина',46,279,246],['saive_f','Сайвэ · женщина',48,292,158],['saive_m','Сайвэ · мужчина',47,332,188]];
+const views={'Рука':'Bend_0','Весь рост':'Bend_1','С другой стороны':'Bend_2','Наруч отдельно':'Bend_3','Поворот кистей':'Turn_1','Стойка':'Watch_1','Блок':'Block_1','Шаг':'Walk_1','Уступ':'Climb_1','16 м':'Bend_4','32 м':'Bend_5'};
+let v='Bend_0';
+const draw=[];
+for(let index of [0,2]){
+ const c=document.createElement('article');
+ c.innerHTML='<div class=line><select aria-label="Фигура">'+bodies.map(b=>'<option>'+b[1]+'</option>').join('')+'</select><small></small></div><figure><a target="_blank"><img></a><figcaption></figcaption></figure>';
+ document.querySelector('#compare').append(c);const sel=c.querySelector('select');sel.selectedIndex=index;
+ function refresh(){let [key,title,id,l,w]=bodies[sel.selectedIndex];c.querySelector('small').textContent='DI-00'+id+'@rig01';const p='frames/'+key+'_'+v+'.png';c.querySelector('img').src=p;c.querySelector('img').alt=title;c.querySelector('a').href=p;c.querySelector('figcaption').innerHTML='Предплечье <b>'+l+' мм</b> &nbsp; · &nbsp; Обхват у кисти <b>'+w+' мм</b>'}
+ sel.onchange=refresh;draw.push(refresh);refresh();
+}
+for(const [title,key] of Object.entries(views)){
+ const b=document.createElement('button');b.textContent=title;b.classList.toggle('active',key===v);
+ b.onclick=()=>{v=key;document.querySelectorAll('button').forEach(t=>t.classList.toggle('active',t===b));draw.forEach(f=>f())};document.querySelector('#modes').append(b)
+}
+</script></html>

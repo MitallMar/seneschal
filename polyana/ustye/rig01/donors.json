@@ -1,0 +1,52 @@
+{
+  "skeleton.glb": {
+    "bytes": 18688,
+    "sha256": "1784d9aa20e24dee3233d97a8ac2f2e0d72cc74f0692b44fcded87d2d3e33f9c",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/skeleton.glb"
+  },
+  "model.glb": {
+    "bytes": 531504,
+    "sha256": "bce15f56f0ca4daf4e085337b2412116ab18d3165cb51ea672d1cb9f1194b37f",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/model.glb"
+  },
+  "animations/climbup-1m-rm.glb": {
+    "bytes": 61572,
+    "sha256": "ab1df2b8dc7b3389b5c20a97433d7f9445e143d63f6e2fdb8ed73922e8966dae",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/climbup-1m-rm.glb"
+  },
+  "animations/slide.glb": {
+    "bytes": 66416,
+    "sha256": "3f413d02181f834097043b788b440b2513cd712bef4ab958da21f484aec48013",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/slide.glb"
+  },
+  "animations/roll-rm.glb": {
+    "bytes": 71980,
+    "sha256": "60a0037457eb3d0214343053d3d3b9ee91c0305ce010e48612bd098c36c235c4",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/roll-rm.glb"
+  },
+  "animations/sword-block.glb": {
+    "bytes": 62316,
+    "sha256": "e0509533376ca175c225b88dce2105288340f18728e745a05c6d5f8e0fa8bce7",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/sword-block.glb"
+  },
+  "animations/walk-relaxed.glb": {
+    "bytes": 61260,
+    "sha256": "3c4faf439c45d808865ecf62c0f6c273b1899d70a37d3df3752e51fb92040b40",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/walk-relaxed.glb"
+  },
+  "animations/idle-shield.glb": {
+    "bytes": 60696,
+    "sha256": "2c523672559f8a6a4332ba7f4d8a09bb18de5ade7972d297016b7838497e5695",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/idle-shield.glb"
+  },
+  "animations/slide-start.glb": {
+    "bytes": 60212,
+    "sha256": "48d43755958f520414ffbd30104e4bc0eac5eebf27a7e1599e872638b2f120b6",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/slide-start.glb"
+  },
+  "animations/slide-exit.glb": {
+    "bytes": 59644,
+    "sha256": "f6df79af6feb8d3ebd9fec3d0a06c46cb39f0510b1ded060f0ac58a1f95b6d28",
+    "url": "https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/342da14956893dab0d2a4687588c2ce09f423e01/static/assets/human/animations/slide-exit.glb"
+  }
+}
