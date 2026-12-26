@@ -1,0 +1,21 @@
+{
+ "id":"DI-0003",
+ "version":{
+  "rev":"v02","state":"tested","rights":"review","origin":"Flanker01 · от DI-0001@v08, сетка M",
+  "note":"Длина 2,62 м, в холке 0,95 м. Преобразованы корпус и задние ноги, добавлены четвёртые пальцы и раздвоенный руль. Перенесены 25 схем движений. Два новых обхода по 90° начинаются и заканчиваются в фазе бега. Путь берётся из motion.json. В Godot импортировать при 60 Гц без оптимизации ключей.",
+  "primary":"glb","poster":"turn","files":[
+   {"slot":"glb","role":"model","label":"Обходчица · встроенные карты","path":"Flanker01/v02/Flanker.glb"},
+   {"slot":"blend","role":"rig","label":"Blender · 27 действий","path":"Flanker01/v02/Flanker.blend"},
+   {"slot":"motion","role":"motion","label":"Путь, опоры и события","path":"Flanker01/v02/motion.json"},
+   {"slot":"rest","role":"anchors","label":"Новые пропорции","path":"Flanker01/v02/rest.json"},
+   {"slot":"tail","role":"map","label":"Окраска руля","path":"Flanker01/v02/Tail.png"},
+   {"slot":"art","role":"reference","label":"Рисунок формы","path":"ShiftI26/10-art/ready/M2/семейство/v01/02.png"},
+   {"slot":"turn","role":"image","label":"Изгиб в повороте","path":"Flanker01/50-trials/film02/curve1.png"},
+   {"slot":"side","role":"image","label":"Профиль","path":"Flanker01/50-trials/shot02/side.png"},
+   {"slot":"top","role":"image","label":"Сверху","path":"Flanker01/50-trials/shot02/top.png"},
+   {"slot":"pair","role":"image","label":"Две борзые","path":"Flanker01/50-trials/film02/family.png"},
+   {"slot":"video","role":"movie","label":"Оба обхода и сравнение","path":"Flanker01/Обходчица.mp4"},
+   {"slot":"proof","role":"report","label":"Проверка и экономия","path":"Flanker01/RESULT.md"},
+   {"slot":"compare","role":"report","label":"Сопоставление клипов","path":"Flanker01/review/reuse.json"}]
+ }
+}

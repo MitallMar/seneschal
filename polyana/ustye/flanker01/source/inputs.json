@@ -1,0 +1,15 @@
+{
+  "30-surface/v05/M.blend": "2c891d9c0b410e6eaa2a789a2089600058f5c16e9aea3b376ad99dbb8d359782",
+  "20-motion/donor/samples.json": "0eff970d7896d40c051a70c8a2c082c883ef20531687792d183d97a4b1dfdc90",
+  "20-motion/v08/M/motion.json": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9",
+  "30-surface/v05/Hound-M-2k-v08.glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+  "30-surface/v05/maps/2k/albedo.png": "76c827f4e31902eeb6aa0f1807d23c76be24e0098bce5fae3cf01f3afd441e85",
+  "30-surface/v05/maps/2k/normal.png": "1a91847ccbc7d42b820d840f83bdcb1ba8c808f28d7613a02c59aa88e0b2cc5c",
+  "30-surface/v05/maps/2k/orm.png": "27f6282cfa5c31b07488f6dc65238da15d431ab2e3192c85b15853fad680e52f",
+  "anatomy.py": "172a3c4fe4cad681f3c264bb63ea20c9b2d5eb4af6fd7c49d742984e5b563335",
+  "clips.py": "e234b52fc50d41d453e15e55c241bea38e9bd626b2729cc825d27a1fbcec6952",
+  "transitions.py": "e8f04433c76321778fc6413d8e08a8adabe6fdb2970023e98c7b39e78252b8a8",
+  "gaits.py": "ae62c94c779a319bafefbd38a43eafa020921e6961296e862e2a49fa997afd3d",
+  "export.py": "6c70edb37fc30fbab9987521bd17c02eebe2321d3e9ff06d59fe2d39a5ac15d5",
+  "rest.json": "9a1f5589040b2051b08aca32029d44a7cb64c31cc929775fc5258050b9724190"
+}

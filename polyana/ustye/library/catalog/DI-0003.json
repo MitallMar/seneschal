@@ -17,10 +17,10 @@
   "links": [
     {
       "to": "DI-0001",
-      "note": "Ориентир семейства. Совместимость не проверялась."
+      "note": "Гончая v08 дала сетку, карты и 25 движений. Привязка изменена."
     }
   ],
-  "current": "drawing01",
+  "current": "v02",
   "versions": [
     {
       "rev": "drawing01",
@@ -41,6 +41,306 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "b9ed6487f2e96176f8883cb7a5966fb62062885a4fe3a252de8a1db32062e5a5"
+    },
+    {
+      "rev": "v02",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Flanker01 · от DI-0001@v08, сетка M",
+      "note": "Длина 2,62 м, в холке 0,95 м. Преобразованы корпус и задние ноги, добавлены четвёртые пальцы и раздвоенный руль. Перенесены 25 схем движений. Два новых обхода по 90° начинаются и заканчиваются в фазе бега. Путь берётся из motion.json. В Godot импортировать при 60 Гц без оптимизации ключей.",
+      "primary": "glb",
+      "poster": "turn",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Обходчица · встроенные карты",
+          "path": "Flanker01/v02/Flanker.glb",
+          "bytes": 15874504,
+          "sha256": "126f62053fe46220a284c1f3359dfc061086d305afbf83da8c4ef62807d73474",
+          "model": {
+            "triangles": 30320,
+            "vertices": 19277,
+            "meshes": 1,
+            "images": 4,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "a84834bc2e1d34427043b9c5ec0051be5f413e7f08d0b95f85df77902d915292",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "611d7b94e891c90feb8979345e9fea673d9442508084a10d27201e4301eaa576"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "4cbc70f47bdbc873957607605892099c20fbe12ca04b89fa268871a055e7e529"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "2911226087d5f3ad60a7792753b9b7a3560bbd7ff9b8ae79c0013fa292aa16dd"
+              },
+              "flankLeft": {
+                "seconds": 1.7,
+                "tracks": 96,
+                "keys": 9888,
+                "digest": "0de8584657f02c869807ccd3bdac56fcb98ad23f2f66e1c5545947385473f761"
+              },
+              "flankRight": {
+                "seconds": 1.7,
+                "tracks": 96,
+                "keys": 9888,
+                "digest": "a7ce8766f471ad6fa9f024e467c68844d7877b583f3785a3d2ab411cabe6b595"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "05b0926ce1c6970ef311c1785e2d35a470b826ef66ba8f83ced9567f1325f137"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "c49cdcc9f0ed3e490bcdec533ef5ce645bf4b531721994b9f2e5286c32d9e78e"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "b5c7c4d0a80aab5b2690628181a57da259313b05af00e3d28000e46e5c363758"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "b4477081b2413f18756ddcc75496500078e338a32fd61da979c9d46c6188a80b"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "056b786a9982d3092964e1445a3dbb18b0c78cdcca0ee773f3bdba2826c7c2bd"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "c60556e3b25d33430cd6ca0d0c236430725c8cb619891ba313ada981b5fe42e5"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "1881b69c63e3cdeb0e62313a929785649e5b39344e726b5ba773acf17540ad51"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0a28ea7a1c789bb8a7a0b6ff1ff7daaec5c02fd5a43a0164f56ee865a295d509"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "87e48c1456f3f6f874d402f400cd402c67936695ac479e924b55b89060700415"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "c016434935027f4fe5821ece899e45099e1716acfe0ad94c813eeb321b5bb56f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "3921ff5e97ed72af26513cc94f76af7c20c640151c4b7cae49a92815b9760bfe"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "56488d5086d6a041615163007f18d3b918cd10b2d841d8d1231a65acd124e892"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "6f624a75deec71fb8c08a323a3164f85f8f9baeed5f52888181e170823750eca"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "c2309d303527983f4c267929d38d69c59187568c2f7dc40ec2b0237e5ff5cea6"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "81a1988b8f5f22a7af866e5dbfa1df1bf5c4742db83976eaa6c3b591aaa67731"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "d6ad17c56cf4f05d142918a84de7bb2fdaead69725f772b1b6e0cc7606abe6b8"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "89073130013e64a09a16c8b58f66a6831b3aff97ecd9dc1a9f16fab8c2140b80"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "8399abb88eb156916d79705d984b8026d70880e1a66c61e4f78e53c5b109708b"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "be5faae7225ecf9b8c54972cfe6d9265015fb3f0eb77c63199c4a7c5afd3306b"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "e45d71cea1728a999f46c18c74a6f606703312020f66a3118a9f8c298c883d14"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "9cc3e4651259a75651adaf0f7ff0ad1ec1b4d9f23c6f81f30fb346b5b4af45f5"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "b178afe51b112c6057cbf96c1978c47e8b7b1be0b7734c9afaf1ddcfbdb63068"
+              }
+            }
+          }
+        },
+        {
+          "slot": "blend",
+          "role": "rig",
+          "label": "Blender · 27 действий",
+          "path": "Flanker01/v02/Flanker.blend",
+          "bytes": 17554980,
+          "sha256": "c806274107f27d5822fbf77a521ee3f7cc21b03db2fb2f5d0a030e6ca9538213"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, опоры и события",
+          "path": "Flanker01/v02/motion.json",
+          "bytes": 483218,
+          "sha256": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1"
+        },
+        {
+          "slot": "rest",
+          "role": "anchors",
+          "label": "Новые пропорции",
+          "path": "Flanker01/v02/rest.json",
+          "bytes": 2360,
+          "sha256": "16fa80ea70cc2a6725898e24d248a20ad79754bc495760c801da5c2a35f468de"
+        },
+        {
+          "slot": "tail",
+          "role": "map",
+          "label": "Окраска руля",
+          "path": "Flanker01/v02/Tail.png",
+          "bytes": 327272,
+          "sha256": "8ddbbecd81475c1a97bbe2da20e5631cfae000b43372a98ac4edbafd3a2bd218"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/M2/семейство/v01/02.png",
+          "bytes": 1767216,
+          "sha256": "5257d7fedfb92d03b29c5979e690027697e0c112f8b0f9a51df70d7857e3e941"
+        },
+        {
+          "slot": "turn",
+          "role": "image",
+          "label": "Изгиб в повороте",
+          "path": "Flanker01/50-trials/film02/curve1.png",
+          "bytes": 1261277,
+          "sha256": "d296e5f21bbff9a58cea4dd3ec470a5666915a13b3e5ec0ea91dd98f813e399d"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "Профиль",
+          "path": "Flanker01/50-trials/shot02/side.png",
+          "bytes": 880438,
+          "sha256": "35d7afc534d82494c2293e5f8f91f491391157a5ce2634446cd69afa0d8ac05a"
+        },
+        {
+          "slot": "top",
+          "role": "image",
+          "label": "Сверху",
+          "path": "Flanker01/50-trials/shot02/top.png",
+          "bytes": 1186231,
+          "sha256": "ec211642eea86726ff7e31080151da6e9c773bc0443ce424bb4a926b29959508"
+        },
+        {
+          "slot": "pair",
+          "role": "image",
+          "label": "Две борзые",
+          "path": "Flanker01/50-trials/film02/family.png",
+          "bytes": 982354,
+          "sha256": "34853e1d69a8c36bc2b80a1a60d8ff2016cf00db5f489510ae73d91e705d6c9f"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Оба обхода и сравнение",
+          "path": "Flanker01/Обходчица.mp4",
+          "bytes": 94559544,
+          "sha256": "cef7552390ef9dc0200a11927841eecf1bdb58ebc0d859c886bcf79b8141f25f"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и экономия",
+          "path": "Flanker01/RESULT.md",
+          "bytes": 8032,
+          "sha256": "43bf6fa556d5e62fa9b4dbec2b70931c22a255d1385d5a6834cf17146273a0cf"
+        },
+        {
+          "slot": "compare",
+          "role": "report",
+          "label": "Сопоставление клипов",
+          "path": "Flanker01/review/reuse.json",
+          "bytes": 785,
+          "sha256": "3eaf7369e8ff725d61e9a50238bb9cf6be3523a82e7d04175e017e5b150ed5f6"
+        }
+      ],
+      "fingerprint": "56ea4ef8fe30820cb2d6e60c11f19480030d106c0b995674877730e8fb223e92"
     }
   ]
 }
