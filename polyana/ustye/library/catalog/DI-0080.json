@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "DI-0080",
+  "title": "Скальная поверхность",
+  "family": "Камень и грунт",
+  "kind": "material",
+  "aliases": [
+    "rock_face_03"
+  ],
+  "tags": [
+    "текстура",
+    "материал",
+    "1K"
+  ],
+  "links": [],
+  "current": "1k",
+  "versions": [
+    {
+      "rev": "1k",
+      "state": "reference",
+      "rights": "cc0",
+      "note": "Условия относятся к исходным картам, отдельно от игры и снимков.",
+      "origin": "Poly Haven · rock_face_03",
+      "files": [
+        {
+          "slot": "diff",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/00-stage/Stand01/art/rock_face_03/rock_face_03_diff_1k.jpg",
+          "bytes": 927082,
+          "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+        },
+        {
+          "slot": "nor_gl",
+          "role": "map",
+          "label": "Нормали OpenGL",
+          "path": "ShiftI26/00-stage/Stand01/art/rock_face_03/rock_face_03_nor_gl_1k.jpg",
+          "bytes": 1146788,
+          "sha256": "c6423169583f31715cf0636954bad524e806848a5f2861fcea6794275f726ff0"
+        },
+        {
+          "slot": "rough",
+          "role": "map",
+          "label": "Шероховатость",
+          "path": "ShiftI26/00-stage/Stand01/art/rock_face_03/rock_face_03_rough_1k.jpg",
+          "bytes": 638904,
+          "sha256": "9e3d9a2fd75244892e7acb6bab2eaed1279299510a7970672c0ee27ff1c19fea"
+        },
+        {
+          "slot": "ao",
+          "role": "map",
+          "label": "Затенение",
+          "path": "ShiftI26/00-stage/Stand01/art/rock_face_03/rock_face_03_ao_1k.jpg",
+          "bytes": 689257,
+          "sha256": "be3536db0cf69c950fff97a196310f486cef8b23d16e6eb48743a58fadef0917"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение и условия",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "diff",
+      "poster": "diff",
+      "fingerprint": "57f9ed0a553a1ab0fd54da044d5ea34ac0528ea2cae0a020e144901c4f6b054d"
+    }
+  ]
+}

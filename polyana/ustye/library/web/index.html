@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="dolya-library" content="1"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Библиотека · Доля искателя</title>
+<style>/* THEME */</style></head>
+<body>
+<header><div class="top bound">
+<a href="#catalog" class="brand"><svg aria-hidden="true" viewBox="0 0 42 46"><path fill="#fae3b9" d="M1 22l3-10L32 1 17 15Z"/><path fill="#eaba73" d="M5 33l4-11L41 6 25 24Z"/><path fill="#bd7b42" d="M11 45l3-12L37 21 24 39Z"/></svg><span>ДОЛЯ ИСКАТЕЛЯ<small>Мастерская</small></span></a>
+<nav><a href="#catalog" id="catalog">Каталог</a><a href="#moves" id="moves">Движения</a><a href="#copies" id="copies">Совпадения</a></nav>
+<button id="guide" title="О библиотеке">Справка <b>?</b></button>
+</div></header>
+<main class="bound">
+<section class="head"><div><div class="eyebrow" id="eyebrow">ХУДОЖЕСТВЕННЫЕ МАТЕРИАЛЫ</div><h1 id="page">Библиотека</h1>
+<p id="stats"></p></div>
+<div class="query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15L22 22"/></svg>
+<input type="search" id="search" aria-label="Поиск" placeholder="Название, ID, клип или SHA-256" autocomplete="off"><kbd>/</kbd></div></section>
+<div class="layout"><aside>
+<h2>Разделы</h2><div id="kinds" class="choices"></div>
+<div class="filters"><label>Семейство<select id="family"></select></label>
+<label>Стадия<select id="state"></select></label>
+<label class="tick"><input id="rig" type="checkbox"> Есть скелет</label>
+<label class="tick"><input id="anim" type="checkbox"> Есть анимация</label>
+<label class="tick"><input id="glb" type="checkbox"> Есть модель</label>
+<label class="tick"><input id="history" type="checkbox"> Все версии</label></div>
+<button class="subtle" id="clear">Сбросить фильтры</button></aside>
+<div class="result"><div class="toolbar"><div id="count" aria-live="polite"></div><select id="sort" aria-label="Сортировка"><option value="id">По ID</option><option value="title">По алфавиту</option><option value="clips">Больше движений</option><option value="poly">Меньше треугольников</option></select></div>
+<div id="list"></div></div></div>
+<footer><span id="stamp"></span><button id="about">Как добавить ассет</button></footer>
+</main>
+<dialog id="detail"><div class="bar"><button id="return">← Назад</button><button id="close" aria-label="Закрыть">×</button></div><article id="content"></article></dialog>
+<div id="toast" role="status" hidden></div>
+<script id="records" type="application/json">/* RECORDS */</script><script>/* BROWSER */</script>
+</body></html>

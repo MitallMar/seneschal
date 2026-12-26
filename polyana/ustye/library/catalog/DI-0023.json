@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "DI-0023",
+  "title": "Борзая · первый эскиз",
+  "family": "Борзые",
+  "kind": "creature",
+  "aliases": [
+    "F06"
+  ],
+  "tags": [
+    "прототип",
+    "волк"
+  ],
+  "links": [
+    {
+      "to": "DI-0001",
+      "note": "Уточнённая конструкция и движение."
+    }
+  ],
+  "current": "views01",
+  "versions": [
+    {
+      "rev": "views01",
+      "state": "concept",
+      "rights": "review",
+      "note": "Строение по четырём ранним видам. У Гончей изменены морда, оплечья и силуэт.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "ShiftI26/10-art/ready/F06/виды/v01/01_front.png",
+          "bytes": 463642,
+          "sha256": "69789c2762cc7911577fae148ceeb5d9c62a1ed13b0d8ab855a89ceb00ad438d"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "ShiftI26/10-art/ready/F06/виды/v01/02_nose_left.png",
+          "bytes": 734647,
+          "sha256": "6e66e7c32b4125648d1adff7e0d743a827bccda0d0742d3b20a2356316ae1e4e"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "ShiftI26/10-art/ready/F06/виды/v01/03_back.png",
+          "bytes": 445131,
+          "sha256": "f4162d982314a24804ec4606d5120331e779bf13e6ffc96e45b457c2cef98b7b"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "ShiftI26/10-art/ready/F06/виды/v01/04_nose_right.png",
+          "bytes": 804418,
+          "sha256": "a45d4de53a1fa1dd81e6908d743ac9ce17a6c74851934eb4c2aa91ddfcabd5e5"
+        }
+      ],
+      "primary": "view1",
+      "poster": "view2",
+      "fingerprint": "15e012ca59cc58afa878d079c03b821d7e7978b3a036f8486369da3714bc8a2f"
+    }
+  ]
+}

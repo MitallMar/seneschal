@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "DI-0062",
+  "title": "Осыпь со съёмным следом",
+  "family": "Камень и проходы",
+  "kind": "land",
+  "aliases": [
+    "G03"
+  ],
+  "tags": [
+    "скала",
+    "проход",
+    "камень"
+  ],
+  "links": [
+    {
+      "to": "DI-0080",
+      "note": "Карта камня для стенда."
+    }
+  ],
+  "current": "stone01",
+  "versions": [
+    {
+      "rev": "stone01",
+      "state": "study",
+      "rights": "review",
+      "note": "Геометрия из этюда. В стенде камень окрашивается дополнительно.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/assets/stone01/G03.glb",
+          "bytes": 3750464,
+          "sha256": "d61334ab8f4409821c3ec1436535d8c46fc8d42193ffa24de5315ec7b459ed67",
+          "model": {
+            "triangles": 26116,
+            "vertices": 74183,
+            "meshes": 4,
+            "images": 0,
+            "materials": 13,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/geology/G03.glb",
+          "bytes": 3750464,
+          "sha256": "d61334ab8f4409821c3ec1436535d8c46fc8d42193ffa24de5315ec7b459ed67",
+          "model": {
+            "triangles": 26116,
+            "vertices": 74183,
+            "meshes": 4,
+            "images": 0,
+            "materials": 13,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена камня",
+          "path": "ShiftI26/00-stage/assets/stone01/Strata.blend",
+          "bytes": 1577166,
+          "sha256": "35338714d960633f4dad84a45202a271c4f1ebd80795b11f360065b3f9024fda"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "61ac028ebe62b0ef93273afc1f6361ad3885c089a9475ca6dd909dcb5d30b0a0"
+    }
+  ]
+}

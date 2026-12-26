@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "DI-0031",
+  "title": "Рута · Action01",
+  "family": "Отряд Action01",
+  "kind": "people",
+  "aliases": [
+    "ARCH-ruta"
+  ],
+  "tags": [
+    "искатель",
+    "боец"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Статическая сборка стенда. Часть поз задаётся кодом сцены.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/ruta.glb",
+          "bytes": 1513432,
+          "sha256": "3c000227cfb81a1692cff5a59492237c060dff13941684294e738e8c47849dfd",
+          "model": {
+            "triangles": 53154,
+            "vertices": 36835,
+            "meshes": 17,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "d88b8db177148882d60a66edf618c9c5a6917484a325ec896137691d2f3f80d1"
+    }
+  ]
+}

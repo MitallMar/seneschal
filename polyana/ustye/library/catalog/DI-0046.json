@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "DI-0046",
+  "title": "Орк · женская база",
+  "family": "Фигуры для примерки",
+  "kind": "people",
+  "aliases": [
+    "orc_f",
+    "orc_f_p2"
+  ],
+  "tags": [
+    "мерка",
+    "тело",
+    "основа",
+    "A-поза"
+  ],
+  "links": [],
+  "current": "p2",
+  "versions": [
+    {
+      "rev": "models02",
+      "state": "archive",
+      "rights": "review",
+      "note": "Отдельная ранняя фигура. Нет общего скелета с последующими пробами.",
+      "origin": "Models02",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/orc_f.glb",
+          "bytes": 489496,
+          "sha256": "d271c8373d7e9c928eeb443d89c66aecdf182e07f26163f902b31343c4dc24ac",
+          "model": {
+            "triangles": 15768,
+            "vertices": 12248,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Группа мерок",
+          "path": "Models02/Кадры Godot/fit_f.png",
+          "bytes": 1243278,
+          "sha256": "ab279246b279f6c4822b4ec4b2d3bce0136ded5af0e42d2f67fdff05e4dd6e2e"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "4b043e7e1264f89d7aed2415f0d41de8bdda056ff9e00b9412b44a3e2f8d02eb"
+    },
+    {
+      "rev": "hd",
+      "state": "reference",
+      "rights": "external",
+      "note": "Плотный геометрический ориентир в A-позе, без рига. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · HD",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Плотная модель",
+          "path": "Tripo02/Models/orc_f_hd.glb",
+          "bytes": 20328168,
+          "sha256": "b3537db0c146bf9911a1e5c33c5b80278f2e839670fb32c48a1570eb2ac34fe7",
+          "model": {
+            "triangles": 4928804,
+            "vertices": 2464398,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Анфас HD",
+          "path": "Tripo02/Review/orc_f_hd_front.png",
+          "bytes": 1130612,
+          "sha256": "f3bf26e80447e4cd35cc5c3508cdea3ebbc69e034db09f596d47c41375424500"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/orc_f/01_front.png",
+          "bytes": 1148180,
+          "sha256": "eabb6b2e4f44a23239df6e00da70925d9db773a2792c06893f19ce3937982911"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/orc_f/02_nose_left.png",
+          "bytes": 871206,
+          "sha256": "790d8aa5a2409914f70496403bd443b5d402e89794a8f6387c07fda564207443"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/orc_f/03_back.png",
+          "bytes": 1090639,
+          "sha256": "a519c227b5ba874e813b270a93e60d9226fc74ea40fb328f0f8e299282230560"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/orc_f/04_nose_right.png",
+          "bytes": 890729,
+          "sha256": "6ffa2de6382f547daec986a44e528871d3054fa54551505c8126c1c9680e9c71"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "d8f14089c06bef6f68e9d8293c419150fea06e5e26ad6cad01fef4cd31d5d8b8"
+    },
+    {
+      "rev": "p2",
+      "state": "study",
+      "rights": "external",
+      "note": "Самостоятельная база P2 по четырём видам. Нет скелета. Перед привязкой отдельно проверить стыки, кисти и ступни. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo03 · P2",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Tripo03/GLB/orc_f_p2.glb",
+          "bytes": 11644528,
+          "sha256": "b2432d36844fff81ca450dc54f0ad2565251d9f8ca801a98a18b742318cc4b56",
+          "model": {
+            "triangles": 52372,
+            "vertices": 48867,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена восьми тел",
+          "path": "Tripo03/Bodies_P2.blend",
+          "bytes": 32801192,
+          "sha256": "1922f85db3abc33b4a79d944adcfcef99b4f21e5a3c7b721d7a5a97624541194"
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "Исходник FBX",
+          "path": "Tripo03/Models/orc_f_p2.fbx",
+          "bytes": 4248940,
+          "sha256": "9fc27a8c969661bb0ea69be2faf12eb7bf45ec9640ced60cd18286b5014f45b3"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Портрет в Godot",
+          "path": "Tripo03/Frames/orc_f_p2_portrait.png",
+          "bytes": 553290,
+          "sha256": "591396a52ef88cc3aa4aefac93b035cfd44f2217f74714bd253dc2ca5bb48082"
+        },
+        {
+          "slot": "front",
+          "role": "image",
+          "label": "В рост",
+          "path": "Tripo03/Frames/orc_f_p2_front.png",
+          "bytes": 281614,
+          "sha256": "3b9be9e4e714405f6eb69298138922bef35ff1fd080a8cc0500d6acef4d5cd01"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "В профиль",
+          "path": "Tripo03/Frames/orc_f_p2_side.png",
+          "bytes": 171933,
+          "sha256": "314a67b642b5fd68864d7c3fb586cbeb56d133a83a6e34a2092b56efc77fc9ee"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo03/README.md",
+          "bytes": 10447,
+          "sha256": "f95fdabe747fb3c01001c38a8ecb9153852d5a7d63b1411e299b521f2c729b4b"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/orc_f/01_front.png",
+          "bytes": 1148180,
+          "sha256": "eabb6b2e4f44a23239df6e00da70925d9db773a2792c06893f19ce3937982911"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/orc_f/02_nose_left.png",
+          "bytes": 871206,
+          "sha256": "790d8aa5a2409914f70496403bd443b5d402e89794a8f6387c07fda564207443"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/orc_f/03_back.png",
+          "bytes": 1090639,
+          "sha256": "a519c227b5ba874e813b270a93e60d9226fc74ea40fb328f0f8e299282230560"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/orc_f/04_nose_right.png",
+          "bytes": 890729,
+          "sha256": "6ffa2de6382f547daec986a44e528871d3054fa54551505c8126c1c9680e9c71"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "081cfd23064a30796856d3e5118ea3af036ae36816beb72bcf1146933f6bb072"
+    }
+  ]
+}

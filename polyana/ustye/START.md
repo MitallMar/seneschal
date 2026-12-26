@@ -16,6 +16,7 @@
 | Проверить лор | [Канон](https://github.com/MitallMar/seneschal/blob/lore2/kanon/README.md) · [магия](https://github.com/MitallMar/seneschal/blob/lore2/kanon/02-magiya.md) · [лабиринты](https://github.com/MitallMar/seneschal/blob/lore2/kanon/03-labirinty.md) · [добыча](https://github.com/MitallMar/seneschal/blob/lore2/kanon/04-labirinty-dobycha.md) |
 | Разобрать план прототипа | [План 02](PROTOTYPE-02-PLAN.md) · [П01](PROTOTYPE-FIRST-TASK.md) · [архитектура](PROTOTYPE-ARCHITECTURE.md) · [риски](PROTOTYPE-TECH-RISKS.md) · [исходники](PROTOTYPE-REUSE.md) |
 | Выбрать предмет или внешний вид | [Атлас](ART-LIST.md) · [предметы I](ITEMS-I.md) · [производственный план](ASSET-PLAN.md) · [проверки проекций](../comfy/klein_mv/README.md) |
+| Найти модель, рисунок или движение, взять исходник и назначить ID | [Библиотека ассетов](library/README.md) · [указатель](library/INDEX.md) · [что проверено](library/REPORT.md) |
 | Передать модель между художником, моделлером и стендом | [Художественная мастерская](../codex-skills/packages/dolya-art/SKILL.md) · [порядок смены](ART-I-PRODUCTION.md) · [запуск проверки](workshop/README.md) · [результаты 01](workshop/RESULT-01.md) |
 | Вернуться к опытам | [Семь лабораторий](CHECKPOINT-01.md) · [разбор проверок](REVIEW-20.md) · [дневники](THREADS-20.md) · [инструменты](audit/README.md) |
 

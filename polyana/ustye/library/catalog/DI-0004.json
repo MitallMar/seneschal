@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "id": "DI-0004",
+  "title": "Осыпник",
+  "family": "Косоходы",
+  "kind": "creature",
+  "aliases": [
+    "M1-1",
+    "K01"
+  ],
+  "tags": [
+    "Отвал",
+    "за",
+    "гребнем"
+  ],
+  "links": [
+    {
+      "to": "DI-0028",
+      "note": "Ранняя форма и боковой шаг."
+    },
+    {
+      "to": "DI-0005",
+      "note": "Общая конструкция ходовых ног."
+    }
+  ],
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "tested",
+      "rights": "review",
+      "note": "Размах 2,48 м · щит 0,69 м У камня видна гладкая дуга в пыли. На взводе из-под плиты выходит охристый скол. Сметает переднего в сторону осыпи. При слабой разведке вступает в бой первым. В стенде масштаб родителя 1,5. Удар по дуге, маскировка.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/30-local/ready/K01/засада/v01/K01.glb",
+          "bytes": 9503580,
+          "sha256": "2fa3b722b5ab04e4567a8582e33c708179ff94739ebb84695b1a0f5e70413be4",
+          "model": {
+            "triangles": 9588,
+            "vertices": 17598,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/K01/засада/v01/K01.blend",
+          "bytes": 685875,
+          "sha256": "f53275881f021c16055a90e9cd87473dd4cb04f4a7cd3229dc990a6ee8fb1eef"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/K00/семейство/v01/K01.png",
+          "bytes": 2640960,
+          "sha256": "aee2a72d25a6b36360fb6ad90f9d4821392400c6b3d0dcbb70ed807dc000f4cb"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/animals/K01_v01.glb",
+          "bytes": 9503580,
+          "sha256": "2fa3b722b5ab04e4567a8582e33c708179ff94739ebb84695b1a0f5e70413be4",
+          "model": {
+            "triangles": 9588,
+            "vertices": 17598,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/combat/K01.mp4",
+          "bytes": 2043990,
+          "sha256": "8b734d3fa836f5ee80d2d14b7cec4d07fd276e2c55e03c6127de85ec406655a9"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Разметка стенда",
+          "path": "ShiftI26/00-stage/Stand01/animals/K01_v01.json",
+          "bytes": 3636,
+          "sha256": "6e18889958b7aa6e8fb4946742711d56dd88f920540a5e290bc5ee18ac7646d8"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/30-local/ready/K01/засада/v01/BaseColor.png",
+          "bytes": 3408792,
+          "sha256": "7de9ffced6d4914e3be7108f15ed246529936ad4695c2b08094db6498ed0a2ea"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Нормали",
+          "path": "ShiftI26/30-local/ready/K01/засада/v01/Normal.png",
+          "bytes": 3103472,
+          "sha256": "e9d4310a843aa058f4a1a070268415554bc82ecc5b8df07c797236bb230f47b8"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "ShiftI26/30-local/ready/K01/засада/v01/ORM.png",
+          "bytes": 1697847,
+          "sha256": "1b9fd5a9c71c33dbd09ae392911d57ccbad3c76cf332f96af1b6acae8fa43a42"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "1dd077343f05eb3edb59fd5c128b510410bd69f1a9d5e5873b9914b7ae286508"
+    }
+  ]
+}

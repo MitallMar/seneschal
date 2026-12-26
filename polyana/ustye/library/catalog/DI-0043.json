@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "DI-0043",
+  "title": "Человек · мужская база",
+  "family": "Фигуры для примерки",
+  "kind": "people",
+  "aliases": [
+    "human_m",
+    "human_m_p2"
+  ],
+  "tags": [
+    "мерка",
+    "тело",
+    "основа",
+    "A-поза"
+  ],
+  "links": [],
+  "current": "p2",
+  "versions": [
+    {
+      "rev": "models02",
+      "state": "archive",
+      "rights": "review",
+      "note": "Отдельная ранняя фигура. Нет общего скелета с последующими пробами.",
+      "origin": "Models02",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/human.glb",
+          "bytes": 489496,
+          "sha256": "232d9c2145b8456afce196552e8fcd9304a4bdedc37cc201677e8e04396342ae",
+          "model": {
+            "triangles": 15768,
+            "vertices": 12248,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Группа мерок",
+          "path": "Models02/Кадры Godot/fit.png",
+          "bytes": 1341261,
+          "sha256": "cf3978c8b0e515945e45b695262653baeb0bb295d82f3a95592bd5a9180a0e65"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "517bd5084d16b08f2873d8c8f9f21b903300caf733248a68313d9e60b91c246e"
+    },
+    {
+      "rev": "hd",
+      "state": "reference",
+      "rights": "external",
+      "note": "Плотный геометрический ориентир в A-позе, без рига. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · HD",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Плотная модель",
+          "path": "Tripo02/Models/human_m_hd.glb",
+          "bytes": 20525976,
+          "sha256": "a07f83cdd3e100bd550d2f896d56bbbd49dc181077929075a2a14bf2057bb0f0",
+          "model": {
+            "triangles": 4999216,
+            "vertices": 2499590,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Анфас HD",
+          "path": "Tripo02/Review/human_m_hd_front.png",
+          "bytes": 1123766,
+          "sha256": "6094a99346de408dfd5c32fcdcbdf39168429e16fe057cf1d486dd1be7f5f917"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/human_m/01_front.png",
+          "bytes": 1128577,
+          "sha256": "b832c1879a4e1578e68caa623d67ec59ebc75dd6c7aa66247238b1f697081535"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/human_m/02_nose_left.png",
+          "bytes": 915746,
+          "sha256": "26f4f19bd9ca6487074276f2c280252e799d542b0a36b1bc0566bbae4cc9d6d4"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/human_m/03_back.png",
+          "bytes": 1105593,
+          "sha256": "34956553442fb073cd591114e98b47c01b9e50451ad353dfba6513351c80d5a7"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/human_m/04_nose_right.png",
+          "bytes": 907625,
+          "sha256": "4141982f13d9caa4ef1f4f032d17feacc8358a6d8c9b11bb8a749ffcd9e0ec70"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "030368db101a924b29cd1734f3efa8baef8df429a44ad96f1beb314f513a1ffd"
+    },
+    {
+      "rev": "p2",
+      "state": "study",
+      "rights": "external",
+      "note": "Самостоятельная база P2 по четырём видам. Нет скелета. Перед привязкой отдельно проверить стыки, кисти и ступни. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo03 · P2",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Tripo03/GLB/human_m_p2.glb",
+          "bytes": 10424920,
+          "sha256": "29dcd2e27bd030e30b26d6f3957765b668f86ad1f7a2f0e48878c204f3048ee3",
+          "model": {
+            "triangles": 52091,
+            "vertices": 45350,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена восьми тел",
+          "path": "Tripo03/Bodies_P2.blend",
+          "bytes": 32801192,
+          "sha256": "1922f85db3abc33b4a79d944adcfcef99b4f21e5a3c7b721d7a5a97624541194"
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "Исходник FBX",
+          "path": "Tripo03/Models/human_m_p2.fbx",
+          "bytes": 4058444,
+          "sha256": "a1937fb24954a8a4252d342f5fb73a18f9e77be140648fc802792f0d727288bf"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Портрет в Godot",
+          "path": "Tripo03/Frames/human_m_p2_portrait.png",
+          "bytes": 508281,
+          "sha256": "9b3775de663229bfa6c0b967ab8d1903b5c8c256a981d3503ac7348f92c495a6"
+        },
+        {
+          "slot": "front",
+          "role": "image",
+          "label": "В рост",
+          "path": "Tripo03/Frames/human_m_p2_front.png",
+          "bytes": 280599,
+          "sha256": "e45b194e8634a8db058fb9c0f290d3adb1574a66a4f4310561fbe76f567f15b2"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "В профиль",
+          "path": "Tripo03/Frames/human_m_p2_side.png",
+          "bytes": 167781,
+          "sha256": "16580770cadc413fc1695db90d7989f117e0b17eb92839ccb13a66f9d49cbdb5"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo03/README.md",
+          "bytes": 10447,
+          "sha256": "f95fdabe747fb3c01001c38a8ecb9153852d5a7d63b1411e299b521f2c729b4b"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/human_m/01_front.png",
+          "bytes": 1128577,
+          "sha256": "b832c1879a4e1578e68caa623d67ec59ebc75dd6c7aa66247238b1f697081535"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/human_m/02_nose_left.png",
+          "bytes": 915746,
+          "sha256": "26f4f19bd9ca6487074276f2c280252e799d542b0a36b1bc0566bbae4cc9d6d4"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/human_m/03_back.png",
+          "bytes": 1105593,
+          "sha256": "34956553442fb073cd591114e98b47c01b9e50451ad353dfba6513351c80d5a7"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/human_m/04_nose_right.png",
+          "bytes": 907625,
+          "sha256": "4141982f13d9caa4ef1f4f032d17feacc8358a6d8c9b11bb8a749ffcd9e0ec70"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "dda4d4b0a45e0525342b9cb6b805c1c6aaad1d61f2fef2b33bec61cc0e75a241"
+    }
+  ]
+}

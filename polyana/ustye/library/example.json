@@ -1,0 +1,23 @@
+{
+  "id": "auto",
+  "title": "Скребок",
+  "kind": "creature",
+  "family": "Мелкая фауна",
+  "aliases": ["F02"],
+  "tags": ["бег", "проход"],
+  "links": [],
+  "version": {
+    "rev": "F02_v01_ink",
+    "state": "tested",
+    "rights": "review",
+    "origin": "ShiftI26 · риг v02 и материал v01",
+    "note": "Пример заполнения по существующей модели. Проверялись бег и проход под плитой.",
+    "primary": "glb",
+    "poster": "side",
+    "files": [
+      {"slot": "glb", "role": "model", "label": "Модель с картами", "path": "ShiftI26/30-local/ready/F02/материал/v01/F02.glb"},
+      {"slot": "side", "role": "reference", "label": "Рисунок сбоку", "path": "ShiftI26/10-art/ready/F02/виды/v01/02_nose_left.png"},
+      {"slot": "proof", "role": "report", "label": "Проверка", "path": "ShiftI26/90-review/RESULT.md"}
+    ]
+  }
+}

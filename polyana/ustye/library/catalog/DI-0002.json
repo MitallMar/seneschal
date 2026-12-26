@@ -1,0 +1,146 @@
+{
+  "schema": 1,
+  "id": "DI-0002",
+  "title": "Матёрая",
+  "family": "Борзые",
+  "kind": "creature",
+  "aliases": [
+    "M2-3",
+    "Matron"
+  ],
+  "tags": [
+    "волк",
+    "четвероногие",
+    "крупная",
+    "родство",
+    "бег",
+    "укус"
+  ],
+  "links": [
+    {
+      "to": "DI-0001",
+      "note": "Основа для переноса. При одинаковом темпе пробег за цикл 3,50 вместо 2,45 м."
+    }
+  ],
+  "current": "v07",
+  "versions": [
+    {
+      "rev": "v07",
+      "state": "transfer",
+      "rights": "review",
+      "note": "3,21 м в длину, 1,54 м в холке. Масштаб запечён. Проверены только run и bite на версии v07. Увеличены грудь и плечевой пояс. Финальной окраски нет.",
+      "origin": "Hound01 · контроль переноса v07",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Проба без окраски",
+          "path": "Hound01/20-motion/v07/Matron/Hound.glb",
+          "bytes": 1968520,
+          "sha256": "f4d20061f50ee01dfa78270a4b4a0b802e0f2ea3026ca40c0340a3dce467de5c",
+          "model": {
+            "triangles": 36924,
+            "vertices": 23008,
+            "meshes": 1,
+            "images": 0,
+            "materials": 19,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "4a11972611981f955b7b6253e61c08f3b06617e5faed53c6a5fdf1a0b8dc047a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "43d4b2046016be9c2f22c8f4e54b8a7b14ee8bfaf99e789e1bcc670d5ccf0038"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "76cfc01f2db146e177c5d8f481f007ae1814215116478c64d55d23fa051fcd36"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Hound01/10-master/v04/matron/Hound.blend",
+          "bytes": 513591,
+          "sha256": "8322963583273a27bc626b0eca9400f3eada397025a1e83528f2729a9331219e"
+        },
+        {
+          "slot": "rig",
+          "role": "rig",
+          "label": "Анимации в Blender",
+          "path": "Hound01/20-motion/v07/Matron/Hound.blend",
+          "bytes": 911156,
+          "sha256": "bd7fdae4de980817c39a3c8beed970f2aaf45111658a564f3cc837179d6598a9"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь и опоры",
+          "path": "Hound01/20-motion/v07/Matron/motion.json",
+          "bytes": 26453,
+          "sha256": "8eb5c90f251a98827b650d17b5c46b84ee308529aa2c748f9a751f16f24535f0"
+        },
+        {
+          "slot": "rest",
+          "role": "anchors",
+          "label": "Восемь поправок к Гончей",
+          "path": "Hound01/20-motion/source/matron.json",
+          "bytes": 284,
+          "sha256": "faeb8230f20a81f2d38fa79aaac049f17232352c7fc50516c35cc0580cf23c86"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/M2/семейство/v01/03.png",
+          "bytes": 1815549,
+          "sha256": "2c11e41983f5bf366143a09c67cafa5c4879f8bd8b4ba539e3c3ce26d7a77094"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Слева Матёрая, справа Гончая",
+          "path": "Hound01/50-trials/finalfilm08/family_run.png",
+          "bytes": 873565,
+          "sha256": "63ce4e811a3ea76c62593cc8f77b1fec9213620d4fe2e98024c1ea52d518b174"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "Hound01/60-gallery/films/family.mp4",
+          "bytes": 6055018,
+          "sha256": "4a360539c2e57725fb473c73b488cd1579787a3757b0f0b94c83c4ceb51cef5a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hound01/20-motion/source/README.md",
+          "bytes": 10396,
+          "sha256": "98e1b3bfbec8e4a529c495e293ea0ffc19adff82a8735865091feb1509943c8c"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "2ec09149f337d7650fb52f2165e630392eb5bd7431d0504ff8f18b8e1c1b3ce2"
+    }
+  ]
+}

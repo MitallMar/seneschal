@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "DI-0027",
+  "title": "Слушатель · архив",
+  "family": "Архив Action01",
+  "kind": "creature",
+  "aliases": [
+    "ARCH-listener"
+  ],
+  "tags": [
+    "подстановка"
+  ],
+  "links": [
+    {
+      "to": "DI-0029",
+      "note": "Отдельный лист форм."
+    }
+  ],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Части перемещает код показа Action01. В GLB нет готовой библиотеки клипов.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/listener.glb",
+          "bytes": 299372,
+          "sha256": "c6adaa5ef3d71e539525b22dc0e390baabd01c9cf7fce5be8d3939bc297d7ca4",
+          "model": {
+            "triangles": 9516,
+            "vertices": 7222,
+            "meshes": 12,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "9424354e9ae7ea56d5993d20a4c38e27225a187a030e9bbb72b3924d400948b7"
+    }
+  ]
+}

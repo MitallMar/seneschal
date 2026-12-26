@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "id": "DI-0017",
+  "title": "Хлопун",
+  "family": "Венечники",
+  "kind": "creature",
+  "aliases": [
+    "M6-1",
+    "M6"
+  ],
+  "tags": [
+    "Старая",
+    "жила"
+  ],
+  "links": [],
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "tested",
+      "rights": "review",
+      "note": "Диаметр 2,26 м · высота 0,88 м Плоская пятилучевая звезда, на внутренней стороне косые зубные гребни. При сближении схлопывается вокруг цели.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/30-local/ready/M6/хлопун/v01/M6.glb",
+          "bytes": 1246212,
+          "sha256": "0683e98d75e6e92b9798d2a3d507e98ea29b4ffb8cc134545359d0170f02be6a",
+          "model": {
+            "triangles": 10540,
+            "vertices": 21820,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 6,
+                "unique": true,
+                "layout": "d177db2c1b735d3221a7a5c6e12b32cede2e0dae41263351b8fd223e93c0d3af",
+                "bind": "23fd2993f5af845324dad0d76491c58441778e8c3df09ffe34e0887368256a20",
+                "roots": [
+                  "M6_Root"
+                ]
+              }
+            ],
+            "clips": {
+              "M6_Snap": {
+                "seconds": 3.0,
+                "tracks": 18,
+                "keys": 1638,
+                "digest": "94b15d38755a0ceadb356fc9a7195e17f6f42fb945a4f64ef15ed0a37c9e8baa"
+              },
+              "M6_Wait": {
+                "seconds": 2.0,
+                "tracks": 18,
+                "keys": 1098,
+                "digest": "e8408f3155daf829001cd8b7c9cbec9b49f15cc908d1a4462e7c5280fd550f9e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/30-local/ready/M6/хлопун/v01/M6.blend",
+          "bytes": 494119,
+          "sha256": "e4f7db7060cef9ad840e63817418a3add71ecdd5ac8c20a765e21f0739efa8f5"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/30-local/ready/M6/семейство/v01/01.png",
+          "bytes": 2454896,
+          "sha256": "6fbf90497ec588b31459cc565f847a450e27e1a5aaf50e84ebbb8173a4b5faeb"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/animals/M6_v01.glb",
+          "bytes": 1246212,
+          "sha256": "0683e98d75e6e92b9798d2a3d507e98ea29b4ffb8cc134545359d0170f02be6a",
+          "model": {
+            "triangles": 10540,
+            "vertices": 21820,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 6,
+                "unique": true,
+                "layout": "d177db2c1b735d3221a7a5c6e12b32cede2e0dae41263351b8fd223e93c0d3af",
+                "bind": "23fd2993f5af845324dad0d76491c58441778e8c3df09ffe34e0887368256a20",
+                "roots": [
+                  "M6_Root"
+                ]
+              }
+            ],
+            "clips": {
+              "M6_Snap": {
+                "seconds": 3.0,
+                "tracks": 18,
+                "keys": 1638,
+                "digest": "94b15d38755a0ceadb356fc9a7195e17f6f42fb945a4f64ef15ed0a37c9e8baa"
+              },
+              "M6_Wait": {
+                "seconds": 2.0,
+                "tracks": 18,
+                "keys": 1098,
+                "digest": "e8408f3155daf829001cd8b7c9cbec9b49f15cc908d1a4462e7c5280fd550f9e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/combat2/M6.mp4",
+          "bytes": 3686847,
+          "sha256": "c298d0142104970ffac5309e8879b28ebb27a6e802259d4109f6fc13432201c2"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "0340f56903e3db8cb11d2ce3deab6fad17af993cff768df02b5b44d92cfd8b01"
+    }
+  ]
+}

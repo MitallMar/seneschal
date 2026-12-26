@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "id": "DI-0021",
+  "title": "Кружник",
+  "family": "Мелкая фауна",
+  "kind": "creature",
+  "aliases": [
+    "F04"
+  ],
+  "tags": [
+    "шаг",
+    "движение"
+  ],
+  "links": [
+    {
+      "to": "DI-0063",
+      "note": "Карниз для проверки насеста."
+    }
+  ],
+  "current": "F04_v01",
+  "versions": [
+    {
+      "rev": "F04_v01",
+      "state": "tested",
+      "rights": "review",
+      "note": "Посадка на карниз, раскрытие и начало броска. Полёт целиком не проверен.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/20-motion/ready/F04/движение/v01/F04.glb",
+          "bytes": 1138992,
+          "sha256": "c4b3d8170cbc1285237ebb13fac3d88ccfd6ef288ee156342eb6f5b2e9ac748b",
+          "model": {
+            "triangles": 14818,
+            "vertices": 14033,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 66,
+                "unique": true,
+                "layout": "7a9dc0f88fecd38151ea123d0fee321b74bb53d686dcc98c5ac58203054f8b71",
+                "bind": "a4b45407d7141ec72ebeaaeffa0fdfa36406d6a84e56730c57460b4b81bff9ee",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F04_Launch": {
+                "seconds": 0.8,
+                "tracks": 198,
+                "keys": 879,
+                "digest": "7e8af9505dfdaf04b6bbc4be55f7f3a45f825ba31d05436e9ea64d5135e3a395"
+              },
+              "F04_Open": {
+                "seconds": 1.2,
+                "tracks": 198,
+                "keys": 3686,
+                "digest": "1035dcaad762ef802d74381baae31285e1e7b0826c33a794f761a7e8d84cf710"
+              },
+              "F04_Perch": {
+                "seconds": 1.6,
+                "tracks": 198,
+                "keys": 819,
+                "digest": "6ed897177c2ad32b3349a0194d8a4bc1a77e9888b27aba5743ed6f33ae31e93d"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/F04/движение/v01/F04.blend",
+          "bytes": 806661,
+          "sha256": "c6aa05109a9a85344f1fa1c661d44ed69dce85593f743ed21b049f4821c6b840"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Копия для этюда",
+          "path": "ShiftI26/00-stage/Etude/animals/F04_v01.glb",
+          "bytes": 1138992,
+          "sha256": "c4b3d8170cbc1285237ebb13fac3d88ccfd6ef288ee156342eb6f5b2e9ac748b",
+          "model": {
+            "triangles": 14818,
+            "vertices": 14033,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 66,
+                "unique": true,
+                "layout": "7a9dc0f88fecd38151ea123d0fee321b74bb53d686dcc98c5ac58203054f8b71",
+                "bind": "a4b45407d7141ec72ebeaaeffa0fdfa36406d6a84e56730c57460b4b81bff9ee",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F04_Launch": {
+                "seconds": 0.8,
+                "tracks": 198,
+                "keys": 879,
+                "digest": "7e8af9505dfdaf04b6bbc4be55f7f3a45f825ba31d05436e9ea64d5135e3a395"
+              },
+              "F04_Open": {
+                "seconds": 1.2,
+                "tracks": 198,
+                "keys": 3686,
+                "digest": "1035dcaad762ef802d74381baae31285e1e7b0826c33a794f761a7e8d84cf710"
+              },
+              "F04_Perch": {
+                "seconds": 1.6,
+                "tracks": 198,
+                "keys": 819,
+                "digest": "6ed897177c2ad32b3349a0194d8a4bc1a77e9888b27aba5743ed6f33ae31e93d"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опоры",
+          "path": "ShiftI26/00-stage/Etude/animals/F04_v01.json",
+          "bytes": 2015,
+          "sha256": "c2fb335239bdee51448f679892cb230c7c45107cc912bb069bf08a49c609ed3e"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "ShiftI26/10-art/ready/F04/виды/v01/01_front.png",
+          "bytes": 2416646,
+          "sha256": "ab7a3fb850611407d6704c00c2c577b6f7c0e39e68c4510ea5c2c111047fa636"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "ShiftI26/10-art/ready/F04/виды/v01/02_nose_left.png",
+          "bytes": 2187311,
+          "sha256": "d65fcb0ecda78555535a2d9b897afd25907102ee7c2db0e102d0f2a461fa7c3b"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "ShiftI26/10-art/ready/F04/виды/v01/03_back.png",
+          "bytes": 2171141,
+          "sha256": "8b65701221aac6f485f02bb7822062873b44cbd8beb45baa942890c9b3349512"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "ShiftI26/10-art/ready/F04/виды/v01/04_nose_right.png",
+          "bytes": 2274294,
+          "sha256": "ae96922b7e28fea0dc9035548e72c0f7fe56b838b5678f3de8a77e70136f7eba"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view2",
+      "fingerprint": "e476d13c8af31263e688c235ac2c27cc15c762ee3735143814a5c814344e140d"
+    }
+  ]
+}

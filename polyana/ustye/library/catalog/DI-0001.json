@@ -1,0 +1,1373 @@
+{
+  "schema": 1,
+  "id": "DI-0001",
+  "title": "Гончая",
+  "family": "Борзые",
+  "kind": "creature",
+  "aliases": [
+    "M2-1",
+    "Hound01"
+  ],
+  "tags": [
+    "хищник",
+    "волк",
+    "четвероногие",
+    "собака",
+    "бег",
+    "укус",
+    "погоня"
+  ],
+  "links": [
+    {
+      "to": "DI-0002",
+      "note": "На Матёрой проверены бег и укус."
+    },
+    {
+      "to": "DI-0003",
+      "note": "Похожая форма. Перенос ещё не проверен."
+    },
+    {
+      "to": "DI-0025",
+      "note": "Другая архивная фигура для масштаба."
+    }
+  ],
+  "current": "v08",
+  "versions": [
+    {
+      "rev": "v07",
+      "state": "archive",
+      "rights": "review",
+      "note": "Предыдущая привязка. На сгибе край лопасти мог уйти в плечо. Без встроенных карт.",
+      "origin": "Hound01 · привязка v07",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Сетка M до правки плеча",
+          "path": "Hound01/20-motion/v07/M/Hound.glb",
+          "bytes": 3579840,
+          "sha256": "df697120e73be35d701db53120f7c559b2ff999837fdd640396b2f4c4a9f3158",
+          "model": {
+            "triangles": 26792,
+            "vertices": 16931,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Траектории v07",
+          "path": "Hound01/20-motion/v07/M/motion.json",
+          "bytes": 408326,
+          "sha256": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр H той же ревизии",
+          "path": "Hound01/50-trials/quality07/turn.png",
+          "bytes": 1259642,
+          "sha256": "f9e0916dcda40530981cccd31fe61bd84f06388837a053572a10f67e0decd6e8"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hound01/20-motion/source/README.md",
+          "bytes": 10396,
+          "sha256": "98e1b3bfbec8e4a529c495e293ea0ffc19adff82a8735865091feb1509943c8c"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "e73015e2690515438689d05ec08000112e984cd1c7b8a571f5176dba07e04892"
+    },
+    {
+      "rev": "v08",
+      "state": "tested",
+      "rights": "review",
+      "note": "2,25 м с хвостом, 1,04 м в холке. Сетка M для игры, H для крупного плана, L для дали. В Godot импорт 60 Гц без оптимизации ключей. Путь добавляется один раз из motion.json. Сигналы Mesh2Motion Fox, постановка и коррекция опор под Гончую.",
+      "origin": "Hound01 · форма и карты v05, привязка v08",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Модель M со встроенными картами 2K",
+          "path": "Hound01/30-surface/v05/Hound-M-2k-v08.glb",
+          "bytes": 15058940,
+          "sha256": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+          "model": {
+            "triangles": 26792,
+            "vertices": 16931,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Скульптура с картами 4K",
+          "path": "Hound01/30-surface/v05/Proof-Master.blend",
+          "bytes": 109547086,
+          "sha256": "3b31af1933471d76de815d9c5fda83116a8061aaac67838b454ebe75c2c342cd"
+        },
+        {
+          "slot": "sculpt",
+          "role": "master",
+          "label": "Слои скульптуры",
+          "path": "Hound01/10-master/v05/sculpt3b/Master.blend",
+          "bytes": 73828911,
+          "sha256": "442b5ed8a0ab6361a868bd3c31a8c5c3fd985e1eeff74b16c5ab61dce9a40310"
+        },
+        {
+          "slot": "controls",
+          "role": "rig",
+          "label": "Скелет с управлением лапами",
+          "path": "Hound01/20-motion/v08/Hound-Controls.blend",
+          "bytes": 43918381,
+          "sha256": "d4ff53a3ef33ba035df4933a1ec15210b5d897775ef6dea343e2b7ab950fa9e4"
+        },
+        {
+          "slot": "posed",
+          "role": "source",
+          "label": "Анимации H и карты 4K",
+          "path": "Hound01/30-surface/v05/Proof-Hound-v08.blend",
+          "bytes": 42781022,
+          "sha256": "b2d35cdda005aba753950dab2cc036908c0f32e19860dcfcef82c1995afc743c"
+        },
+        {
+          "slot": "cage",
+          "role": "source",
+          "label": "Основа геометрии",
+          "path": "Hound01/10-master/v05/Hound.blend",
+          "bytes": 515302,
+          "sha256": "dbbeb674acdfc83fbd820bf499bce96c35fc57d59f76f3be1efcd8970cd2454c"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, опоры и события",
+          "path": "Hound01/20-motion/v08/H/motion.json",
+          "bytes": 408326,
+          "sha256": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+        },
+        {
+          "slot": "rest",
+          "role": "anchors",
+          "label": "Суставы в покое",
+          "path": "Hound01/20-motion/source/rest.json",
+          "bytes": 804,
+          "sha256": "5bcb497cb0d0a565df32f48f4425c1755f301ad05c747ed07b403251ec3be875"
+        },
+        {
+          "slot": "profile",
+          "role": "profile",
+          "label": "Профиль мастерской",
+          "path": "Hound01/00-contract/workshop.json",
+          "bytes": 845,
+          "sha256": "2dc552e65e2deb47d89ddd04aa8341da5c043ec75434743115a118ef37b32f8c"
+        },
+        {
+          "slot": "paws",
+          "role": "anchors",
+          "label": "Локальные точки лап",
+          "path": "Hound01/00-contract/paws.json",
+          "bytes": 659,
+          "sha256": "92945796e43801cb4294d1b5b8d7b400cd13738f1555531a94118c6e2fac0cb4"
+        },
+        {
+          "slot": "kit",
+          "role": "package",
+          "label": "Пример для Godot 4.8",
+          "path": "Hound01/M2-1-Godot48.zip",
+          "bytes": 24581929,
+          "sha256": "840177997109a0cd65faac0fa22c157e9f770a2c7a92571f1a73d73793e704c4"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/M2/семейство/v01/01.png",
+          "bytes": 1576241,
+          "sha256": "a274a3df1d5ff2fa3f226f5c7b6b7552ed4bf445fe7bdd5ad6521b5fff5d121b"
+        },
+        {
+          "slot": "turns",
+          "role": "reference",
+          "label": "Вспомогательные виды",
+          "path": "Hound01/00-contract/construction-v01.png",
+          "bytes": 1662775,
+          "sha256": "f8cdeaea78dade7c1c21d3a305fac5bfbc4be4d8c93955a1c06c9cad4e323b81"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Бросок · H в Godot",
+          "path": "Hound01/50-trials/quality08/dive.png",
+          "bytes": 1274568,
+          "sha256": "14967912c91ab3cefb7a5d8c9e1b2f0a5d47f4ef0439f2dc067b7905fad3bc3d"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "Hound01/60-gallery/films/portrait.mp4",
+          "bytes": 127113518,
+          "sha256": "7bb6e742ee0344cd2509696961d7b01a876e09b3b06332d85c3cc0dc461cc4d2"
+        },
+        {
+          "slot": "combat",
+          "role": "movie",
+          "label": "Три исхода и стая",
+          "path": "Hound01/60-gallery/films/decisions.mp4",
+          "bytes": 104715758,
+          "sha256": "31636f9ff598b0a762cfa0ace36190d390264efcb806873b3420615b96d823dd"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Hound01/90-review/RESULT.md",
+          "bytes": 18629,
+          "sha256": "8ae44538d5bb6e5be75511ce51b6ca1678a969f4ec4d0880d48a02b5f2b58f53"
+        },
+        {
+          "slot": "terms",
+          "role": "report",
+          "label": "Происхождение",
+          "path": "Hound01/90-review/RIGHTS.md",
+          "bytes": 5017,
+          "sha256": "ffc37cd64f058a7ac3f01b85262f44e401759b918bfbb6d36a68cad6f639adec"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Копия для независимой приёмки",
+          "path": "Hound01/00-contract/Hound-M-2k-v08.glb",
+          "bytes": 15058940,
+          "sha256": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+          "model": {
+            "triangles": 26792,
+            "vertices": 16931,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "lod-H",
+          "role": "model",
+          "label": "Сетка H без карт",
+          "path": "Hound01/20-motion/v08/H/Hound.glb",
+          "bytes": 4526420,
+          "sha256": "93dcf26679f032e6faf8a2f950c75cff5f2c7c83d66e32581caeb0b0b9099540",
+          "model": {
+            "triangles": 48668,
+            "vertices": 28921,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "lod-M",
+          "role": "model",
+          "label": "Сетка M без карт",
+          "path": "Hound01/20-motion/v08/M/Hound.glb",
+          "bytes": 3579840,
+          "sha256": "be601b3d9d2f64f0e88f6830ad7afbd3537986faaf24fc52b0d5801af8d0233b",
+          "model": {
+            "triangles": 26792,
+            "vertices": 16931,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "lod-L",
+          "role": "model",
+          "label": "Сетка L без карт",
+          "path": "Hound01/20-motion/v08/L/Hound.glb",
+          "bytes": 2990636,
+          "sha256": "3cd84cc558e2346364b61f410f467aa7579a04c73cd622ed0819c16ab42fc793",
+          "model": {
+            "triangles": 13698,
+            "vertices": 9426,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "e619a9eb233d900ee12ddae07a3683dc60ce4016fdf0cc29bf1dd7ef9984a32a",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 1.8,
+                "tracks": 96,
+                "keys": 10464,
+                "digest": "a262da8565fbbc76becfe209dbc228b01d8bf2eaebd6f75f31b827a77ebc5412"
+              },
+              "bite": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "5c19c511a40d25145b782dbb6f1581fed28e41519aed72475949042c8aed0395"
+              },
+              "fall": {
+                "seconds": 0.9,
+                "tracks": 96,
+                "keys": 5280,
+                "digest": "a9025ecd7001e9af5a3d28f1008169828bbcc6b911a0342a3a6253a49415dd6f"
+              },
+              "hit": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "d81535ef38717cf4beb86b8bb2f0671ee961774573deb6a5358bebcbc072cc7d"
+              },
+              "interrupt": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "4bb30dcb48069c214e8bd57b0f52a3f6909dd936a964342b75fdd1d719ed51e3"
+              },
+              "left180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "d6d38b62c51cbd8d502aa4c9395d9252d57fec5ff4d5c34ca6a25befd4775075"
+              },
+              "left90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "4d6c0783188afb25f0194a5118f3500154830813e51b85bdccf967e7acde073c"
+              },
+              "miss": {
+                "seconds": 1.233333,
+                "tracks": 96,
+                "keys": 7200,
+                "digest": "897135bc834314ca1ba30202f1a2a6b0a55939fc422d8e3f77ade475b9a2484a"
+              },
+              "prepare": {
+                "seconds": 0.5,
+                "tracks": 96,
+                "keys": 2976,
+                "digest": "338380412ed497fb292b5872c88be4759127ad6f50fdae76304d18f17409aeb6"
+              },
+              "right180": {
+                "seconds": 2.0,
+                "tracks": 96,
+                "keys": 11616,
+                "digest": "eaf324325794261e4fac71742cb0e5d63e0987d43769613bf8a52f7f13524a42"
+              },
+              "right90": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "0fee119afb93e6da6ceb6c9f8e6d955f23fb1af0e45a3ae496e5d733a3935082"
+              },
+              "run": {
+                "seconds": 0.566667,
+                "tracks": 96,
+                "keys": 3360,
+                "digest": "e6499acc141cd0731ea2f98328d9154686418b98447eb76808095145baafd3df"
+              },
+              "runTrot": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "25082d7d36a346c4a6ac88d623f6d6d35e57e0ba8547d57360c56237d3f8e99f"
+              },
+              "start": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "0a37f32129cba30a788daa17745218f7079f2c5673867c16481e91f8181d8de4"
+              },
+              "stop": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "dbee1c511031a87bc1644fe2cc1fe1de1b141659d26f91987446458870d78c14"
+              },
+              "strike": {
+                "seconds": 1.016667,
+                "tracks": 96,
+                "keys": 5952,
+                "digest": "ecaaad3b0f4775cb778bc4c0e3f49aa1a5ea9400fe53302a22b8fbb781e2e62a"
+              },
+              "trot": {
+                "seconds": 0.666667,
+                "tracks": 96,
+                "keys": 3936,
+                "digest": "2bd65fccce2f3225e7311adde6237e821f3c6a80043826b3150b1877823ebf4f"
+              },
+              "trotIn": {
+                "seconds": 0.516667,
+                "tracks": 96,
+                "keys": 3072,
+                "digest": "b4f487f709da4bf81231c99871aa78758988fb46bb7dcdb30f1aad2e1ca00a04"
+              },
+              "trotOut": {
+                "seconds": 0.533333,
+                "tracks": 96,
+                "keys": 3168,
+                "digest": "5ec8c841a30cd9e0b435d8ef1ce66647359175cec964c9ac73285ca6fa041a04"
+              },
+              "trotRun": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "0d88c59459c59e26e0f1fae2cd383c7274748f4b25661504c6af1a6cdb142700"
+              },
+              "trotWalk": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "2790b021675b109ab8b91bdf2514ad76d8b9b719c59dce3206be22cdcb9c31cf"
+              },
+              "walk": {
+                "seconds": 1.0,
+                "tracks": 96,
+                "keys": 5856,
+                "digest": "d0773a67f18d48f6f165ca185ae1bbaa51ecb3b7ea6a8d5946c7ff4120f59830"
+              },
+              "walkIn": {
+                "seconds": 0.6,
+                "tracks": 96,
+                "keys": 3552,
+                "digest": "6cb92f90d7441d9022ebf267c858c90cbd8b0a82f8ba5ea12afa5dda1eb3f8bb"
+              },
+              "walkOut": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "bbbbe2c9a2a7abf45f4b53c5f331087d711b33bd8d8db5eb667e04554751c331"
+              },
+              "walkTrot": {
+                "seconds": 0.8,
+                "tracks": 96,
+                "keys": 4704,
+                "digest": "7d0f730630305e8ca48fb305fd7cda9f0c190698ab013833ce5002ec5294d11e"
+              }
+            }
+          }
+        },
+        {
+          "slot": "albedo-1k",
+          "role": "map",
+          "label": "Цвет · 1K",
+          "path": "Hound01/30-surface/v05/maps/1k/albedo.png",
+          "bytes": 1262406,
+          "sha256": "7da66cefe74669c698abe56d1285a3402785d44ee156dbfbb422823b53788b4a"
+        },
+        {
+          "slot": "normal-1k",
+          "role": "map",
+          "label": "Нормали · 1K",
+          "path": "Hound01/30-surface/v05/maps/1k/normal.png",
+          "bytes": 1221643,
+          "sha256": "c1c55b85730df07aaa90467a4bcc1284c2292e27ac905b891c4af55538006431"
+        },
+        {
+          "slot": "orm-1k",
+          "role": "map",
+          "label": "ORM · 1K",
+          "path": "Hound01/30-surface/v05/maps/1k/orm.png",
+          "bytes": 943070,
+          "sha256": "09330d88b6968532a913c8fc3472cc8b7e79bef995bbefdbbb0d436ffc92db72"
+        },
+        {
+          "slot": "albedo-2k",
+          "role": "map",
+          "label": "Цвет · 2K",
+          "path": "Hound01/30-surface/v05/maps/2k/albedo.png",
+          "bytes": 4174358,
+          "sha256": "76c827f4e31902eeb6aa0f1807d23c76be24e0098bce5fae3cf01f3afd441e85"
+        },
+        {
+          "slot": "normal-2k",
+          "role": "map",
+          "label": "Нормали · 2K",
+          "path": "Hound01/30-surface/v05/maps/2k/normal.png",
+          "bytes": 4226791,
+          "sha256": "1a91847ccbc7d42b820d840f83bdcb1ba8c808f28d7613a02c59aa88e0b2cc5c"
+        },
+        {
+          "slot": "orm-2k",
+          "role": "map",
+          "label": "ORM · 2K",
+          "path": "Hound01/30-surface/v05/maps/2k/orm.png",
+          "bytes": 3077372,
+          "sha256": "27f6282cfa5c31b07488f6dc65238da15d431ab2e3192c85b15853fad680e52f"
+        },
+        {
+          "slot": "albedo-4k",
+          "role": "map",
+          "label": "Цвет · 4K",
+          "path": "Hound01/30-surface/v05/maps/4k/albedo.png",
+          "bytes": 13309728,
+          "sha256": "1d86971347400f560bac80b661b75935d3844dbde88dd7e4cda8e863ceb2aecf"
+        },
+        {
+          "slot": "normal-4k",
+          "role": "map",
+          "label": "Нормали · 4K",
+          "path": "Hound01/30-surface/v05/maps/4k/normal.png",
+          "bytes": 14848485,
+          "sha256": "ed86e4f76c51f2cf8fbf956e6279eb75629f9075376fa1986c076a128f0a3fd8"
+        },
+        {
+          "slot": "orm-4k",
+          "role": "map",
+          "label": "ORM · 4K",
+          "path": "Hound01/30-surface/v05/maps/4k/orm.png",
+          "bytes": 8898379,
+          "sha256": "a927249edc1828ab3505bdf3247a9240f25fe13070d87a4c299006fcc5b9a708"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "e4124da2ef297a21472471dba4f524b90f6351be3885d1f4b792101e765db932"
+    }
+  ]
+}

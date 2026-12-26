@@ -1,0 +1,546 @@
+{
+  "schema": 1,
+  "id": "DI-0052",
+  "title": "Стёганая куртка",
+  "family": "Походный комплект",
+  "kind": "gear",
+  "aliases": [
+    "jacket",
+    "jacket_hd",
+    "jacket_hd_tex",
+    "jacket_full",
+    "jacket_full_baked",
+    "jacket_direct"
+  ],
+  "tags": [
+    "страж",
+    "снаряжение",
+    "ткань",
+    "одежда"
+  ],
+  "links": [],
+  "current": "jacket_direct",
+  "versions": [
+    {
+      "rev": "jacket_hd",
+      "state": "study",
+      "rights": "external",
+      "note": "Отдельная вещь. Перекраска и посадка требуют проверки на целевой фигуре. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · jacket_hd",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/jacket_hd.glb",
+          "bytes": 124049300,
+          "sha256": "827d66154a15fe81c8600947f9305522e0f953cf746f6506340c4bfaba2fa28a",
+          "model": {
+            "triangles": 4995972,
+            "vertices": 2670696,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/jacket_hd.glb",
+          "bytes": 22473292,
+          "sha256": "3142f0c5f98adaabdc9f50d3ff499b9e87f52bd21f265ae17c9d3dc52c711300",
+          "model": {
+            "triangles": 4995972,
+            "vertices": 2497974,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/jacket_hd_front.png",
+          "bytes": 397498,
+          "sha256": "19ce970a35f4202d4e583770ccd48f7c0fc32ab22d1bf82529eb28663e94a4a1"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/jacket/01_front.png",
+          "bytes": 2062639,
+          "sha256": "feab28878bacad6d88821fcc3e943d9a67ae22860e53a4e4b8fa09b55dc4645b"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/jacket/02_nose_left.png",
+          "bytes": 1533993,
+          "sha256": "1b562c4ef15025a1b6db1973f38a3d21a64ad803a2d02480729272e830272f27"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/jacket/03_back.png",
+          "bytes": 1945305,
+          "sha256": "fcf3346c7c40c897ca6fa611544a8157a78b0217f83df8b39300084f60a915d0"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/jacket/04_nose_right.png",
+          "bytes": 1517192,
+          "sha256": "388557ae9a1429abbebc04b91a46c6e026d5b93760c62f1313870f7c6249a99b"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "bccbeb5cc7899ad415b68b4281b33921803d3a76fb8a5f071a00eedaeda45193"
+    },
+    {
+      "rev": "jacket_hd_tex",
+      "state": "study",
+      "rights": "external",
+      "note": "Отдельная вещь. Перекраска и посадка требуют проверки на целевой фигуре. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · jacket_hd_tex",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/jacket_hd_tex.glb",
+          "bytes": 177074396,
+          "sha256": "cb0b4061ce37afabb2e4cfc8ad7d481a677156addf380489c6a7f0e388c875c9",
+          "model": {
+            "triangles": 4995972,
+            "vertices": 3104945,
+            "meshes": 1,
+            "images": 1,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/jacket_hd_tex.glb",
+          "bytes": 53352380,
+          "sha256": "b227486c609a5d7fafcde9c6eee5c8dfe4ec33f3235832ca026d60e211b20bc3",
+          "model": {
+            "triangles": 4995972,
+            "vertices": 3023603,
+            "meshes": 1,
+            "images": 1,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/jacket_hd_tex_front.png",
+          "bytes": 1021489,
+          "sha256": "9cb4fc7dd10a2baa7cfdc1f48da2f52ed1a2628fa34557494dcee4cea3524c2f"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/jacket/01_front.png",
+          "bytes": 2062639,
+          "sha256": "feab28878bacad6d88821fcc3e943d9a67ae22860e53a4e4b8fa09b55dc4645b"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/jacket/02_nose_left.png",
+          "bytes": 1533993,
+          "sha256": "1b562c4ef15025a1b6db1973f38a3d21a64ad803a2d02480729272e830272f27"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/jacket/03_back.png",
+          "bytes": 1945305,
+          "sha256": "fcf3346c7c40c897ca6fa611544a8157a78b0217f83df8b39300084f60a915d0"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/jacket/04_nose_right.png",
+          "bytes": 1517192,
+          "sha256": "388557ae9a1429abbebc04b91a46c6e026d5b93760c62f1313870f7c6249a99b"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "7272d7e158e2400ede68eb6da7491087188dc3523c93b4419db4e9fc581aa6d2"
+    },
+    {
+      "rev": "jacket_full",
+      "state": "study",
+      "rights": "external",
+      "note": "Отдельная вещь. Перекраска и посадка требуют проверки на целевой фигуре. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · jacket_full",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/jacket_full.glb",
+          "bytes": 159145852,
+          "sha256": "2a566ca0dacda77359409963a15acfdf61ef5dddda005928f4267623945caf99",
+          "model": {
+            "triangles": 4883412,
+            "vertices": 2657082,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/jacket_full.glb",
+          "bytes": 45847316,
+          "sha256": "52dc41bfe47f32f1865e75c260480c17bb08aee9e01b673f84b443e2525419da",
+          "model": {
+            "triangles": 4883412,
+            "vertices": 2485498,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/jacket_full_front.png",
+          "bytes": 970841,
+          "sha256": "053a952761a7cbdc32cce61d9aaab8c6382a599848b3d0ec530aabada69c1e43"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/jacket/01_front.png",
+          "bytes": 2062639,
+          "sha256": "feab28878bacad6d88821fcc3e943d9a67ae22860e53a4e4b8fa09b55dc4645b"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/jacket/02_nose_left.png",
+          "bytes": 1533993,
+          "sha256": "1b562c4ef15025a1b6db1973f38a3d21a64ad803a2d02480729272e830272f27"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/jacket/03_back.png",
+          "bytes": 1945305,
+          "sha256": "fcf3346c7c40c897ca6fa611544a8157a78b0217f83df8b39300084f60a915d0"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/jacket/04_nose_right.png",
+          "bytes": 1517192,
+          "sha256": "388557ae9a1429abbebc04b91a46c6e026d5b93760c62f1313870f7c6249a99b"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "40937cd246424caa715a89c0945a619be9791711ca8cc93c750721d8c1681c64"
+    },
+    {
+      "rev": "jacket_full_baked",
+      "state": "study",
+      "rights": "external",
+      "note": "Отдельная вещь. Перекраска и посадка требуют проверки на целевой фигуре. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · jacket_full_baked",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/jacket_full_baked.glb",
+          "bytes": 11146536,
+          "sha256": "8e1e27c042148d99d3120eb1ad5f9799a13c8d3cbf3339647ac53b617ca30464",
+          "model": {
+            "triangles": 17414,
+            "vertices": 10353,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/jacket_full_baked.glb",
+          "bytes": 10829504,
+          "sha256": "5ab498d101549229df8d47759e1acc629c28b92be7d0a902060add2326cb3647",
+          "model": {
+            "triangles": 17414,
+            "vertices": 10340,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "FBX",
+          "path": "Tripo02/Models/jacket_full_baked.fbx",
+          "bytes": 5722876,
+          "sha256": "5f96d4762d7a03f5bae2261de5846ad0da2f0789b44bca17c270f98e6444955f"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/jacket_full_baked_front.png",
+          "bytes": 947384,
+          "sha256": "c02c708964c1999d2e55866de97adf7f6cc8ae030b22c4f5dfad0ee9e2346159"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/jacket/01_front.png",
+          "bytes": 2062639,
+          "sha256": "feab28878bacad6d88821fcc3e943d9a67ae22860e53a4e4b8fa09b55dc4645b"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/jacket/02_nose_left.png",
+          "bytes": 1533993,
+          "sha256": "1b562c4ef15025a1b6db1973f38a3d21a64ad803a2d02480729272e830272f27"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/jacket/03_back.png",
+          "bytes": 1945305,
+          "sha256": "fcf3346c7c40c897ca6fa611544a8157a78b0217f83df8b39300084f60a915d0"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/jacket/04_nose_right.png",
+          "bytes": 1517192,
+          "sha256": "388557ae9a1429abbebc04b91a46c6e026d5b93760c62f1313870f7c6249a99b"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "43e45b4553b84ce7f868b2940152de3f1dc683353ed00f85441a47c3708eb0b4"
+    },
+    {
+      "rev": "jacket_direct",
+      "state": "study",
+      "rights": "external",
+      "note": "Отдельная вещь. Перекраска и посадка требуют проверки на целевой фигуре. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · jacket_direct",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/jacket_direct.glb",
+          "bytes": 15335116,
+          "sha256": "828b378dae0f0a48f47fd9cb354e3783d7db024593994f28b0b7551fa403709a",
+          "model": {
+            "triangles": 50215,
+            "vertices": 45826,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/jacket_direct.glb",
+          "bytes": 14057940,
+          "sha256": "2b9dbc41f39d6395ec80b8d4cdde4409287431091b1c75c28d200abae68e9f8a",
+          "model": {
+            "triangles": 50215,
+            "vertices": 45616,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "FBX",
+          "path": "Tripo02/Models/jacket_direct.fbx",
+          "bytes": 5545996,
+          "sha256": "9eb22ea83fbb006baf7eb09b344d5a76f47dcffc55fe79becadc05e386ad78ad"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/jacket_direct_front.png",
+          "bytes": 915310,
+          "sha256": "3a99441344ee057ebb7f517dc9f8ffdaeab4c09ab7c7b1b26bf7700cd1a1264f"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/jacket/01_front.png",
+          "bytes": 2062639,
+          "sha256": "feab28878bacad6d88821fcc3e943d9a67ae22860e53a4e4b8fa09b55dc4645b"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/jacket/02_nose_left.png",
+          "bytes": 1533993,
+          "sha256": "1b562c4ef15025a1b6db1973f38a3d21a64ad803a2d02480729272e830272f27"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/jacket/03_back.png",
+          "bytes": 1945305,
+          "sha256": "fcf3346c7c40c897ca6fa611544a8157a78b0217f83df8b39300084f60a915d0"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/jacket/04_nose_right.png",
+          "bytes": 1517192,
+          "sha256": "388557ae9a1429abbebc04b91a46c6e026d5b93760c62f1313870f7c6249a99b"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "0e250f653c1292d6a403a1fb8e99c5dbf8fc02217a6d55cd6caaf67df7db5d37"
+    }
+  ]
+}

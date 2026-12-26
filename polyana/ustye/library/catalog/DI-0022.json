@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "id": "DI-0022",
+  "title": "Плотовик",
+  "family": "Береговая фауна",
+  "kind": "creature",
+  "aliases": [
+    "F05"
+  ],
+  "tags": [
+    "шаг",
+    "движение"
+  ],
+  "links": [],
+  "current": "F05_v01",
+  "versions": [
+    {
+      "rev": "F05_v01",
+      "state": "tested",
+      "rights": "review",
+      "note": "Поворот, ожидание и шлепок. Проверено положение выводка на спине.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/20-motion/ready/F05/движение/v01/F05.glb",
+          "bytes": 1618184,
+          "sha256": "e23152d8ccfe70ad22c00d17ea24e3db672db17f9cf3b58640653033033a420f",
+          "model": {
+            "triangles": 21972,
+            "vertices": 23446,
+            "meshes": 6,
+            "images": 0,
+            "materials": 6,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 19,
+                "unique": true,
+                "layout": "d6b4caa95a7512f5c00121bd9f8eac6f1fc979048b6310c289468d169f821349",
+                "bind": "dcd78ac2a3b3b6e4081dbd0848d2aa2150b6c6747e5241ff0d7349b32369c7d4",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F05_Slap": {
+                "seconds": 1.6,
+                "tracks": 57,
+                "keys": 913,
+                "digest": "c4d2dae64131fe9e842a9b7cffbc960afe8eefcb010b660ca1e5137eea2d1c9e"
+              },
+              "F05_Turn": {
+                "seconds": 2.4,
+                "tracks": 57,
+                "keys": 1392,
+                "digest": "2b21fdb4eba1cfb606b5e98452c64582a175b34e2540a11ccee0ae5259de962a"
+              },
+              "F05_Wait": {
+                "seconds": 1.6,
+                "tracks": 57,
+                "keys": 913,
+                "digest": "51411397fb84fb0618e4cf9b05bb4a3d558aba43bb0cd70c7bf4ad14bf37ddb7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/F05/движение/v01/F05.blend",
+          "bytes": 864681,
+          "sha256": "e3f9064050d1edfce93af7fb15c80ca53533a0f9675af6b61137b84b6400ccfd"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Копия для этюда",
+          "path": "ShiftI26/00-stage/Etude/animals/F05_v01.glb",
+          "bytes": 1618184,
+          "sha256": "e23152d8ccfe70ad22c00d17ea24e3db672db17f9cf3b58640653033033a420f",
+          "model": {
+            "triangles": 21972,
+            "vertices": 23446,
+            "meshes": 6,
+            "images": 0,
+            "materials": 6,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 19,
+                "unique": true,
+                "layout": "d6b4caa95a7512f5c00121bd9f8eac6f1fc979048b6310c289468d169f821349",
+                "bind": "dcd78ac2a3b3b6e4081dbd0848d2aa2150b6c6747e5241ff0d7349b32369c7d4",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F05_Slap": {
+                "seconds": 1.6,
+                "tracks": 57,
+                "keys": 913,
+                "digest": "c4d2dae64131fe9e842a9b7cffbc960afe8eefcb010b660ca1e5137eea2d1c9e"
+              },
+              "F05_Turn": {
+                "seconds": 2.4,
+                "tracks": 57,
+                "keys": 1392,
+                "digest": "2b21fdb4eba1cfb606b5e98452c64582a175b34e2540a11ccee0ae5259de962a"
+              },
+              "F05_Wait": {
+                "seconds": 1.6,
+                "tracks": 57,
+                "keys": 913,
+                "digest": "51411397fb84fb0618e4cf9b05bb4a3d558aba43bb0cd70c7bf4ad14bf37ddb7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опоры",
+          "path": "ShiftI26/00-stage/Etude/animals/F05_v01.json",
+          "bytes": 1803,
+          "sha256": "66cf435762f7ea21b565f2bd09fdd02684df90e24b2feff70b2e7fa555e82a72"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "ShiftI26/10-art/ready/F05/виды/v01/01_front.png",
+          "bytes": 495112,
+          "sha256": "19d36a93322922544e9b0226c810f947cc0563cbdb8eb4efd34e02df2eda237f"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "ShiftI26/10-art/ready/F05/виды/v01/02_nose_left.png",
+          "bytes": 971357,
+          "sha256": "8ac3575e2c807ce7da4a7e9e3e8215a5258a4e53f7de43b9929cf7f7ff7d159f"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "ShiftI26/10-art/ready/F05/виды/v01/03_back.png",
+          "bytes": 486255,
+          "sha256": "54db0807af938b10a01a176df479cd17165f556f739fb587883c06bd7ce68b88"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "ShiftI26/10-art/ready/F05/виды/v01/04_nose_right.png",
+          "bytes": 958427,
+          "sha256": "1e0e730acf69459dc9f32eab26aa32615d5d78cfa57f62b1c2cd36a13e300873"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/combat/F05.mp4",
+          "bytes": 1635783,
+          "sha256": "6542a4425b580f9b32566c1ea1068cf7baf70ffdfe75bf07f2e0a0c67b17674c"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view2",
+      "fingerprint": "29775caaf3f8848512af08872b42f1402a6780e9fcc4a23cdd603fb889c9013c"
+    }
+  ]
+}

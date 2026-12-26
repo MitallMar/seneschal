@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "DI-0024",
+  "title": "Тягун",
+  "family": "Тягуны",
+  "kind": "creature",
+  "aliases": [
+    "Dragger08"
+  ],
+  "tags": [
+    "морфинг",
+    "форма",
+    "VIII"
+  ],
+  "links": [],
+  "current": "shape01",
+  "versions": [
+    {
+      "rev": "shape01",
+      "state": "study",
+      "rights": "review",
+      "note": "Морфинг VII и XIV от формы VIII. Масштаб пробный, нет скелета и походки.",
+      "origin": "Dragger08 · VIII ярус",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Dragger08/Dragger08.glb",
+          "bytes": 4422172,
+          "sha256": "67d52576e5b7dfd6175fb266ff2ecd43afbdfd01b74e226879d9e698be730f21",
+          "model": {
+            "triangles": 23986,
+            "vertices": 47528,
+            "meshes": 1,
+            "images": 0,
+            "materials": 6,
+            "morphs": 2,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Dragger08/Dragger08.blend",
+          "bytes": 1928894,
+          "sha256": "7b39a390446b470367a2e66039767d29a9b607d216eef7c21808b6fd462ca55a"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Dragger08/Portrait.png",
+          "bytes": 2708276,
+          "sha256": "98608b41685108260c12af243fabdfdff6aab9708758a37659fdc2c5f322dbe6"
+        },
+        {
+          "slot": "morph",
+          "role": "image",
+          "label": "Ключи формы",
+          "path": "Dragger08/Morph.png",
+          "bytes": 1933214,
+          "sha256": "c9921cabdeb7eae1516ec6106fda876673521b631894388bc6a1f1646374a399"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Dragger08/Начать.md",
+          "bytes": 1509,
+          "sha256": "5c26580764ef08404689210278f55af861f3b815e20fd9a70c2215bf0d397bf3"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "66bde2a40b9c9a3e8043710f65bffe0d07746b6e800ccaf5e68ed1e32759ff6a"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "DI-0060",
+  "title": "Стык скалы с полом",
+  "family": "Камень и проходы",
+  "kind": "land",
+  "aliases": [
+    "G01"
+  ],
+  "tags": [
+    "скала",
+    "проход",
+    "камень"
+  ],
+  "links": [
+    {
+      "to": "DI-0080",
+      "note": "Карта камня для стенда."
+    }
+  ],
+  "current": "stone01",
+  "versions": [
+    {
+      "rev": "stone01",
+      "state": "study",
+      "rights": "review",
+      "note": "Геометрия из этюда. В стенде камень окрашивается дополнительно.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/assets/stone01/G01.glb",
+          "bytes": 1189320,
+          "sha256": "827df96d13d7506aa2b8b1600e3179804330e1f54d0060bec57d279cba5cba07",
+          "model": {
+            "triangles": 8112,
+            "vertices": 23388,
+            "meshes": 2,
+            "images": 0,
+            "materials": 12,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/geology/G01.glb",
+          "bytes": 1189320,
+          "sha256": "827df96d13d7506aa2b8b1600e3179804330e1f54d0060bec57d279cba5cba07",
+          "model": {
+            "triangles": 8112,
+            "vertices": 23388,
+            "meshes": 2,
+            "images": 0,
+            "materials": 12,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена камня",
+          "path": "ShiftI26/00-stage/assets/stone01/Strata.blend",
+          "bytes": 1577166,
+          "sha256": "35338714d960633f4dad84a45202a271c4f1ebd80795b11f360065b3f9024fda"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "7e34ca9a6901cdb505541b48ccb1da2d2364c983edd51a0040751996431b14f4"
+    }
+  ]
+}

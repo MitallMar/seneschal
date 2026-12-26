@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "DI-0082",
+  "title": "Каменистая тропа",
+  "family": "Камень и грунт",
+  "kind": "material",
+  "aliases": [
+    "rocky_trail"
+  ],
+  "tags": [
+    "текстура",
+    "материал",
+    "1K"
+  ],
+  "links": [],
+  "current": "1k",
+  "versions": [
+    {
+      "rev": "1k",
+      "state": "reference",
+      "rights": "cc0",
+      "note": "Условия относятся к исходным картам, отдельно от игры и снимков.",
+      "origin": "Poly Haven · rocky_trail",
+      "files": [
+        {
+          "slot": "diff",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/00-stage/Stand01/materials/rocky_trail_diff_1k.jpg",
+          "bytes": 1076180,
+          "sha256": "7f20d83cd4a67f9c38abf72f39f5a3749a962e90bdc156998be027b1227a5bd6"
+        },
+        {
+          "slot": "nor_gl",
+          "role": "map",
+          "label": "Нормали OpenGL",
+          "path": "ShiftI26/00-stage/Stand01/materials/rocky_trail_nor_gl_1k.jpg",
+          "bytes": 1398291,
+          "sha256": "087b8912c8cf40a528965c4282a5b3e4be011da5790273ffcdb5bd2697bde7dd"
+        },
+        {
+          "slot": "rough",
+          "role": "map",
+          "label": "Шероховатость",
+          "path": "ShiftI26/00-stage/Stand01/materials/rocky_trail_rough_1k.jpg",
+          "bytes": 747035,
+          "sha256": "aa17fcfe3be8fa4d79316d1c7e7a3e32e8522849fb4811e7009aec7762275caa"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение и условия",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "diff",
+      "poster": "diff",
+      "fingerprint": "323073117d2cca6d40077967ee6938390c6bd38dd6ad4d40e1b9b32b2953da38"
+    }
+  ]
+}

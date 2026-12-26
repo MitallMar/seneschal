@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "DI-0075",
+  "title": "Гребень · comb",
+  "family": "Две зарубки",
+  "kind": "land",
+  "aliases": [
+    "ARCH-comb"
+  ],
+  "tags": [
+    "comb"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Архив формы. В этом каталоге учтены также точные копии из прежних сцен.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/rocks/comb.glb",
+          "bytes": 231652,
+          "sha256": "9f9f8c01aec62318905286886e80a36af091f6e0886130f8212438c45e53f836",
+          "model": {
+            "triangles": 6200,
+            "vertices": 6037,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/rocks/comb.glb",
+          "bytes": 231652,
+          "sha256": "9f9f8c01aec62318905286886e80a36af091f6e0886130f8212438c45e53f836",
+          "model": {
+            "triangles": 6200,
+            "vertices": 6037,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/rocks/comb.glb",
+          "bytes": 231652,
+          "sha256": "9f9f8c01aec62318905286886e80a36af091f6e0886130f8212438c45e53f836",
+          "model": {
+            "triangles": 6200,
+            "vertices": 6037,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "a84a88a4bc9567a35d28f2c4c9d782aeeb666c9989f39996a666b7f82172fc2f"
+    }
+  ]
+}

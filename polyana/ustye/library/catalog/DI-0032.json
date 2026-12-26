@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "DI-0032",
+  "title": "Олеш · Action01",
+  "family": "Отряд Action01",
+  "kind": "people",
+  "aliases": [
+    "ARCH-olesh"
+  ],
+  "tags": [
+    "искатель",
+    "боец"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Статическая сборка стенда. Часть поз задаётся кодом сцены.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/olesh.glb",
+          "bytes": 1555924,
+          "sha256": "73c4fca6d4c42a25056f0d4b02d20a9596cf77270d7b31896318f766cf89d297",
+          "model": {
+            "triangles": 55260,
+            "vertices": 37810,
+            "meshes": 17,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "e22aba87cfa1f29eca78d6dfbc934bff1b2f02828e6921d362415a8536ca28c8"
+    }
+  ]
+}

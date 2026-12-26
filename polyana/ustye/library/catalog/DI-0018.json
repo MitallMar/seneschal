@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "DI-0018",
+  "title": "Плевун",
+  "family": "Венечники",
+  "kind": "creature",
+  "aliases": [
+    "M6-2"
+  ],
+  "tags": [
+    "Старая",
+    "жила"
+  ],
+  "links": [
+    {
+      "to": "DI-0017",
+      "note": "Ориентир семейства. Совместимость не проверялась."
+    }
+  ],
+  "current": "drawing01",
+  "versions": [
+    {
+      "rev": "drawing01",
+      "state": "concept",
+      "rights": "review",
+      "note": "Ширина 1,32 м · высота 1,91 м Два боковых мешка вздуваются под наклонной трубой. Проводит едкой струёй вдоль выбранного направления. Стенду передан рисунок. Отдельная модель этой формы не зарегистрирована.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/30-local/ready/M6/семейство/v01/02.png",
+          "bytes": 2229122,
+          "sha256": "f5dfcdce83447de19b5d49bef6f4825e829400252a04366f2b9cd4b2ac9fb77c"
+        }
+      ],
+      "primary": "art",
+      "poster": "art",
+      "fingerprint": "6fd5da4e6b873e3c3cbd3bd4793042e1b26a9db431b862a6eb2716770389f7e0"
+    }
+  ]
+}

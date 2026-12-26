@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "id": "DI-0051",
+  "title": "Страж в стёганке",
+  "family": "Походный комплект",
+  "kind": "people",
+  "aliases": [
+    "coat",
+    "coat_hd",
+    "coat_hd_tex"
+  ],
+  "tags": [
+    "страж",
+    "снаряжение",
+    "ткань",
+    "одежда"
+  ],
+  "links": [],
+  "current": "coat_hd_tex",
+  "versions": [
+    {
+      "rev": "coat_hd",
+      "state": "study",
+      "rights": "external",
+      "note": "Страж с одеждой, общая проверка палитры. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · coat_hd",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Tripo02/Models/coat_hd.glb",
+          "bytes": 23461452,
+          "sha256": "350f0c3701078ac84e2ad744b9ee0f904d1be31c3a8b9aedb8cc0b97f7091a17",
+          "model": {
+            "triangles": 4998282,
+            "vertices": 2511846,
+            "meshes": 15,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Review/coat_hd_front.png",
+          "bytes": 1242615,
+          "sha256": "914019538d5db29246380c6453bef490707b03e1643d67fa539d1daa1a900188"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/coat/01_front.png",
+          "bytes": 1714566,
+          "sha256": "2c0a31ddde7e1c6f27c132cb8411c381827ea365798bd2a13fe015b462e60e91"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/coat/02_nose_left.png",
+          "bytes": 1481916,
+          "sha256": "cb6785c9ccb1ab9bedcbcff942c5fa4b9a54a6002e7e24c53f75b474e18537cc"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/coat/03_back.png",
+          "bytes": 1715497,
+          "sha256": "5f0486e2f1884bc87443a07a59d6287fb66cd49b3ad087fa697c6b2d2d742681"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/coat/04_nose_right.png",
+          "bytes": 1451838,
+          "sha256": "30416ef49785dd51f8a2a362b1fae114bc0b1a2694ac719a620d3c3afd42945e"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "31dd85d95de5716530228e02e70238c38c9bc2d5f37c2612bf01a3f0299993b6"
+    },
+    {
+      "rev": "coat_hd_tex",
+      "state": "study",
+      "rights": "external",
+      "note": "Страж с одеждой, общая проверка палитры. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · coat_hd_tex",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/coat_hd_tex.glb",
+          "bytes": 174836400,
+          "sha256": "e3a33ee8fd392d7f80c784f8270402a751aae88e38cc12670d061e5d9979179f",
+          "model": {
+            "triangles": 4998282,
+            "vertices": 3111014,
+            "meshes": 15,
+            "images": 15,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/coat_hd_tex.glb",
+          "bytes": 54740776,
+          "sha256": "e8b8397a5fef4c5c8530f5df886fbe4c8291c557cf2086e5887db3ec945ba5dc",
+          "model": {
+            "triangles": 4998282,
+            "vertices": 3026978,
+            "meshes": 15,
+            "images": 15,
+            "materials": 15,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/coat_hd_tex_front.png",
+          "bytes": 449073,
+          "sha256": "e0ea92f6e8943f93de657218b83a1e61227730d306fb3d3a8b8ecf8cbfc026a6"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/coat/01_front.png",
+          "bytes": 1714566,
+          "sha256": "2c0a31ddde7e1c6f27c132cb8411c381827ea365798bd2a13fe015b462e60e91"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/coat/02_nose_left.png",
+          "bytes": 1481916,
+          "sha256": "cb6785c9ccb1ab9bedcbcff942c5fa4b9a54a6002e7e24c53f75b474e18537cc"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/coat/03_back.png",
+          "bytes": 1715497,
+          "sha256": "5f0486e2f1884bc87443a07a59d6287fb66cd49b3ad087fa697c6b2d2d742681"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/coat/04_nose_right.png",
+          "bytes": 1451838,
+          "sha256": "30416ef49785dd51f8a2a362b1fae114bc0b1a2694ac719a620d3c3afd42945e"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "7769ad0daa3b4d94202a5321255adb742da76864bb670e420a9d5a3d3a0b8fdb"
+    }
+  ]
+}

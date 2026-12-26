@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "DI-0029",
+  "title": "Слушатели · лист форм",
+  "family": "Слушатели",
+  "kind": "creature",
+  "aliases": [
+    "Listeners01"
+  ],
+  "tags": [
+    "формы",
+    "рисунок"
+  ],
+  "links": [
+    {
+      "to": "DI-0027",
+      "note": "Ранее использованный архивный экземпляр."
+    }
+  ],
+  "current": "sheet",
+  "versions": [
+    {
+      "rev": "sheet",
+      "state": "concept",
+      "rights": "review",
+      "note": "Сравнение силуэтов из ранней художественной пробы.",
+      "origin": "Listeners01",
+      "files": [
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "Listeners01/Listeners.png",
+          "bytes": 5923310,
+          "sha256": "b3e2c43495af4d981806ec1911459b160902249105e5251404f3565306f8a54b"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Лист масштаба",
+          "path": "Listeners01/Scale.png",
+          "bytes": 184912,
+          "sha256": "faaff80a9401f5dab2b049374205843c91d2bc6f25416d995dcec61d6c558503"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Listeners01/README.md",
+          "bytes": 6508,
+          "sha256": "2de4086af1554dd529ac06879c820b3fd0e3b415d1e5bfd9b70ee97194b63e40"
+        }
+      ],
+      "primary": "art",
+      "poster": "art",
+      "fingerprint": "f85f3f3576b718f1dfac2e6fea9bad64a110a9425169a26b96f3173991f22fda"
+    }
+  ]
+}

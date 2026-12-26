@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "DI-0068",
+  "title": "Ларь",
+  "family": "Стоянка",
+  "kind": "prop",
+  "aliases": [
+    "C01"
+  ],
+  "tags": [
+    "стоянка",
+    "лагерь",
+    "бивак"
+  ],
+  "links": [],
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "note": "Предмет проверялся в составе отдельной сцены стоянки.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/30-local/ready/C01/объём/v01/C01.glb",
+          "bytes": 4666596,
+          "sha256": "6cc93b554000398703eef95145b5d2c7d167a6cf0963a72383f63b39fe498a46",
+          "model": {
+            "triangles": 7768,
+            "vertices": 15756,
+            "meshes": 5,
+            "images": 15,
+            "materials": 14,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/30-local/ready/C01/объём/v01/C01.blend",
+          "bytes": 3831716,
+          "sha256": "63e2a9012abe97d4b936d9287d40bcab271efe4c4516bff757cdc027e5da5774"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Обзор из мастерской",
+          "path": "ShiftI26/30-local/ready/C01/объём/v01/Overview.jpg",
+          "bytes": 512118,
+          "sha256": "29bab17d27108528b1ebd887361e2a7bb1c6883320ff05197829f65d225fff11"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/camp/C01.glb",
+          "bytes": 4666596,
+          "sha256": "6cc93b554000398703eef95145b5d2c7d167a6cf0963a72383f63b39fe498a46",
+          "model": {
+            "triangles": 7768,
+            "vertices": 15756,
+            "meshes": 5,
+            "images": 15,
+            "materials": 14,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/30-local/ready/C01/объём/v01/READY.md",
+          "bytes": 4364,
+          "sha256": "477f5b9534ba68d6300df7abb541d5482f999c2789beb5ebe189ee3e48022de9"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "88e1ec3ca78674e80825098f6ee3ca31473d529fbc7e6ca310d7a3dbb15cfbea"
+    }
+  ]
+}

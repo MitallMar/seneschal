@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "id": "DI-0053",
+  "title": "Походный ранец",
+  "family": "Походный комплект",
+  "kind": "gear",
+  "aliases": [
+    "pack",
+    "pack_hd"
+  ],
+  "tags": [
+    "страж",
+    "снаряжение",
+    "ткань",
+    "одежда"
+  ],
+  "links": [],
+  "current": "pack_hd",
+  "versions": [
+    {
+      "rev": "pack_hd",
+      "state": "study",
+      "rights": "external",
+      "note": "Изолированное снаряжение. Проверить посадку на спине. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · pack_hd",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Копия для Godot",
+          "path": "Tripo02/Godot/pack_hd.glb",
+          "bytes": 170972384,
+          "sha256": "cf1bdf7cf3b664050a458fcc9ce2ba8521d1e45d769b4492d21bb28aa4f51b7e",
+          "model": {
+            "triangles": 4933194,
+            "vertices": 2762752,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "original",
+          "role": "source",
+          "label": "Первоначальный GLB",
+          "path": "Tripo02/Models/pack_hd.glb",
+          "bytes": 53084392,
+          "sha256": "4f87e3e15650d6e5db06e2dc694d8cbe1b0b2d55e584486d663ad602ec45650c",
+          "model": {
+            "triangles": 4933194,
+            "vertices": 2535956,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Кадр модели",
+          "path": "Tripo02/Frames/pack_hd_front.png",
+          "bytes": 1419376,
+          "sha256": "a212c9dca2a941ba19c0054c1769764467897f9d1548533d5cf1ae9cd245cd3d"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo02/References/pack/01_front.png",
+          "bytes": 2646328,
+          "sha256": "56f8b62bebad28905bd81f4bb4cb35148f60822eadc81f952d506c79ed195980"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo02/References/pack/02_nose_left.png",
+          "bytes": 2259662,
+          "sha256": "784c6620d86ca9de557b93aa2c80a1f4da3b8954fa93f484cb9588e0502c5ccf"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo02/References/pack/03_back.png",
+          "bytes": 2634642,
+          "sha256": "c8cd366dda7a7a1b2748dcce28368c18458af2acc3b20870f89e51252bd851f1"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo02/References/pack/04_nose_right.png",
+          "bytes": 1989693,
+          "sha256": "ee0eb1ac73aa20441378607d20d0725f40b8d94c5b62d3ff6477cc72448dccf9"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "73e3dcbc510f2a5a3bdd34d2049bea9ccdce537a0e38c1e3128310d5892960af"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "DI-0025",
+  "title": "Гончая · архив Action01",
+  "family": "Архив Action01",
+  "kind": "creature",
+  "aliases": [
+    "ARCH-hound"
+  ],
+  "tags": [
+    "подстановка"
+  ],
+  "links": [
+    {
+      "to": "DI-0001",
+      "note": "Новая модель с отдельным скелетом."
+    }
+  ],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Части перемещает код показа Action01. В GLB нет готовой библиотеки клипов.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/hound.glb",
+          "bytes": 249268,
+          "sha256": "3f27f5583135821ecb5fe4b6da7571bc6584cdcfe85d3154c932842389d95a3a",
+          "model": {
+            "triangles": 7780,
+            "vertices": 5982,
+            "meshes": 12,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "ce49d74a6481d7aeefc178688a0c8ef0be7f18396f4681c70dd668c98c9571a4"
+    }
+  ]
+}

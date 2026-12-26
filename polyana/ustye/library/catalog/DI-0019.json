@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "DI-0019",
+  "title": "Маточник",
+  "family": "Венечники",
+  "kind": "creature",
+  "aliases": [
+    "M6-3"
+  ],
+  "tags": [
+    "Старая",
+    "жила"
+  ],
+  "links": [
+    {
+      "to": "DI-0017",
+      "note": "Ориентир семейства. Совместимость не проверялась."
+    }
+  ],
+  "current": "drawing01",
+  "versions": [
+    {
+      "rev": "drawing01",
+      "state": "concept",
+      "rights": "review",
+      "note": "Ширина 3,02 м · высота 2,31 м Над двумя боковыми чашами возвышается третий зев. Раскрывает венцы поочерёдно и накрывает разные сектора вокруг гнезда. Стенду передан рисунок. Отдельная модель этой формы не зарегистрирована.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/30-local/ready/M6/семейство/v01/03.png",
+          "bytes": 3079637,
+          "sha256": "bea5f5f822a7cce0311f8be42b591d4b15583f988650a4818c4b79e0fde6c669"
+        }
+      ],
+      "primary": "art",
+      "poster": "art",
+      "fingerprint": "610a86ada0cbb84e90cd638cb8c517ab69aeb3b5921acbdb23b1e61ae0d48fec"
+    }
+  ]
+}

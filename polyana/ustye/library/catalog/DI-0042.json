@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "DI-0042",
+  "title": "Маг · Две зарубки",
+  "family": "Две зарубки",
+  "kind": "people",
+  "aliases": [
+    "ARCH-mage",
+    "mage"
+  ],
+  "tags": [
+    "миниатюра",
+    "отряд"
+  ],
+  "links": [],
+  "current": "models02",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Первая миниатюра из Concept01.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/people/mage.glb",
+          "bytes": 398304,
+          "sha256": "6477128b88e64259888d065fc40fc5ba824151fde5e7cf81e0ae4a6c0b5f5673",
+          "model": {
+            "triangles": 9876,
+            "vertices": 10470,
+            "meshes": 1,
+            "images": 0,
+            "materials": 4,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/people/mage.glb",
+          "bytes": 398304,
+          "sha256": "6477128b88e64259888d065fc40fc5ba824151fde5e7cf81e0ae4a6c0b5f5673",
+          "model": {
+            "triangles": 9876,
+            "vertices": 10470,
+            "meshes": 1,
+            "images": 0,
+            "materials": 4,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/people/old_mage.glb",
+          "bytes": 398304,
+          "sha256": "6477128b88e64259888d065fc40fc5ba824151fde5e7cf81e0ae4a6c0b5f5673",
+          "model": {
+            "triangles": 9876,
+            "vertices": 10470,
+            "meshes": 1,
+            "images": 0,
+            "materials": 4,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена миниатюр",
+          "path": "Concept01/Blender/Miniatures.blend",
+          "bytes": 757148,
+          "sha256": "dff494fb85558e773841512e60f32be400cce3e3a9ffb8f17b5bf0c07f39ef3a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "82e6b6627accb91eb8edc92cad3d264963c1035738e0fc52d7d86f8f25a937b0"
+    },
+    {
+      "rev": "models02",
+      "state": "study",
+      "rights": "review",
+      "note": "Фигура для примерки. В этюде проверяли силуэт на разных дистанциях.",
+      "origin": "Models02 · примерка",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/mage.glb",
+          "bytes": 2545052,
+          "sha256": "21fff50e36da28ee21a57c795a1f7febec9d681591a30d7c18680ca48906bf5c",
+          "model": {
+            "triangles": 97800,
+            "vertices": 60986,
+            "meshes": 1,
+            "images": 0,
+            "materials": 7,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "03e289991c6c397a63d35621e4becb1fd81665b7d94014dd6621fbc2771e235d"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "DI-0065",
+  "title": "Обломанные сталагмиты",
+  "family": "Камень и проходы",
+  "kind": "land",
+  "aliases": [
+    "G06"
+  ],
+  "tags": [
+    "скала",
+    "проход",
+    "камень"
+  ],
+  "links": [
+    {
+      "to": "DI-0080",
+      "note": "Карта камня для стенда."
+    }
+  ],
+  "current": "stone02",
+  "versions": [
+    {
+      "rev": "stone02",
+      "state": "study",
+      "rights": "review",
+      "note": "Геометрия из этюда. В стенде камень окрашивается дополнительно.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/assets/stone02/G06.glb",
+          "bytes": 1005852,
+          "sha256": "f4278af1a09688d5de30fe6a6f6351d1eee76dbb4e6a40defd9aa5450dce5b30",
+          "model": {
+            "triangles": 7056,
+            "vertices": 19812,
+            "meshes": 2,
+            "images": 0,
+            "materials": 7,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/geology/G06.glb",
+          "bytes": 1005852,
+          "sha256": "f4278af1a09688d5de30fe6a6f6351d1eee76dbb4e6a40defd9aa5450dce5b30",
+          "model": {
+            "triangles": 7056,
+            "vertices": 19812,
+            "meshes": 2,
+            "images": 0,
+            "materials": 7,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена камня",
+          "path": "ShiftI26/00-stage/assets/stone02/Strata.blend",
+          "bytes": 1336605,
+          "sha256": "b545e092288278a0c374425ce9f39c1a167c6ae144736acdd65c96af6c869337"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "e9f5331cf6a2def289c03a822c1b8878bdadc5980c3550f458bc447d0e200a73"
+    }
+  ]
+}

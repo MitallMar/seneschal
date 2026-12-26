@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "DI-0048",
+  "title": "Сайвэ · женская база",
+  "family": "Фигуры для примерки",
+  "kind": "people",
+  "aliases": [
+    "saive_f",
+    "saive_f_p2"
+  ],
+  "tags": [
+    "мерка",
+    "тело",
+    "основа",
+    "A-поза"
+  ],
+  "links": [],
+  "current": "p2",
+  "versions": [
+    {
+      "rev": "models02",
+      "state": "archive",
+      "rights": "review",
+      "note": "Отдельная ранняя фигура. Нет общего скелета с последующими пробами.",
+      "origin": "Models02",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/saive_f.glb",
+          "bytes": 491276,
+          "sha256": "5e448fc3d86d424c8b6cdc6296b5dab22b372ce1a07f5195c6a039a94668007c",
+          "model": {
+            "triangles": 15808,
+            "vertices": 12296,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Группа мерок",
+          "path": "Models02/Кадры Godot/fit_f.png",
+          "bytes": 1243278,
+          "sha256": "ab279246b279f6c4822b4ec4b2d3bce0136ded5af0e42d2f67fdff05e4dd6e2e"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "95323a54ed885917d6c1770b906616f94c632beb70c48f7d6f41d93ea87686df"
+    },
+    {
+      "rev": "hd",
+      "state": "reference",
+      "rights": "external",
+      "note": "Плотный геометрический ориентир в A-позе, без рига. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · HD",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Плотная модель",
+          "path": "Tripo02/Models/saive_f_hd.glb",
+          "bytes": 20242680,
+          "sha256": "0b64542483eb71d5d0f68a3059c5cd1d0f9ab74428f7b572448f2de7c43d9f76",
+          "model": {
+            "triangles": 4999270,
+            "vertices": 2499625,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Анфас HD",
+          "path": "Tripo02/Review/saive_f_hd_front.png",
+          "bytes": 1094482,
+          "sha256": "9f7f38b9d80f8533fc52b8a4c72fcc477d5775800a6c91f8eed97d406aaa91ec"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/saive_f/01_front.png",
+          "bytes": 954753,
+          "sha256": "17a1c3f8f20ade892160e38a120e3f2fa5ee2aab5f7cf75caa36932fad8af918"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/saive_f/02_nose_left.png",
+          "bytes": 760126,
+          "sha256": "42122cb83a05f05cd48e5a0512378e155b1dff783cc7c3c3117da84deb95d6bd"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/saive_f/03_back.png",
+          "bytes": 934997,
+          "sha256": "53fb206c1fb39f23f53948889044e9e3fbd491d1dba71f412404b3d80b6351c9"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/saive_f/04_nose_right.png",
+          "bytes": 779460,
+          "sha256": "036c050ff93f7f4a46e0fd631eb70622fb9bc1116ef870cd0599b265503160c6"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "d8234516bb3aceffcf2c67cb784ef17207864b99029d1d3ede9333a1826c60d7"
+    },
+    {
+      "rev": "p2",
+      "state": "study",
+      "rights": "external",
+      "note": "Самостоятельная база P2 по четырём видам. Нет скелета. Перед привязкой отдельно проверить стыки, кисти и ступни. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo03 · P2",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Tripo03/GLB/saive_f_p2.glb",
+          "bytes": 9690208,
+          "sha256": "1de3be061f8dac55296bc2d8a6a8faf80ab57bec3b943fb2abed3b6b2292777f",
+          "model": {
+            "triangles": 52135,
+            "vertices": 44407,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена восьми тел",
+          "path": "Tripo03/Bodies_P2.blend",
+          "bytes": 32801192,
+          "sha256": "1922f85db3abc33b4a79d944adcfcef99b4f21e5a3c7b721d7a5a97624541194"
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "Исходник FBX",
+          "path": "Tripo03/Models/saive_f_p2.fbx",
+          "bytes": 3971948,
+          "sha256": "afa18043f5d0c871b886f3dc8c0946f054d8a49a422eff25bfbf4930d870c6a6"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Портрет в Godot",
+          "path": "Tripo03/Frames/saive_f_p2_portrait.png",
+          "bytes": 479185,
+          "sha256": "326d6510455931919ce35ba8efde2b6c899ff9a09fa73e3561d445be71ed7444"
+        },
+        {
+          "slot": "front",
+          "role": "image",
+          "label": "В рост",
+          "path": "Tripo03/Frames/saive_f_p2_front.png",
+          "bytes": 213513,
+          "sha256": "756be402db20cfc5e2b3a6be6811f5748d5b6d40a208dedab45a2cdf5e6c7c07"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "В профиль",
+          "path": "Tripo03/Frames/saive_f_p2_side.png",
+          "bytes": 127640,
+          "sha256": "54f0c5c013c8180c48b6bdf1358b6ce63e67f764f44ef13403bfe6765dcc5941"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo03/README.md",
+          "bytes": 10447,
+          "sha256": "f95fdabe747fb3c01001c38a8ecb9153852d5a7d63b1411e299b521f2c729b4b"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/saive_f/01_front.png",
+          "bytes": 954753,
+          "sha256": "17a1c3f8f20ade892160e38a120e3f2fa5ee2aab5f7cf75caa36932fad8af918"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/saive_f/02_nose_left.png",
+          "bytes": 760126,
+          "sha256": "42122cb83a05f05cd48e5a0512378e155b1dff783cc7c3c3117da84deb95d6bd"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/saive_f/03_back.png",
+          "bytes": 934997,
+          "sha256": "53fb206c1fb39f23f53948889044e9e3fbd491d1dba71f412404b3d80b6351c9"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/saive_f/04_nose_right.png",
+          "bytes": 779460,
+          "sha256": "036c050ff93f7f4a46e0fd631eb70622fb9bc1116ef870cd0599b265503160c6"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "dc37a3fae7934179b8e21e9b76ecc71e570c88a57327857c3573d11a6496732e"
+    }
+  ]
+}

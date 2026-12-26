@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "DI-0026",
+  "title": "Тяжёлая борзая · архив",
+  "family": "Архив Action01",
+  "kind": "creature",
+  "aliases": [
+    "ARCH-brute"
+  ],
+  "tags": [
+    "подстановка"
+  ],
+  "links": [
+    {
+      "to": "DI-0002",
+      "note": "Другая модель, проверка переноса."
+    }
+  ],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Части перемещает код показа Action01. В GLB нет готовой библиотеки клипов.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/brute.glb",
+          "bytes": 257596,
+          "sha256": "a8c0eb90c539e4affb1736c09e7f82ed5efedb8f7eafdc863d5e3dd19f11bfa7",
+          "model": {
+            "triangles": 7972,
+            "vertices": 6206,
+            "meshes": 12,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "71d3f6ac54818c73ca0328534cf1cd690b8b7e04ce905758e24dd296f9e81f27"
+    }
+  ]
+}

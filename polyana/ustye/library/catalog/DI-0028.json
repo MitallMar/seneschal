@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "id": "DI-0028",
+  "title": "Осыпник · ранняя форма",
+  "family": "Косоходы",
+  "kind": "creature",
+  "aliases": [
+    "F01"
+  ],
+  "tags": [
+    "шаг",
+    "движение"
+  ],
+  "links": [
+    {
+      "to": "DI-0004",
+      "note": "Боевая версия с засадой."
+    },
+    {
+      "to": "DI-0005",
+      "note": "Переданы шаг и торможение."
+    }
+  ],
+  "current": "F01_v02_ink",
+  "versions": [
+    {
+      "rev": "F01_v02_ink",
+      "state": "tested",
+      "rights": "review",
+      "note": "Первый прототип бокового шага до увеличения для боевой сцены. Риг v02 и окраска v02.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/30-local/ready/F01/материал/v02/F01.glb",
+          "bytes": 8873196,
+          "sha256": "b5dc63961eeb0fd1fc73681d03e006932815c2e18fa4c6004334818451199a92",
+          "model": {
+            "triangles": 9588,
+            "vertices": 17598,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/F01/движение/v02/F01.blend",
+          "bytes": 554932,
+          "sha256": "8e2292dec64d97e62f102da8c9671fc148993a56c0131226e6d99a51674eb9ed"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Копия для этюда",
+          "path": "ShiftI26/00-stage/Etude/animals/F01_v02_ink.glb",
+          "bytes": 8873196,
+          "sha256": "b5dc63961eeb0fd1fc73681d03e006932815c2e18fa4c6004334818451199a92",
+          "model": {
+            "triangles": 9588,
+            "vertices": 17598,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опоры",
+          "path": "ShiftI26/00-stage/Etude/animals/F01_v02_ink.json",
+          "bytes": 2408,
+          "sha256": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "ShiftI26/10-art/ready/F01/виды/v01/01_front.png",
+          "bytes": 788746,
+          "sha256": "dda6b6fe2ea47b4b9314da88fbf381d972f3f01fe85322afdd61c06f76441852"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "ShiftI26/10-art/ready/F01/виды/v01/02_nose_left.png",
+          "bytes": 475299,
+          "sha256": "1c697efce4be37e1bc032fd5a2660cb3d9b299cbb6a1f3f57835496c21f2c8d9"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "ShiftI26/10-art/ready/F01/виды/v01/03_back.png",
+          "bytes": 774489,
+          "sha256": "c7245f8da3ee1b497bcf6c3c9afab9f949ea0ae9947c6066c78bb631b15027ec"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "ShiftI26/10-art/ready/F01/виды/v01/04_nose_right.png",
+          "bytes": 474134,
+          "sha256": "2366b9abb00970d3c5dd8dc09a25bf3e799c7de1d730561856c136e511c0da38"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/30-local/ready/F01/материал/v02/BaseColor.png",
+          "bytes": 2974768,
+          "sha256": "84730107ea78924efb5b1b54d8675f4c540447dd00bb482828efe826d53add4a"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Нормали",
+          "path": "ShiftI26/30-local/ready/F01/материал/v02/Normal.png",
+          "bytes": 2631250,
+          "sha256": "f34474af9ba676dd9c5d739aec22de744d7bc5103321b646947af16c9d419a78"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "ShiftI26/30-local/ready/F01/материал/v02/ORM.png",
+          "bytes": 2025667,
+          "sha256": "432a99da834a27ef84e6b0b8531bfe2c5dceb8ed03ddf2ff18c89d3f123f8511"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/F01.mp4",
+          "bytes": 4157919,
+          "sha256": "2dd59475480b10f8b2969918f83b5b4109f0d409301756b8855000ad9fa4f059"
+        },
+        {
+          "slot": "alt1",
+          "role": "reference",
+          "label": "Вариант рисунка 1",
+          "path": "ShiftI26/10-art/ready/F01/виды/v02/01_front.png",
+          "bytes": 788309,
+          "sha256": "87d20a03b27219a6bad781b2a969582f7c97659e950b875466b0b0d1ba80335c"
+        },
+        {
+          "slot": "alt2",
+          "role": "reference",
+          "label": "Вариант рисунка 2",
+          "path": "ShiftI26/10-art/ready/F01/виды/v02/02_nose_left.png",
+          "bytes": 475086,
+          "sha256": "a0e1a2d2cb3e34d654ad1b0d7c621970ebf6d1cf071af284f15eb4369cf00f99"
+        },
+        {
+          "slot": "alt3",
+          "role": "reference",
+          "label": "Вариант рисунка 3",
+          "path": "ShiftI26/10-art/ready/F01/виды/v02/03_back.png",
+          "bytes": 773928,
+          "sha256": "362f240bf180a799c2538bd146068b7928c05c5efb8f062c8617034ae81f60a0"
+        },
+        {
+          "slot": "alt4",
+          "role": "reference",
+          "label": "Вариант рисунка 4",
+          "path": "ShiftI26/10-art/ready/F01/виды/v02/04_nose_right.png",
+          "bytes": 473932,
+          "sha256": "cb34dff33ec921f31a6e8ca71b9ee92528e59b402367c93f6dd8e03bd0dde06c"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view2",
+      "fingerprint": "7825ae0d83a9038eb4ac83b864c4e88c8bbd7b5808c4fd6bc1df02fd6dc81433"
+    }
+  ]
+}

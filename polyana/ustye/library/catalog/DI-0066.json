@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "DI-0066",
+  "title": "Низкий свес",
+  "family": "Камень и проходы",
+  "kind": "land",
+  "aliases": [
+    "B01"
+  ],
+  "tags": [
+    "скала",
+    "проход",
+    "камень"
+  ],
+  "links": [
+    {
+      "to": "DI-0080",
+      "note": "Карта камня для стенда."
+    }
+  ],
+  "current": "stone02",
+  "versions": [
+    {
+      "rev": "stone02",
+      "state": "study",
+      "rights": "review",
+      "note": "Геометрия из этюда. В стенде камень окрашивается дополнительно.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/assets/stone02/B01.glb",
+          "bytes": 1326212,
+          "sha256": "f59f9d42ab29016f8463d4087454f17586c6ca6edef6d340956b6f19f986176a",
+          "model": {
+            "triangles": 9126,
+            "vertices": 26140,
+            "meshes": 3,
+            "images": 0,
+            "materials": 10,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/geology/B01.glb",
+          "bytes": 1326212,
+          "sha256": "f59f9d42ab29016f8463d4087454f17586c6ca6edef6d340956b6f19f986176a",
+          "model": {
+            "triangles": 9126,
+            "vertices": 26140,
+            "meshes": 3,
+            "images": 0,
+            "materials": 10,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходная сцена камня",
+          "path": "ShiftI26/00-stage/assets/stone02/Strata.blend",
+          "bytes": 1336605,
+          "sha256": "b545e092288278a0c374425ce9f39c1a167c6ae144736acdd65c96af6c869337"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "a57a007e923cbd8840d28d90f883f1bc861a900e8066ec27b6c78a7498ad7991"
+    }
+  ]
+}

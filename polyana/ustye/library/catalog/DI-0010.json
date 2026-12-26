@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "DI-0010",
+  "title": "Кряж",
+  "family": "Лобачи",
+  "kind": "creature",
+  "aliases": [
+    "M3-3"
+  ],
+  "tags": [
+    "Соляная",
+    "арка"
+  ],
+  "links": [
+    {
+      "to": "DI-0008",
+      "note": "Ориентир семейства. Совместимость не проверялась."
+    }
+  ],
+  "current": "drawing01",
+  "versions": [
+    {
+      "rev": "drawing01",
+      "state": "concept",
+      "rights": "review",
+      "note": "Длина 4,12 м · высота 2,43 м Два горба поднимаются за вертикальной лобовой плитой. Медленно гонит перед собой вал щебня, теснит людей под стену. Стенду передан рисунок. Отдельная модель этой формы не зарегистрирована.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/20-motion/ready/M3/семейство/v01/03.png",
+          "bytes": 2354708,
+          "sha256": "c7a1113ff0b9184ec203af9ac2acd35e233afda9bd7035b4de230c927b9a6dfb"
+        }
+      ],
+      "primary": "art",
+      "poster": "art",
+      "fingerprint": "2530b17fb9565ff892ca67b7873758b7a274761d8224435a079084ef4c9bbab7"
+    }
+  ]
+}

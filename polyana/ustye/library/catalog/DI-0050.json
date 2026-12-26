@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "id": "DI-0050",
+  "title": "Тулл · женская база",
+  "family": "Фигуры для примерки",
+  "kind": "people",
+  "aliases": [
+    "tull_f",
+    "tull_f_p2"
+  ],
+  "tags": [
+    "мерка",
+    "тело",
+    "основа",
+    "A-поза"
+  ],
+  "links": [],
+  "current": "p2",
+  "versions": [
+    {
+      "rev": "models02",
+      "state": "archive",
+      "rights": "review",
+      "note": "Отдельная ранняя фигура. Нет общего скелета с последующими пробами.",
+      "origin": "Models02",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/tull_f.glb",
+          "bytes": 489500,
+          "sha256": "2aa24642e38b5b526b920437fcfc9d086eb0ebc69d65568324855dd1ba0cd503",
+          "model": {
+            "triangles": 15768,
+            "vertices": 12248,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Группа мерок",
+          "path": "Models02/Кадры Godot/fit_f.png",
+          "bytes": 1243278,
+          "sha256": "ab279246b279f6c4822b4ec4b2d3bce0136ded5af0e42d2f67fdff05e4dd6e2e"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "4c221e2aef7047b0ae002f539cfc3227145093cc96333d9cbef51c71a1193c6b"
+    },
+    {
+      "rev": "hd",
+      "state": "reference",
+      "rights": "external",
+      "note": "Плотный геометрический ориентир в A-позе, без рига. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo02 · HD",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Плотная модель",
+          "path": "Tripo02/Models/tull_f_hd.glb",
+          "bytes": 21019544,
+          "sha256": "666e9119fe7392f2d481ec027de98c2cc8bcfa2b8fafa993010812f12aac129a",
+          "model": {
+            "triangles": 4999536,
+            "vertices": 2499758,
+            "meshes": 1,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [
+              "EXT_meshopt_compression",
+              "KHR_mesh_quantization"
+            ],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Анфас HD",
+          "path": "Tripo02/Review/tull_f_hd_front.png",
+          "bytes": 1159521,
+          "sha256": "729e4cb2dd617ee643636c631d26df87e53fb6444921b9179cd4bf94a73d032e"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo02/README.md",
+          "bytes": 16038,
+          "sha256": "d6b6517fb4036f7a712761dd47a4a7132d3e48c3914094ed8ca44c2dbb0457a1"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/tull_f/01_front.png",
+          "bytes": 1206493,
+          "sha256": "627e03353fad04566c1b5a4ccd8104ee8797eb420e896167701f03c1b68b65a8"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/tull_f/02_nose_left.png",
+          "bytes": 955132,
+          "sha256": "f9cbafa6cbf874ac0bccda409e9910d802e3a1130cf49f0e749cf5a1f675bc08"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/tull_f/03_back.png",
+          "bytes": 1201062,
+          "sha256": "ace875b9ef12481d8d1ae2f8d90d7eec8a2318efcc3763567f4377686f44f814"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/tull_f/04_nose_right.png",
+          "bytes": 970586,
+          "sha256": "20796a2f0e5e460a6a11ded01fee99915a8dce465c449e3bad3db17d3b7f0358"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "14fa6313b67d642f3bb29bef2cfb1343ee8e3c48af8a855465f206038734fef4"
+    },
+    {
+      "rev": "p2",
+      "state": "study",
+      "rights": "external",
+      "note": "Самостоятельная база P2 по четырём видам. Нет скелета. Перед привязкой отдельно проверить стыки, кисти и ступни. Внешняя художественная проба. Право включения в поставку требует проверки.",
+      "origin": "Tripo03 · P2",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Tripo03/GLB/tull_f_p2.glb",
+          "bytes": 11093168,
+          "sha256": "4694bd4a60753934eaa6235e6a6243d28eb729bef6ee583b0b6e72c5edff6457",
+          "model": {
+            "triangles": 54478,
+            "vertices": 47898,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена восьми тел",
+          "path": "Tripo03/Bodies_P2.blend",
+          "bytes": 32801192,
+          "sha256": "1922f85db3abc33b4a79d944adcfcef99b4f21e5a3c7b721d7a5a97624541194"
+        },
+        {
+          "slot": "fbx",
+          "role": "source",
+          "label": "Исходник FBX",
+          "path": "Tripo03/Models/tull_f_p2.fbx",
+          "bytes": 4207612,
+          "sha256": "5ed6c76977f92ae2442497bf2d2944d2738e972bb0cd5602b6e15d0d97dffcfa"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Портрет в Godot",
+          "path": "Tripo03/Frames/tull_f_p2_portrait.png",
+          "bytes": 525391,
+          "sha256": "4e8fe35d2662a8fced591042d35a51f10b9535988e7752c39cc481a651358642"
+        },
+        {
+          "slot": "front",
+          "role": "image",
+          "label": "В рост",
+          "path": "Tripo03/Frames/tull_f_p2_front.png",
+          "bytes": 319897,
+          "sha256": "d2fb617f95513944aa82371a28fc9ca89c1fb58339f234fc30b891a62135a64c"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "В профиль",
+          "path": "Tripo03/Frames/tull_f_p2_side.png",
+          "bytes": 187297,
+          "sha256": "daabd86ed4700e5d2b70c40e1286d65789e861e46822758a0ccc2fe321dafe49"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Tripo03/README.md",
+          "bytes": 10447,
+          "sha256": "f95fdabe747fb3c01001c38a8ecb9153852d5a7d63b1411e299b521f2c729b4b"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "Tripo01/PNG/tull_f/01_front.png",
+          "bytes": 1206493,
+          "sha256": "627e03353fad04566c1b5a4ccd8104ee8797eb420e896167701f03c1b68b65a8"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "Tripo01/PNG/tull_f/02_nose_left.png",
+          "bytes": 955132,
+          "sha256": "f9cbafa6cbf874ac0bccda409e9910d802e3a1130cf49f0e749cf5a1f675bc08"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "Tripo01/PNG/tull_f/03_back.png",
+          "bytes": 1201062,
+          "sha256": "ace875b9ef12481d8d1ae2f8d90d7eec8a2318efcc3763567f4377686f44f814"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "Tripo01/PNG/tull_f/04_nose_right.png",
+          "bytes": 970586,
+          "sha256": "20796a2f0e5e460a6a11ded01fee99915a8dce465c449e3bad3db17d3b7f0358"
+        }
+      ],
+      "primary": "glb",
+      "poster": "view",
+      "fingerprint": "3c561a0e56754cb2ca6a373708e79b41ee0c5ac60d861b28605e3e7a89e5880a"
+    }
+  ]
+}

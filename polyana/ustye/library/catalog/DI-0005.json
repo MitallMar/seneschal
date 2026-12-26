@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "id": "DI-0005",
+  "title": "Перевозчик",
+  "family": "Косоходы",
+  "kind": "creature",
+  "aliases": [
+    "F03",
+    "M1-2",
+    "K02"
+  ],
+  "tags": [
+    "шаг",
+    "движение"
+  ],
+  "links": [
+    {
+      "to": "DI-0028",
+      "note": "Отсюда взяты фазы опор."
+    }
+  ],
+  "current": "F03_v01_ink",
+  "versions": [
+    {
+      "rev": "F03_v01_ink",
+      "state": "tested",
+      "rights": "review",
+      "note": "Перенос бокового шага с F01 и отдельный захват. Для боя в стенде масштаб увеличен в 1,38 раза.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/30-local/ready/F03/материал/v01/F03.glb",
+          "bytes": 8692768,
+          "sha256": "f8369ae42a5c6d349522b72594b44a35ea7d2dacfc749c59beb41237fef2c214",
+          "model": {
+            "triangles": 9880,
+            "vertices": 17907,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "191fe207966b057d6401f66b2f65502d766eadb289fb8927c9e161f9bff4a41c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F03_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 534,
+                "digest": "e4b06e6b547cd3a171a0385664da73ee5c4df097516ca273a882d66493ebd25d"
+              },
+              "F03_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1074,
+                "digest": "caea74b19f3fcdbc47e87bb10f1d9117a3a965ca68bebb2b8e9ad199ded8d63e"
+              },
+              "F03_Snatch": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "9ac3640e6dfa87f8b1013780f8281c396483f629dfa34fe77a1aa21af4a3bc69"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/F03/движение/v01/F03.blend",
+          "bytes": 558673,
+          "sha256": "9f5f3c024a977976e62565962dcf9a2e9ea828f95c76c9cd421394b6e6de9be5"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Копия для этюда",
+          "path": "ShiftI26/00-stage/Etude/animals/F03_v01_ink.glb",
+          "bytes": 8692768,
+          "sha256": "f8369ae42a5c6d349522b72594b44a35ea7d2dacfc749c59beb41237fef2c214",
+          "model": {
+            "triangles": 9880,
+            "vertices": 17907,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "191fe207966b057d6401f66b2f65502d766eadb289fb8927c9e161f9bff4a41c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F03_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 534,
+                "digest": "e4b06e6b547cd3a171a0385664da73ee5c4df097516ca273a882d66493ebd25d"
+              },
+              "F03_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1074,
+                "digest": "caea74b19f3fcdbc47e87bb10f1d9117a3a965ca68bebb2b8e9ad199ded8d63e"
+              },
+              "F03_Snatch": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "9ac3640e6dfa87f8b1013780f8281c396483f629dfa34fe77a1aa21af4a3bc69"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опоры",
+          "path": "ShiftI26/00-stage/Etude/animals/F03_v01_ink.json",
+          "bytes": 2408,
+          "sha256": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74"
+        },
+        {
+          "slot": "view1",
+          "role": "reference",
+          "label": "Анфас",
+          "path": "ShiftI26/10-art/ready/F03/виды/v01/01_front.png",
+          "bytes": 897940,
+          "sha256": "31b9a047eab4c1a6ac6dbff3ae5c015356a11d4751c493d4b676d1691ac5a1f1"
+        },
+        {
+          "slot": "view2",
+          "role": "reference",
+          "label": "Нос влево",
+          "path": "ShiftI26/10-art/ready/F03/виды/v01/02_nose_left.png",
+          "bytes": 587910,
+          "sha256": "58c038453421ebf985ec8ffe940fb2d7d8383697d404da9401aa74fe4142a0b7"
+        },
+        {
+          "slot": "view3",
+          "role": "reference",
+          "label": "Вид сзади",
+          "path": "ShiftI26/10-art/ready/F03/виды/v01/03_back.png",
+          "bytes": 933085,
+          "sha256": "1ee180eb27da37247eba98a6cea737c958207305f8f727e70c25aa0b9d5b8123"
+        },
+        {
+          "slot": "view4",
+          "role": "reference",
+          "label": "Нос вправо",
+          "path": "ShiftI26/10-art/ready/F03/виды/v01/04_nose_right.png",
+          "bytes": 595174,
+          "sha256": "7bd9a6bb5af2318ecd5c371ffa08d50d32d9d269d90abcbf2944014e4e9aabaf"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/30-local/ready/F03/материал/v01/BaseColor.png",
+          "bytes": 2819168,
+          "sha256": "46bb3964d2e63b6af3f137cbd380e332cfea05fa8cd2f81c15e924439e9a4b86"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Нормали",
+          "path": "ShiftI26/30-local/ready/F03/материал/v01/Normal.png",
+          "bytes": 2596592,
+          "sha256": "3293a19f12e8b7df0d7f682c4a3cc4edea50fa2132a0983482ffc1b3881bd9ad"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "ShiftI26/30-local/ready/F03/материал/v01/ORM.png",
+          "bytes": 2016277,
+          "sha256": "8c8d1c3be9373b4d8decf4b630fafa29f8f0e1f7606447f300c6ef48cf86ee61"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/combat2/F03.mp4",
+          "bytes": 2953427,
+          "sha256": "abe56910c4596717572f867a7557c111b9d3a970163343f26b169c6e57986be2"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/K00/семейство/v01/K02.png",
+          "bytes": 2193713,
+          "sha256": "d28c0627242c6e590eb3109bfccd5bcb776013e473abf745662066cd0a313c3f"
+        },
+        {
+          "slot": "grip",
+          "role": "anchors",
+          "label": "Захват ремня",
+          "path": "ShiftI26/00-stage/Etude/animals/F03_v01.grip.json",
+          "bytes": 121382,
+          "sha256": "c8a126ac0ad1ec54d064eafd7dff25892e26856a8e82450b6be0f53d944fb4ff"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "f2be9fa4d75ebab67329d79a433e9fc73d344bbd31da8a8e7ce3a0ef85db2c11"
+    }
+  ]
+}

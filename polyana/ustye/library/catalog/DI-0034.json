@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "DI-0034",
+  "title": "Вея · Action01",
+  "family": "Отряд Action01",
+  "kind": "people",
+  "aliases": [
+    "ARCH-veya"
+  ],
+  "tags": [
+    "искатель",
+    "боец"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Статическая сборка стенда. Часть поз задаётся кодом сцены.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/actors/veya.glb",
+          "bytes": 2514584,
+          "sha256": "e727785ba886caf301d8aeb10f8ef4acfd7d6c565d4e96ddfb438caa525d2c5b",
+          "model": {
+            "triangles": 95992,
+            "vertices": 60144,
+            "meshes": 15,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "e0131cc94a470e7eb36951e9a7c78ca115d7b3b52f9dd8b9a3307454401e4f6e"
+    }
+  ]
+}

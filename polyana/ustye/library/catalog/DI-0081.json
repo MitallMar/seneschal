@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "DI-0081",
+  "title": "Песок с гравием",
+  "family": "Камень и грунт",
+  "kind": "material",
+  "aliases": [
+    "gravelly_sand"
+  ],
+  "tags": [
+    "текстура",
+    "материал",
+    "1K"
+  ],
+  "links": [],
+  "current": "1k",
+  "versions": [
+    {
+      "rev": "1k",
+      "state": "reference",
+      "rights": "cc0",
+      "note": "Условия относятся к исходным картам, отдельно от игры и снимков.",
+      "origin": "Poly Haven · gravelly_sand",
+      "files": [
+        {
+          "slot": "diff",
+          "role": "map",
+          "label": "Цвет",
+          "path": "ShiftI26/00-stage/Stand01/materials/gravelly_sand_diff_1k.jpg",
+          "bytes": 1062525,
+          "sha256": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec"
+        },
+        {
+          "slot": "nor_gl",
+          "role": "map",
+          "label": "Нормали OpenGL",
+          "path": "ShiftI26/00-stage/Stand01/materials/gravelly_sand_nor_gl_1k.jpg",
+          "bytes": 1387739,
+          "sha256": "7ccb08525d46520a6d00262f4f73483b3569cc6cbc2908da069f033290d1c2f8"
+        },
+        {
+          "slot": "rough",
+          "role": "map",
+          "label": "Шероховатость",
+          "path": "ShiftI26/00-stage/Stand01/materials/gravelly_sand_rough_1k.jpg",
+          "bytes": 419895,
+          "sha256": "57188f62c17950f96a5f2b8ce11bc9776e2b5bff8eff5c903402d89553ba3654"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение и условия",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "diff",
+      "poster": "diff",
+      "fingerprint": "5a3b9d903f7a90af9f77ec4321b6e4c759ce19edf873d8763d14933ebd49a65f"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "DI-0077",
+  "title": "Каменные ворота · gate",
+  "family": "Две зарубки",
+  "kind": "land",
+  "aliases": [
+    "ARCH-gate"
+  ],
+  "tags": [
+    "gate"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Архив формы. В этом каталоге учтены также точные копии из прежних сцен.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/rocks/gate.glb",
+          "bytes": 188256,
+          "sha256": "cb874b480434e5e8c98d548ff2804c1b29201b0f2915f9b92888a1b54094d7cc",
+          "model": {
+            "triangles": 6200,
+            "vertices": 4681,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/rocks/gate.glb",
+          "bytes": 188256,
+          "sha256": "cb874b480434e5e8c98d548ff2804c1b29201b0f2915f9b92888a1b54094d7cc",
+          "model": {
+            "triangles": 6200,
+            "vertices": 4681,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/rocks/gate.glb",
+          "bytes": 188256,
+          "sha256": "cb874b480434e5e8c98d548ff2804c1b29201b0f2915f9b92888a1b54094d7cc",
+          "model": {
+            "triangles": 6200,
+            "vertices": 4681,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "64ab431d676f5debf724ebcd25e43c2ce9d46eca6f614aa6391030d388d81315"
+    }
+  ]
+}

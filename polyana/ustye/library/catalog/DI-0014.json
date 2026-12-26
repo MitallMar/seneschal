@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "DI-0014",
+  "title": "Петля",
+  "family": "Кольчатники",
+  "kind": "creature",
+  "aliases": [
+    "M5-1",
+    "M5"
+  ],
+  "tags": [
+    "Сухое",
+    "русло"
+  ],
+  "links": [],
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "tested",
+      "rights": "review",
+      "note": "Кольцо 2,10 м · голова 1,02 м Низкое незамкнутое кольцо. На одном конце белеет обруч челюстей. Сводит концы и обвивает ноги внутри петли. Импортировать с отключённым разбором суффиксов имени.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/20-motion/ready/M5/петля/v01/M5.glb",
+          "bytes": 1259656,
+          "sha256": "ddbbb51423a636b31fa1724d5059b8158a211cbe62795b5054f0cfb14f41b8d2",
+          "model": {
+            "triangles": 10816,
+            "vertices": 13795,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 50,
+                "unique": true,
+                "layout": "ff442a326bce96b1787b6aae47584c2c34b8c7bf3c676d83db316dc3afd25546",
+                "bind": "10a0c32d8e965f702cd9db62c5b9e9814df5a890a000aa81d309546ea1b8f0e6",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "M5_Loop": {
+                "seconds": 3.2,
+                "tracks": 150,
+                "keys": 17108,
+                "digest": "64227e14d0c46b731ac84dbd1010ddcf5be86d7dcf211df84abb00c12b42730f"
+              },
+              "M5_Wait": {
+                "seconds": 1.6,
+                "tracks": 150,
+                "keys": 3720,
+                "digest": "9bdabf127f8a51b0799cae6c9c42f59ff05951537b9ac74f5dd55bbca10e6bb5"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "ShiftI26/20-motion/ready/M5/петля/v01/M5.blend",
+          "bytes": 1498354,
+          "sha256": "07b11bcc9c3266d1a4722f357aeb3f6ccda272290fe1f562116aeed68f20a132"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/30-local/ready/M5/семейство/v01/01.png",
+          "bytes": 2222683,
+          "sha256": "6c9d13baf41264942b3c89b1ed1b18ed1ccb1cefa8bdbcb216fe790bbade6467"
+        },
+        {
+          "slot": "copy",
+          "role": "copy",
+          "label": "Совпадающий файл стенда",
+          "path": "ShiftI26/00-stage/Stand01/animals/M5_v01.glb",
+          "bytes": 1259656,
+          "sha256": "ddbbb51423a636b31fa1724d5059b8158a211cbe62795b5054f0cfb14f41b8d2",
+          "model": {
+            "triangles": 10816,
+            "vertices": 13795,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 50,
+                "unique": true,
+                "layout": "ff442a326bce96b1787b6aae47584c2c34b8c7bf3c676d83db316dc3afd25546",
+                "bind": "10a0c32d8e965f702cd9db62c5b9e9814df5a890a000aa81d309546ea1b8f0e6",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "M5_Loop": {
+                "seconds": 3.2,
+                "tracks": 150,
+                "keys": 17108,
+                "digest": "64227e14d0c46b731ac84dbd1010ddcf5be86d7dcf211df84abb00c12b42730f"
+              },
+              "M5_Wait": {
+                "seconds": 1.6,
+                "tracks": 150,
+                "keys": 3720,
+                "digest": "9bdabf127f8a51b0799cae6c9c42f59ff05951537b9ac74f5dd55bbca10e6bb5"
+              }
+            }
+          }
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "ShiftI26/00-stage/Motion/combat/M5.mp4",
+          "bytes": 3830424,
+          "sha256": "6687dd949033cf3acd432e68a7b0da06ba3be8c4284644447ea61d38916c1916"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "ShiftI26/90-review/RESULT.md",
+          "bytes": 14425,
+          "sha256": "62bb3d7d30d400ef1d72611811745c5ee1ecbeffda55b3bf08e3b4967c9f48fe"
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Разметка стенда",
+          "path": "ShiftI26/00-stage/Stand01/animals/M5_v01.json",
+          "bytes": 180,
+          "sha256": "53cf937f906d4dae89eb2da0102ec9d40e2d39c2f68c8aedc54d2dc8cd02d245"
+        }
+      ],
+      "primary": "glb",
+      "poster": "art",
+      "fingerprint": "997d71e8129b97a103085ba211a5deef6fac1434ba380894481608d477ad7e20"
+    }
+  ]
+}

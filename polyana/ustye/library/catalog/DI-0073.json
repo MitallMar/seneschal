@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "DI-0073",
+  "title": "Столбик · post",
+  "family": "Две зарубки",
+  "kind": "prop",
+  "aliases": [
+    "ARCH-post"
+  ],
+  "tags": [
+    "post"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Архив формы. В этом каталоге учтены также точные копии из прежних сцен.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/props/post.glb",
+          "bytes": 26008,
+          "sha256": "f634766c6889445345eb1002f5849c39a82aa734b0393d6b0e9f1a058bc17bda",
+          "model": {
+            "triangles": 636,
+            "vertices": 630,
+            "meshes": 1,
+            "images": 0,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/props/post.glb",
+          "bytes": 26008,
+          "sha256": "f634766c6889445345eb1002f5849c39a82aa734b0393d6b0e9f1a058bc17bda",
+          "model": {
+            "triangles": 636,
+            "vertices": 630,
+            "meshes": 1,
+            "images": 0,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/props/post.glb",
+          "bytes": 26008,
+          "sha256": "f634766c6889445345eb1002f5849c39a82aa734b0393d6b0e9f1a058bc17bda",
+          "model": {
+            "triangles": 636,
+            "vertices": 630,
+            "meshes": 1,
+            "images": 0,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена миниатюр",
+          "path": "Concept01/Blender/Miniatures.blend",
+          "bytes": 757148,
+          "sha256": "dff494fb85558e773841512e60f32be400cce3e3a9ffb8f17b5bf0c07f39ef3a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "ce6b009269decad3d49eec632ef4c04c2b191dc6b6d08f8ace76805cb46cb5df"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "DI-0072",
+  "title": "Настил · landing",
+  "family": "Две зарубки",
+  "kind": "prop",
+  "aliases": [
+    "ARCH-landing"
+  ],
+  "tags": [
+    "landing"
+  ],
+  "links": [],
+  "current": "stand01",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Архив формы. В этом каталоге учтены также точные копии из прежних сцен.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/props/landing.glb",
+          "bytes": 311228,
+          "sha256": "88ebb735695b17981027c62e3db6b3b962900358e3f6ae5e77c110aea5ad875a",
+          "model": {
+            "triangles": 7290,
+            "vertices": 8267,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/props/landing.glb",
+          "bytes": 311228,
+          "sha256": "88ebb735695b17981027c62e3db6b3b962900358e3f6ae5e77c110aea5ad875a",
+          "model": {
+            "triangles": 7290,
+            "vertices": 8267,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/props/landing.glb",
+          "bytes": 311228,
+          "sha256": "88ebb735695b17981027c62e3db6b3b962900358e3f6ae5e77c110aea5ad875a",
+          "model": {
+            "triangles": 7290,
+            "vertices": 8267,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена миниатюр",
+          "path": "Concept01/Blender/Miniatures.blend",
+          "bytes": 757148,
+          "sha256": "dff494fb85558e773841512e60f32be400cce3e3a9ffb8f17b5bf0c07f39ef3a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "2b84b920a3ca45968b657f2871003e3d1f05f8ccbc168f168002fc2d4b84e01c"
+    }
+  ]
+}

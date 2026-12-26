@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "DI-0016",
+  "title": "Перемычка",
+  "family": "Кольчатники",
+  "kind": "creature",
+  "aliases": [
+    "M5-3"
+  ],
+  "tags": [
+    "Сухое",
+    "русло"
+  ],
+  "links": [
+    {
+      "to": "DI-0014",
+      "note": "Ориентир семейства. Совместимость не проверялась."
+    }
+  ],
+  "current": "drawing01",
+  "versions": [
+    {
+      "rev": "drawing01",
+      "state": "concept",
+      "rights": "review",
+      "note": "Длина 4,65 м · гребень 1,19 м Три высоких гребня на двойном изгибе тела. Изгибом отделяет заднюю пару от передней. Стенду передан рисунок. Отдельная модель этой формы не зарегистрирована.",
+      "origin": "ShiftI26 · Старые озёра",
+      "files": [
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/30-local/ready/M5/семейство/v01/03.png",
+          "bytes": 1675352,
+          "sha256": "517f391ec5a6e7c53457bc0b6d57e7de98218e968c03a5115599037fe2fa7a24"
+        }
+      ],
+      "primary": "art",
+      "poster": "art",
+      "fingerprint": "299ba907bfadfeb0c134eca4d3b908ae5e81d2351f165f90a131305e27ab6947"
+    }
+  ]
+}

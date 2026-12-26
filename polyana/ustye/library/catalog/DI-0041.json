@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "DI-0041",
+  "title": "Разведчица · Две зарубки",
+  "family": "Две зарубки",
+  "kind": "people",
+  "aliases": [
+    "ARCH-scout",
+    "scout"
+  ],
+  "tags": [
+    "миниатюра",
+    "отряд"
+  ],
+  "links": [],
+  "current": "models02",
+  "versions": [
+    {
+      "rev": "stand01",
+      "state": "archive",
+      "rights": "review",
+      "note": "Первая миниатюра из Concept01.",
+      "origin": "ShiftI26 · архив сцены",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "ShiftI26/00-stage/Stand01/people/scout.glb",
+          "bytes": 373172,
+          "sha256": "f34d16d7921bc1593a3e19d0149c11624d52f3f8642fd490cdb719ebb4e87e5a",
+          "model": {
+            "triangles": 9416,
+            "vertices": 9804,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "concept",
+          "role": "copy",
+          "label": "Копия в Concept01",
+          "path": "Concept01/Этюд/people/scout.glb",
+          "bytes": 373172,
+          "sha256": "f34d16d7921bc1593a3e19d0149c11624d52f3f8642fd490cdb719ebb4e87e5a",
+          "model": {
+            "triangles": 9416,
+            "vertices": 9804,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "fitting",
+          "role": "copy",
+          "label": "Копия в Models02",
+          "path": "Models02/Этюд/people/old_scout.glb",
+          "bytes": 373172,
+          "sha256": "f34d16d7921bc1593a3e19d0149c11624d52f3f8642fd490cdb719ebb4e87e5a",
+          "model": {
+            "triangles": 9416,
+            "vertices": 9804,
+            "meshes": 1,
+            "images": 0,
+            "materials": 3,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Общая сцена миниатюр",
+          "path": "Concept01/Blender/Miniatures.blend",
+          "bytes": 757148,
+          "sha256": "dff494fb85558e773841512e60f32be400cce3e3a9ffb8f17b5bf0c07f39ef3a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Происхождение архива",
+          "path": "ShiftI26/90-review/RIGHTS.md",
+          "bytes": 9200,
+          "sha256": "4fba13732f63f3ced4db1a8817fe8bec2120335f7914499602e67b6f954b9538"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "671ceea91ffdb55be640cf20224302e62e5b4f5d04c61adbc254a9f8b555cf48"
+    },
+    {
+      "rev": "models02",
+      "state": "study",
+      "rights": "review",
+      "note": "Фигура для примерки. В этюде проверяли силуэт на разных дистанциях.",
+      "origin": "Models02 · примерка",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Основная модель",
+          "path": "Models02/Этюд/people/scout.glb",
+          "bytes": 1632012,
+          "sha256": "490f0dc0dd0e0c01179132ea04e077f8ae95b9e5edb37e894334619f24eb0d94",
+          "model": {
+            "triangles": 58950,
+            "vertices": 39771,
+            "meshes": 1,
+            "images": 0,
+            "materials": 6,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Исходник Blender",
+          "path": "Models02/Blender/Fitting.blend",
+          "bytes": 7328885,
+          "sha256": "f3143766ff99304644a5cb44113e238573ee9ebd4a499cd65ea70883f40d51d8"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Models02/README.md",
+          "bytes": 6380,
+          "sha256": "a04dcdf5a3fa19ad9df16fe3d7f9edbaf6b140416a0e769bef064c365560414f"
+        }
+      ],
+      "primary": "glb",
+      "poster": "",
+      "fingerprint": "9b6f03dbb5bf73f311efac72efd80131b76afa4713222591925f3e476daec462"
+    }
+  ]
+}
