@@ -12,6 +12,8 @@
     "волк",
     "четвероногие",
     "крупная",
+    "удержание",
+    "перекрытие",
     "родство",
     "бег",
     "укус"
@@ -19,10 +21,14 @@
   "links": [
     {
       "to": "DI-0001",
-      "note": "Основа для переноса. При одинаковом темпе пробег за цикл 3,50 вместо 2,45 м."
+      "note": "От Гончей v08 взяты сетка M, карты 2K, скелет и 25 движений. У Матёрой v08 цикл бега дольше, путь за цикл 3,50 вместо 2,45 м."
+    },
+    {
+      "to": "DI-0003",
+      "note": "Обходчица замыкает дугу в общем показе Борзых."
     }
   ],
-  "current": "v07",
+  "current": "v08",
   "versions": [
     {
       "rev": "v07",
@@ -141,6 +147,358 @@
       "primary": "glb",
       "poster": "art",
       "fingerprint": "2ec09149f337d7650fb52f2165e630392eb5bd7431d0504ff8f18b8e1c1b3ce2"
+    },
+    {
+      "rev": "v08",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Matron01 · от DI-0001@v08, сетка M",
+      "note": "В холке 1,54 м, с хвостом 3,21 м. Глубокая грудь, пара оплечий и светлый скол гребня. Пересчитаны 25 движений. В обе стороны есть поворот поперёк пути, стойка, хватка и выход. В Godot импортировать при 60 Гц без оптимизатора и автоматических LOD. Путь из motion.json применяется один раз. Встреча с отрядом постановочная.",
+      "primary": "glb",
+      "poster": "threequarter",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Матёрая · три встроенные карты 2K",
+          "path": "Matron01/v08/M/Matron.glb",
+          "bytes": 16878296,
+          "sha256": "9c020d2476fe60cb32108edca08e606e0e0ea1941b4bd01dcf07da45f034091e",
+          "model": {
+            "triangles": 28786,
+            "vertices": 19807,
+            "meshes": 1,
+            "images": 3,
+            "materials": 2,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 32,
+                "unique": true,
+                "layout": "4cf6604825f8b8d7fb5f53a16f304d20b3bf9826a0cecd679c87625b2bd9ed3f",
+                "bind": "fddffe24cafe7a3655c9717f623f964adf8734aebc60937ca5c51fe7646b920e",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "alert": {
+                "seconds": 2.35,
+                "tracks": 96,
+                "keys": 13632,
+                "digest": "79491b655139bef6656bf27731343915360dbd89f0d7a6642d105e754edb3fa6"
+              },
+              "bite": {
+                "seconds": 1.033333,
+                "tracks": 96,
+                "keys": 6048,
+                "digest": "5da8352cdca5b8817c5a0879f9cf98b94dd52e88cd9ab4fc2fdeae8d1301bda2"
+              },
+              "blockLeft": {
+                "seconds": 1.6,
+                "tracks": 96,
+                "keys": 9312,
+                "digest": "18353d68204f34c4a5546ad52975c9bc9027a42663d2371ac459812b0d0020a6"
+              },
+              "blockRight": {
+                "seconds": 1.6,
+                "tracks": 96,
+                "keys": 9312,
+                "digest": "a7ec99e1a27eab2354010115b8eb7820b86557c251d1c5e247280261cf06c4ed"
+              },
+              "fall": {
+                "seconds": 1.116667,
+                "tracks": 96,
+                "keys": 6528,
+                "digest": "1ada75dda1adf28df3c1b5bf6ed42cb16715602a3f23014d1b4276783e7fe9e6"
+              },
+              "hit": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "1071596a871b6fbb8beb1d6548383db9c327b8fe414ef0543dd41a4de7871725"
+              },
+              "interrupt": {
+                "seconds": 0.633333,
+                "tracks": 96,
+                "keys": 3744,
+                "digest": "c88619e292b7ef0f6f1b8b4fe3f10f09b7cbf0b99b52fbe0f30f29350246628e"
+              },
+              "left180": {
+                "seconds": 2.7,
+                "tracks": 96,
+                "keys": 15648,
+                "digest": "39f50db55cffd8257a1e698d787d99ac2fa8bd43a1081987f23605a1d5a58fe4"
+              },
+              "left90": {
+                "seconds": 1.35,
+                "tracks": 96,
+                "keys": 7872,
+                "digest": "03d2100468f765a78688c493e0f22b057ed3dac0d6e58d28e3dfaf4e77c15997"
+              },
+              "miss": {
+                "seconds": 1.683333,
+                "tracks": 96,
+                "keys": 9792,
+                "digest": "baf07b65d3f136c22af00627e37d28baf63344ea45bb0fb78775e2f2c7515cc1"
+              },
+              "pinLeft": {
+                "seconds": 1.65,
+                "tracks": 96,
+                "keys": 9600,
+                "digest": "ae6cd31dc14a7c021500d9f9850d346393c5d47004c2f3a8289396476e54eb38"
+              },
+              "pinRight": {
+                "seconds": 1.65,
+                "tracks": 96,
+                "keys": 9600,
+                "digest": "e8260872d76c9eb8485527eba8ddfe41efdc0c7a54990bc439f9f5379066edf6"
+              },
+              "prepare": {
+                "seconds": 0.616667,
+                "tracks": 96,
+                "keys": 3648,
+                "digest": "7b9a8f9fe4044cc2584af0d63295e51def96d210aedf65ee71a2fc1325458ef1"
+              },
+              "releaseLeft": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "2f9d0e5bcc612c3640b2699175c07a9c81876dac48908012af43caf0d8f20b8c"
+              },
+              "releaseRight": {
+                "seconds": 0.833333,
+                "tracks": 96,
+                "keys": 4896,
+                "digest": "59813cdfef5a2032a6184f11d906b0b84cc66c4fd6919525c38d18b5f862db16"
+              },
+              "right180": {
+                "seconds": 2.7,
+                "tracks": 96,
+                "keys": 15648,
+                "digest": "099e2fd28fd007d06f17f2c695a695968af876f09984e35b0b46828d4f793473"
+              },
+              "right90": {
+                "seconds": 1.35,
+                "tracks": 96,
+                "keys": 7872,
+                "digest": "8e1836faf4dd2fe154be0debbe615dafd1fef64366c23de4e7dcefb21dfc37d5"
+              },
+              "run": {
+                "seconds": 0.866667,
+                "tracks": 96,
+                "keys": 5088,
+                "digest": "1dfc09abdf8e173b8df30f0d87eaa6db3af559156a7448b79d6c967779b39620"
+              },
+              "runTrot": {
+                "seconds": 0.933333,
+                "tracks": 96,
+                "keys": 5472,
+                "digest": "0bc982deba928f220403b01db4ffce086c32d229ee2edb9174acb6f56eb782eb"
+              },
+              "start": {
+                "seconds": 1.2,
+                "tracks": 96,
+                "keys": 7008,
+                "digest": "1052795c5514abf56a4ce9c7b4232c26d71934b276dfc781c781063a907ed411"
+              },
+              "stop": {
+                "seconds": 1.216667,
+                "tracks": 96,
+                "keys": 7104,
+                "digest": "bb2e9e2161a015f48200db9d339a905065b853290d94dc0679f8ad25f65a6b47"
+              },
+              "strike": {
+                "seconds": 1.383333,
+                "tracks": 96,
+                "keys": 8064,
+                "digest": "7da6d5a2619250cc63f0feee3569c88e74246cb341b99ebca1adc855783328f1"
+              },
+              "trot": {
+                "seconds": 0.966667,
+                "tracks": 96,
+                "keys": 5664,
+                "digest": "d7658453d0a31ac0dee1a61ebc3e221184792851b152458dd662363ea8753773"
+              },
+              "trotIn": {
+                "seconds": 0.766667,
+                "tracks": 96,
+                "keys": 4512,
+                "digest": "5ecbd1f1e94fd2bd6696972c01740a2841baf666c91415ca3854d23eed6c9e43"
+              },
+              "trotOut": {
+                "seconds": 0.783333,
+                "tracks": 96,
+                "keys": 4608,
+                "digest": "8b46a8ef52a20dc76113e643bdb1d9cf02f6af82d02e64566dae711d9f710d7f"
+              },
+              "trotRun": {
+                "seconds": 0.933333,
+                "tracks": 96,
+                "keys": 5472,
+                "digest": "b8619ff6269de9d5db60f61afaae8279109bac9c2a511c613bf587770a554ce3"
+              },
+              "trotWalk": {
+                "seconds": 1.183333,
+                "tracks": 96,
+                "keys": 6912,
+                "digest": "d01533666bcded78391b34367072bdd4c1fe772fe909bde8d7bcf30f0c819017"
+              },
+              "walk": {
+                "seconds": 1.45,
+                "tracks": 96,
+                "keys": 8448,
+                "digest": "ab56d3b57108c704eda3de7450d20287d4701e1ecb777e716074828c9081ddd0"
+              },
+              "walkIn": {
+                "seconds": 0.883333,
+                "tracks": 96,
+                "keys": 5184,
+                "digest": "3bf36b113f3783ec57cdbc40d99b811f032181c3269ef52f1cc6e04854af80cc"
+              },
+              "walkOut": {
+                "seconds": 0.916667,
+                "tracks": 96,
+                "keys": 5376,
+                "digest": "59e9c9e68e5e4fae258af1c46862037f20015c194722097e4f24b747737fc05d"
+              },
+              "walkTrot": {
+                "seconds": 1.183333,
+                "tracks": 96,
+                "keys": 6912,
+                "digest": "b47d3b8a9cb83ef0f73ae13209391e28ffafc8ebc366914b66ebbb1d489f17fa"
+              },
+              "watchLeft": {
+                "seconds": 1.3,
+                "tracks": 96,
+                "keys": 7584,
+                "digest": "92262c0faba3d02e5435a7a6b86091129b4dd78f8d60916ea4de5d29a675152c"
+              },
+              "watchRight": {
+                "seconds": 1.3,
+                "tracks": 96,
+                "keys": 7584,
+                "digest": "3b56a776680f6bb5f1564909542878f2161f9c2e03bf49e357b79281ff7f6a7b"
+              }
+            }
+          }
+        },
+        {
+          "slot": "blend",
+          "role": "rig",
+          "label": "Blender · 33 действия",
+          "path": "Matron01/v08/M/Matron.blend",
+          "bytes": 19942506,
+          "sha256": "708aadef9606b29b1ab2bf82151d18242174deb8acb00f7129b6dd1891d882c0"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, опоры и события",
+          "path": "Matron01/v08/M/motion.json",
+          "bytes": 785259,
+          "sha256": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e"
+        },
+        {
+          "slot": "rest",
+          "role": "anchors",
+          "label": "Центры суставов и ориентиры",
+          "path": "Matron01/v08/M/rest.json",
+          "bytes": 2346,
+          "sha256": "42df17f81c9591f2d15b48abad9afcb3c21a6cd2036ff099469ec8b5d38ef159"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок формы",
+          "path": "ShiftI26/10-art/ready/M2/семейство/v01/03.png",
+          "bytes": 1815549,
+          "sha256": "2c11e41983f5bf366143a09c67cafa5c4879f8bd8b4ba539e3c3ce26d7a77094"
+        },
+        {
+          "slot": "threequarter",
+          "role": "image",
+          "label": "Матёрая · скол и оплечья",
+          "path": "Matron01/50-trials/look08/alert-0-226.png",
+          "bytes": 1181132,
+          "sha256": "00178a2b31bdbb61af8c3307a12903fd37bd541977630d67b89313942babbef9"
+        },
+        {
+          "slot": "side",
+          "role": "image",
+          "label": "Профиль",
+          "path": "Matron01/50-trials/look08/alert-0-270.png",
+          "bytes": 992031,
+          "sha256": "16ae1c46fc95dc7a1e1b05fd12360ca75343e35487e9154bcd7c51b205a50b63"
+        },
+        {
+          "slot": "brace",
+          "role": "image",
+          "label": "Поперёк пути",
+          "path": "Matron01/50-trials/look08/watchLeft-0-212.png",
+          "bytes": 1138675,
+          "sha256": "3b063d7e01d01e0446331cf75c98cd606dafe847193946e36c5fc1ffa6a46f89"
+        },
+        {
+          "slot": "pin",
+          "role": "image",
+          "label": "Хватка",
+          "path": "Matron01/50-trials/look08/pinLeft-20-222.png",
+          "bytes": 1083223,
+          "sha256": "114f0e6809d4a60bd90e968e6cf0b64d28932ebd8621827fd7037766dc884fb7"
+        },
+        {
+          "slot": "portrait",
+          "role": "image",
+          "label": "Борзые в одном масштабе",
+          "path": "Matron01/50-trials/family08/portrait.png",
+          "bytes": 1069310,
+          "sha256": "c3ad82e0d359256c685babd43b289bbcba02541551f43460d13250059aebeffc"
+        },
+        {
+          "slot": "run",
+          "role": "image",
+          "label": "Общий бег",
+          "path": "Matron01/50-trials/family08/run.png",
+          "bytes": 3563299,
+          "sha256": "3e985840deb8010506be8b80e304ca3c9605e2e3ddbec4796bbd3693b700ac13"
+        },
+        {
+          "slot": "road",
+          "role": "image",
+          "label": "Сближение с отрядом",
+          "path": "Matron01/50-trials/family08/road.png",
+          "bytes": 3238095,
+          "sha256": "87f47134c9c6a5082a31ab59d6d3e023104ed5390d2c40cc02eca1d1d0586fd2"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Борзые вместе · 1080p60",
+          "path": "Matron01/Борзые вместе.mp4",
+          "bytes": 102768374,
+          "sha256": "e95e1fc3ac3b8d914b1d217be559fcabb7bca1c99b9b66e4d27ae765311e74c5"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка модели и стенда",
+          "path": "Matron01/RESULT.md",
+          "bytes": 6384,
+          "sha256": "43750aec9a3ece344127ca68854a2228898e04e7ea09af649398af78d4917a4f"
+        },
+        {
+          "slot": "measure",
+          "role": "report",
+          "label": "Проверка опор и стыков в Godot",
+          "path": "Matron01/50-trials/poses08/ground.json",
+          "bytes": 54183,
+          "sha256": "c910be5d4051325091000df6039c129ec40600b9cb29722eceaf9ca2746e4ff9"
+        }
+      ],
+      "fingerprint": "5133e304853ea5c30bf2d8b163dc468bb1b56641a483513d5c1e27e87bd0203e"
     }
   ]
 }

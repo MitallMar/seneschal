@@ -27,9 +27,10 @@ def plan(art,cards):
         action,sec={1:("strike",13/60),2:("run",0),3:("flankRight",34/60),4:("K01_Ambush",.9),8:("M3_Charge",.35),
                     12:("M4_Cover",.58),14:("M5_Wait",.33),17:("M6_Wait",.16),
                     20:("F02_Run",.18),21:("F04_Open",.4),22:("F05_Wait",0)}.get(i,("",0))
+        if i==2 and v["rev"]=="v08":yaw,tilt,action,sec=226,33,"alert",0.0
         jobs.append(dict(id=c["id"]+"@"+v["rev"],name=f["sha256"],sha256=f["sha256"],
            path=(art/f["path"]).resolve().as_posix(),yaw=yaw,tilt=tilt,triangles=m["triangles"],
-           action=action,sec=sec,style="clay" if i==2 else "auto"))
+           action=action,sec=sec,style="clay" if i==2 and v["rev"]=="v07" else "auto"))
     return jobs
 if __name__=="__main__":
     art,catalog,out=map(Path,sys.argv[1:4])

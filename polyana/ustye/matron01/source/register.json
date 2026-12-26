@@ -1,0 +1,104 @@
+{
+  "id": "DI-0002",
+  "version": {
+    "rev": "v08",
+    "state": "tested",
+    "rights": "review",
+    "origin": "Matron01 · от DI-0001@v08, сетка M",
+    "note": "В холке 1,54 м, с хвостом 3,21 м. Глубокая грудь, пара оплечий и светлый скол гребня. Пересчитаны 25 движений. В обе стороны есть поворот поперёк пути, стойка, хватка и выход. В Godot импортировать при 60 Гц без оптимизатора и автоматических LOD. Путь из motion.json применяется один раз. Встреча с отрядом постановочная.",
+    "primary": "glb",
+    "poster": "threequarter",
+    "files": [
+      {
+        "slot": "glb",
+        "role": "model",
+        "label": "Матёрая · три встроенные карты 2K",
+        "path": "Matron01/v08/M/Matron.glb"
+      },
+      {
+        "slot": "blend",
+        "role": "rig",
+        "label": "Blender · 33 действия",
+        "path": "Matron01/v08/M/Matron.blend"
+      },
+      {
+        "slot": "motion",
+        "role": "motion",
+        "label": "Путь, опоры и события",
+        "path": "Matron01/v08/M/motion.json"
+      },
+      {
+        "slot": "rest",
+        "role": "anchors",
+        "label": "Центры суставов и ориентиры",
+        "path": "Matron01/v08/M/rest.json"
+      },
+      {
+        "slot": "art",
+        "role": "reference",
+        "label": "Рисунок формы",
+        "path": "ShiftI26/10-art/ready/M2/семейство/v01/03.png"
+      },
+      {
+        "slot": "threequarter",
+        "role": "image",
+        "label": "Матёрая · скол и оплечья",
+        "path": "Matron01/50-trials/look08/alert-0-226.png"
+      },
+      {
+        "slot": "side",
+        "role": "image",
+        "label": "Профиль",
+        "path": "Matron01/50-trials/look08/alert-0-270.png"
+      },
+      {
+        "slot": "brace",
+        "role": "image",
+        "label": "Поперёк пути",
+        "path": "Matron01/50-trials/look08/watchLeft-0-212.png"
+      },
+      {
+        "slot": "pin",
+        "role": "image",
+        "label": "Хватка",
+        "path": "Matron01/50-trials/look08/pinLeft-20-222.png"
+      },
+      {
+        "slot": "portrait",
+        "role": "image",
+        "label": "Борзые в одном масштабе",
+        "path": "Matron01/50-trials/family08/portrait.png"
+      },
+      {
+        "slot": "run",
+        "role": "image",
+        "label": "Общий бег",
+        "path": "Matron01/50-trials/family08/run.png"
+      },
+      {
+        "slot": "road",
+        "role": "image",
+        "label": "Сближение с отрядом",
+        "path": "Matron01/50-trials/family08/road.png"
+      },
+      {
+        "slot": "video",
+        "role": "movie",
+        "label": "Борзые вместе · 1080p60",
+        "path": "Matron01/Борзые вместе.mp4"
+      },
+      {
+        "slot": "proof",
+        "role": "report",
+        "label": "Проверка модели и стенда",
+        "path": "Matron01/RESULT.md"
+      },
+      {
+        "slot": "measure",
+        "role": "report",
+        "label": "Проверка опор и стыков в Godot",
+        "path": "Matron01/50-trials/poses08/ground.json"
+      }
+    ]
+  }
+}

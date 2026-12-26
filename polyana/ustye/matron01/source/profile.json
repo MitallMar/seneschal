@@ -1,0 +1,9 @@
+{
+  "id":"DI-0002", "revision":"v08", "donor":"DI-0001@v08", "prototype":"DI-0002@v07",
+  "length":3.21, "withers":1.54, "donor_length":2.25, "donor_withers":1.04,
+  "mass_shape":{"chest":1.36, "head":1.17, "rear":1.115, "fore_base":1.255, "hind_base":1.13, "paw":1.17, "belly_drop":0.067, "tail":1.24},
+  "stride_seconds":{"walk":1.45,"trot":0.9666666667,"run":0.8666666667},
+  "factors":{"default":1.24,"alert":1.31,"jump":1.35,"turn":1.35,"gait":1.48,"stop":1.53,"start":1.56},
+  "brace":{"turn":90,"spread_front":0.084,"spread_rear":0.083,"step":0.088,"drop":0.127,"block_frames":96,"pin_frames":99,"watch_frames":78,"release_frames":50},
+  "import_fps":60
+}
