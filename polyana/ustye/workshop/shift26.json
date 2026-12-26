@@ -1,0 +1,59 @@
+{
+  "selection": "00-stage/selection.json",
+  "ledger": "90-review/ART-I-RIGHTS.csv",
+  "fixture": "shift26-roof",
+  "models": [
+    {
+      "id": "F01", "name": "Осыпник", "file": "00-stage/Etude/animals/F01_v02_ink.glb",
+      "sha256": "b5dc63961eeb0fd1fc73681d03e006932815c2e18fa4c6004334818451199a92",
+      "rig": "v02", "tex": "v02",
+      "anchors": "00-stage/Etude/animals/F01_v02_ink.json",
+      "anchors_sha256": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74",
+      "feet": 8, "bones": 34, "triangles": 9588, "limit_mm": 4, "keep_keys": true,
+      "segments": {
+        "move": {"clip": "F01_Sidestep", "cycles": 3, "delta": [-0.32, 0], "stance": 0.6, "min_feet": 4},
+        "brake": {"clip": "F01_Brake", "delta": [-0.0853333333, 0], "curve": "cubic", "air": "brake_air", "min_feet": 4},
+        "act": {"clip": "F01_Sweep", "min_feet": 8}
+      },
+      "poses": [["move", 0.65], ["act", 0.4], ["act", 0.67]]
+    },
+    {
+      "id": "F02", "name": "Скребок", "file": "00-stage/Etude/animals/F02_v01_ink.glb",
+      "sha256": "2987caff60bdb3942a4a996b988f7e258964b4bb807dd011a780e6f7f778da06",
+      "rig": "v02", "tex": "v01",
+      "anchors": "00-stage/Etude/animals/F02_v01_ink.json",
+      "anchors_sha256": "c2122cef9112c870a1a7bfa1c918a5e1494d65a9e89ea928092678e0bfc6bff7",
+      "feet": 4, "bones": 25, "triangles": 10376, "limit_mm": 4, "keep_keys": true,
+      "segments": {
+        "move": {"clip": "F02_Run", "cycles": 3, "delta": [0, 0.42], "stance": 0.4444444444, "min_feet": 0, "watch": ["upper.R1", "upper.L1"]},
+        "brake": {"clip": "F02_Brake", "delta": [0, 0.0933333333], "curve": "quadratic", "ground": "brake_ground", "min_feet": 2},
+        "act": {"clip": "F02_Duck", "delta": [0, 0.18], "curve": "smooth", "air": "duck_air", "min_feet": 2},
+        "crawl": {"clip": "F02_Crawl", "cycles": 4, "delta": [0, 0.21], "curve": "ease", "air": "crawl_air", "min_feet": 2}
+      },
+      "poses": [["move", 0.417], ["act", 0.48], ["act", 0.98]]
+    },
+    {
+      "id": "F03", "name": "Перевозчик", "file": "00-stage/Etude/animals/F03_v01_ink.glb",
+      "sha256": "f8369ae42a5c6d349522b72594b44a35ea7d2dacfc749c59beb41237fef2c214",
+      "rig": "v01", "tex": "v01",
+      "anchors": "00-stage/Etude/animals/F03_v01_ink.json",
+      "anchors_sha256": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74",
+      "feet": 8, "bones": 34, "triangles": 9880, "limit_mm": 4, "keep_keys": true,
+      "segments": {
+        "move": {"clip": "F03_Sidestep", "cycles": 3, "delta": [-0.32, 0], "stance": 0.6, "min_feet": 4},
+        "brake": {"clip": "F03_Brake", "delta": [-0.0853333333, 0], "curve": "cubic", "air": "brake_air", "min_feet": 4},
+        "act": {"clip": "F03_Snatch", "min_feet": 8}
+      },
+      "poses": [["move", 0.65], ["act", 0.4], ["act", 0.67]]
+    },
+    {
+      "id": "M01", "name": "Метровый куб", "file": "00-stage/Etude/geology/M01.glb",
+      "sha256": "e51503e36ba036afc421e6d7fd0df1f9515371c5ed65639ca0f4aa5022640210",
+      "size_m": [1, 1, 1], "front_material": "Iron bloom", "front_z": 0.5
+    }
+  ],
+  "reference": {"file": "00-stage/Etude/people/guard.glb", "sha256": "5fae03a61afb9001cda9b770fe8239b1f0adc78c8b3fce0925f1745cbefdc03d"},
+  "transfers": [
+    {"from": "F01", "to": "F03", "segments": ["move", "brake"], "allow": ["wrist.R", "palm.R", "finger.R"], "tolerance_mm": 0.01}
+  ]
+}
