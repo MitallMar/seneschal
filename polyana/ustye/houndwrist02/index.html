@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Разворот на 180°</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#aebdcb;--ink:#ebf1f5;--mint:#83e7d2;--edge:#374556}
+body{margin:0;color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif;background:#0a1018}
+main{width:min(97vw,1580px);margin:auto;padding:14px 0 25px}
+header,nav,.row,.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{margin-bottom:13px}
+h1{font-size:clamp(21px,2.1vw,30px);font-weight:550;letter-spacing:-.7px;margin:0}
+small,summary{font-size:14px;color:var(--muted)}
+button,select{font:500 14px "Segoe UI",sans-serif;min-height:37px;cursor:pointer;padding:7px 13px;border:1px solid var(--edge);background:#192432;border-radius:7px;color:var(--ink)}
+button:hover,select:hover{background:#2b3a4a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #9fc2ff}
+button[aria-pressed=true]{color:var(--mint);background:#1b363a;border-color:#528d85}
+#play{background:var(--mint);color:#0a171e;font-weight:650;min-width:106px}
+#window{height:min(62.5vh,54.56vw);position:relative;background:#101720;overflow:hidden;border:1px solid #2e3948;border-radius:10px}
+video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;cursor:pointer}
+video[hidden]{display:none}
+#window:fullscreen{height:100%;width:100%;border:0}
+#bar{display:block;width:100%;margin:12px 0;accent-color:var(--mint);cursor:pointer}
+#time{font-variant-numeric:tabular-nums;color:#cbd9e8;padding-left:6px;min-width:82px}
+nav{margin:13px 0 10px;padding:12px 0 0;border-top:1px solid #263141}
+nav button{padding:6px 11px;font-size:14px}
+a{color:#a7d4ff;text-decoration:none}a:hover{text-decoration:underline}
+#note{margin:6px 0 10px;color:#c4d2e1}
+details{margin-top:16px;max-width:92ch;color:var(--muted)}
+summary{cursor:pointer}
+#links{gap:16px}
+@media(max-width:850px){button,select{padding:6px 9px;font-size:13px}header,.row,.group,nav{gap:6px}main{width:96vw}#window{height:54vw}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Гончая · Разворот на 180°</h1><small>Прыжок влево · один клип, две синхронные камеры</small></div>
+<div class="group" aria-label="Вариант справа">
+<span style="color:#ffbf7e">Слева оригинал</span>
+<button id="plain" aria-pressed="true">Справа 12°</button><button id="clear" aria-pressed="false">12° с отведением локтей</button>
+</div></header>
+<div id="window">
+<video id="v0" playsinline muted preload="auto" poster="Разворот.png" src="Гончая — 180°.mp4" aria-label="Исходный прыжок рядом с пробой 12 градусов"></video>
+<video id="v1" playsinline muted preload="metadata" hidden src="Гончая — 180° с отведением.mp4" aria-label="Исходный прыжок рядом с дополнительной пробой"></video>
+</div>
+<input id="bar" type="range" min="0" max="1398" step="1" value="0" aria-label="Кадр ролика">
+<div class="row"><div class="group">
+<button id="play">▶ Смотреть</button><button id="back" title="Предыдущий кадр">−1</button><button id="next" title="Следующий кадр">+1</button>
+<select id="speed" aria-label="Скорость"><option value=".25">× 0,25</option><option value=".5">× 0,5</option><option value="1" selected>× 1</option><option value="2">× 2</option></select>
+<span id="time">0,00 с</span></div>
+<div class="group"><button id="jump">Кадр 22,25</button><button id="loop" aria-pressed="false">Повтор фрагмента</button><button id="expand">Во весь экран</button></div></div>
+<nav id="chapters" aria-label="Фрагменты ролика"></nav>
+<p id="note"></p>
+<div id="links" class="group"><a id="uhd">Видео 4К</a><a id="full">Общий план</a><a id="close">Лапы крупно</a><a id="profile">В профиль</a><a id="wrist">Правая лапа</a></div>
+<details><summary>Управление и условия сравнения</summary>
+<p>Пробел запускает или останавливает ролик. Стрелки идут по одному кадру видео при 60 Гц. В замедленных фрагментах за кадр проходит четверть исходного кадра. Кнопки вверху меняют пробу в том же месте ролика. В обеих записях слева показан один исходный разворот.</p>
+<p>Верхний угол измерен между предплечьем и пястью. На прямой линии он равен 0°. В пробе 12° ограничение действует в воздухе. Веса, сетка, окраска, путь и время опор совпадают. Для самостоятельного вращения камер запустите ярлык «Сравнить в Godot» рядом с этой страницей. Клавиша S останавливает на снимке, E переключает отведение локтей, V меняет скорость. Левой кнопкой мыши можно поворачивать камеры, колесом менять масштаб.</p>
+</details>
+</main><script>
+const $=id=>document.getElementById(id)
+const clips=[['Обычный темп',0],['Замедление',104],['Как на снимке',320],['Профиль',539],['Облёт',714],['Правая лапа',865],['Левая лапа',1018],['Повтор',1171]]
+const players=[$('v0'),$('v1')]
+let v=players[0],active=0,looping=false,segment=0
+const frame=()=>Math.min(1398,Math.floor(v.currentTime*60+.002))
+const section=f=>clips.findLastIndex(c=>f>=c[1])
+function mark(n){
+ segment=n
+ for(const [j,b] of [...$('chapters').children].entries())b.setAttribute('aria-pressed',String(n===j))
+}
+function goto(f,play=false){
+ if(!play)v.pause()
+ f=Math.max(0,Math.min(f,1398));mark(section(f))
+ v.currentTime=(f+.1)/60
+ if(play)v.play().catch(()=>{})
+}
+function swap(i){
+ const t=v.currentTime,playing=!v.paused
+ if(i!==active){
+  v.pause();v.hidden=true;v=players[i];active=i;v.hidden=false
+  v.currentTime=t;v.playbackRate=+$('speed').value
+  if(playing)v.play().catch(()=>{})
+ }
+ $('plain').setAttribute('aria-pressed',String(i===0));$('clear').setAttribute('aria-pressed',String(i===1))
+ $('note').textContent=i?'Дополнительная проба. Во время прыжка локти немного отведены наружу. Новый контакт левого локтя с грудью исчез.':'Основная проба. На кадре 22,25 исходные 79° и 82° уменьшаются до 12°. Сравните линию над пальцами и положение локтей.'
+ $('uhd').href='Гончая — 180°'+(i?' с отведением':'')+' 4К.mp4'
+ for(const [id,n] of Object.entries({full:'Разворот',close:'Лапы',profile:'Профиль',wrist:'Правая'}))$(id).href=n+(i?' Б':'')+'.png'
+}
+for(let i=0;i<clips.length;i++){
+ const b=document.createElement('button');b.textContent=clips[i][0];b.onclick=()=>goto(clips[i][1],true);$('chapters').append(b)
+}
+const toggle=()=>{if(v.ended)goto(0,true);else if(v.paused)v.play().catch(()=>{});else v.pause()}
+$('play').onclick=toggle
+for(const p of players){p.onclick=toggle;p.onended=()=>{if(p===v&&looping)goto(clips[segment][1],true)}}
+$('back').onclick=()=>goto(frame()-1);$('next').onclick=()=>goto(frame()+1)
+$('plain').onclick=()=>swap(0);$('clear').onclick=()=>swap(1)
+$('speed').onchange=()=>v.playbackRate=+$('speed').value
+$('bar').oninput=e=>goto(+e.target.value)
+$('jump').onclick=()=>goto(369)
+$('loop').onclick=()=>{looping=!looping;$('loop').setAttribute('aria-pressed',String(looping));mark(section(frame()))}
+$('expand').onclick=()=>$('window').requestFullscreen()
+window.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.code==='Space'){e.preventDefault();toggle()}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();goto(frame()+(e.code==='ArrowLeft'?-1:1))}
+}
+function tick(){
+ if(!v.seeking){
+  let f=frame()
+  if(looping&&!v.paused&&f>=(clips[segment+1]?.[1]??1399)){goto(clips[segment][1],true);f=clips[segment][1]}
+  if(!looping&&segment!==section(f))mark(section(f))
+  $('bar').value=f;$('time').textContent=(f/60).toFixed(2).replace('.',',')+' с'
+  $('play').textContent=v.paused?'▶ Смотреть':'Ⅱ Пауза'
+ }
+ requestAnimationFrame(tick)
+}
+swap(0);mark(0);tick()
+</script></body></html>
