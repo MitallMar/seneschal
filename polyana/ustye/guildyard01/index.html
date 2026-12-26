@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Доля искателя · Гильдейский двор</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101d1c;color:#eee3c5;margin:0;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1450px;margin:auto;padding:clamp(12px,2.4vw,36px)}
+header,nav,footer,.axis{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+h1{font:normal clamp(25px,3vw,39px) Georgia,serif;margin:3px 0}
+small{font-size:11px;letter-spacing:.16em;color:#d4ad62}
+button,a{font:inherit;font-size:14px;cursor:pointer;color:inherit}
+button{border:1px solid #53615a;background:#192928;border-radius:4px;padding:8px 13px}
+button:hover{background:#314645}button[aria-pressed=true]{color:#10201c;background:#e0bb74;border-color:#e0bb74}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #e4c69f;outline-offset:3px}
+figure{position:relative;margin:0 auto;overflow:hidden;border-radius:5px;max-width:min(100%,117vh);user-select:none;isolation:isolate}
+figure.split{cursor:ew-resize;touch-action:pan-y}
+img{display:block;width:100%;height:auto;pointer-events:none}
+#after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--at))}
+#divider{position:absolute;top:0;bottom:0;left:var(--at);width:2px;background:#ffedc8;box-shadow:0 0 6px #20130970;pointer-events:none}
+#divider::after{content:"‹  ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:pre;width:42px;height:42px;line-height:39px;border-radius:50%;background:#10201ee8;box-shadow:0 0 0 2px #f4d8a4;color:#ffedc8;text-align:center;font-size:24px}
+[hidden],figure:not(.split) #after,figure:not(.split) #divider{display:none!important}
+.axis{max-width:min(100%,117vh);margin:12px auto;font:18px Georgia,serif;color:#f5d9a1}
+input{flex:1;min-width:40px;accent-color:#e0bb74;cursor:ew-resize}
+footer{max-width:min(100%,117vh);margin:10px auto 0;justify-content:space-between;align-items:start}
+footer p{flex:1;min-width:min(100%,360px);margin:0;max-width:83ch;font-size:14px;color:#ced6c9}
+a{color:#e2c289;text-underline-offset:.2em}
+@media(max-width:600px){button{padding:9px 10px;min-height:44px}.axis{font-size:15px}footer{gap:16px}}
+</style>
+<main>
+<header>
+ <div><small>ДОЛЯ ИСКАТЕЛЯ &nbsp; / &nbsp; УСТЬЕ</small><h1>Гильдейский двор</h1></div>
+ <nav aria-label="Эскизы">
+  <button>Устье</button><button>План центра</button><button>Двор</button><button>Кузница</button><button>Материалы</button>
+ </nav>
+</header>
+<figure style="--at:50%">
+ <img id="before" alt=""><img id="after" alt=""><div id="divider"></div>
+</figure>
+<div class="axis"><span>Начало</span><input type="range" min="0" max="100" value="50" aria-label="Доля раннего вида"><span>Через 20 лет</span></div>
+<footer><p id="caption" aria-live="polite"></p><a id="openA"></a><a id="openB">Поздний вид</a></footer>
+</main>
+<script>
+const sheets=[
+ ['Ustye','Два художественных эскиза одного места. Мост, дерево на площади и старые весы рядом с колодцем помогают узнать дорогу. Рост за двадцать лет показан как один из возможных исходов. Форму спуска уточняем по объёмной схеме.'],
+ ['Town','Вид на центральную часть поселения. Путь от моста до спуска через весы занимает около 161 м. Дома на окраинах и выселки остаются за кадром.'],
+ ['Guild','Контора 12 × 8 м со светлым навесом становится весовой. Вокруг неё вырастают зал, архив и крытые ворота. Слева от главного двора подводы разгружают в отдельном складском дворе.'],
+ ['Forge','Вверху показана стройка. Внизу слева направо идут общая кузница, пристройка для ремонта, второй горн и пример долгого запустения. Заброшенный корпус сохраняет следы пристроек. Размеры рисунков условны.'],
+ ['Materials','Ближний этюд дерева, камня и снаряжения. Форма подкосов повторяет срезанные углы щита. На этом раннем рисунке здания слишком сближены. Расстояния и направление лестницы берём из объёмной схемы.']
+];
+const q=s=>document.querySelector(s),fig=q('figure'),range=q('input'),buttons=[...document.querySelectorAll('button')];
+function slide(){fig.style.setProperty('--at',range.value+'%');range.setAttribute('aria-valuetext','Ранний вид занимает '+range.value+'%')}
+function show(n){
+ const [file,text]=sheets[n],pair=n<3;
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ fig.classList.toggle('split',pair);q('.axis').hidden=q('#openB').hidden=!pair;
+ q('#before').src=q('#openA').href=file+(pair?'-00':'')+'.png';
+ q('#before').alt=buttons[n].textContent+(pair?' в начале':'');
+ if(pair){q('#after').src=q('#openB').href=file+'-20.png';q('#after').alt=buttons[n].textContent+' через двадцать лет'}
+ q('#openA').textContent=pair?'Ранний вид':'Открыть рисунок';q('#caption').textContent=text
+}
+buttons.forEach((b,i)=>b.onclick=()=>show(i));
+function drag(e){const r=fig.getBoundingClientRect();range.value=100*(e.clientX-r.left)/r.width;slide()}
+fig.onpointerdown=e=>{if(!fig.classList.contains('split'))return;fig.setPointerCapture(e.pointerId);drag(e)};
+fig.onpointermove=e=>{if(fig.hasPointerCapture(e.pointerId))drag(e)};
+range.oninput=slide;slide();show(0);
+</script>
+</html>
