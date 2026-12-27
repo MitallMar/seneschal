@@ -1,0 +1,107 @@
+{
+  "files": {
+    "Final/F01.glb": "f076301bbec1089a444d6e87e6fc31c7200510c487fdb4920f70a3c5f066e21b",
+    "Final/F03.glb": "871dedfbcc666a8f3999b85c8dc1d684af6c6e8a2df60589c965e697bc0ab431",
+    "Shared/F03.glb": "dd6196d3ca16a0a7e272dc4b56e285d883d87a50a38fa1d752fcbccc8145a3f2",
+    "Final/K01.glb": "4124ffcdf9ce7305824db6062af6fe7abb69fa0d66bd128f4ed612843ec54459",
+    "Gesture/F01.glb": "257e5227bdfc2f4b68290f0d014e2744daa81ff35a489ce2f9b102c32014e003",
+    "Transfer/F03.glb": "06f92405149398506c38cc680ceff66a9fa5a79c8efafeae327e353a810ddab1",
+    "Косоходы.mp4": "41b54fef3977e42b511728c285d19c61740958d01765baf2512530321f9d0912"
+  },
+  "clips": 13,
+  "seams": 12,
+  "read": "f09999eeff0a4ab5ef6b14f5df2d8432cfe6697c3503499480c8bd807447d185",
+  "movie": "1094",
+  "inputs": {
+    "F01": {
+      "ref": "DI-0028@F01_v02_ink",
+      "parent_scale": 1.0,
+      "slots": {
+        "basecolor": "84730107ea78924efb5b1b54d8675f4c540447dd00bb482828efe826d53add4a",
+        "feet": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74",
+        "glb": "b5dc63961eeb0fd1fc73681d03e006932815c2e18fa4c6004334818451199a92",
+        "master": "8e2292dec64d97e62f102da8c9671fc148993a56c0131226e6d99a51674eb9ed",
+        "normal": "f34474af9ba676dd9c5d739aec22de744d7bc5103321b646947af16c9d419a78",
+        "orm": "432a99da834a27ef84e6b0b8531bfe2c5dceb8ed03ddf2ff18c89d3f123f8511"
+      }
+    },
+    "F03": {
+      "ref": "DI-0005@F03_v01_ink",
+      "parent_scale": 1.38,
+      "slots": {
+        "basecolor": "46bb3964d2e63b6af3f137cbd380e332cfea05fa8cd2f81c15e924439e9a4b86",
+        "feet": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74",
+        "glb": "f8369ae42a5c6d349522b72594b44a35ea7d2dacfc749c59beb41237fef2c214",
+        "grip": "c8a126ac0ad1ec54d064eafd7dff25892e26856a8e82450b6be0f53d944fb4ff",
+        "master": "9f5f3c024a977976e62565962dcf9a2e9ea828f95c76c9cd421394b6e6de9be5",
+        "normal": "3293a19f12e8b7df0d7f682c4a3cc4edea50fa2132a0983482ffc1b3881bd9ad",
+        "orm": "8c8d1c3be9373b4d8decf4b630fafa29f8f0e1f7606447f300c6ef48cf86ee61"
+      }
+    },
+    "K01": {
+      "ref": "DI-0004@v01",
+      "parent_scale": 1.5,
+      "slots": {
+        "basecolor": "7de9ffced6d4914e3be7108f15ed246529936ad4695c2b08094db6498ed0a2ea",
+        "feet": "6e18889958b7aa6e8fb4946742711d56dd88f920540a5e290bc5ee18ac7646d8",
+        "glb": "2fa3b722b5ab04e4567a8582e33c708179ff94739ebb84695b1a0f5e70413be4",
+        "master": "f53275881f021c16055a90e9cd87473dd4cb04f4a7cd3229dc990a6ee8fb1eef",
+        "normal": "e9d4310a843aa058f4a1a070268415554bc82ecc5b8df07c797236bb230f47b8",
+        "orm": "1b9fd5a9c71c33dbd09ae392911d57ccbad3c76cf332f96af1b6acae8fa43a42"
+      }
+    }
+  },
+  "proof": {
+    "shots": 2022,
+    "accepted": {
+      "valid": {
+        "n": 240,
+        "total": 240,
+        "nearest_m": 0.06766177012510012,
+        "separate_m": null,
+        "selection": "0bf84adc11e5505fdb0e7965df1a882c53f465ef02d24ecd91b30cb424ef4dac"
+      },
+      "check": {
+        "n": 240,
+        "total": 240,
+        "nearest_m": 0.06699713781686926,
+        "separate_m": 0.07014179096095023,
+        "selection": "875d4a05684337477235a458c4f91971509e03185295677b50eec643a56dd7f4"
+      },
+      "train": {
+        "n": 7200,
+        "total": 7200,
+        "nearest_m": 0.05451904865243713,
+        "separate_m": 0.06356803296263264,
+        "selection": "4b57b9734f1651e4cda9195de2d96875a3ab66d978e097a7af3097c9b44f661d"
+      }
+    },
+    "validation": {
+      "n": 29625,
+      "hidden": 9975,
+      "coverage": 0.991662447257384,
+      "p": [
+        0.3785606473684311,
+        1.388494616746901,
+        9.211368560791016
+      ],
+      "hit8": 0.9915611814345991,
+      "hidden_accept": 0.10646616541353383,
+      "amodal_hidden": [
+        0.6023603677749634,
+        5.111946058273315,
+        33.364356994628906
+      ]
+    },
+    "frozen_step": 10000,
+    "adapted_decoder": "cf5b8cd86428d75cb86bf661a6bc5cae021baddbd08411f4cbe191d6a4671eaf",
+    "camera_pairs": 120,
+    "final_frames_120Hz": 1681,
+    "baseline_frames_120Hz": 9566
+  },
+  "tables": {
+    "RESULTS.csv": "c48bae46ed61a36fe5f8fb1e43908a9fd10bdea8f9d2d60d8eb4c6489c2dc751",
+    "VISION.csv": "2a986c147890cf4b832b9cd6233812d08716959e1ec58c34f635b3c40465cb4d",
+    "VIDEO.csv": "edf4fe77ee9b2291bdd05d5a38ff26e908636c13136b65c20c04f415465d2f03"
+  }
+}

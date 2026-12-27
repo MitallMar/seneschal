@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Косоходы · Доля искателя</title>
+<link rel="stylesheet" href="viewer.css">
+</head><body><main>
+<header>
+<div class="identity"><svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M17 29l8-6h14l8 6-4 12-11 5-11-5zM21 27 9 23 5 13l8 5 2-9 5 8-2 7M43 27l11-3 5-8-7 3-2-8-5 7 2 6M16 31 8 29l-5 8m14-1-8 2-4 9m15-7-7 5-2 9m13-11-6 7 1 7m29-26 8-2 5 8m-14-1 8 2 4 9m-15-7 7 5 2 9m-13-11 6 7-1 7M25 29l7 3 7-3"/></svg>
+<div><div class="over">Доля искателя &nbsp; / &nbsp; Мастерская движения</div><h1>Косоходы</h1></div></div>
+<nav aria-label="Режим"><button data-tab="compare" class="selected">Движения</button><button data-tab="film">Жест и Wan</button><button data-tab="field">Дистанция</button></nav>
+<div class="issue">MoCap <b>04</b></div></header>
+<section id="compare">
+<div class="controls">
+<label>Форма<select id="form"><option value="F03">Перевозчик · F03</option><option value="F01">Осыпник · F01</option><option value="K01">Осыпник · K01</option></select></label>
+<label>Движение<select id="take"></select></label>
+<label>Справа<select id="method"></select></label>
+<button id="reset" title="Вернуться к исходному ракурсу">Сбросить вид</button>
+</div>
+<div class="box">
+<div class="heads"><div><i></i>Исходник<span id="rev"></span></div><div><i></i><b id="which"></b><span id="quality"></span></div></div>
+<div id="space"><canvas id="scene"></canvas><canvas id="over"></canvas><div id="issue" hidden></div></div>
+<div class="toolbar">
+<div class="seg" id="paint"><button class="selected" data-paint="0">Окраска</button><button data-paint="1">Разметка</button><button data-paint="2">Ошибка</button></div>
+<div class="tools"><button id="trail" aria-pressed="true">След клешни</button><button id="bones" aria-pressed="false">Скелет</button><button id="focus" aria-pressed="false">Крупно</button></div>
+</div></div>
+<div class="transport">
+<button id="prev" title="Шаг назад (←)" aria-label="Назад">‹</button><button id="play" class="primary">Пуск</button><button id="next" title="Шаг вперёд (→)" aria-label="Вперёд">›</button>
+<input type="range" min="0" value="0" id="frame" aria-label="Позиция в клипе">
+<output id="time"></output>
+<select aria-label="Шаг" id="step"><option value="4">Кадр</option><option value="1">¼ кадра</option></select>
+<select aria-label="Скорость" id="rate"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select>
+</div>
+<div id="feetbar"></div>
+<div class="examples">
+<span>Разобрать кадр</span>
+<button id="hook">Крюк без сети</button>
+<button id="double">Только две камеры</button>
+<button id="fold">Поджатая нога</button>
+<button id="corrected">Тот же кадр с правкой</button>
+<button id="showEyes" aria-expanded="false">Что видит сеть</button>
+</div>
+<div id="eyePanel" hidden>
+<div class="controls"><label>Ориентир<select id="point"></select></label>
+<label>Веса<select id="version"><option value="base">Только Осыпник</option><option value="tuned">С добавлением 512 поз Перевозчика</option></select></label>
+<output id="found"></output></div>
+<div id="panels"><img id="filmstrip" alt="Три контрольных цветных вида"><canvas id="marks" width="1344" height="448"></canvas></div>
+<p id="cameraNote"></p>
+<p>Здесь всегда три исходных вида по 448 × 448 для выбранного существа. Сеть получила кадр без меток. Кольцо показывает эталон, крест — уверенное чтение. Пунктир означает перекрытие. Выбор весов меняет только этот разбор, модели наверху остаются прежними. Если выбрана четверть кадра, здесь показан ближайший ключ.</p>
+</div>
+<div class="metrics">
+<button data-jump="tip"><small>Конец правой клешни</small><strong id="tipNow"></strong><canvas class="spark" id="tipGraph"></canvas></button>
+<button data-jump="mesh"><small>Сетка · максимум</small><strong id="meshNow"></strong><canvas class="spark" id="meshGraph"></canvas></button>
+<button data-jump="rot"><small>Поворот · максимум</small><strong id="rotNow"></strong><canvas class="spark" id="rotGraph"></canvas></button>
+<button data-jump="low"><small>Низ сетки над полом</small><strong id="lowNow"></strong><canvas class="spark" id="lowGraph"></canvas></button>
+</div>
+<p class="hint" id="explain"></p>
+<details><summary>Как смотреть и что здесь измерено</summary>
+<p>Перетащите модель, чтобы повернуть обе камеры. Колесо меняет приближение, двойной щелчок возвращает общий план. Пробел запускает или останавливает движение. Стрелки работают с выбранным шагом. График под числом открывает худший кадр. Отсчёт начинается с нуля.</p>
+<p>Показаны положения после импорта в Godot 4.8 с шагом 1/120 с. Свет и материал воспроизведены в браузере по основной карте цвета. Вкладка «Дистанция» показывает сами кадры движка. Камера следует за переносом, пол смещается относительно модели. Все числа на этой странице приведены до масштабирования родителя.</p>
+<p>Точки под шкалой показывают восемь опор. Кольцо означает фазу по исходной разметке, заливка — конец ноги в пределах 4 мм от пола. Красным выделено расхождение на опоре. В окраске «Ошибка» отложено отклонение каждой вершины от оригинала, от холодного серого до красного при 10 мм и выше. Линии показывают путь конца правой ладони относительно камеры. В режиме «Крупно» обе камеры следуют за исходной ладонью.</p>
+<p id="source"></p></details>
+</section>
+<section id="film" hidden>
+<div class="controls"><label>Жест<select id="direction"><option value="out">Наружу</option><option value="in">К середине</option></select></label><label>Проход<select id="trial"></select></label><label>Сверху<select id="guide"><option value="control">Подсказка генератору</option><option value="input">Задуманная поза</option></select></label></div>
+<div class="paired"><div class="eyebrow" id="guideLabel"></div><img id="command" alt="Входные виды"><div class="eyebrow" id="runLabel"></div><img id="movie" alt="Результат прохода"></div>
+<div class="transport"><button id="filmPrev">‹</button><button class="primary" id="filmPlay">Пуск</button><button id="filmNext">›</button><input id="filmFrame" aria-label="Кадр жеста" type="range" min="0" max="32" value="16"><output id="filmTime"></output><button id="apex">Вершина</button></div>
+<div class="hint" id="filmInfo"></div><p>Один ракурс спереди, второй с правого бока и третий сверху сзади. На редком управлении серый кадр означает отсутствие подсказки. Оба направления используют один текст и одно зерно в пределах пары. Ошибка измерена относительно заданного движения и включает ошибку чтения.</p>
+</section>
+<section id="field" hidden>
+<div class="controls"><label>Поза<select id="subject"></select></label><label>Ракурс<select id="view"><option value="0">Спереди</option><option value="90">Слева</option><option value="180">Сзади</option><option value="270">Справа</option></select></label><label>Свет<select id="light"><option value="day">Дневной</option><option value="camp">У огня</option><option value="ink">Силуэт</option></select></label></div>
+<label>С чем сравнить исходник слева<select id="fieldMethod"><option value="final">Итог после проверки ног и стыков</option><option value="capture">Первая проба с трёх камер</option></select></label>
+<p>Фрагменты 640 × 360 из игрового поля 1920 × 1080. На узком экране кадры уменьшаются. У Осыпника K01 масштаб родителя 1,5, у Перевозчика 1,38.</p>
+<div id="fieldImages"></div></section>
+<footer><span>MoCap04 &nbsp; · &nbsp; локальная лаборатория</span><a href="Косоходы.mp4">Короткий ролик</a><a href="metrics/final/godot.csv">Итог в Godot</a><a href="metrics/godot.csv">Все пробы</a><a href="metrics/poses.csv">Расчёт поз</a><a href="wan/results.csv">Опыт с Wan</a></footer>
+</main>
+<script src="view/F01.js"></script><script src="view/F03.js"></script><script src="view/K01.js"></script>
+<script src="view/data.js"></script><script src="view/videos.js"></script><script src="view/field.js"></script>
+<script src="view/eyes.js"></script><script src="display.js"></script></body></html>
