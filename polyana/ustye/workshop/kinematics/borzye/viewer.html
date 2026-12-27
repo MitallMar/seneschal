@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кинематика 2.0 · Борзые</title>
+<style>
+:root{--ink:#193f39;--pale:#f4f2e9;--muted:#52685f;--line:#cdd5c9;--warm:#a2391d;--green:#00695a;--paper:#fffef9;--dark:#102a2a;--gold:#ffbf70}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--pale);font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1480px,96%);margin:0 auto;padding:24px 12px 50px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--green)}
+button,select{background:var(--paper);border:1px solid #adbcb0;border-radius:6px;min-height:38px;padding:7px 13px;cursor:pointer}
+button:hover,select:hover{border-color:var(--green);background:#e5eee8}
+:focus-visible{outline:3px solid #da8625;outline-offset:3px}
+button[aria-pressed=true],button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover{background:#27584c}
+a{color:var(--green);text-underline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(34px,3.8vw,57px);letter-spacing:-.04em}
+h2{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.02em}
+h3{font-size:17px;font-weight:600}
+.top,.row,.pair,nav,.control,.scrub,.strip{display:flex;align-items:center;gap:12px}
+.row{flex-wrap:wrap}
+.top{justify-content:space-between;margin-bottom:21px;align-items:end;flex-wrap:wrap}
+.kicker,.sub{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:600;color:var(--muted)}
+.kicker{margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.kicker:before{display:block;content:"";width:32px;height:2px;background:var(--warm)}
+nav{gap:4px;padding:4px;border:1px solid var(--line);border-radius:8px;flex-wrap:wrap}
+nav button{background:none;border-color:transparent;font-weight:600}
+.pickers{display:grid;grid-template-columns:1fr 1.3fr 1fr auto;align-items:end;gap:13px;border-top:1px solid var(--line);padding:14px 0}
+.pickers label{font-size:13px;color:var(--muted);font-weight:500;min-width:0}
+.pickers select,.choose{display:block;width:100%;margin-top:5px;font-size:15px;color:var(--ink);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(375px,1fr);gap:18px;align-items:start}
+.scene{border-radius:13px;overflow:hidden;color:#f3f5e9;background:var(--dark)}
+.stage{width:100%;position:relative;background:radial-gradient(ellipse at 42% 42%,#234641 0%,#152f30 67%,#10292b 100%)}
+.canvas{display:block;width:100%;height:auto;aspect-ratio:1.72}
+#stageNote{position:absolute;top:17px;left:19px;color:#c5dcd5;font-size:13px;pointer-events:none}
+#stageNote b{display:block;color:white;font-size:18px;font-weight:500}
+#event{position:absolute;right:17px;top:19px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500}
+#event:before{display:block;content:"";width:8px;height:8px;border-radius:50%;background:#79d3c5}
+#event.air:before{background:var(--gold)}
+#legend{position:absolute;left:19px;bottom:15px;display:flex;gap:15px;font-size:12px;color:#d0e4dc;flex-wrap:wrap}
+#legend span:before{content:"";display:inline-block;width:17px;height:3px;vertical-align:middle;background:var(--co);margin-right:5px}
+.player{padding:10px 18px 16px;border-top:1px solid #385755}
+.scene input{accent-color:var(--gold)}
+.scrub{gap:10px}
+.scene button,.scene select{background:#1b3d3c;border-color:#416360;color:#eef6e9;padding:5px 10px;min-height:34px}
+.scene button:hover{background:#2c5551}
+#go{background:#f7ecd5;color:#123632;border:none;font-weight:600;min-width:78px}
+#progress{min-width:32px;flex:1}
+#time{min-width:90px;font-size:14px;text-align:right}
+#strip{display:block;width:100%;height:62px;cursor:crosshair;margin:9px 0}
+.sceneTools{border-top:1px solid #395655;padding-top:10px;justify-content:space-between;font-size:13px;gap:6px}
+.sceneTools label{display:flex;gap:7px;align-items:center}
+#camera{width:110px}
+.panel,details{background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.panel{padding:20px 22px}
+.panel h2{margin-bottom:8px}
+.pair{justify-content:space-between}
+.small,small{font-size:13px;color:var(--muted)}
+#lockHint{color:var(--muted);min-height:21px}
+#rangeBox{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:8px}
+#bounds{font:normal clamp(27px,2.4vw,36px)/1.2 Georgia,serif;color:var(--green)}
+#rangeBox small{max-width:175px}
+#domain{display:block;width:100%;height:195px;touch-action:pan-y;cursor:crosshair;margin:8px 0}
+.textdata{display:block;background:#edf3ed;padding:10px 12px;border-left:3px solid var(--green);font-size:14px;border-radius:0 6px 6px 0;margin:12px 0;line-height:1.4}
+.textdata.bad{background:#fff0e4;border-color:#bd4d21;color:#843218}
+#rangeBox .bad{color:var(--warm)}
+input[type=range]{margin:0;height:22px;cursor:pointer}
+.control{display:grid;grid-template-columns:1fr 74px;gap:0 8px;align-items:center;margin-top:7px}
+.control label{font-size:14px}
+.control output{text-align:right;font-size:15px;font-weight:600}
+.control input{grid-column:1/3;width:100%;display:block}
+.ctas,.modes{gap:7px}
+.ctas button,.modes button{font-size:13px;min-height:34px;padding:5px 10px}
+.sep{border-top:1px solid var(--line);margin:14px 0}
+#obs{margin-top:12px}
+#traces,#traj{width:100%;height:173px;display:block;margin:10px 0;background:#f4f6ef;border-radius:6px}
+#traces{cursor:crosshair}
+.stat{display:flex;justify-content:space-between;align-items:baseline;margin:9px 0;gap:6px;font-size:14px}
+.stat b{font-size:18px;font-weight:600;white-space:nowrap}
+#angleLabel{font-size:13px}
+.foot{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;border-top:1px solid #83998f;padding:17px 0 0}
+.foot h3{margin-bottom:6px}
+.foot p{font-size:14px;color:#405850}
+details{margin-top:13px;padding:13px 17px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0 4px;max-width:89ch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+td button{font-size:14px;min-height:28px;padding:2px 6px;border-color:transparent}
+tbody tr.active{background:#eaf1ea}
+tfoot td{font-weight:600}
+.wrap{overflow:auto}
+.notice{color:#7b422c;font-size:13px;padding:10px 1px}
+#scenario{font-size:14px}
+#timelineLegend{color:#c3dad2;font-size:12px;padding:2px 0 6px}
+[hidden]{display:none!important}
+@media(min-width:1250px){.panel{padding:22px 26px}.canvas{aspect-ratio:1.77}#domain{height:211px}.player{padding:14px 21px 17px}}
+@media(max-width:980px){main{width:min(860px,100%);padding:15px}.layout{grid-template-columns:1fr;gap:13px}.top{margin-bottom:14px}.pickers{grid-template-columns:1fr 1fr}.foot{grid-template-columns:1fr;gap:13px}.pickers select{font-size:14px}.panel{padding:19px}.sceneTools{gap:8px}.panel h2{font-size:28px}#domain{height:230px}}
+@media(max-width:550px){main{padding:14px 10px}nav{width:100%;flex-wrap:nowrap;gap:0}nav button{flex:1;font-size:13px;padding:4px 5px}.kicker{font-size:10px}.pickers{gap:7px;padding:9px 0}.pickers select,.pickers button{font-size:13px;padding:5px 6px}.canvas{aspect-ratio:1.27}.player{padding:10px}.scrub{gap:6px;flex-wrap:wrap}#time{min-width:74px;font-size:12px}#go{min-width:62px}.scene button,.scene select{font-size:13px;padding:5px 7px}#stageNote{left:12px;top:11px;font-size:11px}#stageNote b{font-size:15px}#event{right:11px;top:12px;font-size:12px}#legend{bottom:9px;left:10px;gap:8px;font-size:11px}#camera{width:75px}.sceneTools label{gap:3px;font-size:12px}.panel{padding:15px}#domain{height:179px}.small{font-size:12px}#timelineLegend{font-size:11px}#strip{margin-bottom:5px}.panel h2{font-size:25px}select{max-width:100%}.sceneTools{justify-content:start}input[type=range]{min-height:30px}#progress{min-width:64px}td,th{font-size:13px}}
+@media(max-width:550px){nav button{font-size:12px;padding:4px 2px;white-space:nowrap}nav button:first-child{flex:1.55}.pickers select{max-width:100%}}
+@media(max-width:370px){nav{display:grid;grid-template-columns:1fr 1fr}.sceneTools label{font-size:11px}}
+</style>
+</head>
+<body><main>
+<header class="top">
+<div><div class="kicker">Сенешаль · Мастерская существ</div><h1>Кинематика 2.0</h1></div>
+<nav aria-label="Разделы"><button id="law" aria-pressed="true">Пределы лапы</button><button id="body" aria-pressed="false">32 кости</button><button id="links" aria-pressed="false">Связи</button><button id="test" aria-pressed="false">Перенос</button></nav>
+</header>
+<section class="pickers" aria-label="Выбор движения">
+<label>Борзые<select id="who"></select></label>
+<label id="actionBox">Действие<select id="clip"></select></label>
+<label id="legBox">Лапа<select id="leg"><option value="1">Правая передняя</option><option value="0">Левая передняя</option><option value="3">Правая задняя</option><option value="2">Левая задняя</option></select></label>
+<label id="sampleBox" hidden>Замер<select id="sample"></select></label>
+<label id="algorithmBox" hidden>Сгиб задней ноги<select id="algorithm"><option value="archive">Исходная формула</option><option value="own_leg">По своей ноге</option></select></label>
+<button id="scenario">Ключевые примеры ↓</button>
+</section>
+<div class="layout"><div>
+<section class="scene" aria-label="Исходная поза и опоры">
+<div class="stage">
+<canvas class="canvas" id="pose" role="img" aria-label="Проекция модели с костями и выделенной лапой"></canvas>
+<div id="stageNote"><b id="animal"></b><span id="rev"></span></div>
+<div id="event"></div>
+<div id="legend"></div>
+</div>
+<div class="player">
+<div class="scrub"><button id="go">▶ Пуск</button><input id="progress" type="range" min="0" max="200" value="16" step="1" aria-label="Время внутри движения"><span id="time"></span><select id="speed" aria-label="Скорость"><option value=".125">⅛×</option><option value=".25" selected>¼×</option><option value=".5">½×</option><option value="1">1×</option></select></div>
+<canvas id="strip" role="img" aria-label="Опоры четырёх лап и пересечения на выбранной передней лапе"></canvas>
+<div id="timelineLegend"></div>
+<div class="row sceneTools"><label>Ракурс <input id="camera" type="range" min="-180" max="180" value="-11" aria-label="Поворот камеры"></label><label><input id="skin" type="checkbox" checked> Оболочка</label><label><input id="bones" type="checkbox" checked> Кости</label><div class="row" style="gap:5px"><button id="prev" aria-label="Назад на четверть кадра">−¼</button><button id="next" aria-label="Вперёд на четверть кадра">+¼</button></div></div>
+</div>
+</section>
+<div class="notice" id="caseNote"></div>
+<details id="examples" open>
+<summary>Ключевые примеры</summary>
+<div class="row ctas" style="margin-top:10px">
+<button id="case0">Торможение</button><button id="case1">Укоротить на 5%</button><button id="case2">Бег до правки</button><button id="case3">Спина и шея</button><button id="case4">Четыре точки</button><button id="case5">Зависимость лап</button>
+</div>
+<p class="small" id="examplesText">Выберите пример или измените ракурс. В движениях кнопки −¼ и +¼ перемещают время на четверть кадра.</p>
+</details>
+</div>
+<section class="panel" id="limitPanel">
+<div class="sub">01 / Геометрия трёх звеньев</div>
+<h2 id="lockTitle" style="margin-top:5px">Связь локтя и запястья</h2>
+<p id="lockHint" class="small"></p>
+<div id="rangeBox"><b id="bounds"></b><small id="rangeDesc"></small></div>
+<canvas id="domain" role="img" aria-label="Зона допустимых сочетаний сгиба первого и второго суставов"></canvas>
+<div class="small" id="angleLabel"></div>
+<div class="control"><label for="alpha" id="aName">Сгиб локтя</label><output id="alphaRead"></output><input id="alpha" type="range" min="0" max="180" step=".01"></div>
+<div class="control"><label for="beta" id="bName">Сгиб запястья</label><output id="betaRead"></output><input id="beta" type="range" min="0" max="180" step=".01"></div>
+<div class="control"><label for="scale">Длина двух верхних звеньев</label><output id="scaleRead"></output><input id="scale" type="range" min="80" max="120" value="100" step="1"></div>
+<div class="textdata" id="verdict" aria-live="polite"></div>
+<div class="row ctas"><button id="wrong">Проверить 25°</button><button id="short">−5% длины</button><button id="undo">Исходная поза</button></div>
+<p class="small" style="margin-top:12px">На графике меняются условия задачи. Фигура показывает исходную запись. Нулевой сгиб означает прямую линию. Учтены длины и расстояние между концами цепи. Направление локтя, кожа и нагрузка могут сузить область.</p>
+</section>
+<section class="panel" id="bonePanel" hidden>
+<div class="sub">02 / Вращение относительно родителя</div>
+<h2 style="margin-top:6px">Подвижность кости</h2>
+<select id="bone" class="choose" aria-label="Кость"></select>
+<div class="stat"><span>Размах в этом действии</span><b id="exc"></b></div>
+<canvas id="traces" role="img" aria-label="Текущее отклонение кости от нейтрального положения"></canvas>
+<div class="small">Отклонение от нейтрального поворота во времени. Размах равен углу между двумя наиболее различными позами.</div>
+<div class="sep"></div>
+<div class="stat"><span>Родитель</span><b id="parent"></b></div>
+<div class="stat"><span>Все действия, по ключам</span><b id="allangle"></b></div>
+<div class="stat"><span>Смещение начала кости</span><b id="slide"></b></div>
+<div id="obs" class="textdata"></div>
+<p class="small">Смещение отсчитано от нейтральной позы в системе родителя по всем действиям. Малый размах в одном клипе не доказывает механическую блокировку оси.</p>
+</section>
+<section class="panel" id="linkPanel" hidden>
+<div class="sub">03 / Влияние управляющих параметров</div>
+<h2 style="margin-top:5px">Что меняется вместе</h2>
+<p class="small">Выберите одно воздействие. Янтарным отмечены кости, у которых откликается положение или ориентация. Остальные команды в опыте оставались прежними.</p>
+<select id="driver" class="choose" aria-label="Управляющий параметр"></select>
+<div class="row ctas" style="margin-top:8px"><button data-d="neck">Шея</button><button data-d="bend">Спина</button><button data-d="tail">Хвост</button><button data-d="p_FR2">Правая лапа</button></div>
+<div class="textdata" id="linkAnswer"></div>
+<div id="activeList" class="small"></div>
+<div class="sep"></div>
+<h3>Сколько остаётся свободы</h3>
+<div class="stat"><span>Без фиксации лап</span><b id="freeRank"></b></div>
+<div class="stat"><span>Закреплена точка каждой опоры</span><b id="contactRank"></b></div>
+<div class="stat"><span>Закреплён и поворот</span><b id="fullRank"></b></div>
+<div class="stat"><span>По одним центрам без фиксации</span><b id="seenRank"></b></div>
+<details><summary>Число направлений у каждой кости</summary>
+<p class="small">В этой позе измерен отклик кости относительно родителя. Первые два столбца показывают повороты и сдвиги. Далее идёт ранг совместного движения до и после закрепления позы опорных лап. Звёздочка означает зависимость оценки от численного порога. Складывать строки нельзя.</p>
+<div class="wrap"><table style="font-size:12px"><thead><tr><th>Кость</th><th>Вр.</th><th>Сдв.</th><th>Вместе</th><th>Упор</th></tr></thead><tbody id="rankList"></tbody></table></div></details>
+<p class="small">Числа показывают независимые малые изменения в исходном генераторе. Отдельно проверены семь поз. Показана исходная форма. Переключатель меняет только подсветку и измерения. Слабые изменения ниже порога не выделены.</p>
+</section>
+<section class="panel" id="transferPanel" hidden>
+<div class="sub">04 / По двум другим формам</div>
+<h2 style="margin-top:6px">Что даёт опора</h2>
+<p class="small">Заданы длины, путь и время касаний. Из трёх гармоник получен черновик. Сравните его с оригиналом и добавьте ориентиры.</p>
+<select class="choose" id="how" aria-label="Способ переноса">
+<option value="plain">Только ритм</option><option value="held">С фиксацией опоры</option><option value="one">Задать точку опоры</option><option value="four">Опора и 3 точки в воздухе</option><option value="six">Опора и 5 точек в воздухе</option></select>
+<canvas id="traj" role="img" aria-label="Траектории метки лапы в боковой проекции относительно маршрута"></canvas>
+<div class="small">Вид сбоку, без перемещения по маршруту. Янтарная линия показывает оригинал, бирюзовый пунктир — расчёт.</div>
+<div class="stat"><span>Сдвиг при опоре</span><b id="drift"></b></div>
+<div class="stat"><span>Уход от пола при опоре</span><b id="high"></b></div>
+<div class="stat"><span>Ошибка места касания</span><b id="anchor"></b></div>
+<div class="stat"><span>Ошибка траектории, 95-й процентиль</span><b id="err"></b></div>
+<div class="textdata" id="grade"></div>
+<p class="small">Подсказки взяты из исходного движения. Они задают только положения одной метки. Расчёт проверяет цепь и метку, без переноса кожи на новый скелет.</p>
+</section>
+</div>
+<details id="atlas"><summary>Все кости выбранной формы</summary><p class="small">Размах локального поворота за цикл в градусах и максимальный сдвиг начала кости относительно нейтральной позы во всех действиях. Выберите кость для просмотра.</p><div class="wrap"><table><thead><tr><th>Кость</th><th>Шаг</th><th>Рысь</th><th>Бег</th><th>Сдвиг, мм</th></tr></thead><tbody id="jointList"></tbody></table></div></details>
+<footer class="foot">
+<div><h3>Что измерено</h3><p>93 движения трёх Борзых. Путь вынесен из скелета. Между ключами 60 Гц проверены четверти кадра. Баланс и силы по этим данным не определяются.</p></div>
+<div><h3>Как читать пределы</h3><p>Механически возможную область задаёт геометрия. Записанные позы показывают привычку формы. Красная отметка на ленте указывает на локальное пересечение треугольников, без оценки видимости в игре.</p></div>
+<div><h3>Данные опыта</h3><p><a href="study.json">Полные измерения</a> · <a href="intersections.json">Пересечения</a> · <a href="brief.txt">Сводка для мастерской</a></p><p style="margin-top:6px">Исследовательская копия. Сборки игры и библиотека не изменены.</p></div>
+</footer></main>
+<script>
+"use strict";
+const DB=/*DATA*/;
+
+const $=id=>document.getElementById(id),B=DB.bones,idx=k=>B.indexOf(k),legs=["FL","FR","HL","HR"];
+const NAMES={Root:"Корень",Pelvis:"Таз",Lumbar:"Поясница",Ribs:"Рёбра",Chest:"Грудь",Neck:"Шея",Head:"Голова",Jaw:"Челюсть",Ear:"Ухо",Scap:"Лопатка",Arm:"Плечо",Radius:"Предплечье",Carpus:"Пясть",PawF:"Пальцы спереди",Thigh:"Бедро",Shin:"Голень",Tarsus:"Плюсна",PawH:"Пальцы сзади",Tail0:"Основание хвоста",Tail1:"Хвост 2",Tail2:"Хвост 3",Tail3:"Кончик хвоста"};
+const label=n=>NAMES[n]||NAMES[n.slice(0,-1)]+(n.endsWith("L")?" · Л":" · П");
+const order=["walk","trot","run","start","stop","alert","strike","miss","bite","leapLeft180","leapRight180","leapLeft360","leapRight360"];
+function opt(sel,value,name){const a=document.createElement("option");a.value=value;a.textContent=name;sel.appendChild(a)}
+const clean=x=>Math.abs(x)<.00001?0:x;
+const num=(x,d=1)=>Number(clean(x)).toFixed(d).replace(".",","), deg=(x,d=1)=>num(x,d)+"°", mm=(x,d=1)=>num(x,d)+" мм";
+const norm=v=>Math.hypot(...v),add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),mul=(a,c)=>a.map(v=>v*c);
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rad=t=>t*Math.PI/180,ac=c=>Math.acos(clamp(c,-1,1))*180/Math.PI;
+const angle=(a,b)=>ac(dot(a,b)/(norm(a)*norm(b)));
+function unpack(text,T=Float32Array){const s=atob(text),a=new Uint8Array(s.length);for(let i=0;i<s.length;++i)a[i]=s.charCodeAt(i);return new T(a.buffer)}
+function set(id,text){$(id).textContent=text}
+function read(k){return $(k).value}
+function val(k){return Number(read(k))}
+function canvas(el){
+ const w=el.clientWidth,h=el.clientHeight,scale=Math.min(2,window.devicePixelRatio||1);
+ if(el.width!==Math.round(w*scale)||el.height!==Math.round(h*scale)){el.width=Math.round(w*scale);el.height=Math.round(h*scale)}
+ const c=el.getContext("2d");c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);c.lineJoin=c.lineCap="round";
+ return [c,w,h]
+}
+function line(c,a,b,color,width=1){c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=color;c.lineWidth=width;c.stroke()}
+function circ(c,p,r,co,edge,wei=1.5){c.fillStyle=co;c.beginPath();c.arc(p[0],p[1],r,0,Math.PI*2);c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=wei;c.stroke()}}
+function text(c,x,y,txt,color,align="left",size=12){c.fillStyle=color;c.font=size+"px Segoe UI, sans-serif";c.textAlign=align;c.fillText(txt,x,y)}
+let mode="law",kind="Hound",body,clip,scene,mesh,leg=1,tick=16,flags,hits,hist=false,live=false,last=0,pred=null,selection=idx("Lumbar"),factor=1,A=null,C=null,frameBounds={},shape=null;
+let domainPixels={},assetCache={},linkBones=[];
+function limb(l){
+ const names=l<2?["Arm","Radius","Carpus","PawF"]:["Thigh","Shin","Tarsus","PawH"];
+ return names.map(n=>idx(n+legs[l][1]))
+}
+function jointAt(i,t=tick){const k=(t*32+i)*3;return [scene.p[k],scene.p[k+1],scene.p[k+2]]}
+function quat(i,t=tick){const k=(t*32+i)*4;let q=[scene.rot[k],scene.rot[k+1],scene.rot[k+2],scene.rot[k+3]];return mul(q,1/norm(q))}
+function matrix(q){
+ const [x,y,z,w]=q;
+ return [1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]
+}
+function times(m,v){const [x,y,z]=v;return [x*m[0]+y*m[1]+z*m[2],x*m[3]+y*m[4]+z*m[5],x*m[6]+y*m[7]+z*m[8]]}
+function mark(t){const j=limb(leg)[3];return add(jointAt(j,t),times(matrix(quat(j,t)),sub(body.pad[leg],body.rest[j])))}
+function decode(m){
+ if(!assetCache[kind])assetCache[kind]={v:unpack(m.v),i:unpack(m.i,Uint8Array),w:unpack(m.w,Uint16Array),f:unpack(m.f,Uint16Array)};
+ return assetCache[kind]
+}
+function setupBounds(){
+ let lo=-.1,hi=0,left=0,right=0;
+ for(let t=0;t<scene.n;t+=4)for(let j=1;j<32;j++){
+  const p=jointAt(j,t),end=add(p,times(matrix(quat(j,t)),body.vectors[j]));
+  for(const a of [p,end]){hi=Math.max(hi,a[1]);lo=Math.min(lo,a[1]);left=Math.min(left,-a[2]);right=Math.max(right,-a[2])}
+ }
+ frameBounds={lo,hi,left,right}
+}
+const raster=document.createElement("canvas");
+let bitmap,depth,worldV,screenV;
+function shade(w,h,mat,piv,view){
+ // Orthographic software rasterizer. Draw the original skinned triangles with soft directional light.
+ const rr=Math.min(1.55,1180/w),ww=Math.round(w*rr),hh=Math.round(h*rr);
+ if(raster.width!==ww||raster.height!==hh){raster.width=ww;raster.height=hh;depth=new Float32Array(ww*hh);bitmap=raster.getContext("2d").createImageData(ww,hh)}
+ depth.fill(-Infinity);const pix=bitmap.data;pix.fill(0);
+ const {v,i,w:wt,f}=mesh;
+ if(!worldV||worldV.length!==v.length){worldV=new Float32Array(v.length);screenV=new Float32Array(v.length)}
+ const sv=screenV,u=worldV,rest=body.rest;
+ const tx=mat.map((m,k)=>sub(piv[k],times(m,rest[k])));
+ const {ca,sa,ct,st,k,x0,y0}=view;
+ for(let s=0,n=0;s<v.length;s+=3,n+=4){
+  const x=v[s],y=v[s+1],z=v[s+2];let X=0,Y=0,Z=0;
+  for(let b=n;b<n+4;++b){if(!wt[b])continue;const j=i[b],a=wt[b]/65535,m=mat[j],p=tx[j];
+   X+=a*(m[0]*x+m[1]*y+m[2]*z+p[0]);Y+=a*(m[3]*x+m[4]*y+m[5]*z+p[1]);Z+=a*(m[6]*x+m[7]*y+m[8]*z+p[2])
+  }
+  u[s]=X;u[s+1]=Y;u[s+2]=Z;
+  const z1=ca*X+sa*Z;
+  sv[s]=(x0+k*(sa*X-ca*Z))*rr;sv[s+1]=(y0-k*(ct*Y-st*z1))*rr;sv[s+2]=ct*z1+st*Y
+ }
+ for(let z=0;z<f.length;z+=3){
+  const a=f[z]*3,b=f[z+1]*3,d=f[z+2]*3, x=sv[a],y=sv[a+1],x1=sv[b],y1=sv[b+1],x2=sv[d],y2=sv[d+1];
+  const bx=x1-x,by=y1-y,dx=x2-x,dy=y2-y,det=bx*dy-by*dx;
+  if(Math.abs(det)<.01)continue;
+  const l=Math.max(0,Math.ceil(Math.min(x,x1,x2))),r=Math.min(ww-1,Math.floor(Math.max(x,x1,x2))),
+    t=Math.max(0,Math.ceil(Math.min(y,y1,y2))),bot=Math.min(hh-1,Math.floor(Math.max(y,y1,y2)));
+  if(l>r||t>bot)continue;
+  const ex=u[b]-u[a],ey=u[b+1]-u[a+1],ez=u[b+2]-u[a+2],fx=u[d]-u[a],fy=u[d+1]-u[a+1],fz=u[d+2]-u[a+2];
+  const nx=ey*fz-ez*fy,ny=ez*fx-ex*fz,nz=ex*fy-ey*fx,nn=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+  const li=Math.max(0,(nx*.4+ny*.77-nz*.49)/nn);
+  const rim=1-Math.min(1,Math.abs((nx*ca*ct+ny*st+nz*sa*ct)/nn));
+  const lum=li*66+rim*rim*30+6;
+  const c0=sv[a+2],c1=sv[b+2]-c0,c2=sv[d+2]-c0,inv=1/det;
+  for(let Y=t;Y<=bot;++Y){
+   let s1=((l-x)*dy-(Y-y)*dx)*inv,s2=((Y-y)*bx-(l-x)*by)*inv;
+   for(let X=l,g=ww*Y+l;X<=r;++X,++g,s1+=dy*inv,s2-=by*inv){
+    if(s1<-.00001||s2<-.00001||s1+s2>1.00001)continue;
+    const Z=c0+c1*s1+c2*s2;if(Z<=depth[g])continue;depth[g]=Z;
+    const p=g*4;pix[p]=44+lum;pix[p+1]=76+lum;pix[p+2]=74+lum*.88;pix[p+3]=255
+   }
+  }
+ }
+ raster.getContext("2d").putImageData(bitmap,0,0)
+}
+function render(){
+ const [c,w,h]=canvas($("pose")),phi=rad(val("camera")),ca=Math.cos(phi),sa=Math.sin(phi),ct=Math.cos(.103),st=Math.sin(.103);
+ const {lo,hi,left,right}=frameBounds;
+ const k=Math.min(w*.86/(right-left),(h-105)*.89/(hi-lo));
+ const x0=w/2-(right+left)/2*k*ca,y0=(h+17)/2+(hi+lo)/2*k;
+ const xy=p=>[x0+k*(sa*p[0]-ca*p[2]),y0-k*(ct*p[1]-st*(ca*p[0]+sa*p[2]))];
+ const P=B.map((n,j)=>jointAt(j)),M=B.map((n,j)=>matrix(quat(j))),ends=B.map((n,j)=>add(P[j],times(M[j],body.vectors[j])));
+ for(let i=-12;i<=12;++i){
+  const z=i*250;line(c,xy([z,0,-3500]),xy([z,0,3500]),"#9ad5ac1b");
+  line(c,xy([-3500,0,z]),xy([3500,0,z]),i===0?"#9ad5ac35":"#9ad5ac1b")
+ }
+ for(let j=0;j<4;++j){
+  const f=limb(j)[3],v=xy([P[f][0],0,P[f][2]]);
+  c.fillStyle=flags[tick]&(1<<j)?"#7ed9bd66":"#0b17195e";c.beginPath();c.ellipse(v[0],v[1],Math.max(4,k*87),Math.max(2,k*22),0,0,2*Math.PI);c.fill()
+ }
+ if($("skin").checked){shade(w,h,M,P,{ca,sa,ct,st,k,x0,y0});c.globalAlpha=$("bones").checked?.84:1;c.drawImage(raster,0,0,w,h);c.globalAlpha=1}
+ const focus=mode==="links"?linkBones:mode==="body"?[selection]:limb(leg),focusSet=new Set(focus);
+ if($("bones").checked){
+  for(let pass=0;pass<2;++pass)for(let j=1;j<32;++j){
+   const f=focusSet.has(j);if(f!==!!pass)continue;
+   const near=(P[j][0]*ca+P[j][2]*sa)>0;
+   let from=xy(P[j]),to=xy(ends[j]);
+   const weight=f?3.5:near?2.3:1.75;
+   const col=f?"#ffbd68":near?"#f2f3dd":"#d6e8d5be";
+   line(c,from,to,"#0a1f2177",weight+2);line(c,from,to,col,weight);
+   const id=DB.parents[j];
+   if(id!==0&&norm(sub(P[j],ends[id]))>6){c.setLineDash([3,3]);line(c,xy(ends[id]),from,"#d1e6d180",1.3);c.setLineDash([])}
+   circ(c,from,f?4:2.9,f?"#ffce87":"#eaf0dc","#153835",1.35)
+  }
+  if(mode==="body"&&selection===0)circ(c,xy(P[0]),6,"#ffbd68","#143331",2)
+ }
+ if(mode==="test"){
+  const points=Array.from({length:5},(_,i)=>xy(pred.slice(15*tick+3*i,15*tick+3*i+3)));
+  for(let i=1;i<points.length;i++){c.setLineDash([5,4]);line(c,points[i-1],points[i],"#50e4df",3);c.setLineDash([])}
+  for(const p of points)circ(c,p,3.8,"#4aefdf","#172f2f")
+  circ(c,xy(mark(tick)),4.6,"#ffc778","#143331")
+ }else if(mode==="law"&&$("bones").checked){
+  const chain=limb(leg),leftSide=(leg>1)!==(ca<0);
+  for(const [j,txt,leftLabel] of [[chain[1],leg<2?"Локоть":"Колено",!leftSide],[chain[2],leg<2?"Запястье":"Скакательный",leftSide]]){
+   const pt=xy(P[j]),sw=(leftLabel?-1:1),dx=sw*(w>500?42:19),dy=j===chain[1]?-16:13;
+   c.font="12px Segoe UI";const tw=c.measureText(txt).width+14;
+   const tx=clamp(pt[0]+dx+(sw<0?-tw:0),4,w-tw-4),ty=clamp(pt[1]+dy-11,49,h-48);
+   line(c,pt,[tx+tw/2,ty+11],"#ffd391c9",1.1);c.fillStyle="#132f2ff0";c.fillRect(tx,ty,tw,22);text(c,tx+7,ty+15,txt,"#ffda9b");
+   circ(c,pt,4.3,"#ffbf6f","#153835",1.3)
+  }
+ }
+}
+
+function strip(){
+ const [c,w,h]=canvas($("strip")),x0=48,u=(w-x0-5)/(scene.n-1),names=["Пер Л","Пер П","Зад Л","Зад П"];
+ for(let j=0;j<4;j++){
+  const y=2+j*15;
+  text(c,0,y+9,names[j],j===leg?"#ffc976":"#c3d7d0","left",11);
+  c.fillStyle="#2a4947";c.fillRect(x0,y,w-x0-5,10);
+  let on=false,a;
+  for(let t=0;t<=scene.n;t++){
+   const here=t<scene.n&&(flags[t]&(1<<j));
+   if(!on&&here)a=t;
+   if(on&&!here){c.fillStyle=j===leg?"#ffc778":"#74b9ac";c.fillRect(x0+u*a,y,Math.max(1,(t-a-1)*u),10)}
+   on=here
+  }
+  if(j<2){c.fillStyle="#fd8e74";for(const t of scene.hit[j])c.fillRect(x0+t*u,y+7,Math.max(1.3,u+.1),3)}
+ }
+ line(c,[x0+tick*u,0],[x0+tick*u,h],"#fff4d8",1.9)
+}
+function marginal(D,a,b,c){
+ const lo=Math.max(Math.abs(a-b),Math.abs(D-c)),hi=Math.min(a+b,D+c);
+ if(lo>hi+.00005)return null;
+ return [ac((hi*hi-a*a-b*b)/(2*a*b)),ac((lo*lo-a*a-b*b)/(2*a*b))]
+}
+function allowed(D,a,b,c,v){
+ const rho=Math.sqrt(a*a+b*b+2*a*b*Math.cos(rad(v)));
+ if(rho<1e-8||D>rho+c+.0002||D<Math.abs(rho-c)-.0002)return null;
+ const x=ac((rho*rho+b*b-a*a)/(2*rho*b)),y=ac((D*D-rho*rho-c*c)/(2*rho*c));
+ return [Math.abs(x-y),180-Math.abs(180-x-y)]
+}
+function error(D,a,b,c,x,y){
+ const z=b+a*Math.cos(rad(x))+c*Math.cos(rad(y)),m=a*Math.sin(rad(x)),n=c*Math.sin(rad(y));
+ return Math.max(0,Math.hypot(z,m-n)-D,D-Math.hypot(z,m+n))
+}
+function dimensions(){
+ const chain=limb(leg).map(j=>jointAt(j)),v=chain.slice(1).map((p,i)=>sub(p,chain[i]));
+ return {a:body.lengths[leg][0]*factor,b:body.lengths[leg][1]*factor,c:body.lengths[leg][2],D:norm(sub(chain[3],chain[0])),a0:angle(v[0],v[1]),b0:angle(v[1],v[2])}
+}
+function limits(){
+ const [ctx,w,h]=canvas($("domain"));
+ const {a,b,c,D,a0,b0}=dimensions(),al=A===null?a0:A,be=C===null?b0:C;
+ const range=allowed(D,a,b,c,al),xr=marginal(D,a,b,c),yr=marginal(D,c,b,a);
+ const X=clamp(Math.ceil(Math.max(32,al,a0,(xr||[0,0])[1]+3)/15)*15,45,180),Y=clamp(Math.ceil(Math.max(32,be,b0,(yr||[0,0])[1]+3)/15)*15,45,180);
+ const x=t=>40+(w-53)*t/X,y=t=>h-32-(h-61)*t/Y;
+ domainPixels={X,Y,w,h};
+ const t1=leg<2?"Локоть":"Колено",t2=leg<2?"Запястье":"Скакательный сустав";
+ set("lockTitle",leg<2?"Локоть и запястье":"Колено и скакательный сустав");
+ set("aName","Сгиб "+(leg<2?"локтя":"колена"));set("bName","Сгиб "+(leg<2?"запястья":"скакательного сустава"));
+ set("lockHint",(leg<2?"От плеча":"От бедра")+" до основания пальцев "+mm(D)+".");
+ set("bounds",range?num(range[0])+"–"+deg(range[1]):"Нет решения");
+ $("bounds").className=range?"":"bad";
+ set("rangeDesc",range?(leg<2?"для запястья при этом локте":"для скакательного при этом колене"):"при заданном сгибе");
+ ctx.fillStyle="#f1f3eb";ctx.fillRect(x(0),y(Y),x(X)-x(0),y(0)-y(Y));
+ text(ctx,1,13,t2+" · градусы","#47665a","left",12);
+ text(ctx,w-3,h-1,t1+" · градусы","#47665a","right",12);
+ for(let j=0;j<=3;j++){
+  const q=X*j/3,v=Y*j/3;
+  line(ctx,[x(q),y(0)],[x(q),y(Y)],"#d2ddd2");line(ctx,[x(0),y(v)],[x(X),y(v)],"#d2ddd2");
+  text(ctx,x(q),y(0)+15,num(q,0),"#446055","center",11);
+  text(ctx,x(0)-7,y(v)+4,num(v,0),"#446055","right",11)
+ }
+ if(xr){
+  const upper=[],lower=[];
+  for(let j=0;j<=250;j++){
+   const v=xr[0]+j/250*(xr[1]-xr[0]),bnd=allowed(D,a,b,c,v);
+   if(bnd){upper.push([x(v),y(bnd[1])]);lower.push([x(v),y(bnd[0])])}
+  }
+  ctx.beginPath();upper.concat(lower.reverse()).forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();
+  ctx.fillStyle="#a5d6bd";ctx.fill();ctx.strokeStyle="#45816d";ctx.lineWidth=1.5;ctx.stroke()
+ }
+ ctx.setLineDash([3,3]);line(ctx,[x(al),y(0)],[x(al),y(Y)],"#36584d");ctx.setLineDash([]);
+ if(range)line(ctx,[x(al),y(range[0])],[x(al),y(range[1])],"#075e4e",4);
+ const err=error(D,a,b,c,al,be),ok=err<=.01;
+ circ(ctx,[x(a0),y(b0)],5,"#fcf9eb","#193f39",2);
+ circ(ctx,[x(al),y(be)],4.3,ok?"#164b42":"#c5582d","#fff9ef",1.3);
+ set("angleLabel",yr?"Зелёная область — возможные пары. При свободном первом суставе второй допускает "+num(yr[0])+"–"+deg(yr[1])+".":"С такими длинами даже свободная цепь не достаёт до цели.");
+ $("alpha").value=al;$("beta").value=be;$("scale").value=Math.round(factor*100);
+ set("alphaRead",deg(al));set("betaRead",deg(be));set("scaleRead",num(factor*100,0)+"%");
+ const loss=Math.max(0,D-(a+b+c));
+ let answer=ok?"Цепь замыкается. Обе величины совместимы с расстоянием до цели.":loss>.01?
+  "До цели не хватает "+mm(loss)+" даже при полном выпрямлении. Нужна другая цель либо положение корпуса.":
+  "Для этой пары углов концы цепи расходятся минимум на "+mm(err,err<.1?2:1)+". Измените один из сгибов.";
+ if(ok&&factor===1&&A===null&&C===null)answer="В записи "+deg(al)+" и "+deg(be)+". "+(leg<2?"Локоть ограничивает запястье.":"Колено ограничивает следующий сгиб.");
+ set("verdict",answer);$("verdict").classList.toggle("bad",!ok)
+}
+function chartBone(){
+ const [c,w,h]=canvas($("traces")),j=selection,parent=DB.parents[j],name=B[j],d=body.joints[name],vals=[];
+ for(let i=0;i<scene.n;i++)vals.push(2*ac(Math.abs(dot(quat(j,i),quat(parent,i)))));
+ const top=Math.max(5,Math.ceil(Math.max(...vals)/5)*5);
+ const x=t=>43+(w-55)*t/(scene.n-1),y=t=>h-24-t*(h-49)/top;
+ for(let a=0;a<=2;a++){const z=a*top/2;text(c,36,y(z)+4,deg(z,z%1?1:0),"#4c635b","right",11);line(c,[x(0),y(z)],[x(scene.n-1),y(z)],"#d1ddd2")}
+ c.beginPath();vals.forEach((v,t)=>t?c.lineTo(x(t),y(v)):c.moveTo(x(t),y(v)));c.strokeStyle="#076655";c.lineWidth=2;c.stroke();
+ line(c,[x(tick),y(top)],[x(tick),y(0)],"#985132",1);
+ circ(c,[x(tick),y(vals[tick])],4,"#bf562a");
+ text(c,42,h-7,"0","#4c635b");text(c,w-9,h-7,num((scene.n-1)/240,2)+" с","#4c635b","right");
+ text(c,w-12,16,deg(vals[tick]),"#98421b","right",13);
+ set("exc",deg(clip.span[name]));set("parent",d.parent?label(d.parent):"Путь снаружи");set("allangle",deg(d.span_keys_deg));
+ set("slide",d.slide_mm<.01?"< 0,01 мм":mm(d.slide_mm));
+ set("obs","Шаг "+deg(body.clips.walk.span[name])+" · рысь "+deg(body.clips.trot.span[name])+" · бег "+deg(body.clips.run.span[name])+". Это записанный диапазон выбранной формы.")
+}
+function predictData(){
+ const data=clip.pred[leg][read("how")];pred=unpack(data.points);const m=data.metrics;
+ set("drift",mm(m.drift_mm,2));set("high",mm(m.height_mm,2));set("anchor",mm(m.anchor_mm));set("err",mm(m.pad_p95_mm));
+ set("grade",m.pass5?"Метка удерживается в пределах 5 мм. Положение опоры и точность выноса проверяются отдельно.":"Метка выходит из допуска 5 мм. Цикл воспроизводит ритм, но лапа скользит или уходит от пола.");
+ $("grade").classList.toggle("bad",!m.pass5)
+}
+function drawTrajectories(){
+ const [ctx,w,h]=canvas($("traj"));
+ const clouds=[[],[]];
+ for(let i=0;i<scene.n;i++){
+  const q=mark(i);
+  clouds[0].push([-q[2],q[1]]);clouds[1].push([-pred[i*15+14],pred[i*15+13]])
+ }
+ const all=clouds.flat(),ax=all.map(p=>p[0]),ay=all.map(p=>p[1]),lo=Math.min(...ax),hi=Math.max(...ax),top=Math.max(...ay),bt=Math.min(...ay,0);
+ const k=Math.min((w-30)/Math.max(1,hi-lo),(h-38)/Math.max(1,top-bt)),xy=p=>[w/2+(p[0]-(hi+lo)/2)*k,h-24-(p[1]-bt)*k];
+ line(ctx,[10,xy([0,0])[1]],[w-10,xy([0,0])[1]],"#93ad9c");
+ text(ctx,9,h-6,"Пол","#476858","left",11);text(ctx,w-9,h-6,"Вперёд →","#476858","right",11);
+ clouds.forEach((a,i)=>{
+  const color=i?"#00746b":"#b95d20";
+  ctx.beginPath();a.forEach((p,t)=>t?ctx.lineTo(...xy(p)):ctx.moveTo(...xy(p)));ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(i?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);circ(ctx,xy(a[tick]),4.1,color,"#fffdf6",1.3)
+ })
+}
+
+
+const driverNames={tilt:"Крен таза",bank:"Крен груди",twist:"Разворот груди",hip_turn:"Разворот таза",bend:"Изгиб спины",neck:"Наклон шеи",look:"Поворот шеи",aim:"Поворот головы",roll:"Крен головы",head:"Наклон головы",tail:"Подъём хвоста",wave:"Изгиб хвоста",wag:"Поворот хвоста",delay:"Отставание хвоста",ears:"Уши вместе",flick:"Разница ушей",open:"Раскрытие челюсти"};
+const legNames=["Левая передняя","Правая передняя","Левая задняя","Правая задняя"],directions=["вбок","вперёд","вверх"],turns=["наклон","крен","поворот"];
+function driverName(d){
+ if(driverNames[d])return driverNames[d];
+ const j=Number(d.at(-1));
+ if(d.startsWith("hip"))return "Таз · "+directions[j];if(d.startsWith("front"))return "Грудь · "+directions[j];
+ if(d.startsWith("slide"))return legNames[legs.indexOf(d.slice(-2))]+" · сдвиг основания";
+ return legNames[legs.indexOf(d.slice(2,4))]+" · "+(d[0]==="p"?directions[j]:turns[j])
+}
+const linksFor=(q,formula)=>DB.links.filter(z=>z.formula===formula)[q];
+for(const d of Object.values(DB.drivers).flat())opt($("driver"),d,driverName(d));
+DB.links.filter(v=>v.formula==="archive").forEach((v,i)=>opt($("sample"),i,DB.bodies.Hound.clips[v.clip].title+" · кадр "+v.frame))
+$("sample").value="4";$("driver").value="p_FR2";
+function linkData(){
+ const r=linksFor(val("sample"),read("algorithm")),field=read("driver"),bones=r.affected[field];linkBones=bones.map(idx);
+ set("activeList",bones.length?"Отклик · "+bones.map(label).join(", "):"В этой позе отклик ниже порога.");
+ set("freeRank",r.all[1]);set("contactRank",r.markers.point_free[1]);set("fullRank",r.locked[1]);set("seenRank",r.centers[1]);
+ let note="Костей с откликом — "+bones.length+" из 32. Опор в этой позе — "+r.held.length+".";
+ if(field==="p_FR2"&&r.clip==="run"&&r.frame===13)note+=r.formula==="archive"?" В отдельной пробе подъём правой передней цели на 20 мм сдвинул левый скакательный сустав на 13,3 мм. Смените формулу над фигурой.":" Расчёт по своей ноге убирает отклик левой задней цепи. При подъёме передней цели на 20 мм её сдвиг равен нулю.";
+ if(field==="neck")note+=" В исходном риге наклон шеи участвует в наклоне груди. Он затрагивает и передние лапы.";
+ set("linkAnswer",note);
+ const listing=$("rankList");listing.replaceChildren();
+ for(const n of B){
+   const tr=document.createElement("tr"),th=document.createElement("td");
+   th.textContent=label(n);tr.appendChild(th);
+   if(bones.includes(n))tr.className="active";
+   for(const item of ["rotation","offset","joint","locked"]){
+    const vals=r.joints[n][item],cell=document.createElement("td");
+    cell.textContent=String(vals[1])+(vals[0]!==vals[2]?"*":"");tr.appendChild(cell)
+   }
+   listing.appendChild(tr)
+ }
+}
+function linksChange(){change("links","Hound","run",1,52)}
+for(const id of ["driver","algorithm","sample"])$(id).onchange=linksChange;
+for(const b of document.querySelectorAll("[data-d]"))b.onclick=()=>{$("driver").value=b.dataset.d;linksChange()};
+
+function updateTable(){
+ const el=$("jointList");el.replaceChildren();
+ for(const n of B){
+  const tr=document.createElement("tr"),td=document.createElement("td"),btn=document.createElement("button");
+  btn.textContent=label(n)+" · "+n;btn.onclick=()=>{selection=idx(n);change("body",kind,clip.id,leg,tick);$("body").scrollIntoView({block:"start"})};
+  if(mode==="body"&&idx(n)===selection)tr.className="active";
+  td.append(btn);tr.append(td);
+  for(const z of ["walk","trot","run"]){const d=document.createElement("td");d.textContent=deg(body.clips[z].span[n]);tr.append(d)}
+  const d=document.createElement("td");d.textContent=num(body.joints[n].slide_mm);tr.append(d);el.append(tr)
+ }
+}
+function refresh(){
+ $("progress").value=tick;
+ set("time",num(tick/4,tick%4?2:0)+" / "+num((scene.n-1)/4,0));
+ set("event",mode==="links"?"Кадр "+num(tick/4,0):flags[tick]&(1<<leg)?"Опора":"В воздухе");$("event").classList.toggle("air",!(flags[tick]&(1<<leg)));
+ const note=mode==="links"?"Влияние проверено в программе расчёта поз до правок v11. Выделение отражает результат численной пробы, а не вес кости на сетке.":leg<2?(hits[tick]?"В выбранный момент на этой лапе есть пересечение сетки. ":"")+
+ "У запястья и пальцев проверены 572 треугольника. С пересечением "+scene.hit[leg].length+" из "+scene.n+" отсчётов.":"Проверка пересечений проводилась только на передних лапах.";
+ if($("caseNote").textContent!==note)set("caseNote",note);
+ render();if(mode!=="links")strip();
+ if(mode==="law")limits();if(mode==="body")chartBone();if(mode==="test")drawTrajectories()
+}
+let playback=0;
+function pause(){cancelAnimationFrame(playback);live=false;set("go","▶ Пуск")}
+function resetProbe(){A=C=null;factor=1}
+function seek(t,stop=true){
+ if(stop)pause();tick=clamp(Math.round(t),0,scene.n-1);A=C=null;
+ refresh()
+}
+function change(m,k,name,l,t,old=false){
+ pause();resetProbe();mode=m;
+ const linked=mode==="links";
+ if(linked){const rec=linksFor(val("sample"),read("algorithm"));k="Hound";name=rec.clip;l=1;t=rec.frame*4;linkData()}
+ $("who").disabled=linked;
+ for(const id of ["legBox","actionBox","strip","timelineLegend","prev","next"])$(id).hidden=linked;
+ document.querySelector(".scrub").hidden=linked;
+ $("sampleBox").hidden=$("algorithmBox").hidden=!linked;
+ kind=k;leg=l;body=DB.bodies[kind];mesh=decode(body.mesh);
+ hist=(linked || old&&m==="law")&&k==="Hound"&&name==="run";set("case2",hist&&!linked?"Бег после правки":"Бег до правки");$("who").options[0].textContent=(hist||linked)?"Гончая · v10":"Гончая · v11";
+ $("who").value=k;$("leg").value=l;
+ $("clip").replaceChildren();
+ const clips=Object.keys(body.clips),available=m==="test"?["walk","trot","run"]:[...new Set([...order,...clips])].filter(v=>clips.includes(v));
+ if(!available.includes(name))name="run";
+ for(const n of available)opt($("clip"),n,body.clips[n].title);
+ if(kind==="Hound"&&mode==="law")opt($("clip"),"old","Бег до правки · v10");
+ $("clip").value=hist?"old":name;clip=body.clips[name];
+ const data=hist?clip.old:clip;
+ scene={p:unpack(data.pos),rot:unpack(data.rot,Int16Array),n:data.n,hit:data.hit};
+ flags=unpack(data.holds,Uint8Array);hits=new Uint8Array(scene.n);
+ if(leg<2)for(const i of scene.hit[leg])hits[i]=1;
+ for(const [key,panel] of [["law","limitPanel"],["body","bonePanel"],["links","linkPanel"],["test","transferPanel"]]){
+  $(key).setAttribute("aria-pressed",m===key);$(panel).hidden=m!==key
+ }
+ $("bone").value=selection;
+ if(mode==="test")predictData();
+ set("animal",body.name+" · "+clip.title);set("rev",((hist||linked)?"DI-0001@v10":body.version)+" / 60 Гц");
+ $("legend").innerHTML=mode==="test"?'<span style="--co:#ffbf70">Оригинал</span><span style="--co:#50e4df">Расчёт</span>':'<span style="--co:#ffbf70">'+(mode==="links"?"Есть отклик":mode==="body"?label(B[selection]):$("leg").selectedOptions[0].textContent)+'</span><span style="--co:#d8e6d4">Другие кости</span>';
+ set("timelineLegend","Полосы показывают время опоры. Коралловые отметки — пересечения на передних лапах.");
+ $("progress").max=scene.n-1;setupBounds();updateTable();seek(t)
+}
+function changeClip(){
+ const x=read("clip");change(mode,read("who"),x==="old"?"run":x,val("leg"),0,x==="old")
+}
+for(const [k,b] of Object.entries(DB.bodies))opt($("who"),k,b.name+" · "+b.version.split("@")[1]);
+B.forEach((v,i)=>opt($("bone"),i,label(v)+" · "+v));
+for(const id of ["law","body","links","test"])$(id).onclick=()=>change(id,kind,clip.id,leg,tick);
+$("who").onchange=()=>change(mode,read("who"),clip.id,leg,0);
+$("clip").onchange=changeClip;
+$("leg").onchange=()=>change(mode,kind,clip.id,val("leg"),tick,hist);
+$("bone").onchange=()=>{selection=val("bone");change(mode,kind,clip.id,leg,tick)};
+$("how").onchange=()=>{predictData();refresh()};
+$("progress").oninput=()=>seek(val("progress"));
+$("prev").onclick=()=>seek(tick-1);$("next").onclick=()=>seek(tick+1);
+$("camera").oninput=$("skin").onchange=$("bones").onchange=render;
+$("go").onclick=()=>{
+ if(live)return pause();
+ A=C=null;live=true;set("go","Ⅱ Пауза");last=performance.now();playback=requestAnimationFrame(step)
+};
+function step(now){
+ if(!live)return;
+ const elapsed=(now-last)*.24*val("speed");
+ if(elapsed>=1){seek((tick+Math.floor(elapsed))%scene.n,false);last+=Math.floor(elapsed)/(.24*val("speed"))}
+ playback=requestAnimationFrame(step)
+}
+function slide(){pause();A=val("alpha");C=val("beta");factor=val("scale")/100;limits()}
+for(const id of ["alpha","beta","scale"])$(id).oninput=slide;
+$("short").onclick=()=>{pause();factor=.95;limits()};
+$("wrong").onclick=()=>{pause();C=25;limits()};
+$("undo").onclick=()=>{pause();resetProbe();limits()};
+$("domain").onclick=e=>{
+ pause();const {X,Y,w,h}=domainPixels;A=clamp((e.offsetX-40)/(w-53)*X,0,X);C=clamp((h-32-e.offsetY)/(h-61)*Y,0,Y);limits()
+};
+$("strip").onclick=e=>seek((e.offsetX-48)/($("strip").clientWidth-53)*(scene.n-1));
+$("traces").onclick=e=>seek((e.offsetX-43)/($("traces").clientWidth-55)*(scene.n-1));
+$("case0").onclick=()=>change("law","Hound","stop",1,16);
+$("case1").onclick=()=>{change("law","Hound","stop",1,16);$("short").click()};
+$("case2").onclick=()=>change("law","Hound","run",1,88,!(hist&&mode==="law"));
+$("case3").onclick=()=>{selection=idx("Lumbar");change("body","Hound","run",1,68)};
+$("case4").onclick=()=>{$("how").value="four";change("test","Hound","run",1,83)};
+$("scenario").onclick=()=>{$("examples").open=true;$("examples").scrollIntoView({behavior:"smooth",block:"center"})};
+$("case5").onclick=()=>{$("sample").value="4";$("algorithm").value="archive";$("driver").value="p_FR2";linksChange()};
+document.addEventListener("keydown",e=>{if(mode==="links"||/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;
+ if(["ArrowRight","ArrowLeft"].includes(e.key)){e.preventDefault();seek(tick+(e.key==="ArrowRight"?1:-1))}
+ if(e.key===" "){e.preventDefault();$("go").click()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+window.addEventListener("resize",()=>{if(scene)refresh()});
+change("law","Hound","stop",1,16);
+</script>
+</body></html>

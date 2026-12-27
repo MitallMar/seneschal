@@ -1,0 +1,389 @@
+{
+  "catalog": {
+    "DI-0001@v07": {
+      "glb": "df697120e73be35d701db53120f7c559b2ff999837fdd640396b2f4c4a9f3158",
+      "motion": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+    },
+    "DI-0001@v08": {
+      "glb": "54a6cc12bf6229f5aa028766a46c6e588b9cf2f27d60e74ebe4736f6615fc9c2",
+      "motion": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+    },
+    "DI-0001@v09": {
+      "glb": "2013b47c103e1bdfb1fd10f29d2f78d8f9b18b638aa69b10f7055b462f5f1b37",
+      "motion": "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+    },
+    "DI-0001@v10": {
+      "glb": "6dcc79179fbeaf5274946945c52d651ec7782ead66cfe169b24f5e663748b1e2",
+      "motion": "3ae622e0a8d1835ee03305f0d985c3a2a4220189d6524b563ba392bc226c201a"
+    },
+    "DI-0001@v11": {
+      "glb": "0cffcb3217aa45bac86d3187fbe9ecee967ac48c00e6090d4afb55ae3e30df94",
+      "motion": "17d6fdde95ee441f45eeabc484d55cb47d584589e8b831164472b88234c3a03b"
+    },
+    "DI-0002@v07": {
+      "glb": "f4d20061f50ee01dfa78270a4b4a0b802e0f2ea3026ca40c0340a3dce467de5c",
+      "motion": "8eb5c90f251a98827b650d17b5c46b84ee308529aa2c748f9a751f16f24535f0"
+    },
+    "DI-0002@v08": {
+      "glb": "9c020d2476fe60cb32108edca08e606e0e0ea1941b4bd01dcf07da45f034091e",
+      "motion": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e"
+    },
+    "DI-0002@v09": {
+      "glb": "1138fafb6761f539982ce1f81a5778c6918c3816f81b81b0b49714142b736397",
+      "motion": "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e"
+    },
+    "DI-0003@v02": {
+      "glb": "126f62053fe46220a284c1f3359dfc061086d305afbf83da8c4ef62807d73474",
+      "motion": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1"
+    },
+    "DI-0003@v03": {
+      "glb": "7f7d25f656a10323294a38a96a0779cf5861b1e5a1c081be6969babdaf8a896e",
+      "motion": "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1"
+    }
+  },
+  "lab": {
+    "Hound01-v01": [
+      [
+        "Hound01/20-motion/v01/Hound.glb",
+        "e11c355866a5a3f4548150e7a73429dd103e07ae0d651d275e4aa420198c0843"
+      ],
+      [
+        "Hound01/20-motion/v01/motion.json",
+        "bec7b9432b81c8abdeaa4558e6cff4f120221ff9251eae6e39d26ef68591275c"
+      ]
+    ],
+    "Hound01-v02": [
+      [
+        "Hound01/20-motion/v02/Hound.glb",
+        "8a74a15f94b013e6f6917fb220edc523fc0fc50917c10c6ba65e183c6d7e3d8a"
+      ],
+      [
+        "Hound01/20-motion/v02/motion.json",
+        "bec7b9432b81c8abdeaa4558e6cff4f120221ff9251eae6e39d26ef68591275c"
+      ]
+    ],
+    "Hound01-v03": [
+      [
+        "Hound01/20-motion/v03/Hound.glb",
+        "2452dd8bdc3094245188b675403548841a6073bec9176407c4d1c14fb0d6265e"
+      ],
+      [
+        "Hound01/20-motion/v03/motion.json",
+        "706f8db520580021dcf1907c4a700e9f1560acba5fe157de408e59ac2b8b2a95"
+      ]
+    ],
+    "Hound01-v04": [
+      [
+        "Hound01/20-motion/v04/Hound.glb",
+        "396f21303bd4ffd643165f2c1f8fbb6e75bafba120405ccabc9708f6826ee01c"
+      ],
+      [
+        "Hound01/20-motion/v04/motion.json",
+        "e165d30be792c537990d198f5777946c6eeb1fe9ee892b0ed1633dec749895d3"
+      ]
+    ],
+    "Hound01-v05": [
+      [
+        "Hound01/20-motion/v05/Hound.glb",
+        "7e4919d0c2f5eafb6df87bfb67e0b87473e4686dcd241e20fd9d212f756c9229"
+      ],
+      [
+        "Hound01/20-motion/v05/motion.json",
+        "e505850427997e1507a658ac1bae67d893528267413e6e4cfa58f92583ad4485"
+      ]
+    ],
+    "Hound01-v06": [
+      [
+        "Hound01/20-motion/v06/H/Hound.glb",
+        "3861bffed2ee9f509035ffb70a30420da9aae35372487a4f3bb5397ed612644d"
+      ],
+      [
+        "Hound01/20-motion/v06/H/motion.json",
+        "702d8ba7c34292f2ca5399c0e3e6cf163fe467e257d0483ac8160d8756167092"
+      ]
+    ],
+    "Hound01-probe06": [
+      [
+        "Hound01/20-motion/probe06/Hound.glb",
+        "4cd0cde1c43d20d097dc95bad349f6c1684e7889627fce3e22df61edd133f7e5"
+      ],
+      [
+        "Hound01/20-motion/probe06/motion.json",
+        "6b712c82b52cbb26ecc02270917fdd49625cad18edaa99083860349f93217c3c"
+      ]
+    ],
+    "Hound01-v07-H": [
+      [
+        "Hound01/20-motion/v07/H/Hound.glb",
+        "cf7dfda251ceb6d94431c36e6d64277f8683d355aee322429dd5c778be07511f"
+      ],
+      [
+        "Hound01/20-motion/v07/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Hound01-v07-L": [
+      [
+        "Hound01/20-motion/v07/L/Hound.glb",
+        "5fff83bbc8ce1bb4373c8c3759efd35d7bbbed6ec4bd620277e6cef508e04663"
+      ],
+      [
+        "Hound01/20-motion/v07/L/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Hound01-v08-H": [
+      [
+        "Hound01/20-motion/v08/H/Hound.glb",
+        "93dcf26679f032e6faf8a2f950c75cff5f2c7c83d66e32581caeb0b0b9099540"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Hound01-v08-M": [
+      [
+        "Hound01/20-motion/v08/M/Hound.glb",
+        "be601b3d9d2f64f0e88f6830ad7afbd3537986faaf24fc52b0d5801af8d0233b"
+      ],
+      [
+        "Hound01/20-motion/v08/M/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Hound01-v08-L": [
+      [
+        "Hound01/20-motion/v08/L/Hound.glb",
+        "3cd84cc558e2346364b61f410f467aa7579a04c73cd622ed0819c16ab42fc793"
+      ],
+      [
+        "Hound01/20-motion/v08/L/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "HoundTurn01-v01": [
+      [
+        "HoundTurn01/v01/Hound.glb",
+        "753cb00c883faf837bb1dd88aa104c98525778f94abd7c5159f63da7ea2a57ca"
+      ],
+      [
+        "HoundTurn01/v01/motion.json",
+        "5902e3afa82e5dd3fde9259938a734f3d6cb85e201ed194f313ac674cba1a08a"
+      ]
+    ],
+    "HoundTurn01-v02": [
+      [
+        "HoundTurn01/v02/Hound.glb",
+        "1fbd226d49144c8381eca7a5bb81c86eb89e3bc12441ae5b295bb15ae8531a70"
+      ],
+      [
+        "HoundTurn01/v02/motion.json",
+        "3ae622e0a8d1835ee03305f0d985c3a2a4220189d6524b563ba392bc226c201a"
+      ]
+    ],
+    "HoundTurn02-v01": [
+      [
+        "HoundTurn02/v01/Hound.glb",
+        "df582b29c4351c89559d8437e7d37201028d43043932065e450edb1000f0e838"
+      ],
+      [
+        "HoundTurn02/v01/motion.json",
+        "3ae622e0a8d1835ee03305f0d985c3a2a4220189d6524b563ba392bc226c201a"
+      ]
+    ],
+    "Matron01-v03": [
+      [
+        "Matron01/v03/M/Matron.glb",
+        "c353fd48ae364c17aa3c2b2651e0ffc1a76ff998a159bd8562669305e6f09e37"
+      ],
+      [
+        "Matron01/v03/M/motion.json",
+        "6740d3ea7e11a42516082b9fe4c7593430ecaed9e4e67dd77a53e3e2e89193a2"
+      ]
+    ],
+    "Matron01-v04": [
+      [
+        "Matron01/v04/M/Matron.glb",
+        "3d93273806b741a43c400956a6f3318397a5cbd4e6a555fb9edeb79e24855fdb"
+      ],
+      [
+        "Matron01/v04/M/motion.json",
+        "4261dc08ee3ef4a0e2450738178cc8ba91c2511dc3c53f95a77e8ee1a38b047e"
+      ]
+    ],
+    "Flanker01-v01": [
+      [
+        "Flanker01/v01/Flanker.glb",
+        "f6de52946fa8453db3d7e8c7ba8b6ed9e83b7a96ce5d4724770523230e7ca4cc"
+      ],
+      [
+        "Flanker01/v01/motion.json",
+        "4012b472b6e934d6748ee92362cffe5da43295a345b7b8dfa71c093d93afe193"
+      ]
+    ],
+    "Flanker01-v01-Hound": [
+      [
+        "Flanker01/v01/Hound.glb",
+        "941097ff8110702b43e0e3db8508b82b593c9dec8ed3e3ce9f77c081edc1c0e1"
+      ],
+      [
+        "Flanker01/v01/motion.json",
+        "4012b472b6e934d6748ee92362cffe5da43295a345b7b8dfa71c093d93afe193"
+      ]
+    ],
+    "Flanker01-v02-Hound": [
+      [
+        "Flanker01/v02/Hound.glb",
+        "5ca6649a4626696b0cfa38d03ce29cd3ece02e1b38520398b54bfbfb5a6728dd"
+      ],
+      [
+        "Flanker01/v02/motion.json",
+        "be423f43a48092aee01395452370b95b8c39a421c3089204a3d03f209ebfe1d1"
+      ]
+    ],
+    "HoundMix01-v01": [
+      [
+        "HoundMix01/v01/Hound_Mix.glb",
+        "4f80a1a552cea30da964a84da62143bbea505824acdb18910cb9dc05135f770a"
+      ],
+      [
+        "HoundMix01/v01/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-fix01-E": [
+      [
+        "HoundLook01/looks/fix01/E/Hound_E.glb",
+        "08159121ff2f7c2d03f2964773faf520df1d5d04ca99825e16d1a3d770db591b"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-tex01-D": [
+      [
+        "HoundLook01/looks/tex01/D/Hound_D.glb",
+        "56dbd0a8c3f184f983e7f32562b4ab10b436a87bf086e6d795878fb00f7ade05"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v02-A": [
+      [
+        "HoundLook01/looks/v02/A/Hound_A.glb",
+        "112f73d070d795eac09cb7d97917c8919e4299bc9ea840152f76a156e6a37cb5"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v02-B": [
+      [
+        "HoundLook01/looks/v02/B/Hound_B.glb",
+        "abffdac1237551ddf1410009c83804aaa802ad772bc8a0e1838e46c10fc17b13"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v02-C": [
+      [
+        "HoundLook01/looks/v02/C/Hound_C.glb",
+        "b4a2e57619f2314ce9581ca5fb244e2f8907daa1e3b6788093d87b28d93c97df"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v03-A": [
+      [
+        "HoundLook01/looks/v03/A/Hound_A.glb",
+        "10d1c670ba5c50cf648bf44aea03b291109ff6e429d9a65e6f02667cd49ed279"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v03-B": [
+      [
+        "HoundLook01/looks/v03/B/Hound_B.glb",
+        "61fe6902ce0eba7965c4cfc5f832d6cf715215f7f01052609b27142187d39ea5"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v03-C": [
+      [
+        "HoundLook01/looks/v03/C/Hound_C.glb",
+        "d6c299f8f3b0c2d394738bc1e2c829d927e3253b0746bd8c6302cf093a0ac7c8"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v04-A": [
+      [
+        "HoundLook01/looks/v04/A/Hound_A.glb",
+        "10d1c670ba5c50cf648bf44aea03b291109ff6e429d9a65e6f02667cd49ed279"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v04-B": [
+      [
+        "HoundLook01/looks/v04/B/Hound_B.glb",
+        "61fe6902ce0eba7965c4cfc5f832d6cf715215f7f01052609b27142187d39ea5"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ],
+    "Look-v04-C": [
+      [
+        "HoundLook01/looks/v04/C/Hound_C.glb",
+        "1be40211185f613018e1aa24c4997d6e14abd016984b1c2b7a9e77777dc91c73"
+      ],
+      [
+        "Hound01/20-motion/v08/H/motion.json",
+        "09a05ad2d44154b8b52725208b8779d26047f8a52e6252415dc3e499254f7de9"
+      ]
+    ]
+  },
+  "mocap": {
+    "Hound": {
+      "neutral": "3ac991ec43aa98802ea74aca337ad5f1855e05c9d04273698d8664dcbd816efe",
+      "joint": "f3f7f59d066435e9152bd2b9c72e7e768c528793dcac1ba5e49b01e48ef3bd75",
+      "edge": "7d9886c9ce046d86fec68d0c7a945a2f3b599223219a7bc96e6c7618d687b8ce",
+      "run": "780581d36de2dc821e3f2e8565aba185a7d180efea6c70e52a2f2f78a5af76f2",
+      "rotation": "3ef34c103652792259fe7ab54492f065396c4648fdd3d29839429f28c69c318e"
+    },
+    "Matron": {
+      "neutral": "77b00bab21e3bd75c8ef61ba2318498ab69524dba0b61b85a49d4d605fac34b5",
+      "joint": "66c36ae769f2c4c2291cb1347dce85caae1d1c8b95a1002167c01bcacb1de25e",
+      "edge": "055fcd0f6a98e10cfed3883345c0565a397a0dd6b6ebdd511ca4de84a121f30e",
+      "run": "cd5a9380e2691a890a82caa4b0253a5c3b4624c5b69b984f570fe38f3c2c4fe1",
+      "rotation": "cb42c06621a820fee1160aa68b9ca18e0aa2c69ecdddb2e454afe36ba7cd0dfc"
+    },
+    "Flanker": {
+      "neutral": "595c4606b34f1f76d6798dfd0b19c442b266c7e92d0f6812efc80feba8d66e8a",
+      "joint": "eaf75da7a7fceb9be5ca40afca1ac2919884cdf20ddf87273714401ea40af7f1",
+      "edge": "92e0e209042bc6d32dfc7eeb5aa6d791fcd0316e7f6a0f014be1b5a576bd83fc",
+      "run": "230035fedfdc4b6453c387aaaa19b7a9743a9f26ac519cc953c45a0d397ebe9a",
+      "rotation": "d9e49c93ee89da5e98a1d4c8888de525c6d9a05edafc8ea536e31816be20e4fd"
+    }
+  }
+}
