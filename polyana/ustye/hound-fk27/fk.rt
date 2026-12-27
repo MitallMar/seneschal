@@ -1,0 +1,82 @@
+#![dialect(Rust)]
+#![targets("x86_64-windows")]
+type Mat = [[f64;4];3];
+const N:usize=6725;
+#[inline(never)]
+fn fk(local:&[Mat], out:&mut [Mat], parents:&[usize]){
+    out[..N].copy_from_slice(&local[..N]);
+    for j in 1..32 {
+        let p=parents[j]*N;
+        for i in 0..N {
+            let t=j*N+i;
+            let b=&local[t];
+            for w in 0..3 {
+                let [x,y,z,q]=out[p+i][w];
+                let c=&mut out[t][w];
+                c[0]=x*b[0][0]+y*b[1][0]+z*b[2][0];
+                c[1]=x*b[0][1]+y*b[1][1]+z*b[2][1];
+                c[2]=x*b[0][2]+y*b[1][2]+z*b[2][2];
+                c[3]=x*b[0][3]+y*b[1][3]+z*b[2][3]+q;
+            }
+        }
+    }
+}
+fn solve(a:&[f64;11])->[f64;4] {
+    let [ax,ay,az,bx,by,bz,mx,my,mz,l,r]=*a;
+    let mut x=bx-ax;let mut y=by-ay;let mut z=bz-az;
+    let d2=x*x+y*y+z*z;
+    let d=d2.sqrt();
+    if d>l+r || d<(l-r).abs(){return [0.0;4];}
+    if d<1e-12 {return [2.0,0.0,0.0,0.0];}
+    x/=d;y/=d;z/=d;
+    let mut u=mx-ax;let mut v=my-ay;let mut w=mz-az;
+    let s=x*u+y*v+z*w;
+    u-=s*x;v-=s*y;w-=s*z;
+    let h=(u*u+v*v+w*w).sqrt();
+    if h<1e-12 {return [2.0,0.0,0.0,0.0];}
+    let q=(l*l-r*r+d2)/(2.0*d);
+    let hh=l*l-q*q;
+    let k=if hh>0.0 {hh.sqrt()/h} else {0.0};
+    [1.0,ax+q*x+k*u,ay+q*y+k*v,az+q*z+k*w]
+}
+#[inline(never)]
+fn ik(legs:&[[f64;11]], out:&mut [[f64;4]]){
+    for j in 0..legs.len(){out[j]=solve(&legs[j]);}
+}
+fn read_f64(d:&[u8],i:usize)->f64{
+    let mut b=[0u8;8];
+    b.copy_from_slice(&d[i*8..i*8+8]);
+    f64::from_le_bytes(b)
+}
+fn main(){
+    let reps=std::env::args().nth(1).unwrap().parse::<usize>().unwrap();
+    let mut parents=[0usize;32];
+    let par=std::fs::read("parents.bin").unwrap();
+    for j in 1..32 {parents[j]=par[j*4] as usize; assert!(parents[j]<j);}
+    let src=std::fs::read("local.bin").unwrap();
+    let mut local=vec![[[0.0f64;4];3];N*32];
+    let mut world=vec![[[0.0f64;4];3];N*32];
+    for i in 0..N*32 {
+        for j in 0..12 {local[i][j/4][j%4]=read_f64(&src,i*12+j);}
+    }
+    let raw=std::fs::read("legs.bin").unwrap();
+    let mut legs=vec![[0.0f64;11];N*12];
+    let mut result=vec![[0.0f64;4];N*12];
+    for i in 0..N*12 {for j in 0..11 {legs[i][j]=read_f64(&raw,i*11+j);}}
+    fk(&local,&mut world,&parents);
+    let start=std::time::Instant::now();
+    for _i in 0..reps {fk(&local,&mut world,&parents);}
+    let dt=start.elapsed();
+    println!("fk {} {}",reps,dt.as_secs()*1000000000+dt.subsec_nanos() as u64);
+    ik(&legs,&mut result);
+    let start=std::time::Instant::now();
+    for _i in 0..reps {ik(&legs,&mut result);}
+    let dt=start.elapsed();
+    println!("ik {} {}",reps,dt.as_secs()*1000000000+dt.subsec_nanos() as u64);
+    let mut data=Vec::with_capacity(N*32*96);
+    for m in world {for row in m {for x in row {data.extend_from_slice(&x.to_le_bytes());}}}
+    std::fs::write("rt_fk.bin",&data).unwrap();
+    data.clear();
+    for row in result {for x in row {data.extend_from_slice(&x.to_le_bytes());}}
+    std::fs::write("rt_ik.bin",&data).unwrap();
+}
