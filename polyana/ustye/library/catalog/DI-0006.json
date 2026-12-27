@@ -18,7 +18,7 @@
       "note": "Ориентир семейства. Совместимость не проверялась."
     }
   ],
-  "current": "drawing01",
+  "current": "motion01",
   "versions": [
     {
       "rev": "drawing01",
@@ -39,6 +39,186 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "c4a0d6a38a24aa764da46a71df969cfeab61895c2f262cceafd84929c8cd47a3"
+    },
+    {
+      "rev": "motion01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Кинематика Косоходов · Carriers01 · K03",
+      "note": "Опыт кинематики. Правый ударник, левая подпорка, шаг и остановка в обе стороны. Твёрдый удар и промах в рыхлый грунт с попыткой высвободиться. Риг 34 кости, 30 Гц. Внешний путь из route.json применить один раз. Художественный выбор открыт.",
+      "primary": "glb",
+      "poster": "cover",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Модель с движениями",
+          "path": "Carriers01/K03/v01/K03.glb",
+          "bytes": 13092224,
+          "sha256": "1d4b77024aa42b99b805675a0c0ed162e0e88855b45f3bb6d71cfeb306d66632",
+          "model": {
+            "triangles": 15952,
+            "vertices": 24241,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "a57207adfb19c0510627adaceb51c94e829f72c8b0d4d290a7867022b8d39301",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "K03_BrakeL": {
+                "seconds": 0.6,
+                "tracks": 102,
+                "keys": 748,
+                "digest": "5955125cb86969acd48fef37087eccf16f0ce9f254a67c28d0250285fed3bcb9"
+              },
+              "K03_BrakeR": {
+                "seconds": 0.6,
+                "tracks": 102,
+                "keys": 748,
+                "digest": "54dc09c0d2c2ff141a6af639290272b1deeb9174f2018f787202e8c776d5c410"
+              },
+              "K03_Bury": {
+                "seconds": 3.6,
+                "tracks": 102,
+                "keys": 3735,
+                "digest": "fa3ff7f4e7d8e435112d610b201d77ae533eb72ae08fa2b877e511c05b41d2a4"
+              },
+              "K03_Cleave": {
+                "seconds": 2.4,
+                "tracks": 102,
+                "keys": 2547,
+                "digest": "cc04f7cd8a02b5413151a644b15c27b158cf68f6aa857161e78db66ceb3dc013"
+              },
+              "K03_Idle": {
+                "seconds": 3.0,
+                "tracks": 102,
+                "keys": 3052,
+                "digest": "46df6d00808ec570391638db1737d03f472d70d02356ce1198667dbef1e85513"
+              },
+              "K03_StepL": {
+                "seconds": 1.5,
+                "tracks": 102,
+                "keys": 1612,
+                "digest": "7eecb7d450a46f73e828c98c753d2648dea76afd542fcf93c6fe792461b53e54"
+              },
+              "K03_StepR": {
+                "seconds": 1.5,
+                "tracks": 102,
+                "keys": 1612,
+                "digest": "a8166832205ee2ccbc226b3769149dab07e709be2df845118362eebc4626d5db"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Модель и риг в Blender",
+          "path": "Carriers01/K03/v01/K03.blend",
+          "bytes": 12825604,
+          "sha256": "a5c3cfe18c4d74f5987e8cfc05ca211f6fbee6513b8551da0cebdf58b9481c0b"
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опорные точки",
+          "path": "Carriers01/K03/v01/anchors.json",
+          "bytes": 2121,
+          "sha256": "f694c2ade20ef6cc0658ccc78580faacf4e600547829cc80e8bac30fec9fbbf6"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, контакты и события",
+          "path": "Carriers01/K03/v01/route.json",
+          "bytes": 172554,
+          "sha256": "b8f322b8b9a46808aec0675ded4cc04c0b3445931673baae1599b00c017db370"
+        },
+        {
+          "slot": "cover",
+          "role": "image",
+          "label": "Крупный план",
+          "path": "Carriers01/K03/v01/cover.png",
+          "bytes": 650100,
+          "sha256": "f417c4c893d88219c446fa67fb23c5b5ff8d647e097b9e34fe1b77e33e9c1324"
+        },
+        {
+          "slot": "stage",
+          "role": "image",
+          "label": "В движке",
+          "path": "Carriers01/K03/v01/stage.png",
+          "bytes": 1095233,
+          "sha256": "c378353daba1a2a104d8b582e53b3d59c9296a6f5950096c4b1e2787faf17d98"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "Carriers01/K03/v01/K03.mp4",
+          "bytes": 9117618,
+          "sha256": "05afeec11c2b8384fa0213e3c3d2e6f2a434e2b5a82e4c4c3c7de57874855d3d"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка передачи",
+          "path": "Carriers01/K03/v01/proof.json",
+          "bytes": 7618,
+          "sha256": "63e8c645ef02877e008517e020632db40e44773fad556b4522d4bd32bdaf3053"
+        },
+        {
+          "slot": "field",
+          "role": "image",
+          "label": "Камеры 16 и 32 м",
+          "path": "Carriers01/K03/v01/distance.png",
+          "bytes": 1961126,
+          "sha256": "bf0859c5d2988e318bed22b13a283d1cb55dc4f2f46a43b3ea0cb3cd0a971373"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "Цвет",
+          "path": "Carriers01/K03/v01/BaseColor.png",
+          "bytes": 4330092,
+          "sha256": "59e75033f0c1d5ef549ccd61f08f91a0c92dec20f1bad75786447a338ff00ded"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Нормали",
+          "path": "Carriers01/K03/v01/Normal.png",
+          "bytes": 4250195,
+          "sha256": "1da22a6c4ba087ed1ff1d1117d2620f5d4eaf411f4f371b4a0c8ca790f8fd10e"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "Carriers01/K03/v01/ORM.png",
+          "bytes": 2804567,
+          "sha256": "1c9cc228ca1ffca7ec337ee54652f5703f59c9e016497dd66b7c0cc7853a56da"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Исходный рисунок",
+          "path": "ShiftI26/10-art/ready/K00/семейство/v01/K03.png",
+          "bytes": 2169863,
+          "sha256": "baa7801d45222ef1855e6d134d0435b5afd2dbe75ef8b183c8f93d03f6c034c5"
+        }
+      ],
+      "fingerprint": "9d973ddcc47f97e95a94742e824d1ab6e86243f83478eda1c4c2b1ab012d1431"
     }
   ]
 }
