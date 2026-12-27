@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гончая · Захват движения 02</title>
+<style>
+:root{color-scheme:dark;--a:#77e3c2;--b:#ffca81;--muted:#a9bcc5;--line:#354952}
+*{box-sizing:border-box}body{margin:0;background:#10181e;color:#f4f4eb;font:17px/1.53 "Segoe UI",sans-serif}main{max-width:1370px;width:92%;margin:auto;padding-bottom:60px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:15px;letter-spacing:1.5px;color:var(--muted);padding:26px 0;border-bottom:1px solid var(--line)}
+header strong{color:var(--a)}h1,h2,h3{line-height:1.12;margin:0 0 .45em;letter-spacing:-.02em}h1{font-size:clamp(35px,3.8vw,60px)}h2{font-size:32px}h3{font-size:22px}p{margin:.5em 0 1em;color:var(--muted)}b{color:#f4f4eb}a{color:var(--a);text-underline-offset:4px}section{border-bottom:1px solid var(--line);padding:36px 0}
+.intro{display:grid;grid-template-columns:1fr 1.65fr;align-items:center;gap:4%}video,img{width:100%;display:block;border-radius:8px;aspect-ratio:16/9;background:#080e11}
+.shade{color:var(--b)}.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.triple div{border-top:2px solid var(--a);padding-top:17px}.triple strong{color:var(--a);font-size:34px}.triple p{margin-bottom:0}
+nav,.pick,.links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:15px 0}
+button,select{background:#1b2b34;border:1px solid var(--line);color:#e6eeed;padding:9px 14px;border-radius:6px;cursor:pointer;font:inherit}
+button:hover,select:hover,button[aria-pressed=true]{border-color:var(--a);color:var(--a)}label{display:flex;align-items:center;gap:10px}
+.table{overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}th{font-size:14px;color:var(--muted)}td:first-child,th:first-child{text-align:left;padding-left:0}tr.best{color:var(--a);background:#17302d}tr:hover{background:#20323c}
+kbd{font:16px Consolas,monospace;color:#ffe0aa}small{color:var(--muted);font-size:15px}.gallery{display:grid;grid-template-columns:1.8fr 1fr;gap:4%;align-items:center} .links a{margin-right:15px}
+@media(max-width:860px){.intro,.gallery,.triple{display:flex;flex-direction:column;gap:18px}header{font-size:12px;gap:10px}label{flex-wrap:wrap}select{max-width:100%}section{padding:26px 0}main{width:91%}.gallery img{order:2}video{max-width:100%}}
+</style></head>
+<body><main>
+<header><strong>ДОЛЯ ИСКАТЕЛЯ</strong><span>ГОНЧАЯ &nbsp; / &nbsp; MOCAP 02</span></header>
+<section class="intro"><div>
+<h1>Два выноса правой лапы</h1>
+<p>Один распознаватель различил прежний бег и правку. На третьем кадре расстояние от плеча до пальцев составило <b class="shade">50,1 см у v10</b> и <b style="color:var(--a)">75,3 см у v11</b>. На видео показано восстановление по двум цветным видам.</p>
+<p>Для покадрового просмотра откройте в этой папке ярлык <b>Гончая — MoCap02</b>. Нажмите <kbd>2</kbd> для выноса, <kbd>Tab</kbd> для смены сравнения, <kbd>I</kbd> для снимков.</p>
+<a href="Захват.mp4">Открыть ролик отдельно</a>
+</div><video controls preload="metadata" playsinline muted src="Захват.mp4" poster="Показ/first.png"></video></section>
+<section class="triple">
+<div><strong>94,8%</strong><h3>Видимых точек найдено</h3><p>На снимках анфас и справа. Медиана ошибки принятых видимых точек 0,37 пикселя. Среди закрытых 2,7% приняты ошибочно.</p></div>
+<div><strong>6,38 → 1,92 мм</strong><h3>Польза третьего вида</h3><p>В этот предел уложились 95% отклонений центров суставов. Два вида по 448² и три по 365² расходуют почти одинаковое число пикселей.</p></div>
+<div><strong>1,72 мм</strong><h3>Вариант для GLB</h3><p>Три вида по 448² с уточнением по контурам. На обоих передних участках вместе четыре отсчёта с новым видом пересечения. Автоперенос в игру пока исключён.</p></div>
+</section>
+<section><h2>Разбор по кадрам</h2>
+<nav id="tabs"></nav>
+<div class="gallery"><img id="shot" src="Показ/first.png" alt="Кадр из лаборатории"><div><h3 id="caption"></h3><p id="desc"></p><small>Показаны синтетические рендеры знакомой сетки. Работа с роликами генератора здесь не проверялась.</small></div></div></section>
+<section><h2>Сравнение расчётов</h2>
+<p>У каждой строки свои измерения из Godot через четверть кадра. Обе версии бега учтены отдельно, четыре одинаковых движения — по одному разу.</p>
+<div class="pick"><label>Движение <select id="clip"></select></label><label>Условия <select id="mode"></select></label></div>
+<div class="table"><table><thead><tr><th>Расчёт</th><th>95%, мм</th><th>Макс., мм</th><th>Угол¹, °</th><th>Уход, мм</th><th>Низ², мм</th><th>Новые³</th><th>Были</th><th>Исчезли</th><th>Пик ошибки · кадр</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p id="info"></p>
+<small>¹ Медиана ошибки абсолютных вращений. ² Низшая точка подошв по всему клипу относительно пола. ³ Число отсчётов по сторонам с соответствующим видом пересечения у пальцев или запястья. Один отсчёт может содержать несколько признаков. В этой проверке учитывается только участок передних лап.</small></section>
+<section><h2>Шесть движений</h2>
+<p><b>Для просмотра в Blender</b> откройте <a href="Capture/Hound/Hound.glb">GLB с движением по площадке</a>. Перенос и поворот уже учтены. Внутри два бега, настороженность, выпад и два прыжка.</p>
+<p><b>Для стыковки</b> есть <a href="Assembly/Hound/Hound.glb">GLB на месте</a>. Добавьте <a href="Assembly/routes.json">путь родителя</a> один раз. В каждой версии замкнуты 13 внутренних переходов. Для остальных библиотечных действий позы ещё расходятся.</p>
+<div class="links"><a href="Коротко.txt">Памятка</a><a href="trials/scores.csv">Все замеры</a><a href="trials/run.json">Разбор выноса</a><a href="trials/handoff.jsonl">Для кинематики</a></div>
+</section>
+<script>
+const dataset=__ROWS__;
+const el=k=>document.getElementById(k);
+const slides=[
+['first','F4 · Два бега','Запястье на кадре 20,75','В захватах с двух ракурсов получились 67,77° и 12,14°. В исходниках 67,71° и 12,08°. Автопроверка нашла укороченный правый вынос у v10.'],
+['pixels','I · Снимки','Что видит сеть','Цветные области задают стороны и сегменты. Сеть может оценить положение даже при перекрытии. Такие точки получают меньший вес.'],
+['f5','F5 · Оборот','Срыв между ключами','На кадре 27,5 у Video2Rig с двумя видами правая задняя лапа смещена на 926 мм. При точных проекциях срыв тоже бывает, но в другой фазе.'],
+['f6','F6 · Две камеры','Между выносом и касанием','На кадрах 8,75 и 9 у v11 появилось пересечение у пальцев правой передней лапы. По углу запястья это почти незаметно.'],
+['f7','F7 · Три камеры','Та же фаза с третьего вида','При том же бюджете пикселей дополнительный ракурс убрал оба срабатывания справа. Закрытые дальние конечности лучше видны.'],
+['f8','F8 · Вынос','Результат из трёх видов','В GLB вошёл вариант с тремя камерами и уточнением по окрашенной сетке. Вид сзади слева сверху дополняет анфас и профиль.']];
+slides.forEach(([f,k,h,d])=>{let b=document.createElement('button');b.textContent=k;el('tabs').append(b);b.onclick=()=>{for(const t of el('tabs').children)t.setAttribute('aria-pressed',String(t===b));el('shot').src='Показ/'+f+'.png';el('caption').textContent=h;el('desc').textContent=d;};});
+el('tabs').firstChild.click();
+const clips={v10:'Бег · v10',v11:'Бег · v11',alert:'Настороженность',strike:'Выпад',leapLeft90:'Прыжок на 90°',leapLeft360:'Полный оборот'};
+const modes={pair:'Два вида по 448²',trio:'Три вида по 448²',budget:'Три вида по 365²',small:'Два вида по 365²',seen:'Только уверенные точки',anchors:'22 ориентира',perfect:'Эталон · все точки',occ:'Эталон · видимые точки'};
+const labels={ref:'Исходник',stock:'Video2Rig',raw:'Триангуляция',rigid:'Только длины',gap:'Заполнение пропусков',filtered:'Фильтр',kin:'Кинематика',lock:'Кинематика и опоры',joint:'Совместный расчёт',edge:'Контуры',plant:'Контуры и опоры'};
+const num=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2});
+function render(){
+ let d=dataset[el('clip').value],m=el('mode').value;
+ let rows={...d.native,...d[m]};el('stats').replaceChildren();
+ for(const [k,h] of Object.entries(labels)){
+  if(!(k in rows))continue;
+  let r=rows[k],tr=el('stats').insertRow();if(k==='edge')tr.className='best';
+  for(let v of [h,...r.slice(0,8).map(num),k==='ref'?'—':r[8]+' · '+num(r[9])])tr.insertCell().textContent=v;
+ }
+ el('info').textContent=rows.edge?'«Контуры» дополнительно используют исходные пиксели. Для этой модели это даёт более точную позу.':m==='perfect'||m==='occ'?'Эти условия изолируют ошибку геометрии. Точки здесь взяты из известных проекций.':'Здесь решатель получает только координаты и уверенность по допущенным точкам.';
+}
+for(let [id,items] of [['mode',modes],['clip',clips]]){for(const [v,h] of Object.entries(items))el(id).add(new Option(h,v));el(id).onchange=render;}
+el('clip').value='v11';render();
+</script></main></body></html>
