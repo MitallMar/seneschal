@@ -7,7 +7,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree as Tree
 sys.path.insert(0,str(Path(__file__).parent))
 from arm import Body,TAGS,polar,save
-def survey(src,out,stride=1):
+def survey(src,out,stride=1,moving=False):
     b=Body(src)
     t0=time.perf_counter()
     a=np.arange(-180,180,4)
@@ -42,7 +42,7 @@ def survey(src,out,stride=1):
         proj=np.einsum('ij,ij->i',np.array([q[1] for q in near]),np.tile(dirs,(len(z),1)))
         return signed.reshape(target.shape),proj.reshape(target.shape)
     labels=[];sweep=[];angles=[];signed=[]
-    if b.name=='orc_m':
+    if moving or b.name=='orc_m':
         for clip,frame,m in b.poses(skip=stride):
             world=b.skin(m)
             for s in TAGS:
