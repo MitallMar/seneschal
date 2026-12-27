@@ -446,3 +446,104 @@ for mode in ("normal", "guard", "manifest", "changed", "cancel", "conflict", "fi
     with tempfile.TemporaryDirectory() as tmp:
         test_two_reviews(Path(tmp).resolve(), mode)
 print("Two reviews OK")
+
+
+def test_copy_pair(home, mode):
+    import csv
+    c.AUDIT_BASE = c.HOME = home
+    c.COPY_REVIEW = home / "_audit/UE-copies-20261227"
+    c.COPY_REVIEW.mkdir(parents=True)
+    c.ROOTS = [home / "_work"]
+    c.COPY_TOTALS = {label: ("_work/" + label + "/Copy", 3, 12)
+                     for label in ("anna", "water")}
+    c.COPY_ORIGINALS = 6
+    proof = {"targets": {}, "retained": {}}
+    dirs = {}
+    manifest = c.COPY_REVIEW / "review.csv"
+    with manifest.open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow("path bytes type retained sha256 keep_sha256 route".split())
+        for label, (folder, _, _) in c.COPY_TOTALS.items():
+            dirs[folder] = ["Content", "empty"]
+            (home / folder / "empty").mkdir(parents=True)
+            for name in ("test.uproject", "Content/a.uasset", "Content/b.umap"):
+                src = folder + "/" + name
+                dest = "_audit/UE-copies-20261227/recovery/" + label + "/" + name
+                for role, rel in (("targets", src), ("retained", dest)):
+                    p = home / rel
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_bytes(b"test")
+                    proof[role][rel] = c.audit_meta(p) + [c.hashlib.sha256(b"test").hexdigest()]
+                sha = proof["targets"][src][-1]
+                writer.writerow([src, 4, "duplicate", dest, sha, sha, "exception"])
+    proof["sha256"] = c.COPY_CSV = c.hashlib.sha256(manifest.read_bytes()).hexdigest()
+    for name, value, attr in (("dirs.json", dirs, "COPY_DIRS"),
+                              ("proof.json", proof, "COPY_PROOF")):
+        path = c.COPY_REVIEW / name
+        path.write_text(c.json.dumps(value))
+        setattr(c, attr, c.hashlib.sha256(path.read_bytes()).hexdigest())
+    db = c.connect()
+    source = home / c.COPY_TOTALS["anna"][0]
+    target = source / "Content/b.umap"
+    original = c.COPY_REVIEW / "recovery/anna/Content/b.umap"
+    try:
+        denied(c.mark, db, [target], "normal")
+        with patch.object(c.time, "time", return_value=1000000):
+            a = c.mark_copy(db, "anna", "test")
+            b = c.mark_copy(db, "water", "test")
+        if mode == "cancel":
+            c.cancel(db, a)
+            denied(c.mark_copy, db, "anna", "replay")
+        if mode == "extra":
+            (source / "new.txt").touch()
+        if mode == "directory":
+            (source / "extra").mkdir()
+        if mode == "changed":
+            target.write_bytes(b"edit")
+        if mode == "missing":
+            original.unlink()
+        if mode == "retained":
+            original.write_bytes(b"edit")
+        if mode == "queue":
+            db.execute("UPDATE files SET due=due-1 WHERE path=?", (str(target),))
+        with patch.object(c.time, "time", return_value=1259198):
+            c.sweep(db)
+        assert all((home / n).exists() for n in proof["targets"])
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            if mode == "locked":
+                stack.enter_context(target.open("rb"))
+            if mode == "readonly":
+                import stat
+                target.chmod(stat.S_IREAD)
+                stack.callback(target.chmod, stat.S_IWRITE)
+            if mode == "late":
+                check = c.copy_recheck
+                def inject(plan):
+                    check(plan)
+                    if plan[0] == source:
+                        (source / "late.txt").touch()
+                stack.enter_context(patch.object(c, "copy_recheck", inject))
+            with patch.object(c.time, "time", return_value=1259200):
+                c.sweep(db)
+        for label, key in (("anna", a), ("water", b)):
+            statuses = [r[0] for r in db.execute("SELECT status FROM files WHERE id=?", (key,))]
+            blocked = label == "anna" and mode != "normal"
+            if blocked:
+                assert statuses == ["cancelled" if mode == "cancel" else "review"] * 3
+            if not blocked:
+                assert statuses == ["deleted"] * 3, list(map(tuple, db.execute(
+                    "SELECT action,note FROM events WHERE id=? LIMIT 8", (key,))))
+            for name in proof["targets"]:
+                if name.startswith(c.COPY_TOTALS[label][0]):
+                    assert (home / name).exists() == blocked
+        assert all((home / n).exists() for n in proof["retained"]
+                   if mode != "missing" or home / n != original)
+    finally:
+        db.close()
+
+
+for mode in ("normal", "extra", "directory", "changed", "cancel", "missing", "retained", "queue", "locked", "readonly", "late"):
+    with tempfile.TemporaryDirectory() as tmp:
+        test_copy_pair(Path(tmp).resolve(), mode)
+print("Whole copies OK")

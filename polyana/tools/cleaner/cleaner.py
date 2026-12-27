@@ -522,6 +522,234 @@ def mark_audit(db, note, growth=False):
                    {p: entry[1] for p, entry in entries.items()})
 
 
+
+# Fixed approvals for two independent whole-copy reviews. Never accept a path
+# or a manifest digest from the caller.
+COPY_REVIEW = AUDIT_BASE / "_audit/UE-copies-20261227"
+COPY_CSV = "c801b7011043fc75610fc5d99eab634d2a213ce5d20c13f765b0d5ca9a3a9722"
+COPY_PROOF = "5b99ab23ddfc5a4d7ab42f2d45e8d4e8170a0ff38bf39d2d364b11c1b4bb98e6"
+COPY_DIRS = "55d6c3f52b8b2694b2537b3319338a68b91daeb364ceade4c90d202b76097f4f"
+COPY_TOTALS = {
+    "anna": ("_work/AnnaForest01/Copy", 4319, 10945524683),
+    "water": ("_work/WaterFlight1712/Copy", 4099, 10262764106),
+}
+COPY_ORIGINALS = 4347
+
+
+def copy_token(label):
+    return COPY_PROOF + ":" + label
+
+
+def copy_path(name):
+    rel = Path(name)
+    if (rel.anchor or rel.as_posix() != name or ":" in name or not rel.parts
+            or any(t.startswith(".") or t.endswith((" ", ".")) for t in rel.parts)):
+        raise ValueError("Invalid copy path")
+    return AUDIT_BASE / rel
+
+
+def copy_plan(label):
+    import csv, io
+
+    folder, count, size = COPY_TOTALS[label]
+    root = copy_path(folder)
+    dirs = json.loads(audit_read(COPY_REVIEW / "dirs.json", COPY_DIRS))
+    data = json.loads(audit_read(COPY_REVIEW / "proof.json", COPY_PROOF))
+    raw = audit_read(COPY_REVIEW / "review.csv", COPY_CSV)
+    rows = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
+    targets, kept = data["targets"], data["retained"]
+    if (data["sha256"] != COPY_CSV or len(kept) != COPY_ORIGINALS
+            or set(dirs) != {v[0] for v in COPY_TOTALS.values()}
+            or len(rows) != len(targets) or len(rows) != sum(v[1] for v in COPY_TOTALS.values())
+            or {r["path"] for r in rows} != set(targets)
+            or {r["retained"] for r in rows} != set(kept)):
+        raise ValueError("Copy scope mismatch")
+    folders = {str(copy_path(folder + "/" + name)) for name in dirs[folder]}
+    entries = {}
+    for row in rows:
+        name, other = row["path"], row["retained"]
+        if not name.startswith(folder + "/"):
+            continue
+        p, keep = copy_path(name), copy_path(other)
+        a, b = targets[name], kept[other]
+        if (row["type"] != "duplicate" or row["route"] != "exception"
+                or not other.startswith(("Unreal/Forest59_1212/", "_audit/UE-copies-20261227/recovery/"))
+                or a[2] != b[2] or not a[2] or a[:2] == b[:2]
+                or int(row["bytes"]) != a[2] or row["sha256"] != a[5]
+                or row["keep_sha256"] != b[5] or a[5] != b[5]):
+            raise ValueError("Copy pair mismatch")
+        entries[p] = (a, ["whole-copy", copy_token(label), "duplicate", str(keep), b])
+    if len(entries) != count or sum(a[2] for a, _ in entries.values()) != size:
+        raise ValueError("Copy count or size mismatch")
+    return root, folders, entries
+
+
+def copy_tree(plan):
+    root, folders, entries = plan
+    check_path(root)
+    expected = {str(p) for p in entries}
+    seen, files = set(), set()
+    for parent, subdirs, names in os.walk(root, onerror=raise_error, followlinks=False):
+        for name in subdirs:
+            child = Path(parent) / name
+            if str(child) not in folders:
+                raise ValueError("Unexpected copy directory")
+            check_path(child)
+            seen.add(str(child))
+        files.update(str(Path(parent) / name) for name in names)
+    if seen != folders or files != expected:
+        raise ValueError("Copy tree changed")
+
+
+def copy_pairs(plan):
+    for p, (saved, proof) in plan[2].items():
+        yield p, saved, True
+        yield Path(proof[3]), proof[4], False
+
+
+def copy_recheck(plan):
+    copy_tree(plan)
+    for p, saved, _ in copy_pairs(plan):
+        if audit_meta(p) != saved[:5]:
+            raise ValueError("Copy or retained file changed")
+
+
+def mark_copy(db, label, note):
+    if not note.strip():
+        raise ValueError("Missing reason")
+    plan = copy_plan(label)
+    copy_tree(plan)
+    for p, saved, _ in copy_pairs(plan):
+        if audit_meta(p) != saved[:5]:
+            raise ValueError("Copy identity mismatch")
+        with p.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != saved[5]:
+                raise ValueError("Copy content mismatch")
+    return enqueue(db, {p: json.dumps(a) for p, (a, _) in plan[2].items()},
+                   note, copy_token(label), {p: v for p, (_, v) in plan[2].items()})
+
+
+
+
+def commit_copy(plan, label):
+    """Lock the complete set first. Stage delete-on-close only on verified handles."""
+    import ctypes as ct
+    from ctypes import wintypes as w
+    from contextlib import ExitStack
+
+    api = ct.WinDLL("kernel32", use_last_error=True)
+    def bind(name, result, *args):
+        f = getattr(api, name)
+        f.argtypes, f.restype = args, result
+        return f
+
+    def require(ok):
+        if not ok:
+            raise ct.WinError(ct.get_last_error())
+
+    invalid = w.HANDLE(-1).value
+    open_file = bind("CreateFileW", w.HANDLE, w.LPCWSTR, w.DWORD, w.DWORD,
+                     w.LPVOID, w.DWORD, w.DWORD, w.HANDLE)
+    close = bind("CloseHandle", w.BOOL, w.HANDLE)
+    read = bind("ReadFile", w.BOOL, w.HANDLE, w.LPVOID, w.DWORD,
+                ct.POINTER(w.DWORD), w.LPVOID)
+    disposition = bind("SetFileInformationByHandle", w.BOOL, w.HANDLE,
+                       ct.c_int, w.LPVOID, w.DWORD)
+    watch = bind("FindFirstChangeNotificationW", w.HANDLE, w.LPCWSTR, w.BOOL, w.DWORD)
+    stop = bind("FindCloseChangeNotification", w.BOOL, w.HANDLE)
+    wait = bind("WaitForSingleObject", w.DWORD, w.HANDLE, w.DWORD)
+
+    def toggle(handle, delete):
+        flag = w.BOOL(delete)
+        # FileDispositionInfo. Never use a recursive or path-based fallback.
+        require(disposition(handle, 4, ct.byref(flag), ct.sizeof(flag)))
+
+    with ExitStack() as locks, ExitStack() as copies:
+        root = plan[0]
+        check_path(root)
+        monitor = watch(str(root), True, 3)  # file and directory names
+        require(monitor != invalid)
+        locks.callback(stop, monitor)
+        copy_tree(plan)
+        handles = []
+        buf, n = ct.create_string_buffer(1024 * 1024), w.DWORD()
+        for p, saved, target in copy_pairs(plan):
+            if audit_meta(p) != saved[:5]:
+                raise ValueError("File identity changed")
+            # GENERIC_READ, DELETE for copies only, share read only,
+            # OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT.
+            h = open_file(str(p), 0x80000000 | (0x10000 if target else 0),
+                          1, None, 3, 0x00200000, None)
+            require(h != invalid)
+            (copies if target else locks).callback(close, h)
+            if target:
+                handles.append(h)
+            hasher = hashlib.sha256()
+            while True:
+                require(read(h, buf, len(buf), ct.byref(n), None))
+                if not n.value:
+                    break
+                hasher.update(memoryview(buf)[:n.value])
+            if hasher.hexdigest() != saved[5]:
+                raise ValueError("File digest changed")
+        copy_recheck(plan)
+        if copy_plan(label) != plan:
+            raise ValueError("Approval changed")
+        if wait(monitor, 0) != 258:  # WAIT_TIMEOUT
+            raise ValueError("Copy changed while locking")
+        staged = []
+        try:
+            for h in handles:
+                toggle(h, True)
+                staged.append(h)
+            if wait(monitor, 0) != 258:
+                raise ValueError("Copy changed during staging")
+        except BaseException:
+            failure = None
+            for h in reversed(staged):
+                try:
+                    toggle(h, False)
+                except OSError as e:
+                    failure = e
+            if failure:
+                raise RuntimeError("Verify staged files after rollback error") from failure
+            raise
+    if any(os.path.lexists(p) for p in plan[2]):
+        raise ValueError("Check file removal after closing handles")
+
+
+def sweep_copy(db, label, key, result):
+    db.execute("BEGIN IMMEDIATE")
+    with db:
+        rows = db.execute(
+            "SELECT files.*,proof FROM files LEFT JOIN project_proofs USING(id,path) "
+            "WHERE id=?", (key,)
+        ).fetchall()
+        pending = [r for r in rows if r["status"] == "pending"]
+        if not pending or all(r["due"] > time.time() for r in pending):
+            return
+        try:
+            plan = copy_plan(label)
+            if (len(rows) != len(pending) or len({r["marked"] for r in rows}) != 1
+                    or any(r["due"] != r["marked"] + DELAY or time.time() < r["due"]
+                           or not r["proof"] for r in rows)
+                    or {r["path"]: (json.loads(r["stamp"]), json.loads(r["proof"]))
+                        for r in rows} != {str(p): entry for p, entry in plan[2].items()}):
+                raise ValueError("Incomplete or changed copy batch")
+            for r in rows:
+                event(db, r, "deleting")
+            db.commit()
+            db.execute("BEGIN IMMEDIATE")
+            if copy_plan(label) != plan:
+                raise ValueError("Review changed")
+            commit_copy(plan, label)
+            status, info = "deleted", ""
+        except (ValueError, RuntimeError, OSError) as exc:
+            status, info = "review", str(exc)
+        for r in pending:
+            event(db, r, status, info)
+        result[status] = result.get(status, 0) + len(pending)
+
 def enqueue(db, snapshot, note, digest=None, proofs=None):
     if not snapshot:
         raise ValueError("Нет файлов")
@@ -546,6 +774,12 @@ def enqueue(db, snapshot, note, digest=None, proofs=None):
                 "SELECT path FROM files WHERE status IN ('pending','deleting')")}
             if snapshot.keys() & active or any(Path(x[3]) in active for x in proofs.values()):
                 raise ValueError("Conflict with active group")
+            for label in COPY_TOTALS:
+                if digest == copy_token(label):
+                    plan = copy_plan(label)
+                    if plan[2] != {p: (json.loads(v), proofs[p]) for p, v in snapshot.items()}:
+                        raise ValueError("Unexpected copy selection")
+                    copy_recheck(plan)
             if digest == GROWTH_PROOF:
                 guards = growth_guards()
                 if guards.keys() & (active | snapshot.keys()):
@@ -599,9 +833,17 @@ def sweep(db):
         for r in db.execute("SELECT * FROM files WHERE status='deleting'").fetchall():
             event(db, r, "review", "прервано")
             result["review"] = result.get("review", 0) + 1
+        db.commit()
+        for label in COPY_TOTALS:
+            batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
+                               (copy_token(label),)).fetchone()
+            if batch:
+                sweep_copy(db, label, batch[0], result)
+        db.execute("BEGIN IMMEDIATE")
         rows = db.execute(
-            "SELECT id,path FROM files WHERE status='pending' AND due<=?",
-            (time.time(),),
+            "SELECT id,path FROM files WHERE status='pending' AND due<=? "
+            "AND id NOT IN (SELECT batch FROM approvals WHERE digest IN (?,?))",
+            (time.time(), copy_token("anna"), copy_token("water")),
         ).fetchall()
         batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
                            (APPROVAL,)).fetchone()
@@ -744,12 +986,17 @@ if __name__ == "__main__":
         csv_action.add_argument("manifest", type=Path)
     actions.add_parser("mark-audit-20261227").add_argument("--reason", required=True)
     actions.add_parser("mark-growth-20261227").add_argument("--reason", required=True)
+    copies = actions.add_parser("mark-copy-20261227")
+    copies.add_argument("label", choices=tuple(COPY_TOTALS))
+    copies.add_argument("--reason", required=True)
     args = parser.parse_args()
     if args.action == "check-csv":
         project_csv(None, args.root, args.manifest, args.sha256, None)
         raise SystemExit(0)
     HOME.mkdir(exist_ok=True)
     db = connect()
+    if args.action == "mark-copy-20261227":
+        mark_copy(db, args.label, args.reason)
     if args.action == "mark-growth-20261227":
         mark_audit(db, args.reason, growth=True)
     if args.action == "mark-audit-20261227":
