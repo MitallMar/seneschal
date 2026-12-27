@@ -19,7 +19,8 @@
       "note": "Отсюда взяты фазы опор."
     }
   ],
-  "current": "F03_v01_ink",
+  "current": "ford01",
+  "preliminary": "ford01",
   "versions": [
     {
       "rev": "F03_v01_ink",

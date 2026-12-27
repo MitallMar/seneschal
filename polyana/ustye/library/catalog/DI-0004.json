@@ -23,7 +23,8 @@
       "note": "Общая конструкция ходовых ног."
     }
   ],
-  "current": "v01",
+  "current": "slate01",
+  "preliminary": "slate01",
   "versions": [
     {
       "rev": "v01",
