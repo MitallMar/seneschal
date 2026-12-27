@@ -517,6 +517,8 @@ for(const id of ["driver","algorithm","sample"])$(id).onchange=linksChange;
 for(const b of document.querySelectorAll("[data-d]"))b.onclick=()=>{$("driver").value=b.dataset.d;linksChange()};
 
 function updateTable(){
+ const studyVersion=body.version.split("@")[1];
+ $("atlas").querySelector("summary").textContent="Все кости · "+body.name+" "+studyVersion+((hist||mode==="links")?" · таблица основной версии":"");
  const el=$("jointList");el.replaceChildren();
  for(const n of B){
   const tr=document.createElement("tr"),td=document.createElement("td"),btn=document.createElement("button");
