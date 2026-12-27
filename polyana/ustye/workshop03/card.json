@@ -1,0 +1,14 @@
+{
+  "recipe": "EQ48/arm03",
+  "rig":"DI-0045@pass01",
+  "source":"Workshop02/v01/pleten",
+  "variant":"Медовая ива",
+  "support":["twin","grip"],
+  "baseline":"watch-left@1",
+  "shield":{"curve":0.058,"drop":0.222,"rise":7.0,"toe":5.0,"center":0.84,"pad":17.0,"widths":[43,34],"clearance":1.8},
+  "animation":{"fps":60,"duration":4.8,"idle":[0.41,0.77,42,-8,4],"cover":[0.25,0.923,24,3,-2],"wrist":11,"unclench":12},
+  "fittings":{
+    "orc_m":{"size":"B","width":608,"height":940,"hammer":"C","shell":[20,20,10],"guard_yaw":3,"right":-6,"bands":[0.487,0.874],"idle":[0.43,0.755,32,-7,4],"mount":{"center":0.986,"drop":0.219,"rise":8,"toe":10.5}},
+    "human_f":{"size":"A","width":550,"height":850,"hammer":"A","shell":[6,8,4],"guard_yaw":11,"right":-18,"bands":[0.46,0.865]}
+  }
+}

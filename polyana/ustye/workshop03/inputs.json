@@ -1,0 +1,13 @@
+{
+  "Outfit01/v01/room/human_f/detail.glb": "35b5d6affff466c43f6540fdfc615df94e6045cbd44ee86c97d388a8e617ccbe",
+  "Outfit01/v01/room/human_f/lod.glb": "258ddc789917f1257c5392d89c9a59de996b38bf0488f03acacd97efba2d3306",
+  "Outfit01/v01/room/orc_m/detail.glb": "19500bb1abfa6a99c83798f5f2beaa566243c77b2e5894bd7824cbc2c1604afc",
+  "Outfit01/v01/room/orc_m/lod.glb": "dc79bd86e53a7c4b109ab6715c80ac799048cdb3a55bfa8f5fc1c326f9e28d22",
+  "Workshop02/v01/pleten/A/recipe.json": "5c7c50dad3dfd5292b52b67091c7fd00e96ad238f7f2616d633850cbf7ba95ef",
+  "Workshop02/v01/pleten/A/steel.glb": "37c5cb6710fab1bc30e6e86b925d78f8de657c6a474b5a4596078f6a64a1484b",
+  "Workshop02/v01/pleten/A/steel_lod.glb": "24b6cdd27ebf72c1b3dd00d02164eb4b1e421d1d4ae611a357dd18bcce7b45d5",
+  "Workshop02/v01/pleten/B/recipe.json": "1ea02b36927153f98507461b6671baa0ad2e0de7763616047f3802ab68834867",
+  "Workshop02/v01/pleten/B/steel.glb": "04fc033f4e7f0518c5d04c31f1ad14031c732ea674b11ac0cd2df0148d2cd084",
+  "Workshop02/v01/pleten/B/steel_lod.glb": "792f5ec8d0c45e84a59b6f62e682589abb4c007b83c78902cc4c097180a20246",
+  "Workshop02/v01/room/cast.json": "877870dd0dacc7e060fa2f273c79ea9f589b52daf660ecd65b93e93c856bfbf2"
+}
