@@ -41,7 +41,7 @@ def capture(exe, scratch, out, takes):
     plan=scratch/"takes.json"
     write(plan,takes)
     write(out/"takes.json",takes)
-    invoke(exe,scratch,"capture",["--position","15000,15000","--disable-vsync","--resolution","1280x720",
+    invoke(exe,scratch,"capture",["--position","15000,15000","--disable-vsync","--resolution","320x180",
                                   "--script","res://stage.gd","--",plan.as_posix()],
            "CREATURE_CAPTURE_OK "+str(len(takes)))
     stats={}
@@ -58,6 +58,9 @@ def capture(exe, scratch, out, takes):
 def encode(ffmpeg,scratch,out,n,mode="movie"):
     expected={f"f{i:05}.jpg" for i in range(n)}
     require({p.name for p in scratch.glob("f*.jpg")}==expected, "missing film frames")
+    for frame in sorted(expected):
+        with Image.open(scratch/frame) as source:
+            require(source.size==SIZE,f"frame resolution {frame} {source.size}")
     video=out/(mode+".mp4")
     run([ffmpeg,"-nostdin","-hide_banner","-loglevel","error","-framerate",FPS,"-i",scratch/"f%05d.jpg",
          "-an","-c:v","libx264","-preset","fast","-crf",16,"-pix_fmt","yuv420p","-threads",5,
@@ -126,6 +129,22 @@ def single(exe,ffmpeg,out,scratch,engine,plan,proof,title):
     result=encode(ffmpeg,scratch,out,n)
     require(stats["silhouette.png"]["sigma"]>20 and stats["hero.png"]!=stats["warm.png"],"lighting control")
     return dict(frames=len(stats),movie=result)
+
+
+def rejected(exe,out,scratch,engine,plan,rows):
+    """Only for a rejected run that has valid imported poses. Never make a success receipt."""
+    cases={}
+    for r in rows:
+        if r["test"] not in cases or cases[r["test"]]["value"]<r["value"]:
+            cases[r["test"]]=r
+    scratch.mkdir()
+    (scratch/"tmp").mkdir()
+    shutil.copytree(engine/"stage",scratch/"stage")
+    scene(scratch,{"body":("Контроль",plan)})
+    hz=plan["spec"]["rate"]["measure"]
+    takes=[view("body",v["clip"],v["sample"]/hz,"profile","fault_"+k+".png") for k,v in cases.items()]
+    capture(exe,scratch,out,takes)
+    return sorted(cases)
 
 
 def compare_color(base,finish):

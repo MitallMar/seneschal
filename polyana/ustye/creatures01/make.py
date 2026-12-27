@@ -19,10 +19,11 @@ def main():
     parser.add_argument("--work",type=Path,default=Path("C:/Polyana/_work/Ustye/Creatures01/store"))
     parser.add_argument("--blender",type=Path,default=Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"))
     parser.add_argument("--godot",type=Path,default=Path("C:/Deepseek/_tools/godot-4.8"))
-    parser.add_argument("--one", choices=["taran","scoop","scoop.clay"])
+    parser.add_argument("--one", metavar="VARIANT[.FINISH]",help="Key from card. The default suite is the M3 demo.")
+    parser.add_argument("--locks",type=Path,default=SRC/"sources.json")
     parser.add_argument("--deliver",type=Path,help="New local review directory, or verify identical prior release")
     args=parser.parse_args()
-    require(not (args.one and args.deliver),"release requires full family")
+    require(not args.one or len(args.one.split("."))<=2,"use one variant and at most one finish")
     pipe=Pipeline(args)
     if args.one:
         pipe.form(*args.one.split("."))
@@ -45,6 +46,8 @@ def main():
         state="equal to base" if x["reused_motion"] else "measured"
         print(f"{item} {x['clips']} clips {x['poses']} poses {x['phases']} supports {x['joins']} joins "
               f"({state}) · {x['peak_mm']} mm {x['witness'][0]} @{x['witness'][1]} · {x['movie']} film frames")
+        folder=args.deliver/item if args.deliver else pipe.items[item]["media"]
+        print("  ",folder/"worst_pad_mm.png")
     if pipe.group:
         print("family",pipe.group.value["movie"]["frames"],"frames")
     if args.deliver:

@@ -92,6 +92,7 @@ class Store:
 
     def close(self, summary):
         for e in self.entries:
+            e.verify()
             require(e.receipt["request"]["code"]==fingerprint(e.receipt["request"]["code"]),
                     "code changed during run")
         write(self.root/"runs"/(self.id+".json"),dict(env=self.env,events=self.events,summary=summary))

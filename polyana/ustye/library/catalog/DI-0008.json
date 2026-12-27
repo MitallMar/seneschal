@@ -174,6 +174,170 @@
       "primary": "glb",
       "poster": "art",
       "fingerprint": "dc827187ded7a0791fed484c24d7b361ea34a23b3ba11f64491fbb677dd27969"
+    },
+    {
+      "rev": "forge01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерская существ 01 · Соляная арка",
+      "note": "Клин, разгон и удержание точки удара. 18 костей, 7 клипов, 60 Гц. Путь route.json применять один раз. Стендовая модель. Художественный выбор и бой в игре открыты.",
+      "primary": "glb",
+      "poster": "cover",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Игровая сетка",
+          "path": "Creatures01/v02/stage/taran.glb",
+          "bytes": 11348820,
+          "sha256": "0e12f8b1b28e1e1af9f877543cd7a2cca717784741fc18e99c01f49fbdbaa981",
+          "model": {
+            "triangles": 24212,
+            "vertices": 14604,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 18,
+                "unique": true,
+                "layout": "827de9422c989960befe801717cd40b25edd4464b450c5475aa178413690eca3",
+                "bind": "df2a297c3c2ff5039c092a3155a5a2c3aa135e68ed861ce2a4a5e2c264660a8d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "Brace": {
+                "seconds": 1.1,
+                "tracks": 54,
+                "keys": 3618,
+                "digest": "2e2890f786de97901ba59177ed6eca93ca57839052d0e24e2fd426cc21aa7882"
+              },
+              "Drive": {
+                "seconds": 2.0,
+                "tracks": 54,
+                "keys": 6534,
+                "digest": "8d4f8c1c5b876593d298019c73365a51649c60c8df1800e58fdc5483ee33fe79"
+              },
+              "Idle": {
+                "seconds": 1.8,
+                "tracks": 54,
+                "keys": 5886,
+                "digest": "7fd4ca158ec20697b519ffb3830f343201702ec5d16a190207767c1da12f1064"
+              },
+              "Strike": {
+                "seconds": 2.2,
+                "tracks": 54,
+                "keys": 7182,
+                "digest": "9df9cd6705d6e6a5e77c04ec115b9e3c999d4d314af84e7721b6edb0617a5aa0"
+              },
+              "TurnL": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c0f21a0100681aff404aef33d3c18b91e70367e517792a502f829ae30f99b357"
+              },
+              "TurnR": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "a09c9bf68b4e5e411fb8d8ec7072e063b7a56f39de320c31f9fdc7e1501edcd1"
+              },
+              "Walk": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c9b81079e2f7852185df0c6d4f7d8b0cf1f0cd2ca3048d1946e37be8df1da63b"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Мастер с упакованными картами",
+          "path": "Creatures01/v02/taran/body.blend",
+          "bytes": 11550728,
+          "sha256": "cf20556ab61c7071af921103531f846096b4ee20ac3b7b2afe9623ccf5e47df6"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, события и фазы опор",
+          "path": "Creatures01/v02/taran/route.json",
+          "bytes": 338846,
+          "sha256": "990b050fb50d46e1e63890ceff1a88cdd5f88d15c80c874024b23a3f12fc371e"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "BaseColor",
+          "path": "Creatures01/v02/taran/BaseColor.png",
+          "bytes": 2915815,
+          "sha256": "c8761abfd7c18bb0c445d5d3160d02bc2858a1528c958541f48fda367c986aa8"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Normal",
+          "path": "Creatures01/v02/taran/Normal.png",
+          "bytes": 4444955,
+          "sha256": "f98fcfbfb6a2b46699f0e426c54b5ec1640a5159c2da1311de24b2279ff74569"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "Creatures01/v02/taran/ORM.png",
+          "bytes": 2464299,
+          "sha256": "b329d1f3828791565e3222ad71e077643f0583e654939511a193b2a8811aad72"
+        },
+        {
+          "slot": "cover",
+          "role": "image",
+          "label": "Стойка",
+          "path": "Creatures01/v02/taran/hero.png",
+          "bytes": 937175,
+          "sha256": "91594eb8081d6d84ce18c5ac17dc28b7af94feb39f363ea21828e2267fe0122f"
+        },
+        {
+          "slot": "action",
+          "role": "image",
+          "label": "Рабочая поверхность",
+          "path": "Creatures01/v02/taran/action.png",
+          "bytes": 779694,
+          "sha256": "854ded825d85038d4ac92f227b0cbb59640d28b2dbc41b6629604b58532aac1a"
+        },
+        {
+          "slot": "field",
+          "role": "image",
+          "label": "Поле 16 м",
+          "path": "Creatures01/v02/taran/field.png",
+          "bytes": 845493,
+          "sha256": "07a81a65bfd990307e3840c2eabd3d0e9796cf3645e70eeb0b774e8751253575"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Все семь движений",
+          "path": "Creatures01/v02/taran/movie.mp4",
+          "bytes": 5604966,
+          "sha256": "e2fcdc8417d5a97553d1a884c4078f286fbb5de586a1213dd3e55818d45f2aab"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Передача, оболочки и опоры",
+          "path": "Creatures01/v02/taran/proof.json",
+          "bytes": 8273,
+          "sha256": "415d34721b3edad0451c69f61d1c6e8a2b71d5448b943763c93489c99dc77251"
+        }
+      ],
+      "fingerprint": "15440bfd3108807bf99507aa4f7a562a1e7af648b0a904c64a650e5473803a8a"
     }
   ]
 }

@@ -58,5 +58,6 @@
       "look":{"hide":"503a34","back":"744b39","ivory":"d5aa77","edge":"f0d7b0","root":"805338","seed":3819}
     }
   },
+  "finish_titles":{"clay":"глина"},
   "finishes":{"clay":[1.0,0.54,0.39]}
 }

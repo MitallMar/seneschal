@@ -1,7 +1,6 @@
 """GLB 2.0 subset for baked, skinned characters. Decode strided and normalized buffers.
 No dependence on a particular rig, bone order, or a particular FPS.
 """
-import base64
 import hashlib
 import json
 from pathlib import Path

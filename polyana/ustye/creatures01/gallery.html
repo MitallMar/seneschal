@@ -83,7 +83,10 @@ const data=__CREATURE_DATA__, models=data.models, $=s=>document.querySelector(s)
 const num=(n,k=2)=>n.toLocaleString("ru-RU",{minimumFractionDigits:k,maximumFractionDigits:k})
 const secs=t=>num(t,3)+" с"
 let mode, active, views=[], movie, poster, marks
-const sections={pair:"Обе формы",taran:"Таран",scoop:"Поддевала",shield:"Щит",scoop_clay:"Окрас"}
+const sections=data.test?{pair:"Обе формы",taran:"Таран",scoop:"Поддевала",shield:"Щит",scoop_clay:"Окрас"}:Object.fromEntries(Object.entries(models).map(([k,v])=>[k,v.title]))
+if(!data.test){
+ $("footer div:last-child").textContent="← →  движение     ·     Tab  камера     ·     Пробел  пауза"
+}
 function el(tag,props={},parent=null){const a=Object.assign(document.createElement(tag),props);if(parent)parent.append(a);return a}
 function button(parent,text,fn,pressed){let b=el('button',{textContent:text,onclick:fn},parent);if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
 function compare(left,right,a,b){
@@ -112,10 +115,10 @@ function show(index){
 }
 function select(key){
  mode=key
- const d=models[key],test=data.test,clay=key==="scoop_clay"
+ const d=models[key],test=data.test,clay=d?.finish
  let facts,files
  let info
- if(key==="pair"){
+ if(data.test && key==="pair"){
   info=["M3   /   Семейство","Лобачи","Таран бьёт клином по прямой. Поддевала заводит ковш под край щита и поднимает его между бивнями.","Слева Таран, справа Поддевала. Для сравнения поз при шаге и разгоне камера следует за каждой моделью. В отдельных фильмах разбег снят с неподвижной точки."]
   facts=[["Формы","2"],["Клипы","7 + 7"],["Положения",num(models.taran.n+models.scoop.n,0)],["Стыки",models.taran.joins+models.scoop.joins],["Частота проверки","240 Гц"]]
   movie="family.mp4";poster="pair.png"
@@ -123,7 +126,7 @@ function select(key){
   views=[["Фильм","video","Выберите фрагмент или запустите фильм целиком."],["Стойка","pair.png","Таран и Поддевала в одном масштабе."],
    ["Прежний Таран",["previous.png","taran.png","v01","Мастерская 01"],"Потяните разделитель. Первая поза стойки обеих версий с одной камеры. Сетки и постановка различаются."]]
   files=[["Смотреть MP4",movie],["Состав выдачи","release.json"]]
- }else if(key==="shield"){
+ }else if(data.test && key==="shield"){
   info=["M3-2   /   Проба контакта","Край щита","Ковш подхватывает нижнюю дугу. Щит остаётся вертикальным на направляющей до отделения.","Щит служит меркой. Его движение рассчитано по поверхности ковша. После отделения задана скорость вперёд 1,42 м/с. Масса бойца и ответный удар остаются за пределами опыта."]
   facts=[["Диаметр",num(2*test.radius*100,1)+" см"],["Контакт",secs(test.seconds[0])],["Отделение",secs(test.seconds[1])],["Касание пола",secs(test.seconds[2])],["Высота центра",num(test.top)+" м"]]
   movie="shield.mp4";poster="release.png";marks={"Начало":0,"Подхват":test.seconds[0]*2,"Отделение":test.seconds[1]*2}
@@ -137,7 +140,10 @@ function select(key){
   facts=[["Длина",num(d.size[1])+" м"],["Высота",num(d.size[2])+" м"],["Треугольники",num(d.tri,0)],["Фазы опоры",d.phases],["Уход подошвы",num(peak.value,3)+" мм"],["Провал сетки",num(p.mesh_sink_mm.value,3)+" мм"]]
   movie=path+"movie.mp4";poster=path+"hero.png";marks=d.times
   views=[["Фильм","video","Нажмите на название движения, чтобы перейти к нему."],["Стойка",poster],["Приём",path+"action.png"],["Спереди",path+"front.png"],["Сверху",path+"high.png"],["Тёплый свет",path+"warm.png"],["Силуэт",path+"silhouette.png"],["Без окраски",path+"plain_hero.png"],["Снизу",path+"plain_bottom.png"],["16 м",path+"field.png","Высота поля 16 м. Мерный шест рядом со зверем — 1,75 м."],["32 м",path+"far.png","Высота поля 32 м. Мерный шест рядом со зверем — 1,75 м."],["Худший кадр",path+"worst_pad_mm.png",note],["Парный кадр",path+"other_pad_mm.png",note]]
-  if(clay)views.unshift(["Сравнение",["scoop/hero.png",poster,"Основной","Глина"],"Та же поза, камера и свет. Меняется только основной оттенок."])
+  if(clay){
+   info[1]=d.title
+   views.unshift(["Сравнение",[(data.test?"scoop":Object.keys(models)[0])+"/hero.png",poster,"Основной","Проба"],"Та же поза, камера и свет. Меняется только основной оттенок."])
+  }
   files=[["Модель GLB","stage/"+key+".glb"],["Путь",path+"route.json"],["Проверка",path+"proof.json"],clay?["Цвет",path+"finish.json"]:["Blender",path+"body.blend"]]
  }
  ;["#tag","#name","#lead","#notes"].forEach((x,i)=>$(x).textContent=info[i])
@@ -149,6 +155,6 @@ function select(key){
  views.forEach(([label],i)=>button($("#choices"),label,()=>show(i),false))
  show(0)
 }
-select("pair")
+select(Object.keys(sections)[0])
 </script>
 </html>

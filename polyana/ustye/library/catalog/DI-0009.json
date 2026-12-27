@@ -38,6 +38,266 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "21bb0117e04e3d7fc69d1751822d8e7f28b538717f6d0fa48555c6c52bb6a6ab"
+    },
+    {
+      "rev": "forge01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Мастерская существ 01 · Соляная арка",
+      "note": "Ковш, парные бивни и подхват. Отдельно проверены щит на направляющей и пробный цвет глины. 18 костей, 7 клипов, 60 Гц. Путь route.json применять один раз. Стендовая модель. Художественный выбор и бой в игре открыты.",
+      "primary": "glb",
+      "poster": "cover",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Игровая сетка",
+          "path": "Creatures01/v02/stage/scoop.glb",
+          "bytes": 11498604,
+          "sha256": "da7e0ffdf26267bd797aedb954366ce1afb703f5644a0dda14faaaed59905f20",
+          "model": {
+            "triangles": 25844,
+            "vertices": 15550,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 18,
+                "unique": true,
+                "layout": "827de9422c989960befe801717cd40b25edd4464b450c5475aa178413690eca3",
+                "bind": "6f9f04a0affb0b5f63f5fdf8d78dfaa6228824d0104794b551c0c21ffeacf01c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "Brace": {
+                "seconds": 1.1,
+                "tracks": 54,
+                "keys": 3618,
+                "digest": "2225e1f54f2970bd2ac7aa343cb5d4b1a7fc4f471e857567aaf62403c9a92f97"
+              },
+              "Drive": {
+                "seconds": 2.0,
+                "tracks": 54,
+                "keys": 6534,
+                "digest": "4c32a9927700e6edfcf2e7c4e5c6a15f1078fb97e753d4da4bf78fde0be56c33"
+              },
+              "Idle": {
+                "seconds": 1.8,
+                "tracks": 54,
+                "keys": 5886,
+                "digest": "e66ad71b59c4baeacf4c4e2050d30b82affea2592ea5c40409a054a12b880afe"
+              },
+              "Lift": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c9e9b1cacf6bf9dbd3aceaa8693ddb20b1ea9e42f0139d6cbd42239f59da05c5"
+              },
+              "TurnL": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c8e01af0b8400675bac82842d2d65abc2a88ae02d83acba90aca9603a9aa71e8"
+              },
+              "TurnR": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "f60c2c83f8248548335f8651f9b6bbf3cc3d4382cd7aa8ef51e4f6e93f89e474"
+              },
+              "Walk": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "b0f4e00e84e02401627b76de4a368e85606a0987d9eab3d78dc6210f0fc8755f"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Мастер с упакованными картами",
+          "path": "Creatures01/v02/scoop/body.blend",
+          "bytes": 11684583,
+          "sha256": "065fd42cfed7611f12c1b1e830635198958509b1bf0fe659bd8ffe1c7328aa39"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, события и фазы опор",
+          "path": "Creatures01/v02/scoop/route.json",
+          "bytes": 343237,
+          "sha256": "6c16477206ddc16fd37329e100453e3304eba6f53b534d874fcd7e3b55e63490"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "BaseColor",
+          "path": "Creatures01/v02/scoop/BaseColor.png",
+          "bytes": 2956239,
+          "sha256": "50d85c4a4a3d9503e0ee9c54fd2a7290b2318fae2c9ae8efaf905a5e3f1f73c8"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Normal",
+          "path": "Creatures01/v02/scoop/Normal.png",
+          "bytes": 4484470,
+          "sha256": "346128af64e8698f2d13c5409316f7bd9f03a6bbefd17d9353085c330f299e65"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "Creatures01/v02/scoop/ORM.png",
+          "bytes": 2473504,
+          "sha256": "7aefda3c19760c72e19fe98b8f91794c7dc5d7c9ca2f25714551214602a34eae"
+        },
+        {
+          "slot": "cover",
+          "role": "image",
+          "label": "Стойка",
+          "path": "Creatures01/v02/scoop/hero.png",
+          "bytes": 918043,
+          "sha256": "4a0d65e1ab3cccdd9f336e1144a48a1a853664797cf7b902fb8ad216347eaeec"
+        },
+        {
+          "slot": "action",
+          "role": "image",
+          "label": "Рабочая поверхность",
+          "path": "Creatures01/v02/scoop/action.png",
+          "bytes": 747342,
+          "sha256": "d2171c059ebd44771f39144f7daf9e22e79d1890de69dfbe509d06c3335f1535"
+        },
+        {
+          "slot": "field",
+          "role": "image",
+          "label": "Поле 16 м",
+          "path": "Creatures01/v02/scoop/field.png",
+          "bytes": 842019,
+          "sha256": "cff03c4de638b439442fd6ba26f1be3df7c32d076aae5a175e7959b54c5fb1fb"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Все семь движений",
+          "path": "Creatures01/v02/scoop/movie.mp4",
+          "bytes": 5389863,
+          "sha256": "dbb12146fb5f2045f264bd739346e77d8a7269cb1a2550751cc7bba241994f4b"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Передача, оболочки и опоры",
+          "path": "Creatures01/v02/scoop/proof.json",
+          "bytes": 8495,
+          "sha256": "f206efbbcbc907a22776f014b809e76cbfc31037aaf2e5d3e4e859bf608a8d46"
+        },
+        {
+          "slot": "clay",
+          "role": "model",
+          "label": "Проба окраски на том же риге",
+          "path": "Creatures01/v02/stage/scoop_clay.glb",
+          "bytes": 11498644,
+          "sha256": "0d838baead7c45bb3ffda9c78fae13a9516165875fe7b88654130f8db4b1d40f",
+          "model": {
+            "triangles": 25844,
+            "vertices": 15550,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 18,
+                "unique": true,
+                "layout": "827de9422c989960befe801717cd40b25edd4464b450c5475aa178413690eca3",
+                "bind": "6f9f04a0affb0b5f63f5fdf8d78dfaa6228824d0104794b551c0c21ffeacf01c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "Brace": {
+                "seconds": 1.1,
+                "tracks": 54,
+                "keys": 3618,
+                "digest": "2225e1f54f2970bd2ac7aa343cb5d4b1a7fc4f471e857567aaf62403c9a92f97"
+              },
+              "Drive": {
+                "seconds": 2.0,
+                "tracks": 54,
+                "keys": 6534,
+                "digest": "4c32a9927700e6edfcf2e7c4e5c6a15f1078fb97e753d4da4bf78fde0be56c33"
+              },
+              "Idle": {
+                "seconds": 1.8,
+                "tracks": 54,
+                "keys": 5886,
+                "digest": "e66ad71b59c4baeacf4c4e2050d30b82affea2592ea5c40409a054a12b880afe"
+              },
+              "Lift": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c9e9b1cacf6bf9dbd3aceaa8693ddb20b1ea9e42f0139d6cbd42239f59da05c5"
+              },
+              "TurnL": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "c8e01af0b8400675bac82842d2d65abc2a88ae02d83acba90aca9603a9aa71e8"
+              },
+              "TurnR": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "f60c2c83f8248548335f8651f9b6bbf3cc3d4382cd7aa8ef51e4f6e93f89e474"
+              },
+              "Walk": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "b0f4e00e84e02401627b76de4a368e85606a0987d9eab3d78dc6210f0fc8755f"
+              }
+            }
+          }
+        },
+        {
+          "slot": "finish",
+          "role": "material",
+          "label": "Оттенок и сверка зависимостей",
+          "path": "Creatures01/v02/scoop_clay/finish.json",
+          "bytes": 1247,
+          "sha256": "13cb0571953a44772058bf6de8df547dc6ef73017d0408f7747dd1b5ad3cff33"
+        },
+        {
+          "slot": "shield",
+          "role": "movie",
+          "label": "Щит на направляющей",
+          "path": "Creatures01/v02/shield.mp4",
+          "bytes": 1303843,
+          "sha256": "f21699df8b5dfbe5101984e4dcabf431fa465cdb10ed0889064c75c8536ed6fc"
+        },
+        {
+          "slot": "gauge",
+          "role": "report",
+          "label": "Контакт с ковшом",
+          "path": "Creatures01/v02/gauge.json",
+          "bytes": 84098,
+          "sha256": "56b78daee3fb1267801548107547ea3537a47381dcd8b1b4d3cb30cba4195d36"
+        }
+      ],
+      "fingerprint": "c978c7610c5af9f955abc733390cb3f263a1867d0ac55dceb0159a970c82da22"
     }
   ]
 }

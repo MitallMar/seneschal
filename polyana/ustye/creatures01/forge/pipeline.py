@@ -38,10 +38,18 @@ def environment(blender, godot, ffmpeg):
     require(version.startswith("Blender 5.2.1"), "Blender version")
     release=query([godot,"--audio-driver","Dummy","--version"])
     require(release.startswith("4.8.stable."),"Godot version")
-    packages={x.__name__:x.__version__ for x in [numpy,scipy,cv2,PIL]}
+    packages={}
+    for lib in (numpy,scipy,cv2,PIL):
+        folder=Path(lib.__file__).resolve().parent
+        parts={"version":lib.__version__,"files":bundle_digest(folder,{".py",".pyd",".dll"})}
+        libs=folder.with_suffix(".libs")
+        if libs.exists():
+            parts["dll"]=bundle_digest(libs,{".dll"})
+        packages[lib.__name__]=parts
     py=dict(version=sys.version,system=platform.platform(),exe=sha(sys.executable),packages=packages)
-    dcc=dict(version=version,exe=sha(blender),options=DCC,io=bundle_digest(
-        blender.parent/"5.2/scripts/addons_core/io_scene_gltf2",{".py",".dll"}))
+    dcc=dict(version=version,exe=sha(blender),options=DCC,
+             native={f.name:sha(f) for f in blender.parent.glob("*.dll")},
+             io=bundle_digest(blender.parent/"5.2/scripts/addons_core/io_scene_gltf2",{".py",".dll"}))
     runtime=dict(version=release,engine=sha(godot.parent/engine.GUI),console=sha(godot))
     gpu=query(["nvidia-smi","--query-gpu=name,driver_version","--format=csv,noheader"])
     return dict(python=py,blender=dcc,godot=runtime,video=dict(ffmpeg=sha(ffmpeg),gpu=gpu,
@@ -89,7 +97,7 @@ class Pipeline:
         self.exe=engine.runtime(self.work,args.godot.resolve())
         self.ffmpeg=Path(shutil.which("ffmpeg")).resolve()
         self.card=read(args.card)
-        self.locks=read(SRC/"sources.json")
+        self.locks=read(args.locks)
         self.env=environment(self.blender,self.exe,self.ffmpeg)
         self.store=Store(self.work,self.env)
         self.items={}
@@ -97,9 +105,15 @@ class Pipeline:
         self.group=None
 
     def stage(self,label,params,depends,code,tools,task):
-        return self.store.entry(label,params,depends,["forge/pipeline.py",*code],tools,task)
+        return self.store.entry(label,params,depends,["forge/__init__.py","forge/pipeline.py",*code],tools,task)
 
     def form(self,variant,finish=None):
+        require(variant in self.card["variants"],"unknown body")
+        if finish is not None:
+            import re
+            require(re.fullmatch("[a-z][a-z0-9_]{0,30}",finish) and finish in self.card["finishes"],
+                    "unknown material")
+            require(variant+"_"+finish not in self.card["variants"],"ambiguous variant or finish")
         label=variant if finish is None else variant+"_"+finish
         if label in self.items:
             return self.items[label]
@@ -119,7 +133,7 @@ class Pipeline:
             model=master
         else:
             base=self.form(variant)
-            title+=" · глина"
+            title+=" · "+self.card.get("finish_titles",{}).get(finish,finish)
             prepared,master=base["prepared"],base["master"]
             factor=self.card["finishes"][finish]
             model=node("finish",{"factor":factor},[master],["forge/gltf.py"],[],
@@ -140,8 +154,21 @@ class Pipeline:
             trace,collision=base["trace"],base["collision"]
         else:
             isolation=None
-            trace=node("audit",{},[prepared,model,imported],SCORE,[],
-                       lambda p:score.audit(src,glb,imported.path,p))
+            def measure(p):
+                try:
+                    return score.audit(src,glb,imported.path,p)
+                except ValueError as exc:
+                    if (p/"report.json").is_file():
+                        rows=read(p/"report.json")["errors"]
+                        if rows:
+                            try:
+                                failed=media.rejected(self.exe,p,self.store.scratch/("fault-"+label),
+                                                      imported.path,meta,rows)
+                                print("Rejected",len(rows),failed,"frames",p/"fault_*.png")
+                            except Exception as diagnostic:
+                                print("No frames",diagnostic)
+                    raise
+            trace=node("audit",{},[prepared,model,imported],SCORE,[],measure)
             collision=node("bvh",{},[prepared,trace],["blender/crossings.py"],["blender"],
                            lambda p:cross(self.blender,p,src,imported.path,trace.path,trace.value["samples"]))
         proof=trace.value

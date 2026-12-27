@@ -64,24 +64,30 @@ def smoke(exe,dest):
 
 
 def release(pipe,dest):
-    require(set(pipe.items)=={"taran","scoop","scoop_clay"} and pipe.group,"complete stand")
-    token=key(dict(stand=pipe.group.id,code=fingerprint(FILES)))
+    pair=pipe.group is not None
+    require((pair and list(pipe.items)==["taran","scoop","scoop_clay"]) or
+            (not pair and 1<=len(pipe.items)<=2),"release selection")
+    token=key(dict(stand=pipe.group.id if pair else [r["visual"].id for r in pipe.items.values()],
+                   code=fingerprint(FILES)))
     if dest.exists():
         stamp=check_release(dest)
         require(stamp["token"]==token,"existing release differs, choose a new location")
+        require(stamp["summary"]==pipe.summary(),"existing proof mismatch")
         print("verified release",len(stamp["files"]))
         return
     require(not dest.is_relative_to(pipe.work) and not dest.is_relative_to(SRC),"release location")
-    base=pipe.items["scoop"]
-    gauge=pipe.stage("shield",{},[base["trace"],base["visual"]],VIEW+["forge/shield.py","forge/delivery.py"],
-                     ["godot","video"],lambda p:disc(pipe,p))
+    base=pipe.items["scoop"] if pair else next(iter(pipe.items.values()))
+    if pair:
+        gauge=pipe.stage("shield",{},[base["trace"],base["visual"]],VIEW+["forge/shield.py","forge/delivery.py"],
+                         ["godot","video"],lambda p:disc(pipe,p))
     dest.mkdir(parents=True)
     # This project is installed and exercised in its final location. It has no cache links.
     exe=engine.runtime(dest,pipe.exe.parent)
     models={k:m["glb"] for k,m in pipe.items.items()}
     engine.prepare(exe,dest,models,base["plan"]["spec"]["rate"]["bake"])
     specs={k:(r["title"],r["plan"]) for k,r in pipe.items.items()}
-    specs["scoop"]=(base["title"],{**base["plan"],"gauge":read(gauge.path/"gauge.json")})
+    if pair:
+        specs["scoop"]=(base["title"],{**base["plan"],"gauge":read(gauge.path/"gauge.json")})
     media.scene(dest,specs)
     shutil.copyfile(SRC/"godot/exercise.gd",dest/"stage/exercise.gd")
     (dest/"Stand.cmd").write_text('@echo off\ncd /d "%~dp0"\nstart "" "runtime\\'+engine.GUI+
@@ -115,18 +121,18 @@ def release(pipe,dest):
                         tri=report["triangles"],n=report["samples"],joins=report["joins"],phases=report["phases"],
                         peaks={name:report["worst"][name] for name in
                                ["pad_mm","mesh_sink_mm","strain","joint_fraction","link_slip_mm"]},
-                        times=times,rate=s["rate"]["measure"])
-    for item in (pipe.group,gauge):
+                        times=times,rate=s["rate"]["measure"],finish=bool(r["isolation"]))
+    for item in ((pipe.group,gauge) if pair else ()):
         for file in item.path.iterdir():
             if file.suffix in (".png",".mp4",".json") and file.name not in ("takes.json","movie.json","exposure.json"):
                 require(not (dest/file.name).exists(), "duplicate release file")
                 shutil.copyfile(file,dest/file.name)
     template=(SRC/"gallery.html").read_text("utf8")
-    page=template.replace("__CREATURE_DATA__",json.dumps({"models":display,"test":gauge.value["test"]},
+    page=template.replace("__CREATURE_DATA__",json.dumps({"models":display,"test":gauge.value["test"] if pair else None},
                           ensure_ascii=False).replace("<","\\u003c"))
     (dest/"index.html").write_text(page,encoding="utf-8")
     smoke(exe,dest)
     stamp=dict(token=token,summary=pipe.summary(),sources=pipe.pins,files=static_files(dest),code=fingerprint(FILES))
     write(dest/"release.json",stamp)
     check_release(dest)
-    print("verified standalone",len(stamp["files"]),"files, shield",gauge.value["test"]["samples"],"samples")
+    print("verified standalone",len(stamp["files"]),"files")

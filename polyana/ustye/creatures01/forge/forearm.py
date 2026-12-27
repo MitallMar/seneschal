@@ -25,6 +25,9 @@ class Forearm:
         self.bones, self.limbs = {}, {}
         for name,(parent,head,tail,kind,deg) in spec["joints"].items():
             self.add(name,parent,self.scale*head,self.scale*tail,kind,deg)
+        if "tail_tip" in self.bones:
+            require(self.bones["tail_tip"]["parent"]=="tail" and
+                    self.bones["tail"]["tail"]==self.bones["tail_tip"]["head"],"distal tail attachment")
         for k,cohort in spec["contacts"].items():
             row = spec["limbs"][k[1:]]
             side = 1 if k.startswith("L") else -1
@@ -127,6 +130,10 @@ class Forearm:
         m["jaw"] = m["wedge"] @ pose(rotate(X,.013*rest+.017*high),jaw,jaw)
         tail = self.home("tail")
         m["tail"] = m["hips"] @ pose(rotate(UP,.29*rest+4*roll)@rotate(X,-.18*brace-.24*high),tail,tail)
+        if "tail_tip" in self.bones:
+            tip=self.home("tail_tip")
+            flex=np.deg2rad(self.bones["tail_tip"]["max_deg"])*(.40*rest+5*roll-.28*high)
+            m["tail_tip"]=m["tail"] @ pose(rotate(UP,flex),tip,tip)
         on = {}
         for k,(a,b,c,d,pole,side,lengths,row,cohort) in self.limbs.items():
             first = k[1:]=="1"

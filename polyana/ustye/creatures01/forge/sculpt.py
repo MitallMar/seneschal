@@ -33,7 +33,12 @@ def body(mesh, a):
         k=float(smooth((p[1]/a.scale[1]+.17)/.54))
         return {"hips":k,"chest":1-k}
     mesh.loft("mantle",skin,"back",a.scale*[0,-.856,.964],rings,a.scale*[0,1.128,1.193],tone=tones)
-    mesh.sweep("tail","tail","hide",a.scale*[0,.92,1.176],a.scale*[0,1.26,1.296],
+    def tail_owner(p):
+        if "tail_tip" not in a.bones:
+            return "tail"
+        mix=float(smooth(.5+(p[1]-a.home("tail_tip")[1])/(.105*a.scale[1])))
+        return {"tail":1-mix,"tail_tip":mix}
+    mesh.sweep("tail",tail_owner,"hide",a.scale*[0,.92,1.176],a.scale*[0,1.26,1.296],
                [(t,r*a.scale[0],r*a.scale[2]) for t,r in
                 [(.08,.098),(.23,.137),(.36,.121),(.42,.095),(.48,.108),(.58,.095),(.78,.069),(.91,.042),(.97,.021)]],
                n=18,exponent=.89)
@@ -124,13 +129,13 @@ def crown(mesh,a):
         var=np.sin(5*t-4*y)*.006+np.sin(11*t+7*y)*.003
         x=s*w*(1+var)
         yc=y+.010*np.sin(5*t)*min(1,j/4)-.016*s*s*min(1,j/6)
-        z+=var*min(1,j/3)*np.abs(s)
         if bowl:
             # Match both sides of the rolled lip. Independent jitter can invert the bevel.
             x=s*w
             yc=y-.008*s*s*min(1,j/5)
             z+=.032*c*(1-c*c)*min(1,j/5)
-            z-=var*min(1,j/3)*np.abs(s)
+        else:
+            z+=var*min(1,j/3)*np.abs(s)
         rings.append(np.stack([x,yc,z],axis=1)*scale)
         tones.append(.926+.075*c+.04*np.cos(7*t+1.9*y)+.033*np.sin(10*t-1.6*y))
     mesh.loft("scoop" if bowl else "keel","wedge","ivory",a.points["edge"],rings,

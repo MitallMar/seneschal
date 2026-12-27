@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Соляная арка · Узнавание</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#ede8df;background:#131d20;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1328px;margin:auto;padding:16px 24px}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{font:normal 28px Georgia,serif}small,span{color:#e4ba78}button{border:1px solid #536367;border-radius:4px;padding:8px 18px;font:inherit;background:#203135;color:#f4efdf;cursor:pointer}
+button:hover,button:focus{border-color:#e4ba78}button:disabled{opacity:.5;cursor:default}
+img{width:1280px;height:720px;flex-shrink:0;display:block}
+#frame{height:min(720px,calc(100vh - 178px));min-height:290px;overflow:hidden;display:flex;justify-content:center;align-items:center;margin:15px 0;border-radius:4px}
+p{margin:6px 0;color:#a6b8b8;font-size:14px}#next{background:#e5bc7e;color:#131d20}
+@media(max-width:800px){#frame{height:44vh}main{padding:10px}button{padding:8px 10px}}
+</style>
+<main><header><strong>Соляная арка <span> / </span> Узнавание</strong><small id="status"></small></header>
+<p>Узнайте форму до подсказки. Картинка показана в исходном масштабе при зуме браузера 100%. На небольшом экране обрезается только фон.</p>
+<div id="frame"><img alt="Форма в Соляной арке" id="view"></div>
+<section><div id="options"><button>Таран</button> <button>Поддевала</button> <button>Не различаю</button></div><div id="answer" aria-live="polite"></div><button id="next" disabled>Далее →</button></section>
+<p id="info">Семь делений шеста слева от зверя составляют 1,75 м. Ответы остаются на этой странице до её закрытия.</p>
+<script>
+const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll("#options button")]
+let trials=[],i=0,answers=[]
+for(const field of ["field","far"])for(const creature of ["taran","scoop"])for(const pose of ["stand","ready","move"])trials.push({field,creature,pose})
+for(let a=trials.length-1;a>0;a--){let b=Math.floor(Math.random()*(a+1));[trials[a],trials[b]]=[trials[b],trials[a]]}
+function start(){
+ let t=trials[i]
+ $("#status").textContent=(i+1)+" / 12    ·    Поле "+(t.field==="far"?32:16)+" м"
+ $("#view").src=[t.field,t.creature,t.pose].join("_")+".png"
+ $("#next").disabled=true;$("#answer").textContent=""
+ buttons.forEach(b=>b.disabled=false)
+}
+buttons.forEach((b,j)=>b.onclick=()=>{
+ const t=trials[i],correct=t.creature==="taran"?0:1
+ answers.push({...t,j,correct})
+ buttons.forEach(k=>k.disabled=true)
+ $("#answer").textContent=(j===correct?"Верно. ":"На кадре ")+buttons[correct].textContent+" · "+({stand:"стойка",ready:"упор",move:"приём"})[t.pose]
+ $("#next").disabled=false
+ if(i===11)$("#next").textContent="Итог"
+})
+$("#next").onclick=()=>{
+ if(++i<12){start();return}
+ $("#options").hidden=true;$("#next").hidden=true
+ $("#status").textContent="12 / 12"
+ $("#answer").textContent=["field","far"].map(f=>{let rows=answers.filter(x=>x.field===f);return (f==="far"?32:16)+" м — "+rows.filter(t=>t.j===t.correct).length+" из 6, пропусков "+rows.filter(t=>t.j===2).length}).join("     /     ")
+ $("#info").textContent="Одна серия оценивает узнавание этих поз. Понимание момента атаки и управление требуют другой проверки."
+}
+start()
+</script></html>

@@ -1,7 +1,7 @@
 """Deterministic per-chart colour, small relief and roughness for a packed UV atlas."""
 import numpy as np
 from PIL import Image
-from scipy.ndimage import map_coordinates, gaussian_filter
+from scipy.ndimage import map_coordinates
 from .actions import smooth
 
 

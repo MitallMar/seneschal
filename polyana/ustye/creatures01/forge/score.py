@@ -100,6 +100,31 @@ def surface(gate,meta,name,m,p,w,tri,patches):
     return floor,low,worst
 
 
+def check_shape(meta,p,patches):
+    """Measure features on the actual mesh, not on centre lines or the drawing."""
+    spec=meta["spec"]
+    tool=spec["tool"]
+    shell=p[patches["keel" if tool["type"]=="wedge" else "scoop"]]
+    metrics=dict(bounds_m=np.ptp(shell,axis=0).tolist())
+    front=shell[shell[:,1]<shell[:,1].min()+.023]
+    metrics["edge_width_m"]=float(np.ptp(front[:,0]))
+    require(len(front)>=10 and metrics["edge_width_m"]>.15,"missing cutting face")
+    if tool["type"]=="wedge":
+        require(not any(k.startswith("horn.") for k in patches) and
+                abs(metrics["edge_width_m"]-tool["width"]*spec["size"]["girth"])<.02,"blunt wedge")
+    else:
+        seat=meta["points"]["seat"]
+        rim=shell[np.abs(shell[:,1]-seat[1])<.025]
+        left,right=[p[patches["horn."+s]] for s in ("L","R")]
+        metrics.update(seat_depth_m=float(rim[:,2].max()-seat[2]),
+                       rim_width_m=float(np.ptp(rim[:,0])),
+                       tip_span_m=float(left[:,0][left[:,2].argmax()]-right[:,0][right[:,2].argmax()]),
+                       clear_width_m=float(left[:,0].min()-right[:,0].max()))
+        require(metrics["seat_depth_m"]>.22 and metrics["clear_width_m"]>.524
+                and abs(left[:,2].max()-right[:,2].max())<.001,"bowl and paired tusks")
+    return metrics
+
+
 def tool(gate,meta,name,t,m,route,p,patches,low):
     cfg=meta["spec"]
     joint=cfg["tool"]["bone"]
@@ -201,6 +226,7 @@ def audit(src,glb,engine,out):
         gate.record("size_pct",100*abs(shape[i]/spec["size"][axis]-1),spec["limits"]["shape_pct"],"Idle",0,axis)
     labels={x["name"]:np.flatnonzero((original>=x["start"]) & (original<x["start"]+x["count"])) for x in meta["patches"]}
     require(len(labels)==len(meta["patches"]) and all(len(v)>0 for v in labels.values()),"patch coverage")
+    report["tool"]=check_shape(meta,p,labels)
     patch=np.full(len(p),-1,dtype=int)
     for i,v in enumerate(labels.values()):
         patch[v]=i

@@ -243,8 +243,17 @@ func show_frame(take):
 
 func capture(path):
     film=true
+    # Windows Snap or remote-session resizing must never change the comparison camera.
+    var viewport=SubViewport.new()
+    viewport.size=Vector2i(1280,720)
+    viewport.msaa_3d=Viewport.MSAA_2X
+    viewport.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+    viewport.own_world_3d=true
+    root.add_child(viewport)
+    world.reparent(viewport)
+    camera.make_current()
     var hud=CanvasLayer.new()
-    root.add_child(hud)
+    viewport.add_child(hud)
     film_label=font_label(hud,22,Color("#fff2df"))
     film_label.position=Vector2(24,16)
     var takes=JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -255,7 +264,11 @@ func capture(path):
             for i in 4:
                 await process_frame
         await RenderingServer.frame_post_draw
-        var img=root.get_texture().get_image()
+        var img=viewport.get_texture().get_image()
+        if img.get_size()!=viewport.size:
+            push_error("Capture resolution changed")
+            quit(2)
+            return
         var dst=path.get_base_dir().path_join(take.file)
         var code=img.save_jpg(dst,.96) if dst.ends_with(".jpg") else img.save_png(dst)
         if code!=OK:
@@ -286,6 +299,8 @@ func controls():
     bottom=font_label(hud,16,Color("#f8f6f0"))
     bottom.position=Vector2(28,675)
     bottom.text="1–3   Модель     ←  →   Движение     Tab   Камера     V   Щит     Пробел   Пауза     ,  .   Кадр     R   Повтор     Esc   Выход"
+    if models.size()!=3:
+        bottom.text=("1–2   Модель      " if models.size()==2 else "")+"←  →   Движение     Tab   Камера     Пробел   Пауза     ,  .   Кадр     R   Повтор     Esc   Выход"
     manual=true
 
 func _process(dt):

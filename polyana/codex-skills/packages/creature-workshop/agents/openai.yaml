@@ -1,0 +1,4 @@
+interface:
+  display_name: "Доля искателя · Мастерская существ"
+  short_description: "Наследование формы, постановка движения и проверка опор"
+  default_prompt: "Используй $creature-workshop для сборки родственной формы и проверки в Godot."

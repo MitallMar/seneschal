@@ -26,6 +26,18 @@ def resolve(card, variant):
     require(all(math.isfinite(x) and x>0 for x in config["size"].values()), "invalid measure")
     require(all(math.isfinite(x) and x>0 for x in config["limits"].values()), "invalid tolerance")
     config["protect"] += config.pop("protected")
+    require(config["adapter"]=="forearm","unsupported body adapter")
+    tool=config["tool"]
+    expected={"wedge":("Strike",{"single_wedge","blunt_edge"}),"bowl":("Lift",{"two_tusks","deep_scoop"})}
+    require(tool["type"] in expected and config["action"]["clip"]==expected[tool["type"]][0],
+            "unsupported anatomy or action")
+    require(expected[tool["type"]][1].issubset(config["protect"]),"missing tool protection")
+    require(sorted(config["contacts"].values())==[0,0,1,1] and set(config["contacts"])=={"L1","L2","R1","R2"},
+            "forearm requires four independent contacts")
+    require(all(config["contacts"]["R"+i]!=config["contacts"]["L"+i] for i in ("1","2"))
+            and config["contacts"]["R1"]!=config["contacts"]["R2"],"diagonal support")
+    require(config["look"]["side"] in (1024,2048,4096),"atlas dimensions")
+    require(len(config["tool"]["edge"])==3 and tool["bone"]=="wedge","tool anchor")
     act = config["action"]
     require(act["clip"] not in config["clips"] and
             all(0<k<act["frames"] for k in act["events"].values()), "unique action")
