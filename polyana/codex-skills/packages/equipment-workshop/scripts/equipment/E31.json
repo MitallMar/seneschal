@@ -1,0 +1,122 @@
+{
+  "common": {
+    "turns": 7,
+    "reach": 414,
+    "cheek": 159,
+    "half": 124
+  },
+  "limits": {
+    "turns": [
+      5,
+      9
+    ],
+    "reach": [
+      375,
+      480
+    ],
+    "cheek": [
+      135,
+      193
+    ],
+    "half": [
+      112,
+      148
+    ],
+    "span": [
+      88,
+      148
+    ],
+    "rise": [
+      38,
+      78
+    ],
+    "bulk": [
+      0.86,
+      1.2
+    ],
+    "split": [
+      27,
+      46
+    ],
+    "crest": [
+      106,
+      136
+    ]
+  },
+  "items": {
+    "brus": {
+      "title": "Брус",
+      "shape": "brus",
+      "tier": 1,
+      "bulk": 1,
+      "ref": "DI-0094@v01"
+    },
+    "svod": {
+      "title": "Свод",
+      "shape": "svod",
+      "tier": 2,
+      "span": 96,
+      "rise": 57,
+      "half": 128,
+      "reach": 429,
+      "turns": 8,
+      "cheek": 179,
+      "ref": "DI-0097@v01"
+    },
+    "svod2": {
+      "title": "Свод",
+      "shape": "svod",
+      "tier": 2,
+      "span": 142,
+      "rise": 57,
+      "half": 128,
+      "reach": 429,
+      "turns": 8,
+      "cheek": 179,
+      "ref": "DI-0097@v02"
+    },
+    "barrel": {
+      "title": "Бочонок",
+      "shape": "barrel",
+      "tier": 1,
+      "half": 112,
+      "reach": 382,
+      "bulk": 1,
+      "cheek": 140,
+      "turns": 6,
+      "ref": "DI-0095@v01"
+    },
+    "ledge": {
+      "title": "Уступ",
+      "shape": "ledge",
+      "tier": 2,
+      "half": 134,
+      "reach": 444,
+      "cheek": 180,
+      "turns": 7,
+      "ref": "DI-0096@v01"
+    },
+    "fork": {
+      "title": "Порог",
+      "shape": "fork",
+      "tier": 3,
+      "half": 137,
+      "reach": 448,
+      "split": 36,
+      "turns": 9,
+      "cheek": 187,
+      "ref": "DI-0098@v01"
+    },
+    "wave": {
+      "title": "Волна",
+      "shape": "wave",
+      "tier": 3,
+      "half": 133,
+      "reach": 422,
+      "crest": 114,
+      "turns": 8,
+      "cheek": 166,
+      "ref": "DI-0099@v01"
+    }
+  }
+}

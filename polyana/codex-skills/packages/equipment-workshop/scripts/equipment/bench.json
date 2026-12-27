@@ -1,0 +1,11 @@
+{
+  "schema": "equipment.kit/1",
+  "surface": {"stations": [0,50,100], "radii": [[38,40,38,40],[43,45,43,45],[48,50,48,50]], "ease": 3},
+  "groups": [
+    {"name":"seat","id":"cuff@1","material":"Hide","params":{"lo":5,"hi":95,"a":-105,"b":105,"d":0,"th":4.8,"cut":6,"steps_z":8}},
+    {"name":"edge","id":"rim@1","material":"Edge","on":"seat","params":{"lo":90,"hi":95,"a":-92,"b":92,"d":4,"th":2}},
+    {"name":"belt","id":"strap@1","material":"Wrap","on":"seat","params":{"lo":30,"hi":47,"a":-80,"b":90,"d":4,"th":3.4,"steps_z":2}},
+    {"name":"lock","id":"clasp@1","material":"Bronze","on":"belt","params":{"z":38.5,"a":40,"d":7.3,"width":17}},
+    {"name":"stud","id":"pin@1","material":"Bronze","on":"belt","params":{"z":38.5,"a":-65,"d":7.1,"radius":3.7}}
+  ]
+}

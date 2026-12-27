@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мастерская снаряжения · Примерочная</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111a1c;color:#eee8d7;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1280px,96%);margin:2.4em auto}header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font:normal clamp(27px,4vw,48px) Georgia,serif;margin:0 auto 0 0}
+#tag{font-size:14px;color:#dab87d}button{font:inherit;color:#cbd9d6;background:transparent;cursor:pointer;border:1px solid #536464;border-radius:4px;padding:.42em .92em}
+button[aria-pressed=true]{color:#102020;background:#e4c28a;border-color:#e4c28a}button:hover{border-color:#e4c28a}
+nav{display:flex;gap:.45em;flex-wrap:wrap;margin:1.1em 0}figure{margin:0}
+img{width:100%;height:auto;display:block;background:#283437}figcaption{color:#bed1cc;font-size:14px}
+small{display:block;color:#a6bbb6;margin-top:1em}
+</style>
+<main><header><h1>Примерочная</h1><span id="tag"></span></header>
+<nav id="angles" aria-label="Вид"></nav><nav id="finishes" aria-label="Состояние"></nav>
+<figure><img id="photo" width="1280" height="800" alt=""><figcaption id="caption"></figcaption></figure>
+<small>Стрелки влево и вправо переключают состояния с одной камеры. Для исходного масштаба откройте PNG отдельно. Снимки показывают выбранную позу. Оценка узнаваемости остаётся за зрителем.</small></main>
+<script src="views.js"></script>
+<script>
+const q=s=>document.getElementById(s);
+const groups={"Предмет":{"Основная":"detail","Один материал":"neutral","Вторая отделка":"special","Походная сетка":"lod"},"Изнанка":{"Основная":"reverse"}};
+if(data.body){
+  for(const [label,k] of [["Правая рука","right"],["Левая рука","left"]])
+    groups[label]={"Надето":k,"Один материал":k+"_neutral","Снято":k+"_off","Скрыть фигуру":k+"_inside"};
+  for(const [label,k] of [["Весь рост","body"],["16 м","field16"],["32 м","field32"]])
+    groups[label]={"Надето":k,"Снято":k+"_off"};
+}
+q("tag").textContent=[data.item,data.body,data.body?data.clip+" · кадр "+data.frame:""].filter(Boolean).join("   /   ");
+let view=Object.keys(groups)[0],index=0;
+function buttons(id,labels,current,choose){
+  const node=q(id);node.replaceChildren();
+  labels.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;b.setAttribute("aria-pressed",i===current);b.onclick=()=>choose(i);node.append(b)});
+}
+function draw(){
+  const keys=Object.keys(groups[view]),states=Object.keys(groups),label=keys[index],k=groups[view][label];
+  buttons("angles",states,states.indexOf(view),i=>{view=states[i];index=0;draw()});
+  buttons("finishes",keys,index,i=>{index=i;draw()});
+  q("photo").src=k+".png";q("photo").alt=view+" · "+label;
+  q("caption").textContent=q("photo").alt+"   /   Поле "+data.views[k].size+" м   /   1280 × 800   /   Godot 4.8";
+}
+document.addEventListener("keydown",ev=>{
+  if(!["ArrowLeft","ArrowRight"].includes(ev.key))return;
+  const n=Object.keys(groups[view]).length;index=(index+n+(ev.key=="ArrowRight"?1:-1))%n;draw();
+});draw();
+</script></html>

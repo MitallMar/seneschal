@@ -1,0 +1,133 @@
+{
+  "common": {
+    "turns": 7
+  },
+  "examples": {
+    "ples": {
+      "reach": 369,
+      "blade": 141,
+      "beard": 90,
+      "bend": 7
+    },
+    "stem": {
+      "reach": 382,
+      "blade": 184,
+      "drop": 138,
+      "bud": 94
+    },
+    "rasklin": {
+      "reach": 456,
+      "blade": 164,
+      "rise": 137,
+      "poll": 104
+    }
+  },
+  "items": {
+    "ples": {
+      "title": "Плёс",
+      "shape": "river",
+      "tier": 1,
+      "floor": "I",
+      "reach": 335,
+      "blade": 124,
+      "beard": 72,
+      "bend": 13,
+      "turns": 6,
+      "ref": "DI-0104@v01"
+    },
+    "stem": {
+      "title": "Черешок",
+      "shape": "grove",
+      "tier": 5,
+      "floor": "V",
+      "reach": 396,
+      "blade": 167,
+      "drop": 164,
+      "bud": 80,
+      "turns": 7,
+      "ref": "DI-0105@v01"
+    },
+    "rasklin": {
+      "title": "Расклин",
+      "shape": "rift",
+      "tier": 7,
+      "floor": "VII",
+      "reach": 423,
+      "blade": 178,
+      "rise": 114,
+      "poll": 87,
+      "turns": 8,
+      "ref": "DI-0106@v01"
+    }
+  },
+  "limits": {
+    "reach": [
+      310,
+      470
+    ],
+    "blade": [
+      112,
+      205
+    ],
+    "beard": [
+      48,
+      92
+    ],
+    "bend": [
+      5,
+      24
+    ],
+    "turns": [
+      5,
+      10
+    ],
+    "rise": [
+      90,
+      139
+    ],
+    "poll": [
+      70,
+      106
+    ],
+    "drop": [
+      136,
+      189
+    ],
+    "bud": [
+      68,
+      96
+    ]
+  },
+  "ranges": {
+    "river": {
+      "reach": [
+        310,
+        389
+      ],
+      "blade": [
+        112,
+        145
+      ]
+    },
+    "grove": {
+      "reach": [
+        368,
+        441
+      ],
+      "blade": [
+        151,
+        186
+      ]
+    },
+    "rift": {
+      "reach": [
+        378,
+        465
+      ],
+      "blade": [
+        160,
+        203
+      ]
+    }
+  }
+}

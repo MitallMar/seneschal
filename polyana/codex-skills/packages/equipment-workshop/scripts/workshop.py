@@ -1,0 +1,187 @@
+"""Мастерская снаряжения. Build only in new folders. The DI registry stays read-only."""
+
+import argparse
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from equipment.catalog import Catalog
+from equipment.common import BLENDER, HERE, SCULTA, fresh, read, require, save
+from equipment.compare import build
+from equipment.delivery import pack, verify
+from equipment.parts import STOCK, compose, lookup
+from equipment.pipeline import Pipeline
+from equipment.recipes import ARM, tools
+
+
+def parser():
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    p.add_argument(
+        "--repo", type=Path, help="trusted Seneschal checkout, otherwise current directory"
+    )
+    p.add_argument("--art", type=Path, help="local DI art tree")
+    p.add_argument("--sculta", type=Path, default=SCULTA)
+    p.add_argument("--blender", type=Path, default=BLENDER)
+    subs = p.add_subparsers(dest="action", required=True)
+
+    def command(key, help):
+        return subs.add_parser(key, help=help, allow_abbrev=False)
+
+    command("recipes", "list local recipes, DI targets, dimensions and ranges")
+    a = command("parts", "show available part IDs or one specification")
+    a.add_argument("id", nargs="?")
+    a = command("layers", "combine absolute exterior samples and list outstanding motion pairs")
+    a.add_argument("input", type=Path)
+    a = command("motion", "measure rig anchors and locate extrema in each clip without making gear")
+    a.add_argument("body")
+    a.add_argument("region", choices=("lower", "arm"))
+    a = command("build", "rebuild a frozen DI version, alias or a local family/slug")
+    a.add_argument("item")
+    a.add_argument("out", type=Path)
+    a.add_argument("--body", help="pilot01 size. Only the orc is available for frozen fit02")
+    a.add_argument("--wide", action="store_true", help="wide fit02 cut")
+    a.add_argument("--set", dest="options", action="append", default=[], metavar="KEY=VALUE")
+    a.add_argument(
+        "--audit", action="store_true", help="check connectivity and geometry in Blender"
+    )
+    a = command("kit", "compose stock groups on a supplied surface. Includes Blender contact audit")
+    a.add_argument("recipe", help="path to JSON, or bench for the stock test")
+    a.add_argument("out", type=Path)
+    a = command("fit", "recalculate E18 fit02 on an exposed Rig01 forearm and test motion")
+    a.add_argument("item")
+    a.add_argument("body")
+    a.add_argument("out", type=Path)
+    for k in ("kit", "fit", "build"):
+        subs.choices[k].add_argument(
+            "--finish",
+            action="store_true",
+            help="audit, UV, maps, master, GLBs, icons and reimport",
+        )
+    a = command("verify", "check hashes of a completed run against its local report")
+    a.add_argument("out", type=Path)
+    from equipment.review import GODOT
+
+    a = command(
+        "stage", "load finished GLBs in a new Godot 4.8 project, optionally capture pictures"
+    )
+    a.add_argument("source", type=Path)
+    a.add_argument("out", type=Path)
+    a.add_argument("--godot", type=Path, default=GODOT)
+    a.add_argument("--capture", action="store_true")
+    a.add_argument("--clip", default="Bend")
+    a.add_argument("--frame", type=int, default=60)
+    a.add_argument("--field", type=float, help="fixed vertical field in metres for isolated models")
+    a = command("pack", "archive code, recipes and receipts separately from heavy outputs")
+    a.add_argument("out", type=Path)
+    a.add_argument("zip", type=Path)
+    return p
+
+
+def run(a):
+    if a.action == "recipes":
+        return {
+            "tools": [
+                {"local": f + "/" + r["slug"], "di": ref, "defaults": r, "limits": b}
+                for ref, f, r, b in tools()
+            ],
+            "bracer": ARM,
+        }
+    if a.action == "parts":
+        return lookup(a.id) if a.id else list(STOCK)
+    if a.action == "layers":
+        from equipment.layers import stack
+
+        return stack(read(a.input))
+    if a.action == "motion":
+        from equipment.motion import describe
+
+        return describe(Catalog(a.repo, a.art), a.body, a.region)
+    if a.action == "pack":
+        return pack(a.out, a.zip)
+    if a.action == "verify":
+        record = verify(a.out)
+        return {"checked": len(record["files"]), "source_sha256": record["source_sha256"]}
+    pipe = Pipeline(a.sculta, a.blender)
+
+    def catalog():
+        return Catalog(a.repo, a.art)
+
+    if a.action == "stage":
+        from equipment.review import stage
+
+        require(a.field is None or 0.01 <= a.field <= 100, "invalid camera field")
+        return stage(
+            a.source,
+            a.out,
+            catalog=catalog,
+            engine=a.godot,
+            capture=a.capture,
+            clip=a.clip,
+            frame=a.frame,
+            field=a.field,
+        )
+    if a.action == "kit":
+        data = read(HERE / "bench.json" if a.recipe == "bench" else a.recipe)
+        compose(data, False)
+        folder = fresh(a.out)
+        save(folder / "input.json", data)
+        pipe.generate(folder, "kit", data)
+        pipe.blender_job("audit", folder, "kit")
+        if a.finish:
+            pipe.finish(folder, "kit")
+        result = pipe.report(
+            folder, None, groups=len(data["groups"]), geometry_audit=True, finished=a.finish
+        )
+    elif a.action == "build":
+        result = build(
+            None if "/" in a.item else catalog(),
+            pipe,
+            a.item,
+            a.out,
+            body=a.body,
+            wide=a.wide,
+            options=a.options,
+            finish=a.finish,
+            audit=a.audit,
+        )
+    elif a.action == "fit":
+        from equipment.fitting import fit
+
+        result = fit(catalog(), pipe, a.item, a.body, a.out, a.finish)
+    else:
+        raise ValueError(a.action)
+    return dict(
+        report=str(a.out / "report.json"),
+        **{k: v for k, v in result.items() if k not in ("inputs", "files", "source_sha256")},
+    )
+
+
+def main():
+    a = parser().parse_args()
+    try:
+        require(__debug__, "run without -O")
+        print(json.dumps(run(a), ensure_ascii=False, allow_nan=False, indent=2))
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        OSError,
+        RuntimeError,
+        ImportError,
+        zipfile.BadZipFile,
+        AssertionError,
+        subprocess.SubprocessError,
+    ) as error:
+        print("WORKSHOP_ERROR", type(error).__name__, str(error), file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

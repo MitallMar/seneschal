@@ -12,6 +12,7 @@
 
 | Задача | Материалы |
 |---|---|
+| Спроектировать, собрать или восстановить вещь, взять деталь по ID | [Мастерская снаряжения](../codex-skills/packages/equipment-workshop/SKILL.md) · [Команды и проверка](equipment01/README.md) |
 | Подогнать экипировку к фигуре и другим вещам | [Общие правила посадки и толщины](gear26/AUTOFIT.md) · [Ведомость](gear26/LIST.md) · [Прогон по ID](bracer03/README.md) |
 | Понять происхождение решения | [Первый аудит](GDD-AUDIT.md) · [покрытие 119 пунктов](GDD-AUDIT-02.md#coverage) · [прежние вопросы](GDD-QUESTIONS-02.md) |
 | Проверить лор | [Канон](https://github.com/MitallMar/seneschal/blob/lore2/kanon/README.md) · [магия](https://github.com/MitallMar/seneschal/blob/lore2/kanon/02-magiya.md) · [лабиринты](https://github.com/MitallMar/seneschal/blob/lore2/kanon/03-labirinty.md) · [добыча](https://github.com/MitallMar/seneschal/blob/lore2/kanon/04-labirinty-dobycha.md) |

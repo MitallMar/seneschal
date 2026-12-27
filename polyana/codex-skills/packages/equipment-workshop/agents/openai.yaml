@@ -1,0 +1,4 @@
+interface:
+  display_name: "Мастерская снаряжения"
+  short_description: "Сборка в Sculta, доводка в Blender и примерка снаряжения"
+  default_prompt: "Используй $equipment-workshop для проверки рецепта снаряжения по ID и его сборки в новой папке."
