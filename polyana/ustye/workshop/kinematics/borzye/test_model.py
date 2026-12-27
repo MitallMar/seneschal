@@ -143,6 +143,28 @@ class Inputs(unittest.TestCase):
                 b, _ = transfer.generate(*transfer.input_only(blind, "run"), others, "run", j, correct=fix)
                 np.testing.assert_array_equal(a, b)
 
+    def test_reject_literal_wrist_limits(self):
+        """A gait-specific observation on one side would reject both relatives, even with 5° slack."""
+
+        def wrist(rig, leg):
+            v = np.diff(rig.clips["run"].chain(leg), axis=1)
+            u, w = v[:, 1], v[:, 2]
+            cos = np.sum(u * w, axis=1) / (norm(u) * norm(w))
+            return np.degrees(np.arccos(np.clip(cos, -1.0, 1.0)))
+
+        ref = read(OUT / "study.json")["archive"]["data"]
+        base = wrist(self.ref, "FR")
+        lo, hi = base.min() - 5.0, base.max() + 5.0
+        for name, rig in self.rigs.items():
+            trial = wrist(rig, "FR")
+            np.testing.assert_allclose(
+                [trial.min(), trial.max()], ref[KEYS[name]]["wrist_deg"], atol=1.0e-6
+            )
+            if name != "Hound":
+                self.assertTrue((trial[:-1] > hi).all())
+        left = wrist(self.ref, "FL")[:-1]
+        self.assertEqual(int(((left < lo) | (left > hi)).sum()), 81)
+
     def test_plant_both_sides_of_seam_and_negative(self):
         donors = [self.rigs[k] for k in ("Matron", "Flanker")]
         rig = self.ref
