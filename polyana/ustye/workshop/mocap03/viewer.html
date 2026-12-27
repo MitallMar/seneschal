@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Локальная генерация 03</title>
+<style>
+:root{color-scheme:dark;--bg:#111820;--pane:#1a2631;--fg:#f1f0e9;--gray:#a7bac8;--line:#364855;--mint:#70e4bd;--honey:#ffc482}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.53 "Segoe UI",sans-serif}main{width:min(94%,1350px);margin:auto}header{display:flex;justify-content:space-between;align-items:center;font-size:15px;letter-spacing:1.6px;color:var(--gray);padding:24px 0;border-bottom:1px solid var(--line)}strong,header b,a{color:var(--mint)}h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0 0 .35em}h1{font-size:clamp(34px,4.7vw,65px)}h2{font-size:32px}h3{font-size:20px}p{margin:.65em 0;color:var(--gray)}section{padding:30px 0;border-bottom:1px solid var(--line)}small,figcaption{color:var(--gray);font-size:15px}.eyebrow{font-size:19px;max-width:970px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}figure{margin:0;min-width:0}figure>div{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:18px 0 11px}figure b{font-size:21px}figure:first-child b{color:var(--honey)}figure:last-child b{color:var(--mint)}figure span{font-size:15px}img{width:100%;display:block;aspect-ratio:832/288;background:#222730;border-radius:5px}figcaption{margin-top:7px}nav,.transport,.switch{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+nav{margin:25px 0 10px}.switch{margin-left:auto}button,select,input[type=number]{background:var(--pane);border:1px solid var(--line);color:var(--fg);padding:10px 15px;border-radius:7px;font:inherit;min-width:0}button,select{cursor:pointer}button[aria-pressed=true],button:hover{color:var(--mint);border-color:var(--mint)}.transport{margin-top:20px}.transport input{flex:1;accent-color:var(--mint);min-width:90px}output{font-variant-numeric:tabular-nums}#toggle{background:var(--mint);color:var(--bg);font-weight:600;min-width:112px}#summary{border-left:3px solid var(--mint);padding:3px 0 3px 15px;color:var(--fg);margin-top:18px}.table{overflow:auto}table{width:100%;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap}td,th{padding:10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--gray)}td:first-child,th:first-child{text-align:left;padding-left:0}tr.active{color:var(--mint)}
+.numbers,.inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}.inputs label{font-size:15px;color:var(--gray)}input[type=number]{display:block;width:100%;margin-top:5px;color:var(--fg);font-size:19px}.numbers div{border-top:2px solid var(--line);padding-top:13px}.numbers output{color:var(--mint);font-size:32px;font-weight:600;display:block}.note{font-size:15px}a{text-underline-offset:5px}footer{padding:25px 0 50px;color:var(--gray)}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.numbers,.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.switch{margin:0}header{font-size:12px}nav{gap:7px}.transport button{padding:9px}.transport input{flex-basis:100%}select{max-width:100%}h2{font-size:26px}}
+</style></head>
+<body><main>
+<header><b>ДОЛЯ ИСКАТЕЛЯ</b><span>ГОНЧАЯ &nbsp; / &nbsp; MOCAP 03</span></header>
+<section><h1>Слушается ли лапа?</h1>
+<p class="eyebrow">Два дубля с одним текстом и зерном. В одном жёлтая передняя лапа идёт вперёд, в другом назад. Задание меняется только в управляющих кадрах. На каждой картинке сразу три ракурса.</p>
+<nav><select id="model" aria-label="Вариант"></select><div class="switch" id="modes"></div></nav>
+<div class="grid">
+<figure><div><b>Вперёд</b><span id="sx"></span></div><img id="forward" alt="Вынос вперёд"><figcaption id="fx"></figcaption></figure>
+<figure><div><b>Назад</b><span id="sy"></span></div><img id="back" alt="Подбор назад"><figcaption id="fy"></figcaption></figure>
+</div>
+<div class="transport"><button id="toggle">Пуск</button><button id="prev" aria-label="Назад на кадр">−1</button><button id="next" aria-label="Вперёд на кадр">+1</button><input id="frame" aria-label="Кадр" type="range" min="0" max="32" step="1" value="16"><output id="tick">16 / 32</output><button id="peak">Середина</button><select id="rate" aria-label="Скорость"><option value="4">4 к/с</option><option value="8" selected>8 к/с</option><option value="16">16 к/с</option><option value="24">24 к/с</option></select></div>
+<p id="summary"></p><small>Пробел запускает проигрывание, стрелки меняют кадр. Слева в каждой тройке анфас, в центре вид справа, справа вид сзади слева сверху. В анфас правая лапа слева на экране.</small>
+</section>
+<section><h2>Что удалось измерить</h2>
+<p>Совпадение линий проверяется только там, где команды различаются. Сравнение по профилю и заднему ракурсу. Высокое совпадение само по себе не подтверждает сохранность цвета, формы и контактов.</p>
+<div class="table"><table><thead><tr><th>Вариант</th><th>Дубль</th><th>Линии¹</th><th>Чужой жест¹</th><th>Ход, px</th><th>Кадров 3D²</th><th>p95, мм</th><th>Затраты³</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="note">¹ Средняя доля совпадений отличительных границ в пределах 3 px. ² Для основания пальцев правой передней лапы нужны уверенные оценки хотя бы двух камер. Отклонение от заданного жеста даётся только для таких кадров. Прочерк означает, что измерения нет. ³ Время повторного дубля в тёплом процессе, включая подготовку условия и декодирование.</p>
+<p id="decision"></p><p><a href="refit.json">Вторичная проверка по контурам</a> · <a href="views.json">Согласованность трёх камер</a></p></section>
+<section><h2>Одна сеть на трёх Борзых</h2>
+<p>Контроль на чистых рендерах их собственных циклов бега, без видеогенератора. Длины нормированы по исходной форме для съёмки, ошибки приведены в реальных миллиметрах каждой модели. Нейтральная сетка, веса и размеры костей у каждой свои.</p>
+<div class="table"><table><thead><tr><th>Форма</th><th>Ключей</th><th>Уверенно в 3D</th><th>Лапы до 5 см¹</th><th>По точкам²</th><th>По контурам²</th><th>Пик, мм</th></tr></thead><tbody id="family"></tbody></table></div>
+<p class="note">¹ Основания пальцев четырёх лап. В знаменателе все отсчёты, включая пропуски. ² 95-й процентиль ошибки 31 центра в мм после достройки всей позы. Это проверка чтения, без переноса чужой походки, оценки сетки в движке и без переобучения.</p>
+<details><summary>Посмотреть три вида каждой формы</summary><figure><img id="breeds" src="family/three.png" alt="Гончая, Обходчица и Матёрая в четверти своих циклов" style="aspect-ratio:1344/870"><figcaption>Сверху вниз — Гончая, Обходчица, Матёрая. Четверть цикла каждой. Масштаб для распознавателя приведён к одной длине тела.</figcaption></figure></details>
+</section>
+<section><h2>На сколько хватит ста часов</h2>
+<p>Здесь можно подставить время на будущей карте и реальную долю годных дублей. Начальные значения иллюстративные. Прогноз учитывает генерацию, без аренды при настройке и без затрат на доводку.</p>
+<div class="inputs">
+<label>Часов GPU за месяц<input id="hours" type="number" min="1" max="10000" value="100"></label>
+<label>Минут на один дубль<input id="minutes" type="number" min=".01" max="10000" step=".1" value="5"></label>
+<label>Пригодных, %<input id="accepted" type="number" min="0" max="100" value="33.34" step="any"></label>
+<label>Цена готового действия, $<input id="usd" type="number" min="0" max="10000" step=".1" value="3"></label>
+<label>Существ<input type="number" id="creatures" value="100" min="1"></label>
+<label>Действий на существо<input type="number" id="moves" value="100" min="1"></label>
+<label>Семейств движений<input type="number" id="families" value="10" min="1"></label>
+<label>Своих жестов у каждого<input type="number" id="custom" value="10" min="0"></label>
+</div>
+<div class="numbers">
+<div><small>Дублей в месяц</small><output id="attempts"></output></div><div><small>Пригодных в месяц</small><output id="yield"></output></div>
+<div><small>Месяцев без переноса</small><output id="months"></output></div><div><small>Месяцев с переносом</small><output id="shared"></output></div>
+</div><p id="economy"></p>
+<small>Одна общая заготовка для каждого семейства и действия. Уникальные жесты считаются на каждое существо отдельно. При переносе потребуется отдельно выставить цели опор, ритм движения и дистанцию для удара.</small>
+</section>
+<footer>Локальный опыт на RTX 5070 Ti · 16 ГБ &nbsp; / &nbsp; <a href="Сравнение.mp4">Открыть ролик</a> &nbsp; / &nbsp; <a href="results.json">Измерения</a></footer>
+</main>
+<script>
+const data=__DATA__, el=k=>document.getElementById(k),fmt=v=>Number.isFinite(v)?v.toLocaleString("ru-RU",{maximumFractionDigits:2}):"—";
+let view="result",playing=false,timer;
+function draw(){
+ const m=el("model").value,item=data.trials[m],f=Number(el('frame').value);el("tick").textContent=f+" / 32";
+ for(const [i,name] of ["forward","back"].entries()){
+  const entry=item[name],source=view==="result"?m:view==="control"?item.guide:item.source;
+  el(name).src="frames/"+source+"/"+name+"/"+f+".png";
+  el(i?"sy":"sx").textContent=view==="result"?item.title:view==="control"?"Управление":"Задано на риге";
+  el(i?"fy":"fx").textContent="Ход на втором виде   "+fmt(entry.measured_dx)+" px    ·    задано "+fmt(entry.command_dx)+" px";
+ }
+ el("summary").textContent=item.comment;
+ document.querySelectorAll('#results tr').forEach(t=>t.classList.toggle('active',t.dataset.id===m));
+ document.querySelectorAll('#modes button').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.id===view)));
+}
+for(const [k,v] of Object.entries(data.trials)){
+ el("model").add(new Option(v.title,k));
+ for(const name of ["forward","back"]){
+  const r=v[name],line=el("results").insertRow(),matches=r.edge_by_view.slice(1);
+  line.dataset.id=k;
+  for(let val of [v.title,name==="forward"?"Вперёд":"Назад",...([0,1].map(j=>fmt((matches[0][j]+matches[1][j])*50)+"%")),fmt(r.measured_dx),r.triangulated+"/33",fmt(r.direct_mm?.[1]),v.seconds?fmt(v.seconds)+" с":"—"])line.insertCell().textContent=val;
+ }
+}
+for(const [code,label] of [["result","Результат"],["control","Управление"],["input","Заданный жест"]]){
+ let b=document.createElement('button');b.textContent=label;b.dataset.id=code;b.onclick=()=>{view=code;draw()};el('modes').appendChild(b)
+}
+el("decision").textContent=data.note;
+function step(d){el('frame').value=(33+Number(el('frame').value)+d)%33;draw()}
+function start(on){playing=on;clearInterval(timer);el('toggle').textContent=on?"Пауза":"Пуск";if(on)timer=setInterval(()=>step(1),1000/Number(el("rate").value))}
+el('toggle').onclick=()=>start(!playing);el("rate").onchange=()=>start(playing);
+el("frame").oninput=()=>{start(false);draw()};el("model").onchange=()=>{view="result";draw()};
+el('prev').onclick=()=>{start(false);step(-1)};el('next').onclick=()=>{start(false);step(1)};
+el('peak').onclick=()=>{start(false);el("frame").value=16;draw()}
+document.onkeydown=e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key===" "){e.preventDefault();start(!playing)}if(e.key==="ArrowLeft")el("prev").click();if(e.key==="ArrowRight")el("next").click()}
+for(const [id,title] of Object.entries({Hound:'Гончая',Flanker:'Обходчица',Matron:'Матёрая'})){
+ const x=data.family[id],y=data.fit[id],row=el("family").insertRow();
+ for(const a of [title,x.keys,fmt(x.total.coverage*100)+'%',fmt(x.feet.within50*100)+'%',fmt(y.joint.centres[1]),fmt(y.edge.centres[1]),fmt(y.edge.centres[2])])row.insertCell().textContent=a;
+}
+function calc(){
+ const value=k=>Math.max(0,Number(el(k).value)||0);
+ const total=Math.floor(60*value("hours")/Math.max(.01,value("minutes"))),good=Math.floor(total*Math.min(100,value("accepted"))/100),n=Math.max(1,value("creatures")),fam=Math.max(1,Math.min(n,value("families"))),actions=value("moves"),own=Math.min(actions,value("custom")),all=n*actions,pool=fam*(actions-own)+n*own;
+ for(const [key,val]of Object.entries({attempts:total,yield:good,months:good?all/good:NaN,shared:good?pool/good:NaN}))el(key).textContent=fmt(val);
+ el("economy").textContent="Отдельно для всех потребуется "+fmt(all)+" действий. После переноса внутри семейств — "+fmt(pool)+". По условной цене готового действия это $"+fmt(all*value("usd"))+" и $"+fmt(pool*value("usd"))+" соответственно.";
+}
+for(const i of document.querySelectorAll('.inputs input'))i.oninput=calc;
+draw();calc();
+</script></body></html>
