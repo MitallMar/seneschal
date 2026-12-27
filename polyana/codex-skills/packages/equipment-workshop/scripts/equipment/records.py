@@ -236,6 +236,8 @@ def detail(catalog, ref, verify=False):
         recipe, limits = TOOLS[ref]
         out.update(parameters=recipe, ranges=limits)
     sources = []
+    if profile == "pass":
+        sources.append(out["fit"]["actor"])
     if profile == "static":
         sources.append(out["fit"]["base"])
     if profile == "bracer":

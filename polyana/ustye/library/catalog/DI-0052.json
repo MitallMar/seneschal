@@ -751,6 +751,222 @@
         }
       ],
       "fingerprint": "99db3dc5cf3ed65bf47551e89552f4346637192dd0103306472c2fc993140131"
+    },
+    {
+      "rev": "pass01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Outfit01 · Rig01, Sculta 0.5.1, Blender 5.2.1, Godot 4.8",
+      "note": "Стёганая куртка. Отдельная деталь на скелете комплекта DI-0045@pass01, в координатах примерки. Проверка движения и нахлёсты в отчёте. Этюд.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробная сетка",
+          "path": "Outfit01/v01/items/E37.glb",
+          "bytes": 6808652,
+          "sha256": "d7792132a46acee87a943219d6aa363dd23dde563f62cb058dc077d9de061409",
+          "model": {
+            "triangles": 28758,
+            "vertices": 16341,
+            "meshes": 3,
+            "images": 9,
+            "materials": 6,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 65,
+                "unique": true,
+                "layout": "85c0b0d03400722c52313eb68432864222d257e2504dab8b72bf53f43d114ea8",
+                "bind": "1ebf32207ab5e19fcdd7cadc9f5cd2d9b1c64e6dd582b1a8dd29a389350ed323",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "92dc2c4cbf23c4b4f69370ac62aecd5c5561be4fad1467d2b4bfa607536cddf4"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 191,
+                "keys": 13943,
+                "digest": "edc61050c54bb6a7af68c255d4588dddfe68881b10f0bfef289a30f6d7c28eae"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "8724ed4df3fb4a7d1a1aa750c997ac43ef87f2c445dc89552b7496da8f87fb19"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 191,
+                "keys": 27695,
+                "digest": "1583bbdfbcffbb00b8dc44805e1a5fe3089949b6fe71d4e183e93e13d0326d80"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 191,
+                "keys": 15853,
+                "digest": "8e452ccbafe65c1428c7eab277ce6f187da08b67a0c74b1357725fb0fa881f21"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 191,
+                "keys": 30751,
+                "digest": "ee5c40a96d8ff47126d190ac0984ca7eb67ccb46a7d2506ba6d4a6717858edeb"
+              },
+              "ClimbGear": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "0e4299a0336db1c492f112f8a7a3b68b82a7042f0cd74b36faede05e61091b09"
+              },
+              "Grasp": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "bcbf15353fe019bfd0e59edf38d056555cb3826f21afdd7f7d60cc93569bcd15"
+              }
+            }
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Облегчённая сетка",
+          "path": "Outfit01/v01/items/E37_lod.glb",
+          "bytes": 2960736,
+          "sha256": "c6ccd4352725325b9916d0d6bd5999fd3a95cd8c1354245d507ddce00e02ec9c",
+          "model": {
+            "triangles": 5334,
+            "vertices": 3328,
+            "meshes": 3,
+            "images": 9,
+            "materials": 5,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 65,
+                "unique": true,
+                "layout": "85c0b0d03400722c52313eb68432864222d257e2504dab8b72bf53f43d114ea8",
+                "bind": "1ebf32207ab5e19fcdd7cadc9f5cd2d9b1c64e6dd582b1a8dd29a389350ed323",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "92dc2c4cbf23c4b4f69370ac62aecd5c5561be4fad1467d2b4bfa607536cddf4"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 191,
+                "keys": 13943,
+                "digest": "edc61050c54bb6a7af68c255d4588dddfe68881b10f0bfef289a30f6d7c28eae"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "8724ed4df3fb4a7d1a1aa750c997ac43ef87f2c445dc89552b7496da8f87fb19"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 191,
+                "keys": 27695,
+                "digest": "1583bbdfbcffbb00b8dc44805e1a5fe3089949b6fe71d4e183e93e13d0326d80"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 191,
+                "keys": 15853,
+                "digest": "8e452ccbafe65c1428c7eab277ce6f187da08b67a0c74b1357725fb0fa881f21"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 191,
+                "keys": 30751,
+                "digest": "ee5c40a96d8ff47126d190ac0984ca7eb67ccb46a7d2506ba6d4a6717858edeb"
+              },
+              "ClimbGear": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "0e4299a0336db1c492f112f8a7a3b68b82a7042f0cd74b36faede05e61091b09"
+              },
+              "Grasp": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "bcbf15353fe019bfd0e59edf38d056555cb3826f21afdd7f7d60cc93569bcd15"
+              }
+            }
+          }
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка с подробной сетки",
+          "path": "Outfit01/v01/icons/E37.png",
+          "bytes": 464507,
+          "sha256": "907f4d29b2f70ec3ac10b9dcca9d5ebcba1e8de9ef3e1f299fc973e4e2e16c90"
+        },
+        {
+          "slot": "design",
+          "role": "source",
+          "label": "Конструкция",
+          "path": "Outfit01/v01/design.json",
+          "bytes": 3193,
+          "sha256": "70b1c210c196dc52d70b388a22884f3cc4a429de1d3a1ceebf2f0a501d94aac6"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Рецепты и проверки",
+          "path": "Outfit01/v01/source.zip",
+          "bytes": 219591,
+          "sha256": "0ebed8cc4ea287db6cd4f11251b55efad24ce0b8adb8ceed357717df77fa38f5"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Мастер комплекта, группы по кодам",
+          "path": "Outfit01/v01/orc/edit.blend",
+          "bytes": 58658214,
+          "sha256": "3d74f96054573b85b3fb3b32bb116d34da86007fa8bca1e023d0b0be6afb3620"
+        },
+        {
+          "slot": "fit",
+          "role": "anchors",
+          "label": "Установка и привязки",
+          "path": "Outfit01/v01/room/orc_m/fit.json",
+          "bytes": 29351,
+          "sha256": "7387c1ba8cf956519e857449e79ff2a17b7c15024b46dabd05bd563d0357ede2"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверки и ограничения",
+          "path": "Outfit01/v01/README.md",
+          "bytes": 12169,
+          "sha256": "b20cd2ba43abb943993c28993685a9ef3568a0d6b4770952460a1c85b86400bd"
+        }
+      ],
+      "fingerprint": "e3aa225bfd5edff92721c016735400ca3569d99a611651fc9113ae66b68615cb"
     }
   ]
 }

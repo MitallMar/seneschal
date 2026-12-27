@@ -406,6 +406,254 @@
         }
       ],
       "fingerprint": "9044ca89e3d9fbdf4566e026da08b53f9bdff84ce03b40df1f616a01c5918730"
+    },
+    {
+      "rev": "pass01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Outfit01 · Rig01, Sculta 0.5.1, Blender 5.2.1, Godot 4.8",
+      "note": "Дозорный перевала. Риг с походной посадкой и хватом. Climb сохранён, ClimbGear пробный. Скрыты закрытые участки тела. Есть неразобранные контакты слоёв.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Весь комплект",
+          "path": "Outfit01/v01/room/orc_m/detail.glb",
+          "bytes": 63207064,
+          "sha256": "19500bb1abfa6a99c83798f5f2beaa566243c77b2e5894bd7824cbc2c1604afc",
+          "model": {
+            "triangles": 254923,
+            "vertices": 216120,
+            "meshes": 27,
+            "images": 36,
+            "materials": 24,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 65,
+                "unique": true,
+                "layout": "85c0b0d03400722c52313eb68432864222d257e2504dab8b72bf53f43d114ea8",
+                "bind": "1ebf32207ab5e19fcdd7cadc9f5cd2d9b1c64e6dd582b1a8dd29a389350ed323",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "92dc2c4cbf23c4b4f69370ac62aecd5c5561be4fad1467d2b4bfa607536cddf4"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 191,
+                "keys": 13943,
+                "digest": "edc61050c54bb6a7af68c255d4588dddfe68881b10f0bfef289a30f6d7c28eae"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "8724ed4df3fb4a7d1a1aa750c997ac43ef87f2c445dc89552b7496da8f87fb19"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 191,
+                "keys": 27695,
+                "digest": "1583bbdfbcffbb00b8dc44805e1a5fe3089949b6fe71d4e183e93e13d0326d80"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 191,
+                "keys": 15853,
+                "digest": "8e452ccbafe65c1428c7eab277ce6f187da08b67a0c74b1357725fb0fa881f21"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 191,
+                "keys": 30751,
+                "digest": "ee5c40a96d8ff47126d190ac0984ca7eb67ccb46a7d2506ba6d4a6717858edeb"
+              },
+              "ClimbGear": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "0e4299a0336db1c492f112f8a7a3b68b82a7042f0cd74b36faede05e61091b09"
+              },
+              "Grasp": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "bcbf15353fe019bfd0e59edf38d056555cb3826f21afdd7f7d60cc93569bcd15"
+              }
+            }
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Облегчённая сетка",
+          "path": "Outfit01/v01/room/orc_m/lod.glb",
+          "bytes": 26157884,
+          "sha256": "dc79bd86e53a7c4b109ab6715c80ac799048cdb3a55bfa8f5fc1c326f9e28d22",
+          "model": {
+            "triangles": 97377,
+            "vertices": 109922,
+            "meshes": 27,
+            "images": 36,
+            "materials": 23,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 65,
+                "unique": true,
+                "layout": "85c0b0d03400722c52313eb68432864222d257e2504dab8b72bf53f43d114ea8",
+                "bind": "1ebf32207ab5e19fcdd7cadc9f5cd2d9b1c64e6dd582b1a8dd29a389350ed323",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "92dc2c4cbf23c4b4f69370ac62aecd5c5561be4fad1467d2b4bfa607536cddf4"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 191,
+                "keys": 13943,
+                "digest": "edc61050c54bb6a7af68c255d4588dddfe68881b10f0bfef289a30f6d7c28eae"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "8724ed4df3fb4a7d1a1aa750c997ac43ef87f2c445dc89552b7496da8f87fb19"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 191,
+                "keys": 27695,
+                "digest": "1583bbdfbcffbb00b8dc44805e1a5fe3089949b6fe71d4e183e93e13d0326d80"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 191,
+                "keys": 15853,
+                "digest": "8e452ccbafe65c1428c7eab277ce6f187da08b67a0c74b1357725fb0fa881f21"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 191,
+                "keys": 30751,
+                "digest": "ee5c40a96d8ff47126d190ac0984ca7eb67ccb46a7d2506ba6d4a6717858edeb"
+              },
+              "ClimbGear": {
+                "seconds": 0.633333,
+                "tracks": 191,
+                "keys": 7449,
+                "digest": "0e4299a0336db1c492f112f8a7a3b68b82a7042f0cd74b36faede05e61091b09"
+              },
+              "Grasp": {
+                "seconds": 2.0,
+                "tracks": 191,
+                "keys": 23111,
+                "digest": "bcbf15353fe019bfd0e59edf38d056555cb3826f21afdd7f7d60cc93569bcd15"
+              }
+            }
+          }
+        },
+        {
+          "slot": "icon",
+          "role": "image",
+          "label": "Дозорный",
+          "path": "Outfit01/v01/images/hero.png",
+          "bytes": 3580069,
+          "sha256": "321fcc0328803b112b88a5122f3461d995ef6daa576c53676697eda3e872e709"
+        },
+        {
+          "slot": "grip",
+          "role": "image",
+          "label": "Хват молота",
+          "path": "Outfit01/v01/images/hand.png",
+          "bytes": 2059075,
+          "sha256": "17697109a776fdb50b7bb1c808f28d41d1bd5f941ea7fdb337b1c333f0a50f21"
+        },
+        {
+          "slot": "film",
+          "role": "movie",
+          "label": "Восемь движений и проб",
+          "path": "Outfit01/v01/motion.mp4",
+          "bytes": 21431695,
+          "sha256": "bf4b1864fda0a2219ac527c66d9ed4959ec5fe3ce5a5a5baad17cd5672c300bf"
+        },
+        {
+          "slot": "climb",
+          "role": "movie",
+          "label": "Два подъёма",
+          "path": "Outfit01/v01/climb.mp4",
+          "bytes": 6069358,
+          "sha256": "c810f446c3df06ca69d533e4c7e0462893e99a5d255836685a3f869a79b8ebc6"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Редактируемая сцена",
+          "path": "Outfit01/v01/orc/edit.blend",
+          "bytes": 58658214,
+          "sha256": "3d74f96054573b85b3fb3b32bb116d34da86007fa8bca1e023d0b0be6afb3620"
+        },
+        {
+          "slot": "pattern",
+          "role": "master",
+          "label": "Общая конструкция",
+          "path": "Outfit01/v01/pattern/edit.blend",
+          "bytes": 30701814,
+          "sha256": "e22525f81b7bb1a21dbe482218aa2e73452ddc6a5e90dfb04ee4f552e88f2f4b"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Исходники",
+          "path": "Outfit01/v01/source.zip",
+          "bytes": 219591,
+          "sha256": "0ebed8cc4ea287db6cd4f11251b55efad24ce0b8adb8ceed357717df77fa38f5"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Отчёт",
+          "path": "Outfit01/v01/README.md",
+          "bytes": 12169,
+          "sha256": "b20cd2ba43abb943993c28993685a9ef3568a0d6b4770952460a1c85b86400bd"
+        },
+        {
+          "slot": "fit",
+          "role": "anchors",
+          "label": "Опоры и мерки",
+          "path": "Outfit01/v01/room/orc_m/fit.json",
+          "bytes": 29351,
+          "sha256": "7387c1ba8cf956519e857449e79ff2a17b7c15024b46dabd05bd563d0357ede2"
+        },
+        {
+          "slot": "summary",
+          "role": "report",
+          "label": "Проверки",
+          "path": "Outfit01/v01/checks/summary.json",
+          "bytes": 145014,
+          "sha256": "86c47c0361110d0b393dee9c5afaf4e5d536fda5a7a8b0b2feb93a96bafadc7b"
+        }
+      ],
+      "fingerprint": "490fc958fd618598429dbacaca33abcdf22d5264f9507c7ef29a609af4ce197b"
     }
   ]
 }

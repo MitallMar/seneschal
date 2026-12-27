@@ -40,35 +40,31 @@ def parser():
     a = command("item", "check gear coverage or show a roster code or pinned DI record")
     a.add_argument("id", nargs="?")
     a.add_argument("--list", action="store_true", help="include all roster codes")
-    a.add_argument(
-        "--verify", action="store_true", help="read and check selected asset files"
-    )
+    a.add_argument("--verify", action="store_true", help="read and check selected asset files")
     a = command(
         "draft",
         "print an empty roster entry or validate the slots of a new DI revision",
     )
     a.add_argument("code")
     a.add_argument("ref", nargs="?")
+    a = command("outfit", "build the Pass Watch neutral pattern and an individual fitting")
+    a.add_argument("body", help="pinned DI-0043–0048@rig01")
+    a.add_argument("out", type=Path)
+    a.add_argument("--size", choices=["E31", "E31B", "E31C"], help="calibrated hammer size")
     a = command("watch", "recheck exported EQ14 guides, symmetry and Rig01 leg limits")
     a.add_argument("body", help="DI-0043–0048@rig01")
-    a = command(
-        "compare", "compare packed GLBs by component, using local paths or DI slots"
-    )
+    a = command("compare", "compare packed GLBs by component, using local paths or DI slots")
     a.add_argument("before")
     a.add_argument("after")
     a = command("recheck", "get check keys or compare two outfit descriptions")
     a.add_argument("before", type=Path)
     a.add_argument("after", type=Path, nargs="?")
     a.add_argument("--evidence", type=Path, help="previous check receipts")
-    a = command(
-        "overlap", "bind one hidden-overlap decision to a measured contact and outfit"
-    )
+    a = command("overlap", "bind one hidden-overlap decision to a measured contact and outfit")
     a.add_argument("outfit", type=Path)
     a.add_argument("hit", type=Path)
     a.add_argument("--decision", type=Path)
-    a = command(
-        "layers", "combine absolute exterior samples and list outstanding motion pairs"
-    )
+    a = command("layers", "combine absolute exterior samples and list outstanding motion pairs")
     a.add_argument("input", type=Path)
     a = command(
         "motion",
@@ -79,13 +75,9 @@ def parser():
     a = command("build", "rebuild a frozen DI version, alias or a local family/slug")
     a.add_argument("item")
     a.add_argument("out", type=Path)
-    a.add_argument(
-        "--body", help="pilot01 size. Only the orc is available for frozen fit02"
-    )
+    a.add_argument("--body", help="pilot01 size. Only the orc is available for frozen fit02")
     a.add_argument("--wide", action="store_true", help="wide fit02 cut")
-    a.add_argument(
-        "--set", dest="options", action="append", default=[], metavar="KEY=VALUE"
-    )
+    a.add_argument("--set", dest="options", action="append", default=[], metavar="KEY=VALUE")
     a.add_argument(
         "--audit",
         action="store_true",
@@ -97,9 +89,7 @@ def parser():
     )
     a.add_argument("recipe", help="path to JSON, or bench for the stock test")
     a.add_argument("out", type=Path)
-    a = command(
-        "fit", "recalculate E18 fit02 on an exposed Rig01 forearm and test motion"
-    )
+    a = command("fit", "recalculate E18 fit02 on an exposed Rig01 forearm and test motion")
     a.add_argument("item")
     a.add_argument("body")
     a.add_argument("out", type=Path)
@@ -123,18 +113,39 @@ def parser():
     a.add_argument("--capture", action="store_true")
     a.add_argument("--clip", default="Bend")
     a.add_argument("--frame", type=int, default=60)
-    a.add_argument(
-        "--field", type=float, help="fixed vertical field in metres for isolated models"
-    )
-    a = command(
-        "pack", "archive code, recipes and receipts separately from heavy outputs"
-    )
+    a.add_argument("--field", type=float, help="fixed vertical field in metres for isolated models")
+    a = command("pack", "archive code, recipes and receipts separately from heavy outputs")
     a.add_argument("out", type=Path)
     a.add_argument("zip", type=Path)
     return p
 
 
 def run(a):
+    if a.action == "outfit":
+        from equipment.records import BOOK
+
+        c = Catalog(a.repo, a.art)
+        require(a.body in BOOK["rig01"].values(), "pin an available Rig01 body")
+        name = c.rig(a.body)[1]["body"]
+        require(
+            not a.size or a.size == "E31" or name == "orc_m", "no grip calibration for this size"
+        )
+        script = c.root / "polyana/ustye/outfit01/run.py"
+        require(script.is_file(), "missing trusted outfit01 sources")
+        cmd = [sys.executable, "-B", "-X", "utf8", script, a.out.absolute(), name, "--art", c.art]
+        if a.size:
+            cmd += ["--size", a.size]
+        p = subprocess.run(
+            cmd, cwd=c.root, capture_output=True, encoding="utf-8", check=False, timeout=420
+        )
+        require(p.returncode == 0 and "PASS_OK" in p.stdout, (p.stderr + p.stdout)[-800:])
+        fit = read(a.out / name / "fit.json")
+        return {
+            "body": a.body,
+            "hammer": fit["battle"]["E31"]["tool"],
+            "folder": str(a.out / name),
+            "files": {k: r["sha256"] for k, r in fit["meshes"].items()},
+        }
     if a.action == "draft":
         from equipment.records import draft
 
@@ -269,11 +280,7 @@ def run(a):
         raise ValueError(a.action)
     return dict(
         report=str(a.out / "report.json"),
-        **{
-            k: v
-            for k, v in result.items()
-            if k not in ("inputs", "files", "source_sha256")
-        },
+        **{k: v for k, v in result.items() if k not in ("inputs", "files", "source_sha256")},
     )
 
 

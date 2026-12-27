@@ -32,6 +32,13 @@
     "DI-0001@v09": {
       "glb": "2013b47c103e1bdfb1fd10f29d2f78d8f9b18b638aa69b10f7055b462f5f1b37",
       "blend": "39d628544eb7e94ed4cbb2357baf98b96c0c304d0d3a423f941d78875bb6cbc7"
+    },
+    "DI-0045@pass01": {
+      "glb": "19500bb1abfa6a99c83798f5f2beaa566243c77b2e5894bd7824cbc2c1604afc",
+      "lod": "dc79bd86e53a7c4b109ab6715c80ac799048cdb3a55bfa8f5fc1c326f9e28d22",
+      "proof": "b20cd2ba43abb943993c28993685a9ef3568a0d6b4770952460a1c85b86400bd",
+      "fit": "7387c1ba8cf956519e857449e79ff2a17b7c15024b46dabd05bd563d0357ede2",
+      "summary": "86c47c0361110d0b393dee9c5afaf4e5d536fda5a7a8b0b2feb93a96bafadc7b"
     }
   },
   "rig01": {
@@ -380,6 +387,55 @@
         "рельеф",
         "между отсчётами"
       ]
+    },
+    "pass": {
+      "stage": "motion-study",
+      "unit": "mm",
+      "report": "outfit01/README.md",
+      "fit": {
+        "actor": "DI-0045@pass01",
+        "rig": "DI-0045@rig01",
+        "pose": "Rig01 с обувью EQ14",
+        "kit": {
+          "EQ16": "DI-0112@pass01",
+          "E31": "DI-0097@pass01",
+          "EQ17": "DI-0113@pass01",
+          "E39": "DI-0110@pass01",
+          "E37": "DI-0052@pass01",
+          "E16": "DI-0109@pass01",
+          "E18": "DI-0107@pass01",
+          "EQ13": "DI-0111@pass01",
+          "EQ18": "DI-0114@pass01"
+        },
+        "neighbors": [
+          "DI-0084@E11_model01",
+          "DI-0053@E21_model01",
+          "DI-0085@EQ34_model01",
+          "DI-0108@watch01"
+        ]
+      },
+      "motion": {
+        "sample_hz": 120,
+        "rest": true,
+        "clips": [
+          "Watch",
+          "Walk",
+          "Climb",
+          "Block",
+          "Bend",
+          "Turn",
+          "Grasp",
+          "ClimbGear"
+        ],
+        "evidence": "DI-0045@pass01/summary"
+      },
+      "open": [
+        "нахлёсты слоёв",
+        "поведение под нагрузкой",
+        "промежутки между отсчётами",
+        "игровые параметры",
+        "права на выпуск"
+      ]
     }
   },
   "records": {
@@ -474,6 +530,18 @@
             ],
             "scope": "Отдельная статическая проба. Окаты и проймы проверять отдельно."
           }
+        },
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "14da433e8377589e0e6059902ea15ffb33a9b4450053bab93536fcf92666abbc",
+          "parent": "DI-0052@E37_model01",
+          "keep": [
+            "цвет и ромбы",
+            "четыре застёжки"
+          ],
+          "support": "корпус, руки и подвижный подол по бёдрам",
+          "layer": "стёганка учтена в наружном габарите доспеха",
+          "contacts": "Возможны нахлёсты у пройм и пояса."
         }
       }
     },
@@ -750,6 +818,21 @@
           "profile": "weapon",
           "report": "hammer01/README.md",
           "parent": "DI-0097@v01"
+        },
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "c4fbad2712855004fb1f52fd95cdffe7102533d5dcc48b6068befc7e1915c4b6",
+          "parent": "DI-0097@v02",
+          "support": "MaulHook, хват и петли на ранце",
+          "parameters": {
+            "head_width_mm": 332.8,
+            "head_depth_mm": 87.92,
+            "shaft_scale": 1.31,
+            "handle_length_scale": 1.29,
+            "reach_mm": 508.365
+          },
+          "decision": "Выбор автора C для мужчины-орка. Не переносить размер автоматически.",
+          "contacts": "В руках и на ранце не обнаружено прохода через перчатку, шлем или щит. Сам молот в отдельном GLB без скелета."
         }
       }
     },
@@ -917,6 +1000,19 @@
               }
             }
           }
+        },
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "f8db87c156e2fdcbffb6d0c6cacdc8da262efd239bf3e58b5315b0ca26abf98d",
+          "parent": "DI-0107@fit02",
+          "support": "Sleeve.L и Sleeve.R",
+          "keep": [
+            "щитки",
+            "пряжка",
+            "всё при Z ≥ 62 мм"
+          ],
+          "allow": "край у кисти ниже 62 мм",
+          "contacts": "Оба наруча с перчатками по всем клипам, пересечений нет."
         }
       }
     },
@@ -926,6 +1022,98 @@
         "watch01": {
           "slots_sha256": "edf0ed7236b4ff0f83d958cb523597f00119bd76e2d428a3693e6d220d87aaf9",
           "profile": "watch"
+        }
+      }
+    },
+    "DI-0112": {
+      "code": "EQ16",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "b122574a7db4e02ff56ff62f62bd5755ae715693ea46d18eceee154e26880d6d",
+          "support": "бедро, голень и таз",
+          "keep": [
+            "ноль добавочной толщины под поножами"
+          ],
+          "purpose": "Ткань, без защиты бедра",
+          "contacts": "При глубоком сгибе есть пересечения с пластинами."
+        }
+      }
+    },
+    "DI-0113": {
+      "code": "EQ17",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "8468d08154c49c29fdbcdcc2c1fe8a06f6df02d12e31c33600ef81a274404f52",
+          "support": "Pelvis",
+          "width_mm": 68,
+          "neighbors": [
+            "EQ34",
+            "E37",
+            "E39"
+          ],
+          "contacts": "Петли сумки, нижний край пластин при сгибе."
+        }
+      }
+    },
+    "DI-0110": {
+      "code": "E39",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "5693f4d9a702fcf33100155da90db98665aca3bd4e965c13f817b0cf3b7884cd",
+          "support": "Spine, Ribs, Chest, UpperArm.L/R",
+          "keep": [
+            "жёсткость отдельных пластин",
+            "три перекрывающихся наплечных щитка с каждой стороны"
+          ],
+          "contacts": "В Climb на подробной сетке ткань бедра пересекала нагрудник на 48 отсчётах, в ClimbGear на 47. С поясом 22 и 29 соответственно."
+        }
+      }
+    },
+    "DI-0109": {
+      "code": "E16",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "eacf760e407c291a9a3276028a135de74201bf8f96d370f98acb9ff44f8c30c6",
+          "support": "Head",
+          "keep": [
+            "открытые уши",
+            "клыки",
+            "гребень и знак перевала"
+          ],
+          "allow": "сечения черепа, арка над ушами",
+          "contacts": "На орке нет пересечений шлема с видимой частью головы и молотом."
+        }
+      }
+    },
+    "DI-0111": {
+      "code": "EQ13",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "a3b7bcecc8ae02d62f835bcd3bfbdd3bab9e0ba655af39580a94e3a85518286e",
+          "support": "Пять цепочек по три фаланги на каждую руку",
+          "contacts": "Watch и Grasp без прохода рукоятей через обе кисти. Локальные самоконтакты в складках не исключены.",
+          "grip": "outfit01/GRASP.md"
+        }
+      }
+    },
+    "DI-0114": {
+      "code": "EQ18",
+      "versions": {
+        "pass01": {
+          "profile": "pass",
+          "slots_sha256": "a39047f8ea70491226f30ee2e8e0e5877ae6351babb4e6f02e8ef626bdf37fd8",
+          "support": "Chest, позвоночник, таз и дополнительная кость Mantle",
+          "keep": [
+            "косой подол",
+            "двойная кайма",
+            "капюшон"
+          ],
+          "contacts": "Есть нахлёсты с плечами и лямками. Длина и роль под землёй на обсуждении."
         }
       }
     }

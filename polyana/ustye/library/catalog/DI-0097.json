@@ -521,6 +521,104 @@
         }
       ],
       "fingerprint": "1367587707d6081e4de291d00858f51577c1cf63af307529df8fa417f466d401"
+    },
+    {
+      "rev": "pass01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Outfit01 · Rig01, Sculta 0.5.1, Blender 5.2.1, Godot 4.8",
+      "note": "Размер C по выбору автора для мужчины-орка. Копия v02 с более длинным и толстым древком и увеличенной головой. Нуль в хвате, без рига. Характеристики игры прежние.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробная сетка",
+          "path": "Outfit01/v01/items/E31.glb",
+          "bytes": 3648812,
+          "sha256": "00aa34af9b3b338ce13310199a63e2befc82a27a6f0760eed5b495d8866ac1e5",
+          "model": {
+            "triangles": 4820,
+            "vertices": 5408,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Облегчённая сетка",
+          "path": "Outfit01/v01/items/E31_lod.glb",
+          "bytes": 1032192,
+          "sha256": "cd256f1ecfa7d7d85918f585eecee1349ecacbbbc3e7797a60b0ff35d79f4f04",
+          "model": {
+            "triangles": 1104,
+            "vertices": 1536,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка с подробной сетки",
+          "path": "Outfit01/v01/icons/E31.png",
+          "bytes": 189603,
+          "sha256": "4a1fb737a3b6542aad61021a93c089a168ccbb8c64b87377c8bcddc537dfa470"
+        },
+        {
+          "slot": "design",
+          "role": "source",
+          "label": "Конструкция",
+          "path": "Outfit01/v01/design.json",
+          "bytes": 3193,
+          "sha256": "70b1c210c196dc52d70b388a22884f3cc4a429de1d3a1ceebf2f0a501d94aac6"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Рецепты и проверки",
+          "path": "Outfit01/v01/source.zip",
+          "bytes": 219591,
+          "sha256": "0ebed8cc4ea287db6cd4f11251b55efad24ce0b8adb8ceed357717df77fa38f5"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Мастер комплекта, группы по кодам",
+          "path": "Outfit01/v01/orc/edit.blend",
+          "bytes": 58658214,
+          "sha256": "3d74f96054573b85b3fb3b32bb116d34da86007fa8bca1e023d0b0be6afb3620"
+        },
+        {
+          "slot": "fit",
+          "role": "anchors",
+          "label": "Установка и привязки",
+          "path": "Outfit01/v01/room/orc_m/fit.json",
+          "bytes": 29351,
+          "sha256": "7387c1ba8cf956519e857449e79ff2a17b7c15024b46dabd05bd563d0357ede2"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверки и ограничения",
+          "path": "Outfit01/v01/README.md",
+          "bytes": 12169,
+          "sha256": "b20cd2ba43abb943993c28993685a9ef3568a0d6b4770952460a1c85b86400bd"
+        }
+      ],
+      "fingerprint": "6942591a3b333dc86340f3a78146adcec0b9516456fa2b51d15f4f3e4400dc7a"
     }
   ]
 }

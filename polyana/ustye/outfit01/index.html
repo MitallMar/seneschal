@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Дозорный перевала · Мастерская снаряжения</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9e9de;background:#101b20;font:16px/1.53 "Segoe UI",sans-serif}main,header{width:min(1220px,93%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #334249;color:#e0bb83;letter-spacing:2px;font-size:12px}a{color:#ecc788;text-underline-offset:5px}h1,h2{font:normal clamp(38px,5vw,71px)/1.02 Georgia;margin:.4em 0;letter-spacing:-.04em}h2{font-size:clamp(29px,3vw,42px)}p{max-width:70ch;color:#b9c9c8}section{padding:42px 0;border-top:1px solid #344249}.hero{display:grid;grid-template-columns:55% 42%;gap:3%;align-items:center;border:0;padding:24px 0}img,video{display:block;width:100%;border-radius:8px}small{color:#dfa860;text-transform:uppercase;letter-spacing:2px;font-size:12px}button,.btn{border:1px solid #52646b;color:#edebdf;padding:11px 15px;background:#1a3039;border-radius:4px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}button:hover,.btn:hover,.active{color:#112027;background:#efc187}nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.two,.three,.pieces{display:grid;grid-template-columns:1fr 1fr;gap:16px}.three{grid-template-columns:repeat(3,1fr)}.pieces{grid-template-columns:repeat(3,1fr)}figure{margin:0;background:#1b2b32;border-radius:8px;overflow:hidden}figcaption{padding:14px}.pieces img{object-fit:contain;aspect-ratio:1;background:radial-gradient(#3c555d,#16252c);padding:18px}b{color:#f6cb90}kbd{border:1px solid #475960;padding:0 6px;border-radius:4px;color:#edc181}#photo{object-fit:contain;height:min(75vh,790px);background:#101820}.links{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px}video{background:#21363e;max-height:80vh}footer{padding:28px 0;color:#90aaad}details{margin-top:22px}summary{cursor:pointer;color:#f6cb90}
+@media(max-width:720px){.hero,.two,.three{grid-template-columns:1fr}.pieces{grid-template-columns:1fr 1fr;gap:8px}.hero{padding-bottom:44px}.hero>div{order:-1}header{font-size:10px;letter-spacing:1px}section{padding:25px 0}#photo{height:auto}button{padding:8px 11px;font-size:14px}}
+</style>
+<header><span>ДОЛЯ ИСКАТЕЛЯ &nbsp; / &nbsp; МАСТЕРСКАЯ</span><a href="#files">Модели и управление</a></header>
+<main>
+<section class="hero"><a href="images/hero.png"><img alt="Дозорный со щитом и молотом" src="images/hero.png"></a><div>
+<small>Орк &nbsp; / &nbsp; 2,04 м &nbsp; / &nbsp; примерка 01</small>
+<h1>Дозорный<br>перевала</h1>
+<p>Красная стёганая куртка под стальными пластинами. На шлеме и груди — знак горного прохода. Молот «Свод» размера C и щит «Спуск» в походе закреплены на ранце.</p>
+<nav><a class="btn active" href="#motion">Смотреть в движении</a><a class="btn" href="#climb">На уступе</a></nav>
+<p>Для свободного осмотра откройте рядом с этой страницей ярлык «Дозорный перевала». В примерочной доступны шесть фигур и два уровня детализации.</p>
+<div class="links"><a href="orc/edit.blend">Сцена Blender</a><a href="room/orc_m/detail.glb">Орк в GLB</a></div>
+</div></section>
+<section id="motion"><small>01 &nbsp; / &nbsp; движение</small><h2>От стойки до подъёма</h2>
+<video controls muted loop preload="metadata" poster="frames/orc_m_watch.png" src="motion.mp4"></video>
+<nav id="seek"></nav><p>Смыкание пальцев показано на отдельном стенде с опорой предмета. Смена положения снаряжения между движениями показана монтажной склейкой.</p></section>
+<section><small>02 &nbsp; / &nbsp; посадка</small><h2>Хват и слои</h2><nav id="switch"></nav><a id="zoom" href="images/hand.png"><img id="photo" src="images/hand.png" alt="Хват молота"></a>
+<p>На исходной примерке конец рукояти проходил сквозь мизинец. Для каждой ладони расчёт теперь учитывает ось предмета, сечения, сгибы фаланг и положение большого пальца. Откройте кадр для просмотра в полном разрешении.</p>
+<div class="three" id="sizes"></div></section>
+<section id="climb"><small>03 &nbsp; / &nbsp; движение под нагрузкой</small><h2>Одна ступень, два движения</h2>
+<video controls muted loop preload="metadata" poster="frames/over.png" src="climb.mp4"></video>
+<p>Слева сохранённый подъём с поножами и сапогами, справа проба с разворотом корпуса. Таз и стопы движутся одинаково. В конце сравнения рост стоящего орка соответствует примерно 100 пикселям исходного кадра. При глубоком сгибе остаются пересечения пластин с бедром и поясом. Пробу можно оценить отдельно.</p>
+<div class="two"><figure><a href="frames/field0_17_0.png"><img src="frames/field0_17_0.png"></a><figcaption>Кадр 17 · с плащом</figcaption></figure><figure><a href="frames/field0_17_1.png"><img src="frames/field0_17_1.png"></a><figcaption>Тот же кадр · без плаща</figcaption></figure></div></section>
+<section><small>04 &nbsp; / &nbsp; общий крой</small><h2>Шесть посадок</h2><nav id="views"></nav><div class="three" id="team"></div><p>На мужчине-орке выбран размер C, на остальных фигурах показан исходный молот. Проверка всех пар вещей проведена на мужчине-орке. Остальные посадки служат для проверки переноса и хвата.</p></section>
+<section id="files"><small>05 &nbsp; / &nbsp; библиотека</small><h2>Отдельные вещи</h2><div class="pieces" id="parts"></div>
+<p>Вещи в координатах примерки на орке. У молота начало координат в хвате. Пояс, перчатки и штаны показаны в качестве опытных деталей комплекта. Бёдра пока прикрыты только тканью.</p>
+<details open><summary>Примерочная Godot</summary>
+<p><kbd>1–6</kbd> фигура · <kbd>← →</kbd> движение · <kbd>Пробел</kbd> пауза · <kbd>↑ ↓</kbd> полкадра · <kbd>Tab</kbd> камера. Вращайте мышью с зажатой левой кнопкой, колесо меняет масштаб.</p>
+<p><kbd>J</kbd> уступ, кадр 17 · <kbd>O</kbd> два варианта подъёма орка · <kbd>F</kbd> хват. <kbd>C</kbd> плащ · <kbd>B</kbd> ранец · <kbd>G</kbd> молот и щит · <kbd>T</kbd> шлем · <kbd>A</kbd> пластины · <kbd>V</kbd> наручи · <kbd>L</kbd> сетка · <kbd>M</kbd> материал · <kbd>H</kbd> подписи · <kbd>0</kbd> общий вид.</p></details>
+<div class="links"><a href="pattern/edit.blend">Общая конструкция</a><a href="source.zip">Исходники</a><a href="README.md">Проверки</a><a href="GRASP.md">Кинематика хвата</a><a href="DISCUSS.md">Открытые вопросы</a></div></section>
+<footer>Мастерская снаряжения · 27 декабря 2026 · Примерочная вне игры</footer></main>
+<script>
+const $=s=>document.querySelector(s)
+const menu=(id,rows,fn)=>rows.forEach(([label,value],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{$(id).querySelectorAll('button').forEach(t=>t.classList.remove('active'));b.classList.add('active');fn(value,label)};$(id).append(b);if(!i&&id!="#seek")b.click()})
+menu("#seek",[["Дозор",0],["Хват",161],["Шаг",306],["Спина",388],["Без плаща",471],["Блок",649],["Уступ",732]],x=>{const v=$("video");v.currentTime=x/30;v.play()})
+menu("#switch",[["Кисть","hand"],["Шлем","brow"],["Поход","march"],["Спина","rear"],["Без поклажи","unloaded"]],(x,n)=>{$("#photo").alt=n;$("#photo").src=$("#zoom").href="images/"+x+".png"})
+const card=(url,label,links="")=>'<figure><a href="'+url+'"><img loading="lazy" src="'+url+'" alt="'+label+'"></a><figcaption>'+label+links+'</figcaption></figure>'
+$("#sizes").innerHTML=["A · 256 мм","B · 297 мм","C · 333 мм · выбор автора"].map((n,i)=>card("images/"+"ABC"[i]+".png",n)).join("")
+menu("#views",[["Дозор","watch"],["Шаг","walk"],["Уступ","climb"],["Кисть","hand"],["Походная сетка","watch_low"]],x=>{$("#team").innerHTML=Object.entries({orc_m:"Орк",human_m:"Человек",human_f:"Женщина",orc_f:"Женщина-орк",saive_m:"Сайвэ",saive_f:"Женщина-сайвэ"}).map(([k,n])=>card("frames/"+k+"_"+x+".png",n,' · <a href="room/'+k+'/detail.glb">GLB</a>')).join("")})
+$("#parts").innerHTML=Object.entries({E16:"Шлем",E39:"Нагрудник",EQ18:"Плащ проводника",E37:"Стёганая куртка",E18:"Наручи «Гончая»",E31:"Молот «Свод» C",EQ13:"Перчатки",EQ16:"Штаны",EQ17:"Пояс"}).map(([k,n])=>card("icons/"+k+".png",n,'<div class="links"><a href="items/'+k+'.glb">GLB</a><a href="items/'+k+'_lod.glb">Лёгкая</a></div>')).join("")
+</script></html>
