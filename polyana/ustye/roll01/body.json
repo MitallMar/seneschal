@@ -1,0 +1,25 @@
+{
+  "family": "M2",
+  "units": "m, degrees, seconds, relative mass units",
+  "axes": {"up":"+Y","forward":"-Z","right":"+X","roll":"-Z","flexion":"+X","turn":"+Y"},
+  "forms": {
+    "Hound":{"label":"Гончая","id":"DI-0001@v11","tempo":1.0,"fallen":84,"bank":1.0},
+    "Matron":{"label":"Матёрая","id":"DI-0002@v09","tempo":1.23,"fallen":84,"bank":1.0},
+    "Flanker":{"label":"Обходчица","id":"DI-0003@v03","tempo":1.04,"fallen":84,"bank":1.0}
+  },
+  "mass": {
+    "Pelvis":17,"Lumbar":8,"Ribs":13,"Chest":23,"Neck":5,"Head":7.4,"Jaw":1.1,
+    "Ear":0.12,"Scap":1.2,"Arm":2.4,"Radius":1.25,"Carpus":0.38,"PawF":0.62,
+    "Thigh":4,"Shin":1.8,"Tarsus":0.75,"PawH":0.58,
+    "Tail0":0.9,"Tail1":0.37,"Tail2":0.24,"Tail3":0.16
+  },
+  "chains": {
+    "F":{"base":"Chest","socket":"Scap","joints":["Arm","Radius","Carpus","PawF"],
+         "pole":[0,0,1],"bend_limits":[4,149],"heel_limits":[0,115],"slide_max":0.17},
+    "H":{"base":"Pelvis","joints":["Thigh","Shin","Tarsus","PawH"],
+         "pole":[0,0,-1],"bend_limits":[4,153],"heel_limits":[0,144],"slide_max":0.09}
+  },
+  "translation": ["Pelvis","Lumbar","Ribs","Chest","ArmL","ArmR","ThighL","ThighR"],
+  "support":["Chest","Ribs","Pelvis","Lumbar","Arm","Thigh","Shin","Radius","Tarsus","Carpus","PawF","PawH"],
+  "forbidden":["Ear","Head","Jaw","Neck","Tail0","Tail1","Tail2","Tail3"]
+}

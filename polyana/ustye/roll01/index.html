@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кинематика 2.0 · Перекат</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 54 54" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M27 2 50 14v26L27 52 4 40V14Z M13 19l11 6-4 12m21-18-11 6 4 12M13 19l14-7 14 7M20 37l7 4 7-4"/>
+      <path fill="currentColor" d="m27 17 4 2-4 9-4-9Z"/>
+    </svg>
+    <div><small>Доля искателя · Мастерская существ</small><h1>Кинематика 2.0</h1></div>
+  </div>
+  <nav id="forms" class="rail" aria-label="Существо"></nav>
+  <a id="film" class="button" href="Hound.mp4" target="_blank"><span>▶</span> Ролик</a>
+</header>
+<main>
+<section id="viewer" aria-label="Площадка">
+  <div class="tools">
+    <div class="rail" id="layers" aria-label="Показ">
+      <button data-layer="model" aria-pressed="true">Модель</button><button data-layer="bones">Скелет</button><button data-layer="solid">Объёмы</button><button data-layer="combined">Вместе</button>
+    </div>
+    <div class="toggles"><label><input id="contacts" type="checkbox" checked>Опоры</label>
+      <label><input id="mass" type="checkbox">Центр масс</label>
+      <label><input id="grid" type="checkbox" checked>Сетка</label>
+      <button id="enlarge" title="Развернуть или свернуть площадку (F)" aria-label="Развернуть">⛶</button>
+    </div>
+  </div>
+  <div id="field">
+    <canvas id="view" aria-label="Анимация Гончей"></canvas>
+    <canvas id="overlay" aria-hidden="true"></canvas>
+    <div class="caption"><small id="clip">Падение → перекат → стойка</small><h2 id="phase">Загрузка…</h2></div>
+    <div id="timecode"></div>
+    <div id="hint">Поворот мышью · Колесо приближает · Правая кнопка сдвигает</div>
+    <div id="key"><i></i> Фиксация <i></i> Касание</div>
+    <div id="notice" role="status">Читаю движение с диска…</div>
+  </div>
+  <div class="cameras">
+    <div class="row" id="angles"><button data-az="28" data-el="17" class="on">Три четверти</button>
+      <button data-az="0" data-el="11">Спереди</button>
+      <button data-az="-84" data-el="9">Слева</button>
+      <button data-az="84" data-el="9">Справа</button>
+      <button data-az="178" data-el="13">Сзади</button>
+      <button data-az="0" data-el="89.95">Сверху</button>
+    </div>
+    <select id="scale" aria-label="Ширина поля"><option value="0">Крупно</option><option value="4.8">Поле 4,8 м</option><option value="16">Поле 16 м</option><option value="32">Поле 32 м</option></select>
+    <button id="reset" title="Сбросить ракурс (R)">↺</button>
+  </div>
+  <div id="transport">
+    <div id="timeline">
+      <div id="bar"></div><div id="markers"></div>
+      <input id="scrub" aria-label="Положение в записи с шагом в четверть кадра" type="range" min="0" max="844" value="0" step="1">
+    </div>
+    <div class="playrow">
+      <div class="row">
+        <button id="home" title="Сначала (Home)">|◀</button>
+        <button id="prev" title="На кадр назад (←)">◀</button>
+        <button id="play" title="Пуск или пауза (пробел)">Пауза</button>
+        <button id="next" title="На кадр вперёд (→)">▶</button>
+        <button id="loop" aria-pressed="true" title="Повторять связку">Повтор</button>
+      </div>
+      <div class="row"><button id="less" title="Минус четверть кадра (Shift + ←)">−¼</button>
+        <label id="frameLabel">Кадр <input id="frame" type="number" min="0" step=".25" value="0"></label>
+        <button id="more" title="Плюс четверть кадра (Shift + →)">+¼</button>
+      </div>
+      <div class="rail" id="rates"><button data-rate=".125">⅛×</button><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+    </div>
+  </div>
+</section>
+<aside>
+  <div class="subject"><div><small id="source"></small><h2 id="actor">Гончая</h2></div><div id="size"></div></div>
+  <div id="motionPick"></div>
+  <div class="stats">
+    <div><span>Крен груди</span><strong id="bank"></strong></div>
+    <div><span>Крен таза</span><strong id="hip"></strong></div>
+    <div><span>До пола</span><strong id="floor"></strong></div>
+  </div>
+  <h3>Опоры и сгибы</h3>
+  <div id="supports"></div>
+  <table><thead><tr><th>Лапа</th><th>Состояние</th><th title="Локоть или колено">I</th><th title="Запястье или скакательный сустав">II</th></tr></thead><tbody id="legs"></tbody></table>
+  <p class="fine">I — локоть или колено. II — запястье или скакательный сустав. Прямая цепь даёт 0°.</p>
+  <div class="checks"><h3>Проверка по кадрам</h3><div id="peaks"></div></div>
+  <p id="story"></p>
+</aside>
+</main>
+<footer>
+  <details><summary>Как читать движение</summary>
+    <p>Пробел останавливает и запускает показ. Стрелки перемещают на один кадр, с Shift — на четверть кадра. Двойной щелчок по сцене возвращает общий вид. Кнопки с результатами открывают нужный момент на паузе.</p>
+    <p>Бирюзовый круг показывает фиксированную опору. В начале толчка это наружный край лапы. Янтарная метка отмечает ближайшую к полу вершину участка, оказавшегося в полосе 5 мм. На перекате точка меняется. Наличие метки не даёт силу реакции пола.</p>
+    <p>Крен развёрнут через полный оборот. Высота указана для самой нижней вершины сетки. Отрицательная величина показывает глубину захода в пол. Фиксацию проверяем по всей фазе, от первого до последнего отсчёта.</p>
+    <p>Объёмы построены по вершинам своей формы и приближённо показывают размеры сегментов. Синий маркер показывает центр масс с оценочными массами частей тела. Разметка углов служит для постановки движения внутри этого семейства. Она не устанавливает биологические границы.</p>
+  </details>
+  <div id="facts"></div>
+</footer>
+<script src="render.js"></script><script src="catalog.js"></script><script src="player.js"></script>
+</body></html>
