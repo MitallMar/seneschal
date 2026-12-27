@@ -15,6 +15,7 @@
 | Понять происхождение решения | [Первый аудит](GDD-AUDIT.md) · [покрытие 119 пунктов](GDD-AUDIT-02.md#coverage) · [прежние вопросы](GDD-QUESTIONS-02.md) |
 | Проверить лор | [Канон](https://github.com/MitallMar/seneschal/blob/lore2/kanon/README.md) · [магия](https://github.com/MitallMar/seneschal/blob/lore2/kanon/02-magiya.md) · [лабиринты](https://github.com/MitallMar/seneschal/blob/lore2/kanon/03-labirinty.md) · [добыча](https://github.com/MitallMar/seneschal/blob/lore2/kanon/04-labirinty-dobycha.md) |
 | Разобрать план прототипа | [План 02](PROTOTYPE-02-PLAN.md) · [П01](PROTOTYPE-FIRST-TASK.md) · [архитектура](PROTOTYPE-ARCHITECTURE.md) · [риски](PROTOTYPE-TECH-RISKS.md) · [исходники](PROTOTYPE-REUSE.md) |
+| Выбрать сжатие текстур и проверить целевые видеокарты | [GTX 1060 и Radeon · BC7, BC1/BC5, NVIDIA NTC · четыре опыта и условия повторной проверки](TEXTURE-COMPRESSION.md) |
 | Выбрать предмет или внешний вид | [Атлас](ART-LIST.md) · [предметы I](ITEMS-I.md) · [производственный план](ASSET-PLAN.md) · [проверки проекций](../comfy/klein_mv/README.md) |
 | Найти модель, рисунок или движение, взять исходник и назначить ID | [Библиотека ассетов](library/README.md) · [указатель](library/INDEX.md) · [что проверено](library/REPORT.md) |
 | Продолжить работу с Борзыми или подготовить родственную форму | [Производственная карточка Борзых](library/BORZYE.md) |
