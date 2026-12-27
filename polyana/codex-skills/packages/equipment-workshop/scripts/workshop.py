@@ -285,6 +285,13 @@ def run(a):
 
 
 def main():
+    if sys.argv[1:2] == ["series"]:
+        from equipment.catalog import project
+
+        script = project() / "polyana/ustye/workshop02/batch.py"
+        if not script.is_file():
+            raise SystemExit("Run series from the Seneschal checkout")
+        raise SystemExit(subprocess.call([sys.executable, "-B", "-X", "utf8", script, *sys.argv[2:]]))
     a = parser().parse_args()
     try:
         require(__debug__, "run without -O")

@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "world": "Доля искателя",
+  "rig": "DI-0045@pass01",
+  "series": "Речная артель",
+  "profiles": {
+    "shield": {"binding":"ShieldHook", "hand":"L", "grip":"watch-left@1", "poses":["Watch","Grasp"], "diameterFactors":[1,1.139,1.307]},
+    "hammer": {"binding":"MaulHook", "hand":"R", "dimensions":["gripRadius","gripLength","reach","head","depth"], "A":[1,1,1,1,1], "B":[1.18,1.17,1.105,1.16,1.23], "C":[1.31,1.29,1.185,1.30,1.40]},
+    "dagger": {"binding":"Hand.R", "hand":"R", "proposal":true, "dimensions":["grip","blade"], "A":[1,1], "B":[1.066667,1.08], "C":[1.266667,1.24]}
+  },
+  "base": {
+    "profile":"shield",
+    "mount":"watch-left@1",
+    "source":"DI-0084@E11_model01",
+    "overrides":{"orc_m":"C"},
+    "protect":["центр хвата","тип предмета","силуэт","положение левой руки"]
+  },
+  "items": {
+    "omut": {
+      "title":"Омут", "code":"E35", "kind":"Круглый щит", "source":"DI-0115@v01", "shape":"eddy",
+      "note":"Крашеная кожа, два водоворота и выпуклый стальной умбон. Для крупного орка выбран диаметр 528 мм.",
+      "sizes":{"A":{"diameter":404,"boss":66,"lip":17},"B":{"diameter":460,"boss":74,"lip":20},"C":{"diameter":528,"boss":86,"lip":22}},
+      "cant":0, "palette":"river", "labels":["Марена","Крапива"]
+    },
+    "pleten": {
+      "title":"Плетень","overrides":{"orc_m":"B"},"code":"EQ48","kind":"Овальный щит","shape":"weave",
+      "note":"Полосы светлой ивы переплетены попарно. У края проходит второй обруч, в середине — укреплённая кожаная розетка.",
+      "protect":["вытянутый вертикальный овал","обмотки обода","тёмный кожаный центр","метка двух зарубок"],
+      "stock":{"rim":"bent-rim@1","field":"willow@1","heart":"rose@1","laces":"lash@1"},
+      "sizes":{"A":{"width":550,"height":850},"B":{"width":608,"height":940},"C":{"width":680,"height":1020}},
+      "pitch":31,"rib":21,"lift":3.65,"aspect":1.0,"lip":23,"cant":30,"brace":109,"drop":0.052,"outline":"broad",
+      "palette":"honey","labels":["Медовая ива","Тёмный орех"]
+    },
+    "nevod": {
+      "parent":"pleten","overrides":{"orc_m":"C"},"code":"EQ49","title":"Невод","kind":"Плетёный щит с высоким плечом",
+      "note":"Приподнятый верх, сходящиеся к пяте прутья обода и узкая накладка из синёной стали. Светлые петли стягивают раму.",
+      "protect":["высокие плечи","сужение книзу","две поперечные перевязи","длинная накладка"],
+      "stock":{"heart":"keel@1"},
+      "sizes":{"A":{"width":530,"height":900},"B":{"width":590,"height":995},"C":{"width":650,"height":1080}},
+      "aspect":1.28,"taper":0.32,"pitch":33,"rib":21,"lip":26,"cant":32,"brace":124,"drop":0.066,"outline":"taper",
+      "palette":"estuary","labels":["Синяя протока","Печёная глина"]
+    }
+  },
+  "skins":{"nevod.ford":{"parent":"nevod","label":"Подмоченный ясень","color":[0.61,0.78,0.78]}}
+}

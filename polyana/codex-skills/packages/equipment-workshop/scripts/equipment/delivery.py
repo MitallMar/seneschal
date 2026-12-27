@@ -18,9 +18,16 @@ def sources():
         yield path.relative_to(HERE.parent).as_posix(), path
 
 
-def revision():
+def revision(files=None):
+    """Generator identity. The mutable DI ledger is data, never executable input.
+
+    sources() still includes the exact ledger for a self-contained snapshot. Callers
+    selecting DI data validate their own slots. Archived packs keep their original code.
+    """
     digest = hashlib.sha256()
-    for name, file in sources():
+    for name, file in (sources() if files is None else files):
+        if name == "equipment/items.json":
+            continue
         digest.update((name + " " + sha(file) + "\n").encode())
     return digest.hexdigest()
 
