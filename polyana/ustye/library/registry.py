@@ -132,7 +132,7 @@ def classify(a,b):
 def validate(cards):
     known={}
     for c in cards.values():
-        require(set(c)==CARD_FIELDS and c["schema"]==1 and ID.fullmatch(c["id"]), "Неверная карточка "+str(c.get("id")))
+        require(set(c)-{"preliminary"}==CARD_FIELDS and c["schema"]==1 and ID.fullmatch(c["id"]), "Неверная карточка "+str(c.get("id")))
         id=c["id"]
         require(c["kind"] in KINDS and isinstance(c["versions"],list) and c["versions"],id+" • категория или список версий")
         check_text(c["title"])
@@ -176,6 +176,9 @@ def validate(cards):
                 require(any(f["role"] in ("report","profile") for f in v["files"]),id+" • нет основания проверки")
             require(v["fingerprint"]==version_hash(id,v),id+" • изменён состав "+v["rev"])
         version(c)
+        if "preliminary" in c:
+            require(any(v["rev"]==c["preliminary"] for v in c["versions"]),
+                    id+" • нет указанной предварительно одобренной версии")
     for c in cards.values():
         for link in c["links"]:
             require(set(link)=={"to","note"} and link["to"] in cards and link["to"]!=c["id"],c["id"]+" • битая связь")
@@ -211,10 +214,15 @@ def selected(cards,history=False):
             yield c,v
 
 
+def stage_label(c,v):
+    # Author review belongs to one revision and is independent of the current pointer.
+    return STATE[v["state"]]+(" · Предварительно одобрено" if c.get("preliminary")==v["rev"] else "")
+
+
 def terms(c,v):
     m=slot(v).get("model",{})
     return norm(" ".join([c["id"],c["title"],c["family"],KINDS[c["kind"]],c["kind"],*c["tags"],*c["aliases"],
-             v["rev"],v["origin"],v["note"],STATE[v["state"]],RIGHTS[v["rights"]],*m.get("clips",{}),
+             v["rev"],v["origin"],v["note"],stage_label(c,v),RIGHTS[v["rights"]],*m.get("clips",{}),
              urlkey(c,v),*(urlkey(c,v)+"#"+k+" "+x["digest"] for k,x in m.get("clips",{}).items()),
              *(f["slot"]+" "+f["label"]+" "+urlkey(c,v)+"/"+f["slot"]+" "+f["path"]+" "+f["sha256"] for f in v["files"])]))
 

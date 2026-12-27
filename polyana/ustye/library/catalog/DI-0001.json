@@ -31,7 +31,8 @@
       "note": "Другая архивная фигура для масштаба."
     }
   ],
-  "current": "v09",
+  "current": "v11",
+  "preliminary": "v11",
   "versions": [
     {
       "rev": "v07",

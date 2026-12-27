@@ -29,7 +29,7 @@ def json_out(data):
 def line(c,v):
     m=slot(v).get("model")
     info=f"{m['triangles']} тр. · клипов {len(m['clips'])}" if m else ROLES[slot(v)['role']]
-    return f"{urlkey(c,v)}   {c['title']}   /   {c['family']}   /   {STATE[v['state']]}   /   {info}"
+    return f"{urlkey(c,v)}   {c['title']}   /   {c['family']}   /   {reg.stage_label(c,v)}   /   {info}"
 
 
 def brief(c,v):
@@ -85,7 +85,7 @@ def changelog(folder,cards):
             f=slot(v)
             m=f.get("model",{})
             count=str(len(m["clips"])) if m else "—"
-            cols=[f"[{urlkey(c,v)}](catalog/{c['id']}.json)",c["title"],c["family"]," · ".join(c["aliases"]) or "—",STATE[v["state"]],str(m.get("triangles","—")),count,"\u0060"+f["sha256"][:12]+"\u0060"]
+            cols=[f"[{urlkey(c,v)}](catalog/{c['id']}.json)",c["title"],c["family"]," · ".join(c["aliases"]) or "—",reg.stage_label(c,v),str(m.get("triangles","—")),count,"\u0060"+f["sha256"][:12]+"\u0060"]
             rows.append("| "+" | ".join(x.replace("|","\\|").replace("\n"," ") for x in cols)+" |")
         if rows:out.extend(["## "+title,"","| ID и версия | Объект | Семейство | Другие коды | Стадия | Треуг. | Клипы | Начало SHA-256 |","|---|---|---|---|---|---:|---:|---|",*rows,""])
     return "\n".join(out)
@@ -314,7 +314,8 @@ def main(args):
         elif op=="take":json_out(safe_copy(art,opts.out,c,v,opts.slot))
         elif opts.json:json_out({"asset":{k:x for k,x in c.items() if k!="versions"},"version":v})
         else:
-            print(line(c,v),v["note"],"Основание · "+v["origin"],RIGHTS[v["rights"]],sep="\n")
+            prefix="На момент регистрации · " if c.get("preliminary")==v["rev"] else ""
+            print(line(c,v),prefix+v["note"],"Основание · "+v["origin"],RIGHTS[v["rights"]],sep="\n")
             print("Версии ·",", ".join(x["rev"] for x in c["versions"]))
             for x in c["links"]:print(x["to"],"·",x["note"])
             for f in v["files"]:

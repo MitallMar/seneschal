@@ -68,6 +68,19 @@ class Isolated(unittest.TestCase):
         c,v=self.post(commit=False)
         self.assertEqual(self.read(),{})
         self.assertEqual(c["id"],"DI-0001")
+    def test_preliminary_follows_only_reviewed_revision(self):
+        c,old=self.post()
+        (self.art/"A/new.glb").write_bytes(sample(.2))
+        self.post(build_draft("A/new.glb",c["id"],"v2",new=False))
+        cards=self.read()
+        c=cards["DI-0001"]
+        c["preliminary"]="v2"
+        reg.validate(cards)
+        self.assertNotIn("одобрено",reg.terms(c,old))
+        self.assertIn("предварительно одобрено",reg.terms(c,reg.version(c,"v2")))
+        c["preliminary"]="v3"
+        with self.assertRaisesRegex(ValueError,"предварительно"):
+            reg.validate(cards)
     def test_immutable_new_version_and_rollback(self):
         c,old=self.post()
         p=self.art/"A/new.glb"
@@ -190,13 +203,21 @@ class Live(unittest.TestCase):
         self.assertEqual(current[1]["rev"],"v09")
         for code,old,new,n in [("M2-1","v08","v09",25),("M2-2","v02","v03",27),("M2-3","v08","v09",33)]:
             previous=reg.resolve(cards,code+"@"+old)
-            selected=reg.resolve(cards,code)
+            selected=reg.resolve(cards,code+"@"+new if code=="M2-1" else code)
             self.assertEqual(selected[1]["rev"],new)
             delta=reg.compare(previous,selected)
             self.assertEqual((delta["rig"],len(delta["identical"])),("same_bind",n))
             self.assertFalse(delta["only_first"] or delta["only_second"] or delta["same_name_only"])
             self.assertNotEqual(reg.slot(previous[1])["sha256"],reg.slot(selected[1])["sha256"])
             self.assertEqual(reg.trajectory(ART,previous[1]),reg.trajectory(ART,selected[1]))
+        live=reg.resolve(cards,"M2-1")
+        self.assertEqual(live[1]["rev"],"v11")
+        self.assertEqual(live[0]["preliminary"],"v11")
+        self.assertEqual(len(reg.slot(live[1])["model"]["clips"]),33)
+        changes=reg.compare(reg.resolve(cards,"M2-1@v10"),live)
+        self.assertEqual(changes["rig"],"same_bind")
+        self.assertEqual(len(changes["identical"]),28)
+        self.assertEqual(set(changes["same_name_only"]),{"run","start","stop","runTrot","trotRun"})
         adult=reg.compare(hound,current)
         self.assertEqual((adult["rig"],len(adult["same_name_only"])),("remap",25))
         self.assertEqual(set(adult["only_second"]),{a+b for a in ("block","watch","pin","release") for b in ("Left","Right")})

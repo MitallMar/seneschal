@@ -10,6 +10,10 @@ const norm=s=>String(s).normalize('NFC').toLowerCase().replaceAll('ё','е');
 const bytes=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' МиБ':num(Math.ceil(n/1024))+' КиБ';
 const plural=(n,one,two,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?two:many;
 const titles={run:'Бег',walk:'Шаг',trot:'Рысь',bite:'Укус с места',alert:'Настороженность',start:'Разгон',stop:'Торможение',strike:'Бросок',prepare:'Подготовка',miss:'Промах',interrupt:'Прерывание',fall:'Падение',hit:'Реакция на удар',sweep:'Взмах',brake:'Торможение',sidestep:'Боковой шаг',snatch:'Захват',ambush:'Засада',duck:'Пригнуться',crawl:'Ползком',open:'Раскрытие',perch:'Насест',launch:'Старт',slap:'Шлепок',turn:'Поворот',wait:'Ожидание',brace:'Упор',charge:'Разгон',ram:'Таран',cover:'Налёт',loop:'Петля',snap:'Хлопок',left90:'Поворот налево 90°',right90:'Поворот направо 90°',left180:'Поворот налево 180°',right180:'Поворот направо 180°',walkIn:'Начало шага',walkOut:'Конец шага',trotIn:'Начало рыси',trotOut:'Конец рыси',walkTrot:'Шаг → рысь',trotWalk:'Рысь → шаг',trotRun:'Рысь → бег',runTrot:'Бег → рысь'};
+for(const [side,direction] of [['Left','влево'],['Right','вправо']]){
+  for(const angle of [90,180,360])titles['leap'+side+angle]='Прыжок '+direction+' '+angle+'°';
+  titles['step'+side+'45']='Шаг '+direction+' 45°';
+}
 const ru=k=>titles[k]||titles[k.split('_').at(-1).toLowerCase()]||k;
 const uri=path=>new URL(data.art+path.split('/').map(encodeURIComponent).join('/'),location.href).href;
 const win=path=>{const p=decodeURIComponent(new URL(uri(path)).pathname);return /^\/[a-z]:\//i.test(p)?p.slice(1).replaceAll('/','\\'):p};
@@ -22,8 +26,8 @@ for(const c of data.cards){
   for(const v of c.versions){
     const ref=c.id+'@'+v.rev,primary=v.files.find(f=>f.slot===v.primary),model=primary.model;
     const clips=Object.keys(model?.clips||{}),rig=model?.rigs.length===1?model.rigs[0]:null;
-    const obj={c,v,ref,primary,model,clips,rig,active:v.rev===c.current};
-    obj.search=norm([c.title,c.kind,data.kinds[c.kind],c.family,c.id,ref,...c.aliases,...c.tags,v.origin,v.note,data.states[v.state],v.rev,
+    const obj={c,v,ref,primary,model,clips,rig,active:v.rev===c.current,approval:c.preliminary===v.rev?'Предварительно одобрено':''};
+    obj.search=norm([c.title,c.kind,data.kinds[c.kind],c.family,c.id,ref,...c.aliases,...c.tags,v.origin,v.note,data.states[v.state],obj.approval,v.rev,
       ...v.files.flatMap(f=>[f.label,f.slot,f.path,f.sha256,ref+'/'+f.slot]),...clips.flatMap(k=>[k,ru(k),ref+'#'+k,model.clips[k].digest])].join(' '));
     index.push(obj);references.set(ref,obj);
     if(obj.active)references.set(c.id,obj);
@@ -88,6 +92,7 @@ function card(r){
   const caption=r.model?num(r.model.triangles)+' тр.':r.c.kind==='material'?'Комплект 1K':'Иллюстрация';
   const badge=anim?anim+' '+plural(anim,'клип','клипа','клипов'):r.model?.morphs?r.model.morphs+' формы':data.states[r.v.state];
   d.append(put(mk('div','line'),mk('span','',caption),mk('span',anim?'anim':'',badge)));
+  if(r.approval)d.append(mk('div','anim',r.approval));
   x.append(picture(r),d);return x
 }
 function moveRow(r,list){
@@ -134,7 +139,13 @@ function inspect(r,key=''){
   for(const v of [...r.c.versions].reverse())option(selector,v.rev+(v.rev===r.c.current?' · основная':''),v.rev);
   selector.value=r.v.rev;selector.onchange=()=>showRef(references.get(r.c.id+'@'+selector.value));selector.disabled=r.c.versions.length<2;
   bar.append(btn(r.c.id,()=>clip(r.ref),'id'),selector);
-  info.append(bar,mk('h3','',r.c.title),mk('div','anim',r.c.family+'  /  '+data.states[r.v.state]),summaryFacts(r),mk('p','',r.v.note));
+  info.append(bar,mk('h3','',r.c.title),mk('div','anim',r.c.family+'  /  '+data.states[r.v.state]),summaryFacts(r));
+  if(r.approval){
+    info.append(mk('p','anim',r.approval+' · До общего просмотра моделей'));
+    const history=mk('details','block');
+    history.append(mk('summary','','Заметка при регистрации'),mk('p','',r.v.note));
+    info.append(history);
+  }else info.append(mk('p','',r.v.note));
   const actions=mk('div','action');
   actions.append(btn('Скопировать путь',()=>clip(win(r.primary.path)),'gold'),btn('Сравнить',()=>pair(r)));
   if(r.c.aliases.length)info.append(note('Коды  ·  '+r.c.aliases.join('  ·  ')));

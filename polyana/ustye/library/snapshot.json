@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "digest": "3e99b733f8486de8ed7c006913b1ef52bb6ba55e586a2107bad4847ba014fe00",
+  "digest": "67845e84defb85d661f040043ddea007325849f233a3d7fdb3fecbd327cf2f8b",
   "stats": {
     "cards": 97,
     "versions": 147,
     "primary_glb": 81,
     "animated": 13,
-    "clips": 115,
+    "clips": 123,
     "paths": 900,
     "unique_files": 841,
     "same_bytes": 43,
@@ -15,7 +15,7 @@
   },
   "entries": {
     "DI-0001": {
-      "current": "v09",
+      "current": "v11",
       "revisions": {
         "v07": "e73015e2690515438689d05ec08000112e984cd1c7b8a571f5176dba07e04892",
         "v08": "e4124da2ef297a21472471dba4f524b90f6351be3885d1f4b792101e765db932",
