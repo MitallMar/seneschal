@@ -1,0 +1,6 @@
+config_version=5
+[application]
+config/name="Устье · Проверка Cooperative Vector"
+config/features=PackedStringArray("4.8","Forward Plus")
+[rendering]
+renderer/rendering_method="forward_plus"

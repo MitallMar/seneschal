@@ -1,0 +1,17 @@
+[
+  {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "extension_revision": 4,
+    "enabled_feature_available": true,
+    "stages": "0x3fff",
+    "fragment": true,
+    "compute": true,
+    "max_components": 1024,
+    "configurations": 16,
+    "fp8_e4m3": 1
+  },
+  {
+    "gpu": "AMD Radeon(TM) Graphics",
+    "extension_revision": null
+  }
+]
