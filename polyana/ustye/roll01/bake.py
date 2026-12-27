@@ -146,7 +146,7 @@ def immutable(b, g, book, names):
     return n
 
 
-def export(folder, b, motions):
+def export(folder, b, motions, cuts=()):
     folder.mkdir(exist_ok=False, parents=True)
     doc = deepcopy(b.g.doc)
     book = deepcopy(b.book)
@@ -157,13 +157,15 @@ def export(folder, b, motions):
         )
         append(b.g, doc, buf, m)
         book["clips"][m.s["name"]] = metadata(m)
+    for cut in cuts:
+        cut.append(b, doc, buf, book)
     path = folder / (b.kind + ".glb")
     meta = folder / "motion.json"
     b.g.save(path, doc=doc, binary=buf)
     write(meta, book)
     g = GLB(path)
     book = read(meta)
-    count = immutable(b, g, book, [m.s["name"] for m in motions])
+    count = immutable(b, g, book, [m.s["name"] for m in motions] + [cut.name for cut in cuts])
     checks = {"preserved": count, "sha256": {p.name: sha(p) for p in (path, meta)}, "actions": {}}
     for m in motions:
         clip = m.s["name"]

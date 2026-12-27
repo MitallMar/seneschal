@@ -29,7 +29,7 @@ def combined(b, folder, order):
         events = clip["events"]
         if name == "fall":
             events = [{"t": 0, "name": "Падение"}, {"t": 28 / 60, "name": "Правый бок"}]
-        elif name == "start":
+        elif name in ("start", "launch"):
             events = [{"t": 0, "name": "Разгон"}]
         elif name == "run":
             events = [{"t": 0, "name": "Бег"}]
@@ -65,7 +65,7 @@ def combined(b, folder, order):
         .tolist()
         for leg in LEGS
     }
-    audit = read(folder / "audit.json")
+    audit = read(folder / ("spring.json" if "spring" in order else "audit.json"))
     edges = {
         name: {k: b.v[x["vertex"]].tolist() for k, x in book["clips"][name].get("edges", {}).items()}
         for name in order

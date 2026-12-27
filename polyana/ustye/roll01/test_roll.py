@@ -93,6 +93,19 @@ class Controls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "new crossing"):
             validate_crossings({"cross": {"groups": {"legs": {"ticks": 1}}}})
 
+    def test_spring_boundary(self):
+        from launch import spring
+
+        m = spring(self.b)
+        other = spring(self.b, LEGS[::-1])
+        np.testing.assert_array_equal(keyframes(m), keyframes(other))
+        np.testing.assert_allclose(m.p[0], self.b.start[0][0], atol=1.0e-6)
+        c = m.s["connect"]
+        p, q = self.b.sample(c["clip"], [c["key"] - 1, c["key"]])
+        p[:, 1:] += np.r_[m.route[-1, 0], 0.0, m.route[-1, 1]]
+        np.testing.assert_allclose(m.p[-2:], p, atol=2.0e-6)
+        np.testing.assert_allclose(m.q[-2:], q, atol=2.0e-6)
+
     def test_rest_and_seams(self):
         m = self.m
         np.testing.assert_allclose(m.p[0], m.b.start[0][0], atol=1.0e-6)

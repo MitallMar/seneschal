@@ -50,8 +50,8 @@ async function select(item,action=0,autoplay=true){
     document.title=item.label+' · Кинематика 2.0'
     view.setAttribute('aria-label',item.label+' · '+shot.label)
     rail('forms',actions.get(item))
-    $('film').href=item.video||''
-    $('film').hidden=!item.video
+    $('film').href=shot.video||item.video||''
+    $('film').hidden=!(shot.video||item.video)
     $('motionPick').replaceChildren()
     if(item.takes.length>1){
       let menu=document.createElement('select')
@@ -83,7 +83,7 @@ function populate(){
     tr.insertCell().textContent=labels[k]
     for(let i=0;i<3;i++)tr.insertCell()
   })
-  let offset=d.regions.find(x=>x.name==='recover')?.start||0
+  let offset=d.regions.find(x=>x.name===shot.test)?.start||0
   let a=d.audit
   $('peaks').replaceChildren()
   function jump(label,value,i){
@@ -99,6 +99,14 @@ function populate(){
     jump('Заход в пол',mm(-a.ground_min_mm),offset+a.low_tick)
     jump('Просвет над полом',mm(a.ground_max_mm),offset+a.high_tick)
     jump('Начало подъёма','по опорам',offset+a.windows.FL[0].first)
+  }else if(shot.test==='spring'){
+    const launch=d.regions.find(x=>x.name==='launch')
+    const run=d.regions.find(x=>x.name==='run')
+    jump('Упор правой лапой','на полу',offset+a.windows.FR[0].first)
+    jump('Сдвиг лапы · '+labels[a.locks[1].slice(0,2)],mm(a.locks[0]),offset+a.locks[2])
+    jump('Заход в пол',mm(-a.ground_min_mm),offset+a.low_tick)
+    jump('Переход в разгон','кадр 7',launch.start)
+    jump('Первый цикл бега',num(run.start/240,2)+' с',run.start)
   }else{
     for(let j of shot.jumps||[])jump(...j)
   }
@@ -111,7 +119,7 @@ function markers(){
   let prev=-200
   const names={'Падение':'Падение','Толчок задней лапой':'Толчок','Перекат через спину':'Спина',
     'Подбор лап':'Лапы','Подъём груди':'Подъём','Стойка':'Стойка','Разгон':'Разгон','Бег':'Бег',
-    'Стойка перед рывком':'Стойка','Зеркальный толчок':'Толчок'}
+    'С правого бока':'С бока','Выход в присед':'Присед'}
   for(let [i,name] of d.events){
     if(!names[name])continue
     let pos=i/(d.frames-1)

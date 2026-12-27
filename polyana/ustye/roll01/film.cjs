@@ -22,7 +22,12 @@ async function run(){
     view.width=c.width=1920;view.height=c.height=1080
     const scale=Math.max(take.height/.81,modelData.form.dimensions[2]/2.25),N=take.frames-1,begin=take.regions[1].start
     const NAME=modelData.form.form
-    const shots=[
+    const dash=take.regions.some(x=>x.name==='spring')
+    const shots=dash?[
+     {az:-35,el:17,cy:.57,width:3.85,chase:.55,speed:1,lines:true,from:0,tag:'С бока в бег'},
+     {az:57,el:12,cy:.57,width:3.52,chase:.55,speed:.5,lines:true,from:begin-48,tag:'Подъём и разгон'},
+     {az:-84,el:9,cy:.60,width:3.67,chase:.48,speed:1,lines:true,from:0,tag:'Вид слева'}
+    ]:[
      {az:28,el:17,cy:.57,width:3.85,chase:.22,speed:1,lines:false,from:0,tag:'Вся связка'},
      {az:-58,el:14,cy:.54,width:3.22,chase:.68,speed:.5,lines:true,from:begin-48,tag:'Толчок и перекат'},
      {az:5,el:9,cy:.53,width:3.53,chase:.15,speed:1,lines:true,from:0,tag:'Вид спереди'}
@@ -30,11 +35,11 @@ async function run(){
     const first=scene.cm[0],last=scene.cm[N*3],mid=(first+last)/2
     const labels={Hound:'Гончая',Matron:'Матёрая',Flanker:'Обходчица'}
     const half=take.hz*.24
-    function lead(i){
+    function lead(i,dim=0){
       let sum=0,n=0
       for(let k=-48;k<=48;k+=4){
         let t=Math.max(0,Math.min(N,i+k)),w=1-Math.abs(k)/52
-        sum+=scene.cm[t*3]*w;n+=w
+        sum+=scene.cm[t*3+dim]*w;n+=w
       }
       return sum/n
     }
@@ -43,7 +48,7 @@ async function run(){
     }
     window.capture=([j,i])=>{
       let shot=shots[j]
-      scene.draw(i,{...shot,cx:mid*(1-shot.chase)+lead(i)*shot.chase,cy:shot.cy*take.height/.81,cz:(NAME==="Flanker"?.045:-.05)*scale,
+      scene.draw(i,{...shot,cx:mid*(1-shot.chase)+lead(i)*shot.chase,cy:shot.cy*take.height/.81,cz:dash?lead(i,2):(NAME==="Flanker"?.045:-.05)*scale,
                    width:shot.width*scale})
       ctx.drawImage(view,0,0)
       let shade=ctx.createLinearGradient(0,0,0,1080)

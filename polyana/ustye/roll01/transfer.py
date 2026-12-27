@@ -55,7 +55,7 @@ def blender(folder, b, output, clips):
             report["transform_error"] = float(abs(pose - target).max())
             require(report["transform_error"] < 0.00005, name + " Blender transform")
             require(report["minimum"] >= -5.0, name + " Blender floor")
-            if name == "recover":
+            if name in ("recover", "spring"):
                 require(report["maximum"] <= 5.0, "Blender support")
     result["seconds"] = wall
     write(output / "checked.json", result)
@@ -111,7 +111,7 @@ def godot(folder, b, output, clips, work=WORK):
         dev = norm(np.stack(paw, axis=1) - anchors[first : first + n, :4]) * 1000
         require(dev.max() < 0.3, f"Godot {name} subframe markers {dev.max()}")
         extra[name] = {"marker_mm": float(dev.max()), "samples": n}
-        if name == "recover":
+        if name in ("recover", "spring"):
             low = (mats[first : first + n, :, 1] @ dense.T).min(1) * 1000
             extra[name].update(ground_max_mm=float(low.max()), ground_min_mm=float(low.min()))
             require(abs(low).max() <= 5.0, "Godot support")
@@ -131,6 +131,9 @@ def godot(folder, b, output, clips, work=WORK):
     joins = checks["joins"]
     require(any(a == "fall" and c == "recover" for a, c, *_ in joins), "missing fall join")
     require(any(a == "recover" and c == "start" for a, c, *_ in joins), "missing start join")
+    if "spring" in clips:
+        for edge in [("fall", "spring"), ("spring", "launch"), ("launch", "run")]:
+            require(any((a, c) == edge for a, c, *_ in joins), "missing " + str(edge))
     result = {
         "version": version,
         "proof": extra,
