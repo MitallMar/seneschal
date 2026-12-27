@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Детали снаряжения · Доля искателя</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11191e;color:#f0ede4;font:16px/1.45 'Segoe UI',sans-serif;color-scheme:dark}
+main{width:min(1200px,93%);margin:0 auto 34px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin:26px 0 16px}
+h1{font:normal clamp(32px,4.2vw,52px) Georgia,serif;letter-spacing:-.9px;margin:9px 0 0}
+a,button{color:#e7bc7c;cursor:pointer;font:inherit;text-underline-offset:4px}
+a{font-size:15px}a:hover,button:hover{color:white}
+label{flex:1;min-width:215px}input{width:100%;padding:13px 15px;border:1px solid #476069;background:#1c272d;border-radius:4px;font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #e7bc7c}
+button{border:none;background:none;padding:0}
+#total,footer{color:#afbdc1;font-size:15px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:18px 0}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #334149;vertical-align:top}
+th{position:sticky;top:0;background:#26353c;color:#c7d7d9;font-size:13px;letter-spacing:1.6px;text-transform:uppercase}
+th:first-child{width:122px}th:last-child{width:42%}
+td:first-child button{font:16px Consolas,monospace}td:last-child{color:#b4ccc9;font-size:15px}td{overflow-wrap:anywhere}
+tr:hover{background:#1b282f}#copied{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#edc894;color:#222;padding:8px 14px;border-radius:4px}
+@media(max-width:680px){th,td{padding:10px 5px}th:first-child{width:75px}th:last-child{width:36%}td,td:last-child,td:first-child button{font-size:14px}th{font-size:11px}}
+</style></head>
+<body><main>
+<header><div><a href="../index.html">‹ Библиотека «Доли искателя»</a><h1>Детали снаряжения</h1></div><a href="parts.csv" download>Скачать CSV</a></header>
+<div class="row"><label><input id="q" type="search" aria-label="Поиск деталей" placeholder="ID, описание или теги" autocomplete="off"></label><span id="total"></span></div>
+<table><thead><tr><th>ID</th><th>Краткое описание</th><th>Теги</th></tr></thead><tbody id="results"></tbody></table>
+<footer><span>Нажмите ID, чтобы скопировать его</span><button id="next">Показать ещё</button></footer>
+</main><div id="copied" hidden></div>
+<script>
+const data=/* PARTS */
+const $=k=>document.getElementById(k)
+const norm=s=>s.toLowerCase().replaceAll('ё','е')
+let limit=60, notice
+function draw(){
+ const words=norm($('q').value.trim()).split(/\s+/)
+ const hits=data.filter(row=>words.every(w=>norm(row.join(' ')).includes(w)))
+ $('total').textContent=hits.length+' из '+data.length
+ $('next').hidden=hits.length<=limit
+ $('results').replaceChildren()
+ for(const [id,body,tags] of hits.slice(0,limit)){
+  const r=$('results').insertRow(),b=document.createElement('button')
+  b.textContent=id;b.title='Скопировать '+id
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(id);$('copied').textContent='Скопировано '+id;$('copied').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('copied').hidden=true,1300)}catch{const sel=getSelection();sel.removeAllRanges();sel.selectAllChildren(b)}}
+  r.insertCell().append(b);r.insertCell().textContent=body;r.insertCell().textContent=tags
+ }
+}
+$('q').value=decodeURIComponent(location.hash.slice(1))
+$('q').oninput=()=>{limit=60;draw()}
+$('next').onclick=()=>{limit+=100;draw()}
+draw()
+</script></body></html>

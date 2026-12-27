@@ -285,6 +285,18 @@ def run(a):
 
 
 def main():
+    if sys.argv[1:2] == ["stock"]:
+        # Always use the project's ledger, including when invoked from an installed skill.
+        from equipment.catalog import project
+
+        script = project() / "polyana/codex-skills/packages/equipment-workshop/scripts/workshop.py"
+        if script.resolve() != Path(__file__).resolve():
+            return subprocess.call([sys.executable, "-B", "-X", "utf8", script, *sys.argv[1:]])
+
+        from equipment.stock.cli import run as stock_command
+
+        del sys.argv[1]
+        return stock_command()
     if sys.argv[1:2] == ["shields"]:
         from equipment.catalog import project
 

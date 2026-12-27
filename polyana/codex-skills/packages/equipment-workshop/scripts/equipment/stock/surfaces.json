@@ -1,0 +1,30 @@
+{
+  "paints":{
+    "oak":["Дуб","wood","855237",0.86,0.01],
+    "ash":["Ясень","wood","ad7446",0.8,0.01],
+    "willow":["Ива","wood","ce955c",0.87,0],
+    "ivory":["Светлая кромка","trim","d6b07d",0.63,0.05],
+    "steel":["Сталь","metal","889cab",0.46,0.61],
+    "blue":["Воронёная сталь","metal","465d6e",0.53,0.6],
+    "iron":["Железо","metal","505355",0.57,0.53],
+    "polish":["Светлая сталь","metal","bfcbcd",0.42,0.58],
+    "brass":["Латунь","metal","daa653",0.46,0.62],
+    "bronze":["Бронза","metal","ab7640",0.53,0.57],
+    "hide":["Кожа","leather","784734",0.82,0],
+    "ox":["Бордовая кожа","leather","813731",0.78,0],
+    "cord":["Обмотка","leather","482d24",0.86,0],
+    "buff":["Сыромять","leather","ba8459",0.83,0],
+    "lacquer":["Марена","pigment","94382b",0.72,0],
+    "pine":["Сосна","pigment","345548",0.74,0],
+    "enamel":["Тёмная эмаль","pigment","232d40",0.56,0.14],
+    "inlay":["Зелёная вставка","pigment","4f827d",0.65,0.12],
+    "cloth":["Сукно","textile","595b61",0.95,0],
+    "linen":["Лён","textile","cda777",0.94,0],
+    "wool":["Стёганка","textile","993831",0.96,0],
+    "canvas":["Парусина","textile","817445",0.94,0],
+    "horn":["Рог","horn","bc8a55",0.61,0.03]
+  },
+  "from":{
+    "E37.Madder":"wool","Field.E37":"wool","Lining":"cloth","Worn edge":"ivory","Buff leather":"buff","Sinew":"linen","Hammered brass":"brass","Seams":"cord","Oak":"oak","OakA":"ash","OakB":"oak","OakC":"ash","Heartwood":"oak","Wood":"ash","Char":"ash","Bone":"ivory","Linen":"linen","Steel":"steel","Iron":"iron","Brass":"brass","Bronze":"bronze","Hide":"hide","Wrap":"cord","Oxblood":"ox","Grip":"cord","Rawhide":"buff","Leather":"hide","Thread":"linen","Edge":"ivory","Lacquer":"lacquer","Horn0":"horn","Horn1":"horn","Horn2":"horn","Cloth":"cloth","Inlay":"inlay","Hone":"polish","Wool":"cloth","Slate":"cloth","Umber":"cord","Quilt":"wool","Buff":"buff","Cordovan":"ox","Russet":"hide","Gold":"brass","Bright":"polish","Blue":"blue","Midnight":"enamel","Pine":"pine","Sea":"inlay","Ochre":"buff","Bark":"cord","Fold":"hide","Cut":"buff","Saddle":"hide","Soot":"cord","Cord":"linen","Stud":"brass","Forge":"iron","Madder":"ox","Suede":"buff","Canvas":"canvas"
+  }
+}

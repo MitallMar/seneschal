@@ -1,5 +1,7 @@
 # Мастерская снаряжения · 01
 
+**[Общий указатель деталей DT](STOCK.md)** · Оружие, щиты, доспехи и поклажа. Для поиска и повторного использования начинать здесь. [Таблица ID, описаний и тегов](parts.csv).
+
 **Продолжение от 27.12.2026.** [Карточки всех вещей, общие методы EQ14 и проверка E18 с поножами на уступе](RECORDS.md). Ниже сохранены исходная проверка и команды первой версии.
 
 27.12.2026 · [Вход в навык](../../codex-skills/packages/equipment-workshop/SKILL.md) · [Программы](../../codex-skills/packages/equipment-workshop/scripts/equipment/) · [Конструкция](../../codex-skills/packages/equipment-workshop/references/construction.md) · [Посадка](../../codex-skills/packages/equipment-workshop/references/fit.md) · [Доводка](../../codex-skills/packages/equipment-workshop/references/delivery.md)

@@ -186,6 +186,9 @@ def build(folder,art,cards,out,images=None):
         created=datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         kinds=KINDS,states=STATE,roles=ROLES,rights=RIGHTS)
     markup=(pages/"index.html").read_text(encoding="utf-8-sig")
+    if (out/"gear/index.html").is_file() and (out/"gear/manifest.json").is_file():
+        require("</nav>" in markup,"Нужна навигация библиотеки")
+        markup=markup.replace("</nav>",'<a href="gear/index.html">Детали</a></nav>',1)
     for marker,source in [("/* THEME */","style.css"),("/* BROWSER */","app.js")]:
         require(marker in markup,marker)
         markup=markup.replace(marker,(pages/source).read_text(encoding="utf-8-sig"))
