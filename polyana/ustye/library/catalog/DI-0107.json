@@ -782,6 +782,470 @@
         }
       ],
       "fingerprint": "3a0ef4b5c863309712a047181ea824be699d01ce97127b09013a9d7231f63cb0"
+    },
+    {
+      "rev": "fit02",
+      "origin": "Bracer02 · E18 · DI-0045@rig01 · DI-0107@pilot01 · щитки DI-0001@v09",
+      "state": "study",
+      "rights": "review",
+      "note": "Для мужчины-орка. Крой с выемкой, второй вариант с широкой боковиной. В glb и lod восемь ключей ремней. Для движения использовать weights и опоры Sleeve.R/L из DI-0045@rig01/bind. На открытой руке. Одежда, оружие и новые клипы не проверены.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "rigid",
+          "role": "model",
+          "label": "Выемка · Подробно",
+          "path": "Bracer02/seat/coat/steel.glb",
+          "bytes": 7700536,
+          "sha256": "2ed7ce819b6713b6e39f03db338788197f483616a1e5c93c7ab1b4f99b7e774e",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12246,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "rigid_lod",
+          "role": "model",
+          "label": "Выемка · Походная сетка",
+          "path": "Bracer02/seat/coat/steel_lod.glb",
+          "bytes": 913124,
+          "sha256": "d2f368c84e247c4b08df7ac3e969067cd9d27e8a4025ec2fb21cdefbd20ec70f",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2992,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "match",
+          "role": "model",
+          "label": "Выемка · Палитра пилота",
+          "path": "Bracer02/seat/coat/special.glb",
+          "bytes": 7413104,
+          "sha256": "468773444fbc2d8a3f3228864e34c28fdf76b583579ce94b2e5454ca9101b9b0",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12246,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "match_lod",
+          "role": "model",
+          "label": "Выемка · Палитра пилота в походе",
+          "path": "Bracer02/seat/coat/special_lod.glb",
+          "bytes": 924812,
+          "sha256": "6237aca33293763836b0795cedecd01fe80d80a1cb308acfd2739f8431502180",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2992,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Выемка · Послойная сцена Blender",
+          "path": "Bracer02/seat/coat/edit.blend",
+          "bytes": 16008097,
+          "sha256": "624d19995ade190168fc4b52609214e96d3079551a8ea1f4ae32f60cd339d97b"
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Выемка · Исходник Sculta",
+          "path": "Bracer02/seat/raw.sculta",
+          "bytes": 125133,
+          "sha256": "8052755cb7d3f792c6644f419ccefd03803364d4e360c40b46484267b6aaf64c"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Выемка · Походная сборка Sculta",
+          "path": "Bracer02/seat/raw_lod.sculta",
+          "bytes": 28795,
+          "sha256": "8d5b704d328ae3158ba88510e2eb34b969ed56eab0e03e62c6fdc20ae845d8b4"
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Выемка · Параметры, щитки, крепления",
+          "path": "Bracer02/seat/recipe.json",
+          "bytes": 148691,
+          "sha256": "b03ae7f289c9c95c23501f55a09600bc93652716dafb578e4b99045094f51c2e"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Выемка · иконка",
+          "path": "Bracer02/inventory/seat/icon.png",
+          "bytes": 1151415,
+          "sha256": "b5b68cb0d240a5e2a7f5579e5073f1a519d195c6be5bb82a2d53b7c1efc96a09"
+        },
+        {
+          "slot": "wide_glb",
+          "role": "model",
+          "label": "Широкая боковина · Подробно",
+          "path": "Bracer02/crest/coat/steel.glb",
+          "bytes": 7564336,
+          "sha256": "90305d434229ddb990267ca96c0c05159735da451f5c87a0e0d16e77a8e34acb",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12238,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "wide_lod",
+          "role": "model",
+          "label": "Широкая боковина · Походная сетка",
+          "path": "Bracer02/crest/coat/steel_lod.glb",
+          "bytes": 895328,
+          "sha256": "75a6f36b21dfc3bc760e44512bd4f74c1ce9f9d61df96a98c3e7d72cba56a157",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2969,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "wide_match",
+          "role": "model",
+          "label": "Широкая боковина · Палитра пилота",
+          "path": "Bracer02/crest/coat/special.glb",
+          "bytes": 7317364,
+          "sha256": "898003fa69a0e43f7d283807da7a0ce795de4891004e7c1be8019a9ff4923597",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12238,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "wide_match_lod",
+          "role": "model",
+          "label": "Широкая боковина · Палитра пилота в походе",
+          "path": "Bracer02/crest/coat/special_lod.glb",
+          "bytes": 905532,
+          "sha256": "7ae4ea6011c528ee22b28da60b4997eba84269c62e72019a5908f0a91243621d",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2969,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "wide_master",
+          "role": "master",
+          "label": "Широкая боковина · Послойная сцена Blender",
+          "path": "Bracer02/crest/coat/edit.blend",
+          "bytes": 15732937,
+          "sha256": "994b0753c2006c491042c21d97fde39540734abdad8605f434869cd586020472"
+        },
+        {
+          "slot": "wide_sculta",
+          "role": "source",
+          "label": "Широкая боковина · Исходник Sculta",
+          "path": "Bracer02/crest/raw.sculta",
+          "bytes": 125034,
+          "sha256": "8a14909f7e7a332d2da8281e0bc31421cd36d86ce4152768a0f9182509b68fd8"
+        },
+        {
+          "slot": "wide_sculta_lod",
+          "role": "source",
+          "label": "Широкая боковина · Походная сборка Sculta",
+          "path": "Bracer02/crest/raw_lod.sculta",
+          "bytes": 28723,
+          "sha256": "7fdec57a03c2afed6992a5610a3d1c734a74641207e494368c3bc27bdbcf1d5a"
+        },
+        {
+          "slot": "wide_recipe",
+          "role": "source",
+          "label": "Широкая боковина · Параметры, щитки, крепления",
+          "path": "Bracer02/crest/recipe.json",
+          "bytes": 148647,
+          "sha256": "76193a58f0badf146ca46f102d85c2a47f8851417d913960ff0508bd3c0bfa78"
+        },
+        {
+          "slot": "wide_icon",
+          "role": "reference",
+          "label": "Широкая боковина · иконка",
+          "path": "Bracer02/inventory/crest/icon.png",
+          "bytes": 1166906,
+          "sha256": "3159f39f0f44a67708bcf3d3d7522d5336312184b08f172caf4ac34b48888680"
+        },
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подтяжка ремней · 8 ключей",
+          "path": "Bracer02/seat/drive/steel.glb",
+          "bytes": 11234152,
+          "sha256": "cf1216782a63fafe42b9135533d4a17821b7692984f73ad46d17e352fb755791",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12246,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Подтяжка ремней в походе",
+          "path": "Bracer02/seat/drive/steel_lod.glb",
+          "bytes": 1781544,
+          "sha256": "0e6e9a69969d9f88c106e1b4f84349646bb7194462c7820ffb34130c700ee667",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2992,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "control",
+          "role": "model",
+          "label": "Палитра пилота с ключами",
+          "path": "Bracer02/seat/drive/special.glb",
+          "bytes": 10946720,
+          "sha256": "9635559900ef13d7b4a9b51419ccfd53fa3f84695bbf0d697c7526f59bf1853f",
+          "model": {
+            "triangles": 13092,
+            "vertices": 12246,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "control_lod",
+          "role": "model",
+          "label": "Палитра пилота с ключами в походе",
+          "path": "Bracer02/seat/drive/special_lod.glb",
+          "bytes": 1793232,
+          "sha256": "b11da4da0129e7eaa6e3182c693ce0587b0bb63ff26e8ade141205a4c8e538d5",
+          "model": {
+            "triangles": 2844,
+            "vertices": 2992,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "weights",
+          "role": "source",
+          "label": "Две руки, шесть клипов · 60 Гц",
+          "path": "Bracer02/seat/straps.json",
+          "bytes": 81497,
+          "sha256": "71ac2a9dff845d1d81c1de3e16798c9fbd100bc3437b58d3d6b82747e8aa6d3b"
+        },
+        {
+          "slot": "plain",
+          "role": "source",
+          "label": "Контроль ремней без решётки",
+          "path": "Bracer02/seat/plain.json",
+          "bytes": 81475,
+          "sha256": "dfd31b1b5d2b24cf8e9317de07b3f1d4c646334456a93d300180d40f90805f62"
+        },
+        {
+          "slot": "pattern",
+          "role": "source",
+          "label": "Поверхность и линии кроя",
+          "path": "Bracer02/source/pattern.json",
+          "bytes": 85173,
+          "sha256": "19770a917675b8b6df9702dc62b86eee4d741bb3355ae884b360d2e51aafd471"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Программы и данные для повторной сборки",
+          "path": "Bracer02/source/bracer02.zip",
+          "bytes": 406936,
+          "sha256": "3c53038097c03fe6c4888c6b311ea2fa3a8cf43e569f1cd9ecfb79861729f3f0"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Как сравнить и что осталось открытым",
+          "path": "Bracer02/REVIEW.md",
+          "bytes": 13254,
+          "sha256": "bb93c90c7b00c25389715e4b0b1a75d70d8f0ab6d0fb6be676d3cdc347a0ca9b"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Проверки, размеры и хеши",
+          "path": "Bracer02/source/evidence.json",
+          "bytes": 40461,
+          "sha256": "5b08816d8107e0155356d4e3bbd1acfd91042c0139089feea0ecbc1b8f2a6cf4"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "На руке орка · до и после",
+          "path": "Bracer02/pair.png",
+          "bytes": 523597,
+          "sha256": "78523e8c9ef11e4003006635483b02153b1126e3674db123aea3e5bad5a1148f"
+        },
+        {
+          "slot": "stage",
+          "role": "image",
+          "label": "Просмотр в Godot",
+          "path": "Bracer02/live.png",
+          "bytes": 800331,
+          "sha256": "7116a42c7c4efd3e032b68ebe6a3629eb34f4d7ec8452f10520a23466e65afe8"
+        },
+        {
+          "slot": "camera",
+          "role": "source",
+          "label": "Положения и матрицы камер",
+          "path": "Bracer02/frames/cameras.json",
+          "bytes": 135712,
+          "sha256": "5433848d216a6605d2fe815a82c3c358a676a23fc08fce401c52f02d91bb1928"
+        },
+        {
+          "slot": "film",
+          "role": "movie",
+          "label": "На сгибе и у уступа",
+          "path": "Bracer02/comparison.mp4",
+          "bytes": 19596352,
+          "sha256": "748d6a191d9162fef9fb484730903482a27bac4638c677452557a3305cfda35e"
+        },
+        {
+          "slot": "arm",
+          "role": "image",
+          "label": "На орке",
+          "path": "Bracer02/frames/seat_arm.png",
+          "bytes": 818430,
+          "sha256": "fb325a5586f776864951a0be7b6fd56cf2bdef93e5404a826a1176be39932416"
+        },
+        {
+          "slot": "wrist",
+          "role": "image",
+          "label": "У запястья",
+          "path": "Bracer02/frames/seat_wrist.png",
+          "bytes": 826188,
+          "sha256": "317c6e942b8a680b3521ca30101c6c9604ba1997b3e80faa0828a384d783ed97"
+        },
+        {
+          "slot": "elbow",
+          "role": "image",
+          "label": "Край у локтя",
+          "path": "Bracer02/frames/seat_elbow.png",
+          "bytes": 869209,
+          "sha256": "cd5b30ffef3ac6cd1d7982a03b4ace0c1f1a1a7ef0a154f6d29d016d5dd1aeee"
+        },
+        {
+          "slot": "back",
+          "role": "image",
+          "label": "Застёжки",
+          "path": "Bracer02/frames/seat_back.png",
+          "bytes": 267435,
+          "sha256": "24fc5954a8c9bc1e9ae51d5f2c888eb26f51245b254d62bef652772d418ef505"
+        },
+        {
+          "slot": "arm_clay",
+          "role": "image",
+          "label": "Форма без окраски",
+          "path": "Bracer02/frames/seat_arm_clay.png",
+          "bytes": 672714,
+          "sha256": "64e43b8102f8eb5d5010e552c444078d7dad9c0265bd496f268e18d81f0c87b7"
+        },
+        {
+          "slot": "front",
+          "role": "image",
+          "label": "Отдельно",
+          "path": "Bracer02/frames/seat_front.png",
+          "bytes": 406852,
+          "sha256": "1626216b9f73ea99c766944a95a8bfc14540bd78de1afd696a052bf2364175ce"
+        },
+        {
+          "slot": "field16",
+          "role": "image",
+          "label": "Поле 16 м",
+          "path": "Bracer02/frames/seat_field16.png",
+          "bytes": 69393,
+          "sha256": "c694ac79af5b5546003f212b6d6ff65c071423e114ffd9c71cb17171ee363f1c"
+        },
+        {
+          "slot": "field32",
+          "role": "image",
+          "label": "Поле 32 м",
+          "path": "Bracer02/frames/seat_field32.png",
+          "bytes": 76813,
+          "sha256": "68ccce5964550acfa4aba854f0fecf783bb96adef7e821d86f65886b269e701a"
+        }
+      ],
+      "fingerprint": "d9425ff123ee00aee7e6e45740a26783df595d7ad09f43cb64cad9798e779839"
     }
   ]
 }

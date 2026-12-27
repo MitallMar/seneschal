@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гончая · Примерочная Устья</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--page:#101b1e;--ink:#f4ead7;--gold:#e5b97f;--faint:#a9bfba;--line:#35494b;--green:#213136;--panel:#17272a}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.48 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1480px,94%);margin:auto;padding:21px 0 56px}
+button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+button:hover,select:hover{color:white;background:#2c4144}button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.flex,header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:16px}
+.brand{font-size:12px;letter-spacing:2.5px;font-weight:650;color:var(--gold);text-transform:uppercase}
+.brand i{color:#66807b;font-style:normal}.brand svg{width:34px;height:34px}
+.cta{border:1px solid #536566;border-radius:4px;padding:8px 14px;font-weight:550;font-size:14px;display:inline-flex;align-items:center;gap:9px}
+.cta.movie{background:var(--gold);color:#262018;border-color:var(--gold)}
+.cta.movie:hover{background:#ffcf94}
+h1,h2,h3{font-family:Georgia,serif;font-weight:normal;margin:0}
+h1{font-size:clamp(34px,3.8vw,60px);letter-spacing:-.03em;line-height:1.13}
+.sub{color:var(--faint);font-size:16px;margin:6px 0 0}
+.picker{display:flex;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line);margin:7px 0 14px}
+.picker button{padding:10px 16px;font-weight:550;color:var(--faint);border-bottom:2px solid transparent}
+.picker button[aria-pressed=true]{border-bottom-color:var(--gold);color:var(--gold)}
+.picker button:first-child{padding-left:0}
+.compact{gap:4px}
+.compact button,.field{border:1px solid var(--line);border-radius:4px;padding:6px 12px;color:#c1d2cd;font-size:14px}
+button[aria-pressed=true]{background:#365053;border-color:#587675;color:white}
+.picker button[aria-pressed=true]{background:transparent}
+select option{background:#19292d;color:var(--ink)}
+.field{padding:7px 9px}
+.toolbar{gap:8px;margin-bottom:12px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+article{min-width:0;background:#19292d;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.name{display:flex;align-items:center;gap:10px;padding:10px 15px}
+.name select{font-size:clamp(15px,1.3vw,20px);color:var(--ink);font-weight:550;min-width:0;max-width:85%}
+.letter{font:bold 14px Georgia;color:var(--gold);border:1px solid #916f48;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.name span:last-child{margin-left:auto;font-size:13px;color:var(--faint)}
+.plate{display:block;width:100%;height:auto;aspect-ratio:21/16;object-fit:contain;cursor:zoom-in;background:var(--green)}
+.size{display:grid;grid-template-columns:repeat(3,1fr);padding:11px 16px 14px;gap:12px}
+.size div+div{border-left:1px solid var(--line);padding-left:18px}
+.size b{font:normal clamp(17px,1.65vw,24px) Georgia;display:block;font-variant-numeric:lining-nums;color:#ffdea8}
+small,.size span{display:block;color:var(--faint);font-size:13px}
+#caption{display:flex;gap:12px;align-items:baseline;color:#c4d2cc;margin:13px 0 0;font-size:15px}
+#caption b{font-weight:550;color:var(--gold);flex-shrink:0}
+#slide{position:relative;max-width:1020px;margin:0 auto;background:var(--green);border-radius:8px;overflow:hidden}
+#slide img{width:100%;display:block}
+#slide img+img,#slide input,#border{position:absolute;inset:0}
+#slide img+img{clip-path:inset(0 0 0 var(--cut,50%))}
+#slide input{width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#border{left:var(--cut,50%);width:2px;background:#ffe1a3;pointer-events:none}
+#border:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);font-size:23px;background:#e6bc80;color:#142222;width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+[hidden]{display:none!important}.overlay .pair article>a,.overlay .size{display:none}.overlay .pair{margin:0 auto 9px;max-width:1020px}
+.note{padding:30px 0 20px;border-top:1px solid var(--line);margin-top:32px}
+h2{font-size:clamp(28px,2.4vw,36px);line-height:1.2}
+p{margin:10px 0 16px;max-width:79ch;color:#bdcdca}
+.story{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0}
+figure{margin:0;background:var(--panel);border-radius:6px;overflow:hidden}
+figure img{display:block;width:100%;aspect-ratio:1.16;object-fit:contain;background:radial-gradient(ellipse at 50% 45%,#344543,#18282b);padding:10px}
+figcaption{padding:13px 18px;font-size:15px}
+figcaption b{color:#e8c68d;display:block;font-size:17px}
+details{border-top:1px solid var(--line);padding:15px 0}
+summary{cursor:pointer;color:var(--ink);font-size:18px}
+li{margin:7px 0;color:#bfd0cb;max-width:90ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid #324446}
+th{color:var(--gold);font-weight:550}
+footer{padding-top:20px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);color:#8faaa5;font-size:14px}
+dialog{background:#142326;color:var(--ink);border:1px solid #5b7875;border-radius:7px;padding:18px;width:min(1240px,95vw);max-height:96vh;overflow:auto}
+dialog::backdrop{background:#070e11da}dialog img,video{display:block;max-height:78vh;max-width:100%;margin:auto}
+dialog button{color:var(--gold)}dialog .bar{margin-bottom:13px}
+#guide{max-width:780px}kbd{font:550 14px 'Segoe UI';color:#f2c583}
+@media(min-width:1200px) and (max-height:930px){main{width:min(94%,156vh);padding-top:12px}header{margin-bottom:10px}h1{font-size:38px}.picker{margin-top:5px}.picker button{padding-top:7px;padding-bottom:7px}.sub{font-size:15px}.name{padding:6px 12px}.size{padding-top:8px;padding-bottom:9px}}
+@media(max-width:980px){.name span:last-child{display:none}.size{padding:9px;gap:5px}.size div+div{padding-left:8px}.picker button{padding:9px 7px}.size span{font-size:12px}.name{padding:9px;gap:6px}#caption{display:block}#caption b{display:block}}
+@media(max-width:725px){main{width:93%}.pair,.story{grid-template-columns:1fr}.brand{font-size:10px;letter-spacing:1.5px}.cta{font-size:13px}.picker{font-size:14px}.compact button,.field{font-size:13px;padding:7px 8px}header .flex{gap:8px}dialog{padding:10px}.tablewrap{overflow:auto}table{font-size:13px}th,td{padding:6px 8px}.size span{font-size:13px}}
+</style></head>
+<body><main>
+<header>
+<div class="brand flex"><svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M18 2 32 10 29 24 18 34 7 24 4 10Z M18 7 22 17 18 29 14 17Z M8 12 11 20M28 12 25 20"/></svg>Устье <i>/</i> Примерочная 02 <i>/</i> E18</div>
+<div class="flex"><button id="help" class="cta">Как открыть в Godot</button><button id="film" class="cta movie"><span aria-hidden="true">▶</span> В движении · 20 с</button></div>
+</header>
+<h1>«Гончая» на руке орка</h1>
+<p class="sub">Сравните крой на одной позе. Камера, масштаб и свет в каждой паре совпадают.</p>
+<nav id="presets" class="picker" aria-label="Что сравнить"></nav>
+<section id="bench">
+<div class="toolbar bar">
+<div class="flex compact"><div id="shots" class="flex compact"></div><select class="field" id="more" aria-label="Другой ракурс"></select></div>
+<div class="flex compact"><select id="style" class="field" aria-label="Отделка"></select><button id="wipe" aria-pressed="false">Наложить</button><button id="swap" title="Поменять местами" aria-label="Поменять местами">⇄</button></div>
+</div>
+<div class="pair" id="pair"></div>
+<div hidden id="slide"><img alt="Левая половина"><img alt="Правая половина"><div id="border"></div><input id="divider" aria-label="Положение разделителя" min="0" max="100" step="0.5" type="range" value="50"></div>
+<div id="caption"><b id="spot"></b><span id="hint"></span></div>
+</section>
+<section class="note">
+<h2>Длина вернулась со стороны локтя</h2>
+<p>У орка обхват у кисти вдвое больше, чем у женщины-человека. Когда мы растянули весь наруч по обхвату, щитки стали почти круглыми. Теперь кожа огибает руку, а для каждого щитка задана своя пропорция. Ширина пряжек осталась прежней, 24 мм.</p>
+<div class="story">
+<figure><a href="studio/0_0.png"><img alt="Изогнутый край и три щитка" src="studio/0_0.png"></a><figcaption><b>Три щитка над лопаткой</b>Гребни и рисунок на наруче взяты с модели Гончей. Посмотрите <a href="../Rig01/frames/scutes.png">исходный панцирь</a>.</figcaption></figure>
+<figure><a href="studio/-43_18.png"><img alt="Боковина с выемкой" src="studio/-43_18.png"></a><figcaption><b>Вырез у сгиба</b>Край опускается к ремню. Длинная наружная часть прикрывает руку ближе к локтю.</figcaption></figure>
+<figure><a href="studio/134_12.png"><img alt="Изнанка и латунные пряжки" src="studio/134_12.png"></a><figcaption><b>Две застёжки</b>На повороте ремень подтягивается. Рамка и язычок двигаются вместе и сохраняют размер.</figcaption></figure>
+</div>
+<small>Размеры в верхнем сравнении даны в миллиметрах, по проекции кожаной основы и центрального щитка. Пропорция — длина щитка, делённая на ширину. Студийные виды ниже сняты отдельно.</small>
+</section>
+<section class="note">
+<h2>Что можно поручить полю деформации</h2>
+<p>Плавное поле RBF хорошо переносит форму руки. Если применить его ко всей вещи, ширина центрального щитка вырастает с 34 до 70 мм, а заклёпки становятся овальными. При сборке по деталям ширина щитка на орке составляет 50 мм при длине 176 мм.</p>
+<div class="story">
+<figure><a href="studio/method_female.png"><img alt="Женская посадка" src="studio/method_female.png"></a><figcaption><b>Исходная форма</b>Женский образец в нейтральном материале.</figcaption></figure>
+<figure><a href="studio/method_naive.png"><img alt="Все вершины перенесены по RBF" src="studio/method_naive.png"></a><figcaption><b>Прямой перенос на орка</b>Ширина растёт вместе с обхватом руки. Растянулся даже крепёж.</figcaption></figure>
+<figure><a href="studio/method_fitted.png"><img alt="Новый крой с повторной сборкой" src="studio/method_fitted.png"></a><figcaption><b>Сборка по меркам</b>Форма основы следует за рукой, щитки сохраняют вытянутый силуэт.</figcaption></figure>
+</div>
+<h2>Что происходит в движении</h2>
+<p>Правая рука на подъёме, кадр 10. Убрали руку и совместили оси наруча. Посмотрите на верхний край кожи рядом с коротким щитком.</p>
+<div class="story">
+<figure><a href="studio/method_fixed.png"><img alt="Неподвижная сборка" src="studio/method_fixed.png"></a><figcaption><b>Жёсткая посадка</b>Сохраняет форму, оставляет зазор под ремнями.</figcaption></figure>
+<figure><a href="studio/method_lattice.png"><img alt="Залом боковины при полной деформации" src="studio/method_lattice.png"></a><figcaption><b>Вся вещь на решётке</b>При шаге 11 мм кожа у локтя и щиток сминаются.</figcaption></figure>
+<figure><a href="studio/method_limited.png"><img alt="Подтянутые ремни и защищённая форма" src="studio/method_limited.png"></a><figcaption><b>Подтяжка ремней</b>На подробной сетке типичный зазор под ремнями уменьшился с 3,9 до 2,7 мм.</figcaption></figure>
+</div>
+</section>
+<details><summary>Как примеряли наруч</summary>
+<p>На женской руке и руке орка совместили 234 точки по сечениям и 7 опор оси. Для нового кроя учли положения поверхности на двух руках в шести движениях. По полю расстояний определили, где рука приближается к краю.</p>
+<div class="tablewrap"><table><thead><tr><th>Край у запястья</th><th>Пересечения</th><th>Результат на орке</th></tr></thead><tbody>
+<tr><td>Прямой, 33 мм от запястья</td><td>11 кадров на каждой сетке</td><td>Левая кисть задевает край при подъёме</td></tr>
+<tr><td>Прямой, около 60 мм</td><td>Не найдены</td><td>Край укорочен по всей ширине</td></tr>
+<tr><td>Фигурный, около 33–55 мм</td><td>Не найдены</td><td>По бокам осталось больше кожи</td></tr>
+</tbody></table></div>
+<p>Изменения формы кисти и предплечья учитываются заранее. Решётка по принципу Humanoit даёт подсказку для подтяжки ремней. Перенос движения кожи на всю вещь искажал металл и щитки. В новом крое положение ремней меняют восемь поправок. Их можно отключить в Godot.</p>
+<p><b>Нужна ли решётка для ремней?</b> На той же сетке проверили вариант, в котором ремни подтягиваются только по зазору до руки. Получили 2,72 мм против 2,73 мм с решёткой. Это медианы по положениям руки, в каждом положении взята медиана расстояний от центров внутренних треугольников ремней до тела. В этой пробе оба способа обошлись без пересечений.</p>
+</details>
+<details><summary>Границы проверки</summary>
+<p>Во всех видах орка используется одна фигура DI-0045@rig01. Образец для сопоставления — DI-0044@rig01. Обе руки на открытой коже, два уровня детализации и шесть клипов. Проверены ключи и середины интервалов. Примерка поверх куртки, оружие, щит, другие тела и новые движения требуют своих испытаний.</p>
+<p>Подтяжка ремней рассчитана на имеющиеся шесть движений. При сильном сгибе остаётся воздух под краем наруча, у исходной фигуры заметны швы и сжатие мышц. Контакт треугольников не показывает давление на руку. Камеры 16 и 32 м используют облегчённый наруч. Человеческую узнаваемость не проверяли.</p>
+</details>
+<footer><span>Доля искателя · Мастерская снаряжения · 27.12.2026</span><div class="flex"><a href="../Rig01/index.html">Первая примерка</a><a href="comparison.mp4" download>Скачать видео</a><a href="../../Library/index.html#DI-0107@fit02">Карточка DI-0107</a><a href="REVIEW.md">Отчёт</a></div></footer>
+</main>
+<dialog id="media"><div class="bar"><span id="legend"></span><button aria-label="Закрыть" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div id="content"></div></dialog>
+<dialog id="guide"><div class="bar"><h2>Синхронный просмотр</h2><button onclick="this.closest('dialog').close()">Закрыть ×</button></div>
+<p>Откройте ярлык <b>«Гончая — сравнить в Godot»</b> рядом с этой страницей. В окне две фигуры следуют одному движению. Нажмите пробел для запуска.</p>
+<ul><li><kbd>1 2 3 4</kbd> меняют левую сторону. <kbd>Q W E R</kbd> меняют правую. Порядок — исходный крой, новый крой, широкая боковина, женщина. Можно щёлкать по названиям.</li><li><kbd>← →</kbd> выбирают движение, <kbd>Tab</kbd> ракурс, <kbd>↑ ↓</kbd> двигают на один кадр. Мышь вращает и приближает, <kbd>0</kbd> возвращает вид.</li><li><kbd>5</kbd> ставит рядом два режима ремней. <kbd>T</kbd> переключает подтяжку, <kbd>G</kbd> включает или выключает вклад решётки в расчёт ремней нового кроя. <kbd>M</kbd> материал, <kbd>L</kbd> сетку, <kbd>B</kbd> снимает и надевает наруч.</li><li><kbd>X</kbd> меняет стороны, <kbd>H</kbd> скрывает подсказки, <kbd>Esc</kbd> закрывает окно.</li></ul></dialog>
+<script src="compare.js"></script>
+</body></html>
