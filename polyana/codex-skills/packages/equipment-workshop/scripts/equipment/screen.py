@@ -8,7 +8,8 @@ import time
 import numpy as np
 from mathutils.bvhtree import BVHTree as Tree
 
-from .common import save
+from .common import require, save
+from .glb import Glb
 from .rig import TAGS, Body, joined, params
 
 
@@ -29,24 +30,79 @@ def intersections(fixed_tree, fixed_bounds, other_vertices, other_faces, relativ
     return fixed_tree.overlap(tree(vertices, other_faces))
 
 
-def inspect(src, items, dest, rate=1, step=1, finished=False, clips=()):
+class Rigid:
+    """Prepared rigid surface for repeated checks against independently posed neighbours."""
+
+    def __init__(self, path):
+        g = Glb(path)
+        require(
+            not g.clips
+            and not g.j.get("skins")
+            and not any(
+                p.get("targets") for m in g.j["meshes"] for p in m["primitives"]
+            ),
+            "rigid pair requires baked, static meshes",
+        )
+        self.sha = g.sha
+        self.vertices, self.faces, self.names = joined(path)
+        self.bounds = (self.vertices.min(0) - 0.1, self.vertices.max(0) + 0.1)
+        self.bvh = tree(self.vertices, self.faces)
+
+    def contact(self, other, first_world, second_world):
+        for frame in (first_world, second_world):
+            require(
+                frame.shape == (4, 4)
+                and np.isfinite(frame).all()
+                and np.allclose(frame[3], [0, 0, 0, 1])
+                and np.allclose(frame[:3, :3].T @ frame[:3, :3], np.eye(3), atol=0.001),
+                "need rigid placements in mm",
+            )
+        relative = np.linalg.inv(first_world) @ second_world
+        hits = intersections(
+            self.bvh, self.bounds, other.vertices, other.faces, relative
+        )
+        if not hits:
+            return None
+        a, b = hits[0]
+        return {
+            "parts": [str(self.names[a]), str(other.names[b])],
+            "triangles": [int(a), int(b)],
+            "pairs": len(hits),
+        }
+
+
+def inspect(
+    src, items, dest, rate=1, step=1, finished=False, clips=(), *, exports=None
+):
     t = time.perf_counter()
     b = Body(src)
     results = {}
     gear = []
+
+    def include(name, path):
+        if name in results:
+            raise ValueError("duplicate contact assignment: " + name)
+        v, f, tags = joined(path)
+        gear.append((name, v, f, tags, tree(v, f)))
+        results[name] = {
+            "cases": 0,
+            "byclip": {},
+            "fail": [],
+            "control": [],
+            "pair": {"cases": 0, "fail": [], "control": 0},
+        }
+
+    for name, path in (exports or {}).items():
+        include(name, path)
     for d in items:
         for lod in ("", "_lod"):
             name = d.name + lod
-            path = d / "coat" / ("steel" + lod + ".glb") if finished else d / ("raw" + lod + ".glb")
-            v, f, tags = joined(path)
-            gear.append((name, v, f, tags, tree(v, f)))
-            results[name] = {
-                "cases": 0,
-                "byclip": {},
-                "fail": [],
-                "control": [],
-                "pair": {"cases": 0, "fail": [], "control": 0},
-            }
+            path = (
+                d / "coat" / ("steel" + lod + ".glb")
+                if finished
+                else d / ("raw" + lod + ".glb")
+            )
+            include(name, path)
     mn = np.min([g[1].min(0) for g in gear], 0) - 0.1
     mx = np.max([g[1].max(0) for g in gear], 0) + 0.1
     for clip, frame, m in b.poses(rate, only=clips, skip=step):
@@ -58,7 +114,9 @@ def inspect(src, items, dest, rate=1, step=1, finished=False, clips=()):
                 # Deliberately move a second copy into the first.
                 overlap = np.eye(4)
                 overlap[:3, 3] = [0.5, 1, 0.5]
-                pair["control"] = len(intersections(group, (mn, mx), vertices, faces, overlap))
+                pair["control"] = len(
+                    intersections(group, (mn, mx), vertices, faces, overlap)
+                )
             crossings = intersections(group, (mn, mx), vertices, faces, relative)
             if crossings:
                 a, b_idx = crossings[0]
@@ -86,7 +144,11 @@ def inspect(src, items, dest, rate=1, step=1, finished=False, clips=()):
             fi = fi.reshape(-1, 3)
             assert len(fi) > 30
             body = tree(p[ix], fi)
-            negative = tree(p[ix] + [0, -13.0, 0], fi) if clip == "Bend" and frame == 0 else None
+            negative = (
+                tree(p[ix] + [0, -13.0, 0], fi)
+                if clip == "Bend" and frame == 0
+                else None
+            )
             for key, points, faces, names, group in gear:
                 hits = body.overlap(group)
                 entry = results[key]
@@ -109,7 +171,11 @@ def inspect(src, items, dest, rate=1, step=1, finished=False, clips=()):
                             "parts": dict(contacts),
                             "arc": np.round([a.min(), a.max()], 1).tolist(),
                             "axial": np.round([z.min(), z.max()], 1).tolist(),
-                            "body": b.v[selected[fs[0, 0]]].mean(0).round().astype(int).tolist(),
+                            "body": b.v[selected[fs[0, 0]]]
+                            .mean(0)
+                            .round()
+                            .astype(int)
+                            .tolist(),
                         }
                     )
     for k, item in results.items():
@@ -133,5 +199,11 @@ def inspect(src, items, dest, rate=1, step=1, finished=False, clips=()):
     print("BR_SECONDS", seconds, flush=True)
     save(
         dest,
-        {"source": b.g.sha, "rate": rate, "skip": step, "seconds": seconds, "results": results},
+        {
+            "source": b.g.sha,
+            "rate": rate,
+            "skip": step,
+            "seconds": seconds,
+            "results": results,
+        },
     )

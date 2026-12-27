@@ -1,5 +1,7 @@
 # Мастерская снаряжения · 01
 
+**Продолжение от 27.12.2026.** [Карточки всех вещей, общие методы EQ14 и проверка E18 с поножами на уступе](RECORDS.md). Ниже сохранены исходная проверка и команды первой версии.
+
 27.12.2026 · [Вход в навык](../../codex-skills/packages/equipment-workshop/SKILL.md) · [Программы](../../codex-skills/packages/equipment-workshop/scripts/equipment/) · [Конструкция](../../codex-skills/packages/equipment-workshop/references/construction.md) · [Посадка](../../codex-skills/packages/equipment-workshop/references/fit.md) · [Доводка](../../codex-skills/packages/equipment-workshop/references/delivery.md)
 
 Для вызова в Codex используй `$equipment-workshop`. Пакет находится в `polyana/codex-skills/packages/equipment-workshop`. На ПК автора есть проверенная копия в пользовательской папке навыков. Если каталог уже открытого треда устарел, открой вход по ссылке. В новом процессе Codex `skills/list` подтвердил включённый пакет с русским именем. Установленная и проектная копии совпали по 49 файлам. Проверены 14 внутренних ссылок, quick_validate, Ruff и команды. Отдельный исполнитель выбрал навык из локального каталога по задаче об узком «Своде», получил v01 при основной v02, подтвердил обе сетки и отказ на несовместимой паре размеров. Автоподстановка клиентом в любом новом чате и экономия токенов по этой пробе неизвестны.

@@ -1,0 +1,1324 @@
+{
+  "schema": "equipment.items/1",
+  "sources": {
+    "DI-0043@rig01": {
+      "glb": "7d784ffe369d3727723cb665dac581792d2699fc0bbd5acb5dd83ac39a42708b",
+      "bind": "afd2107a915bc18479b2ed1efcb60d704cbf576eab7b7ebf3381918221445ae6"
+    },
+    "DI-0044@rig01": {
+      "glb": "0d1498b040380598810730c773d6b215174bd11a2bf2eb228820f0cf163013e5",
+      "bind": "51e21d999ab7076e1bd0feb8c1f9a459c7ae82fac8939452a294103de1b9b80b"
+    },
+    "DI-0045@rig01": {
+      "glb": "add734e728800b3cda4ffcab7f5b7afa9b3d6887bfd4f5e503659548ed7ced55",
+      "bind": "a3a931baa8b6bee31f3ad132ca3c0c5d90797d3fa75b5e036361d2741e88a46c"
+    },
+    "DI-0046@rig01": {
+      "glb": "5050f650af64574b9281b4a22bd6eae4dbc8fb736561a2f3fc90063aa6d2c1ba",
+      "bind": "56c732b26d48dcd6b8edcb6e10ed8380342b9c55a37af37ddf38cfbef9c8b653"
+    },
+    "DI-0047@rig01": {
+      "glb": "26c49f0a95cd75bc5829c34f389ba3657a08314e2842f103409410b8cc88cd70",
+      "bind": "84bec50c8a9b3c2bb89134b7f7d4f65221cf0225e810763b200e93adfa48c44c"
+    },
+    "DI-0048@rig01": {
+      "glb": "de12ff4295ca18bbea8cc2b2b529496f16fe81180baa8239536982708eabeaf9",
+      "bind": "5edeede94cfe127f8174c7c1cf3d2b0a7d5d0dd520dda5582ea184de30be3eb8"
+    },
+    "DI-0043@p2": {
+      "glb": "29dcd2e27bd030e30b26d6f3957765b668f86ad1f7a2f0e48878c204f3048ee3",
+      "master": "1922f85db3abc33b4a79d944adcfcef99b4f21e5a3c7b721d7a5a97624541194"
+    },
+    "DI-0001@v09": {
+      "glb": "2013b47c103e1bdfb1fd10f29d2f78d8f9b18b638aa69b10f7055b462f5f1b37",
+      "blend": "39d628544eb7e94ed4cbb2357baf98b96c0c304d0d3a423f941d78875bb6cbc7"
+    }
+  },
+  "rig01": {
+    "human_m": "DI-0043@rig01",
+    "human_f": "DI-0044@rig01",
+    "orc_m": "DI-0045@rig01",
+    "orc_f": "DI-0046@rig01",
+    "saive_m": "DI-0047@rig01",
+    "saive_f": "DI-0048@rig01"
+  },
+  "references": {
+    "gear01": {
+      "E02": "sword_q01",
+      "E03": "sword_q02",
+      "E04": "sword_q03",
+      "E11": "shield_q01",
+      "E12": "shield_q03",
+      "Q02": "helm_q03_breach",
+      "E24": "shovel_q02"
+    },
+    "exam": {
+      "EQ01": "hammer",
+      "EQ12": "helm",
+      "EQ18": "cloak",
+      "EQ40": "whetcase"
+    },
+    "direct": {
+      "EQ14": "greave",
+      "EQ41": "reel"
+    }
+  },
+  "studies": {
+    "E19": {
+      "ref": "DI-0108@watch01",
+      "slots": "{body}_shoes",
+      "purpose": "Испытательная обувь EQ14. Голенище, отворот, носок и подошва. Привязка к Shin, Foot и Toe.",
+      "fit": "Шесть Rig01, обе стороны. Один вариант сетки обуви. Профиль стопы и опоры измерять отдельно.",
+      "motion": {
+        "limits": "limits/E19",
+        "evidence": "motion",
+        "hz": 120,
+        "source": {
+          "body_hits": 488,
+          "self_hits": 181,
+          "cases": 7434
+        },
+        "boot": {
+          "body_hits": 0,
+          "self_hits": 0,
+          "cases": 7434
+        }
+      },
+      "open": [
+        "собственная версия E19",
+        "жёсткий сапог",
+        "подошва на игровом рельефе"
+      ]
+    }
+  },
+  "profiles": {
+    "study": {
+      "stage": "study",
+      "fit": null,
+      "contacts": null,
+      "motion": null,
+      "open": [
+        "происхождение и права",
+        "посадка",
+        "движение",
+        "комплект"
+      ]
+    },
+    "drawing": {
+      "stage": "concept",
+      "fit": null,
+      "contacts": null,
+      "motion": null,
+      "open": [
+        "геометрия и перенос на фигуру"
+      ]
+    },
+    "static": {
+      "stage": "static",
+      "unit": "m",
+      "axes": "Blender +Z вверх, −Y вперёд. GLB +Y вверх.",
+      "report": "gear26/RESULT.md",
+      "fit": {
+        "base": "DI-0043@p2",
+        "assembly": "DI-0052@E37_model01/equipped",
+        "lod": "DI-0052@E37_model01/equipped_lod",
+        "kit": [
+          "E02",
+          "E11",
+          "E37",
+          "E21",
+          "EQ34"
+        ],
+        "poses": 1
+      },
+      "motion": null,
+      "open": [
+        "другие фигуры",
+        "движение",
+        "надевание и снятие в движении"
+      ]
+    },
+    "weapon": {
+      "stage": "static",
+      "unit": "mm",
+      "axes": "Начало в центре хвата, рукоять +Z, удар −X. GLB в метрах, +Y вверх.",
+      "fit": {
+        "mount": "SOCKET",
+        "hand": "R",
+        "grip_mm": [
+          0,
+          0,
+          0
+        ],
+        "poses": 1,
+        "actors": [
+          "actor",
+          "actor_lod"
+        ],
+        "same_grip": "DI-0083@E02_model01",
+        "kit": [
+          "E37",
+          "E11",
+          "E21",
+          "EQ34"
+        ]
+      },
+      "construction": {
+        "recipe": "recipe",
+        "builder": "code",
+        "keep": [
+          "геометрия оружия при примерке",
+          "признаки варианта",
+          "размер хвата"
+        ],
+        "allow": [
+          "положение в руке",
+          "пересборка параметров в границах рецепта"
+        ]
+      },
+      "contacts": {
+        "tested": [
+          "перчатка в хвате"
+        ],
+        "clear": [
+          "куртка",
+          "лямки",
+          "щит",
+          "ранец",
+          "поясная сумка"
+        ],
+        "scope": "одна поза, обе сетки и две отделки"
+      },
+      "motion": null,
+      "open": [
+        "смена руки",
+        "подвес или ножны",
+        "замах и возврат",
+        "контакт со щитом в движении",
+        "пальцы"
+      ]
+    },
+    "bracer": {
+      "stage": "motion-study",
+      "unit": "mm",
+      "axes": "От запястья к локтю +Z. Крепление Sleeve.L/R по mounts_m из bind.",
+      "construction": {
+        "builder": "code",
+        "trophy": "DI-0001@v09",
+        "source": "DI-0107@pilot01/trophy",
+        "keep": [
+          "три вытянутых щитка",
+          "размеры жёсткой пряжки",
+          "свобода кисти и локтя"
+        ],
+        "allow": [
+          "длина выкройки",
+          "сечения и край",
+          "положение и длина двух ремней"
+        ],
+        "avoid": [
+          "общая деформация щитков и фурнитуры с кожей"
+        ]
+      },
+      "fit": {
+        "support": "открытое предплечье",
+        "sides": [
+          ".L",
+          ".R"
+        ],
+        "meshes": [
+          "detail",
+          "lod"
+        ],
+        "symmetry": "Установить обе стороны по bind. Считать зазоры и деформации раздельно."
+      },
+      "neighbors": [
+        "EQ13",
+        "E37",
+        "EQ15",
+        "E11",
+        "оружие",
+        "торс",
+        "второй наруч"
+      ],
+      "open": [
+        "рукав и полный комплект",
+        "хват",
+        "допуски формы новой детали",
+        "ограничения суставов от наруча"
+      ]
+    },
+    "watch": {
+      "stage": "motion-study",
+      "unit": "mm",
+      "axes": "Голеностоп, +Z к колену, +X наружу, −Y вперёд. Стопа ZXY относительно голени.",
+      "report": "greaves01/README.md",
+      "construction": {
+        "recipe": "design",
+        "builder": "code",
+        "keep": [
+          "прямое ребро",
+          "две задние полосы"
+        ],
+        "allow": [
+          "перенос и наклон прямой",
+          "расширение боковин",
+          "обвод поверхности по всей ширине ремня"
+        ],
+        "avoid": [
+          "изгиб стали по отвороту",
+          "повторное добавление подкладки"
+        ],
+        "guide": {
+          "method": "triangle_sections",
+          "samples": 90,
+          "raw": [
+            0.225,
+            0.83
+          ],
+          "export": [
+            0.25,
+            0.78
+          ],
+          "tolerance_mm": 0.3,
+          "max_lean_deg": 5,
+          "measurement_allowance_deg": 0.1,
+          "full_arc_deg": 20,
+          "fade_arc_deg": 65,
+          "evidence": "straight"
+        }
+      },
+      "fit": {
+        "support": [
+          "bare",
+          "boot"
+        ],
+        "sides": [
+          ".L",
+          ".R"
+        ],
+        "mounts": "cast",
+        "symmetry": "Отражение X=0 после проверки родителей и базисов. Оболочка по обеим ногам. Фазы опор независимы.",
+        "armour_mm": {
+          "shell": 4.1,
+          "padding": 3.4,
+          "ease": 4.8,
+          "strap_ease": 1.55
+        },
+        "strap_clearance_mm": {
+          "bare": [
+            1.96,
+            6.25
+          ],
+          "boot": [
+            2.03,
+            8.45
+          ],
+          "scope": "лучевые замеры центрального участка двух ремней",
+          "evidence": "gaps"
+        }
+      },
+      "motion": {
+        "limits": "limits",
+        "evidence": "motion",
+        "calibration": "greaves01/MOTION.md",
+        "hz": 120,
+        "rest": true,
+        "order": "ZXY",
+        "transition_frames": 4,
+        "left_climb_extra": [
+          0,
+          2
+        ],
+        "support": "цель голеностопа на траектории источника",
+        "trial_caps_deg": [
+          134,
+          120,
+          110,
+          103,
+          97,
+          92
+        ],
+        "scope": "Опытные пределы. Кисти и плечи только для диагностики."
+      },
+      "contacts": {
+        "source": {
+          "body_hits": 1068,
+          "clip": "Climb",
+          "cases": 59472
+        },
+        "derived": {
+          "body_hits": 0,
+          "cases": 59472
+        },
+        "both": {
+          "shoe_hits": 0,
+          "shoe_cases": 29736,
+          "pair_hits": 0,
+          "pair_cases": 29736
+        }
+      },
+      "decision": {
+        "body": "DI-0045@rig01",
+        "clip": "Climb",
+        "action": "Оставить текущий подъём до просмотра в полном комплекте с игровой камеры.",
+        "figure_px_approx": 100,
+        "source": "greaves01/climb/README.md",
+        "contact_waiver": false
+      },
+      "neighbors": [
+        "E19",
+        "EQ16",
+        "бедро",
+        "кисть",
+        "вторая поножа"
+      ],
+      "open": [
+        "полный комплект с ранцем и возможным плащом",
+        "опора ладони",
+        "естественность поправки",
+        "рельеф",
+        "между отсчётами"
+      ]
+    }
+  },
+  "records": {
+    "DI-0052": {
+      "code": "E37",
+      "versions": {
+        "jacket_hd": {
+          "slots_sha256": "83ef30179ef096285e94c80c5491537ba9427caa411713f5dd0a9470fc580181",
+          "profile": "study"
+        },
+        "jacket_hd_tex": {
+          "slots_sha256": "e736ebbc15fb32aeaf3ab1765ac81184d556d200da5b0e3e56847f2569db6ddf",
+          "profile": "study"
+        },
+        "jacket_full": {
+          "slots_sha256": "9e1c89621a0c7e56b9263ad76cc9a102e072aebf3394842323beb2a85485b052",
+          "profile": "study"
+        },
+        "jacket_full_baked": {
+          "slots_sha256": "e298b39519ded4344429471e33623ad0526557d1deb1c4420046f9835a6bd96e",
+          "profile": "study"
+        },
+        "jacket_direct": {
+          "slots_sha256": "a85b60305fffd3881178c7ff07538a1bdc330874c92b04be9dfea3895793f79b",
+          "profile": "study"
+        },
+        "E37_ink01": {
+          "slots_sha256": "3b783c58705b6e5af074b99f6fbac8ddebf89d23848ce560b609919f6e05d265",
+          "profile": "drawing"
+        },
+        "E37_model01": {
+          "slots_sha256": "52070c1c8fc4a489ce841ca6b58bf7cbb82724fd8c1011cca74e6feaa9adca99",
+          "profile": "static",
+          "drawing": "DI-0052@E37_ink01",
+          "keep": [
+            "стёганый крой",
+            "открытый край стойки"
+          ],
+          "support": "торс и рукава",
+          "layer": "armour",
+          "neighbors": [
+            "рубаха",
+            "пояс",
+            "Harness",
+            "E21",
+            "E02",
+            "E11"
+          ],
+          "contacts": {
+            "observed": "Внутренние нахлёсты пройм и одежды. Наружные рукава после правки без самопересечений в позе.",
+            "variants": [
+              "glb",
+              "lod",
+              "display",
+              "display_lod"
+            ]
+          },
+          "measurements": "gear26/AB01.md",
+          "trial": {
+            "fit00": {
+              "upper_self": [
+                42,
+                14
+              ],
+              "shirt_self": [
+                31,
+                0
+              ],
+              "upper_shirt": [
+                93,
+                0
+              ]
+            },
+            "fit01": {
+              "upper_self": [
+                0,
+                0
+              ],
+              "shirt_self": [
+                0,
+                0
+              ],
+              "upper_shirt": [
+                0,
+                0
+              ],
+              "bend_radius_mm": 83
+            },
+            "order": [
+              "shield",
+              "sword"
+            ],
+            "scope": "Отдельная статическая проба. Окаты и проймы проверять отдельно."
+          }
+        }
+      }
+    },
+    "DI-0053": {
+      "code": "E21",
+      "versions": {
+        "pack_hd": {
+          "slots_sha256": "9728fd576b9b31096a6aedea5a1d84bc14644361236c0d6c2ed04a91491092ea",
+          "profile": "study"
+        },
+        "E21_ink01": {
+          "slots_sha256": "8b121179f9a19b546a49411af9d0de4a41018a3f7fd7484bb6d70abff9b67665",
+          "profile": "drawing"
+        },
+        "E21_model01": {
+          "slots_sha256": "43e73356e9c859c2ad738007f13ea932b3e444d3c5f8bbf0913cb343211d5ecc",
+          "profile": "static",
+          "drawing": "DI-0053@E21_ink01",
+          "keep": [
+            "рабочий объём ранца",
+            "скатка"
+          ],
+          "support": "спина поверх E37, узел Harness в сборке",
+          "volume_l": null,
+          "neighbors": [
+            "E37",
+            "EQ34",
+            "плащ"
+          ],
+          "contacts": {
+            "observed": "Ранец и лямки не пересекают куртку в позе. Пришивные концы соединены. При снятии лямки уходят с ранцем."
+          },
+          "measurements": "gear26/src/leather/README.md",
+          "anchors_mm": {
+            "upper": [
+              [
+                -84,
+                3,
+                136
+              ],
+              [
+                84,
+                3,
+                136
+              ]
+            ],
+            "lower": [
+              [
+                -116,
+                3,
+                -125
+              ],
+              [
+                116,
+                3,
+                -125
+              ]
+            ],
+            "band_width": [
+              45,
+              38
+            ]
+          },
+          "size_mm": {
+            "detail": [
+              465,
+              204,
+              463
+            ],
+            "lod": [
+              460,
+              200,
+              463
+            ]
+          }
+        }
+      }
+    },
+    "DI-0083": {
+      "code": "E02",
+      "versions": {
+        "E02_ink01": {
+          "slots_sha256": "314c7fbb5951348017bc56483b5fa04344b7af27484dd1c126583b7464e0a55b",
+          "profile": "drawing"
+        },
+        "E02_model01": {
+          "slots_sha256": "99073536b477a3819a49d7b6c03b68f0540da18d600e47db55c17e969e750ac3",
+          "profile": "static",
+          "drawing": "DI-0083@E02_ink01",
+          "keep": [
+            "прямая гарда",
+            "круглое навершие"
+          ],
+          "support": "центр хвата правой руки",
+          "neighbors": [
+            "E11",
+            "EQ13",
+            "E18",
+            "EQ10",
+            "E37"
+          ],
+          "contacts": {
+            "observed": "Контакт с перчаткой, куртка свободна в позе."
+          },
+          "additional_open": [
+            "замах",
+            "смена руки",
+            "ножны"
+          ],
+          "measurements": "gear26/src/arms/README.md",
+          "anchors_mm": {
+            "grip": [
+              0,
+              0,
+              0
+            ],
+            "tip_z": 808,
+            "pommel_z": -148,
+            "guard_width": 180,
+            "wrap_approx": [
+              35,
+              29
+            ],
+            "grip_free": 100
+          }
+        }
+      }
+    },
+    "DI-0084": {
+      "code": "E11",
+      "versions": {
+        "E11_ink01": {
+          "slots_sha256": "22bea0fa577ae23acfa6034a416bdce9cfa3225a530dc28e0d965f799cacfabf",
+          "profile": "drawing"
+        },
+        "E11_model01": {
+          "slots_sha256": "f343fa698719c676ac302824ebe71e0a20eaafb1c00bda9d0cb5a6329cc9b6c4",
+          "profile": "static",
+          "drawing": "DI-0084@E11_ink01",
+          "keep": [
+            "срезанные углы",
+            "кант из сыромяти",
+            "тыльная рукоять и ремень"
+          ],
+          "support": "левая рука",
+          "neighbors": [
+            "E02",
+            "E18",
+            "EQ13",
+            "E37"
+          ],
+          "contacts": {
+            "observed": "Хват в перчатке, куртка свободна в позе."
+          },
+          "additional_open": [
+            "блок",
+            "перенос щита",
+            "перехват"
+          ],
+          "measurements": "gear26/src/arms/README.md",
+          "anchors_mm": {
+            "grip": [
+              0,
+              0,
+              0
+            ],
+            "top_z": 256,
+            "bottom_z": -435,
+            "grip_approx": [
+              32,
+              30
+            ],
+            "clearance_min_in_center_100": 80.55
+          }
+        }
+      }
+    },
+    "DI-0085": {
+      "code": "EQ34",
+      "versions": {
+        "EQ34_ink01": {
+          "slots_sha256": "d70141c588b2bb0d74aff6b9fa97f010ba2565e5fa68528b1961a53a99883a2f",
+          "profile": "drawing"
+        },
+        "EQ34_model01": {
+          "slots_sha256": "95d7f61b2ce0f05cad3e0abfab0106bb800ba47e6a423b81997db05f0e9fefd4",
+          "profile": "static",
+          "drawing": "DI-0085@EQ34_ink01",
+          "keep": [
+            "две петли",
+            "независимость от ранца"
+          ],
+          "support": "пояс",
+          "neighbors": [
+            "E21",
+            "EQ17",
+            "EQ10",
+            "плащ"
+          ],
+          "contacts": {
+            "observed": "Пояс проходит через петли. При снятии ранца сумка остаётся. На крупном плане заметна грань нижней складки."
+          },
+          "measurements": "gear26/src/leather/README.md",
+          "anchors_mm": {
+            "loops_x": [
+              -59,
+              59
+            ],
+            "loop_width": 27,
+            "belt_yz": [
+              9,
+              34
+            ],
+            "test_belt": [
+              4,
+              40
+            ]
+          },
+          "size_mm": {
+            "detail": [
+              204,
+              86,
+              122
+            ],
+            "lod": [
+              202,
+              84,
+              121
+            ]
+          }
+        }
+      }
+    },
+    "DI-0094": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "f1527443b5b9391506aaf6743ea686a155a13549c4e0e060c45567c0dfe2c15f",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        }
+      }
+    },
+    "DI-0095": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "c606496f9af004fa46a2d1642febf390b3fd74a0410fc0a6ebda1ae00ee20283",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        }
+      }
+    },
+    "DI-0096": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "3370130cda2452c7984094dd9709e850187372d3a0f790305411c0f3c56e8278",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        }
+      }
+    },
+    "DI-0097": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "2cf78cc94bb504469090724b423e3d702f8d56771fdd515da92a38816e6bf941",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        },
+        "v02": {
+          "slots_sha256": "7568512bb584c8bff6332837720b024683c588bc934e31c0c574d6eeb654fa93",
+          "profile": "weapon",
+          "report": "hammer01/README.md",
+          "parent": "DI-0097@v01"
+        }
+      }
+    },
+    "DI-0098": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "85ba7cbf2befd1c664e9a98bcc23e3d2d57f67641c8642b2ab24e9a3c0d7e68e",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        }
+      }
+    },
+    "DI-0099": {
+      "code": "E31",
+      "versions": {
+        "v01": {
+          "slots_sha256": "721d3b59e83e639f5057b36a9d7bd9af05617d7fd96b47f4d37276e468b37dc4",
+          "profile": "weapon",
+          "report": "hammer01/README.md"
+        }
+      }
+    },
+    "DI-0104": {
+      "code": "E05",
+      "versions": {
+        "v01": {
+          "slots_sha256": "debb2b5fad506641f0fd2787d667f208fc058e59141d6135c9c0b5814137b78d",
+          "profile": "weapon",
+          "report": "axe01/REVIEW.md"
+        }
+      }
+    },
+    "DI-0105": {
+      "code": "E05",
+      "versions": {
+        "v01": {
+          "slots_sha256": "a45e440751cf296b20bf004fb66f5e7b36012ea4c3b8d0d0fc5e2c1b6b1e3980",
+          "profile": "weapon",
+          "report": "axe01/REVIEW.md"
+        }
+      }
+    },
+    "DI-0106": {
+      "code": "E05",
+      "versions": {
+        "v01": {
+          "slots_sha256": "f5e6961cfe351d97eac1c1a6b95657227177a96b417257b71ab1637a174ae5df",
+          "profile": "weapon",
+          "report": "axe01/REVIEW.md"
+        }
+      }
+    },
+    "DI-0107": {
+      "code": "E18",
+      "versions": {
+        "pilot01": {
+          "slots_sha256": "486b0894a53a1648156cb19014ca5bf1d66e93027ff668f05f01df3d36bd57d8",
+          "profile": "bracer",
+          "report": "bracer01/README.md",
+          "motion": {
+            "bodies": "rig01",
+            "hz": 60,
+            "clips": 6
+          },
+          "contacts": {
+            "body_hits": 0,
+            "cases": 14928,
+            "report": "rig01/README.md"
+          },
+          "form": {
+            "center_scute_ratio": {
+              "human_f": 3.53,
+              "orc_m": 1.76
+            },
+            "decision": "На орке коротко и широко. Сохранить продольный силуэт."
+          }
+        },
+        "fit02": {
+          "slots_sha256": "711fd8ec98a9080263145db8bdb13294e8eff8d365b5d124b5b8a5a8a95ca9cd",
+          "profile": "bracer",
+          "parent": "DI-0107@pilot01",
+          "report": "bracer02/REVIEW.md",
+          "motion": {
+            "bodies": [
+              "DI-0045@rig01"
+            ],
+            "clips": 6,
+            "hz": 120,
+            "morph": {
+              "meshes": [
+                "glb",
+                "lod"
+              ],
+              "channels": 8,
+              "weights": "weights",
+              "divisor_mm": 8,
+              "interpolation": "linear"
+            },
+            "rigid": [
+              "rigid",
+              "rigid_lod"
+            ],
+            "wide": [
+              "wide_glb",
+              "wide_lod"
+            ]
+          },
+          "form": {
+            "center_scute_ratio": 3.546,
+            "proposal": "выемка у сгиба",
+            "keep": "Крой по полю, щитки по собственной пропорции, пряжка жёсткая."
+          },
+          "contacts": {
+            "evidence": "checks",
+            "rigid_body_hits": 0,
+            "cases_per_cut_mesh": 2476,
+            "flat33_control": {
+              "side": ".L",
+              "clip": "Climb",
+              "frames": [
+                11,
+                21
+              ],
+              "failed_per_mesh": 11
+            },
+            "morph_scope": "Только меняющиеся части ремней. Отдельно проверены статические основы."
+          },
+          "automatic": {
+            "report": "equipment01/README.md",
+            "scope": "Отдельные пересборки на шести телах без подтяжки. Не подменяют зарегистрированный размер.",
+            "retry": {
+              "body": "DI-0045@rig01",
+              "clip": "Bend",
+              "side": ".R",
+              "part": "Wrap_belt1",
+              "failed_frames": [
+                13,
+                15
+              ],
+              "z_mm": [
+                180.08,
+                148.3
+              ],
+              "frames": {
+                "detail": [
+                  54,
+                  66
+                ],
+                "lod": [
+                  53,
+                  67
+                ]
+              },
+              "changed_parts": {
+                "detail": 12,
+                "lod": 8
+              },
+              "contacts_after": 0,
+              "hz": 60,
+              "evidence": "equipment01/RECORDS.md",
+              "checks_sha256": {
+                "item": "93ea0d3c5de320086d1122d950967f0aaf51daa3cd383ee67de455e6c44d8b88",
+                "retry": "ddf13b6e7dc31619827b850a8496f838bad343e47de71f6140545c8320c45661"
+              }
+            }
+          }
+        }
+      }
+    },
+    "DI-0108": {
+      "code": "EQ14",
+      "versions": {
+        "watch01": {
+          "slots_sha256": "edf0ed7236b4ff0f83d958cb523597f00119bd76e2d428a3693e6d220d87aaf9",
+          "profile": "watch"
+        }
+      }
+    }
+  },
+  "cases": {
+    "orc_climb_arm_leg_01": {
+      "items": {
+        "bracer": "DI-0107@fit02",
+        "greave": "DI-0108@watch01"
+      },
+      "body": "DI-0045@rig01",
+      "report": "equipment01/RECORDS.md",
+      "clip": "Climb",
+      "fps": 60,
+      "sample_hz": 120,
+      "scope": "Открытая рука, наруч без подтяжки. Суффикс kit без обуви, boot с испытательными сапогами. Две сетки синхронно. В каждой версии по 616 проверок наруча с поножей и 308 с телом. Сапог с наручем не проверялся.",
+      "states": {
+        "source_kit": {
+          "pose": "source",
+          "meshes": {
+            "bracer": [
+              "DI-0107@fit02/rigid",
+              "DI-0107@fit02/rigid_lod"
+            ],
+            "greave": [
+              "DI-0108@watch01/orc_m_bare_glb",
+              "DI-0108@watch01/orc_m_bare_lod"
+            ]
+          },
+          "events": [
+            {
+              "frame": 12.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Wrap_belt0"
+              ],
+              "other": [
+                "Iron_crest"
+              ],
+              "pairs": 4
+            },
+            {
+              "frame": 12.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Wrap_belt0"
+              ],
+              "other": [
+                "Iron_crest"
+              ],
+              "pairs": 4
+            }
+          ],
+          "arm_leg_hits": 2,
+          "arm_body_hits": 0
+        },
+        "derived_kit": {
+          "pose": "DI-0108@watch01/orc_m_bare_pose",
+          "meshes": {
+            "bracer": [
+              "DI-0107@fit02/rigid",
+              "DI-0107@fit02/rigid_lod"
+            ],
+            "greave": [
+              "DI-0108@watch01/orc_m_bare_glb",
+              "DI-0108@watch01/orc_m_bare_lod"
+            ]
+          },
+          "events": [
+            {
+              "frame": 16.5,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 6
+            },
+            {
+              "frame": 17.0,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 131
+            },
+            {
+              "frame": 17.5,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 103
+            },
+            {
+              "frame": 18.0,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 23
+            },
+            {
+              "frame": 17.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 66
+            },
+            {
+              "frame": 17.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 58
+            },
+            {
+              "frame": 18.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 19
+            }
+          ],
+          "arm_leg_hits": 0,
+          "arm_body_hits": 7
+        },
+        "source_boot": {
+          "pose": "source",
+          "meshes": {
+            "bracer": [
+              "DI-0107@fit02/rigid",
+              "DI-0107@fit02/rigid_lod"
+            ],
+            "greave": [
+              "DI-0108@watch01/orc_m_boot_glb",
+              "DI-0108@watch01/orc_m_boot_lod"
+            ],
+            "shoes": [
+              "DI-0108@watch01/orc_m_shoes",
+              "DI-0108@watch01/orc_m_shoes"
+            ]
+          },
+          "events": [
+            {
+              "frame": 12.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Wrap_belt0"
+              ],
+              "other": [
+                "Iron_crest"
+              ],
+              "pairs": 4
+            },
+            {
+              "frame": 12.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Wrap_belt0"
+              ],
+              "other": [
+                "Iron_crest"
+              ],
+              "pairs": 4
+            }
+          ],
+          "arm_leg_hits": 2,
+          "arm_body_hits": 0
+        },
+        "derived_boot": {
+          "pose": "DI-0108@watch01/orc_m_boot_pose",
+          "meshes": {
+            "bracer": [
+              "DI-0107@fit02/rigid",
+              "DI-0107@fit02/rigid_lod"
+            ],
+            "greave": [
+              "DI-0108@watch01/orc_m_boot_glb",
+              "DI-0108@watch01/orc_m_boot_lod"
+            ],
+            "shoes": [
+              "DI-0108@watch01/orc_m_shoes",
+              "DI-0108@watch01/orc_m_shoes"
+            ]
+          },
+          "events": [
+            {
+              "frame": 16.5,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 131
+            },
+            {
+              "frame": 17.0,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 154
+            },
+            {
+              "frame": 17.5,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 148
+            },
+            {
+              "frame": 18.0,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Edge_piping0",
+                "Hide_body",
+                "Wrap_facing0",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 153
+            },
+            {
+              "frame": 18.5,
+              "mesh": "detail",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 27
+            },
+            {
+              "frame": 16.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 69
+            },
+            {
+              "frame": 17.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 68
+            },
+            {
+              "frame": 17.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 81
+            },
+            {
+              "frame": 18.0,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0",
+                "Hide_body",
+                "Wrap_side0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 86
+            },
+            {
+              "frame": 18.5,
+              "mesh": "lod",
+              "side": ".L",
+              "arm_parts": [
+                "Edge_fold0"
+              ],
+              "other": [
+                "Hand.L"
+              ],
+              "pairs": 25
+            }
+          ],
+          "arm_leg_hits": 0,
+          "arm_body_hits": 10
+        }
+      },
+      "visibility": null,
+      "author_decision": null,
+      "exception": null,
+      "measurement": "Число пересекающихся пар треугольников. Глубина и длительность между отсчётами неизвестны.",
+      "evidence": {
+        "report_sha256": "641e12e28aeee9dac6364f36254ecd1d2b8003eb4b3c6d670b1de4296c8f9b3c",
+        "labels_sha256": "f5882fec91f0dd4cae9b3197dce0d478e2493709e7fc983e20db1886f5ac0b70",
+        "boot_report_sha256": "03d4b9a25f2a1923eac47a23fc1d75b6905d7470fd089dca930fa67d715eb2c5",
+        "boot_labels_sha256": "8a2031cfdb3ab90996086b834ce0ab52161ecb0a996d5c6df240b0f8c7bc6c1b"
+      },
+      "report_text_digest": "4a0b32281faa566685340ee3d6dd65038a30c59d63090c55bd6d87839545fe86"
+    }
+  }
+}

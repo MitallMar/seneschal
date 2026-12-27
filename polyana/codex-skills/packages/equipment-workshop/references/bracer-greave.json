@@ -1,0 +1,63 @@
+{
+  "schema": "equipment.outfit/1",
+  "body": "DI-0045@rig01/glb",
+  "bind": "DI-0045@rig01/bind",
+  "pose": "DI-0108@watch01/orc_m_bare_pose",
+  "sampling": {
+    "clips": [
+      "Climb"
+    ],
+    "rest": false,
+    "hz": 120
+  },
+  "method": "Rig01/Sleeve · Blender BVH · 120 Hz · rigid/1",
+  "views": [
+    "field16",
+    "field32",
+    "inventory",
+    "back"
+  ],
+  "states": [
+    "on",
+    "off",
+    "transitions"
+  ],
+  "items": {
+    "bracer": {
+      "ref": "DI-0107@fit02",
+      "sides": [
+        ".L",
+        ".R"
+      ],
+      "detail": "DI-0107@fit02/rigid",
+      "lod": "DI-0107@fit02/rigid_lod",
+      "mount": "DI-0045@rig01/bind",
+      "guide": "DI-0107@fit02/recipe",
+      "outer": "mesh",
+      "on": [
+        "body"
+      ],
+      "weights": "none",
+      "limits": "none",
+      "displacement": "none"
+    },
+    "greave": {
+      "ref": "DI-0108@watch01",
+      "sides": [
+        ".L",
+        ".R"
+      ],
+      "detail": "DI-0108@watch01/orc_m_bare_glb",
+      "lod": "DI-0108@watch01/orc_m_bare_lod",
+      "mount": "DI-0108@watch01/cast",
+      "guide": "DI-0108@watch01/orc_m_bare_recipe",
+      "outer": "mesh",
+      "on": [
+        "body"
+      ],
+      "weights": "none",
+      "displacement": "none",
+      "limits": "DI-0108@watch01/limits"
+    }
+  }
+}
