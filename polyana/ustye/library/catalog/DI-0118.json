@@ -1,0 +1,301 @@
+{
+  "id": "DI-0118",
+  "title": "Двуручный меч «Скопа»",
+  "kind": "gear",
+  "family": "Мечи Устья",
+  "aliases": [
+    "E28",
+    "E28-skopa"
+  ],
+  "tags": [
+    "цвайхандер",
+    "двуручное оружие",
+    "меч",
+    "Sculta",
+    "снаряжение"
+  ],
+  "links": [
+    {
+      "to": "DI-0083",
+      "note": "Профиль навершия E02, изменён центр."
+    },
+    {
+      "to": "DI-0096",
+      "note": "Из v01 взяты обмотка, оковки и упор."
+    },
+    {
+      "to": "DI-0104",
+      "note": "Клеймо мастерской E05."
+    },
+    {
+      "to": "DI-0097",
+      "note": "Из v02 взята мерка actor_lod. Только сравнение роста."
+    }
+  ],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "tested",
+      "rights": "review",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробная сетка · сталь",
+          "path": "Sword01/v01/coat/steel.glb",
+          "bytes": 8513188,
+          "sha256": "9099bed93e5e8a2a13b7aeed74b5e5d60035293c7c2aef7738bdc45e018d7c22",
+          "model": {
+            "triangles": 10216,
+            "vertices": 11060,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Подробная сетка · воронение",
+          "path": "Sword01/v01/coat/special.glb",
+          "bytes": 8529388,
+          "sha256": "28de715b1f51e7a07149b1235c1fa7c74c85844617b9c59d7ab41c93457d013c",
+          "model": {
+            "triangles": 10216,
+            "vertices": 11060,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "Подробная сетка · детали Sculta",
+          "path": "Sword01/v01/raw.glb",
+          "bytes": 419420,
+          "sha256": "43e56eba95325f21a8b2a8cfd5ffc47dadd883659bc2c496320d9d9ef279fdc8",
+          "model": {
+            "triangles": 10216,
+            "vertices": 19092,
+            "meshes": 79,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Подробная сетка · программа Sculta",
+          "path": "Sword01/v01/raw.sculta",
+          "bytes": 111959,
+          "sha256": "b89e9b9e135b2db11927cf8caf34777254f6ffd9a901ebe85349c0c1c2d8ee29"
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "Походная сетка · сталь",
+          "path": "Sword01/v01/coat/steel_lod.glb",
+          "bytes": 2616124,
+          "sha256": "587e61af9e7d71666c4ccd8945522b9009ae3bc56b54636a8aec4d13d6f153e4",
+          "model": {
+            "triangles": 2992,
+            "vertices": 3790,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "Походная сетка · воронение",
+          "path": "Sword01/v01/coat/special_lod.glb",
+          "bytes": 2624004,
+          "sha256": "f62113dd15bd4be8a2cf8f7331beca59254668dd561f8201f9269b3dcc0607b2",
+          "model": {
+            "triangles": 2992,
+            "vertices": 3790,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "Походная сетка · детали Sculta",
+          "path": "Sword01/v01/raw_lod.glb",
+          "bytes": 193472,
+          "sha256": "12736644c6f59c0aaff5123d18fcebbba01215aa267dbaea0027f11ae211133e",
+          "model": {
+            "triangles": 2992,
+            "vertices": 5492,
+            "meshes": 49,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Походная сетка · программа Sculta",
+          "path": "Sword01/v01/raw_lod.sculta",
+          "bytes": 32090,
+          "sha256": "56a2fd41a56774a74b3441c4347c66930045babb93a725a37ece6a03f9121325"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Четыре коллекции и 12 карт",
+          "path": "Sword01/v01/coat/edit.blend",
+          "bytes": 21034558,
+          "sha256": "8ac50dca869411bbab1e72ba5dec536165950436e418ed0b9698dd5ad8c58df1"
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Параметры и опоры",
+          "path": "Sword01/v01/recipe.json",
+          "bytes": 1152,
+          "sha256": "b64e7c2eb80dd5696c82ebc0876e5b09538c13411b646ddd588a6fb74ec13fcd"
+        },
+        {
+          "slot": "parts",
+          "role": "source",
+          "label": "Шесть узлов и имена деталей",
+          "path": "Sword01/v01/parts.json",
+          "bytes": 4043,
+          "sha256": "3a2b515f438dd4494e00345dda0b3bd16f097961cd6b6af24ded33e9f27dbb08"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка · сталь",
+          "path": "Sword01/v01/coat/steel.png",
+          "bytes": 266336,
+          "sha256": "8ca8f83ed31d322ef5e56f6e298d5c6c0625f34465f3c8e9a00dc5cc84126d69"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка · воронение",
+          "path": "Sword01/v01/coat/special.png",
+          "bytes": 273597,
+          "sha256": "64a09f16b48bf0b661bbe0315d2aed11f91e35307387b67f4c582dd917e8046d"
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Общий вид",
+          "path": "Sword01/v01/Skopa.png",
+          "bytes": 2157938,
+          "sha256": "3635b54c297212bd483169e74400e8e93e6ff4af6ff6f175c61434f5262ca6e4"
+        },
+        {
+          "slot": "close",
+          "role": "image",
+          "label": "Эфес",
+          "path": "Sword01/v01/Wings.png",
+          "bytes": 1958747,
+          "sha256": "1f068b67d340fc22c2c16f707bbdd48264b4534fd83328080124da82aa4a033e"
+        },
+        {
+          "slot": "night",
+          "role": "image",
+          "label": "Воронение",
+          "path": "Sword01/v01/Night.png",
+          "bytes": 2203975,
+          "sha256": "7ede0c79b3868ad291dced300f601a61235e2959cda8b5c8faf4e209523eb6b3"
+        },
+        {
+          "slot": "scale",
+          "role": "image",
+          "label": "Рядом с искателем",
+          "path": "Sword01/v01/review/scale-steel-detail.png",
+          "bytes": 351853,
+          "sha256": "216b1ab240ebdc926b4617653b9744e5af6e3d52d943565aa04992166e1f9178"
+        },
+        {
+          "slot": "field",
+          "role": "image",
+          "label": "Высота искателя 100 пикселей",
+          "path": "Sword01/v01/review/far-scale-steel-lod.png",
+          "bytes": 182306,
+          "sha256": "3e04bed22beb186434fe2f81fb77d6aebe1dc5623bc52ec8222609b2fdff848c"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Рецепт и программы сборки",
+          "path": "Sword01/v01/skopa-source.zip",
+          "bytes": 153585,
+          "sha256": "e1e2085c459bb7810254228bfd5d4b2c5a4123c5bd4aadb2f565b549c497b762"
+        },
+        {
+          "slot": "joints",
+          "role": "report",
+          "label": "Стыки, просветы, посадочные размеры",
+          "path": "Sword01/v01/joints.json",
+          "bytes": 5923,
+          "sha256": "549cc45bf5fc406e49be73bee90d88705c856d00afefeab403ee8430691840bf"
+        },
+        {
+          "slot": "geometry",
+          "role": "report",
+          "label": "Проверка сеток",
+          "path": "Sword01/v01/geometry.json",
+          "bytes": 472,
+          "sha256": "876fd768dcd88b45160be698d413f8fd602638478774a6b09a13c24517ca7ed5"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка экспорта и состава",
+          "path": "Sword01/v01/report.json",
+          "bytes": 3284,
+          "sha256": "1de551dbff46c02e670d6efb2dfb3a13b2f088aa5bf4ae0408ee62ba9a6645a0"
+        },
+        {
+          "slot": "checks",
+          "role": "report",
+          "label": "Повтор, Godot, кадры",
+          "path": "Sword01/v01/review/checks.json",
+          "bytes": 4467,
+          "sha256": "e30e1337c80a60dd423f788b24480d873af1bfe14dbdd3cbccbf74ebf26e9b67"
+        }
+      ],
+      "origin": "Sword01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "note": "Прямой клинок, два ловителя, гарда с клювами. Две отделки и две сетки. Статический осмотр. Хват двумя руками и бой на риге не проверялись.",
+      "fingerprint": "90cc4c2a22353b99143e9404597f83f7b77b335479241c61a87f7cb7b27bfe65"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Скопа · Двуручный меч E28</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bone:#f1e8d4;--gold:#e4bb77;--hair:#dabe8c44}
+body{margin:0;color:var(--bone);font:15px/1.4 "Segoe UI",sans-serif;background:#101b1e}
+main{height:100dvh;min-height:530px;display:grid;grid-template-rows:auto minmax(240px,1fr) auto;overflow:hidden;background:radial-gradient(ellipse at 53% 48%,#30434a 0%,#17262b 56%,#0d161a)}
+header,footer{margin:0 3.6vw;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding-top:3vh}footer{border-top:1px solid var(--hair);padding:16px 0 22px}
+h1{font:normal clamp(40px,5.4vw,82px)/1.07 Georgia,serif;margin:3px 0 0;letter-spacing:-.04em}
+sup{font:12px "Segoe UI",sans-serif;letter-spacing:.14em;color:var(--gold);padding-left:12px;vertical-align:top;display:inline-block;margin-top:.7em}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:var(--gold);font-weight:600}
+nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+button,a{font:inherit;color:#c5cfcd;cursor:pointer;background:transparent;border:1px solid transparent;text-decoration:none;padding:9px 14px;border-radius:4px}
+button:hover,a:hover{color:#fff;background:#b1ccce14}
+button[aria-pressed=true]{color:var(--gold);background:#dabe8c0c;border-color:#e4bb7788}
+button:disabled{opacity:.42;pointer-events:none}
+i{display:inline-block;width:11px;height:11px;margin-right:8px;vertical-align:middle;border-radius:50%;background:#c9d7dc;box-shadow:0 0 0 2px #0e1b21,0 0 0 3px #a5b6b858}
+#blue i{background:#527d93}
+#view{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#status{position:absolute;inset:47% 0 auto;text-align:center;pointer-events:none;color:var(--gold)}
+#details{position:absolute;right:3.6vw;bottom:4%;font:16px Georgia,serif;text-align:right;color:#e3ddcf;pointer-events:none}
+#details small{display:block;font:13px "Segoe UI",sans-serif;color:#adc0c2;margin-top:8px}
+#caption{display:block;color:#aabbbc;font-size:13px;margin:6px 0 0}
+#bar{display:flex;gap:8px;align-items:center}
+#bar button{font:20px Georgia,serif;padding:5px 11px;border-color:var(--hair)}
+#download{color:var(--gold)}
+aside{padding:1.6em 3.6vw;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+aside a{border:1px solid var(--hair);font-size:14px}
+@media(max-width:850px){header,footer{gap:7px}button,a{padding:7px 8px;font-size:13px}#details{font-size:13px;bottom:0}#details small{font-size:11px}footer{padding:8px 0}#caption{font-size:11px}#bar button{font-size:16px}nav{gap:2px}}
+@media(max-width:600px){header{padding-top:14px}#details{left:0;right:0;text-align:center;font-size:13px}#details small{display:inline-block;margin-left:10px}#caption{display:none}#bar{width:100%;justify-content:center}#view{padding-bottom:32px}footer,header{justify-content:center}header div{text-align:center}.eyebrow{font-size:10px}button,a{font-size:12px;padding:7px}h1{font-size:36px}main{min-height:610px}}
+</style>
+<main>
+<header>
+<div><div class="eyebrow">Устье &nbsp; / &nbsp; Двуручный меч</div><h1>Скопа<sup>E28</sup></h1></div>
+<nav aria-label="Отделка и сетка">
+<button id="silver" aria-pressed="true"><i></i>Сталь</button><button id="blue" aria-pressed="false"><i></i>Воронение</button>
+<button id="lod" aria-pressed="false">Походная сетка</button>
+</nav>
+</header>
+<section id="view"><canvas aria-label="Трёхмерная модель Скопы" tabindex="0"></canvas>
+<div id="status" role="status">Загрузка модели…</div>
+<div id="details"><span id="measure"></span><small id="count"></small></div></section>
+<footer>
+<div><nav aria-label="Ракурс" id="modes">
+<button data-mode="full" aria-pressed="true">Целиком</button>
+<button data-mode="grip">Эфес</button>
+<button data-mode="scale">С искателем</button>
+<button data-mode="parts">Разборка</button>
+<button id="far" aria-pressed="false" title="Высота искателя 100 пикселей">100 пкс</button>
+</nav><span id="caption">Мышь вращает меч, колесо меняет масштаб. Правая кнопка перемещает вид.</span></div>
+<div id="bar"><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button>
+<button id="flip" aria-label="Обратная сторона" title="Обратная сторона">↺</button>
+<button id="home" aria-label="Сбросить ракурс" title="Сбросить ракурс">⌂</button>
+<a id="download" href="coat/steel.glb" download="E28-Skopa.glb">Скачать GLB ↓</a></div>
+</footer>
+</main>
+<aside aria-label="Материалы">
+<a href="Skopa.png">Общий вид</a><a href="Wings.png">Эфес крупно</a><a href="Night.png">Воронение</a>
+<a href="raw.sculta" download>Sculta</a><a href="coat/edit.blend" download>Blender</a><a href="skopa-source.zip" download>Архив сборки</a>
+</aside>
+<script src="viewer.js"></script>
+</html>
