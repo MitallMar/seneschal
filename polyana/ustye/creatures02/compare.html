@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кряж · Две сборки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111a1d;color:#ebe9de;font:16px/1.45 "Segoe UI",sans-serif}main{max-width:1512px;padding:24px 4%;margin:auto}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{color:#dcb879;font-weight:600;letter-spacing:.13em;text-transform:uppercase}
+h1{font:normal clamp(31px,4vw,55px)/1.1 Georgia,serif;margin:5px 0 0}
+a{color:#ecd39b;text-underline-offset:4px}nav{justify-content:flex-start;gap:6px;border-top:1px solid #35474a;padding-top:15px;margin:17px 0}
+button{color:#cdd7d8;border:1px solid #3c5156;border-radius:4px;padding:8px 14px;background:#1a292c;font:inherit;cursor:pointer}
+button:hover{border-color:#e0bb7e}button[aria-pressed=true]{color:#111a1d;background:#e0bb7e}
+#screen{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:4px;background:#273137}
+#screen :is(img,video){position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+#screen .upper{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+[hidden]{display:none!important}
+#cut{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#rule{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#f9ddab;pointer-events:none}
+#rule:after{content:"↔";position:absolute;top:47%;width:35px;line-height:35px;background:#f9ddab;border-radius:100%;text-align:center;left:-17px;font-size:23px;color:#14262d}
+#screen span{position:absolute;bottom:12px;left:14px;padding:6px 12px;border-radius:3px;color:#f4ead8;background:#10181ccc;font-size:14px}
+#screen span.right{right:14px;left:auto}
+.layout{display:grid;grid-template-columns: minmax(0, 3fr) minmax(240px,1fr);gap:20px}
+aside{background:#242f32;border-radius:5px;display:flex;flex-direction:column;justify-content:center;padding:18px}
+aside img{max-width:100%;display:block;cursor:zoom-in}
+aside p{color:#becacb;font-size:14px;margin:10px 0}
+.row{margin:12px 0;justify-content:center;font-size:14px}
+#timeline{flex:1;accent-color:#e0bb7e}
+footer{border-top:1px solid #35474a;margin-top:18px;padding-top:14px;font-size:14px;color:#b1bfbe}
+dialog{background:#425059;border:1px solid #52636a;color:white;padding:10px;max-width:97vw}
+dialog img{max-height:81vh;max-width:91vw;display:block}
+dialog::backdrop{background:#070e11da}
+@media(max-width:930px){main{padding:15px}.layout{grid-template-columns:1fr}aside img{max-height:38vh;margin:auto}button{font-size:14px;padding:6px 9px}#screen span{font-size:11px;padding:4px;bottom:5px}}
+</style>
+<main><header><div><small>Соляная арка &nbsp; / &nbsp; Лобачи</small><h1>Кряж</h1></div>
+<div><a href="Kryazh01/index.html">Первая сборка</a> &nbsp; · &nbsp; <a href="Kryazh02/index.html">После просмотра</a></div></header>
+<nav aria-label="Ракурс" id="views"></nav>
+<div class="layout"><div>
+<div id="screen">
+<img id="after" alt="По семи изображениям"><img class="upper" id="before" alt="По описанию">
+<video id="v2" muted playsinline preload="auto" src="Kryazh02/kryazh/movie.mp4" hidden></video>
+<video id="v1" muted playsinline preload="auto" src="Kryazh01/kryazh/movie.mp4" class="upper" hidden></video>
+<span>01 · Словесное задание</span><span class="right">02 · Семь изображений</span>
+<div id="rule"></div><input id="cut" type="range" min="0" max="100" step="0.1" value="50" aria-label="Положение разделителя">
+</div>
+<div class="row"><button id="old">Только 01</button><button id="split">Разделить</button><button id="new">Только 02</button></div>
+<div class="row" id="transport" hidden><button id="play">Пуск</button><button id="push">Теснение</button><input id="timeline" type="range" min="0" max="14.8667" step="0.03333333" value="0" aria-label="Время"><output id="time">0,00 с</output></div>
+</div>
+<aside><small>Исходный рисунок</small>
+<button id="zoom" style="border:0;background:none" aria-label="Увеличить рисунок"><img alt="Кряж · замысел" id="drawing" src="../ShiftI26/20-motion/ready/M3/семейство/v01/03.png"></button>
+<p>Сравните, как лоб соединяется с плечами и где начинается каждый горб. На рисунок можно нажать.</p>
+</aside></div>
+<footer><span>Перетяните разделитель. Камера, свет и движения одинаковы.</span><span>Длина 4,12 м &nbsp; · &nbsp; Высота 01 — 2,43 м, 02 — 2,41 м &nbsp; · &nbsp; 7 движений</span></footer>
+<dialog id="large"><img alt="Рисунок крупно"><button onclick="this.parentNode.close()">Закрыть</button></dialog></main>
+<script>
+const $=id=>document.getElementById(id)
+const clips=[$("v1"),$("v2")], frames=[$("before"),$("after")]
+const choices={hero:"Общий вид",front:"Спереди",profile:"В профиль",high:"Сверху",plain_hero:"Без окраски",silhouette:"Силуэт",warm:"Тёплый свет",action:"Теснение",movie:"В движении"}
+let running=false,zero=0,cursor=0
+function split(n){$("cut").value=n;$("screen").style.setProperty("--cut",n+"%")}
+$("cut").oninput=e=>split(e.target.value)
+$("old").onclick=()=>split(100);$("split").onclick=()=>split(50);$("new").onclick=()=>split(0)
+function seek(t){
+ cursor=Math.max(0,Math.min(446/30,Math.round(t*30)/30))
+ for(let v of clips)v.currentTime=cursor
+ $("time").textContent=cursor.toFixed(2).replace(".",",")+" с"
+ $("timeline").value=cursor
+}
+function stop(){running=false;$("play").textContent="Пуск"}
+function step(t){if(!running)return
+ const x=(t-zero)/1000
+ if(x>446/30){seek(446/30);stop();return}
+ if(Math.round(x*30)!==Math.round(cursor*30)&&clips.every(v=>!v.seeking))seek(x)
+ requestAnimationFrame(step)
+}
+$("play").onclick=()=>{
+ if(running){stop();return}
+ if(cursor>=446/30)seek(0)
+ running=true;zero=performance.now()-cursor*1000;$("play").textContent="Стоп";requestAnimationFrame(step)
+}
+$("timeline").oninput=e=>{stop();seek(Number(e.target.value))}
+$("push").onclick=()=>{stop();seek(12.1)}
+function show(k){
+ stop()
+ let motion=k==="movie"
+ clips.forEach((v,i)=>{v.hidden=!motion;frames[i].hidden=motion;if(!motion)frames[i].src="Kryazh0"+(i+1)+"/kryazh/"+k+".png"})
+ $("transport").hidden=!motion
+ if(motion)seek(0)
+ for(let b of $("views").children)b.setAttribute("aria-pressed",b.dataset.kind===k)
+}
+for(let [k,label] of Object.entries(choices)){
+ const b=document.createElement("button");b.textContent=label;b.dataset.kind=k;b.onclick=()=>show(k);$("views").appendChild(b)
+}
+$("zoom").onclick=()=>{$("large").querySelector("img").src=$("drawing").src;$("large").showModal()}
+show("hero")
+</script></html>

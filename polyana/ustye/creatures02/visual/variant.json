@@ -1,0 +1,34 @@
+{
+  "title": "Кряж",
+  "id": "DI-0010",
+  "source": "DI-0010@drawing01",
+  "protected": ["wide_plate", "twin_humps"],
+  "choice": "Навалиться щитом и, упираясь в стену, теснить врага вперёд, оставляя тыл открытым лишь на время разгона.",
+  "size": {"length": 4.12, "height": 2.43, "girth": 1.08, "stance": 1.0, "forearm": 1.06},
+  "tool": {"type": "plate", "bone": "wedge", "edge": [0, -1.86, 0.34], "width": 1.84, "height": 1.575},
+  "action": {
+    "clip": "Push",
+    "frames": 168,
+    "events": {"set": 14, "load": 34, "hit": 58, "drive": 82, "plant": 110, "release": 128, "recover": 148, "clear": 158}
+  },
+  "travel": {
+    "Walk": {"swings": 8, "advance": 1.84, "rise": 0.126, "ease": 1.15},
+    "TurnL": {"swings": 8, "turn": 60, "rise": 0.109, "ease": 0.65},
+    "TurnR": {"swings": 8, "turn": -60, "rise": 0.109, "ease": 0.65},
+    "Drive": {"swings": 10, "advance": 4.05, "rise": 0.185, "ease": 2.1},
+    "Push": {"swings": 6, "advance": 1.05, "rise": 0.085, "ease": 1.5}
+  },
+  "trigger": {"low": 0.27, "spread": 0.072, "press": 0.096, "tilt": 0.12},
+  "look": {
+    "hide": "5b4036",
+    "back": "7d5a47",
+    "shadow": "261a1b",
+    "ivory": "d7b88c",
+    "edge": "f4e3c4",
+    "root": "87613f",
+    "mouth": "3a1d1e",
+    "nail": "9a725d",
+    "seed": 3821,
+    "side": 2048
+  }
+}
