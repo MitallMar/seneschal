@@ -70,6 +70,7 @@ Invoke-ShellBlender reopen @($k,$v,"$d/$k/v01")
 pwsh -NoProfile -File "$s/prepare.ps1" -Work $t -Key K04 -Verify
 Invoke-ShellTest showcase @($d,$v,$v,'--stage','--web')
 pwsh -NoProfile -File "$s/shortcut.ps1" -Root $d
+Copy-Item "$s/HANDOFF.md" "$d/Художнику.md"
 $env:PW_CORE=(Get-ChildItem "$env:LOCALAPPDATA/npm-cache/_npx" -Recurse -Filter 'playwright-core' -Directory|Select-Object -First 1).FullName
 $env:CHR_BIN='C:/Program Files/Google/Chrome/Application/chrome.exe'
 node "$s/test.cjs" $d |Tee-Object "$d/Show/qa/web.log"
