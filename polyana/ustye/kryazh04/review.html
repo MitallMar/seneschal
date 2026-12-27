@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кряж 04 · Соляная арка</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151d1e;color:#eee9da;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:1530px;margin:auto;padding:20px 3.5%}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #48504e;padding-bottom:15px}
+h1,h2{font:normal clamp(36px,3.8vw,60px)/1.07 Georgia,serif;margin:4px 0}
+h1 i{font-style:normal;color:#d0aa72}h2{font-size:25px}small{color:#e1ba7d;text-transform:uppercase;letter-spacing:.16em;font-size:12px}
+button,a{color:#ecd19c}a{text-underline-offset:4px}button{background:#243031;border:1px solid #43514e;padding:7px 13px;border-radius:4px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#e8c993;color:#182022}button:hover{border-color:#e8c993}
+nav{justify-content:flex-start;gap:6px;margin:17px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(255px,28%,400px);gap:22px;align-items:start}
+#screen{display:grid;place-items:center;position:relative;overflow:hidden;background:#323d3e;aspect-ratio:1.55;border-radius:4px}
+#screen img,#screen video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+#screen.portrait{aspect-ratio:1.307}#screen.wide{aspect-ratio:16/9}
+#screen .old{clip-path:inset(0 calc(100% - var(--t,50%)) 0 0)}
+.line{position:absolute;height:100%;width:2px;left:var(--t,50%);background:#f8e6bf;pointer-events:none}
+.line:after{content:"↔";position:absolute;left:-18px;top:45%;background:#ffe5b6;color:#111a1d;width:36px;border-radius:50%;font-size:23px;text-align:center}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#caption,footer,p{color:#c7c9be;font-size:14px}#caption{margin:11px 0}.row{justify-content:flex-start;gap:6px;font-size:14px}
+aside img{display:block;width:100%;background:#323d3e;border-radius:4px;margin:0 0 16px}
+aside dl{display:grid;grid-template-columns:auto auto;margin:15px 0;font-size:14px}dt,dd{margin:0;padding:7px 0;border-bottom:1px solid #404b48}dd{text-align:right;color:#f6d79d}
+footer{padding-top:16px;margin-top:22px;border-top:1px solid #48504e}#full{font-size:14px}.links{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+@media(min-width:1200px){#screen{max-height:70vh}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}header{gap:4px}nav button{font-size:14px;padding:6px 9px}aside img{max-height:38vh;object-fit:contain}main{padding:14px}}
+</style>
+<main><header><div><small>Соляная арка &nbsp; / &nbsp; Лобачи</small><h1>Кряж <i>04</i></h1></div>
+<div class="links"><a id="full" href="portrait.png">Открыть крупно ↗</a><a href="kryazh/movie.mp4">Фильм ↗</a></div></header>
+<nav id="modes"></nav>
+<section class="layout"><div><div id="screen"></div><p id="caption"></p><div class="row" id="tools"></div></div>
+<aside><a href="03.png"><img alt="Кряж · первый рисунок" src="03.png"></a>
+<small>Рисунок &nbsp; / &nbsp; DI-0010</small><h2>Под тяжестью лба</h2>
+<p>Кряж теснит по прямой. Пока обе передние лапы упираются в грунт, тяжёлый лоб почти касается пола.</p>
+<dl><dt>Длина</dt><dd>4,12 м</dd><dt>Высота по коже</dt><dd>2,45 м</dd><dt>Движения</dt><dd>7 клипов</dd><dt>Игровая сетка</dt><dd>73 672 треугольника</dd></dl>
+<div class="links"><a href="stage/kryazh.glb">GLB</a><a href="kryazh/body.blend">Риг</a><a href="kryazh/Sculpt.blend">Скульптура</a><a href="kryazh/proof.json">Замеры</a></div>
+</aside></section>
+<footer>Отдельный стенд открывается командой Stand.cmd в папке просмотра.<span>← → &nbsp; Движение &nbsp; · &nbsp; Tab &nbsp; Камера &nbsp; · &nbsp; Пробел &nbsp; Пауза</span></footer></main>
+<script>
+const $=s=>document.getElementById(s)
+const groups=["Скульптура","Чертёжные виды","03 и 04","В движении","Проверка"]
+const shots=[
+ [["Три четверти","portrait"],["Профиль","side"],["Анфас","face"],["Сверху","top"],["Сзади","rear"]],
+ [["Лист","views"],["По длине","profile"],["Первый рисунок","03"]],
+ [["Стойка","hero"],["Профиль","profile"],["Анфас","front"],["Сверху","high"],["Теснение","action"],["Тёплый свет","warm"],["Силуэт","silhouette"],["16 м","field"],["32 м","far"]],
+ [["Стойка",0],["Шаг",1.8],["Поворот влево",4.2],["Поворот вправо",6.6],["Упор",9],["Разбег",10.1],["Теснение",12.1]],
+ [["Godot","hero"],["Свет факела","warm"],["Без окраски","plain_hero"],["Снизу","plain_bottom"],["Опора A","worst_pad_mm"],["Опора Б","other_pad_mm"],["Профиль","profile"]]]
+const el=(tag,attr,root)=>{let x=Object.assign(document.createElement(tag),attr);root.appendChild(x);return x}
+const btn=(parent,text,fn,active)=>{let b=el("button",{textContent:text,onclick:fn},$(parent));b.setAttribute("aria-pressed",active);return b}
+function select(i,n=0){
+ const s=$("screen"),[label,k]=shots[i][n],prev=s.querySelector("video")
+ if(prev&&i!==3)prev.pause()
+ if(!prev||i!==3)s.replaceChildren()
+ s.className=i===0?"portrait":i===1?"":"wide"
+ const url=(i===2||i===4?"kryazh/":"")+k+".png"
+ $("full").href=i===3?"kryazh/movie.mp4":url
+ if(i===3){
+  let video=prev||el("video",{src:"kryazh/movie.mp4",poster:"kryazh/hero.png",controls:true,playsInline:true},s)
+  video.currentTime=k
+  if(prev||n)video.play().catch(()=>{})
+ }else{
+  el("img",{src:url,alt:label},s)
+  if(i===2){
+   el("img",{src:"old_"+k+".png",alt:"Кряж 03",className:"old"},s)
+   el("div",{className:"line"},s);s.style.setProperty("--t","50%")
+   const input=el("input",{type:"range",value:"50",min:0,max:100},s)
+   input.setAttribute("aria-label","Граница сравнения");input.oninput=()=>s.style.setProperty("--t",input.value+"%")
+  }
+ }
+ $("caption").textContent=["Плотная модель в Blender. Геометрия складок и сколов показана при мягком свете.","Эти рисунки помогли согласовать наклон лба и постановку лап. Это не рендеры.","Слева 03, справа 04. Перетащите границу. Позы и свет сняты с одной камеры Godot.","Семь клипов на игровой сетке. Путь при разгоне показан с неподвижной точки.","Стенд Godot 4.8. Опора A и Б — два конца максимального расхождения подошвы."][i]
+ $("modes").replaceChildren();$("tools").replaceChildren()
+ groups.forEach((v,j)=>btn("modes",v,()=>select(j),i===j))
+ shots[i].forEach(([v],j)=>btn("tools",v,()=>select(i,j),n===j))
+}
+select(0)
+</script></html>

@@ -38,6 +38,194 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "2530b17fb9565ff892ca67b7873758b7a274761d8224435a079084ef4c9bbab7"
+    },
+    {
+      "rev": "art04",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Кряж 04 · Соляная арка",
+      "note": "Версия по исходному рисунку и дополнительным видам. Цельная оболочка от плеч до стоп. Опоры пересчитаны, 18 костей, 7 клипов. Внешний путь из route.json применяется один раз. Выбор автора открыт.",
+      "primary": "glb",
+      "poster": "cover",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Кряж 04",
+          "path": "Creatures02/Kryazh04/stage/kryazh.glb",
+          "bytes": 15380112,
+          "sha256": "7b082bd13e5a63543e6b135d8b3b658a886d8411f16dbb9bf9bafbf01da035e6",
+          "model": {
+            "triangles": 73672,
+            "vertices": 42688,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 18,
+                "unique": true,
+                "layout": "827de9422c989960befe801717cd40b25edd4464b450c5475aa178413690eca3",
+                "bind": "bf8a08ee84ea10732642e85ddff1293cecb61c93824ab7a9ccb579afc2c7ca64",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "Brace": {
+                "seconds": 1.1,
+                "tracks": 54,
+                "keys": 3618,
+                "digest": "bda66aad3bf8eba788a79f574a96dc171f44811281a5a520184855152218677f"
+              },
+              "Drive": {
+                "seconds": 2.0,
+                "tracks": 54,
+                "keys": 6534,
+                "digest": "ccd7ef3a85c4df7b393d97bac48e27e6435e606d7521d952bb80dd2191d7dd02"
+              },
+              "Idle": {
+                "seconds": 1.8,
+                "tracks": 54,
+                "keys": 5886,
+                "digest": "c53fa3c5fe47085503d78c452822ee5ec6b814d5db3d12a3e1357937e4619ead"
+              },
+              "Push": {
+                "seconds": 2.8,
+                "tracks": 54,
+                "keys": 9126,
+                "digest": "e5f5b06db41ab8b060fc413c48775cd99250cfda5b9c53a963dd35f26a706cf8"
+              },
+              "TurnL": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "8da935f4ad715fc6f7caec4d439eba7e3e3a5bdf6545562373efd7df215fa2c0"
+              },
+              "TurnR": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "66b283d4a1e6902225cb4a285d1a1024fe0ed0c1c2fe8fe982f4a47a7e7673c0"
+              },
+              "Walk": {
+                "seconds": 2.4,
+                "tracks": 54,
+                "keys": 7830,
+                "digest": "9353e216a556c81a0fe4c9d48950bd8f3ce6f924a26ea50579253e34a452dff5"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Риг и игровая сетка",
+          "path": "Creatures02/Kryazh04/kryazh/body.blend",
+          "bytes": 16336180,
+          "sha256": "006fb9cbedc296cd8838a9d64cc6bddd751d8c9900cc466df0d5f64ff6015003"
+        },
+        {
+          "slot": "sculpt",
+          "role": "master",
+          "label": "Плотная скульптура",
+          "path": "Creatures02/Kryazh04/kryazh/Sculpt.blend",
+          "bytes": 20486010,
+          "sha256": "4f00d52dbe7c9e6f866cc9f6219e5e51697e16bd0d6932c7f783b64fb36330fc"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь и опоры",
+          "path": "Creatures02/Kryazh04/kryazh/route.json",
+          "bytes": 357523,
+          "sha256": "b15efcaadab2f1ca92ae2b3884684d7ab016820487bc8f9d166209e090f58a3c"
+        },
+        {
+          "slot": "cover",
+          "role": "image",
+          "label": "Портрет",
+          "path": "Creatures02/Kryazh04/portrait.png",
+          "bytes": 2274209,
+          "sha256": "80bc29dd0c0f0620d7546a9607e301f79a1384839d4e750452c2b46852e6349d"
+        },
+        {
+          "slot": "views",
+          "role": "reference",
+          "label": "Рабочий лист",
+          "path": "Creatures02/Kryazh04/views.png",
+          "bytes": 1974725,
+          "sha256": "104265a1e0db5aa357ba1322dbae0e143c5b7ecdcc01e92576a9afe72e3bc09f"
+        },
+        {
+          "slot": "sketch",
+          "role": "reference",
+          "label": "Профиль",
+          "path": "Creatures02/Kryazh04/profile.png",
+          "bytes": 1915017,
+          "sha256": "fa60c58098e3f40ccd3e2dee5836655e080cd533845d50bd8e7644e6c9c16c7c"
+        },
+        {
+          "slot": "stage",
+          "role": "image",
+          "label": "Кадр Godot",
+          "path": "Creatures02/Kryazh04/kryazh/hero.png",
+          "bytes": 1020500,
+          "sha256": "134bea42a7e3a53eb923e62a3504b1299459f7800b00d24f14a74ef57286bd40"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Семь клипов",
+          "path": "Creatures02/Kryazh04/kryazh/movie.mp4",
+          "bytes": 7500029,
+          "sha256": "e1e10d300b8141cf30e198815f7eced11b4324cc936b20a9ddb1df8a18c1d8f4"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверки",
+          "path": "Creatures02/Kryazh04/kryazh/proof.json",
+          "bytes": 10034,
+          "sha256": "73aa344ae85141e57df02700f7500af7475ff431d1ca551d80f5c43e00973a15"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "BaseColor",
+          "path": "Creatures02/Kryazh04/kryazh/BaseColor.png",
+          "bytes": 3892877,
+          "sha256": "1d7d2608a006c14128dcdaaf1b778bdbe5d5efb060e4e768c9dda841c0ccbb41"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Normal",
+          "path": "Creatures02/Kryazh04/kryazh/Normal.png",
+          "bytes": 5609336,
+          "sha256": "cef8cb83aafbb4bc6f145940c89b088c7889c2a4d6c2e9dc131153910b089eb9"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "Creatures02/Kryazh04/kryazh/ORM.png",
+          "bytes": 2567236,
+          "sha256": "7752e60502ca444dcceea5a6991d094122c760ab0fc115d6234bd8be5e6f9e3f"
+        },
+        {
+          "slot": "height16",
+          "role": "map",
+          "label": "Height16",
+          "path": "Creatures02/Kryazh04/kryazh/Height16.png",
+          "bytes": 4138086,
+          "sha256": "8cc05bd4d8a6259eb3954b2ba10efb7d98eb6b49cef2ef5a1fe2db32d7282c22"
+        }
+      ],
+      "fingerprint": "d304b285aec9cb88b971eeb387f2bb7e70464e06b42b41c3db5c292692b2f9e1"
     }
   ]
 }
