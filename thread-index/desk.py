@@ -30,9 +30,17 @@ def group(name, rows):
 def cards():
     # Личные темы остаются в INDEX.md. Ссылки для перехода берём только из заголовков.
     src = REG["INDEX"].read_text(encoding="utf-8-sig")
-    for section, block in REG["public_cards"](REG["read_cards"](src)):
+    for section, block in REG["read_cards"](src):
+        if section in {"Прочее", "Без раздела", "Только локально"}:
+            continue
+        if "только локально" in block.casefold() and not section.startswith("Устье · "):
+            continue
         heading, body = block.split("\n", 1)
         title, key = REG["HEADER"].fullmatch(heading).groups()
+        number = re.search(r"^- \*\*Номер\*\* (.+)$", body, re.M)
+        if number and not title.startswith(number[1]):
+            title = number[1] + " · " + title
+        body = "\n".join(line for line in body.splitlines() if not line.startswith("- **Локально**"))
         yield section, title, key, body
 
 
@@ -41,7 +49,9 @@ def build():
         raise SystemExit("Меню требует локального INDEX.md с адресами обсуждений.")
     groups = defaultdict(list)
     quick = []
+    seen = set()
     for section, title, key, body in cards():
+        seen.add(key)
         link = "codex://threads/" + key
         terms = " ".join((key, body.replace("\n", " ")))
         if section == MAIN:
@@ -59,7 +69,8 @@ def build():
         for name, key in json.loads(extra.read_text(encoding="utf-8-sig")).items():
             if not ID.fullmatch(key):
                 raise ValueError("Проверьте ID в local/links.json")
-            quick.append(row(name, "codex://threads/" + key, key, "Codex"))
+            if key not in seen:
+                groups["Дополнительные ссылки"].append(row(name, "codex://threads/" + key, key, "Codex"))
 
     docs = []
     for name, path in [
