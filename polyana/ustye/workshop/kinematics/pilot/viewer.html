@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гончая · Где складывается лапа</title>
+<style>
+:root{color-scheme:light;--text:#202e33;--muted:#52666c;--line:#cfd9d8;--green:#066859;--bg:#edf1ef}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(12px,3vw,48px) 48px;max-width:1450px;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,36px);line-height:1.13;letter-spacing:-.03em}h2{font-size:20px;letter-spacing:-.02em}h3{font-size:16px}
+small,.small{font-size:13px;color:var(--muted)}
+.top,.line,.controls,.title,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top,.title{justify-content:space-between}
+.top{margin-bottom:20px}.top p{margin-top:5px}
+.kicker{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:var(--green);margin-bottom:7px}
+a{color:var(--green);text-underline-offset:3px}
+button,select{background:#fff;font:inherit;font-size:14px;color:var(--text);padding:7px 10px;border:1px solid #becdca;border-radius:7px;cursor:pointer;max-width:100%}
+button:hover,select:hover{background:#e8f4ef;border-color:var(--green)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d28531}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button:disabled{opacity:.42;cursor:default}
+.wrap{display:grid;grid-template-columns: minmax(0,1fr) 336px;gap:16px;align-items:start}
+section,aside,details{background:#fff;border-radius:14px;border:1px solid var(--line);padding:17px;min-width:0}
+details{margin-top:14px}details p,details li{max-width:90ch;margin:9px 0}
+summary{cursor:pointer;font-size:16px;font-weight:600}
+.controls{margin-bottom:13px}.controls select:first-child{flex:1}
+.scene{display:grid;grid-template-columns:1fr 1fr;gap:1px;color:#edfaf5;background:#3e5157;overflow:hidden;border-radius:12px}
+.view{position:relative;min-width:0;background:#16292e;padding:12px}
+.view small{color:#b2c7ca}.view header{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+canvas{display:block;width:100%;height:clamp(250px,33vh,380px)}
+.view canvas{margin:6px 0}
+.view select{color:#effaf8;background:#27434a;border-color:#587278;font-size:13px;padding:5px 6px}
+#meshLabel,#boneLabel{font-weight:600;font-size:15px}
+#zoom{background:#27434a;border-color:#587278;color:white;font-size:12px;padding:3px 6px;float:right}
+#zoom[aria-pressed=true]{background:#126b5c}
+#warning{background:#f6f3eb;padding:10px 12px;border-radius:8px;margin:9px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0}
+.metrics div{border-right:1px solid var(--line);padding:0 10px}
+.metrics div:first-child{padding-left:0}.metrics div:last-child{border:0}
+.metrics b{display:block;font-size:19px}
+#frame{font-weight:650;font-size:17px}
+#bar{height:36px;border-radius:4px;width:100%;margin-top:9px;cursor:crosshair;background:#edf1ef}
+input[type=range]{width:100%;margin:7px 0;accent-color:var(--green);cursor:pointer}
+.legend{gap:5px 12px;font-size:12px;color:var(--muted)}
+.dot{width:11px;height:11px;display:inline-block;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.group{margin:13px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.group button{margin:7px 4px 0 0;font-size:13px}
+.group h3{margin-bottom:2px}.group select{width:100%;margin-top:8px}
+#events{font-size:13px}#state{font-weight:650}
+a.link{display:inline-block;padding:6px 10px;border-radius:8px;border:1px solid #b6c8c0;text-decoration:none}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:12px 0}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:7px 4px}td:first-child,th:first-child{text-align:left}
+@media(max-width:1020px){.wrap{grid-template-columns:1fr}#picks{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media(max-width:600px){body{padding:14px 9px}section,aside,details{padding:12px}.scene{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr;gap:8px}.metrics div:nth-child(odd){padding-left:0}.metrics div:nth-child(even){border:0}#picks{display:block}canvas{height:230px}.top{gap:14px}th,td{font-size:12px;padding:6px 2px}.view{padding:10px}.controls{gap:5px}select,button{padding:7px}.controls select:first-child{flex-basis:100%}}
+</style>
+<body>
+<header class="top">
+<div><div class="kicker">Доля искателя · Мастерская · DI-0001@v10</div>
+<h1>Где складывается лапа Гончей</h1>
+<p class="small">33 движения · 6 725 поз · обе передние лапы · 240 отсчётов в секунду</p></div>
+<nav class="line"><a class="link" href="short.txt">Короткий отчёт</a><a class="link" href="#method">Как проверяли</a></nav>
+</header>
+<div class="wrap"><section>
+<div class="controls"><select id="clip" aria-label="Движение"></select><button id="L">Левая</button><button id="R">Правая</button>
+<select id="version" aria-label="Версия"><option value="Hound02">v10</option><option value="Original">До правки</option></select></div>
+<div class="scene">
+<div class="view"><header><b>Кости</b><select id="view" aria-label="Ракурс"><option value="0">Сбоку</option><option value="35">Под углом</option><option value="90">Спереди</option></select></header>
+<canvas id="bones" aria-label="Проекция от плеча до кончика пальцев"></canvas>
+<div id="boneLabel"></div><small>Плечо → локоть → запястье → пальцы</small></div>
+<div class="view"><header><b>Поверхность</b><select id="shape" aria-label="Оболочка">
+<option value="full">Сетка · 572 грани</option><option value="ellipse8">12 сечений · 176</option>
+<option value="offset8">12 с поворотом · 176</option><option value="sparse8">7 редких · 96</option><option value="joint8">7 у суставов · 96</option>
+</select></header>
+<canvas id="mesh" aria-label="Участок поверхности в пределах 43–317 мм в покое"></canvas>
+<button id="zoom" aria-pressed="false" title="Увеличить пару на полной сетке">Пара ×3</button>
+<div id="meshLabel"></div><small id="meshNote"></small></div>
+</div>
+<div class="metrics"><div><small>Запястье</small><b id="wrist"></b></div><div><small>У пальцев</small><b id="digits"></b></div>
+<div><small id="direction">Пясть назад</small><b id="back"></b></div><div><small>Пар на сетке</small><b id="count"></b></div></div>
+<div class="title"><div class="line"><button id="prev" aria-label="На четверть кадра назад">−¼</button><span id="frame"></span><button id="next" aria-label="На четверть кадра вперёд">+¼</button></div><span id="state"></span></div>
+<canvas id="bar" aria-label="Сверху признаки сетки и костей, снизу фаза опоры"></canvas>
+<input type="range" min="0" max="1" step="1" id="slider" aria-label="Отсчёт внутри движения">
+<div class="legend" id="legend"></div>
+<p id="warning"></p>
+</section>
+<aside>
+<h2>Что посмотреть</h2>
+<p class="small">40 участков с неизменным сочетанием признаков. В каждом примере открыт пик участка.</p>
+<div id="picks"></div>
+<div class="group"><h3>Все участки v10</h3><select id="events" aria-label="Участок"></select>
+<p class="small" id="range"></p></div>
+<div class="group"><h3>Контрольные позы</h3><div id="controls"></div></div>
+</aside></div>
+<details open id="experiments"><summary>Что теряет макет</summary>
+<p>Выберите пробу, затем переключайте оболочку в правом окне. Обе проекции используют одну позу. Размер изображения подогнан под участок.</p>
+<div class="line"><button id="miss">Пропуск в выпаде</button><button id="extra">Ложный сигнал в падении</button><button id="leap">Прыжок до правки</button><button id="between">Между целыми кадрами</button><button id="peak">Пик сгиба</button></div>
+<div id="results"></div>
+<p class="small">Совпадение означает пересечение у той же лапы в тот же момент. Сравнение идёт с полной проверенной полосой сетки. Макеты используют её размеры и веса. Это ретроспективный опыт.</p>
+</details>
+<details id="method"><summary>Как проверяли и что означают числа</summary>
+<p>Зелёная линия внизу шкалы отмечает заданную опору. Оценка сгиба работает в свободной фазе, когда пясть уходит назад больше чем на 30 мм. Два встречных поворота в профиле и два угла в пространстве должны достигнуть 60° каждый. У прямой цепи 0°. Числа над шкалой показывают пространственные углы, знак у пясти задан относительно корпуса.</p>
+<p>В сетке проверены 572 треугольника на каждой передней лапе. Исключены пары с общей вершиной после объединения швов. Зона пересечения определяется по нижней вершине пары в покое. Ниже 119 мм — у пальцев, дальше — у запястья. Выделенная пара может быть закрыта другими гранями, поэтому показана поверх них. Контакты с грудью сюда не входят.</p>
+<p>Сгиб попал в 215 отсчётов, самопересечение в 418. У 90 признаки совпали. Всего 543 из 13 450. При смене признака начинается новый участок. Если начало позже конца, участок проходит через край цикла. Первый и последний отсчёты петли сохранены как в архиве.</p>
+<p>Для сгиба пик задаёт наименьший из четырёх углов фильтра. Для пересечения, в том числе со сгибом, берётся число пар. Оно не показывает глубину или видимость. Обычный пример ближе всего к медиане пиков участков своего типа. На шкале всегда показаны признаки полной сетки, даже если справа выбран макет.</p>
+<p>До правки доступны шесть исходных прыжков. Это экспериментальный предшественник с разворотами. В основной библиотечной v09 этих шести клипов нет. Отбор примеров относится к v10. На странице нет проверки того, распознаёт ли игрок жест в движении на 16 и 32 м.</p>
+<p><a href="episodes.json">Участки и примеры</a> · <a href="study.json">Сверка с макетами</a> · <a href="positive.jsonl">Все срабатывания</a> · <a href="samples.jsonl">Все отсчёты</a></p>
+</details>
+<script>
+"use strict"
+const D=/*PILOT*/
+const $=id=>document.getElementById(id)
+const colors={0:"#dde5e4",1:"#b85335",2:"#7362b4",4:"#d99418",6:"#942954",8:"#16715d"}
+const codes=[1,2,4,6]
+const fmt=x=>String(x).replace(".",",")
+const decimal=x=>fmt(Number(x.toFixed(2)))
+const span=e=>fmt(e.a/4)+(e.a===e.b?"":(e.a>e.b?" ↻ ":"–")+fmt(e.b/4))
+const sides={L:"Л",R:"П"}
+function binary(s){
+ const a=Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+ return new Float32Array(a.buffer)
+}
+function button(parent,label,fn){
+ const b=document.createElement("button")
+ b.textContent=label;b.onclick=fn;parent.append(b)
+ return b
+}
+function dot(c){return '<i class="dot" style="background:'+colors[c]+'"></i>'}
+let side="R",tick=88,track
+for(const name of Object.keys(D.names))$("clip").add(new Option(D.names[name]+" · "+name,name))
+for(const c of [...codes,8]){
+ const item=document.createElement("span")
+ item.innerHTML=dot(c)+(c===8?"Опора":D.labels[c])
+ $("legend").append(item)
+}
+for(const c of codes){
+ const g=document.createElement("div"), es=D.events.filter(e=>e.code===c)
+ g.className="group"
+ g.innerHTML="<h3>"+dot(c)+D.labels[c]+"</h3><div class='small'>Участков "+es.length+" · отсчётов "+es.reduce((sum,e)=>sum+e.samples,0)+"</div>"
+ for(const [role,id] of Object.entries(D.picks[c])){
+  const e=D.events[id]
+  const b=button(g,(role==="worst"?"Пик":"Обычный")+" · "+fmt(e.k/4),()=>jump(e.clip,e.side,e.k))
+  b.title=D.names[e.clip]+" · "+sides[e.side]+" · "+span(e)
+  b.dataset.event=id
+ }
+ $("picks").append(g)
+}
+$("events").add(new Option("Выбрать участок…",""))
+for(const [i,e] of D.events.entries())$("events").add(new Option(e.clip+" "+sides[e.side]+" · "+span(e)+" · "+D.labels[e.code],i))
+$("events").onchange=()=>{
+ const e=D.events[$("events").value]
+ if(e)jump(e.clip,e.side,e.k)
+}
+for(const [name,s,f] of D.controls)button($("controls"),D.names[name],()=>jump(name,s,f*4))
+const titleMap={ellipse8:"12 сечений",offset8:"12 с поворотом на 22,5°",sparse8:"7 редких",joint8:"7 у суставов"}
+let tbl="<table><thead><tr><th>Оболочка</th><th>Найдено</th><th>Пропуск</th><th>Лишнее</th></tr></thead><tbody>"
+for(const [tag,name] of [["Hound02","v10 · 33 клипа"],["Original","До правки · 6 прыжков"]]){
+ tbl+='<tr><th colspan="4">'+name+'</th></tr>'
+ for(const [v,vals] of Object.entries(D.experiments[tag]))
+  tbl+="<tr><td>"+titleMap[v]+"</td><td>"+vals.join("</td><td>")+"</td></tr>"
+}
+$("results").innerHTML=tbl+"</tbody></table>"
+function prepare(canvas){
+ const {width:w,height:h}=canvas.getBoundingClientRect()
+ const d=window.devicePixelRatio || 1
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)
+ const ctx=canvas.getContext("2d")
+ ctx.scale(d,d);ctx.lineJoin="round";ctx.lineCap="round"
+ return {ctx,w,h}
+}
+function plot(id,points,padding,focus){
+ const {ctx,w,h}=prepare($(id))
+ const a=+$("view").value*Math.PI/180
+ const project=([x,y,z])=>[y*Math.cos(a)-x*Math.sin(a),-z,x*Math.cos(a)+y*Math.sin(a)]
+ const q=points.map(project)
+ const mid=[],size=[]
+ for(let i=0;i<2;i++){
+  const vals=q.map(p=>p[i]),lo=Math.min(...vals),hi=Math.max(...vals)
+  mid.push((lo+hi)/2);size.push(hi-lo)
+ }
+ const scale=(focus?3:1)*Math.min((w-2*padding)/Math.max(size[0],.001),(h-2*padding)/Math.max(size[1],.001))
+ if(focus)for(let i=0;i<2;i++)mid[i]=focus.reduce((acc,j)=>acc+q[j][i],0)/focus.length
+ const xy=q.map(([x,y,z])=>[(x-mid[0])*scale+w/2,(y-mid[1])*scale+h/2,z*scale])
+ function stroke(ps,color,thick,fill){
+  ctx.beginPath();ctx.moveTo(ps[0][0],ps[0][1])
+  for(const p of ps.slice(1))ctx.lineTo(p[0],p[1])
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+  ctx.strokeStyle=color;ctx.lineWidth=thick;ctx.stroke()
+ }
+ const gap=scale*(id==="bones" ? .1 : focus ? .01 : .05)
+ ctx.strokeStyle="#21383e"
+ for(let x=w/2%gap;x<w;x+=gap)stroke([[x,0],[x,h]],"#21383e",1)
+ for(let y=h/2%gap;y<h;y+=gap)stroke([[0,y],[w,y]],"#21383e",1)
+ function ruler(){
+  ctx.fillStyle="#16292ed9";ctx.fillRect(0,h-22,Math.max(38,8+gap),22)
+  ctx.font="11px Segoe UI";ctx.fillStyle="#b9d1d3"
+  ctx.fillText(id==="bones"?"10 см":focus?"1 см":"5 см",2,h-8)
+  stroke([[2,h-3],[2+gap,h-3]],"#b9d1d3",1.3)
+ }
+ return {xy,ctx,stroke,ruler}
+}
+function drawBones(r){
+ const points=Array.from({length:5},(_,i)=>r.slice(i*3,i*3+3))
+ const {xy,ctx,stroke,ruler}=plot("bones",points,27)
+ const active=r[21]&4
+ for(let i=0;i<4;i++){
+  const part=xy.slice(i,i+2), color=(i===2?(active?"#ffc04c":"#7be0bf"):"#b1c6ca")
+  stroke(part,"#0e1e22",15-i*1.6);stroke(part,color,9-i)
+ }
+ for(const [i,p] of xy.entries()){
+  ctx.fillStyle=i===2?"#ffce74":i===3?"#8bdfc4":"#e6f4f1"
+  ctx.strokeStyle="#18333a";ctx.lineWidth=2;ctx.beginPath()
+  ctx.arc(p[0],p[1],i===4?4:6.5,0,Math.PI*2);ctx.fill();ctx.stroke()
+ }
+ ruler()
+}
+function drawSkin(r){
+ const key=$("shape").value
+ const m=D.shapes[side][key]
+ if(!m.weights)m.weights=binary(m.w)
+ const w=m.weights, points=[], cos=Math.cos(r[26]), sin=Math.sin(r[26])
+ for(let i=0;i<w.length;i+=12){
+  let x=0,y=0,z=0
+  for(let j=0;j<12;j++){
+   x+=w[i+j]*r[27+3*j];y+=w[i+j]*r[28+3*j];z+=w[i+j]*r[29+3*j]
+  }
+  const dx=x-r[24],dy=r[25]-z
+  points.push([dx*cos+dy*sin,dy*cos-dx*sin,y])
+ }
+ const focus=key==="full" && track.pairs[tick] && $("zoom").getAttribute("aria-pressed")==="true"
+ const {xy,stroke,ruler}=plot("mesh",points,18,focus?track.pairs[tick].flatMap(i=>m.faces[i]):null)
+ const tris=m.faces.map(f=>f.map(i=>xy[i]))
+ const order=tris.map((v,i)=>[i,v[0][2]+v[1][2]+v[2][2]]).sort((a,b)=>a[1]-b[1])
+ for(const [i] of order){
+  const [a,b,c]=tris[i], u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k])
+  const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0]
+  const n=Math.hypot(nx,ny,nz)||1
+  const light=34+Math.abs((-.46*nx-.5*ny+.72*nz)/n)*49
+  stroke(tris[i],"#31575e",.56,"hsl(173,23%,"+light+"%)")
+ }
+ if(key==="full" && track.pairs[tick]){
+  const [x,y]=track.pairs[tick]
+  stroke(tris[x],"#ff785f",2,"#f95541ad")
+  stroke(tris[y],"#ffdd8f",2,"#ffbe3a90")
+ }
+ ruler()
+}
+function drawBar(){
+ const {ctx,w,h}=prepare($("bar")),v=track.data,step=w/track.n
+ for(let j=0;j<track.n;j++){
+  ctx.fillStyle=colors[v[63*j+21]];ctx.fillRect(step*j,0,step+.4,h-9)
+  if(v[63*j+20]>=0){ctx.fillStyle=colors[8];ctx.fillRect(step*j,h-6,step+.4,6)}
+ }
+ const x=(tick+.5)*step
+ ctx.fillStyle="#fff";ctx.fillRect(x-2,0,4,h);ctx.fillStyle="#102b31";ctx.fillRect(x-1,0,2,h)
+}
+function jump(clip,s,k,version="Hound02",shape="full"){
+ $("clip").value=clip;side=s
+ const hasOld=!!D.tracks["Original/"+clip+"/"+s]
+ $("version").disabled=!hasOld
+ $("version").value=hasOld?version:"Hound02"
+ $("shape").value=shape
+ track=D.tracks[$("version").value+"/"+clip+"/"+s]
+ if(!track.data)track.data=binary(track.values)
+ $("slider").max=track.n-1
+ for(const x of ["L","R"])$(x).setAttribute("aria-pressed",x===s)
+ show(k)
+}
+function show(k){
+ tick=Math.max(0,Math.min(track.n-1,k))
+ const r=track.data.subarray(63*tick,63*(tick+1)), flags=r[21]
+ const name=$("clip").value, key=$("shape").value
+ $("slider").value=tick
+ $("prev").disabled=!tick;$("next").disabled=tick===track.n-1
+ $("frame").textContent="Кадр "+fmt(tick/4)+" / "+fmt((track.n-1)/4)
+ $("state").textContent=D.labels[flags]+" · "+(r[20]>=0?"опора":"свободная лапа")
+ $("wrist").textContent=decimal(r[16])+"°";$("digits").textContent=decimal(r[17])+"°"
+ $("direction").textContent=r[18]<0?"Пясть вперёд":"Пясть назад"
+ $("back").textContent=decimal(Math.abs(r[18]))+" мм";$("count").textContent=r[22]
+ $("zoom").disabled=key!=="full"||r[22]===0
+ if($("zoom").disabled)$("zoom").setAttribute("aria-pressed","false")
+ $("boneLabel").textContent=flags&4?"Двойной сгиб · "+decimal(r[19])+"°":"Выраженного сгиба нет"
+ const hit=r[22]>0, predicted=key==="full"?hit:!!(r[23] & (1<<Object.keys(titleMap).indexOf(key)))
+ $("meshLabel").textContent=predicted?"Есть самопересечение":"Самопересечений нет"
+ $("meshNote").textContent=key==="full"?(hit?"Одна пара выделена поверх сетки":"Проверена только полоса лапы"):
+   (hit===predicted?"Совпало с проверкой сетки":hit?"Макет пропустил пересечение":"Ложный сигнал макета")
+ const ev=D.events.findIndex(e=>e.clip===name && e.side===side && (e.a<=e.b?tick>=e.a&&tick<=e.b:tick>=e.a||tick<=e.b))
+ $("events").value=ev<0?"":String(ev)
+ $("range").textContent=ev<0?"":D.events[ev].a>D.events[ev].b?"↻ Через стык цикла.":"Границы включены."
+ for(const b of document.querySelectorAll("[data-event]")){
+  const i=+b.dataset.event
+  b.setAttribute("aria-pressed",i===ev&&D.events[i].k===tick)
+ }
+ let note=flags&4?"Сначала проверить траекторию суставов, затем снова проверить сетку.":hit?
+   "Пересечение есть без сильного двойного сгиба. Проверить форму сечений и распределение весов в этой позе.":
+   "Оба фильтра молчат. Мелкие складки и пересечения на других участках остаются возможными."
+ if(r[20]>=0)note+=" Сдвиг метки от начала опоры "+decimal(r[20])+" мм."
+ if(key!=="full" && hit!==predicted)note="Макет и сетка расходятся. Переключите оболочку на «Сетка · 572 грани». "+note
+ $("warning").textContent=note
+ drawBones(r);drawSkin(r);drawBar()
+}
+$("clip").onchange=()=>jump($("clip").value,side,0)
+$("zoom").onclick=()=>{$("zoom").setAttribute("aria-pressed",$("zoom").getAttribute("aria-pressed")!=="true");show(tick)}
+for(const s of ["L","R"])$(s).onclick=()=>jump($("clip").value,s,tick,$("version").value,$("shape").value)
+$("version").onchange=()=>jump($("clip").value,side,tick,$("version").value,$("shape").value)
+for(const id of ["view","shape"])$(id).onchange=()=>show(tick)
+$("slider").oninput=()=>show(+$("slider").value)
+$("bar").onclick=e=>show(Math.floor(e.offsetX*track.n/$("bar").clientWidth))
+$("prev").onclick=()=>show(tick-1);$("next").onclick=()=>show(tick+1)
+function demo(id,...args){
+ $(id).onclick=()=>{jump(...args);document.querySelector("section").scrollIntoView({block:"start"})}
+}
+demo("miss","strike","L",39,"Hound02","ellipse8")
+demo("extra","fall","R",109,"Hound02","offset8")
+demo("leap","leapLeft180","R",92,"Original","sparse8")
+demo("between","trotRun","R",125)
+demo("peak","trotRun","L",101)
+jump("run","R",88)
+window.addEventListener("resize",()=>show(tick))
+</script>
+</body></html>
