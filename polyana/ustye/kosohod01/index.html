@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Косоходы · Доля искателя</title>
+<link rel="stylesheet" href="book.css"><script defer src="book.js"></script>
+</head>
+<body>
+<header><div class="shell">
+<a class="seal" href="#compare"><svg viewBox="0 0 64 58" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M12 30 20 18 42 17 51 24 54 34 44 43 23 43Z M12 30 27 33 37 26 51 24M27 33 25 43M22 18 27 9 23 5M41 17 41 10 54 3 48 11 56 10M14 24 7 22 3 10 12 13 14 5 18 16 15 21 M8 29 3 30 1 36M14 37 8 39 5 48M20 43 16 47 15 55M51 22 57 21 62 26M56 31 61 34 63 42M51 40 56 44 57 52M44 45 45 50 42 56"/>
+<path d="m25 24 5-2m6 0 2-1" stroke-width="3.3"/></svg><span>Доля искателя</span></a>
+<nav><a href="#compare">Облик</a><a href="#film">Фильм</a><a href="#field">Дистанция</a><a href="#files">Исходники</a></nav></div></header>
+<main class="shell">
+<section id="compare">
+<div class="opening"><div><div class="eyebrow">СТАРЫЕ ОЗЁРА &nbsp; / &nbsp; I ЯРУС</div><h1>Косоходы</h1></div>
+<div class="tabs" id="species"><button data-v="K01">Осыпник</button><button data-v="F03">Перевозчик</button></div></div>
+<div class="pairbar"><div class="tabs" id="views"></div><button id="mode" class="light">Наложить</button></div>
+<div class="panes side" id="panes">
+<figure><img id="leftImg" alt="Левая модель"><figcaption id="leftNote"></figcaption></figure>
+<figure><img id="rightImg" alt="Правая модель"><figcaption id="rightNote"></figcaption></figure>
+<div id="rail"></div><input id="wipe" type="range" min="0" max="100" step=".1" value="50" aria-label="Граница сравнения">
+</div>
+<div class="actions">
+<label>Слева<select id="pickA" aria-label="Модель слева"></select></label>
+<button id="swap" class="light" title="Поменять местами" aria-label="Поменять местами">⇄</button>
+<label>Справа<select id="pickB" aria-label="Модель справа"></select></label>
+<span class="spacer"></span><a id="rawA" target="_blank">Левый кадр ↗</a><a id="rawB" target="_blank">Правый ↗</a>
+</div>
+<p class="lead" id="note"></p>
+<div class="line"><strong id="metrics"></strong><span>Одна камера в каждой паре</span></div>
+</section>
+<section id="film"><div class="eyebrow">01 &nbsp; / &nbsp; В ДВИЖЕНИИ</div>
+<div class="row"><h2>Лопата и крюк</h2><a href="Косоходы.mp4">Открыть MP4 ↗</a></div>
+<div class="movie"><video controls preload="metadata" playsinline poster="Gallery/poster.jpg" src="Косоходы.mp4"></video>
+<div id="chapters"></div></div>
+<p class="dim">Для свободной камеры откройте ярлык <b>«Косоходы»</b> в этой папке. В стенде работает пауза, можно посмотреть опоры и переключить свет. Клавиши <kbd>1</kbd> и <kbd>2</kbd> меняют зверя, <kbd>V</kbd> разворачивает правую модель, <kbd>M</kbd> меняет материал.</p>
+</section>
+<section id="field"><div class="eyebrow">02 &nbsp; / &nbsp; ПРОВЕРКА ЖЕСТА</div>
+<div class="row"><h2 id="fieldTitle">Осыпник в засаде</h2><div class="tabs" id="fieldSpecies"><button data-v="K01">Осыпник</button><button data-v="F03">Перевозчик</button></div></div>
+<div class="controls"><div class="tabs" id="dist"><button data-v="02">Вблизи</button><button data-v="16">16 м</button><button data-v="32">32 м</button></div>
+<div class="tabs" id="lights"><button data-v="day">День</button><button data-v="fire">Факел</button><button data-v="mask">Силуэт</button></div>
+<select id="angle" aria-label="Ракурс"><option value="000">Спереди</option><option value="090">Слева у зверя</option><option value="180">Сзади</option><option value="270">Справа у зверя</option></select>
+<button class="light" id="gain">Увеличить</button></div>
+<div id="fieldMatrix"></div>
+<p class="dim" id="fieldInfo"></p>
+<p class="lead" id="fieldText"></p>
+</section>
+<section id="files"><div class="eyebrow">03 &nbsp; / &nbsp; МАСТЕРСКАЯ</div>
+<div class="row"><h2>Модели и материалы</h2><a href="RESULT.md">Отчёт и проверка ↗</a></div>
+<div id="deliverables"></div>
+<div class="technical"><div><h3>В Blender</h3><p>Мастер открывается в стойке. Его части можно править отдельно. В игровой сцене выберите арматуру в списке объектов и нужное действие в редакторе анимации. Камера уже выставлена, <kbd>F12</kbd> снимает кадр.</p></div>
+<div><h3>В Godot 4.8</h3><p>Клипы идут с частотой 30 Гц. Настройки импорта и внешний путь сохранены в <a href="Stand/">стенде</a>. Масштаб применяется на родителе один раз. В GLB три карты 2048², в исходниках 4096².</p></div></div>
+</section>
+<footer>Художественная проба &nbsp; / &nbsp; 27 декабря 2026 &nbsp; · &nbsp; Основные версии в библиотеке сохранены. Выбор облика остаётся за автором.</footer>
+</main></body></html>

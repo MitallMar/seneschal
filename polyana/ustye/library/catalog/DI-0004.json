@@ -208,6 +208,332 @@
       "primary": "glb",
       "poster": "art",
       "fingerprint": "1dd077343f05eb3edb59fd5c128b510410bd69f1a9d5e5873b9914b7ae286508"
+    },
+    {
+      "rev": "slate01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Kosohod01 · DI-0004@v01 · исходная анимация ShiftI26",
+      "note": "Под коркой. Плита с двумя включениями, зубчатая лопата. Скол виден со взвода спереди и сбоку. Масштаб родителя 1,5. Художественная проба, выбор автора открыт. Путь отдельно, 30 Гц, без оптимизатора.",
+      "primary": "glb",
+      "poster": "poster",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Под коркой",
+          "path": "Kosohod01/models/K01/K01G.glb",
+          "bytes": 16730068,
+          "sha256": "7c82d1c3e4a2cf302f21e5a9b1f680013cb3634c5e1a14a17aeee2f02c652bf9",
+          "model": {
+            "triangles": 19672,
+            "vertices": 48262,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Редактируемая скульптура · карты 4К",
+          "path": "Kosohod01/models/K01/K01-master.blend",
+          "bytes": 193259848,
+          "sha256": "d7b020cfdb7646f502ae73592fa3a78fb9be81da25d028dd4dd4fd9800f0d17e"
+        },
+        {
+          "slot": "rig",
+          "role": "rig",
+          "label": "Игровая сетка и авторские клипы",
+          "path": "Kosohod01/models/K01/K01-game.blend",
+          "bytes": 41901041,
+          "sha256": "dfef364c5a7c75645e99d2e0025644dea4e1e3ba1a7080e572ea6f32158276f7"
+        },
+        {
+          "slot": "veins",
+          "role": "model",
+          "label": "Светлые жилы",
+          "path": "Kosohod01/models/K01/K01B.glb",
+          "bytes": 18307400,
+          "sha256": "06dae1fda13795028d7b65bc3e2d2547e2d87bd3dea564fa93011d98ded55a73",
+          "model": {
+            "triangles": 19672,
+            "vertices": 48252,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "earth",
+          "role": "model",
+          "label": "Охра",
+          "path": "Kosohod01/models/K01/K01E.glb",
+          "bytes": 16726548,
+          "sha256": "be4320752c3943de8b8dc8aa13dd272e4d36dc6b1bd9fb9f38617c16903e1827",
+          "model": {
+            "triangles": 19672,
+            "vertices": 48252,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Восемь опор",
+          "path": "Kosohod01/models/K01/feet.json",
+          "bytes": 3636,
+          "sha256": "6e18889958b7aa6e8fb4946742711d56dd88f920540a5e290bc5ee18ac7646d8"
+        },
+        {
+          "slot": "route",
+          "role": "anchors",
+          "label": "Внешний путь и масштаб",
+          "path": "Kosohod01/models/K01/motion.json",
+          "bytes": 615,
+          "sha256": "29fbb79f7089d2cfa704ab53d88b4623c4026ceb9c52396d7d52bb883ec9d411"
+        },
+        {
+          "slot": "sweep",
+          "role": "anchors",
+          "label": "Низ лопаты в движении",
+          "path": "Kosohod01/models/K01/sweep.json",
+          "bytes": 66619,
+          "sha256": "d732cba473b2bdfd788c552a8f75f31f840b41bc81bb10c675851731788df49c"
+        },
+        {
+          "slot": "limit",
+          "role": "anchors",
+          "label": "Внешняя граница с запасом 23 см",
+          "path": "Kosohod01/models/K01/outline.json",
+          "bytes": 13466,
+          "sha256": "8a0b96aeca3aa9ea20864383a3f3f70711dd72db00fa2793fa81fe55d66069fa"
+        },
+        {
+          "slot": "arc",
+          "role": "anchors",
+          "label": "Все 229 положений в засаде",
+          "path": "Kosohod01/models/K01/arc.json",
+          "bytes": 290350,
+          "sha256": "d4faa6ec4b2e5144f53a7bfddea179b240ea70795d2c5076a368e2a60d558cac"
+        },
+        {
+          "slot": "chip",
+          "role": "map",
+          "label": "Маска скрытого скола",
+          "path": "Kosohod01/models/K01/chip.png",
+          "bytes": 11401,
+          "sha256": "3525b472ddb00cfee333a351adfcb0631aaa5a2a45640a22b4fa024b321b784d"
+        },
+        {
+          "slot": "albedo2k",
+          "role": "map",
+          "label": "Цвет · 2k",
+          "path": "Kosohod01/models/K01/2k/albedo.png",
+          "bytes": 5285616,
+          "sha256": "6501628a33efed3a8fa6a54c9f849fa1056b4ac4fb6f0ce8862905641c168a94"
+        },
+        {
+          "slot": "normal2k",
+          "role": "map",
+          "label": "Нормали · 2k",
+          "path": "Kosohod01/models/K01/2k/normal.png",
+          "bytes": 4910843,
+          "sha256": "8ac6f6b7e417130701f2e8f1c8fc9daf019f8f395d6e7924873cfa3220a8c6c4"
+        },
+        {
+          "slot": "orm2k",
+          "role": "map",
+          "label": "Затенение, шероховатость и металл · 2k",
+          "path": "Kosohod01/models/K01/2k/orm.png",
+          "bytes": 2956197,
+          "sha256": "8948fce81ae686ab4860f4861e126655d382b145ec09154cfbe9587f21e43188"
+        },
+        {
+          "slot": "albedo4k",
+          "role": "map",
+          "label": "Цвет · 4k",
+          "path": "Kosohod01/models/K01/4k/albedo.png",
+          "bytes": 17970004,
+          "sha256": "47bb43a027850be457b32fc1ca06e14a45b2f7d133c0de2a679ba5a0925ad54a"
+        },
+        {
+          "slot": "normal4k",
+          "role": "map",
+          "label": "Нормали · 4k",
+          "path": "Kosohod01/models/K01/4k/normal.png",
+          "bytes": 14186516,
+          "sha256": "382a2c7d0956e064d3ba1483d41aaf05b36733764cdd527d3854e8e3f0ae2f64"
+        },
+        {
+          "slot": "orm4k",
+          "role": "map",
+          "label": "Затенение, шероховатость и металл · 4k",
+          "path": "Kosohod01/models/K01/4k/orm.png",
+          "bytes": 8550763,
+          "sha256": "a8b9d9a5a1c4076b6138cbdb8a59f656e267ba47ea149e405689670d9d8d6e2e"
+        },
+        {
+          "slot": "micro",
+          "role": "map",
+          "label": "Тонкий рельеф мастера",
+          "path": "Kosohod01/models/K01/4k/micro.png",
+          "bytes": 12819632,
+          "sha256": "cddffcc31b20d87286215026c5f8ba68f4df19220face54801de959b32ebd25f"
+        },
+        {
+          "slot": "poster",
+          "role": "image",
+          "label": "Игровой вид в Godot",
+          "path": "Kosohod01/Gallery/detail/K01G-three.png",
+          "bytes": 913698,
+          "sha256": "19323814a42cd1907f32a9e84d75b163d7f1db1495bfc20c5ad8c2fb624f1216"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок K01",
+          "path": "Kosohod01/Gallery/K01.png",
+          "bytes": 2640960,
+          "sha256": "aee2a72d25a6b36360fb6ad90f9d4821392400c6b3d0dcbb70ed807dc000f4cb"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Сравнение в движении",
+          "path": "Kosohod01/Косоходы.mp4",
+          "bytes": 41014634,
+          "sha256": "d57e041496644fbb4120f487b29e137be82992cfc9ce57c74305521c270fb618"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Kosohod01/RESULT.md",
+          "bytes": 12092,
+          "sha256": "7613dac5de626eccdf97ab0347b0224811c5fce1c6c3ae793541dbc3af6d509d"
+        }
+      ],
+      "fingerprint": "c099df332d0c476574f4273b26a4e38af96be80ecdea4653c1da9223d6c2c2dd"
     }
   ]
 }

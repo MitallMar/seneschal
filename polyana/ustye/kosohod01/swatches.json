@@ -1,0 +1,42 @@
+{
+  "slate": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 570201,
+    "prompt": "A seamless texture of the natural cleavage surface of a single great slab of warm chocolate taupe slate rock, flat full-frame overhead scan. Broken thin layers of muted warm grey, earth, dark violet, umber, russet. Irregular angular flake scars, patches of pearly smoky grey, a few fine golden catches on chipped edges, subtle inclusions. Broad broken short brush strokes with the edge of a dry flat brush. Vivid tactile natural history gouache, restrained hand painted fantasy RPG. Orientation generally diagonal left to right. One continuous surface, even diffuse light, no cast shadows or backdrop."
+  },
+  "split": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 570202,
+    "prompt": "Edge to edge flat hand-painted albedo swatch of a weathered sedimentary stone cliff, brown shale. Thin broken horizontal lines like weathered pages of an old book, broken into broad sloping angular flaky planes, crossing fractures at widely spaced intervals. Varying thickness, warm dusty cocoa, deep umber, ash, sparse warm chalky edges, almost monochrome. Texture scan straight on, flat overcast lighting. Natural matte gouache and chalk with broken brush marks, fantasy game texture, richly detailed natural variation."
+  },
+  "chert": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 570203,
+    "prompt": "Full frame seamless hand-painted natural flint texture, chipped obsidian stone, cloudy edges, irregular broad facets and repeated scalloped conchoidal fractures, alternating warmer and cooler greys. Lighter worn beveled chipped edges, dark tobacco accents. Game surface. Gouache illustration with very deliberate expressive choppy dry brush strokes, no symbols, no background. Orthographic, flat diffuse light."
+  },
+  "ochre": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 570204,
+    "prompt": "A macro albedo texture of a crab pincer, completely filling the frame, just a single continuous surface. Honey ochre and rust layers of worn chitin, fine irregular ivory scratches along the growth direction horizontally, delicate slightly curved grain and dappled worn flakes around abrasion marks. Dense, matte and mineral, no gloss or highlights. Hand-painted gouache natural history illustration with warm, smoky burnt sienna, ochre, honey and a few ivory streaks. Shadowless flat lighting, even scale throughout."
+  },
+  "hide": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 570205,
+    "prompt": "A flat seamless texture of dark brown flexible leathery folds at the joint of a beetle. Short uneven bands and fine wrinkled grain flowing horizontally with subtly highlighted ridges and dark folds, rough matte black-brown. A uniform uninterrupted texture, flat scan. Detailed gouache with small painterly strokes. Overcast lighting."
+  }
+}

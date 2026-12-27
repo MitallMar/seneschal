@@ -1,0 +1,128 @@
+{
+  "id": "DI-0005",
+  "version": {
+    "rev": "ford01",
+    "state": "tested",
+    "rights": "review",
+    "origin": "Kosohod01 · DI-0005@F03_v01_ink · исходная анимация ShiftI26",
+    "note": "Мокрый камень. Холодная плита, крюк и светлый палец. Ремень проверен на плоской полоске. Масштаб родителя 1,38. Художественная проба, выбор автора открыт. Путь отдельно, 30 Гц, без оптимизатора.",
+    "primary": "glb",
+    "poster": "poster",
+    "files": [
+      {
+        "slot": "glb",
+        "role": "model",
+        "label": "Мокрый камень",
+        "path": "Kosohod01/models/F03/F03G.glb"
+      },
+      {
+        "slot": "master",
+        "role": "master",
+        "label": "Редактируемая скульптура · карты 4К",
+        "path": "Kosohod01/models/F03/F03-master.blend"
+      },
+      {
+        "slot": "rig",
+        "role": "rig",
+        "label": "Игровая сетка и авторские клипы",
+        "path": "Kosohod01/models/F03/F03-game.blend"
+      },
+      {
+        "slot": "veins",
+        "role": "model",
+        "label": "Светлые жилы",
+        "path": "Kosohod01/models/F03/F03B.glb"
+      },
+      {
+        "slot": "earth",
+        "role": "model",
+        "label": "Серый сланец",
+        "path": "Kosohod01/models/F03/F03E.glb"
+      },
+      {
+        "slot": "feet",
+        "role": "anchors",
+        "label": "Восемь опор",
+        "path": "Kosohod01/models/F03/feet.json"
+      },
+      {
+        "slot": "route",
+        "role": "anchors",
+        "label": "Внешний путь и масштаб",
+        "path": "Kosohod01/models/F03/motion.json"
+      },
+      {
+        "slot": "grip",
+        "role": "anchors",
+        "label": "Захват ремня",
+        "path": "Kosohod01/models/F03/grip.json"
+      },
+      {
+        "slot": "albedo2k",
+        "role": "map",
+        "label": "Цвет · 2k",
+        "path": "Kosohod01/models/F03/2k/albedo.png"
+      },
+      {
+        "slot": "normal2k",
+        "role": "map",
+        "label": "Нормали · 2k",
+        "path": "Kosohod01/models/F03/2k/normal.png"
+      },
+      {
+        "slot": "orm2k",
+        "role": "map",
+        "label": "Затенение, шероховатость и металл · 2k",
+        "path": "Kosohod01/models/F03/2k/orm.png"
+      },
+      {
+        "slot": "albedo4k",
+        "role": "map",
+        "label": "Цвет · 4k",
+        "path": "Kosohod01/models/F03/4k/albedo.png"
+      },
+      {
+        "slot": "normal4k",
+        "role": "map",
+        "label": "Нормали · 4k",
+        "path": "Kosohod01/models/F03/4k/normal.png"
+      },
+      {
+        "slot": "orm4k",
+        "role": "map",
+        "label": "Затенение, шероховатость и металл · 4k",
+        "path": "Kosohod01/models/F03/4k/orm.png"
+      },
+      {
+        "slot": "micro",
+        "role": "map",
+        "label": "Тонкий рельеф мастера",
+        "path": "Kosohod01/models/F03/4k/micro.png"
+      },
+      {
+        "slot": "poster",
+        "role": "image",
+        "label": "Игровой вид в Godot",
+        "path": "Kosohod01/Gallery/detail/F03G-three.png"
+      },
+      {
+        "slot": "art",
+        "role": "reference",
+        "label": "Рисунок K02",
+        "path": "Kosohod01/Gallery/F03.png"
+      },
+      {
+        "slot": "video",
+        "role": "movie",
+        "label": "Сравнение в движении",
+        "path": "Kosohod01/Косоходы.mp4"
+      },
+      {
+        "slot": "proof",
+        "role": "report",
+        "label": "Проверка и ограничения",
+        "path": "Kosohod01/RESULT.md"
+      }
+    ]
+  }
+}

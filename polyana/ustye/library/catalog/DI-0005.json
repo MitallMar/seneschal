@@ -232,6 +232,290 @@
       "primary": "glb",
       "poster": "art",
       "fingerprint": "f2be9fa4d75ebab67329d79a433e9fc73d344bbd31da8a8e7ce3a0ef85db2c11"
+    },
+    {
+      "rev": "ford01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Kosohod01 · DI-0005@F03_v01_ink · исходная анимация ShiftI26",
+      "note": "Мокрый камень. Холодная плита, крюк и светлый палец. Ремень проверен на плоской полоске. Масштаб родителя 1,38. Художественная проба, выбор автора открыт. Путь отдельно, 30 Гц, без оптимизатора.",
+      "primary": "glb",
+      "poster": "poster",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Мокрый камень",
+          "path": "Kosohod01/models/F03/F03G.glb",
+          "bytes": 16326512,
+          "sha256": "758de32493567d822fd4fe0c0ebb9e36d63581751b398573da4c5bc11e39b61b",
+          "model": {
+            "triangles": 19686,
+            "vertices": 47870,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "191fe207966b057d6401f66b2f65502d766eadb289fb8927c9e161f9bff4a41c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F03_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 534,
+                "digest": "e4b06e6b547cd3a171a0385664da73ee5c4df097516ca273a882d66493ebd25d"
+              },
+              "F03_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1074,
+                "digest": "caea74b19f3fcdbc47e87bb10f1d9117a3a965ca68bebb2b8e9ad199ded8d63e"
+              },
+              "F03_Snatch": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "9ac3640e6dfa87f8b1013780f8281c396483f629dfa34fe77a1aa21af4a3bc69"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Редактируемая скульптура · карты 4К",
+          "path": "Kosohod01/models/F03/F03-master.blend",
+          "bytes": 193951526,
+          "sha256": "21e2f8d1026fc21ffc641fe163487ca6da0a2fb0cfa3ce6b37643b400eb79076"
+        },
+        {
+          "slot": "rig",
+          "role": "rig",
+          "label": "Игровая сетка и авторские клипы",
+          "path": "Kosohod01/models/F03/F03-game.blend",
+          "bytes": 41018597,
+          "sha256": "d8298f1359b06d1994bdbd2ec217bf2c767f4440513e46624e24152ec1ac4766"
+        },
+        {
+          "slot": "veins",
+          "role": "model",
+          "label": "Светлые жилы",
+          "path": "Kosohod01/models/F03/F03B.glb",
+          "bytes": 17974892,
+          "sha256": "dc33807423aa929b39b08dc944cff05d7e44b8469bd8153dfd4f02de27dfa76d",
+          "model": {
+            "triangles": 19686,
+            "vertices": 47870,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "191fe207966b057d6401f66b2f65502d766eadb289fb8927c9e161f9bff4a41c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F03_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 534,
+                "digest": "e4b06e6b547cd3a171a0385664da73ee5c4df097516ca273a882d66493ebd25d"
+              },
+              "F03_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1074,
+                "digest": "caea74b19f3fcdbc47e87bb10f1d9117a3a965ca68bebb2b8e9ad199ded8d63e"
+              },
+              "F03_Snatch": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "9ac3640e6dfa87f8b1013780f8281c396483f629dfa34fe77a1aa21af4a3bc69"
+              }
+            }
+          }
+        },
+        {
+          "slot": "earth",
+          "role": "model",
+          "label": "Серый сланец",
+          "path": "Kosohod01/models/F03/F03E.glb",
+          "bytes": 16351596,
+          "sha256": "46a698c7a0e59c5d5e6b13d72ce191428865ef5d4f901e54e2c7dbab9bd1a905",
+          "model": {
+            "triangles": 19686,
+            "vertices": 47870,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "191fe207966b057d6401f66b2f65502d766eadb289fb8927c9e161f9bff4a41c",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F03_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 534,
+                "digest": "e4b06e6b547cd3a171a0385664da73ee5c4df097516ca273a882d66493ebd25d"
+              },
+              "F03_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1074,
+                "digest": "caea74b19f3fcdbc47e87bb10f1d9117a3a965ca68bebb2b8e9ad199ded8d63e"
+              },
+              "F03_Snatch": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "9ac3640e6dfa87f8b1013780f8281c396483f629dfa34fe77a1aa21af4a3bc69"
+              }
+            }
+          }
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Восемь опор",
+          "path": "Kosohod01/models/F03/feet.json",
+          "bytes": 2408,
+          "sha256": "bc789a841e163095b6eb5ee01b4bf73c68793526d9109c34b03f876d871d6e74"
+        },
+        {
+          "slot": "route",
+          "role": "anchors",
+          "label": "Внешний путь и масштаб",
+          "path": "Kosohod01/models/F03/motion.json",
+          "bytes": 526,
+          "sha256": "8c598473ae886a951ec49e687a93c3698b2f40e7ddc0a983234dc06b3b2c146d"
+        },
+        {
+          "slot": "grip",
+          "role": "anchors",
+          "label": "Захват ремня",
+          "path": "Kosohod01/models/F03/grip.json",
+          "bytes": 121382,
+          "sha256": "c8a126ac0ad1ec54d064eafd7dff25892e26856a8e82450b6be0f53d944fb4ff"
+        },
+        {
+          "slot": "albedo2k",
+          "role": "map",
+          "label": "Цвет · 2k",
+          "path": "Kosohod01/models/F03/2k/albedo.png",
+          "bytes": 5038209,
+          "sha256": "e0bd0890ce6573e1bfac79ae7e290883f722766afc1d7fa0fdd51c1be252e872"
+        },
+        {
+          "slot": "normal2k",
+          "role": "map",
+          "label": "Нормали · 2k",
+          "path": "Kosohod01/models/F03/2k/normal.png",
+          "bytes": 4840749,
+          "sha256": "412ca72170f9adeffff7885e1f56d78c1fdbf0027e86ce5b7d58e6106b220f86"
+        },
+        {
+          "slot": "orm2k",
+          "role": "map",
+          "label": "Затенение, шероховатость и металл · 2k",
+          "path": "Kosohod01/models/F03/2k/orm.png",
+          "bytes": 2949570,
+          "sha256": "10415ffc8bff0268a198c69f2b74e8d1952a90f3ba230736eb5370eccb4cde9d"
+        },
+        {
+          "slot": "albedo4k",
+          "role": "map",
+          "label": "Цвет · 4k",
+          "path": "Kosohod01/models/F03/4k/albedo.png",
+          "bytes": 17377894,
+          "sha256": "cbaad54ac908342a19aebacacd5e2ee108fdc186a69f0373b107080173f56c5a"
+        },
+        {
+          "slot": "normal4k",
+          "role": "map",
+          "label": "Нормали · 4k",
+          "path": "Kosohod01/models/F03/4k/normal.png",
+          "bytes": 14019835,
+          "sha256": "44ec48e5bd4941249be5bc69fb7af924b5b4ea09d3519933cba3bfb3e8fd6a8b"
+        },
+        {
+          "slot": "orm4k",
+          "role": "map",
+          "label": "Затенение, шероховатость и металл · 4k",
+          "path": "Kosohod01/models/F03/4k/orm.png",
+          "bytes": 8570425,
+          "sha256": "d930504f15fb81f4b0272db1cd07bcd34e3fd0bd4648d5e88db4a3d5ccdb6ef2"
+        },
+        {
+          "slot": "micro",
+          "role": "map",
+          "label": "Тонкий рельеф мастера",
+          "path": "Kosohod01/models/F03/4k/micro.png",
+          "bytes": 12690917,
+          "sha256": "a824619d414cf31168f38a91b7b127fbf6431ce23bc46817fb55caa3eb16189a"
+        },
+        {
+          "slot": "poster",
+          "role": "image",
+          "label": "Игровой вид в Godot",
+          "path": "Kosohod01/Gallery/detail/F03G-three.png",
+          "bytes": 760284,
+          "sha256": "533d0137849f1012ee8ee33577c0335a839f18c06bfa32779439cbeed66c2cf2"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок K02",
+          "path": "Kosohod01/Gallery/F03.png",
+          "bytes": 2193713,
+          "sha256": "d28c0627242c6e590eb3109bfccd5bcb776013e473abf745662066cd0a313c3f"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Сравнение в движении",
+          "path": "Kosohod01/Косоходы.mp4",
+          "bytes": 41014634,
+          "sha256": "d57e041496644fbb4120f487b29e137be82992cfc9ce57c74305521c270fb618"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка и ограничения",
+          "path": "Kosohod01/RESULT.md",
+          "bytes": 12092,
+          "sha256": "7613dac5de626eccdf97ab0347b0224811c5fce1c6c3ae793541dbc3af6d509d"
+        }
+      ],
+      "fingerprint": "cf2f95a64735379bfb1a511242c015eca6edb5ff475c305fbe636a256069cf19"
     }
   ]
 }

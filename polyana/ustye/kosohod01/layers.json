@@ -1,0 +1,42 @@
+{
+  "brush": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 90337,
+    "prompt": "Uniform game texture. A full bleed macro view of a painted surface made of overlapping, choppy broken brush strokes. A single unbroken field of earthy dark umber, medium brown, rust and taupe. Distinct directional thick bristle strokes, palette knife scumbles and scraped paint. All brush strokes loosely moving in the same direction, left to right with a slight slant upwards. Naturalistic gouache. No objects, seamless, uniform scale, painted edge to edge, no vignette."
+  },
+  "horn": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 90272,
+    "prompt": "Seamless texture scan, macro of the weathered surface of amber honey brown natural bighorn horn. The entire image is a flat and solid continuous piece of matte keratin material. Subtle tightly layered ivory growth lines and striations flowing almost horizontally left to right like grass, changes of translucency, very fine wear scratches, restrained rich amber tones, ochres. Uniform diffuse ambient light, flat albedo, no shadows. Tactile hand painted fantasy game material. Cropped edge to edge, no background or borders."
+  },
+  "schist": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 27551,
+    "prompt": "A single solid broad fractured surface of smoky green mica schist with burnished, abraded raised edges. Macro detail of a foliated mineral. Entire full frame image filled with this single continuous rock surface, with a few chipped areas. Very fine overlapping diagonal flakes of shale. Neutral dark olive grey and dun, no quartz streaks. Hand painted by a skilled fantasy illustrator in bristly opaque gouache and hand drawn broken angular brush marks. Flat even diffuse light, top down orthographic texture, no background."
+  },
+  "fleck": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 190079,
+    "prompt": "Flat albedo texture of a single continuous unbroken piece of rust brown shale. Angular interleaving broad chips like the surface of an ancient chipped hand axe, muted warm smoke grey dark umber and golden brown. Tiny ochre flecks, roughly ridged flaked grain, like the weathered crest of a mountain. Edge to edge mineral texture swatch painted with deliberate chiseled brushstrokes in gouache. Matte. Orthographic, very soft light. No black lines or strong shadows."
+  },
+  "strata": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 32469,
+    "prompt": "Macro straight-on full-bleed view of a laminated piece of slate in cross section. Close parallel horizontal wavy lines of warm smoky grey rock, split into thin ragged flaky layers by erosion. Hand-painted gouache, craggy ridges and subtle silvery rims. One continuous surface, flat even light. Matte hand painted game asset texture, seamless, from edge to edge."
+  }
+}
