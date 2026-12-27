@@ -1,0 +1,14 @@
+{
+  "assets/human_f/detail/grip.glb": "8553a414b3ae9092f87304d3428e6b6f55bd3a4ba31ba2eee025d92a651bddf5",
+  "assets/human_f/detail/twin.glb": "38cc06e075585999de364af8beaac89ccf8e0673e56045c2dab792742d373900",
+  "assets/human_f/grip.json": "a6351b19a33032e73eb9d5054cd6ff2ed37f82560997f6d61daff0df1405d0b8",
+  "assets/human_f/lod/grip.glb": "f4575a96ab46c3938b3f5e1c1cd13dd8287fdfd4899a2ca0f321c2024eaacd4e",
+  "assets/human_f/lod/twin.glb": "12d83bf89d642d138adc95d30af48db1ae12954e538375ef8d4bb93ff96cbcb1",
+  "assets/human_f/twin.json": "734e11dc8d1e0987a471629de5cf6b8000b508e75ede581bb093bb17837df487",
+  "assets/orc_m/detail/grip.glb": "c717eec13d2f63c42e1b359cfad4b35870c9decce76ffe3a46d9ff10bc161f10",
+  "assets/orc_m/detail/twin.glb": "c6db12a88357fb61941fc48d156bf49794a8ea369aaf78da1fd060c03acf7919",
+  "assets/orc_m/grip.json": "c7235a92caa92908c7625ec41edb0b937f9aff96d1b23d783f70a4b377f0941f",
+  "assets/orc_m/lod/grip.glb": "b872d90bc1ecd05a8f5ad22d33f269c91d5068568f3f7de35796c662cba24a8d",
+  "assets/orc_m/lod/twin.glb": "23ff2a4440eb087f936ea73044e2c48ab850aad099cc791f7daa8e8dbd648464",
+  "assets/orc_m/twin.json": "63054c2bb0f7ebc2cb7ed1778d6b16631bcfd392a0bd749e6921aa25bfca2594"
+}

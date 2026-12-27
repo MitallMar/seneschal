@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Щиты · Библиотека снаряжения 04</title>
+<style>
+:root{color-scheme:dark;--base:#101a1e;--accent:#edbf7c;--paper:#f6ead1;--fog:#b7c8c8;--edge:#35494d;--well:#19292f}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--paper);font:16px/1.45 'Segoe UI',sans-serif}
+main{width:min(1540px,94%);margin:0 auto 30px}
+header,.row,.tools,nav,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:21px 0 16px}.mark{font-size:12px;letter-spacing:2.4px;text-transform:uppercase;display:flex;align-items:center;gap:12px;font-weight:650;color:var(--accent)}
+.mark:before{content:'';display:block;width:6px;border-inline:3px solid;height:17px;transform:skew(-24deg);margin:0 6px}
+h1,h2,p{margin:0}h1{font:normal clamp(37px,3.8vw,60px)/1.08 Georgia,serif;letter-spacing:-1.6px;margin-top:8px}h2{font:normal 27px Georgia,serif}
+small,p,.dim{font-size:14px;color:var(--fog)}button,select,a{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-color:#8f795c}
+button{border:none;background:none;color:var(--fog);padding:8px 13px;border-radius:4px;font-size:15px}
+button:hover,a:hover{color:white;background:#34474a}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent)}
+nav{justify-content:flex-start;gap:6px;border-block:1px solid var(--edge);margin:0 0 18px;padding:8px 0}
+button[aria-pressed=true]{color:#fff3d4;background:#344a4f}nav button[aria-pressed=true]{background:#e5b879;color:#241e17;font-weight:600}
+.layout{display:grid;grid-template-columns:1fr minmax(355px,32%);gap:18px}
+.stage,aside{border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.stage{display:grid;grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 48% 37%,#405457 0%,#23363d 59%,#1b2b30 100%)}
+.tools{background:#19292fdf;padding:8px 12px}.tools>div{display:flex;gap:3px;flex-wrap:wrap}
+#window{position:relative;min-height:max(440px,54vh);touch-action:none;cursor:grab}
+#window:active{cursor:grabbing}canvas{display:block;position:absolute;inset:0}
+#flag{position:absolute;left:20px;top:15px;z-index:1;pointer-events:none;color:#f2d6a6;background:#142126e8;border-radius:4px;padding:6px 12px;font-size:14px}
+.foot{padding:14px 20px;background:#17272dcf;font-size:15px}
+#caption{font-size:18px;font-weight:600}aside{background:var(--well);padding:20px 21px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+#slots{display:grid;gap:8px}
+.part{display:grid;grid-template-columns:1fr 38px;gap:5px;align-items:center}
+.part label{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;font-size:14px;color:#cad6d1}
+.part select{width:100%;padding:10px 6px;background:#122127;color:var(--paper);border:1px solid #41575a;border-radius:5px;font-size:15px}
+.eye{padding:8px 2px;display:grid;place-items:center}.eye svg{width:22px;height:22px}.eye[aria-pressed=true]{color:var(--accent)}
+#focus{padding:12px 0;border-block:1px solid var(--edge)}#id{font-family:Consolas,monospace;color:#eac18a;font-size:14px}#about{margin-top:5px}
+#pieces{display:flex;flex-wrap:wrap;gap:4px 13px;font-size:13px;margin-top:8px}#actions{display:flex;gap:8px;flex-wrap:wrap}#actions button{flex:1;border:1px solid #647779;color:#eedfc5}
+#actions .primary{color:#241e17;background:#e6bb7c;border:0;font-weight:600}
+#actions .primary:hover{background:#ffd293}button:disabled{opacity:.5;pointer-events:none}
+#files{font-size:14px;min-height:20px}footer{margin-top:17px;max-width:108ch;font-size:15px;color:var(--fog)}
+#note{margin-top:10px;color:var(--accent)}[hidden]{display:none!important}
+@media(max-height:810px) and (min-width:951px){header{padding:10px 0}h1{font-size:38px}#window{min-height:375px}aside{gap:9px;padding:14px}nav{margin-bottom:10px}#slots{gap:6px}.part select{padding-block:7px}.foot{padding:9px 14px}}
+@media(max-width:950px){.layout{grid-template-columns:1fr}#window{min-height:410px}.tools{gap:5px}.tools button{padding:5px 8px}aside{padding:15px}header{gap:8px}.mark{font-size:10px}nav{gap:1px}nav button{padding:7px 10px}.part label{grid-template-columns:96px minmax(0,1fr)}}
+</style></head>
+<body><main>
+<header><div><div class="mark">Доля искателя &nbsp; / &nbsp; Мастерская снаряжения 04</div>
+<h1>Щиты</h1></div><div><h2>Библиотека деталей</h2><p id="count"></p></div></header>
+<nav id="presets" aria-label="Образцы"></nav>
+<div class="layout"><div class="stage">
+<div class="tools"><div id="view"><button id="front">Лицо</button><button id="rear">Изнанка</button><button id="side">Профиль</button><button id="apart">Разнести</button></div><div><button id="lod">Походная сетка</button><button id="reset">Сбросить вид</button></div></div>
+<div id="window"><span id="flag" hidden></span></div>
+<div class="foot"><div><div id="caption"></div><small id="metric"></small></div><small>Потяните мышью для поворота · Колесо для масштаба</small></div></div>
+<aside>
+<div class="row"><h2>Состав щита</h2><button id="undo">Исходный</button></div>
+<div id="slots"></div>
+<div id="focus"><div class="row"><span id="id"></span><a id="take" download>Деталь GLB</a></div><p id="about"></p><div id="pieces"></div></div>
+<div id="actions"><button id="recipe">Рецепт JSON</button><button class="primary" id="export">Собрать GLB</button></div>
+<div id="files"><a id="source" download>Узел Sculta в ZIP</a> &nbsp;·&nbsp; <a id="edit">Образец в Blender</a></div>
+<p>Кнопка с глазом оставляет один узел. Рецепт и GLB сохраняют весь щит. В Blender открывается исходный образец.</p>
+</aside></div>
+<footer>Проба конструкции в базовых материалах. Для смены контура и мерки выберите образец сверху. Сменные части справа подогнаны к его основе. У ремней сохранена мерка руки из мастерской 03. Перед переносом в игру нужна примерка на персонаже. <a href="README.md">Команды мастерской</a></footer>
+<p id="note" role="status"></p></main>
+<script src="data.js"></script><script src="shelf.js"></script></body></html>

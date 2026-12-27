@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "axes": "mm · X вправо · Z вверх · лицевая сторона −Y · середина изнанки (0,0,0)",
+  "slots": {
+    "board": "Основа", "face": "Поле", "rim": "Обод", "ties": "Перевязи", "heart": "Накладка", "hold": "Крепление"
+  },
+  "parts": {
+    "disc@1": ["board","Дубовый круг","Shield01 · E35","Радиус по диаметру","round"],
+    "broad@1": ["board","Широкий овал","Workshop02 · EQ48","Хорда и высота","long"],
+    "taper@1": ["board","Высокое плечо","Workshop02 · EQ49","Хорда и высота","long"],
+    "drum@1": ["face","Тиснёная кожа","Shield01 · E35","Наружный диаметр","round"],
+    "willow@1": ["face","Переплетение ивы","Workshop02 · EQ48","Шаг и ширина прута","long"],
+    "staves@1": ["face","Продольные доски","E12 · приём набора","Количество по ширине","long"],
+    "rolled@1": ["rim","Сыромятный кант","Shield01 · E35","По внешнему кругу","round"],
+    "bent-rim@1": ["rim","Двойной обод","Workshop02 · EQ48","По контуру основы","long"],
+    "round-lash@1": ["ties","Радиальные петли","Shield01 · E35","Восемь участков","round"],
+    "lash@1": ["ties","Петли с заклёпками","Workshop02 · EQ48","По касательной к ободу","long"],
+    "eddy-boss@1": ["heart","Стальной умбон","Shield01 · E35","Радиус купола","any"],
+    "rose@1": ["heart","Кожаная розетка","Workshop02 · EQ48","Радиус розетки","any"],
+    "keel@1": ["heart","Продольное ребро","Workshop02 · EQ49","Длина по высоте основы","long"],
+    "lozenge@1": ["heart","Ромб с латунью","Shield01 · E12","Исходный габарит в центре","any"],
+    "watch-left@1": ["hold","Кулачный хват","Shield01 · E11","Скоба в середине, без растяжения","round"],
+    "arm-grip@1": ["hold","Ремень и рукоять","Workshop03 · EQ48","Мерка фигуры, жёсткий узел","long"],
+    "arm-twin@1": ["hold","Две лямки","Workshop03 · EQ48","Мерка фигуры, жёсткий узел","long"]
+  },
+  "profiles":{
+    "orc_m":{"width":608,"height":940,"curve":0.058},
+    "human_f":{"width":550,"height":850,"curve":0.058}
+  },
+  "recipes":{
+    "omut":{"name":"Омут · C","size":[528,528],"lip":22,"boss":86,"brace":92,"board":"disc@1","face":"drum@1","rim":"rolled@1","ties":"round-lash@1","heart":"eddy-boss@1","hold":"watch-left@1"},
+    "pleten":{"name":"Плетень · B","size":[608,940],"body":"orc_m","lip":23,"brace":109,"boss":84,"pitch":31,"rib":21,"planks":9,"board":"broad@1","face":"willow@1","rim":"bent-rim@1","ties":"lash@1","heart":"rose@1","hold":"arm-grip@1"},
+    "nevod":{"name":"Невод · C","size":[650,1080],"body":"orc_m","lip":26,"brace":124,"boss":90,"pitch":33,"rib":21,"planks":11,"board":"taper@1","face":"willow@1","rim":"bent-rim@1","ties":"lash@1","heart":"keel@1","hold":"arm-grip@1"},
+    "sample":{"name":"Проба · доски и ромб","size":[608,940],"body":"orc_m","lip":23,"brace":109,"boss":84,"pitch":31,"rib":21,"planks":9,"board":"broad@1","face":"staves@1","rim":"bent-rim@1","ties":"lash@1","heart":"lozenge@1","hold":"arm-twin@1"},
+    "light":{"name":"Проба · A","size":[550,850],"body":"human_f","lip":21,"brace":98,"boss":74,"pitch":31,"rib":21,"planks":9,"board":"broad@1","face":"staves@1","rim":"bent-rim@1","ties":"lash@1","heart":"eddy-boss@1","hold":"arm-grip@1"}
+  }
+}
