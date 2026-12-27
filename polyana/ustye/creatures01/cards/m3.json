@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "family": "M3",
+  "adapter": "forearm",
+  "common": {
+    "axes": {"up": "+Z", "forward": "-Y", "right": "-X", "length":"m", "angle":"deg", "path":"parent_once"},
+    "rate": {"bake":60, "measure":240},
+    "translation_m":{"hips":0.25,"wedge":0.14},
+    "limits": {"slip_mm":4, "floor_mm":4, "join_mm":1, "join_deg":0.5, "shape_pct":3, "hold_mm":2, "transfer_mm":0.12, "transfer_deg":0.04},
+    "size": {"length":3.12, "height":1.72, "girth":1.0, "stance":1.0, "forearm":1.0},
+    "source": "DI-0008@v01",
+    "protect": ["folds","blade_feet","short_tail","bone_face","narrow_mouth"],
+    "joints": {
+      "root":  [null, [0,0,0], [0,0.25,0], "fixed",0],
+      "hips":  ["root",[0,0.68,1.04],[0,0.132,1.06],"free",16],
+      "chest": ["hips",[0,0.132,1.06],[0,-0.43,1.08],"spine",20],
+      "wedge": ["chest",[0,-0.43,1.08],[0,-1.86,0.40],"neck",57],
+      "jaw": ["wedge",[0,-0.728,0.77],[0,-1.54,0.39],"hinge_X",9],
+      "tail": ["hips",[0,1.012,1.203],[0,1.26,1.296],"swing",45]
+    },
+    "limbs": {
+      "1":{"parent":"chest","base":[0.504,-0.469,1.08],"sole":[0.955,-0.9,0],"ankle":[0,0.128,0.211],"pole":[0.87,0.64,0.2],"lengths":[0.71,0.692],"flex":[39,157],"radius":[0.319,0.263],"foot":[0.233,0.28,0.19]},
+      "2":{"parent":"hips","base":[0.312,0.631,1.058],"sole":[0.423,0.696,0],"ankle":[0,0.117,0.274],"pole":[0.94,-0.58,0.19],"lengths":[0.675,0.626],"flex":[35,156],"radius":[0.223,0.157],"foot":[0.148,0.204,0.14]}
+    },
+    "contacts": {"R1":0,"L2":0,"L1":1,"R2":1},
+    "travel": {
+      "Walk": {"swings":8,"advance":1.84,"rise":0.126,"ease":1.15},
+      "TurnL":{"swings":8,"turn":60,"rise":0.109,"ease":0.65},
+      "TurnR":{"swings":8,"turn":-60,"rise":0.109,"ease":0.65},
+      "Drive":{"swings":10,"advance":4.05,"rise":0.185,"ease":2.1}
+    },
+    "clips": {
+      "Idle": [108,"rest","rest"],
+      "Walk": [144,"rest","rest"],
+      "TurnL":[144,"rest","rest"],
+      "TurnR":[144,"rest","rest"],
+      "Brace":[66,"rest","ready"],
+      "Drive":[120,"ready","ready"]
+    },
+    "trigger": {"low":0.14,"spread":0.072,"press":0.096,"tilt":0.165},
+    "look":{"hide":"594034","back":"735446","shadow":"27191c","ivory":"d7ad77","edge":"f3dbb3","root":"815137","mouth":"4a2222","nail":"997059","seed":3817,"side":2048}
+  },
+  "variants":{
+    "taran":{
+      "title":"Таран","id":"DI-0008","protected":["single_wedge","blunt_edge"],
+      "choice":"Уйти поперёк прямого разбега, пока светлый клин внизу.",
+      "tool":{"type":"wedge","bone":"wedge","edge":[0,-1.86,0.40],"width":0.254,"height":0.40},
+      "action":{"clip":"Strike","frames":132,"events":{"wind":22,"hit":43,"hold":49,"free":80,"clear":95}}
+    },
+    "scoop":{
+      "title":"Поддевала","id":"DI-0009","source":"DI-0009@drawing01","protected":["two_tusks","deep_scoop"],
+      "choice":"Оставить зазор за первым бойцом до подъёма ковша.",
+      "size":{"length":2.87,"height":1.46,"girth":0.972,"stance":1.016,"forearm":1.024},
+      "tool":{"type":"bowl","bone":"wedge","edge":[0,-1.86,0.40],"width":0.886,"height":0.40,"horn":[0.365,-1.681,1.105],"seat":[0,-1.61,0.491]},
+      "action":{"clip":"Lift","frames":144,"events":{"reach":28,"catch":39,"lift":53,"top":80,"release":87,"clear":107}},
+      "travel":{"Drive":{"advance":3.47}},
+      "trigger":{"spread":0.088},
+      "look":{"hide":"503a34","back":"744b39","ivory":"d5aa77","edge":"f0d7b0","root":"805338","seed":3819}
+    }
+  },
+  "finishes":{"clay":[1.0,0.54,0.39]}
+}

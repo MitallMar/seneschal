@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лобачи · Соляная арка</title>
+<style>
+:root{color-scheme:dark;--ink:#f2ecdd;--dim:#b3bcb6;--gold:#e4ba78;--line:#374243;--bg:#11191c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 30% 0%,#233336 0,transparent 58%),var(--bg);font:16px/1.53 "Segoe UI",sans-serif;min-height:100vh}
+main{width:min(1480px,93%);margin:auto;padding:26px 0 42px}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:17px}
+svg{color:var(--gold);width:46px}
+.eyebrow,.cap{font:600 12px/1.4 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.15em;color:var(--gold)}
+h1,h2{font:normal clamp(38px,3.8vw,64px)/1.07 Georgia,serif;margin:3px 0 0;letter-spacing:-.03em}
+h2{font-size:clamp(28px,2.4vw,42px);margin:8px 0 16px}
+h3{font:normal 23px/1.2 Georgia,serif;margin:0 0 8px}
+a{color:var(--gold);text-decoration:none;border-bottom:1px solid #816c4a}
+.annotation{color:var(--dim);font-size:14px}
+button,input{font:inherit}
+button{color:var(--dim);border:0;cursor:pointer;background:transparent;padding:9px 13px;border-radius:4px}
+button:hover,a:hover{color:white;background:#ffffff0b}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{margin:16px 0;gap:4px;justify-content:start}
+nav button{font-weight:550;min-width:105px}
+button[aria-pressed=true]{background:#e5bc7e;color:#1c211f}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(267px,23%,343px);gap:clamp(20px,2.7vw,48px)}
+#screen{position:relative;width:100%;aspect-ratio:16/9;background:#091114;overflow:hidden;border:1px solid #465152;box-shadow:0 12px 35px #02090640;border-radius:5px}
+#screen img,video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#screen .top{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+.cursor{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#ffe8b7;pointer-events:none}
+#screen input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+#screen:focus-within .cursor{width:3px}
+#screen .cursor:after{content:"↔";position:absolute;top:46%;left:-17px;background:#ffe8b7;color:#121b1c;text-align:center;line-height:35px;font-size:23px;border-radius:50%;width:35px}
+#screen span{position:absolute;top:15px;left:15px;background:#101718db;padding:6px 12px;color:#f9eddb;border-radius:3px}
+#screen span.right{left:auto;right:15px}
+#lead{font-size:17px;margin:0 0 16px}
+#notes{color:var(--dim);font-size:14px;margin:16px 0}
+#facts div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#facts div:first-child{border-top:1px solid var(--line)}
+#facts b{font-weight:600;white-space:nowrap;color:#f0d7a8;font-variant-numeric:tabular-nums}
+#caption{font-size:14px;color:var(--dim);margin-top:11px;min-height:1.55em}
+#choices,#chapters,#files{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+#choices button,#chapters button{font-size:14px;padding:6px 10px;border:1px solid var(--line)}
+#chapters:empty{display:none}
+#chapters button{border-color:transparent;padding:4px 9px;color:#d4dacd;background:#243233}
+#chapters button:hover{color:#f3c98d}
+#files{gap:12px;font-size:14px}
+footer{margin-top:23px;border-top:1px solid var(--line);padding-top:17px;color:#a6b0ae;font-size:14px}
+kbd{padding:1px 5px;border:1px solid #4e5e5e;border-radius:3px;color:var(--ink);font:14px "Segoe UI"}
+@media(max-width:940px){.layout{grid-template-columns:1fr}#choices{gap:5px}main{padding-top:15px}#lead{max-width:70ch}#facts{max-width:620px}nav button{min-width:auto;padding:7px 10px}h2{margin-bottom:9px}}
+@media(max-width:530px){header .annotation{display:none}svg{width:33px}.eyebrow{font-size:10px}nav{margin:12px 0}nav button{font-size:14px;padding:6px 8px}#choices button{font-size:13px}#caption{font-size:13px}}
+</style>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 50 58" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+<path d="M25 2 45 13v23L25 55 5 36V13Z M14 16l11 30 11-30-11-6Z M25 10v36"/>
+<path d="m18 27-9-5 2 11 10 5m11-11 9-5-2 11-10 5" stroke-linejoin="round"/>
+</svg><div><div class="eyebrow">Доля искателя &nbsp; / &nbsp; Старые озёра</div><h1>Соляная арка</h1></div>
+</div><div class="annotation">Мастерская существ &nbsp; · &nbsp; 01<br>Технический этюд &nbsp; / &nbsp; Godot 4.8</div>
+</header>
+<nav aria-label="Разделы"></nav>
+<section class="layout">
+<div><div id="screen"></div><div id="caption" aria-live="polite"></div><div id="chapters"></div><div id="choices"></div></div>
+<aside>
+<div id="tag" class="cap"></div>
+<h2 id="name"></h2>
+<p id="lead"></p>
+<div id="facts"></div>
+<p id="notes"></p>
+<div id="files"></div>
+</aside>
+</section>
+<footer>
+<div>Для свободного просмотра откройте <b>Stand.cmd</b> рядом с этой страницей.</div>
+<div><kbd>1–3</kbd> модель &nbsp; <kbd>← →</kbd> движение &nbsp; <kbd>Tab</kbd> камера &nbsp; <kbd>V</kbd> щит &nbsp; <kbd>Пробел</kbd> пауза</div>
+</footer>
+</main>
+<script>
+const data=__CREATURE_DATA__, models=data.models, $=s=>document.querySelector(s)
+const num=(n,k=2)=>n.toLocaleString("ru-RU",{minimumFractionDigits:k,maximumFractionDigits:k})
+const secs=t=>num(t,3)+" с"
+let mode, active, views=[], movie, poster, marks
+const sections={pair:"Обе формы",taran:"Таран",scoop:"Поддевала",shield:"Щит",scoop_clay:"Окрас"}
+function el(tag,props={},parent=null){const a=Object.assign(document.createElement(tag),props);if(parent)parent.append(a);return a}
+function button(parent,text,fn,pressed){let b=el('button',{textContent:text,onclick:fn},parent);if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b}
+function compare(left,right,a,b){
+ const s=$("#screen")
+ el("img",{src:right,alt:b},s);el("img",{src:left,alt:a,className:"top"},s)
+ el("span",{textContent:a},s);el("span",{textContent:b,className:"right"},s)
+ el("div",{className:"cursor"},s)
+ const slider=el("input",{type:"range",min:0,max:100,value:50},s)
+ slider.setAttribute("aria-label","Граница сравнения")
+ const slide=()=>s.style.setProperty("--cut",slider.value+"%")
+ slider.oninput=slide;slide()
+}
+function show(index){
+ active=index
+ const [title,path,note]=views[index],s=$("#screen")
+ if($("video"))$("video").pause()
+ s.replaceChildren()
+ $("#chapters").replaceChildren()
+ if(path==="video"){
+  const v=el("video",{controls:true,playsInline:true,preload:"metadata",poster,src:movie},s)
+  Object.entries(marks).forEach(([name,time])=>button($("#chapters"),name,()=>{v.currentTime=time;v.play().catch(()=>{})}))
+ }else if(Array.isArray(path))compare(...path)
+ else el("img",{src:path,alt:title},s)
+ $("#caption").textContent=note||title
+ Array.from($("#choices").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)))
+}
+function select(key){
+ mode=key
+ const d=models[key],test=data.test,clay=key==="scoop_clay"
+ let facts,files
+ let info
+ if(key==="pair"){
+  info=["M3   /   Семейство","Лобачи","Таран бьёт клином по прямой. Поддевала заводит ковш под край щита и поднимает его между бивнями.","Слева Таран, справа Поддевала. Для сравнения поз при шаге и разгоне камера следует за каждой моделью. В отдельных фильмах разбег снят с неподвижной точки."]
+  facts=[["Формы","2"],["Клипы","7 + 7"],["Положения",num(models.taran.n+models.scoop.n,0)],["Стыки",models.taran.joins+models.scoop.joins],["Частота проверки","240 Гц"]]
+  movie="family.mp4";poster="pair.png"
+  marks={"Стойка":0,"Шаг":1.8,"Поворот":4.2,"Упор":6.6,"Разбег":7.7,"Приёмы":9.7}
+  views=[["Фильм","video","Выберите фрагмент или запустите фильм целиком."],["Стойка","pair.png","Таран и Поддевала в одном масштабе."],
+   ["Прежний Таран",["previous.png","taran.png","v01","Мастерская 01"],"Потяните разделитель. Первая поза стойки обеих версий с одной камеры. Сетки и постановка различаются."]]
+  files=[["Смотреть MP4",movie],["Состав выдачи","release.json"]]
+ }else if(key==="shield"){
+  info=["M3-2   /   Проба контакта","Край щита","Ковш подхватывает нижнюю дугу. Щит остаётся вертикальным на направляющей до отделения.","Щит служит меркой. Его движение рассчитано по поверхности ковша. После отделения задана скорость вперёд 1,42 м/с. Масса бойца и ответный удар остаются за пределами опыта."]
+  facts=[["Диаметр",num(2*test.radius*100,1)+" см"],["Контакт",secs(test.seconds[0])],["Отделение",secs(test.seconds[1])],["Касание пола",secs(test.seconds[2])],["Высота центра",num(test.top)+" м"]]
+  movie="shield.mp4";poster="release.png";marks={"Начало":0,"Подхват":test.seconds[0]*2,"Отделение":test.seconds[1]*2}
+  views=[["Фильм","video","Половинная скорость. В таблице указано время исходного движения."],["Касание","catch.png"],["Отделение","release.png"],["На полу","land.png"]]
+  files=[["Смотреть MP4",movie],["Траектория","gauge.json"]]
+ }else{
+  const path=key+"/",p=d.peaks
+  const peak=p.pad_mm
+  const note="Разбег. Наибольшее смещение отслеживаемой точки подошвы за опору — "+num(peak.value,3)+" мм. Пара отсчётов "+peak.pair.join(" и ")+"."
+  info=[d.id+"   /   "+(clay?"Проба материала":"Рабочая форма"),clay?"Глина":d.title,clay?"На том же теле изменён оттенок материала. Проведите разделитель через кромку и бивни.":d.choice,clay?"Веса, риг, ключи и сетка совпали. Повторный импорт дал одинаковые байты движения. Окрас остаётся пробой.":"Мерки сняты по поверхности в стойке. Движение пути применяется один раз. Фильм показывает каждый клип с исходной позиции."]
+  facts=[["Длина",num(d.size[1])+" м"],["Высота",num(d.size[2])+" м"],["Треугольники",num(d.tri,0)],["Фазы опоры",d.phases],["Уход подошвы",num(peak.value,3)+" мм"],["Провал сетки",num(p.mesh_sink_mm.value,3)+" мм"]]
+  movie=path+"movie.mp4";poster=path+"hero.png";marks=d.times
+  views=[["Фильм","video","Нажмите на название движения, чтобы перейти к нему."],["Стойка",poster],["Приём",path+"action.png"],["Спереди",path+"front.png"],["Сверху",path+"high.png"],["Тёплый свет",path+"warm.png"],["Силуэт",path+"silhouette.png"],["Без окраски",path+"plain_hero.png"],["Снизу",path+"plain_bottom.png"],["16 м",path+"field.png","Высота поля 16 м. Мерный шест рядом со зверем — 1,75 м."],["32 м",path+"far.png","Высота поля 32 м. Мерный шест рядом со зверем — 1,75 м."],["Худший кадр",path+"worst_pad_mm.png",note],["Парный кадр",path+"other_pad_mm.png",note]]
+  if(clay)views.unshift(["Сравнение",["scoop/hero.png",poster,"Основной","Глина"],"Та же поза, камера и свет. Меняется только основной оттенок."])
+  files=[["Модель GLB","stage/"+key+".glb"],["Путь",path+"route.json"],["Проверка",path+"proof.json"],clay?["Цвет",path+"finish.json"]:["Blender",path+"body.blend"]]
+ }
+ ;["#tag","#name","#lead","#notes"].forEach((x,i)=>$(x).textContent=info[i])
+ $("#facts").replaceChildren();$("#files").replaceChildren()
+ for(const [a,b] of facts){let r=el("div",{},$("#facts"));el("span",{textContent:a},r);el("b",{textContent:b},r)}
+ for(const [name,url] of files)el("a",{textContent:name,href:url},$("#files"))
+ $("nav").replaceChildren();$("#choices").replaceChildren()
+ Object.entries(sections).forEach(([k,v])=>button($("nav"),v,()=>select(k),k===key))
+ views.forEach(([label],i)=>button($("#choices"),label,()=>show(i),false))
+ show(0)
+}
+select("pair")
+</script>
+</html>
