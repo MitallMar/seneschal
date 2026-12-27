@@ -42,9 +42,9 @@ def snapshot(worker):
     return files
 
 
-def prepare():
+def prepare(task_name="Мастерская существ 01 · уход за всю фазу"):
     args = ["pwsh", "-NoProfile", "-File", TOOLS/"prepare-worker.ps1", "-NewJob",
-            "-TaskName", "Мастерская существ 01 · уход за всю фазу"]
+            "-TaskName", task_name]
     raw = sp.check_output(args, cwd=TOOLS.parents[2], timeout=60, creationflags=HIDDEN).decode("utf8")
     require("registration failed" not in raw, "meter registration failed")
     worker = Path(raw.strip().splitlines()[-1])
@@ -53,12 +53,13 @@ def prepare():
     return worker
 
 
-def launch(folder, worker, turn, session, prompt, remaining):
+def launch(folder, worker, turn, session, prompt, remaining, turn_limit=560, route="sail"):
+    require(route in ("sail","direct"), "route")
     cli = Path(os.environ["LOCALAPPDATA"])/"Programs/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd"
-    patch = folder/"sail.yml"
+    patch = folder/(route+".yml")
     require(all(c not in str(cli)+str(patch) for c in '%!&|^"\r\n'), "shell path")
     require(not session or re.fullmatch("session-[a-f0-9-]+", session), "session")
-    require(patch.is_file() and sha(patch) == sha(TOOLS/"sail.yml"), "profile drift")
+    require(patch.is_file() and sha(patch) == sha(TOOLS/patch.name), "profile drift")
     cmd = f'call "{cli}" headless --patch "{patch}" --json --permission-mode workspace-write --approval-policy never'
     if session:
         cmd += " --session-id " + session
@@ -68,7 +69,7 @@ def launch(folder, worker, turn, session, prompt, remaining):
         proc = sp.Popen(cmd+" -", shell=True, cwd=worker, stdin=sp.PIPE, stdout=out, stderr=err,
                         env=env, creationflags=HIDDEN)
         try:
-            proc.communicate(prompt.encode("utf-8"), timeout=min(560, remaining))
+            proc.communicate(prompt.encode("utf-8"), timeout=min(turn_limit, remaining))
         except sp.TimeoutExpired:
             sp.run(["taskkill","/PID",str(proc.pid),"/T","/F"], capture_output=True, creationflags=HIDDEN)
             raise RuntimeError("Harness timeout, inspect local session before any new work")
@@ -79,7 +80,7 @@ def launch(folder, worker, turn, session, prompt, remaining):
     for e in events:
         m.feed(e)
     u = m.finish()
-    u["nano_usd"] = cost_nano(u, rate("Sail", time.time()*1000))
+    u["nano_usd"] = cost_nano(u, rate("DeepSeek" if route=="direct" else "Sail", time.time()*1000))
     write(folder/f"usage{turn}.json", u)
     require(events[-1].get("type") == "final" and u["status"] == "completed", "incomplete Harness turn")
     sid = events[-1]["sessionId"]
