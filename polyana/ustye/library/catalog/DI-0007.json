@@ -18,7 +18,7 @@
       "note": "Ориентир семейства. Совместимость не проверялась."
     }
   ],
-  "current": "drawing01",
+  "current": "motion01",
   "versions": [
     {
       "rev": "drawing01",
@@ -39,6 +39,204 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "29e40412c4bad0bf4378448e3d8fae577f66c4fe56a6ca9b8afbe49d44328745"
+    },
+    {
+      "rev": "motion01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Кинематика Косоходов · Carriers01 · K04",
+      "note": "Опыт кинематики. Створки, замыкание прохода и поворот. Проверка обеих сторон и опор. Риг 34 кости, 30 Гц. Внешний путь из route.json применить один раз. Художественный выбор открыт.",
+      "primary": "glb",
+      "poster": "cover",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Модель с движениями",
+          "path": "Carriers01/K04/v01/K04.glb",
+          "bytes": 12947108,
+          "sha256": "d32dc9eab04b65dc2013ec73b4e75c7df99baedeffdf04be2b76e378ae454b28",
+          "model": {
+            "triangles": 15412,
+            "vertices": 23070,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "b4bca140b3e03399bde5d896af58cd4b2491f906f1e624823125c7359b48dc1a",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "K04_BrakeL": {
+                "seconds": 0.6,
+                "tracks": 102,
+                "keys": 748,
+                "digest": "d91ac11bc93b567b7654c6271e01d19fbdaa54fa33e62dc7e40a1eedc48b874f"
+              },
+              "K04_BrakeR": {
+                "seconds": 0.6,
+                "tracks": 102,
+                "keys": 748,
+                "digest": "5b0368c9ef3eebac15cb31761e15fdf88898c3b7f126993202a12252b2402f6f"
+              },
+              "K04_Close": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "56f6032c53926594756a2659de78c08130ea90ec1dffe21ac0730bfb303de6ed"
+              },
+              "K04_Hold": {
+                "seconds": 2.2,
+                "tracks": 102,
+                "keys": 2219,
+                "digest": "6f0c8a01e50656ca499169b57e811ba0352244e3da1580fcd7dbf76ed8b31d7f"
+              },
+              "K04_Idle": {
+                "seconds": 3.0,
+                "tracks": 102,
+                "keys": 3052,
+                "digest": "16023e2809e3092cdfb73c81afc1f471d3cf162dcaf40b1f8574f34f2bd089d8"
+              },
+              "K04_Open": {
+                "seconds": 1.5,
+                "tracks": 102,
+                "keys": 1612,
+                "digest": "c110fbb8f95a1c203a09e2ed07873a4910a41569813a85506346b6ae28b67ebc"
+              },
+              "K04_StepL": {
+                "seconds": 1.5,
+                "tracks": 102,
+                "keys": 1612,
+                "digest": "dbef6d98309d4107642d6341cb959746cbe63d20075df5067c52a1315b8fce0a"
+              },
+              "K04_StepR": {
+                "seconds": 1.5,
+                "tracks": 102,
+                "keys": 1612,
+                "digest": "12d20795c545ea98b0696c728a9ef163206923a6fd8709b41f9f79b115559ed0"
+              },
+              "K04_TurnL": {
+                "seconds": 4.8,
+                "tracks": 102,
+                "keys": 4780,
+                "digest": "52d298344b9162a9a5fd9a7bc344b29e7bb3ea6186324c353cd13e1884013408"
+              },
+              "K04_TurnR": {
+                "seconds": 4.8,
+                "tracks": 102,
+                "keys": 4780,
+                "digest": "b6900c58f30287c0573ab2fc3c9caa27cf8ff038d3465e255d8969f99911f2be"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Модель и риг в Blender",
+          "path": "Carriers01/K04/v01/K04.blend",
+          "bytes": 13075160,
+          "sha256": "b427c1119663009fcca58b38a6c8efed1477d289b4ae28f8cae7c2cde6ed4e31"
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Опорные точки",
+          "path": "Carriers01/K04/v01/anchors.json",
+          "bytes": 2121,
+          "sha256": "5485178e7ff09c0350654a871eebea3680f2ff3b38c20fdd21d5190a6a3d3f78"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, контакты и события",
+          "path": "Carriers01/K04/v01/route.json",
+          "bytes": 308850,
+          "sha256": "12b2f33d43edd84f772fa50af01d5c58a210cb221ac2537dbb7dd11e2dea4c21"
+        },
+        {
+          "slot": "cover",
+          "role": "image",
+          "label": "Крупный план",
+          "path": "Carriers01/K04/v01/cover.png",
+          "bytes": 665448,
+          "sha256": "71e61cf48be3ddec77b35f27dfc7fca760cda3eab57d456709f391d04afa175f"
+        },
+        {
+          "slot": "stage",
+          "role": "image",
+          "label": "В движке",
+          "path": "Carriers01/K04/v01/stage.png",
+          "bytes": 1012922,
+          "sha256": "15722bdf610bed34297c9027cfd6dbad65a6282d0e7b79c7846104c3104157ca"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Движение",
+          "path": "Carriers01/K04/v01/K04.mp4",
+          "bytes": 9223005,
+          "sha256": "91d577cad7fccdc3ac3c48a88159d36a45452101626b09cccf70bd6e2d978f4f"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка передачи",
+          "path": "Carriers01/K04/v01/proof.json",
+          "bytes": 13930,
+          "sha256": "874d9326942901f7cdabda6357e2288bd1fc8f60d013005c3863400a45088aa4"
+        },
+        {
+          "slot": "field",
+          "role": "image",
+          "label": "Камеры 16 и 32 м",
+          "path": "Carriers01/K04/v01/distance.png",
+          "bytes": 2453768,
+          "sha256": "b745c2c41c68e7909bc156ae45c0fe6ff3ca1f09c20dd4b379341ea4003dd274"
+        },
+        {
+          "slot": "basecolor",
+          "role": "map",
+          "label": "Цвет",
+          "path": "Carriers01/K04/v01/BaseColor.png",
+          "bytes": 4243767,
+          "sha256": "9747565f62419580bf073a5f645291ba819e80669f523a7877c6b21ebd32cffd"
+        },
+        {
+          "slot": "normal",
+          "role": "map",
+          "label": "Нормали",
+          "path": "Carriers01/K04/v01/Normal.png",
+          "bytes": 4097536,
+          "sha256": "85062603e12f5d5091c385ec303b43b6fdb8c3af1c589d5a5c8d5a064e5b51e9"
+        },
+        {
+          "slot": "orm",
+          "role": "map",
+          "label": "ORM",
+          "path": "Carriers01/K04/v01/ORM.png",
+          "bytes": 2782654,
+          "sha256": "bad7bac687187ea077143dd4486fc76605eb83f6816f506a49e3b3f74e5d723b"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Исходный рисунок",
+          "path": "ShiftI26/10-art/ready/K00/семейство/v01/K04.png",
+          "bytes": 3394921,
+          "sha256": "db7d0d2ef687527b2e8766451238f26cc2e0aaa257357b09be1c9b91a994e2b3"
+        }
+      ],
+      "fingerprint": "7035ac0d45b36d5284173c1d79a9ded39b2933d98a4ccf333e5af6d155043ba8"
     }
   ]
 }

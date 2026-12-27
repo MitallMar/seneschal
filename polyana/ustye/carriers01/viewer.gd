@@ -51,6 +51,10 @@ var options={}
 var frame_now=0
 var shots=0
 var autoplay=true
+var chain=[]
+var base_x=0.
+var base_angle=0.
+var lane=Vector2(-1,-1)
 
 func _ready():
     build_stage()
@@ -196,7 +200,11 @@ func lights(i):
     for ob in meshes:
         ob.material_override=matte if ink else null
 
-func pick(label):
+func pick(label,linked=false):
+    if not linked:
+        chain=[]
+        base_x=0.
+        base_angle=0.
     name_now=label
     frame_now=0
     moment=0.
@@ -210,10 +218,10 @@ func sample_pose():
     moment=clampf(moment,0.,info.duration)
     frame_now=clampi(roundi(moment*120.),0,info.path.size()-1)
     var pos=info.path[frame_now]
-    var off=Vector3(pos[0],pos[1],pos[2])
+    var off=Vector3(base_x+pos[0],pos[1],pos[2])
     if name_now.contains("_Step"):
         off.x+=looping*float(info.path[-1][0])
-    specimen.transform=Transform3D(Basis(Vector3.UP,pos[3]),off)
+    specimen.transform=Transform3D(Basis(Vector3.UP,base_angle+pos[3]),off)
     if not player.is_playing() or player.current_animation!=name_now:
         player.play(name_now,0.)
     player.seek(minf(player.get_animation(name_now).length,frame_now/120.),true)
@@ -236,6 +244,14 @@ func sample_pose():
     floor_mat.set_shader_parameter("pit",0.)
     floor_mat.set_shader_parameter("rough",0.)
     var code=name_now.get_slice("_",1)
+    lane=Vector2(-1,-1)
+    if key=="K04" and not (code.begins_with("Step") or code.begins_with("Brake")):
+        var m=info.lanes[frame_now]
+        var j=2 if base_angle>1.5 else (4 if base_angle< -1.5 else 0)
+        lane=Vector2(m[j],m[j+1])
+        floor_mat.set_shader_parameter("half_width",sheet[key].wall)
+        floor_mat.set_shader_parameter("gauge",sheet[key].gauge)
+    floor_mat.set_shader_parameter("lanes",lane)
     if code in ["Cleave","Bury"]:
         var f=frame_now/4.
         var hammer=sheet[key].hammer
@@ -253,11 +269,14 @@ func _process(delta):
     var duration=clips[name_now].duration
     moment+=minf(delta,.08)*speed
     if moment>duration:
-        if name_now.contains("_Step") or name_now.ends_with("Idle"):
+        if not chain.is_empty():
+            advance_link()
+            return
+        if name_now.contains("_Step") or name_now.ends_with("Idle") or name_now.ends_with("Hold"):
             if name_now.contains("_Step"):
                 looping+=1
             moment-=duration
-        elif name_now.contains("Brake"):
+        elif name_now.contains("Brake") or name_now.contains("Turn") or name_now.ends_with("Open") or name_now.ends_with("Close"):
             running=false
             moment=duration
         else:
@@ -340,7 +359,7 @@ func build_ui():
     tag("clock",50,770,210,41,17,"bold",CLAY)
     tag("feet",1146,770,238,41,16,"regular",COOL,HORIZONTAL_ALIGNMENT_RIGHT)
     tag("help",52,823,720,36,14,"regular",MUTED)
-    labels.help.text="Пробел   Пауза       ← →   Кадр       Shift   Четверть       Мышь   Вращать       Колесо   Масштаб"
+    labels.help.text="Пробел   Пауза       ← →   Кадр       Shift   Четверть       Мышь   Вращать"
     var slider=HSlider.new()
     slider.name="Time"
     slider.position=Vector2(265,780)
@@ -355,6 +374,7 @@ func build_ui():
         var index=i
         var btn=button(str(i),"",0,733,110,35,func():pick(order[index]))
         chips.append(btn)
+    button("chain","Связка",641,821,119,39,begin_link)
     button("play","Пауза",771,821,92,39,toggle)
     button("speed","½×",873,821,75,39,tempo)
     button("view","Вблизи",958,821,98,39,field)
@@ -370,6 +390,31 @@ func resize_ui():
     ui.scale=Vector2(f,f)
     ui.position=(vp-ui.size*f)*.5
     aim()
+
+func begin_link():
+    var lead="L" if name_now.ends_with("L") else "R"
+    view_reset()
+    if key=="K03":
+        var end="Cleave" if name_now.ends_with("Cleave") else "Bury"
+        pick(key+"_Step"+lead)
+        chain=["Step"+lead,"Brake"+lead,end,"Idle","end"]
+    else:
+        yaw=0.
+        elevation=.96
+        pick(key+"_Close")
+        chain=["Hold","Turn"+lead,"Open","Idle","end"]
+
+func advance_link():
+    var next=chain.pop_front()
+    if next=="end":
+        running=false
+        moment=clips[name_now].duration
+        sample_pose()
+        return
+    var last=clips[name_now].path[-1]
+    base_x+=float(last[0])
+    base_angle+=float(last[3])
+    pick(key+"_"+next,true)
 
 func switch():
     var keys=sheet.keys()
@@ -412,6 +457,12 @@ func refresh():
             word=mark[1]
     labels.state.text=info.caption
     labels.cue.text=word
+    if key=="K04" and lane.x>0:
+        var sizes=info.lanes[frame_now]
+        labels.cue.text=("Щель %.0f мм     ·     Боковая полоса %.0f см"%[sizes[6]*1000,maxf(lane.x,lane.y)*100])
+        labels.cue.label_settings.font_color=COOL if maxf(lane.x,lane.y)>=.60 else MUTED
+    else:
+        labels.cue.label_settings.font_color=MUTED
     labels.series.text="ДОЛЯ ИСКАТЕЛЯ     /     КОСОХОДЫ"
     labels.animal.text=title
     labels.code.text=key
@@ -465,6 +516,7 @@ func _unhandled_input(e):
                 if n<order.size():pick(order[n])
             match k:
                 KEY_TAB: switch()
+                KEY_P: begin_link()
                 KEY_SPACE:toggle()
                 KEY_R: view_reset();pick(name_now)
                 KEY_HOME:seek_tick(0)
@@ -585,6 +637,22 @@ func exercise():
         await press(KEY_H)
         assert(not gui.visible)
         await press(KEY_H)
+        for side in ["R","L"]:
+            pick(key+"_Step"+side)
+            await click_control(buttons.chain)
+            assert(chain.size()==5)
+            while not chain.is_empty():
+                seek_tick(clips[name_now].path.size()-1)
+                var previous=rig.global_transform*rig.get_bone_global_pose(rig.find_bone("palm.R"))
+                advance_link()
+                var current=rig.global_transform*rig.get_bone_global_pose(rig.find_bone("palm.R"))
+                assert(current.origin.distance_to(previous.origin)<.001)
+                assert(current.basis.z.distance_to(previous.basis.z)<.001)
+            if key=="K04":
+                assert(absf(absf(base_angle)-PI*.5)<.0001)
+                assert(maxf(lane.x,lane.y)>.60)
+            else:
+                assert(absf(absf(base_x)-.52*(2.+4./15.))<.0001)
         print("EXERCISED ",key," ",order.size())
     if sheet.size()>1:
         await click_control(buttons.switch)

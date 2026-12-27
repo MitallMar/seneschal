@@ -7,6 +7,9 @@ uniform float dust=0.;
 uniform float grid=1.;
 uniform float rough=1.;
 uniform float travel=0.;
+uniform vec2 lanes=vec2(-1.);
+uniform float half_width=2.1;
+uniform float gauge=.60;
 varying vec3 ground;
 float hash(vec2 p){
     vec3 a=fract(vec3(p.xyx)*.1031);
@@ -55,5 +58,19 @@ void fragment(){
     vec3 ink=vec3(.29,.48,.52)*(line*(1.-smoothstep(1.,2.7,d))*.45+.22*ring+.45*tick);
     ALBEDO=base+ink*grid+halo*copper*.76;
     EMISSION=ink*.14*grid+halo*copper*(.32+.42*dash)+vec3(.093,.054,.022)*strength*sand;
+    if (lanes.x>=0. && grid>.5){
+        float side_free=ground.x>0.?lanes.y:lanes.x;
+        float from_wall=half_width-abs(ground.x);
+        float wall=1.-smoothstep(.006,.021,abs(from_wall));
+        float end=1.-smoothstep(2.4,3.,abs(ground.z));
+        float fits=step(gauge,side_free);
+        float width=clamp(min(gauge,side_free),0.,gauge);
+        float interior=(1.-smoothstep(width-.02,width,from_wall))*smoothstep(.0,.02,from_wall);
+        float ticks=(1.-smoothstep(.0,.016,abs(fract(ground.z*2.)-.5)));
+        float ticks2=1.-smoothstep(.012,.036,abs(from_wall-width));
+        vec3 highlight=mix(vec3(.77,.33,.083),vec3(.18,.93,.75),fits);
+        float intensity=clamp(wall*.87+interior*(.082+.13*fits+.29*ticks)+ticks2*.31,0.,1.);
+        EMISSION+=end*intensity*highlight;
+    }
     ROUGHNESS=.89;
 }

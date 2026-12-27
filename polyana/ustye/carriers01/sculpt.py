@@ -17,11 +17,17 @@ def shell(mesh,r):
     # Smaller underplate with the edge of the two larger dorsal slabs above it.
     width,length=r.spec["shell"]
     mesh.oval("hull","body",rock("inner"),(0,0,.444*h),(width*.91,length*.90,.248*h),32,12,p=.78)
-    mesh.oval("underlip","body",rock("joint"),(0,0,.587*h),(width*.975,length*.962,.165*h),33,9,p=.74,smooth=False)
+    if r.id=="K03":
+        mesh.oval("underlip","body",rock("joint"),(0,0,.587*h),(width*.975,length*.962,.165*h),33,9,p=.74,smooth=False)
+    else:
+        mesh.oval("underlip","body",rock("joint"),(0,0,.552*h),(width*.941,length*.913,.139*h),33,9,p=.81,smooth=False)
     for i in range(6):
         mesh.oval("sternum"+str(i),"body",rock("band"),(0,length*(.59-i*.213),h*(.21+.012*(i-2.5)**2)),
                   (width*(.36-.018*abs(i-2)),length*.148,.065*h),12,5,p=.78,smooth=False)
-    plates(mesh,r)
+    if r.id=="K03":
+        plates(mesh,r)
+    else:
+        importlib.import_module(r.id.lower()).mantle(mesh,r)
     # Mouthparts nestled in shadow. Small reflected pin light is physical geometry.
     for side,s in zip("RL",(-1,1)):
         for i in range(3):

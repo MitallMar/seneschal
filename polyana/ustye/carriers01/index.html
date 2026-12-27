@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Косоходы · Кинематика</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--wall:#10191e;--surface:#18252b;--stroke:#34454e;--txt:#f7efdb;--dim:#b3c5ca;--amber:#f2bc75;--blue:#8cdad0}
+body{margin:0;background:var(--wall);color:var(--txt);font:16px/1.53 "Segoe UI",sans-serif}
+main{width:min(94%,1480px);margin:0 auto;padding:24px 0}
+header,nav,.gallery,.toolbar,.stats,.actions,footer,.keys{display:flex;align-items:center;gap:12px}
+header,footer,.toolbar{justify-content:space-between}
+header{margin-bottom:20px;border-bottom:1px solid var(--stroke);padding-bottom:20px}
+h1,h2,h3,p{margin:0}h1,h2{font:normal 43px/1.18 Georgia,serif}h2{font-size:35px}h3{font-weight:550;font-size:19px}
+small,.over{font-size:12px;text-transform:uppercase;letter-spacing:1.55px;color:var(--blue);font-weight:600}
+p{color:var(--dim);margin-top:8px}a{color:var(--amber);text-decoration:none}a:hover{text-decoration:underline}
+button{color:var(--txt);background:#21323b;border:1px solid var(--stroke);border-radius:8px;padding:10px 15px;font:600 15px "Segoe UI",sans-serif;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button.active{background:#46382a;color:var(--amber);border-color:#ab7843}nav button{min-width:146px;padding:13px 15px}
+.gallery{align-items:flex-start;gap:22px}
+aside,article,.strip{border:1px solid var(--stroke);border-radius:13px;overflow:hidden;background:var(--surface)}
+aside{flex:1;min-width:290px;padding:22px}article{width:71%}
+video{display:block;width:100%;aspect-ratio:16/9;background:#222b32}
+.toolbar{padding:10px 15px;flex-wrap:wrap}
+.toolbar button{padding:6px 12px}
+#progress{width:100%;margin:0;display:block;cursor:pointer;accent-color:var(--amber)}
+#clock{font-family:Consolas,monospace;color:#d9e3e3;font-size:14px}
+#loop{color:var(--blue)}#play{background:var(--amber);color:#152127;min-width:92px}
+#chapters{display:flex;gap:6px;flex-wrap:wrap;padding:6px 15px 16px}
+#chapters button{font-size:13px;padding:6px 11px}
+aside p{font-size:15px}
+aside h2{margin:5px 0 8px}aside h3{margin-top:17px}
+.actions{flex-wrap:wrap;margin-top:12px;gap:8px 18px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);margin:19px 0 10px;padding:16px 0;border-block:1px solid var(--stroke);align-items:start}
+.stats b{display:block;font:normal 26px Georgia,serif;color:var(--amber)}.stats span{font-size:13px;color:var(--dim)}
+.stand{display:grid;grid-template-columns:1fr 1.5fr;gap:26px;margin:20px 0 18px;padding:20px 23px;background:#1a3033;border:1px solid #33565a;border-radius:12px}
+.stand p{font-size:15px}strong{font-weight:600;color:var(--txt)}
+.keys{gap:7px 18px;flex-wrap:wrap;margin:3px 0;color:var(--dim);font-size:14px}
+kbd{font:600 13px "Segoe UI",sans-serif;border:1px solid #47616b;border-radius:5px;padding:2px 6px;color:#dcf7ee;background:#15282e}
+details{border-top:1px solid var(--stroke);padding:16px 0}
+summary{cursor:pointer;color:var(--amber)}
+details img{width:100%;height:auto;display:block;margin-top:12px}
+footer{padding-top:16px;border-top:1px solid var(--stroke);color:var(--dim);font-size:14px;flex-wrap:wrap}
+@media(max-width:1050px){.gallery{flex-direction:column}aside,article{width:100%;min-width:0}.stats{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:750px){main{width:95%;padding-top:14px}.stand{grid-template-columns:1fr;padding:16px;gap:12px}header{flex-wrap:wrap}nav{width:100%}nav button{flex:1;min-width:0;font-size:14px;padding:9px}.stats{grid-template-columns:repeat(2,1fr)}aside{padding:16px}.toolbar{gap:7px}.toolbar button{font-size:13px;padding:6px}#play{min-width:60px}#clock{width:100%}h1{font-size:35px}}
+</style></head>
+<body><main>
+<header><div><div class="over">Доля искателя &nbsp; / &nbsp; Кинематика · 01</div><h1>Косоходы</h1></div>
+<nav aria-label="Выбор формы"><button id="K03">K03 &nbsp; Колун</button><button id="K04">K04 &nbsp; Створник</button></nav>
+</header>
+<section class="gallery">
+<article>
+<video id="film" playsinline muted preload="auto"></video>
+<input type="range" min="0" max="1" step="1" value="0" id="progress" aria-label="Кадр ролика">
+<div class="toolbar"><button id="prev" title="Один кадр назад">◀</button><button id="play">Пуск</button><button id="next" title="Один кадр вперёд">▶</button>
+<output id="clock"></output><button id="speed">1×</button><button id="loop">Повтор</button><button id="full">На весь экран</button></div>
+<div id="chapters"></div>
+</article>
+<aside>
+<small id="id"></small><h2 id="name"></h2>
+<p id="info"></p>
+<div id="stats" class="stats"></div>
+<h3>Что посмотреть</h3><p id="watch"></p>
+<div class="actions"><a id="link">Ролик</a><a id="file">GLB</a><a id="edit">Blender</a><a id="route">Путь и события</a><a id="proof">Замеры</a></div>
+</aside>
+</section>
+<section class="stand"><div><h3>Стенд в Godot</h3><p>Откройте ярлык <strong>«Косоходы»</strong> рядом с этой страницей. Кнопка <strong>«Связка»</strong> показывает несколько движений подряд. Для смены направления сначала выберите левый или правый шаг.</p></div><div>
+<div class="keys"><span><kbd>Tab</kbd> сменить вид</span><span><kbd>Пробел</kbd> пауза</span><span><kbd>P</kbd> связка</span><span><kbd>←</kbd> <kbd>→</kbd> кадр</span><span><kbd>Shift</kbd> четверть</span><span><kbd>V</kbd> темп</span><span><kbd>C</kbd> дистанция</span><span><kbd>F</kbd> свет</span><span><kbd>O</kbd> опоры</span><span><kbd>H</kbd> интерфейс</span><span><kbd>G</kbd> разметка</span></div>
+<p>Мышь вращает камеру, колесо приближает. У Створника охра показывает тесную боковую полосу, бирюза — прямой проход для калибра 60 см. Это геометрическая проверка в коридоре 4,2 м.</p></div>
+</section>
+<details id="distance"><summary>Проверить силуэт и игровой масштаб</summary>
+<p>Слева направо — поле 16 м спереди, силуэт слева, свет огня справа, затем 32 м сзади и силуэт спереди. Снимки Godot при 1920 × 1080. Нажмите на лист для просмотра оригинала.</p>
+<a id="sheetLink" target="_blank"><img id="sheet" alt="Сопоставление камер и освещения"></a></details>
+<details><summary>Посмотреть крупно</summary><a id="poster" target="_blank"><img id="beauty" alt="Крупный вид в Blender"></a></details>
+<footer><span>Рабочие модели · 34 кости · 30 Гц · проверка при 120 Гц</span><span id="audit"></span></footer>
+</main><script>
+const data=__CASES__, $=id=>document.getElementById(id);
+const names={K03:'Колун',K04:'Створник'},labels={Idle:'Стойка',StepR:'Шаг вправо',BrakeR:'Стоп',StepL:'Шаг влево',BrakeL:'Стоп',Cleave:'Удар',Bury:'Промах',Close:'Свести',Open:'Развести',Hold:'Заслон',TurnL:'Влево',TurnR:'Вправо'};
+const video=$('film'),progress=$('progress');
+let active='K03',buttons=[],last=-1;
+function select(k){
+ active=k;last=-1;video.pause();const item=data[k],first=k==='K03',dir=k+'/v01/';
+ for(const id of Object.keys(names))$(id).classList.toggle('active',k===id);
+ $('id').textContent=(first?'DI-0006':'DI-0007')+' · motion01';
+ $('name').textContent=names[k];
+ $('info').textContent=first?'Цельный молот справа, короткая подпорка слева. Обе атаки начинаются одинаково. Реакция зависит от того, куда лёг удар.':'Две каменные створки сходятся перед глазами. Чтобы открыть боковой проход, вынудите Створника повернуться.';
+ $('watch').textContent=first?'Сравните «Удар» и «Промах ½×». В рыхлом грунте молот вязнет на 68 мм. Локоть поднимается на 15 см, пока ударная часть остаётся на месте.':'Сравните оба поворота сверху. Зазор между плитами остаётся 34 мм, а за спиной открывается прямая полоса шириной 1,06 м.';
+ $('stats').innerHTML=[[first?'2,85 м':'3,37 м','Размах в стойке'],[first?'1,65 м':'1,14 м',first?'Верх замаха':'Высота щита'],[item.clips,'Клипов'],[item.joints,'Стыков проверено']].map(([v,n])=>'<div><b>'+v+'</b><span>'+n+'</span></div>').join('');
+ $('audit').textContent=item.n.toLocaleString('ru')+' поз · '+item.tri.toLocaleString('ru')+' треугольников';
+ for(const [id,file] of Object.entries({link:k+'.mp4',file:k+'.glb',edit:k+'.blend',route:'route.json',proof:'proof.json',sheetLink:'distance.png',poster:'cover.png'}))$(id).href=dir+file;
+ $('sheet').src=dir+'distance.png';$('beauty').src=dir+'cover.png';
+ buttons=item.shots.map((ch,i)=>{const a=document.createElement('button');a.textContent=labels[ch.clip]+(ch.rate===.5?' ½×':'');a.onclick=()=>{video.currentTime=ch.t+.001;video.play()};return a});
+ $('chapters').replaceChildren(...buttons);video.src=dir+k+'.mp4';video.playbackRate=1;$('speed').textContent='1×';video.load();
+}
+function sync(){
+ const t=video.currentTime,d=video.duration||0;
+ progress.max=Math.max(1,Math.round(d*30)-1);
+ progress.value=Math.round(t*30);
+ $('play').textContent=video.paused?'Пуск':'Пауза';
+ $('loop').classList.toggle('active',video.loop);
+ $('clock').textContent=(t.toFixed(2)+' / '+d.toFixed(2)+' с').replaceAll('.',',');
+ const current=data[active].shots.findLastIndex(c=>c.t<=t+.0001);
+ if(last!==current){last=current;buttons.forEach((v,i)=>v.classList.toggle('active',i===current))}
+ requestAnimationFrame(sync)
+}
+function step(n){video.pause();video.currentTime=Math.max(0,Math.min(+progress.max,Math.round(video.currentTime*30)+n))/30}
+$('K03').onclick=()=>select('K03');$('K04').onclick=()=>select('K04');
+video.onclick=$('play').onclick=()=>video.paused?video.play():video.pause();
+progress.oninput=()=>{video.pause();video.currentTime=Number(progress.value)/30};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('full').onclick=()=>{video.controls=true;video.requestFullscreen()};document.onfullscreenchange=()=>{if(!document.fullscreenElement)video.controls=false};
+$('speed').onclick=()=>{video.playbackRate=video.playbackRate===1?.5:video.playbackRate===.5?.25:1;$('speed').textContent=video.playbackRate===1?'1×':video.playbackRate===.5?'½×':'¼×'};
+$('loop').onclick=()=>video.loop=!video.loop;
+document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}};
+select(location.hash==='#K04'?'K04':'K03');sync()
+</script></body></html>

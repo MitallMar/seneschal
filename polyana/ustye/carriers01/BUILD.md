@@ -42,3 +42,39 @@ pwsh -NoProfile -File "$s/prepare.ps1" -Work $t -Verify
 ~~~
 
 Проверить нулевые missing и manual. В сборке используются инструменты рига, лофта, UV и формула кинематики из [F01](../shift26/20-motion/ready/F01/движение/v02/src). Интервал соответствует времени от кадра 1 Blender. Проверка [evaluate.py](evaluate.py) берёт исходный [сценарий чтения MoCap04](../workshop/mocap04/probe.gd) и подставляет путь конкретного вида на каждом отсчёте. Матрицы поз, веса и вершины считываются из импортированной сцены. Сверить логи и коды в engine, отчёты proof.json, actual-contacts.json и reopen-final.json. Если рука проходит сквозь ногу, исправлять кинематику до материалов. В готовом варианте стойка должна работать без растяжения, защемления и срыва между ключами. Папка film содержит промежуточные кадры для кодирования. При повторном расчёте выбирать новую версию. Реестр при воспроизведении не записывать. Повторный запуск сам по себе не создаёт новую библиотечную версию.
+
+## Вторая форма и автономная выдача
+
+Продолжить в том же сеансе PowerShell. Команда prepare.ps1 для K04 проверит прежнюю выборку и добавит независимую копию рисунка Створника. Если в библиотеке уже выбрана motion01, использовать именно drawing01 для взятия рисунка. Профиль 4,2 м в gates.py относится к этому стенду. Измерения расстояния в viewer.gd берутся из реальных отсчётов, после замены сетки заново выполнить evaluate, gates и accept.
+
+~~~powershell
+$k='K04'
+pwsh -NoProfile -File "$s/prepare.ps1" -Work $t -Key K04
+Invoke-ShellBlender trial @($k)
+Invoke-ShellBlender draft @($k,$v)
+Invoke-ShellBlender contact @($k,$v,'draft')
+Invoke-ShellTest stone @($k,$v,'2048')
+Invoke-ShellBlender bundle @($k,$v)
+Invoke-ShellBlender look @($k,$v,'Idle:0:22:30:4.7,Close:32:24:28:4.5,TurnL:48:0:57:4.5','896')
+Invoke-ShellBlender reopen @($k,$v,'trial')
+Invoke-ShellTest evaluate @($k,$v)
+Invoke-ShellBlender contact @($k,$v,'actual')
+Invoke-ShellTest accept @($k,$v)
+Invoke-ShellTest gates @($k,$v)
+foreach($mode in 'parse','test','ui','field'){Invoke-ShellTest stage @($k,$v,$mode)}
+Invoke-ShellTest contactsheet @($k,$v)
+Invoke-ShellTest reel @($k,$v)
+Invoke-ShellTest handover @($k,$v,$d)
+Invoke-ShellBlender reopen @($k,$v,"$d/$k/v01")
+& $b -b --factory-startup --disable-autoexec "$d/$k/v01/$k.blend" --python-exit-code 1 --python C:/Polyana/Tools/Seneschal/blend_paths.py
+pwsh -NoProfile -File "$s/prepare.ps1" -Work $t -Key K04 -Verify
+Invoke-ShellTest showcase @($d,$v,$v,'--stage','--web')
+pwsh -NoProfile -File "$s/shortcut.ps1" -Root $d
+$env:PW_CORE=(Get-ChildItem "$env:LOCALAPPDATA/npm-cache/_npx" -Recurse -Filter 'playwright-core' -Directory|Select-Object -First 1).FullName
+$env:CHR_BIN='C:/Program Files/Google/Chrome/Application/chrome.exe'
+node "$s/test.cjs" $d |Tee-Object "$d/Show/qa/web.log"
+Invoke-ShellTest validate @($d,$v,$v,'--frames')
+Invoke-ShellTest validate @($d,$v,$v)
+~~~
+
+Задать пути к установленным Chrome и playwright-core по месту. Сначала валидировать на всех кадрах, затем проверить автономное чтение с готовыми MP4. Для ранее выданной сборки повторять только вторую команду validate с метками probe05 и gate04. К промежуточным кадрам после пометки не обращаться. Нужны данные измерений и установленный ffmpeg. Основной GLB и редактируемый Blender не требуют внешних карт. Для работы стенда сохранить всю папку Carriers01. Ярлык привязан к пути на данном компьютере. На другом ПК указать путь заново или запустить переносной Godot с --audio-driver Dummy --path и полным путём к Show/stage. Сценарий проверки связки проводит в каждом направлении стыковку действий на общей исходной трансформации, после перемещения и после поворота. Кнопка выбора отдельного клипа возвращает собственное начало этого клипа.

@@ -38,9 +38,16 @@ def cast(items):
         clips=spec["clips"]
         for label,row in clips.items():
             row["title"],row["caption"],row["description"],row["cues"]=text_for(label)
-        book[key]=dict(title=spec["profile"]["title"],camera=3.37 if key=="K03" else 3.92,
+        book[key]=dict(title=spec["profile"]["title"],camera=3.37 if key=="K03" else 4.12,
             start=key+("_Bury" if key=="K03" else "_Close"),clips=clips,order=list(clips),feet=spec["feet"],
             hammer=spec["profile"].get("hammer",[0,0,0]))
+        if key=="K04":
+            # Measured support widths, not a phase-dependent guessed curve.
+            measurements=read(folder/"lanes.json")
+            for label in clips:
+                clips[label]["lanes"]=measurements[label]
+            book[key]["wall"]=spec["profile"]["width_test"]*.5
+            book[key]["gauge"]=spec["profile"]["gauge"]
     assert all(len(entry["clips"])<=10 for entry in book.values())
     return book
 
@@ -98,8 +105,12 @@ def review(work,key,folder,mode):
         return
     if mode=="test":
         action="Bury" if key=="K03" else "Close"
-        cases=[job(key,action,f,f"show{i}.png",y,t,1.,0,True,True)
-               for i,(f,y,t) in enumerate([(0,23,29),(25,33,27),(44,-54,19),(58,0,48)])]
+        if key=="K03":
+            cases=[job(key,action,f,f"show{i}.png",y,t,1.,0,True,True)
+                   for i,(f,y,t) in enumerate([(0,23,29),(25,33,27),(44,-54,19),(58,0,48)])]
+        else:
+            cases=[job(key,label,f,f"show{i}.png",y,t,1.,0,True,True)
+                   for i,(label,f,y,t) in enumerate([("Close",0,16,30),("Close",32,26,26),("TurnR",123,0,64),("Open",28,-27,34)])]
         shoot(work,out,folder/"shots",key,cases,"1440x900","test")
         return
     if key=="K03":
