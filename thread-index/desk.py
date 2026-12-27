@@ -37,6 +37,10 @@ def cards():
             continue
         heading, body = block.split("\n", 1)
         title, key = REG["HEADER"].fullmatch(heading).groups()
+        label = re.search(r"^- \*\*Название в меню\*\* (.+)$", body, re.M)
+        if label:
+            body += "\n" + title
+            title = label[1]
         number = re.search(r"^- \*\*Номер\*\* (.+)$", body, re.M)
         if number and not title.startswith(number[1]):
             title = number[1] + " · " + title
