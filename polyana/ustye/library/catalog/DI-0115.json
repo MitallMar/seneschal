@@ -1,0 +1,318 @@
+{
+  "id": "DI-0115",
+  "title": "Малый круглый щит «Омут»",
+  "family": "Щиты Устья",
+  "kind": "gear",
+  "aliases": [
+    "E35",
+    "E35-eddy"
+  ],
+  "tags": [
+    "снаряжение",
+    "щит",
+    "Sculta",
+    "левая рука",
+    "Shield01",
+    "I–III"
+  ],
+  "links": [
+    {
+      "to": "DI-0084",
+      "note": "Эталон размера и хвата · DI-0084@E11_model01"
+    },
+    {
+      "to": "DI-0045",
+      "note": "Левая кисть · DI-0045@pass01 · без плаща"
+    }
+  ],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Щиты Устья · Shield01 · Sculta 0.5.1 → Blender 5.2.1 → Godot 4.8",
+      "note": "Светлая сыромять вокруг тёмного умбона. Крашеная кожа, витая речная метка. Две отделки, две сетки. Проверены стойка и обхват на шести фигурах. Блок, удар и художественное утверждение открыты.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробно",
+          "path": "Shield01/items/E35/coat/steel.glb",
+          "bytes": 8782396,
+          "sha256": "0e78b4795d10ff9642540fb7162683b9a6514687d127f9052101cca59ccf0b50",
+          "model": {
+            "triangles": 6052,
+            "vertices": 5704,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе",
+          "path": "Shield01/items/E35/coat/steel_lod.glb",
+          "bytes": 906872,
+          "sha256": "687ce2399645b5d32d96868ae444ec2d01809c80cf4de247c7536ae64c084952",
+          "model": {
+            "triangles": 1148,
+            "vertices": 1172,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special",
+          "role": "model",
+          "label": "Вторая отделка",
+          "path": "Shield01/items/E35/coat/special.glb",
+          "bytes": 8805996,
+          "sha256": "a86c531d73314496b5edb33ed9f90fe5b1b0a01bd59c0c734acbc13c89e7c7de",
+          "model": {
+            "triangles": 6052,
+            "vertices": 5704,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "special_lod",
+          "role": "model",
+          "label": "Вторая отделка в походе",
+          "path": "Shield01/items/E35/coat/special_lod.glb",
+          "bytes": 908772,
+          "sha256": "aef9989188562041e097321b0e0f2c3946bfd15d53561a360c20c2ddf760c055",
+          "model": {
+            "triangles": 1148,
+            "vertices": 1172,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Четыре сборки Blender",
+          "path": "Shield01/items/E35/coat/edit.blend",
+          "bytes": 18901373,
+          "sha256": "4a96dfb772db38866db7f9f4676be39b46f558c5dba8eff0cc565bf066031532"
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Конструкция Sculta",
+          "path": "Shield01/items/E35/raw.sculta",
+          "bytes": 33187,
+          "sha256": "b7a39a87fb12cc17fe336c471bd7200730916c4145ed8462811ee395a2b6c561"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Сборка для похода",
+          "path": "Shield01/items/E35/raw_lod.sculta",
+          "bytes": 2580,
+          "sha256": "5bb055e413cfe4b6ca7f4612ca7f7995150fe4701e7d00ae44cc2e68f4f20621"
+        },
+        {
+          "slot": "raw",
+          "role": "model",
+          "label": "Детали до доводки",
+          "path": "Shield01/items/E35/raw.glb",
+          "bytes": 231124,
+          "sha256": "baae6314ebb05441b0c6dd337c73d552aa72d727f4414af73eab0889c82c4a64",
+          "model": {
+            "triangles": 6052,
+            "vertices": 10812,
+            "meshes": 50,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "raw_lod",
+          "role": "model",
+          "label": "Походные детали до доводки",
+          "path": "Shield01/items/E35/raw_lod.glb",
+          "bytes": 69116,
+          "sha256": "addef6e65b7420d8221da6b849d37fe492f8d1a4a5afa32d0ea2ceb2a9d4faf5",
+          "model": {
+            "triangles": 1148,
+            "vertices": 2032,
+            "meshes": 11,
+            "images": 0,
+            "materials": 0,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Рецепт и оси хвата",
+          "path": "Shield01/items/E35/recipe.json",
+          "bytes": 6023,
+          "sha256": "e9d4966df909c1b560500a835fd3a59c46951335dae52864570109242b01ed0b"
+        },
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка с подробной сетки",
+          "path": "Shield01/items/E35/coat/steel.png",
+          "bytes": 884272,
+          "sha256": "00502d3ef80baec40d9b8edbcd5b98288b3dcdfb5955b20599e09518e5eb4307"
+        },
+        {
+          "slot": "icon_special",
+          "role": "reference",
+          "label": "Иконка второй отделки",
+          "path": "Shield01/items/E35/coat/special.png",
+          "bytes": 884172,
+          "sha256": "19545ca8d1d3af367ec729238270bb4b8a49f6a35da3f0c68bc8c5acb1f46ecd"
+        },
+        {
+          "slot": "geometry",
+          "role": "source",
+          "label": "Проверка двух сеток",
+          "path": "Shield01/items/E35/geometry.json",
+          "bytes": 459,
+          "sha256": "5b6ca9daf21d5b41009757017d72d3f0d229e2553f5fd892afabf9dba97f65eb"
+        },
+        {
+          "slot": "mount",
+          "role": "source",
+          "label": "Опоры рукояти",
+          "path": "Shield01/items/E35/joint.json",
+          "bytes": 887,
+          "sha256": "0190c605a53b3863f0ba3211ff8330d3254ff4caaf7bfc1afe9b7a8f28eb03ee"
+        },
+        {
+          "slot": "receipt",
+          "role": "source",
+          "label": "Опись сборки",
+          "path": "Shield01/items/E35/report.json",
+          "bytes": 2263,
+          "sha256": "4faa70f66ce1d004535a556cb04ce3975a46fa8182f37fa6f3033761271d615f"
+        },
+        {
+          "slot": "hand",
+          "role": "image",
+          "label": "В дозоре",
+          "path": "Shield01/frames/E35_orc_m.png",
+          "bytes": 461759,
+          "sha256": "df6efda590f9283c9df962f092a206aded61125c86fc41ef414995faca34339b"
+        },
+        {
+          "slot": "handfar",
+          "role": "image",
+          "label": "Поле 16 м",
+          "path": "Shield01/frames/E35_orc_m_lod_field16.png",
+          "bytes": 56072,
+          "sha256": "dc6838da5f59a7148dbc98e8baabda737af5fc2ceb32d9f24b65bac18cdd964b"
+        },
+        {
+          "slot": "hand32",
+          "role": "image",
+          "label": "Поле 32 м",
+          "path": "Shield01/frames/E35_orc_m_lod_field32.png",
+          "bytes": 27667,
+          "sha256": "b0cb37dd5a946f9fc1d1fd2452c73b431b37c9da100db8afae9a8bd4100f34dd"
+        },
+        {
+          "slot": "neutral",
+          "role": "image",
+          "label": "Без цвета",
+          "path": "Shield01/frames/E35_orc_m_gray.png",
+          "bytes": 55378,
+          "sha256": "579566122aeb66a5020ed1fa15832eb2f9e6f4030c0e1d741fd45da1041073da"
+        },
+        {
+          "slot": "grip",
+          "role": "image",
+          "label": "Обхват левой кистью",
+          "path": "Shield01/frames/E35_orc_m_fist.png",
+          "bytes": 1681979,
+          "sha256": "4036960ee9a912c713f63a64250263e3e3d469b6154c3ecc178e16df102d35b2"
+        },
+        {
+          "slot": "inside",
+          "role": "image",
+          "label": "Изнанка",
+          "path": "Shield01/frames/E35_orc_m_back.png",
+          "bytes": 683536,
+          "sha256": "24afbc9c69c6e1dd808fb6d6340ee7621e65e5cdcdbf4e583a4c11698a459be0"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Конструктор и мастерская",
+          "path": "Shield01/Shield01.zip",
+          "bytes": 148170,
+          "sha256": "dcf6dd4141708aec943f412263254ffcd71d28e64863ff6488599bb6a845393f"
+        },
+        {
+          "slot": "checks",
+          "role": "source",
+          "label": "Сводка серии",
+          "path": "Shield01/checks/series.json",
+          "bytes": 3138,
+          "sha256": "082cbb06dbb7cba906d335ce1eeeadbf6e91e489c54325a15d2acef3d340cb0b"
+        },
+        {
+          "slot": "poses",
+          "role": "source",
+          "label": "Сверка с 24 группами на фигуре",
+          "path": "Shield01/checks/hold.json",
+          "bytes": 26659,
+          "sha256": "5e11d549f46d384f1d43fe41137764a5ff7672b108034ca50ca7eefe627ea7d6"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Как посмотреть и что проверено",
+          "path": "Shield01/REVIEW.md",
+          "bytes": 7454,
+          "sha256": "b8b9f60c8f49730eff54aca1f15922940c70c6b01defb2462f7f4b0d06ccc702"
+        },
+        {
+          "slot": "film",
+          "role": "movie",
+          "label": "Три щита · стойка, оборот и хват",
+          "path": "Shield01/Щиты Устья.mp4",
+          "bytes": 29501584,
+          "sha256": "d72243c7deed830c23c7ba160fd18863990d123d678321ed9e0ee138f1830501"
+        }
+      ],
+      "fingerprint": "1cbd8f587052c3d2ec5e26a6124918bcfe038032e3f5ab101300f28d528bc8c9"
+    }
+  ]
+}

@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "digest": "2dee27f7e6d085adcc7974b58c4ab9073f1748e220dd0cc73846a9977ef361dd",
+  "digest": "13e90272c7711de40d535f12d72872c51812e083f76d76a596032db40cacecb8",
   "stats": {
-    "cards": 104,
-    "versions": 162,
-    "primary_glb": 90,
+    "cards": 107,
+    "versions": 165,
+    "primary_glb": 93,
     "animated": 21,
     "clips": 188,
-    "paths": 1114,
-    "unique_files": 1050,
+    "paths": 1182,
+    "unique_files": 1118,
     "same_bytes": 47,
-    "glb_hashes": 341,
-    "unique_bytes": 6598629784
+    "glb_hashes": 359,
+    "unique_bytes": 6791413796
   },
   "entries": {
     "DI-0001": {
@@ -694,6 +694,24 @@
       "current": "pass01",
       "revisions": {
         "pass01": "6daaf83ce6a53146907b683e60183aabec4ba5a719427c839a7bc64775cd970f"
+      }
+    },
+    "DI-0115": {
+      "current": "v01",
+      "revisions": {
+        "v01": "1cbd8f587052c3d2ec5e26a6124918bcfe038032e3f5ab101300f28d528bc8c9"
+      }
+    },
+    "DI-0116": {
+      "current": "v01",
+      "revisions": {
+        "v01": "af9aa96677ce85cafc11a8ecfdcd2882024557125677dab9ef7aaca130930755"
+      }
+    },
+    "DI-0117": {
+      "current": "v01",
+      "revisions": {
+        "v01": "68d90ebc8c9dcf522d7157f9b3fcba020fed1f0447620e92bba5f81461273a0f"
       }
     }
   }

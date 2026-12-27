@@ -1116,6 +1116,427 @@
           "contacts": "Есть нахлёсты с плечами и лямками. Длина и роль под землёй на обсуждении."
         }
       }
+    },
+    "DI-0115": {
+      "code": "E35",
+      "versions": {
+        "v01": {
+          "profile": "pass",
+          "slots_sha256": "adb0bf02b22cef4489ff8b1e08715c9e110467a1ebd441a3157a791446f12e83",
+          "parent": null,
+          "drawing": null,
+          "construction": {
+            "recipe": "DI-0115@v01/recipe",
+            "builder": "DI-0115@v01/code",
+            "program": "forge.py",
+            "materials": [
+              "Марена",
+              "Крапива"
+            ],
+            "intent": "Светлая сыромять вокруг тёмного умбона. Крашеная кожа, витая речная метка.",
+            "parameters": {
+              "diameter": 404,
+              "boss": 66,
+              "lip": 17
+            },
+            "limits": {
+              "diameter": [
+                360,
+                460
+              ],
+              "boss": [
+                55,
+                74
+              ],
+              "lip": [
+                14,
+                23
+              ]
+            },
+            "count": [
+              50,
+              11
+            ],
+            "keep": [
+              "центр и сечение хвата",
+              "наклон креплений",
+              "контур и толщина жёстких деталей"
+            ],
+            "allow": [
+              "жёсткая установка в левую руку",
+              "пересборка в пределах рецепта с повторной проверкой"
+            ]
+          },
+          "unit": "mm",
+          "axes": "mm X across, +Z board, -Y front. Grip tilted by -cant around Y. GLB m +Y up, +Z front. Seat Rx=0, Ry=cant in Blender or Rz=-cant in GLB.",
+          "fit": {
+            "actor": "DI-0045@pass01",
+            "rigs": [
+              "DI-0043@rig01",
+              "DI-0044@rig01",
+              "DI-0045@rig01",
+              "DI-0046@rig01",
+              "DI-0047@rig01",
+              "DI-0048@rig01"
+            ],
+            "hand": "L",
+            "mount": "ShieldHook",
+            "rotation_glb_deg": 0,
+            "local_rotation_axis_glb": "+Z",
+            "origin_mm": [
+              0,
+              0,
+              0
+            ],
+            "reference": "DI-0084@E11_model01",
+            "kit": {
+              "EQ16": "DI-0112@pass01",
+              "E31": "DI-0097@pass01",
+              "EQ17": "DI-0113@pass01",
+              "E39": "DI-0110@pass01",
+              "E37": "DI-0052@pass01",
+              "E16": "DI-0109@pass01",
+              "E18": "DI-0107@pass01",
+              "EQ13": "DI-0111@pass01",
+              "E21": "DI-0053@E21_model01",
+              "EQ14": "DI-0108@watch01",
+              "EQ34": "DI-0085@EQ34_model01"
+            },
+            "hidden": [
+              "EQ18",
+              "EQ18_yoke",
+              "E11"
+            ]
+          },
+          "outer_surface": "Обе сетки. Габариты и зазор до основы в слотах geometry и mount.",
+          "motion": {
+            "sample_hz": 120,
+            "rest": false,
+            "clips": [
+              "Watch",
+              "Grasp"
+            ],
+            "evidence": "DI-0115@v01/poses",
+            "samples": 6744
+          },
+          "joint_limits": "У щита нет подвижных суставов. Использованы позы пальцев Outfit01.",
+          "neighbors": [
+            "DI-0112@pass01",
+            "DI-0097@pass01",
+            "DI-0113@pass01",
+            "DI-0110@pass01",
+            "DI-0052@pass01",
+            "DI-0109@pass01",
+            "DI-0107@pass01",
+            "DI-0111@pass01",
+            "DI-0053@E21_model01",
+            "DI-0108@watch01",
+            "DI-0085@EQ34_model01"
+          ],
+          "contacts": {
+            "pairs": 161856,
+            "crossings": 0,
+            "control_shift_mm": 24,
+            "minimum_control_pairs": 197,
+            "scope": "Сетка щита против 24 видимых групп на шести фигурах. Прикосновение под нагрузкой не проверялось."
+          },
+          "exceptions": [],
+          "report": "shield01/README.md",
+          "decision": "Автор выбрал серию щитов и компактные ячейки. Конкретный облик предложен для просмотра.",
+          "open": [
+            "художественная оценка",
+            "блок и замах",
+            "переноска",
+            "положение между отсчётами",
+            "свойства игры",
+            "права на выпуск"
+          ]
+        }
+      }
+    },
+    "DI-0116": {
+      "code": "E12",
+      "versions": {
+        "v01": {
+          "profile": "pass",
+          "slots_sha256": "f18fcf49e04099ef4904fe93e4373ffed40c2a3ab8ffcf9e9eb426f887dd0d34",
+          "parent": null,
+          "drawing": null,
+          "construction": {
+            "recipe": "DI-0116@v01/recipe",
+            "builder": "DI-0116@v01/code",
+            "program": "forge.py",
+            "materials": [
+              "Вороново крыло",
+              "Красный дуб"
+            ],
+            "intent": "Два плеча над выемкой, выпуклый дубовый набор и ромбовидный умбон.",
+            "parameters": {
+              "width": 558,
+              "height": 754,
+              "notch": 87,
+              "bow": 50
+            },
+            "limits": {
+              "width": [
+                520,
+                620
+              ],
+              "height": [
+                700,
+                810
+              ],
+              "notch": [
+                54,
+                114
+              ],
+              "bow": [
+                36,
+                64
+              ]
+            },
+            "count": [
+              60,
+              30
+            ],
+            "keep": [
+              "центр и сечение хвата",
+              "наклон креплений",
+              "контур и толщина жёстких деталей"
+            ],
+            "allow": [
+              "жёсткая установка в левую руку",
+              "пересборка в пределах рецепта с повторной проверкой"
+            ]
+          },
+          "unit": "mm",
+          "axes": "mm X across, +Z board, -Y front. Grip tilted by -cant around Y. GLB m +Y up, +Z front. Seat Rx=0, Ry=cant in Blender or Rz=-cant in GLB.",
+          "fit": {
+            "actor": "DI-0045@pass01",
+            "rigs": [
+              "DI-0043@rig01",
+              "DI-0044@rig01",
+              "DI-0045@rig01",
+              "DI-0046@rig01",
+              "DI-0047@rig01",
+              "DI-0048@rig01"
+            ],
+            "hand": "L",
+            "mount": "ShieldHook",
+            "rotation_glb_deg": -27,
+            "local_rotation_axis_glb": "+Z",
+            "origin_mm": [
+              0,
+              0,
+              0
+            ],
+            "reference": "DI-0084@E11_model01",
+            "kit": {
+              "EQ16": "DI-0112@pass01",
+              "E31": "DI-0097@pass01",
+              "EQ17": "DI-0113@pass01",
+              "E39": "DI-0110@pass01",
+              "E37": "DI-0052@pass01",
+              "E16": "DI-0109@pass01",
+              "E18": "DI-0107@pass01",
+              "EQ13": "DI-0111@pass01",
+              "E21": "DI-0053@E21_model01",
+              "EQ14": "DI-0108@watch01",
+              "EQ34": "DI-0085@EQ34_model01"
+            },
+            "hidden": [
+              "EQ18",
+              "EQ18_yoke",
+              "E11"
+            ]
+          },
+          "outer_surface": "Обе сетки. Габариты и зазор до основы в слотах geometry и mount.",
+          "motion": {
+            "sample_hz": 120,
+            "rest": false,
+            "clips": [
+              "Watch",
+              "Grasp"
+            ],
+            "evidence": "DI-0116@v01/poses",
+            "samples": 6744
+          },
+          "joint_limits": "У щита нет подвижных суставов. Использованы позы пальцев Outfit01.",
+          "neighbors": [
+            "DI-0112@pass01",
+            "DI-0097@pass01",
+            "DI-0113@pass01",
+            "DI-0110@pass01",
+            "DI-0052@pass01",
+            "DI-0109@pass01",
+            "DI-0107@pass01",
+            "DI-0111@pass01",
+            "DI-0053@E21_model01",
+            "DI-0108@watch01",
+            "DI-0085@EQ34_model01"
+          ],
+          "contacts": {
+            "pairs": 161856,
+            "crossings": 0,
+            "control_shift_mm": 24,
+            "minimum_control_pairs": 197,
+            "scope": "Сетка щита против 24 видимых групп на шести фигурах. Прикосновение под нагрузкой не проверялось."
+          },
+          "exceptions": [],
+          "report": "shield01/README.md",
+          "decision": "Автор выбрал серию щитов и компактные ячейки. Конкретный облик предложен для просмотра.",
+          "open": [
+            "художественная оценка",
+            "блок и замах",
+            "переноска",
+            "положение между отсчётами",
+            "свойства игры",
+            "права на выпуск"
+          ]
+        }
+      }
+    },
+    "DI-0117": {
+      "code": "E36",
+      "versions": {
+        "v01": {
+          "profile": "pass",
+          "slots_sha256": "ba47c8f76143ea93d4e1e3e5d01fa0b552217639ae6962a63f588181dd0712ab",
+          "parent": null,
+          "drawing": null,
+          "construction": {
+            "recipe": "DI-0117@v01/recipe",
+            "builder": "DI-0117@v01/code",
+            "program": "forge.py",
+            "materials": [
+              "Мел и индиго",
+              "Смола и охра"
+            ],
+            "intent": "Ступенчатая верхушка, две створки из поперечных щитков и кованое продольное ребро.",
+            "parameters": {
+              "width": 486,
+              "height": 1040,
+              "backbone": 74,
+              "rise": 48
+            },
+            "limits": {
+              "width": [
+                440,
+                540
+              ],
+              "height": [
+                935,
+                1120
+              ],
+              "backbone": [
+                60,
+                92
+              ],
+              "rise": [
+                38,
+                63
+              ]
+            },
+            "count": [
+              83,
+              37
+            ],
+            "keep": [
+              "центр и сечение хвата",
+              "наклон креплений",
+              "контур и толщина жёстких деталей"
+            ],
+            "allow": [
+              "жёсткая установка в левую руку",
+              "пересборка в пределах рецепта с повторной проверкой"
+            ]
+          },
+          "unit": "mm",
+          "axes": "mm X across, +Z board, -Y front. Grip tilted by -cant around Y. GLB m +Y up, +Z front. Seat Rx=0, Ry=cant in Blender or Rz=-cant in GLB.",
+          "fit": {
+            "actor": "DI-0045@pass01",
+            "rigs": [
+              "DI-0043@rig01",
+              "DI-0044@rig01",
+              "DI-0045@rig01",
+              "DI-0046@rig01",
+              "DI-0047@rig01",
+              "DI-0048@rig01"
+            ],
+            "hand": "L",
+            "mount": "ShieldHook",
+            "rotation_glb_deg": -36,
+            "local_rotation_axis_glb": "+Z",
+            "origin_mm": [
+              0,
+              0,
+              0
+            ],
+            "reference": "DI-0084@E11_model01",
+            "kit": {
+              "EQ16": "DI-0112@pass01",
+              "E31": "DI-0097@pass01",
+              "EQ17": "DI-0113@pass01",
+              "E39": "DI-0110@pass01",
+              "E37": "DI-0052@pass01",
+              "E16": "DI-0109@pass01",
+              "E18": "DI-0107@pass01",
+              "EQ13": "DI-0111@pass01",
+              "E21": "DI-0053@E21_model01",
+              "EQ14": "DI-0108@watch01",
+              "EQ34": "DI-0085@EQ34_model01"
+            },
+            "hidden": [
+              "EQ18",
+              "EQ18_yoke",
+              "E11"
+            ]
+          },
+          "outer_surface": "Обе сетки. Габариты и зазор до основы в слотах geometry и mount.",
+          "motion": {
+            "sample_hz": 120,
+            "rest": false,
+            "clips": [
+              "Watch",
+              "Grasp"
+            ],
+            "evidence": "DI-0117@v01/poses",
+            "samples": 6744
+          },
+          "joint_limits": "У щита нет подвижных суставов. Использованы позы пальцев Outfit01.",
+          "neighbors": [
+            "DI-0112@pass01",
+            "DI-0097@pass01",
+            "DI-0113@pass01",
+            "DI-0110@pass01",
+            "DI-0052@pass01",
+            "DI-0109@pass01",
+            "DI-0107@pass01",
+            "DI-0111@pass01",
+            "DI-0053@E21_model01",
+            "DI-0108@watch01",
+            "DI-0085@EQ34_model01"
+          ],
+          "contacts": {
+            "pairs": 161856,
+            "crossings": 0,
+            "control_shift_mm": 24,
+            "minimum_control_pairs": 197,
+            "scope": "Сетка щита против 24 видимых групп на шести фигурах. Прикосновение под нагрузкой не проверялось."
+          },
+          "exceptions": [],
+          "report": "shield01/README.md",
+          "decision": "Автор выбрал серию щитов и компактные ячейки. Конкретный облик предложен для просмотра.",
+          "open": [
+            "художественная оценка",
+            "блок и замах",
+            "переноска",
+            "положение между отсчётами",
+            "свойства игры",
+            "права на выпуск"
+          ]
+        }
+      }
     }
   },
   "cases": {
