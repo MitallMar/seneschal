@@ -135,14 +135,19 @@ def stamp(p, approved=None, project=None):
 
 
 def checked_stamp(p, approved=None):
+    if p.is_relative_to(RUNS) and p.suffix.lower() not in (
+        ".utrace", ".csv", ".log", ".png", ".json"
+    ):
+        raise ValueError(f"Защищённый файл: {p}")
+    return regular_stamp(p, approved)
+
+
+def regular_stamp(p, approved=None):
     s = p.stat()
     if (
         not stat.S_ISREG(s.st_mode)
         or s.st_nlink != 1
         or (p.suffix.lower() == ".db" and not browser_db(p))
-        or (p.is_relative_to(RUNS) and p.suffix.lower() not in (
-            ".utrace", ".csv", ".log", ".png", ".json"
-        ))
         or p == MANIFEST
         or (p.suffix.lower() in FORMATS and approved is None)
         or p.suffix.lower() in (
@@ -342,13 +347,22 @@ def project_csv(db, root, manifest, digest, note):
 
 
 
-# One frozen review. No caller-supplied root, path list or digest.
+# Separate frozen reviews. No caller-supplied root, path list or digest.
 AUDIT_BASE = Path("C:/Polyana")
 AUDIT_DIR = AUDIT_BASE / "_audit/Dolya-20261227"
 AUDIT_CSV = "99ff13a0aa63100d797b52194b0bc51ebe3b60e6b1e52e27ec3ad63208124b46"
 AUDIT_PROOF = "ccd11e581f626dd79fd271c3a163e952ff7c93f27e1807ebede8fb1c181204d0"
 AUDIT_TOTAL = (4210, 3023956733, 528)
 AUDIT_ROUTES = {"mark": 59, "csv": 62, "exception": 4089}
+
+
+GROWTH_DIR = AUDIT_BASE / "_audit/Growth-20261227"
+GROWTH_CSV = "b29d41edaeb4afe689a3e3a47da7f5cfebe5f775a3bef19fe1a17085e7e13440"
+GROWTH_PROOF = "d958dd64bbddbfd9bd8acaffc370c1979007cd92285b4a4f2681b086cf5fdfd8"
+GROWTH_GUARDS = "bde79aa3e37ddcdb00a1f0928703a83742a9e4839dc39aa2d99fa35375ffc1a8"
+GROWTH_TOTAL = (3210, 41887819403, 62)
+GROWTH_ROUTES = {"mark": 2757, "exception": 453}
+GROWTH_COUNTS = (1393, 86)
 
 
 def audit_meta(p):
@@ -359,9 +373,13 @@ def audit_meta(p):
     return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
 
 
-def audit_path(name, retained=False):
+def audit_path(name, retained=False, growth=False):
     rel = Path(name)
-    if (not name.startswith(("Dolya/", "Ustye/", "_work/"))
+    if growth:
+        if not name.startswith(("00/03_Codex/Anna_C1/", "_work/",
+                                "Tools/Bench59/", "Unreal/Forest59_1212/")):
+            raise ValueError("Outside growth review")
+    elif (not name.startswith(("Dolya/", "Ustye/", "_work/"))
             and not (retained and name.startswith("polyana/ustye/shift26/"))):
         raise ValueError("Outside frozen review")
     if (rel.anchor or rel.as_posix() != name or ":" in name or
@@ -370,32 +388,59 @@ def audit_path(name, retained=False):
     return (PROJECT if name.startswith("polyana/") else AUDIT_BASE) / rel
 
 
-def audit_control():
+def audit_control(growth=False):
+    root = GROWTH_DIR if growth else AUDIT_DIR
+    names = ["review.csv", "proof.json"]
+    if growth:
+        names.append("guards.json")
     try:
-        return [audit_meta(AUDIT_DIR / name) for name in ("review.csv", "proof.json")]
+        return [audit_meta(root / name) for name in names]
     except FileNotFoundError as e:
         raise ValueError("Missing review") from e
 
 
-def audit_entries():
+def audit_read(path, digest):
+    before = audit_meta(path)
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest or before != audit_meta(path):
+        raise ValueError("Frozen review changed")
+    return data
+
+
+def growth_guards():
+    raw = json.loads(audit_read(GROWTH_DIR / "guards.json", GROWTH_GUARDS))
+    guards = {audit_path(k, growth=True): v for k, v in raw.items()}
+    if len(guards) != GROWTH_COUNTS[0]:
+        raise ValueError("Invalid guard count")
+    return guards
+
+
+def verify_guards(guards):
+    for p, expected in guards.items():
+        try:
+            audit_meta(p)
+            st = p.stat()
+        except FileNotFoundError as e:
+            raise ValueError("Missing guard") from e
+        if [st.st_size, st.st_mtime] != expected:
+            raise ValueError("Changed guard")
+
+
+def audit_entries(growth=False):
     import csv, io
     from collections import Counter
 
-    def read(name, digest):
-        path = AUDIT_DIR / name
-        before = audit_meta(path)
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != digest or before != audit_meta(path):
-            raise ValueError("Frozen review changed")
-        return data
-
-    proof = json.loads(read("proof.json", AUDIT_PROOF))
+    root, digest, manifest, total, routes = (
+        (GROWTH_DIR, GROWTH_PROOF, GROWTH_CSV, GROWTH_TOTAL, GROWTH_ROUTES)
+        if growth else (AUDIT_DIR, AUDIT_PROOF, AUDIT_CSV, AUDIT_TOTAL, AUDIT_ROUTES)
+    )
+    proof = json.loads(audit_read(root / "proof.json", digest))
     rows = list(csv.DictReader(io.StringIO(
-        read("review.csv", AUDIT_CSV).decode("utf-8-sig"), newline="")))
+        audit_read(root / "review.csv", manifest).decode("utf-8-sig"), newline="")))
     targets, kept = proof["targets"], proof["retained"]
-    if (proof["sha256"] != AUDIT_CSV or
-            (len(rows), sum(v[2] for v in targets.values()), len(kept)) != AUDIT_TOTAL
-            or Counter(r["route"] for r in rows) != AUDIT_ROUTES
+    if (proof["sha256"] != manifest or
+            (len(rows), sum(v[2] for v in targets.values()), len(kept)) != total
+            or Counter(r["route"] for r in rows) != routes
             or {r["path"] for r in rows} != set(targets)
             or {r["retained"] for r in rows} != set(kept)):
         raise ValueError("Wrong review scope")
@@ -403,7 +448,11 @@ def audit_entries():
     originals = set()
     for row in rows:
         name, other = row["path"], row["retained"]
-        p, keep = audit_path(name), audit_path(other, retained=True)
+        p = audit_path(name, growth=growth)
+        keep = audit_path(other, retained=True, growth=growth)
+        if growth and (p.suffix.lower() not in {"", ".png", ".obj", ".pch", ".bin", ".utrace"}
+                       or "binaries" in (x.lower() for x in p.parts)):
+            raise ValueError("Protected growth target")
         a, b = targets[name], kept[other]
         if (int(row["bytes"]) != a[2] or row["sha256"] != a[-1]
                 or row["keep_sha256"] != b[-1] or not b[2]
@@ -411,10 +460,19 @@ def audit_entries():
                 or p.suffix.lower() in {".exe", ".lnk", ".mp4", ".db"}):
             raise ValueError("Invalid review pair")
         originals.add(keep)
-        entries[p] = (json.dumps(a), [row["route"], AUDIT_PROOF,
+        entries[p] = (json.dumps(a), [row["route"], digest,
                                       row["type"], str(keep), b])
     if len(entries) != len(rows) or len(originals) != len(kept) or entries.keys() & originals:
         raise ValueError("Duplicate or overlapping review paths")
+    if growth:
+        bench = [v for p, (_, v) in entries.items()
+                 if p.is_relative_to(RUNS) and v[0] == "exception"]
+        if len(bench) != GROWTH_COUNTS[1] or any(v[2] != "cache" for v in bench):
+            raise ValueError("Unexpected Bench59 exceptions")
+        guards = growth_guards()
+        if entries.keys() & guards.keys():
+            raise ValueError("Guard selected")
+        verify_guards(guards)
     return entries
 
 
@@ -441,7 +499,10 @@ def audit_snapshot(p, entry, cache):
             actual = stamp(p)
         elif route == "exception":
             check_path(p)
-            actual = checked_stamp(p)
+            if digest == GROWTH_PROOF and p.is_relative_to(RUNS) and kind == "cache":
+                actual = regular_stamp(p)
+            else:
+                actual = checked_stamp(p)
         else:
             raise ValueError("Unknown route")
     if actual != saved or audit_meta(p) != json.loads(saved)[:5]:
@@ -449,15 +510,15 @@ def audit_snapshot(p, entry, cache):
     return actual
 
 
-def mark_audit(db, note):
+def mark_audit(db, note, growth=False):
     if not note.strip():
         raise ValueError("Missing reason")
-    entries = audit_entries()
+    entries = audit_entries(growth)
     cache = {}
     snapshot = {p: audit_snapshot(p, entry, cache) for p, entry in entries.items()}
-    if entries != audit_entries():
+    if entries != audit_entries(growth):
         raise ValueError("Review changed")
-    return enqueue(db, snapshot, note, AUDIT_PROOF,
+    return enqueue(db, snapshot, note, GROWTH_PROOF if growth else AUDIT_PROOF,
                    {p: entry[1] for p, entry in entries.items()})
 
 
@@ -474,6 +535,10 @@ def enqueue(db, snapshot, note, digest=None, proofs=None):
         kept = {Path(json.loads(r[0])[3]) for r in db.execute(
             "SELECT proof FROM project_proofs JOIN files USING(id,path) "
             "WHERE status IN ('pending','deleting')")}
+        if db.execute("SELECT 1 FROM approvals JOIN files ON batch=id "
+                      "WHERE digest=? AND status IN ('pending','deleting') LIMIT 1",
+                      (GROWTH_PROOF,)).fetchone():
+            kept.update(growth_guards())
         if snapshot.keys() & kept:
             raise ValueError("Target retained by active group")
         if proofs:
@@ -481,7 +546,12 @@ def enqueue(db, snapshot, note, digest=None, proofs=None):
                 "SELECT path FROM files WHERE status IN ('pending','deleting')")}
             if snapshot.keys() & active or any(Path(x[3]) in active for x in proofs.values()):
                 raise ValueError("Conflict with active group")
-            if digest == AUDIT_PROOF:
+            if digest == GROWTH_PROOF:
+                guards = growth_guards()
+                if guards.keys() & (active | snapshot.keys()):
+                    raise ValueError("Guard overlaps queue")
+                verify_guards(guards)
+            if digest in (AUDIT_PROOF, GROWTH_PROOF):
                 for p, proof in proofs.items():
                     if (audit_meta(p) != json.loads(snapshot[p])[:5]
                             or audit_meta(Path(proof[3])) != proof[4][:5]):
@@ -535,9 +605,10 @@ def sweep(db):
         ).fetchall()
         batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
                            (APPROVAL,)).fetchone()
-        audit_batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
-                                 (AUDIT_PROOF,)).fetchone()
-        entries = None
+        batches = {key: digest == GROWTH_PROOF for key, digest in db.execute(
+            "SELECT batch,digest FROM approvals WHERE digest IN (?,?)",
+            (AUDIT_PROOF, GROWTH_PROOF))}
+        reviews = {}
         for row in rows:
             if not db.in_transaction:
                 db.execute("BEGIN IMMEDIATE")
@@ -561,12 +632,13 @@ def sweep(db):
                 record = db.execute(
                     "SELECT proof FROM project_proofs WHERE id=? AND path=?", tuple(row)
                 ).fetchone()
-                audited = audit_batch is not None and r["id"] == audit_batch[0]
+                audited = r["id"] in batches
                 if audited:
-                    if entries is None:
-                        entries = {}
-                        control = audit_control()
-                        entries = audit_entries()
+                    growth = batches[r["id"]]
+                    if growth not in reviews:
+                        reviews[growth] = (None, {})
+                        reviews[growth] = (audit_control(growth), audit_entries(growth))
+                    control, entries = reviews[growth]
                     entry = entries.get(p)
                     if (not entry or not record or entry[0] != r["stamp"]
                             or entry[1] != json.loads(record[0])):
@@ -595,7 +667,7 @@ def sweep(db):
                         verified_bytes()
                         stamp(p, approved)
                     if audited:
-                        if control != audit_control():
+                        if control != audit_control(growth):
                             raise ValueError("Approval files changed")
                         audit_snapshot(p, entry, retained_cache)
                     elif record:
@@ -671,12 +743,15 @@ if __name__ == "__main__":
         csv_action.add_argument("--reason", required=operation == "mark-csv")
         csv_action.add_argument("manifest", type=Path)
     actions.add_parser("mark-audit-20261227").add_argument("--reason", required=True)
+    actions.add_parser("mark-growth-20261227").add_argument("--reason", required=True)
     args = parser.parse_args()
     if args.action == "check-csv":
         project_csv(None, args.root, args.manifest, args.sha256, None)
         raise SystemExit(0)
     HOME.mkdir(exist_ok=True)
     db = connect()
+    if args.action == "mark-growth-20261227":
+        mark_audit(db, args.reason, growth=True)
     if args.action == "mark-audit-20261227":
         mark_audit(db, args.reason)
     if args.action == "mark-csv":

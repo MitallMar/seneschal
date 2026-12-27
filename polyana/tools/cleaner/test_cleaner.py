@@ -358,3 +358,91 @@ for mode in ("normal", "before", "conflict", "cancel", "target", "retained",
     with tempfile.TemporaryDirectory() as tmp:
         test_frozen_review(mode, Path(tmp).resolve())
 print("Frozen review OK")
+
+
+def test_two_reviews(home, mode):
+    import csv
+    c.AUDIT_BASE = c.HOME = home
+    c.AUDIT_DIR = home / "first"
+    c.GROWTH_DIR = home / "second"
+    c.ROOTS = [home / "_work"]
+    c.RUNS = home / "Tools/Bench59/runs"
+    guard = home / "_work/helper.rsp"
+    first = home / "Ustye/a.png"
+    second = c.RUNS / "test/cache.bin"
+    third = home / "_work/shot.png"
+    original = home / "_work/result.mp4"
+    for p in (guard, first, second, third, original):
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"test")
+    for folder, targets, prefix in (
+            (c.AUDIT_DIR, [first], "AUDIT"),
+            (c.GROWTH_DIR, [second, third], "GROWTH")):
+        folder.mkdir()
+        csv_path = folder / "review.csv"
+        proof_path = folder / "proof.json"
+        keep = original.relative_to(home).as_posix()
+        saved = c.json.loads(c.checked_stamp(original))
+        proof = {"retained": {keep: saved}, "targets": {}}
+        with csv_path.open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow("path bytes type retained sha256 keep_sha256 route".split())
+            for p in targets:
+                name = p.relative_to(home).as_posix()
+                proof["targets"][name] = c.json.loads(c.regular_stamp(p))
+                writer.writerow([name, 4, "cache" if p == second else "film",
+                                 keep, saved[-1], saved[-1],
+                                 "mark" if p == third else "exception"])
+        proof["sha256"] = c.hashlib.sha256(csv_path.read_bytes()).hexdigest()
+        proof_path.write_text(c.json.dumps(proof))
+        setattr(c, prefix + "_CSV", proof["sha256"])
+        setattr(c, prefix + "_PROOF", c.hashlib.sha256(proof_path.read_bytes()).hexdigest())
+    c.AUDIT_TOTAL, c.GROWTH_TOTAL = (1, 4, 1), (2, 8, 1)
+    c.AUDIT_ROUTES = {"exception": 1}
+    c.GROWTH_ROUTES = {"mark": 1, "exception": 1}
+    guards = c.GROWTH_DIR / "guards.json"
+    guards.write_text(c.json.dumps({"_work/helper.rsp": [4, guard.stat().st_mtime]}))
+    c.GROWTH_GUARDS = c.hashlib.sha256(guards.read_bytes()).hexdigest()
+    c.GROWTH_COUNTS = (1, 1)
+    db = c.connect()
+    try:
+        denied(c.mark, db, [second], "normal")
+        denied(c.audit_path, "Ustye/a.png", False, True)
+        denied(c.audit_path, "_work/../bad", False, True)
+        with patch.object(c.time, "time", return_value=1000000):
+            a = c.mark_audit(db, "first")
+            if mode == "conflict":
+                c.mark(db, [guard], "occupied")
+                denied(c.mark_audit, db, "second", True)
+                return
+            b = c.mark_audit(db, "second", True)
+        assert a != b
+        denied(c.mark, db, [guard], "in use")
+        if mode == "cancel":
+            c.cancel(db, b)
+            denied(c.mark_audit, db, "again", True)
+        elif mode == "guard":
+            guard.write_bytes(b"changed")
+        elif mode == "manifest":
+            guards.write_bytes(b"{}")
+        elif mode == "changed":
+            second.write_bytes(b"changed")
+        elif mode == "first":
+            (c.AUDIT_DIR / "proof.json").write_bytes(b"{}")
+        with patch.object(c.time, "time", return_value=1259199):
+            c.sweep(db)
+        assert first.exists() and second.exists() and third.exists()
+        with patch.object(c.time, "time", return_value=1259200):
+            c.sweep(db)
+        assert guard.exists() and original.exists()
+        assert first.exists() == (mode == "first")
+        assert second.exists() == (mode in ("guard", "manifest", "cancel", "changed"))
+        assert third.exists() == (mode in ("guard", "manifest", "cancel"))
+    finally:
+        db.close()
+
+
+for mode in ("normal", "guard", "manifest", "changed", "cancel", "conflict", "first"):
+    with tempfile.TemporaryDirectory() as tmp:
+        test_two_reviews(Path(tmp).resolve(), mode)
+print("Two reviews OK")
