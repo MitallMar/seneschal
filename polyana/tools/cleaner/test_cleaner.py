@@ -265,3 +265,96 @@ with tempfile.TemporaryDirectory() as tmp:
     assert all((root / p).exists() for p in originals)
     db.close()
     print("Dolya CSV OK")
+
+
+def test_frozen_review(mode, home):
+    import csv
+    c.HOME = c.AUDIT_BASE = home
+    c.AUDIT_DIR = home / "audit"
+    c.AUDIT_DIR.mkdir()
+    c.DOLYA = home / "Dolya"
+    c.DOLYA_QA = c.DOLYA / "qa"
+    c.ROOTS = [home / "_work"]
+    pairs = [("Ustye/a.gd", "_work/a.gd", "exception"),
+             ("_work/b.csv", "_work/b2.csv", "mark"),
+             ("Dolya/check01/a.bin", "Dolya/keep.bin", "csv")]
+    proof = {"targets": {}, "retained": {}}
+    csv_path = c.AUDIT_DIR / "review.csv"
+    proof_path = c.AUDIT_DIR / "proof.json"
+    with csv_path.open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow("path bytes type retained sha256 keep_sha256 route".split())
+        for name, keep, route in pairs:
+            for label, rel in (("targets", name), ("retained", keep)):
+                p = home / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"abcd")
+                proof[label][rel] = c.json.loads(c.checked_stamp(p))
+            sha = proof["targets"][name][-1]
+            writer.writerow([name, 4, "duplicate", keep, sha, sha, route])
+    proof["sha256"] = c.AUDIT_CSV = c.hashlib.sha256(csv_path.read_bytes()).hexdigest()
+    proof_path.write_text(c.json.dumps(proof))
+    c.AUDIT_PROOF = c.hashlib.sha256(proof_path.read_bytes()).hexdigest()
+    c.AUDIT_TOTAL = (3, 12, 3)
+    c.AUDIT_ROUTES = {pair[2]: 1 for pair in pairs}
+    target, original = [home / name for name in pairs[0][:2]]
+    extra = target.with_name("new.gd")
+    extra.touch()
+    db = c.connect()
+    try:
+        denied(c.mark, db, [target], "normal")
+        denied(c.mark, db, [extra], "normal")
+        if mode == "conflict":
+            c.mark(db, [original], "other")
+            denied(c.mark_audit, db, "blocked")
+            assert not db.execute("SELECT * FROM approvals").fetchone()
+            return
+        if mode == "before":
+            target.write_bytes(b"swap")
+            denied(c.mark_audit, db, "changed")
+            assert not db.execute("SELECT * FROM files").fetchone()
+            return
+        with patch.object(c.time, "time", return_value=1000000):
+            key = c.mark_audit(db, "test")
+        denied(c.mark, db, [original], "retained")
+        with patch.object(c.time, "time", return_value=1259199):
+            c.sweep(db)
+        assert all((home / n).exists() for n, _, _ in pairs)
+        if mode == "cancel":
+            c.cancel(db, key)
+            denied(c.mark_audit, db, "replay")
+        if mode == "csv":
+            csv_path.write_bytes(b"bad")
+        if mode == "proof":
+            proof_path.write_bytes(b"bad")
+        if mode == "retained":
+            original.write_bytes(b"swap")
+        if mode == "target":
+            target.write_bytes(b"swap")
+        if mode == "queue":
+            db.execute("UPDATE files SET path=? WHERE path=?", (str(extra), str(target)))
+        original_event = c.event
+
+        def replace_at_commit(db, row, status, *rest):
+            original_event(db, row, status, *rest)
+            if mode == "race" and row["path"] == str(target) and status == "deleting":
+                original.write_bytes(b"swap")
+
+        with patch.object(c.time, "time", return_value=1259200), patch.object(
+            c, "event", replace_at_commit
+        ):
+            c.sweep(db)
+        assert extra.exists() and all((home / k).exists() for _, k, _ in pairs)
+        assert target.exists() == (mode != "normal")
+        assert sum((home / n).exists() for n, _, _ in pairs) == (
+            3 if mode in ("csv", "proof", "cancel") else int(mode != "normal")
+        )
+    finally:
+        db.close()
+
+
+for mode in ("normal", "before", "conflict", "cancel", "target", "retained",
+             "race", "queue", "proof", "csv"):
+    with tempfile.TemporaryDirectory() as tmp:
+        test_frozen_review(mode, Path(tmp).resolve())
+print("Frozen review OK")

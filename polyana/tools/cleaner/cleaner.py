@@ -131,6 +131,10 @@ def stamp(p, approved=None, project=None):
         valid(p)
     else:
         project_file(project, p)
+    return checked_stamp(p, approved)
+
+
+def checked_stamp(p, approved=None):
     s = p.stat()
     if (
         not stat.S_ISREG(s.st_mode)
@@ -337,6 +341,126 @@ def project_csv(db, root, manifest, digest, note):
         return enqueue(db, snapshot, note, proofs=proofs)
 
 
+
+# One frozen review. No caller-supplied root, path list or digest.
+AUDIT_BASE = Path("C:/Polyana")
+AUDIT_DIR = AUDIT_BASE / "_audit/Dolya-20261227"
+AUDIT_CSV = "99ff13a0aa63100d797b52194b0bc51ebe3b60e6b1e52e27ec3ad63208124b46"
+AUDIT_PROOF = "ccd11e581f626dd79fd271c3a163e952ff7c93f27e1807ebede8fb1c181204d0"
+AUDIT_TOTAL = (4210, 3023956733, 528)
+AUDIT_ROUTES = {"mark": 59, "csv": 62, "exception": 4089}
+
+
+def audit_meta(p):
+    check_path(p)
+    s = p.stat()
+    if not stat.S_ISREG(s.st_mode) or s.st_nlink != 1:
+        raise ValueError("Invalid review file")
+    return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
+
+
+def audit_path(name, retained=False):
+    rel = Path(name)
+    if (not name.startswith(("Dolya/", "Ustye/", "_work/"))
+            and not (retained and name.startswith("polyana/ustye/shift26/"))):
+        raise ValueError("Outside frozen review")
+    if (rel.anchor or rel.as_posix() != name or ":" in name or
+            any(x.startswith(".") or x.endswith((" ", ".")) for x in rel.parts)):
+        raise ValueError("Unsafe path in review")
+    return (PROJECT if name.startswith("polyana/") else AUDIT_BASE) / rel
+
+
+def audit_control():
+    try:
+        return [audit_meta(AUDIT_DIR / name) for name in ("review.csv", "proof.json")]
+    except FileNotFoundError as e:
+        raise ValueError("Missing review") from e
+
+
+def audit_entries():
+    import csv, io
+    from collections import Counter
+
+    def read(name, digest):
+        path = AUDIT_DIR / name
+        before = audit_meta(path)
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest or before != audit_meta(path):
+            raise ValueError("Frozen review changed")
+        return data
+
+    proof = json.loads(read("proof.json", AUDIT_PROOF))
+    rows = list(csv.DictReader(io.StringIO(
+        read("review.csv", AUDIT_CSV).decode("utf-8-sig"), newline="")))
+    targets, kept = proof["targets"], proof["retained"]
+    if (proof["sha256"] != AUDIT_CSV or
+            (len(rows), sum(v[2] for v in targets.values()), len(kept)) != AUDIT_TOTAL
+            or Counter(r["route"] for r in rows) != AUDIT_ROUTES
+            or {r["path"] for r in rows} != set(targets)
+            or {r["retained"] for r in rows} != set(kept)):
+        raise ValueError("Wrong review scope")
+    entries = {}
+    originals = set()
+    for row in rows:
+        name, other = row["path"], row["retained"]
+        p, keep = audit_path(name), audit_path(other, retained=True)
+        a, b = targets[name], kept[other]
+        if (int(row["bytes"]) != a[2] or row["sha256"] != a[-1]
+                or row["keep_sha256"] != b[-1] or not b[2]
+                or (row["type"] == "duplicate" and a[-1] != b[-1])
+                or p.suffix.lower() in {".exe", ".lnk", ".mp4", ".db"}):
+            raise ValueError("Invalid review pair")
+        originals.add(keep)
+        entries[p] = (json.dumps(a), [row["route"], AUDIT_PROOF,
+                                      row["type"], str(keep), b])
+    if len(entries) != len(rows) or len(originals) != len(kept) or entries.keys() & originals:
+        raise ValueError("Duplicate or overlapping review paths")
+    return entries
+
+
+def audit_snapshot(p, entry, cache):
+    saved, proof = entry
+    route, digest, kind, other, expected = proof
+    keep = Path(other)
+    if route == "csv":
+        actual = project_snapshot(p, [str(DOLYA), digest, kind, other, expected], cache)
+    else:
+        try:
+            if audit_meta(keep) != expected[:5]:
+                raise ValueError("Retained file changed")
+            if cache.get(keep) != expected:
+                with keep.open("rb") as f:
+                    if hashlib.file_digest(f, "sha256").hexdigest() != expected[-1]:
+                        raise ValueError("Retained digest mismatch")
+                if audit_meta(keep) != expected[:5]:
+                    raise ValueError("Retained file changed during verification")
+                cache[keep] = expected
+        except FileNotFoundError as e:
+            raise ValueError("Missing retained file") from e
+        if route == "mark":
+            actual = stamp(p)
+        elif route == "exception":
+            check_path(p)
+            actual = checked_stamp(p)
+        else:
+            raise ValueError("Unknown route")
+    if actual != saved or audit_meta(p) != json.loads(saved)[:5]:
+        raise ValueError("Review target changed")
+    return actual
+
+
+def mark_audit(db, note):
+    if not note.strip():
+        raise ValueError("Missing reason")
+    entries = audit_entries()
+    cache = {}
+    snapshot = {p: audit_snapshot(p, entry, cache) for p, entry in entries.items()}
+    if entries != audit_entries():
+        raise ValueError("Review changed")
+    return enqueue(db, snapshot, note, AUDIT_PROOF,
+                   {p: entry[1] for p, entry in entries.items()})
+
+
 def enqueue(db, snapshot, note, digest=None, proofs=None):
     if not snapshot:
         raise ValueError("Нет файлов")
@@ -347,14 +471,21 @@ def enqueue(db, snapshot, note, digest=None, proofs=None):
             if not db.execute("INSERT OR IGNORE INTO approvals VALUES(?,?)",
                               (digest, key)).rowcount:
                 raise ValueError("Approval already used")
+        kept = {Path(json.loads(r[0])[3]) for r in db.execute(
+            "SELECT proof FROM project_proofs JOIN files USING(id,path) "
+            "WHERE status IN ('pending','deleting')")}
+        if snapshot.keys() & kept:
+            raise ValueError("Target retained by active group")
         if proofs:
             active = {Path(r[0]) for r in db.execute(
                 "SELECT path FROM files WHERE status IN ('pending','deleting')")}
-            kept = {Path(json.loads(r[0])[3]) for r in db.execute(
-                "SELECT proof FROM project_proofs JOIN files USING(id,path) "
-                "WHERE status IN ('pending','deleting')")}
-            if snapshot.keys() & kept or any(Path(x[3]) in active for x in proofs.values()):
-                raise ValueError("Conflict with retained files")
+            if snapshot.keys() & active or any(Path(x[3]) in active for x in proofs.values()):
+                raise ValueError("Conflict with active group")
+            if digest == AUDIT_PROOF:
+                for p, proof in proofs.items():
+                    if (audit_meta(p) != json.loads(snapshot[p])[:5]
+                            or audit_meta(Path(proof[3])) != proof[4][:5]):
+                        raise ValueError("Review changed before enqueue")
             db.executemany("INSERT INTO project_proofs VALUES(?,?,?)",
                            [(key, str(p), json.dumps(v)) for p,v in proofs.items()])
         now = time.time()
@@ -404,6 +535,9 @@ def sweep(db):
         ).fetchall()
         batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
                            (APPROVAL,)).fetchone()
+        audit_batch = db.execute("SELECT batch FROM approvals WHERE digest=?",
+                                 (AUDIT_PROOF,)).fetchone()
+        entries = None
         for row in rows:
             if not db.in_transaction:
                 db.execute("BEGIN IMMEDIATE")
@@ -427,7 +561,18 @@ def sweep(db):
                 record = db.execute(
                     "SELECT proof FROM project_proofs WHERE id=? AND path=?", tuple(row)
                 ).fetchone()
-                if record:
+                audited = audit_batch is not None and r["id"] == audit_batch[0]
+                if audited:
+                    if entries is None:
+                        entries = {}
+                        control = audit_control()
+                        entries = audit_entries()
+                    entry = entries.get(p)
+                    if (not entry or not record or entry[0] != r["stamp"]
+                            or entry[1] != json.loads(record[0])):
+                        raise ValueError("Not in approved review")
+                    actual = audit_snapshot(p, entry, retained_cache)
+                elif record:
                     proof = json.loads(record[0])
                     actual = project_snapshot(p, proof, retained_cache)
                 else:
@@ -449,7 +594,11 @@ def sweep(db):
                         # Recheck the pinned bytes and the complete file after commit.
                         verified_bytes()
                         stamp(p, approved)
-                    if record:
+                    if audited:
+                        if control != audit_control():
+                            raise ValueError("Approval files changed")
+                        audit_snapshot(p, entry, retained_cache)
+                    elif record:
                         if project_snapshot(p, proof, retained_cache) != r["stamp"]:
                             raise ValueError("Project file changed")
                     else:
@@ -521,12 +670,15 @@ if __name__ == "__main__":
         csv_action.add_argument("--sha256", required=True)
         csv_action.add_argument("--reason", required=operation == "mark-csv")
         csv_action.add_argument("manifest", type=Path)
+    actions.add_parser("mark-audit-20261227").add_argument("--reason", required=True)
     args = parser.parse_args()
     if args.action == "check-csv":
         project_csv(None, args.root, args.manifest, args.sha256, None)
         raise SystemExit(0)
     HOME.mkdir(exist_ok=True)
     db = connect()
+    if args.action == "mark-audit-20261227":
+        mark_audit(db, args.reason)
     if args.action == "mark-csv":
         project_csv(db, args.root, args.manifest, args.sha256, args.reason)
     if args.action == "mark":
