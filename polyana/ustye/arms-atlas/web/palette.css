@@ -1,0 +1,6 @@
+.man{height:149px;width:122px;display:block;margin:auto;overflow:visible}
+.man .skin{fill:#bb8763}.man .d,.man .boss{fill:#382f2a}.man .b{fill:#546562}.man .j{fill:#73847c}.man .se{fill:#c5a16b}.man .seam{stroke:#77604b}.man .face{stroke:#382f2a}
+.man .i{fill:#a54029}.man .il{stroke:#a54029}.man .etch{stroke:#682f21}.man .boss{fill:#6c3022}.man .ground{stroke:#c4b8a5}
+.mono .man path:not([fill=none]),.mono .man circle,.mono .man ellipse{fill:#282e2d}
+.mono .man path[fill=none]:not(.ground){stroke:#282e2d}
+.large .man{height:223.5px;width:183px}
