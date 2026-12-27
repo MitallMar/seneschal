@@ -70,7 +70,15 @@ class Motion:
             a, da = b.start
             z, dz = b.end
             start = tr(frame[0]) @ da[0, j]
-            rotation = geodesic(start, local, self.enter)
+            onset = next(
+                (
+                    fade(t, *window)
+                    for part, window in s.get("onsets", {}).items()
+                    if name.startswith(part)
+                ),
+                self.enter,
+            )
+            rotation = geodesic(start, local, onset)
             q[:, j] = geodesic(frame @ rotation, dz[0, j], self.exit)
             if j != self.root:
                 initial = tr(da[0, k]) @ (a[0, j] - a[0, k])
@@ -130,7 +138,7 @@ class Motion:
         v = b.mesh(self.p, self.q)
         front = np.isin(b.parts, ["Chest", "Ribs", "Arm"])
         rear = np.isin(b.parts, ["Pelvis", "Lumbar", "Thigh"])
-        tilt, residual = contact_pitch(v, front, rear, steps=16)
+        tilt, residual = contact_pitch(v, front, rear, steps=16, bound=b.spec.get("tangent_limit", 25))
         self.measure["tangent_residual"] = residual
         lift, steer = track(t, spec["rise"]).T
         tilt = mix(
@@ -176,7 +184,7 @@ class Motion:
             cm = b.center(self.p, self.q)
             clearance = b.mesh(self.p, self.q, body)[:, :, 1].min(1)
             lower = cm[:, 1] - clearance - 0.00115
-            upper = cm[:, 1] - clearance + 0.0024
+            upper = cm[:, 1] - clearance + b.spec.get("clearance_m", 0.0024)
             upper += fade(t, first - 3, first + 3) * 0.10
             for edge in spec["edges"].values():
                 _, start, end, _ = edge["times"]

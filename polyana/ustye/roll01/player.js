@@ -267,7 +267,7 @@ function describe(){
 }
 function draw(){
   if(locked||!w||!d)return
-  let ratio=d.height/.81,s=Number($('scale').value)
+  let ratio=Math.max(d.height/.81,form.dimensions[2]/2.25),s=Number($('scale').value)
   let fixedX=(scene.cm[0]+scene.cm[(d.frames-1)*3])*.5
   let fixedZ=(scene.cm[2]+scene.cm[(d.frames-1)*3+2])*.5
   let extent=Math.max(3.92,2.38*w/h)*ratio
@@ -283,7 +283,7 @@ function draw(){
     sceneX/=total;sceneZ/=total
   }
   let eye=camera(az,el),right=unit3(cross3([0,1,0],eye)),up=cross3(eye,right)
-  let center=[sceneX,.55*ratio,sceneZ].map((x,i)=>x+width*(tx*right[i]+ty*up[i]))
+  let center=[sceneX,.55*d.height/.81,sceneZ].map((x,i)=>x+width*(tx*right[i]+ty*up[i]))
   scene.draw(idx,{az,el,cx:center[0],cy:center[1],cz:center[2],width,
                   show:mode==='model'||mode==='combined',lines:$('grid').checked})
   overlays();describe();refresh=false

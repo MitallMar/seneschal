@@ -19,10 +19,11 @@ def script(path, name, obj):
 
 def model(b, path):
     g = b.g
-    (prim,) = g.doc["meshes"][0]["primitives"]
-    a = prim["attributes"]
-    mesh = np.column_stack(
-        [g.array(a[k]) for k in ("POSITION", "NORMAL", "TEXCOORD_0", "TANGENT", "JOINTS_0", "WEIGHTS_0")]
+    parts = g.doc["meshes"][0]["primitives"]
+    require(len(parts) in (1, 2), "M2 materials")
+    keys = ("POSITION", "NORMAL", "TEXCOORD_0", "TANGENT", "JOINTS_0", "WEIGHTS_0")
+    mesh = np.concatenate(
+        [np.column_stack([g.array(prim["attributes"][k]) for k in keys]) for prim in parts]
     )
     require(mesh.shape == (len(b.v), 20) and b.f.max() < 65536, "viewer format")
 
@@ -43,10 +44,27 @@ def model(b, path):
         image(x["index"])
         for x in (p["baseColorTexture"], m["normalTexture"], p["metallicRoughnessTexture"])
     ]
+    detail = None
+    if len(parts) > 1:
+        f = g.doc["materials"][parts[1]["material"]]["pbrMetallicRoughness"]
+        detail = {
+            "first": len(g.array(parts[0]["indices"])),
+            "base": f.get("baseColorFactor", [1, 1, 1, 1])[:3],
+            "mapped": "baseColorTexture" in f,
+            "roughness": f["roughnessFactor"],
+        }
+        if detail["mapped"]:
+            images.append(image(f["baseColorTexture"]["index"]))
     script(
         path,
         "modelData",
-        {"vertices": pack(mesh), "indices": pack(b.f, "<u2"), "textures": images, "form": b.describe()},
+        {
+            "extra": detail,
+            "vertices": pack(mesh),
+            "indices": pack(b.f, "<u2"),
+            "textures": images,
+            "form": b.describe(),
+        },
     )
 
 

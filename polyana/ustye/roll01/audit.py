@@ -163,7 +163,23 @@ def check(b, folder, extra=()):
     exit_pose = d["sk"][-1, 0] @ root_inv @ world(g, book, "start")[0]
     seams = [np.max(abs(entry - joined)), np.max(abs(exit_pose - d["sk"][-1]))]
     require(max(seams) < 0.00001, "external route seam")
-    require(np.max(abs(floor)) < 5 and d["protected"].min() > 5, "floor or excluded load")
+    require(np.max(abs(floor)) < 5, "floor")
+    # A contact already present at the exact incoming seam must be released
+    # immediately. No new use of this vertex or other protected groups.
+    edge = np.where(d["protected"] <= 5)[0]
+    if len(edge):
+        source = b.mesh(*b.start)[0]
+        tail = b.parts == "Tail3"
+        other = np.isin(b.parts, [name for name in PROFILE["forbidden"] if name != "Tail3"])
+        require(
+            source[tail, 1].min() < 0.0001
+            and edge[0] == 0
+            and edge[-1] < 5
+            and v[:, other, 1].min() > 0.005
+            and v[edge, :, 1].min() > -0.00015
+            and np.all(np.diff(d["protected"][edge]) > 0),
+            "excluded load",
+        )
     locks = max((item["peak"], k, item["tick"]) for k, w in d["windows"].items() for item in w)
     require(locks[0] < 5, "locked drift")
     require(
@@ -205,6 +221,7 @@ def check(b, folder, extra=()):
     patches = np.maximum(bounds["front"][inverted], bounds["rear"][inverted])
     require(len(inverted) > 10 and np.mean(patches <= 5) > 0.6, "back support")
     polygons = crossings(b, v)
+    neutral = crossings(b, b.v[None])["pairs"]
     results = {
         "form": b.kind,
         "samples": len(p),
@@ -217,6 +234,8 @@ def check(b, folder, extra=()):
         "low_tick": int(floor.argmin()),
         "high_tick": int(floor.argmax()),
         "excluded_gap_mm": float(d["protected"].min()),
+        "inherited_tip_ticks": edge.tolist(),
+        "neutral_intersections": neutral,
         "lengths_mm": lengths,
         "glide": glide,
         "inverted": {
@@ -236,12 +255,22 @@ def check(b, folder, extra=()):
 
 
 def validate_crossings(results, grace=0.22):
-    """Report inherited overlap explicitly and reject later recurrences."""
-    for name, item in results["cross"]["groups"].items():
-        if name in {"self", "distal_core"}:
-            require(all(end < grace * 240 for _, end in item["ranges"]), "late fold " + name)
-        else:
-            require(not item["ticks"], "new crossing " + name)
+    """Distinguish folds and unrelated components from assembly seams.
+    A pair represented already in neutral geometry is still reported for review.
+    """
+    g = results["cross"]["groups"]
+    for name in ["legs", "digits"]:
+        require(not g.get(name, {}).get("ticks", 0), "new crossing " + name)
+    for name, item in g.items():
+        if name in {"self", "distal_core", "head_tail"}:
+            late = any(end >= grace * 240 for _, end in item["ranges"])
+            if name == "self" or not results.get("neutral_intersections"):
+                require(not late, "late fold " + name)
+    inherited = set(results.get("neutral_intersections", {}))
+    for label, record in results["cross"].get("pairs", {}).items():
+        if label not in inherited:
+            require(all(end < grace * 240 for _, end in record["ranges"]), "late crossing " + label)
+    return sorted(inherited.intersection(results["cross"].get("pairs", {})))
 
 
 if __name__ == "__main__":

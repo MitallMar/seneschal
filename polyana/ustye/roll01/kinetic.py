@@ -169,9 +169,9 @@ def smooth_bound(y, lo, hi, sigma=2.0, jerk=1.0):
         jac=True,
         method="L-BFGS-B",
         bounds=list(zip(lo, hi)),
-        options={"maxiter": 500, "gtol": 1.0e-7, "ftol": 1.0e-14},
+        options={"maxiter": 2000, "gtol": 1.0e-7, "ftol": 1.0e-14},
     )
-    if not result.success and result.nit >= 500:
+    if not result.success:
         raise ValueError(f"trajectory solver {result.message}")
     return result.x
 

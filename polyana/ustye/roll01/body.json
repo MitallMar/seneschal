@@ -3,9 +3,9 @@
   "units": "m, degrees, seconds, relative mass units",
   "axes": {"up":"+Y","forward":"-Z","right":"+X","roll":"-Z","flexion":"+X","turn":"+Y"},
   "forms": {
-    "Hound":{"label":"Гончая","id":"DI-0001@v11","tempo":1.0,"fallen":84,"bank":1.0},
-    "Matron":{"label":"Матёрая","id":"DI-0002@v09","tempo":1.23,"fallen":84,"bank":1.0},
-    "Flanker":{"label":"Обходчица","id":"DI-0003@v03","tempo":1.04,"fallen":84,"bank":1.0}
+    "Hound":{"label":"Гончая","id":"DI-0001@v11","tempo":1.0},
+    "Matron":{"label":"Матёрая","id":"DI-0002@v09","tempo":1.48,"tangent_limit":35,"masses":{"Chest":30,"Scap":1.9,"Arm":2.8,"Head":8.3}},
+    "Flanker":{"label":"Обходчица","id":"DI-0003@v03","tempo":1.04,"clearance_m":0.00155,"masses":{"Chest":19,"Thigh":4.3,"Shin":2,"Tail2":0.45,"Tail3":0.62}}
   },
   "mass": {
     "Pelvis":17,"Lumbar":8,"Ribs":13,"Chest":23,"Neck":5,"Head":7.4,"Jaw":1.1,

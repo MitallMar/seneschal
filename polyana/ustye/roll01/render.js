@@ -38,7 +38,9 @@ uniform sampler2D detail;
 uniform sampler2D surface;
 uniform sampler2DShadow depth;
 uniform mat4 shadow;
-uniform bool ground,clay,lines;
+uniform bool ground,clay,lines,extra,mapped;
+uniform vec3 tint;
+uniform float roughness;
 uniform vec4 ao[32];
 uniform vec3 sun,eye,centre;
 uniform float span;
@@ -83,8 +85,10 @@ void main(){
         vec3 t=normalize(T-n*dot(n,T));
         vec3 map=texture(detail,st).rgb*2.-1.;
         vec3 orm=texture(surface,st).rgb;
+        if(extra){map=vec3(0.,0.,1.);orm=vec3(1.,roughness,0.);}
         n=normalize(mat3(t,cross(n,t)*handed,n)*vec3(map.xy*.86,map.z));
         vec3 base=clay?vec3(.57,.53,.45):pow(texture(pigments,st).rgb,vec3(2.2));
+        if(extra&&!clay)base=tint*(mapped?base:vec3(1.));
         float diff=max(dot(n,sun),0.);
         float rim=pow(1.-max(dot(n,eye),0.),3.);
         vec3 key=vec3(1.09,.996,.82)*1.82*diff*lit;
@@ -176,7 +180,7 @@ class Theatre{
     g.bufferData(g.ELEMENT_ARRAY_BUFFER,ids,g.STATIC_DRAW)
     this.textures=await Promise.all(model.textures.map(async(src,i)=>{
         let im=new Image();im.src=src;await im.decode()
-        let tex=g.createTexture();g.activeTexture(g.TEXTURE0+i)
+        let tex=g.createTexture();g.activeTexture(g.TEXTURE0+(i==3?4:i))
         g.bindTexture(g.TEXTURE_2D,tex)
         g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE)
         g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im)
@@ -207,7 +211,19 @@ class Theatre{
     g.uniform3fv(l("eye"),eye);g.uniform3fv(l("sun"),sun);g.uniform3fv(l("centre"),c)
     g.uniform1i(l("lines"),lines);g.uniform1i(l("clay"),clay);g.uniform1f(l("span"),this.size*4.4)
     g.uniform4fv(l("ao"),this.ao.subarray(i*128,(i+1)*128))
-    if(show)mesh()
+    g.uniform1i(l("extra"),0)
+    if(show){
+      let detail=this.model.extra
+      if(!detail)mesh()
+      else{
+        g.bindVertexArray(this.mesh)
+        g.drawElements(g.TRIANGLES,detail.first,g.UNSIGNED_SHORT,0)
+        g.uniform1i(l("extra"),1);g.uniform1i(l("mapped"),detail.mapped)
+        if(detail.mapped)g.uniform1i(l("pigments"),4)
+        g.uniform3fv(l("tint"),detail.base);g.uniform1f(l("roughness"),detail.roughness)
+        g.drawElements(g.TRIANGLES,this.count-detail.first,g.UNSIGNED_SHORT,detail.first*2)
+      }
+    }
     g.uniform1i(l("ground"),1);g.bindVertexArray(this.floor);g.drawArrays(g.TRIANGLE_FAN,0,4)
  }
 }

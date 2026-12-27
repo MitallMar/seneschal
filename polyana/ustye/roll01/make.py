@@ -6,7 +6,8 @@ from pathlib import Path
 
 from audit import check, validate_crossings
 from bake import export
-from morph import HERE, WORK, Body, read, require, write
+from fit import resolve
+from morph import WORK, Body, require, write
 from motion import Motion
 from show import publish_data
 from transfer import blender, godot
@@ -19,7 +20,7 @@ def build(dest, kind="Hound", verify=True):
     )
     before = time.perf_counter()
     b = Body(kind)
-    score = read(HERE / "over.json")
+    score = resolve(b)
     motion = Motion(b, score).solve()
     solved = time.perf_counter()
     receipt = export(dest, b, [motion])

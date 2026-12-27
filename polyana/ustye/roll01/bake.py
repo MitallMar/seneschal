@@ -53,12 +53,17 @@ def append(g, doc, buf, m):
     local = keyframes(m)
     for i, node in enumerate(g.ids):
         rot = Rotation.from_matrix(local[:, i, :3, :3]).as_quat()
+        # Keep non-unit rest scaling above export roundoff. Otherwise the
+        # first and last transform can jump at a join even with identical axes.
+        scale = np.array(g.nodes[node].get("scale", [1.0, 1.0, 1.0]), float)
+        if np.max(abs(scale - 1)) < 2.0e-6:
+            scale = np.ones(3)
         # Choose consistent signs for the entire track, including crossings of w=0.
         rot[1:] *= np.cumprod(np.where((rot[1:] * rot[:-1]).sum(1) < 0, -1.0, 1.0))[:, None]
         for field, value, kind in [
             ("translation", local[:, i, :3, 3], "VEC3"),
             ("rotation", rot, "VEC4"),
-            ("scale", np.ones((len(rot), 3)), "VEC3"),
+            ("scale", np.broadcast_to(scale, (len(rot), 3)), "VEC3"),
         ]:
             output["channels"].append(
                 {"sampler": len(output["samplers"]), "target": {"node": node, "path": field}}

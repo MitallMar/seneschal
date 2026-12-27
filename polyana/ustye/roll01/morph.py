@@ -85,7 +85,8 @@ class Body:
         A, B, C = self.v[self.f].transpose(1, 0, 2)
         area = norm(np.cross(B - A, C - A))
         self.area = np.bincount(self.f.ravel(), weights=area.repeat(3), minlength=len(self.v))
-        self.m = np.array([PROFILE["mass"].get(tag(n), 0) for n in self.names])
+        masses = PROFILE["mass"] | self.spec.get("masses", {})
+        self.m = np.array([masses.get(tag(n), 0) for n in self.names])
         require((self.m[1:] > 0).all(), "missing mass")
         self.local_com = np.zeros_like(self.r)
         self.proxy = []

@@ -20,7 +20,7 @@ async function run(){
     await ready
     const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false})
     view.width=c.width=1920;view.height=c.height=1080
-    const scale=take.height/.81,N=take.frames-1,begin=take.regions[1].start
+    const scale=Math.max(take.height/.81,modelData.form.dimensions[2]/2.25),N=take.frames-1,begin=take.regions[1].start
     const NAME=modelData.form.form
     const shots=[
      {az:28,el:17,cy:.57,width:3.85,chase:.22,speed:1,lines:false,from:0,tag:'Вся связка'},
@@ -43,7 +43,7 @@ async function run(){
     }
     window.capture=([j,i])=>{
       let shot=shots[j]
-      scene.draw(i,{...shot,cx:mid*(1-shot.chase)+lead(i)*shot.chase,cy:shot.cy*scale,cz:-.05*scale,
+      scene.draw(i,{...shot,cx:mid*(1-shot.chase)+lead(i)*shot.chase,cy:shot.cy*take.height/.81,cz:(NAME==="Flanker"?.045:-.05)*scale,
                    width:shot.width*scale})
       ctx.drawImage(view,0,0)
       let shade=ctx.createLinearGradient(0,0,0,1080)
