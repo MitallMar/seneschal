@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Орк · Подъём на уступ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101d22;color:#e3ebe9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(96%,1520px);margin:1rem auto}h1{font:normal clamp(22px,3vw,34px) Georgia,serif;color:#f3dec0;margin:0}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+video{display:block;width:100%;max-height:70vh;background:#0e181c;margin:1rem 0;aspect-ratio:16/9}
+button{color:#e6eeed;background:#203036;border:1px solid #547174;border-radius:4px;padding:.52rem .7rem;cursor:pointer;font:inherit}
+button:hover,button:focus{color:#f3c27b;border-color:#f3c27b}
+nav{justify-content:center}a{color:#86dacc}footer{margin-top:1rem;color:#acd0c9;font-size:14px}
+</style>
+<main><header><h1>Подъём на уступ · Орк в поножах</h1><a href="climb.mp4">Открыть MP4</a></header>
+<video id="v" src="climb.mp4" controls playsinline preload="auto"></video>
+<nav id="jumps"><button id="prev">← Кадр</button><button id="next">Кадр →</button></nav>
+<footer><span>Пробел — пуск и пауза. Стрелки пропускают повторы стоп-кадра.</span><span><a href="pelvis.png">Таз</a>　<a href="hand.png">Опора кисти</a>　<a href="release.png">Отрыв</a></span></footer></main>
+<script src="cuts.js"></script>
+<script>
+const v=document.getElementById("v");
+function jump(i){v.pause();v.currentTime=(i+.25)/30}
+function step(n){
+ let i=Math.min(frames.length-1,Math.floor(v.currentTime*30)),k=i+n;
+ while(k>=0&&k<frames.length&&frames[k]===frames[i])k+=n;
+ if(k>=0&&k<frames.length)jump(k)
+}
+for(const [title,frame] of Object.entries(points)){
+ let b=document.createElement("button");b.textContent=title;b.onclick=()=>jump(frame);
+ document.getElementById("jumps").insertBefore(b,document.getElementById("next"))
+}
+document.getElementById("prev").onclick=()=>step(-1)
+document.getElementById("next").onclick=()=>step(1)
+document.addEventListener("keydown",ev=>{
+ if(!["ArrowLeft","ArrowRight","Space"].includes(ev.code))return;
+ ev.preventDefault();if(ev.code==="Space"){if(v.paused)v.play();else v.pause()}else step(ev.code==="ArrowLeft"?-1:1);
+})
+</script></html>
