@@ -12,6 +12,7 @@
 
 | Задача | Материалы |
 |---|---|
+| Подогнать экипировку к фигуре и другим вещам | [Общие правила посадки и толщины](gear26/AUTOFIT.md) · [Ведомость](gear26/LIST.md) · [Прогон по ID](bracer03/README.md) |
 | Понять происхождение решения | [Первый аудит](GDD-AUDIT.md) · [покрытие 119 пунктов](GDD-AUDIT-02.md#coverage) · [прежние вопросы](GDD-QUESTIONS-02.md) |
 | Проверить лор | [Канон](https://github.com/MitallMar/seneschal/blob/lore2/kanon/README.md) · [магия](https://github.com/MitallMar/seneschal/blob/lore2/kanon/02-magiya.md) · [лабиринты](https://github.com/MitallMar/seneschal/blob/lore2/kanon/03-labirinty.md) · [добыча](https://github.com/MitallMar/seneschal/blob/lore2/kanon/04-labirinty-dobycha.md) |
 | Разобрать план прототипа | [План 02](PROTOTYPE-02-PLAN.md) · [П01](PROTOTYPE-FIRST-TASK.md) · [архитектура](PROTOTYPE-ARCHITECTURE.md) · [риски](PROTOTYPE-TECH-RISKS.md) · [исходники](PROTOTYPE-REUSE.md) |
