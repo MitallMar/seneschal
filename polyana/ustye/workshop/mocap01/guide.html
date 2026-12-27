@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гончая · Захват движения 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:36px 22px 80px;max-width:1280px;background:#0c141b;color:#eff4f7;font:17px/1.5 "Segoe UI",sans-serif}main{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.03em;line-height:1.15;margin:0}h2{font-size:24px;margin:12px 0 0}p{margin:0;max-width:1000px}a{color:#70e1c4}small,.hint{color:#b4cad5}.over{letter-spacing:.13em;color:#69dbc4;font-size:14px;font-weight:650}nav,section{display:flex;gap:10px;flex-wrap:wrap;align-items:end}button,select{background:#1b2b38;color:inherit;padding:9px 13px;border:1px solid #304755;border-radius:8px;font:inherit;cursor:pointer;max-width:100%}button{font-size:15px}button:hover,select:hover{border-color:#b9d1e6}button[aria-pressed=true]{color:#0c141b;background:#68dfc6}label{display:flex;flex-direction:column;gap:6px;max-width:100%;font-size:16px}select{font-size:18px}img{width:100%;display:block;border:1px solid #304755;border-radius:9px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:9px 11px;text-align:right;border-bottom:1px solid #2e4554}th{font-size:14px;color:#c1d1dc}td:first-child,th:first-child{text-align:left}tr:nth-child(2) td{color:#ffb569}tr:nth-child(5) td{color:#62e1c4}main>*{min-width:0}.scroll{overflow:auto}#links{display:flex;gap:20px;flex-wrap:wrap}strong{color:#ffce94}#jump{color:#b8d2ea} @media(max-width:710px){body{padding:20px 14px;font-size:16px}td{font-size:15px}button{font-size:13px;padding:8px}}
+</style>
+<main>
+<div class="over">ДОЛЯ ИСКАТЕЛЯ &nbsp; / &nbsp; MOCAP 01 &nbsp; / &nbsp; DI-0001 · v10</div>
+<h1>Гончая · Восстановление движения</h1>
+<p>Для вращения модели и покадрового просмотра откройте в этой папке ярлык <strong>«Гончая — MoCap01»</strong>. Клавиша F2 включает наложение. F3 показывает опору, F4 — перекрытие, F5 и F6 — влияние меток, F7 и F8 — синхронизацию, F9 — сбой в прыжке на 360°.</p>
+<p class="hint">Входом служили математические проекции скелета. Точность распознавания видео пока неизвестна. При точных точках наш расчёт сохранил 457 стыков. На шумных данных остаются ошибки опор и пересечения.</p>
+<nav id="shots"></nav>
+<a id="full"><img id="photo" alt="Сравнение в Godot"></a>
+<h2>Все 137 опытов</h2>
+<section><label>Условия<select id="conditions"></select></label><label>Движение<select id="clips"></select></label><span id="jump"></span></section>
+<div class="scroll"><table>
+<thead><tr><th>Расчёт</th><th>Точки p95<br>мм</th><th>Углы p95<br>°</th><th>Запястье<br>пик, мм</th><th>Сдвиг<br>пик, мм</th><th>Зазор<br>пик, мм</th><th>С признаком</th><th>Новые</th><th>Исчезли</th></tr></thead>
+<tbody id="stats"></tbody></table></div>
+<p class="hint">Для p95 отсортированы ошибки всех 56 ориентиров или 31 ориентации за весь клип. У 95% измерений ошибка не превышает указанного значения. Сдвиг и зазор измерены во время исходных опор всех четырёх лап. Для последних трёх столбцов считаются отсчёты передних лап при 240 Гц. Новым считается и другой тип пересечения на той же фазе.</p>
+<p>Для 33 движений есть точные проекции спереди и сбоку. Остальные условия проверены на восьми движениях. Вариант «После фильтра» допускает изменение длины звеньев. Варианты с опорой рассчитаны для ровного пола.</p>
+<div id="links"><a href="trials/cases.csv">Таблица испытаний</a><a href="trials/results.json">Сводка и стыки</a><a href="trials/handoff.jsonl">Случаи для кинематики</a><a href="trials/repeat-summary.json">Повторяемость</a></div>
+</main>
+<script>
+const data=/*RESULT*/{};
+const $=id=>document.getElementById(id);
+function choose(id){
+  $('photo').src=data.url+id+'.png';
+  $('photo').alt=data.shots[id];
+  $('full').href=$('photo').src;
+  for(const btn of $('shots').children)btn.setAttribute('aria-pressed',btn.dataset.id===id);
+}
+for(const [id,title] of Object.entries(data.shots)){
+  const b=document.createElement('button');b.textContent=title;b.dataset.id=id;b.onclick=()=>choose(id);$('shots').append(b);
+}
+function options(elem,keys){elem.replaceChildren(...keys.map(k=>new Option(data.titles[k],k)))}
+function fill(){
+ const mode=$('conditions').value,clip=$('clips').value;
+ const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
+ $('stats').replaceChildren();
+ for(const [key,name] of Object.entries(data.methods)){
+  const row=$('stats').insertRow();row.insertCell().textContent=name;
+  data.table[mode][clip][key].forEach((value,i)=>row.insertCell().textContent=key==='ref'&&(i<3||i>5)?'—':value>0&&value<.001?'<0,001':fmt.format(value));
+ }
+ $('jump').textContent=clip+'  /  '+mode;
+}
+function change(){
+ const current=$('clips').value;
+ const keys=Object.keys(data.table[$('conditions').value]);
+ options($('clips'),keys);$('clips').value=keys.includes(current)?current:'run';fill();
+}
+$('conditions').onchange=change;$('clips').onchange=fill;
+options($('conditions'),Object.keys(data.table));choose('layers');change();
+</script></html>
