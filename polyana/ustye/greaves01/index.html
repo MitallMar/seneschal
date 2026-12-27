@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EQ14 · Поножи дозорного</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f0eadd;--brass:#e9bf7e;--quiet:#aec3c2;--line:#3a5158;--panel:#17272d;--teal:#9ad5bd}
+body{margin:0;background:#101b20;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1460px,95vw);margin:2rem auto 5rem}
+header{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:1.55rem}
+small,summary{color:var(--quiet)}summary{cursor:pointer}
+h1,h2,.big{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.15}
+h2{font-size:1.8rem;line-height:1.2}
+.eyebrow{letter-spacing:.18em;color:var(--brass);font-size:.77rem;text-transform:uppercase;margin-bottom:.6em}
+a{color:var(--brass)}nav{display:flex;gap:.45rem;flex-wrap:wrap}
+button,select{cursor:pointer;background:#17262c;border:1px solid var(--line);border-radius:5px;font:inherit;color:var(--ink);padding:.52em .82em;max-width:100%}
+button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#142329}
+button:hover,select:hover{border-color:var(--brass)}
+button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:3px}
+#view{margin-bottom:1rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:1.15rem;align-items:start}
+figure{margin:0;background:#263338;border-radius:8px;overflow:hidden}
+img,video{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:contain}
+figcaption{background:var(--panel);padding:.8rem 1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem}
+label{color:var(--quiet);font-size:.85rem;display:block;margin-bottom:.45rem}
+aside{padding:1.25rem;background:var(--panel);border-radius:8px;display:grid;gap:1.25rem}
+aside nav{font-size:.93rem}
+aside select{width:100%}
+#probe{border-top:1px solid var(--line);padding-top:1rem}
+.big{font-size:2rem;color:var(--teal)}
+p{margin:.65em 0;max-width:80ch}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
+.stat{border-top:1px solid var(--line);padding:1rem .25rem}
+details{border-top:1px solid var(--line);padding:1.2rem 0}details p{color:#d2dfdf}
+#sub{margin-top:1rem}#hint{color:var(--quiet);font-size:.92rem}
+[hidden]{display:none!important}
+@media(max-width:930px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}#probe{grid-column:1/-1}}
+@media(max-width:620px){main{margin-top:1rem}aside,.stats{grid-template-columns:1fr;gap:.8rem}body{font-size:14px}.stats{gap:.15rem}.big{font-size:1.5rem}.stat{padding:.75rem 0}aside{padding:1rem}button{padding:.4em .6em}}
+</style>
+<main><header><div><div class="eyebrow">Доля искателя　 /　Примерочная　 /　EQ14</div><h1>Поножи дозорного</h1></div>
+<nav><a href="EQ14.png">Иконка пары</a>　<a href="motion.mp4">Движение · MP4</a></nav></header>
+<nav id="view" aria-label="Ракурс"></nav>
+<div class="layout"><div><figure><img id="photo" width="1280" height="800" alt="Поножи на фигуре"><video controls playsinline id="film" hidden src="motion.mp4" preload="none"></video>
+<figcaption><span id="caption"></span><a id="open" href="EQ14.png">Открыть кадр</a></figcaption></figure>
+<nav id="sub" aria-label="Варианты кадра"></nav><p id="hint"></p></div>
+<aside><div><label for="actor">Фигура</label><select id="actor"></select></div>
+<div id="shoeBox"><label>Обувь</label><nav id="shoe"></nav></div>
+<div id="moveBox"><label>Движение</label><nav id="move"></nav></div>
+<div id="probe"><label>Испытанный сгиб колена на уступе</label><div class="big" id="cap"></div><small>Предел выбран по пересечениям в двух посадках. Это проба для этой фигуры и этого кроя.</small></div>
+<div><label>Примерочная Godot</label><small>Откройте рядом ярлык «Дозорный — примерить». Пробел ставит на паузу. T меняет обувь, O переключает движение. Стрелки вверх и вниз листают кадры.</small></div></aside></div>
+<div class="stats">
+<div class="stat"><div class="big">6 фигур · 1 рецепт</div>Одна настройка пары. Обе ноги проверены отдельно.</div>
+<div class="stat"><div class="big" id="cases"></div>Проверок поножей с телом после поправки. Включены покой и промежуточные кадры.</div>
+<div class="stat"><div class="big" id="bow"></div>Наибольшее отклонение центрального ребра от прямой на проверенном участке готовых GLB.</div></div>
+<details open><summary>Как читать результат</summary>
+<p id="baseline"></p>
+<p>Пересчёт сохраняет исходные модели отдельно. В блоке таз смещается относительно стоп, на уступе меняются положение колена, наклон корпуса и отведение руки. Сравните варианты на общем плане. Сапоги изготовлены для этого опыта по образцу Gear26. Силу затяжки ремней, контакт с поверхностью уступа и распознавание вещи человеком здесь не оценивали.</p>
+<p>Вид сбоку показывает переднюю линию. Верхний отворот сапога остался под ровной сталью. У икры меняются ширина и боковые плоскости. На изнанке видны обе ленты и свободная спинка.</p></details>
+<details><summary>Файлы для проверки</summary><p><a href="results.json">Отчёт по фигурам</a> · <a href="straight.json">Контроль профиля</a> · <a href="gaps.json">Зазоры ремней</a> · <a href="recipe.json">Общий рецепт</a> · <a href="limits.json">Настройки движений</a></p></details></main>
+<script src="album.js"></script>
+<script>
+const q=id=>document.getElementById(id);
+let person=0,mode=0,variant=0,shoes=true,source=false;
+const tabs=["Пара","Сзади","Левая","Правая","Профиль","Предмет","Весь рост","Сравнить движения","16 и 32 м","Видео"];
+const variants=[
+ ["Сталь","Снято","Один материал","Походная сетка","Без тела"],
+ ["Надето","Снято"],["Надето","Снято"],["Надето","Снято"],
+ ["Прямое ребро","Ранняя форма"],["Снаружи","Изнанка","Один материал","Изнанка без цвета","Походная"],
+ ["Стойка","Шаг","Блок","Уступ","Сгиб","Поворот","Стойка · начало"],
+ ["Блок","Уступ · 12","Уступ · 21,5","Уступ · 25","Блок · нога","Уступ · нога 21,5","Уступ · нога 12","Уступ · нога 25"],
+ ["16 м","16 м · снято","32 м","32 м · снято"],[]];
+function buttons(id,names,current,clicked){
+ const parent=q(id);parent.replaceChildren();
+ names.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s;
+ b.setAttribute("aria-pressed",i===current);b.onclick=()=>clicked(i);parent.append(b)})
+}
+function draw(){
+ const n=variant,clip=mode===7,video=mode===9;
+ const item=album.cast[person];
+ q("photo").hidden=video;q("film").hidden=!video;if(!video)q("film").pause();
+ q("actor").disabled=video;q("shoeBox").hidden=video||mode===5&&n>=2;
+ q("moveBox").hidden=!clip;q("probe").hidden=video;
+ buttons("view",tabs,mode,i=>{mode=i;source=false;variant=0;draw()});
+ buttons("shoe",["Сапоги","Босиком"],+!shoes,i=>{shoes=!i;draw()});
+ buttons("move",["С ограничениями","Исходное"],+source,i=>{source=!!i;draw()});
+ buttons("sub",variants[mode],n,i=>{variant=i;draw()});
+ q("cap").textContent=item.cap+"°";
+ q("open").textContent=video?"Открыть MP4":"Открыть кадр";
+ if(video){q("caption").textContent="Испытание в движении";q("open").href="motion.mp4";q("hint").textContent="Видеопоказ из Godot. Для покадровой проверки откройте примерочную.";return}
+ let v=[0,1,3,2,9,7,4,4,5][mode], c="Watch", f=0, boot=shoes, single=false,worn=true,low=false,human=true;
+ if(mode<4){worn=n!==1;single=n===2;low=n===3;human=n!==4}
+ if(mode===5){v=n===1||n===3?8:7;single=n===2||n===3;low=n===4;if(n>=2)boot=true}
+ if(mode===6){c=["Watch","Walk","Block","Climb","Bend","Turn","Watch"][n];f=[80,25,22,21.5,60,72,0][n]}
+ if(clip){c=n===0||n===4?"Block":"Climb";f=[22,12,21.5,25,22,21.5,12,25][n];if(n>=4)v=n===4?2:3}
+ if(mode===8){v=n<2?5:6;low=true;worn=n%2===0}
+ const code=[boot,clip&&source,single,worn,low,human].map(Number).join("");
+ const stem=[person,v,c,f,code].join("_");
+ const path=(mode===4&&n===1?"earlier/":"frames/")+stem+".png";
+ q("photo").src=q("open").href=path;
+ q("caption").textContent=item.title+"   /   "+tabs[mode]+"   /   "+variants[mode][n]+(clip?"   /   "+(source?"Исходное":"С ограничениями"):"");
+ q("photo").alt=q("caption").textContent;
+ q("hint").textContent=clip?(n<4?"Одинаковая камера и фаза. Клавиша пробел меняет движение.":"Крупный план следует за выбранной ногой. Для сравнения положения откройте общий план."):(mode===4?"На одной камере сравните профиль до и после ограничения формы.":"Стрелки влево и вправо переключают варианты кадра.");
+}
+album.cast.forEach((it,i)=>q("actor").add(new Option(it.title,i)));
+q("actor").onchange=()=>{person=Number(q("actor").value);draw()};
+q("cases").textContent=album.body.toLocaleString("ru-RU")+" · 0 пересечений";
+q("bow").textContent=album.bow.toFixed(3).replace(".",",")+" мм";
+q("baseline").textContent="На исходных движениях все "+album.issues+" случаев пересечения поножей с телом пришлись на уступ. Сами сапоги также требовали поправки движения в блоке. На пересчитанных движениях обе сетки проверены с шагом 1/120 секунды. Числа относятся к дискретной проверке треугольников.";
+document.addEventListener("keydown",ev=>{
+ if(ev.target.tagName==="SELECT"||mode===9)return;
+ if(ev.code==="Space"&&mode===7){ev.preventDefault();source=!source;draw()}
+ if(["ArrowLeft","ArrowRight"].includes(ev.key)){const len=variants[mode].length;variant=(variant+len+(ev.key==="ArrowRight"?1:-1))%len;draw()}
+});draw()
+</script></html>

@@ -1,0 +1,2034 @@
+{
+  "id": "DI-0108",
+  "kind": "gear",
+  "title": "Поножи дозорного",
+  "aliases": [
+    "EQ14",
+    "EQ14-watch"
+  ],
+  "family": "Поножи Устья",
+  "tags": [
+    "поножи",
+    "дозорный",
+    "примерка",
+    "Sculta",
+    "голень",
+    "сапоги"
+  ],
+  "links": [
+    {
+      "to": "DI-0043",
+      "note": "Скелет и мерки rig01"
+    },
+    {
+      "to": "DI-0044",
+      "note": "Скелет и мерки rig01"
+    },
+    {
+      "to": "DI-0045",
+      "note": "Скелет и мерки rig01"
+    },
+    {
+      "to": "DI-0046",
+      "note": "Скелет и мерки rig01"
+    },
+    {
+      "to": "DI-0047",
+      "note": "Скелет и мерки rig01"
+    },
+    {
+      "to": "DI-0048",
+      "note": "Скелет и мерки rig01"
+    }
+  ],
+  "schema": 1,
+  "current": "watch01",
+  "versions": [
+    {
+      "rev": "watch01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Мастерская снаряжения · EQ14, Gear26, Rig01, Sculta 0.5.1, Blender 5.2.1, Godot 4.8",
+      "note": "Один крой и 12 посадок. Использовать с соответствующим движением и креплениями cast. В исходном Climb есть пересечения. Опыт с подвижностью и сапогами, без утверждения для выпуска.",
+      "primary": "glb",
+      "poster": "icon",
+      "files": [
+        {
+          "slot": "icon",
+          "role": "reference",
+          "label": "Иконка пары",
+          "path": "Greaves01/v01/EQ14.png",
+          "bytes": 887262,
+          "sha256": "a8f461813d77550e306adc7d7733771bd179b13d6f4f0f8a2932645ad699e500"
+        },
+        {
+          "slot": "code",
+          "role": "package",
+          "label": "Рецепт, общая библиотека, примерочная и контроль",
+          "path": "Greaves01/v01/source.zip",
+          "bytes": 157393,
+          "sha256": "81b6cfa9f3884ec94978a2ea20d4fe3c6932cfa3b667a31f6a1558fe9be1fceb"
+        },
+        {
+          "slot": "design",
+          "role": "source",
+          "label": "Единый крой",
+          "path": "Greaves01/v01/recipe.json",
+          "bytes": 713,
+          "sha256": "10e7d2e7fda488e83091ea58f1a1a4d48c9a68b3621714cbc84a9a5b3c971c25"
+        },
+        {
+          "slot": "limits",
+          "role": "source",
+          "label": "Пробные пределы подвижности",
+          "path": "Greaves01/v01/limits.json",
+          "bytes": 946,
+          "sha256": "cefc0f9c0767502e7ea108ed21765b98435b80f5f0d4361ca642d0f097ac4d6a"
+        },
+        {
+          "slot": "cast",
+          "role": "source",
+          "label": "Фигуры, камеры и крепления",
+          "path": "Greaves01/v01/room/cast.json",
+          "bytes": 580625,
+          "sha256": "a8fb9011d48d642ae29125424984cdc239ddeff61bce0679c200517095824f50"
+        },
+        {
+          "slot": "film",
+          "role": "movie",
+          "label": "Босиком и в сапогах",
+          "path": "Greaves01/v01/motion.mp4",
+          "bytes": 5685625,
+          "sha256": "fe9b0d6a03340afff857b606a3f13496bf7601085969bf68201a26b3bfbcd7b9"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка",
+          "path": "Greaves01/v01/REVIEW.md",
+          "bytes": 13764,
+          "sha256": "141a47033f8bd170a437c8e411273f7bb3f720b59cb6648d0f103b9fa8a22b51"
+        },
+        {
+          "slot": "range",
+          "role": "report",
+          "label": "Пределы и источники",
+          "path": "Greaves01/v01/MOTION.md",
+          "bytes": 12733,
+          "sha256": "fa9f9aa35963eb9793e84e33e4cfe1347393ae0b760608032ec47b6c27278e31"
+        },
+        {
+          "slot": "motion",
+          "role": "report",
+          "label": "Контакты и углы",
+          "path": "Greaves01/v01/results.json",
+          "bytes": 430785,
+          "sha256": "f69b3a5ad868e42f5377a36e793b8f371958139d9689e97c8244b580bfb4b1f5"
+        },
+        {
+          "slot": "straight",
+          "role": "report",
+          "label": "Геометрия ребра",
+          "path": "Greaves01/v01/straight.json",
+          "bytes": 11277,
+          "sha256": "7d28bac9ebe78614422f00eb60d85e2df8f624335563fee71786af9bd14d0693"
+        },
+        {
+          "slot": "gaps",
+          "role": "report",
+          "label": "Зазоры ремней",
+          "path": "Greaves01/v01/gaps.json",
+          "bytes": 16402,
+          "sha256": "732902d9ac670d8be95b8d3030edff7079f53c97208d9b69cbfb936a404b13f4"
+        },
+        {
+          "slot": "engine",
+          "role": "report",
+          "label": "Сверка с Godot",
+          "path": "Greaves01/v01/views.json",
+          "bytes": 930,
+          "sha256": "2b901f6edf8309b46970f9ff080cadf2548a4108ea02d6156ec6afa9b1d1931d"
+        },
+        {
+          "slot": "human_m_shoes",
+          "role": "model",
+          "label": "Человек · мужчина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/human_m/boots.glb",
+          "bytes": 511584,
+          "sha256": "db99f9caaeaebb8e4b99fc9322442e0991b97965fb218a89e2fe7e8c4aa83b58",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "f648aad2d6d441fb15362bedab40ab4987579129a23799e9850ac179f147f02d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_m_bare_pose",
+          "role": "model",
+          "label": "Человек · мужчина · Клипы без обуви",
+          "path": "Greaves01/v01/room/human_m/bare_motion.glb",
+          "bytes": 13851024,
+          "sha256": "15002831f8de737364ed0a3b9734bce21fde260a7e6fd083c080c3e8ea496857",
+          "model": {
+            "triangles": 52059,
+            "vertices": 45477,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "f648aad2d6d441fb15362bedab40ab4987579129a23799e9850ac179f147f02d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "c30bdf4dce0b5b7ca1ceaf866db6ed3321387fc395ab90dcdc4bb1e6c029dbae"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "e758888fd620200d9689dc556e2c46128915b3fee518bbf5b9ba56fe629290bb"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "743ec78c004e30f12bb20ef093cddb7f4ebde6099490072f9575f134f74064a9"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "fd063a1f83e7fa1a3f69fd9c8c768e60b2be8e859717e9d5245b6ea28578e3e3"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "2fb820cf8444d107c7b3091374ceb79765b6259d0535668c6add50aca665331b"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "d671e54470c58ec4286efcc3640e2c70f6a4e5a79e6b3a552cd41d95fb7316a1"
+              }
+            }
+          }
+        },
+        {
+          "slot": "human_m_boot_pose",
+          "role": "model",
+          "label": "Человек · мужчина · Клипы в обуви",
+          "path": "Greaves01/v01/room/human_m/boot_motion.glb",
+          "bytes": 13851024,
+          "sha256": "f4a5211e90584c572fca25643dc8ea6fe2160532b02ddd5a0942d277eb0df45f",
+          "model": {
+            "triangles": 52059,
+            "vertices": 45477,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "f648aad2d6d441fb15362bedab40ab4987579129a23799e9850ac179f147f02d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "c30bdf4dce0b5b7ca1ceaf866db6ed3321387fc395ab90dcdc4bb1e6c029dbae"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "a5f15dd816b5e396f7ea2d2d12bc630f1cecfea1d15a4b898913311dafd5b7bd"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "89d3da6fc724f1d1b190154ed7c51ec8a628f98cecc619cec3cbf1cf38861add"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "fd063a1f83e7fa1a3f69fd9c8c768e60b2be8e859717e9d5245b6ea28578e3e3"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "2fb820cf8444d107c7b3091374ceb79765b6259d0535668c6add50aca665331b"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "d671e54470c58ec4286efcc3640e2c70f6a4e5a79e6b3a552cd41d95fb7316a1"
+              }
+            }
+          }
+        },
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Подробно · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/steel.glb",
+          "bytes": 3350108,
+          "sha256": "e6c9cabcfb724c36213359788d081341b2996f70d52fba5d9bcf52a6399a18dc",
+          "model": {
+            "triangles": 11008,
+            "vertices": 8803,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "lod",
+          "role": "model",
+          "label": "В походе · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/steel_lod.glb",
+          "bytes": 1064044,
+          "sha256": "9b9dd3d431102c110922c35808c79eb7e4aa05c88d129d82917726432282f746",
+          "model": {
+            "triangles": 4184,
+            "vertices": 3937,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Мастер · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/edit.blend",
+          "bytes": 7992036,
+          "sha256": "28c1c65902c2f0d6226645a5776fd9ee3ce5717707fb3ef8659cf3eb34ea96fc"
+        },
+        {
+          "slot": "recipe",
+          "role": "source",
+          "label": "Выкройка · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/recipe.json",
+          "bytes": 316231,
+          "sha256": "081717b8b2bdf6abec8a06645b0f8d05f6dc874ecb5c01337714a927ac7c0167"
+        },
+        {
+          "slot": "sculta",
+          "role": "source",
+          "label": "Sculta · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/raw.sculta",
+          "bytes": 96086,
+          "sha256": "99fcdf13552201f71c930b9e51bfb14814a4f7f3b8363040de5a08e537d090a9"
+        },
+        {
+          "slot": "sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Человек · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/human_m/boot/raw_lod.sculta",
+          "bytes": 39094,
+          "sha256": "6b25a7bad8a458f47c66b13fdbdd65866b0b202b67f61af6c8b3e83095bfc29b"
+        },
+        {
+          "slot": "human_m_bare_glb",
+          "role": "model",
+          "label": "Подробно · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/steel.glb",
+          "bytes": 3290840,
+          "sha256": "5e8cbba10648f8f0992168e45bb8220be5eb29221886bb588b57d844106fc116",
+          "model": {
+            "triangles": 11048,
+            "vertices": 8868,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_m_bare_lod",
+          "role": "model",
+          "label": "В походе · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/steel_lod.glb",
+          "bytes": 1066008,
+          "sha256": "7178858ccd26446aac383eb4199e39b10da8438fc5aa5d35dfd9f01952dd6b45",
+          "model": {
+            "triangles": 4204,
+            "vertices": 3948,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_m_bare_master",
+          "role": "master",
+          "label": "Мастер · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/edit.blend",
+          "bytes": 7865448,
+          "sha256": "3703b9b90328c84f2213784e1cc3cd208f01f28cef970f59748397fa39b4d200"
+        },
+        {
+          "slot": "human_m_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/recipe.json",
+          "bytes": 316212,
+          "sha256": "a308c9a6fda151b066895cb60348fcada2615348241b8db18bf2831fe3e1f04a"
+        },
+        {
+          "slot": "human_m_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/raw.sculta",
+          "bytes": 96506,
+          "sha256": "b0e144dfcc5e3a4e01b7c067750c1ad22ca1e8f1ea815eceea0d7dee10a5baf8"
+        },
+        {
+          "slot": "human_m_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Человек · мужчина · босиком",
+          "path": "Greaves01/v01/room/human_m/bare/raw_lod.sculta",
+          "bytes": 39309,
+          "sha256": "1cc97c5a12f99026831f36c03604f04391f487ef9a0cf8bd574d4106cffe3115"
+        },
+        {
+          "slot": "human_m_pair",
+          "role": "image",
+          "label": "На ногах · Человек · мужчина",
+          "path": "Greaves01/v01/frames/0_0_Watch_0_100101.png",
+          "bytes": 247706,
+          "sha256": "0c4fc14899ee222f4512e80dcd67be7384cfc4840222abd9325bedb5cc4d77e1"
+        },
+        {
+          "slot": "human_f_shoes",
+          "role": "model",
+          "label": "Человек · женщина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/human_f/boots.glb",
+          "bytes": 510924,
+          "sha256": "ca7424615c3a8618cb2cd91fdb0a021950afae95d4b79eb55c18bd82f2c68420",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "aea0cb488ea058645dc357f2b9b83c466f91c13a3bdf77d9e0de85b9690729a4",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_bare_pose",
+          "role": "model",
+          "label": "Человек · женщина · Клипы без обуви",
+          "path": "Greaves01/v01/room/human_f/bare_motion.glb",
+          "bytes": 15194708,
+          "sha256": "6ca51459ccf581343a84502c7132d6e770dec887c24007625c5090fe4aa2c07a",
+          "model": {
+            "triangles": 50372,
+            "vertices": 43140,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "aea0cb488ea058645dc357f2b9b83c466f91c13a3bdf77d9e0de85b9690729a4",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "9365c0e3dcec28b2a928b7deb7f1ab0f8cab71786551305b0a943db93d463a7d"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "3fbba673084ac14de69608fcc76e84350ac4c5e0a11d1c16c647c8e06cc9423f"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "2da5a789808407ea5f4c6d0eda847c4884bb8a50df0fbdfedaa076e77c4b9e83"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "75fbc30827781a6d580b61d628019ea854ab56be53348c2e73b3e0f461dd6ff5"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "c3dea16c8a2a9e911ae286513df287f1d89defffe6953b91d080a0e81e830e65"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "c877e37b2c327c753805ecca6015e314dead876701adcb63d5148ce6dbfffb42"
+              }
+            }
+          }
+        },
+        {
+          "slot": "human_f_boot_pose",
+          "role": "model",
+          "label": "Человек · женщина · Клипы в обуви",
+          "path": "Greaves01/v01/room/human_f/boot_motion.glb",
+          "bytes": 15194708,
+          "sha256": "54d8cf4e782b98af1cf3314332c046ba27fd6b2f7b006148d28c7e085a6b75ac",
+          "model": {
+            "triangles": 50372,
+            "vertices": 43140,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "aea0cb488ea058645dc357f2b9b83c466f91c13a3bdf77d9e0de85b9690729a4",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "9365c0e3dcec28b2a928b7deb7f1ab0f8cab71786551305b0a943db93d463a7d"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "1d102893f83f02acdf3156d635a50e949633b0c6aab02b4aee0aed108b678be1"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "eeff8fe73ff5017dbc568a3079e7de7e402cb1d6e7f773b1f6cd4435eba44859"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "75fbc30827781a6d580b61d628019ea854ab56be53348c2e73b3e0f461dd6ff5"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "c3dea16c8a2a9e911ae286513df287f1d89defffe6953b91d080a0e81e830e65"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "c877e37b2c327c753805ecca6015e314dead876701adcb63d5148ce6dbfffb42"
+              }
+            }
+          }
+        },
+        {
+          "slot": "human_f_boot_glb",
+          "role": "model",
+          "label": "Подробно · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/steel.glb",
+          "bytes": 3401364,
+          "sha256": "01615c792d7bc68300a7306c38a626e8e2d49ce220625a86d3d66f5bf947ae5d",
+          "model": {
+            "triangles": 11028,
+            "vertices": 8851,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_boot_lod",
+          "role": "model",
+          "label": "В походе · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/steel_lod.glb",
+          "bytes": 1085608,
+          "sha256": "afc95e849b1f19467a3ca0d1d681b8b19e87c8a05206769d007afad329ed27ed",
+          "model": {
+            "triangles": 4204,
+            "vertices": 3948,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_boot_master",
+          "role": "master",
+          "label": "Мастер · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/edit.blend",
+          "bytes": 8128884,
+          "sha256": "e80f156fd2374b34b9889683060671ac40b22d26e11472c61e25b7bb3625e6ed"
+        },
+        {
+          "slot": "human_f_boot_recipe",
+          "role": "source",
+          "label": "Выкройка · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/recipe.json",
+          "bytes": 316368,
+          "sha256": "944d11c48326240c2a036281cd65d675b6716e4ee5b544f05e05728be5878887"
+        },
+        {
+          "slot": "human_f_boot_sculta",
+          "role": "source",
+          "label": "Sculta · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/raw.sculta",
+          "bytes": 96318,
+          "sha256": "9de2cfb89d07ac6aabadd71779c95a34bb83b161fdb6d180243d03da8b6c4ea8"
+        },
+        {
+          "slot": "human_f_boot_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Человек · женщина · в сапогах",
+          "path": "Greaves01/v01/room/human_f/boot/raw_lod.sculta",
+          "bytes": 39174,
+          "sha256": "e4bcfffd45d8594f9e931c57717ffe0eea1528447545bacc0161114c56a2cd32"
+        },
+        {
+          "slot": "human_f_bare_glb",
+          "role": "model",
+          "label": "Подробно · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/steel.glb",
+          "bytes": 3377884,
+          "sha256": "16ce41924b205a22f78ecdf402e3d5096cd81b0f54725bd2421d72a0ddfecf79",
+          "model": {
+            "triangles": 11088,
+            "vertices": 9006,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_bare_lod",
+          "role": "model",
+          "label": "В походе · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/steel_lod.glb",
+          "bytes": 1079572,
+          "sha256": "5059a5dc6620dadd34df75a94c165f325efb96fca38948dc9a86e2e54ef3ce2e",
+          "model": {
+            "triangles": 4224,
+            "vertices": 3968,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "human_f_bare_master",
+          "role": "master",
+          "label": "Мастер · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/edit.blend",
+          "bytes": 8055666,
+          "sha256": "9086b86e84a9aacf67f93ced4ca7daad948521f734a168db01c4d45d2f287cc2"
+        },
+        {
+          "slot": "human_f_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/recipe.json",
+          "bytes": 316288,
+          "sha256": "30258f4b5fdb7df2765e1e4893f93fbc2e00ed6b5aa226922831f7a3ba8dc825"
+        },
+        {
+          "slot": "human_f_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/raw.sculta",
+          "bytes": 96876,
+          "sha256": "02b2978bd997dfdd090942e8b790d78a6d1ea1e962ec534b7f4b1c30da594e9e"
+        },
+        {
+          "slot": "human_f_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Человек · женщина · босиком",
+          "path": "Greaves01/v01/room/human_f/bare/raw_lod.sculta",
+          "bytes": 39410,
+          "sha256": "eb8a2dadb963ad85844685a28aad0c7caf6bfa01425b2c9287921072b80b0326"
+        },
+        {
+          "slot": "human_f_pair",
+          "role": "image",
+          "label": "На ногах · Человек · женщина",
+          "path": "Greaves01/v01/frames/1_0_Watch_0_100101.png",
+          "bytes": 215702,
+          "sha256": "88574a00854ab0d6ee80beaaa76b75fdf12b80fb77da8e6f89010ae3da8bc018"
+        },
+        {
+          "slot": "orc_m_shoes",
+          "role": "model",
+          "label": "Орк · мужчина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/orc_m/boots.glb",
+          "bytes": 511032,
+          "sha256": "2c36984213de19948a1c7e61abe17dfa4b7d8526dda699a6daadee3ce671291a",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "52ee17b95775be380fb5f549cdb2473fc4dd566ebf488c0c05fe6f9cb8db945b",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_bare_pose",
+          "role": "model",
+          "label": "Орк · мужчина · Клипы без обуви",
+          "path": "Greaves01/v01/room/orc_m/bare_motion.glb",
+          "bytes": 15086680,
+          "sha256": "5f5f74e9d026cc932f7a2edbae51b05cbb4fffef849ab32409815d3164136598",
+          "model": {
+            "triangles": 52713,
+            "vertices": 46978,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "52ee17b95775be380fb5f549cdb2473fc4dd566ebf488c0c05fe6f9cb8db945b",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "b19e6e83517be2de0a364d4a82bab3de8c1e27ddf1479e2231d2571fffcd768f"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "5321e60645851f620a69d61abde3f994b7e36004e4902cfd6dce79d688fab822"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "c32ccd8171f36064823aad1d49c227212af5a0737cba68b2545ab504177c2809"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "5b27ca633ff5071e762ad6507b59802b277c4b29c4f202930d2f1907a69c7baf"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "66746cd76ddca5bd7b58ec9c0863a890cf32a8b2b742842c3a107e575000b6a2"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "da0e315740fee34de65ed628ea6da163f45cbc2c10801306ff94c360967be2af"
+              }
+            }
+          }
+        },
+        {
+          "slot": "orc_m_boot_pose",
+          "role": "model",
+          "label": "Орк · мужчина · Клипы в обуви",
+          "path": "Greaves01/v01/room/orc_m/boot_motion.glb",
+          "bytes": 15086680,
+          "sha256": "5d4b6338b9753825594b6445e3b6a9ce5ad88de1ee93fd19f3d51fad9dcf038c",
+          "model": {
+            "triangles": 52713,
+            "vertices": 46978,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "52ee17b95775be380fb5f549cdb2473fc4dd566ebf488c0c05fe6f9cb8db945b",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "b19e6e83517be2de0a364d4a82bab3de8c1e27ddf1479e2231d2571fffcd768f"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "4a1a78e65b34d2022d9f5ef8021f877f3a91b4388337e7479da6f85fbbcadf6f"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "8ba8738f3404990f6a3b960c70a44390d5ec6cbca690315e4e672965d3005fc1"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "5b27ca633ff5071e762ad6507b59802b277c4b29c4f202930d2f1907a69c7baf"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "66746cd76ddca5bd7b58ec9c0863a890cf32a8b2b742842c3a107e575000b6a2"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "da0e315740fee34de65ed628ea6da163f45cbc2c10801306ff94c360967be2af"
+              }
+            }
+          }
+        },
+        {
+          "slot": "orc_m_boot_glb",
+          "role": "model",
+          "label": "Подробно · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/steel.glb",
+          "bytes": 3186956,
+          "sha256": "72ca214f39bf2be01c4a61fd9fcfdd653956a3bdbb490205be7d13e3d24bf053",
+          "model": {
+            "triangles": 10948,
+            "vertices": 8742,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_boot_lod",
+          "role": "model",
+          "label": "В походе · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/steel_lod.glb",
+          "bytes": 1052580,
+          "sha256": "12b240b557fe04e3621596c99a085aef2e6eb5c1196d57c7f7e276d5949cc896",
+          "model": {
+            "triangles": 4144,
+            "vertices": 3899,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_boot_master",
+          "role": "master",
+          "label": "Мастер · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/edit.blend",
+          "bytes": 7645720,
+          "sha256": "3ecae5dc43dd9284019085bfd344decc5d29c7a161321cffddfe6e96a1eeaec2"
+        },
+        {
+          "slot": "orc_m_boot_recipe",
+          "role": "source",
+          "label": "Выкройка · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/recipe.json",
+          "bytes": 319382,
+          "sha256": "5c8b8722b0f5bbb6511685ae146da09e502382861c0ebc4ba0f7bb11a786d60b"
+        },
+        {
+          "slot": "orc_m_boot_sculta",
+          "role": "source",
+          "label": "Sculta · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/raw.sculta",
+          "bytes": 95464,
+          "sha256": "6fd3f9ef05d471dfa034ad6260f8051902ae680ef479b345e58b329f39cf738c"
+        },
+        {
+          "slot": "orc_m_boot_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Орк · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/orc_m/boot/raw_lod.sculta",
+          "bytes": 38665,
+          "sha256": "10b54ad1a91de0cfee569d208cabd21c329e795e905c342613f52f0269ddbb65"
+        },
+        {
+          "slot": "orc_m_bare_glb",
+          "role": "model",
+          "label": "Подробно · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/steel.glb",
+          "bytes": 3135528,
+          "sha256": "a9b6ee086d2420c1387b278726f7e8fabf63be5312375860053d560ba84eaecd",
+          "model": {
+            "triangles": 10968,
+            "vertices": 8661,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_bare_lod",
+          "role": "model",
+          "label": "В походе · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/steel_lod.glb",
+          "bytes": 1032432,
+          "sha256": "7ecf591df0c40a36b6a2cdb7f2022edaed1a5a6c93df2c30ccb41ac48df73551",
+          "model": {
+            "triangles": 4184,
+            "vertices": 3859,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_m_bare_master",
+          "role": "master",
+          "label": "Мастер · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/edit.blend",
+          "bytes": 7513554,
+          "sha256": "620c2b71944da07c9bf79c709b692656adb8e745e1aae82df8e649eb2d28f758"
+        },
+        {
+          "slot": "orc_m_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/recipe.json",
+          "bytes": 319117,
+          "sha256": "707af2eb26c8c5b3144204620f80c94216bcd109a80f68d3211714197288fe95"
+        },
+        {
+          "slot": "orc_m_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/raw.sculta",
+          "bytes": 95689,
+          "sha256": "7a21d199a0ca0e2bb6c62e03dfeca32d7b3525091bc654d8426e97875d65eff8"
+        },
+        {
+          "slot": "orc_m_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Орк · мужчина · босиком",
+          "path": "Greaves01/v01/room/orc_m/bare/raw_lod.sculta",
+          "bytes": 39052,
+          "sha256": "2e176203f008b2865351ee636b8d8ea77643806d7c89d7efbc3f0989b1c94423"
+        },
+        {
+          "slot": "orc_m_pair",
+          "role": "image",
+          "label": "На ногах · Орк · мужчина",
+          "path": "Greaves01/v01/frames/2_0_Watch_0_100101.png",
+          "bytes": 312734,
+          "sha256": "33fe4653fe38583350a7a3f8f3dec2ae81d3b9b883e0bf30329c01ff2958d1c9"
+        },
+        {
+          "slot": "orc_f_shoes",
+          "role": "model",
+          "label": "Орк · женщина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/orc_f/boots.glb",
+          "bytes": 511284,
+          "sha256": "c5975608a7702a6aa8fcbfc3465602b0f64ecd687a8a07f44b25dc82c6dd098b",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "0f403449d3aabd714b5aeadbcab1fb003146fa1f944dba33ee99a73b56efb970",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_bare_pose",
+          "role": "model",
+          "label": "Орк · женщина · Клипы без обуви",
+          "path": "Greaves01/v01/room/orc_f/bare_motion.glb",
+          "bytes": 15188272,
+          "sha256": "d7845e5d78069b74ed5fc7cb37b568f14bdfd690334c30f726dc1f07a86bf8ea",
+          "model": {
+            "triangles": 52337,
+            "vertices": 49099,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "0f403449d3aabd714b5aeadbcab1fb003146fa1f944dba33ee99a73b56efb970",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "b7be73e1b88593c232d26c149b5f06d21bea97f236d8beb9307d35033b3c3bf0"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "6c9caf6bb515a9deac1a9d8ebbe87e2fd3b09813048990d75bdfd3041ad8b64b"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "f5eb1f00dc762a606e0e0c4ae56afd73b46249e93494a3f275a6e080ace7768d"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "c382521a1ab927eb6ce7d0c899f0cbeff3fd914220576837ca77596e3b826ba3"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "1319bf9730e5871403dfb56fc54418128f5376ca0c44073205f07f158e4cbe9e"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "3cee2f17ecacaca6ae3aea08ff43841162e953ceabe736680d9dea6e998a2dd3"
+              }
+            }
+          }
+        },
+        {
+          "slot": "orc_f_boot_pose",
+          "role": "model",
+          "label": "Орк · женщина · Клипы в обуви",
+          "path": "Greaves01/v01/room/orc_f/boot_motion.glb",
+          "bytes": 15188272,
+          "sha256": "583892b2e9e08dece7e7757c90695f76453c841cb1e5a893ee3b4a121cea6cd6",
+          "model": {
+            "triangles": 52337,
+            "vertices": 49099,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "0f403449d3aabd714b5aeadbcab1fb003146fa1f944dba33ee99a73b56efb970",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "b7be73e1b88593c232d26c149b5f06d21bea97f236d8beb9307d35033b3c3bf0"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "43d975a64c634102eff56af3926ef7324e964b3d2f3549d16792da8231418a5d"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "03eca22c79ca940c519786166c6f536f72fee5cffdc5f787e2470f85cad2c675"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "c382521a1ab927eb6ce7d0c899f0cbeff3fd914220576837ca77596e3b826ba3"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "1319bf9730e5871403dfb56fc54418128f5376ca0c44073205f07f158e4cbe9e"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "3cee2f17ecacaca6ae3aea08ff43841162e953ceabe736680d9dea6e998a2dd3"
+              }
+            }
+          }
+        },
+        {
+          "slot": "orc_f_boot_glb",
+          "role": "model",
+          "label": "Подробно · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/steel.glb",
+          "bytes": 3307600,
+          "sha256": "b14d728968c557ac81bc222ee20ed38201eaf024edd1ad0b62b2de098492da47",
+          "model": {
+            "triangles": 10988,
+            "vertices": 8866,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_boot_lod",
+          "role": "model",
+          "label": "В походе · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/steel_lod.glb",
+          "bytes": 1056768,
+          "sha256": "33e458429aeb0b1891865d021b89db68b0027f2f42d2db0b294368d62537f481",
+          "model": {
+            "triangles": 4184,
+            "vertices": 3978,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_boot_master",
+          "role": "master",
+          "label": "Мастер · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/edit.blend",
+          "bytes": 7878646,
+          "sha256": "380a3d8c5cefa1d8408d48a4a4a96dd7ea327f1cd89f3ab4da52e94423779569"
+        },
+        {
+          "slot": "orc_f_boot_recipe",
+          "role": "source",
+          "label": "Выкройка · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/recipe.json",
+          "bytes": 316328,
+          "sha256": "cf78bbde1676349cbdd8c72618c621ad599285542adf2861cd8c3770713b9c38"
+        },
+        {
+          "slot": "orc_f_boot_sculta",
+          "role": "source",
+          "label": "Sculta · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/raw.sculta",
+          "bytes": 95862,
+          "sha256": "9a7ac1644ca116ee6e9282dd8da4fa021f1b8ab57e97680821942662e62df05b"
+        },
+        {
+          "slot": "orc_f_boot_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Орк · женщина · в сапогах",
+          "path": "Greaves01/v01/room/orc_f/boot/raw_lod.sculta",
+          "bytes": 39043,
+          "sha256": "5130ed0c0ee786e52327aae162380ec10d8e137456afe5c25b606a2abdeabe34"
+        },
+        {
+          "slot": "orc_f_bare_glb",
+          "role": "model",
+          "label": "Подробно · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/steel.glb",
+          "bytes": 3233404,
+          "sha256": "fabb6f5b05b69517f9e098b3936e665abababdd44a1a36789bfd7a6f498403f7",
+          "model": {
+            "triangles": 11008,
+            "vertices": 8831,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_bare_lod",
+          "role": "model",
+          "label": "В походе · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/steel_lod.glb",
+          "bytes": 1043256,
+          "sha256": "2edc828addef8d9319d4432cbd3c1fd6fe2be3d0824fef7002281bc39e7614cc",
+          "model": {
+            "triangles": 4184,
+            "vertices": 3928,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "orc_f_bare_master",
+          "role": "master",
+          "label": "Мастер · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/edit.blend",
+          "bytes": 7710814,
+          "sha256": "df012d7415c99ca015153c15c364b1ac9357ff0df44f16ebf4bb394c58d39420"
+        },
+        {
+          "slot": "orc_f_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/recipe.json",
+          "bytes": 316301,
+          "sha256": "9c187539e50ca9e9a625cf882a21f80326f0812736363b3a394ab0718fc8612b"
+        },
+        {
+          "slot": "orc_f_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/raw.sculta",
+          "bytes": 96052,
+          "sha256": "6aa81553675bd866e9206f213c608f82cf23d6f6f69f1bd18eb83f821a5ec221"
+        },
+        {
+          "slot": "orc_f_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Орк · женщина · босиком",
+          "path": "Greaves01/v01/room/orc_f/bare/raw_lod.sculta",
+          "bytes": 39032,
+          "sha256": "fb99c55b6883573fb7185a3afbacd28c1d15ffeae0c1904687442d467a86c823"
+        },
+        {
+          "slot": "orc_f_pair",
+          "role": "image",
+          "label": "На ногах · Орк · женщина",
+          "path": "Greaves01/v01/frames/3_0_Watch_0_100101.png",
+          "bytes": 262849,
+          "sha256": "d5d11e7c278c09ae56dcb75736f9c1cb0cc40203895cf3a240f4d84c486bacb0"
+        },
+        {
+          "slot": "saive_m_shoes",
+          "role": "model",
+          "label": "Сайвэ · мужчина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/saive_m/boots.glb",
+          "bytes": 510900,
+          "sha256": "11fd080ef2c8ab8844caa56f9e5ab7429b9dd7b0eddca553ce5a21045afe2ca6",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "4691d4827e125a22b3bfa7f9d6aea2240d442f957ea2c8a66b73252abb51a57d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_bare_pose",
+          "role": "model",
+          "label": "Сайвэ · мужчина · Клипы без обуви",
+          "path": "Greaves01/v01/room/saive_m/bare_motion.glb",
+          "bytes": 14749624,
+          "sha256": "69caf9c2ce3d74a1a4a46aefc80a9c07696ff586ff1fff6c4ca0bb666fe20708",
+          "model": {
+            "triangles": 50454,
+            "vertices": 49920,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "4691d4827e125a22b3bfa7f9d6aea2240d442f957ea2c8a66b73252abb51a57d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "5b8541e16a4d615578119506e875c25ce454bdfd22aa8cce91ca56bcbfe44395"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "a019092099d5a8db3fa2ba060aa98e86e2d1c61cc1d362ed2f72a49f35037b1d"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "a24e122c0082b8157a735b310ea7c4f652ae1a8ae63765bc639375480c07fc14"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "fd5a8c5827f97187ca4dcd70530a08239437204954d464d85c745c7ba189c9aa"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "e7f50a7a68e0097656e0b23f3222fd767e0ca0ea652690fd8738094dd79aeec7"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "bdaf1b26c8f5b4b5968b199091b69aa9d0d585fdc76e0bb2c891e13a6acbe91b"
+              }
+            }
+          }
+        },
+        {
+          "slot": "saive_m_boot_pose",
+          "role": "model",
+          "label": "Сайвэ · мужчина · Клипы в обуви",
+          "path": "Greaves01/v01/room/saive_m/boot_motion.glb",
+          "bytes": 14749624,
+          "sha256": "29e302c646c895af8e73daddfdeb48a174411fdef8b26733426571354ee690d6",
+          "model": {
+            "triangles": 50454,
+            "vertices": 49920,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "4691d4827e125a22b3bfa7f9d6aea2240d442f957ea2c8a66b73252abb51a57d",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "5b8541e16a4d615578119506e875c25ce454bdfd22aa8cce91ca56bcbfe44395"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "191f7e4cc01cda00c0da45cdfb3b0f9996082fadfb893b00d7afcc18625f5c64"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "c2ee22f47cba2c2721813757c39ee1685c472068154add5843f7c06e20ca473e"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "fd5a8c5827f97187ca4dcd70530a08239437204954d464d85c745c7ba189c9aa"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "e7f50a7a68e0097656e0b23f3222fd767e0ca0ea652690fd8738094dd79aeec7"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "bdaf1b26c8f5b4b5968b199091b69aa9d0d585fdc76e0bb2c891e13a6acbe91b"
+              }
+            }
+          }
+        },
+        {
+          "slot": "saive_m_boot_glb",
+          "role": "model",
+          "label": "Подробно · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/steel.glb",
+          "bytes": 3471340,
+          "sha256": "85d6a4c14a088a78aa767fb9404f3b441f6de81afb847849cb3f0b0a59c96119",
+          "model": {
+            "triangles": 11088,
+            "vertices": 9011,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_boot_lod",
+          "role": "model",
+          "label": "В походе · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/steel_lod.glb",
+          "bytes": 1108656,
+          "sha256": "5c0d7ce1d4b27fb77b6ee54dc98bb4065a0f1feee324b66776ef6c5e6a2a243a",
+          "model": {
+            "triangles": 4224,
+            "vertices": 3982,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_boot_master",
+          "role": "master",
+          "label": "Мастер · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/edit.blend",
+          "bytes": 8291968,
+          "sha256": "b7d6617c7948f8fa25b49b29c84790585253f2ee8769c940780c50186fd25f4b"
+        },
+        {
+          "slot": "saive_m_boot_recipe",
+          "role": "source",
+          "label": "Выкройка · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/recipe.json",
+          "bytes": 316250,
+          "sha256": "84ae6e45892fe84656f67d1d0c907f96a527c17d273dbe8ab115263572bfed43"
+        },
+        {
+          "slot": "saive_m_boot_sculta",
+          "role": "source",
+          "label": "Sculta · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/raw.sculta",
+          "bytes": 97183,
+          "sha256": "6dd920cf555580a93d5dc65d8f078799b2ba729ff1b77541670b95c531664c11"
+        },
+        {
+          "slot": "saive_m_boot_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Сайвэ · мужчина · в сапогах",
+          "path": "Greaves01/v01/room/saive_m/boot/raw_lod.sculta",
+          "bytes": 39563,
+          "sha256": "afe581eb27458e29a2ee8d58036607d7346914d7b0f78ad3607ab80eb4bae911"
+        },
+        {
+          "slot": "saive_m_bare_glb",
+          "role": "model",
+          "label": "Подробно · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/steel.glb",
+          "bytes": 3406524,
+          "sha256": "eaaa19f6e0efa9b3cc3288608ada6e2dadbd9aa0cfb9eaad69090ba8625e1dc4",
+          "model": {
+            "triangles": 11148,
+            "vertices": 9215,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_bare_lod",
+          "role": "model",
+          "label": "В походе · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/steel_lod.glb",
+          "bytes": 1101444,
+          "sha256": "acf1e4b90074772a3c29557cc7f807b9c75c44bc40a538185c403589390613aa",
+          "model": {
+            "triangles": 4244,
+            "vertices": 3990,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_m_bare_master",
+          "role": "master",
+          "label": "Мастер · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/edit.blend",
+          "bytes": 8133430,
+          "sha256": "f5237dd8b5685b421a44fd8947bcd6ca26a18418878d4b5c74fa169e09585b08"
+        },
+        {
+          "slot": "saive_m_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/recipe.json",
+          "bytes": 316209,
+          "sha256": "30f3f1c467978e40ef4e831de71378d86b2858ac8f6b221574c086ee58df7b1a"
+        },
+        {
+          "slot": "saive_m_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/raw.sculta",
+          "bytes": 97842,
+          "sha256": "19cd2e48bac2979aca9846e43e0fd8e6ca80d9217e11a20087b8567ef513a0ce"
+        },
+        {
+          "slot": "saive_m_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Сайвэ · мужчина · босиком",
+          "path": "Greaves01/v01/room/saive_m/bare/raw_lod.sculta",
+          "bytes": 39774,
+          "sha256": "8d3b366447d2f3c6897994d932b59e9f7b2403e2ebc05db95fc8f0c85fccfded"
+        },
+        {
+          "slot": "saive_m_pair",
+          "role": "image",
+          "label": "На ногах · Сайвэ · мужчина",
+          "path": "Greaves01/v01/frames/4_0_Watch_0_100101.png",
+          "bytes": 219475,
+          "sha256": "f144942c67a0c4bccade1a4753c65664bf0ec649adff69e2acfe6512475c6e62"
+        },
+        {
+          "slot": "saive_f_shoes",
+          "role": "model",
+          "label": "Сайвэ · женщина · Сапоги для проверки",
+          "path": "Greaves01/v01/room/saive_f/boots.glb",
+          "bytes": 511192,
+          "sha256": "e8aff945f8038cd6f853c427b64041cf0e6c857f27d971b63892091cf3599700",
+          "model": {
+            "triangles": 11612,
+            "vertices": 5856,
+            "meshes": 1,
+            "images": 0,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "7a361d21a4f1fca69a99fb326279cd7238c4a8ea17bb4ab27c1ee77503062876",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_bare_pose",
+          "role": "model",
+          "label": "Сайвэ · женщина · Клипы без обуви",
+          "path": "Greaves01/v01/room/saive_f/bare_motion.glb",
+          "bytes": 13047392,
+          "sha256": "37327b65c77d9ada8c81ed66c023c3e0f47740a4fc65b50c2a4537d682da53a4",
+          "model": {
+            "triangles": 52112,
+            "vertices": 44541,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "7a361d21a4f1fca69a99fb326279cd7238c4a8ea17bb4ab27c1ee77503062876",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "3d2639ec4f0f069f3c2407d51bc0648cc5d6b1d6e6ff44eeff670ac4bbb0aef6"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "14ba47b711be235bdbd3171d7ba393585ad8127d854853411123385e1b23cadb"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "69ebbb496c002a25dc8ecf45df0fe34bc79e4be98cd8d551dce1658395a2f732"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "6288f4a607cb7729e323809e4679ced3ac9a4e84534e2c4dc15265a79d8b0bb0"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "efdc93f9313997bd26290ade561ebe542fab9c8d81ef548e36980f30e281cf22"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "14df730b0d24eea2a1c29c5f1c580eaa5aedaa4ff2dda9e40508e3bbd1e9be41"
+              }
+            }
+          }
+        },
+        {
+          "slot": "saive_f_boot_pose",
+          "role": "model",
+          "label": "Сайвэ · женщина · Клипы в обуви",
+          "path": "Greaves01/v01/room/saive_f/boot_motion.glb",
+          "bytes": 13047392,
+          "sha256": "8f325a1db0ae06643d6844eb17f9d0b91418b44f2a5d56647d9fc2ed2c68321e",
+          "model": {
+            "triangles": 52112,
+            "vertices": 44541,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 61,
+                "unique": true,
+                "layout": "06de78af9d537b3fefa8b8904ff21e6ef2f145ab40fdc332e74207a919c8f1c2",
+                "bind": "7a361d21a4f1fca69a99fb326279cd7238c4a8ea17bb4ab27c1ee77503062876",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Bend": {
+                "seconds": 2.0,
+                "tracks": 183,
+                "keys": 22143,
+                "digest": "3d2639ec4f0f069f3c2407d51bc0648cc5d6b1d6e6ff44eeff670ac4bbb0aef6"
+              },
+              "Block": {
+                "seconds": 1.2,
+                "tracks": 183,
+                "keys": 13359,
+                "digest": "dfff40777e1a47162e48a4c846d8592a77500264fa694b1180b2ba27a69720b1"
+              },
+              "Climb": {
+                "seconds": 0.633333,
+                "tracks": 183,
+                "keys": 7137,
+                "digest": "edf7e756db968d78321f7e7857ec11c33781ed272776432a44c01d32704ccc77"
+              },
+              "Turn": {
+                "seconds": 2.4,
+                "tracks": 183,
+                "keys": 26535,
+                "digest": "6288f4a607cb7729e323809e4679ced3ac9a4e84534e2c4dc15265a79d8b0bb0"
+              },
+              "Walk": {
+                "seconds": 1.366667,
+                "tracks": 183,
+                "keys": 15189,
+                "digest": "efdc93f9313997bd26290ade561ebe542fab9c8d81ef548e36980f30e281cf22"
+              },
+              "Watch": {
+                "seconds": 2.666667,
+                "tracks": 183,
+                "keys": 29463,
+                "digest": "14df730b0d24eea2a1c29c5f1c580eaa5aedaa4ff2dda9e40508e3bbd1e9be41"
+              }
+            }
+          }
+        },
+        {
+          "slot": "saive_f_boot_glb",
+          "role": "model",
+          "label": "Подробно · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/steel.glb",
+          "bytes": 3482716,
+          "sha256": "28115539eea18207a6adc67dabae705964914de11449cf9b676a6f90b7c3b458",
+          "model": {
+            "triangles": 11168,
+            "vertices": 9071,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_boot_lod",
+          "role": "model",
+          "label": "В походе · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/steel_lod.glb",
+          "bytes": 1123556,
+          "sha256": "3e40793c201498ebf04f857e9930050956c00871a5c8310a7949fe18099a9701",
+          "model": {
+            "triangles": 4244,
+            "vertices": 4058,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_boot_master",
+          "role": "master",
+          "label": "Мастер · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/edit.blend",
+          "bytes": 8338354,
+          "sha256": "1a22f777dc7decf29e9df60e157b7973b1fd7148c0fd4067c38106cb517f8ea4"
+        },
+        {
+          "slot": "saive_f_boot_recipe",
+          "role": "source",
+          "label": "Выкройка · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/recipe.json",
+          "bytes": 316227,
+          "sha256": "0eff01a86424a0eafff5864c5d37c0aafb23b05769962966a700cb695228b93e"
+        },
+        {
+          "slot": "saive_f_boot_sculta",
+          "role": "source",
+          "label": "Sculta · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/raw.sculta",
+          "bytes": 97954,
+          "sha256": "1d5dd5efe624e62957a3a6b54794904eb82e217981c8c7bfd70b84db153db7f4"
+        },
+        {
+          "slot": "saive_f_boot_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Сайвэ · женщина · в сапогах",
+          "path": "Greaves01/v01/room/saive_f/boot/raw_lod.sculta",
+          "bytes": 39730,
+          "sha256": "5cd30dd4a21b9194768a251aafaef6b581fee3a27f01ecf950626379182aa1b8"
+        },
+        {
+          "slot": "saive_f_bare_glb",
+          "role": "model",
+          "label": "Подробно · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/steel.glb",
+          "bytes": 3444376,
+          "sha256": "fd730e25a40927698fca7c40b546bca5fff53e4dcb982fb3fa6eb4db55fe70d6",
+          "model": {
+            "triangles": 11188,
+            "vertices": 9175,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_bare_lod",
+          "role": "model",
+          "label": "В походе · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/steel_lod.glb",
+          "bytes": 1086436,
+          "sha256": "454fe69410fc3e41739f7b707d7e0f660fa05ae27266cb17f709e69206f6619e",
+          "model": {
+            "triangles": 4264,
+            "vertices": 4046,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "saive_f_bare_master",
+          "role": "master",
+          "label": "Мастер · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/edit.blend",
+          "bytes": 8183073,
+          "sha256": "2d449c6c1d76b597b8fb19d901f471954de7aed9a324f7ab09d840820150e1fa"
+        },
+        {
+          "slot": "saive_f_bare_recipe",
+          "role": "source",
+          "label": "Выкройка · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/recipe.json",
+          "bytes": 316216,
+          "sha256": "8721652f4c56298095e6f2f6a48a417a7aaf3cd0f0a2cadf9784c63c9044193d"
+        },
+        {
+          "slot": "saive_f_bare_sculta",
+          "role": "source",
+          "label": "Sculta · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/raw.sculta",
+          "bytes": 98034,
+          "sha256": "89896929965d1fb4ad52376ee84176eccdc92e306b9a7ccdf61bcb31989760e4"
+        },
+        {
+          "slot": "saive_f_bare_sculta_lod",
+          "role": "source",
+          "label": "Sculta в походе · Сайвэ · женщина · босиком",
+          "path": "Greaves01/v01/room/saive_f/bare/raw_lod.sculta",
+          "bytes": 39947,
+          "sha256": "891571fc880b1359b8ff59eace0eeb40933f635d70e311cfbc0588c649d8c8fb"
+        },
+        {
+          "slot": "saive_f_pair",
+          "role": "image",
+          "label": "На ногах · Сайвэ · женщина",
+          "path": "Greaves01/v01/frames/5_0_Watch_0_100101.png",
+          "bytes": 190677,
+          "sha256": "06bcebbcb7661587fcd89df73643bbae286da280dcc04cfc7caacff0f904e4d0"
+        },
+        {
+          "slot": "rear",
+          "role": "reference",
+          "label": "Два ремня",
+          "path": "Greaves01/v01/frames/0_8_Watch_0_100101.png",
+          "bytes": 189944,
+          "sha256": "b3f152616d675abe91b1d069f0a6850cce4e8c498738d55bfa462d04ce761333"
+        },
+        {
+          "slot": "side",
+          "role": "reference",
+          "label": "Прямое ребро",
+          "path": "Greaves01/v01/frames/0_9_Watch_0_100101.png",
+          "bytes": 134253,
+          "sha256": "5605a1588d3a3ad9dc4f606be739df19852cb5c92895f256b77ff879e1e732ce"
+        },
+        {
+          "slot": "front",
+          "role": "reference",
+          "label": "Сталь и сукно",
+          "path": "Greaves01/v01/frames/0_7_Watch_0_100101.png",
+          "bytes": 171359,
+          "sha256": "94cfcc6284e12c88f9306becc16ba9d77174922573dd7118f2fea6995e1b44d9"
+        }
+      ],
+      "fingerprint": "449d051d054f81934fb2b3589b18c2bc72fc2d653cba9a714b0775c3b2603600"
+    }
+  ]
+}

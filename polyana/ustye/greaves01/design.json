@@ -1,0 +1,14 @@
+{
+  "id":"EQ14",
+  "revision":"watch01",
+  "name":"Поножи дозорного",
+  "unit":"mm",
+  "side":"X lateral, Y posterior, Z ankle to knee",
+  "form":{"front":"straight","max_lean_deg":5,"full_arc":20,"fade_arc":65,"tolerance_mm":0.3},
+  "armour":{"front":[0.207,0.914],"side":[0.148,0.773],"arc":81,"top_roll":31,"rib":14.4,
+            "shell":4.1,"padding":3.4,"edge":5.2,"straps":[0.284,0.566],"strap_width":19,
+            "ease":4.8,"strap_ease":1.55,"mesh_allowance":1.15},
+  "boot":{"id":"E19","model":"Gear26 motion study","shaft":0.46,"fold":27,"sole":15,"ease":5.6},
+  "source":"Gear26 and Klein direct.greave",
+  "material":["Steel","Edge","Iron","Bronze","Cloth","Hide","Wrap","Thread"]
+}

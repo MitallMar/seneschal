@@ -1,0 +1,25 @@
+{
+  "schema": "rig01.motion/1",
+  "unit": "degrees",
+  "human_trial": {
+    "knee": [-3,142],
+    "outward": [-30,30],
+    "pitch_load": [-39,50],
+    "pitch_free": [-32,52],
+    "roll": [-18,27],
+    "shoulder_elevation": [0,175],
+    "elbow": [-3,150],
+    "forearm": [-80,88],
+    "wrist_flexion": [-70,76],
+    "wrist_deviation": [-20,35]
+  },
+  "EQ14":{"knee":[-3,134],"pitch_load":[-37,48],"pitch_free":[-31,49]},
+  "E19":{"outward":[-22,22],"pitch_load":[-31,35],"pitch_free":[-27,30],"roll":[-13,21]},
+  "rigid_boot_hypothesis":{"outward":[-15,15],"pitch_load":[-22,30],"pitch_free":[-18,33],"roll":[-10,15]},
+  "contacts": {
+    "Block":{".R":[0,72],".L":[0,72]},
+    "Climb":{".R":[15,29],".L":[35,38]},
+    "Walk":{".R":[0,82],".L":[0,82]}
+  },
+  "limits_note":"Study presets, not measured anatomical maxima. Arm axes are screening only. Foot lock references the source trajectory. EQ14 contacts constrain individual poses further."
+}
