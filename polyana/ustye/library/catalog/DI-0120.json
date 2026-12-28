@@ -1,0 +1,102 @@
+{
+  "id": "DI-0120",
+  "title": "Тёсаный камень · 24 блока",
+  "kind": "land",
+  "family": "Немая застава",
+  "aliases": [
+    "Outpost01-Quarry"
+  ],
+  "tags": [
+    "Устье",
+    "архитектура",
+    "камень",
+    "кладка",
+    "стена",
+    "Sculta",
+    "блоки"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Sculta 0.5.1, Rootcause WASM, Blender 5.2.1, Godot 4.8, карты Poly Haven",
+      "note": "Одна локальная сетка на заготовку, начало координат в центре. Продольная ось X. Шаг 46, 69, 92 и 115 см с учётом шва 12 мм. Четыре стороны у каждой заготовки. Папка Kit/Browser для Asset Browser. Повороты в Kit/Quarry.html. Арочные и радиальные камни изготовлены отдельно.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "24 блока на витрине",
+          "path": "Outpost01/Kit/Blocks.glb",
+          "bytes": 6103816,
+          "sha256": "cad967787ee09e5db864cbfa0d87d9e18a9ca9d1e066db1681b4deea07e5c2d6",
+          "model": {
+            "triangles": 15286,
+            "vertices": 9794,
+            "meshes": 24,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Виды из Cycles",
+          "path": "Outpost01/Kit/Index.png",
+          "bytes": 2349217,
+          "sha256": "cad1ac3ba9a5da84cb7b27faf161211a1754ce56776b1969d69f75a5767189cb"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Библиотека коллекций Blender",
+          "path": "Outpost01/Kit/Browser/Quarry.blend",
+          "bytes": 6925725,
+          "sha256": "ee91ba2ba6013b0c2415e91ba1c7e1cf8391f5231ce2ecc224848eaf68bf9752"
+        },
+        {
+          "slot": "raw",
+          "role": "source",
+          "label": "Заготовки до износа",
+          "path": "Outpost01/Kit/Rack.sculta",
+          "bytes": 85496,
+          "sha256": "072e99c99ca6310e60789862d71eff7e0e6a54c0e5a702f035e112b7acd18267"
+        },
+        {
+          "slot": "shapes",
+          "role": "anchors",
+          "label": "Локальные размеры и отпечатки граней",
+          "path": "Outpost01/Kit/Blocks.json",
+          "bytes": 8826,
+          "sha256": "eaed3c23aab5826c848b5384e2c92041ed73259efeac00e52139d4be84225952"
+        },
+        {
+          "slot": "placement",
+          "role": "anchors",
+          "label": "Повороты и посадка блоков в руинах",
+          "path": "Outpost01/Kit/Placement.json",
+          "bytes": 874856,
+          "sha256": "322310aa83d8c6fb57112e4b5a11009bbd364974d0386218ea3fbe37d15dc276"
+        },
+        {
+          "slot": "detail",
+          "role": "image",
+          "label": "Кладка и повреждения вблизи",
+          "path": "Outpost01/Views/Flank.png",
+          "bytes": 3450162,
+          "sha256": "0126f68779eebcda2d39bd8d91a39f29baa99950c7aa0d78aa5bb67f51017901"
+        }
+      ],
+      "fingerprint": "20e44940a128e7879bdfe718b27e57ec236c3e3a9dc7f08797d9d47cae93d1ed"
+    }
+  ]
+}

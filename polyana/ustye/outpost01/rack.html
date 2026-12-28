@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Камни заставы · Устье XV</title>
+<style>
+*{box-sizing:border-box}html{background:#12171b;color:#efe9dd;font:15px system-ui}body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+header,footer{padding:14px clamp(12px,3vw,30px)}header{display:flex;align-items:center;justify-content:space-between;gap:8px}main{position:relative;background:radial-gradient(ellipse at 50% 49%,#51575b,#2e363b 43%,#1d262b 78%,#171e23);overflow:hidden}
+b,small{color:#d8b381;letter-spacing:1.75px;font-size:11px;text-transform:uppercase}h1{font:normal clamp(19px,4vw,27px) Georgia;margin:3px 0}
+canvas{display:block;width:100%;height:100%;touch-action:none}nav,.bar{display:flex;gap:6px;max-width:760px;margin:auto}nav{margin:8px auto}button,select{min-width:0;flex:1;min-height:44px;background:#232e33;border:1px solid #425158;color:inherit;border-radius:9px;font:inherit;cursor:pointer;padding:0 10px;touch-action:manipulation}
+button:hover{border-color:#bca483}button.active{background:#dcbb89;color:#181d21;border-color:#dcbb89;font-weight:600}select{width:100%;font-weight:600}#kit{max-width:205px;width:40%;flex:0 1 43%}#msg,#desc,#note{position:absolute;pointer-events:none;left:16px;right:16px}#msg{text-align:center;bottom:44%;font-size:14px}
+#desc{top:12px}#desc strong{font:26px Georgia;margin-right:8px}
+#note{bottom:12px;font-size:13px;color:#ddd9cc;line-height:1.4;text-shadow:0 1px 3px #000}
+#spins button{padding:0 4px}#variants{overflow-x:auto;scrollbar-width:thin;padding-bottom:5px}
+#variants button{flex:none;padding:0 11px}#spins[hidden],#swap[hidden]{display:none}
+footer{padding-top:2px;padding-bottom:7px}.mute{color:#c4c6c4}#reset{flex:0 1 47px;font-size:21px}
+@media (max-width:420px){html{font-size:14px}button{padding:0 7px}}
+@media(min-aspect-ratio:1.35) and (max-height:580px){body{grid-template-columns:minmax(0,1fr) 298px;grid-template-rows:auto 1fr}main{grid-column:1;grid-row:1/3}header,footer{grid-column:2;padding:8px}footer{align-self:center;overflow:auto;max-height:100%}html{font-size:13px}h1{font-size:17px}small{font-size:10px}button{padding:0 4px}#note{font-size:11px}}
+</style></head>
+<body><header><div><small>Устье · XV</small><h1>Камни заставы</h1></div><select id="kit" aria-label="Камень"></select></header>
+<main><canvas></canvas><div id="msg">Откройте скачанный файл в браузере с WebGL 2</div>
+<div id="desc"><strong>Q14</strong><small></small></div><div id="note">Загрузка мастерской…</div></main>
+<footer><nav id="modes"><button class="active">Камень</button><button>4 грани</button><button>Стена</button><button id="reset" title="Исходный вид">⟲</button></nav>
+<nav id="spins"><button class="active">I</button><button>II</button><button>III</button><button>IV</button><button title="Повернуть">↻ 90°</button></nav>
+<nav id="swap" hidden><button>Все одинаково</button><button>Повернуть</button><button class="active">Смешать</button></nav>
+<nav id="variants"></nav></footer>
+<script>window.pack=PACK</script><script>BUNDLE</script><!--LICENSES--></body></html>

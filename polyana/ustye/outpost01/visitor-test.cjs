@@ -1,0 +1,42 @@
+const {chromium}=require('playwright-core')
+const [root,work]=process.argv.slice(2)
+;(async()=>{
+let browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await browser.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true,offline:true})
+const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
+p.on('console',m=>{if(['warning','error'].includes(m.type()))console.log(m.text().slice(0,200))})
+p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push('network')})
+await p.goto('file:///'+root+'/XV.html')
+const snap=n=>p.screenshot({path:work+'/qa/Visitor'+n+'.png'})
+await p.waitForFunction(()=>document.querySelector('#photo').naturalWidth>0)
+await snap('A')
+for(let i=0;i<21;i++){
+ await p.tap('#forward')
+ await p.locator('#photo').evaluate(e=>e.decode())
+}
+await p.tap('nav button:nth-child(2)')
+await p.waitForFunction(()=>document.querySelector('#msg').hidden,null,{timeout:26000})
+await snap('B')
+await p.setViewportSize({width:852,height:393})
+await p.tap('#home');await snap('C')
+await p.tap('#go')
+await p.waitForFunction(()=>+document.querySelector('#track').value>5)
+await p.tap('#go')
+await snap('D')
+for(const id of ['below','wall','keep','guard','gate']){
+ await p.selectOption('#places',id)
+ await p.locator('#track').evaluate(t=>{t.value=1000;t.dispatchEvent(new Event('input'))})
+ await snap(id)
+}
+await p.tap('#home')
+await p.tap('nav button:nth-child(3)')
+const frame=p.frameLocator('iframe')
+await frame.locator('#spins button:last-child').tap()
+await snap('E')
+await p.tap('nav button:first-child')
+await snap('F')
+if(errors.length)throw Error(errors.join(','))
+console.log('VISITOR_OK 21 views, 5 routes, 24-block iframe')
+}finally{await browser.close()}
+})()

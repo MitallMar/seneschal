@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11181c"><title>Немая застава · XV</title>
+<style>
+*{box-sizing:border-box}html{background:#0b1115;color:#f6eedc;font:15px system-ui;--sand:#e3bb82;--line:#364047}
+body{margin:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+header,footer{background:#121b20;padding:12px clamp(14px,3vw,42px);position:relative;z-index:3}
+header,nav,.row,#bottom{display:flex;align-items:center;gap:7px}header{justify-content:space-between;border-bottom:1px solid var(--line)}
+#brand{display:flex;gap:14px;align-items:center}#brand svg{width:37px;color:var(--sand)}h1,h2{font:normal 26px Georgia;margin:0}h2{font-size:23px}
+small,.counter{letter-spacing:2px;color:var(--sand);font-weight:550;font-size:11px;text-transform:uppercase}main{overflow:hidden;position:relative;background:radial-gradient(ellipse,#27343c,#0c1318 74%)}
+button,select{cursor:pointer;min-height:43px;min-width:0;background:#202d34;color:inherit;font:inherit;border:1px solid #3b4a51;border-radius:9px;padding:0 15px;touch-action:manipulation;white-space:nowrap}button:hover{border-color:var(--sand)}button.on{color:#12191d;border-color:#e7c499;background:#e4bb83;font-weight:600}
+canvas,#photo,#album,#three,iframe{display:block;width:100%;height:100%;border:0;touch-action:none}#photo{object-fit:contain;user-select:none;cursor:grab}#photo:active{cursor:grabbing}#album{position:relative;overflow:hidden}#three{position:relative}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse,#0000 48%,#01040588);pointer-events:none}
+#back,#forward,#fit{position:absolute;z-index:2;min-width:43px;font-size:26px;padding:0 9px;background:#10181eb3;border-color:#d1dce142}
+#back,#forward{top:calc(50% - 23px)}#back{left:10px}#forward{right:10px}#fit{bottom:10px;right:10px;font-size:21px}
+#caption{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline}p{color:#c3ced1;line-height:1.45;margin:4px 0 9px}
+#strip,#cameras{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+#strip button{padding:0;width:78px;height:53px;overflow:hidden;flex:none;opacity:.65}
+#strip img{width:100%;height:100%;object-fit:cover}#strip button.on{border:2px solid var(--sand);opacity:1}
+#bottom{justify-content:space-between;gap:22px;max-width:1390px;margin:auto}#bottom>div{flex:1;min-width:0}#bottom>#strip{flex:1.24}
+#walk{max-width:1120px;margin:auto}#walk .row{margin-top:5px}
+#walk #places{width:190px}#cameras button{flex:1 0 auto}#track{accent-color:var(--sand);width:100%;min-width:0}
+#walk output{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;color:#e4c59b}
+#msg{position:absolute;top:44%;left:10%;right:10%;text-align:center;pointer-events:none;background:#0d141ae6;border-radius:12px;padding:12px}
+#cut{position:absolute;left:15px;bottom:15px;font-size:14px;color:#eff4ef;pointer-events:none;text-shadow:0 2px 6px #000}#mode{position:absolute;bottom:12px;right:14px;background:#0d161cbb;color:#f6eedc}#mode.on{background:#e4bb83;color:#141818}
+[hidden]{display:none!important}.solo header,.solo footer{display:none}.solo main{grid-row:1/4}.kit footer{display:none}.kit main{grid-row:2/4}
+@media(max-width:750px){header{display:block}nav{margin-top:10px}nav button{flex:1;padding:0 7px}h1{font-size:22px}#brand svg{width:30px}#brand{gap:10px}#bottom{display:block}p{font-size:13px;min-height:38px}#strip button{width:66px;height:46px}button{padding:0 10px}#walk .row{display:grid;grid-template-columns:minmax(110px,1fr) auto auto}#walk #places{width:100%}#track{grid-row:2;grid-column:1/3;height:30px}#walk output{grid-row:2;grid-column:3}#cut{font-size:12px;max-width:60%}#back,#forward{top:auto;bottom:10px}#forward{right:auto;left:62px}#caption h2{font-size:20px}}
+@media(orientation:landscape) and (max-height:600px){header{display:flex;padding:5px 12px}nav{margin:0}nav button{padding:0 10px;min-height:38px}h1{font-size:17px}small{font-size:9px}#brand svg{width:22px}footer{padding:4px 10px}#bottom{display:flex;gap:12px}#bottom p{display:none}#caption h2{font-size:15px}#strip button{width:58px;height:42px}#walk .row{display:flex;flex-flow:row nowrap;margin:0}#walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px}#walk button,#walk select{font-size:13px;min-height:38px;padding:0 6px}#walk #places{width:120px}#track{width:70px}#walk .row{gap:4px}#back,#forward{top:calc(50% - 22px);bottom:auto}#forward{right:10px;left:auto}}
+</style></head>
+<body><header><div id="brand"><svg viewBox="0 0 46 50" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 23A19 19 0 0 1 42 23 M12 24v15 M23 24v21 M34 24v15"/><circle cx="23" cy="15" r="4"/></svg><div><small>Устье · XV ярус</small><h1>Немая застава</h1></div></div><nav><button class="on">Альбом</button><button>Осмотр 3D</button><button>Кладка</button></nav></header>
+<main><div id="album"><img id="photo" draggable="false" alt="Вид на заставу"><button id="back" title="Назад">‹</button><button id="forward" title="Далее">›</button><button id="fit" title="Скрыть панели">⛶</button></div>
+<div id="three" hidden><canvas></canvas><div id="vignette"></div><div id="cut">Один палец — вращение, два — масштаб и сдвиг</div><button id="mode">Отряд</button></div>
+<iframe hidden title="Мастерская кладки"></iframe><div id="msg">Для просмотра откройте скачанный HTML в браузере с JavaScript.</div>
+</main>
+<footer><div id="bottom"><div><div id="caption"><div class="counter"></div><h2></h2></div><p></p></div><div id="strip"></div></div>
+<div id="walk" hidden><div id="cameras"></div><div class="row"><select id="places" aria-label="Маршрут"></select><button id="go">▶ Пройти</button><input id="track" type="range" min="0" max="1000" value="0" aria-label="Путь"><output>0 м</output><button id="home">Обзор</button></div></div></footer>
+<script>window.slides=GALLERY;window.doc=ROUTES;window.kitData=QUARRY;window.stash=MESHES</script><script>BUNDLE</script><!--LICENSES--></body></html>

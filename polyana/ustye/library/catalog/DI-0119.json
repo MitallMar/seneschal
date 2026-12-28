@@ -1,0 +1,146 @@
+{
+  "id": "DI-0119",
+  "title": "Немая застава · XV ярус",
+  "kind": "land",
+  "family": "Немая застава",
+  "aliases": [
+    "Outpost01"
+  ],
+  "tags": [
+    "Устье",
+    "аванпост",
+    "руины",
+    "башня",
+    "подземелье",
+    "застава",
+    "Sculta",
+    "Rootcause"
+  ],
+  "links": [],
+  "schema": 1,
+  "current": "v01",
+  "versions": [
+    {
+      "rev": "v01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Sculta 0.5.1, Rootcause WASM, Blender 5.2.1, Godot 4.8, карты Poly Haven",
+      "note": "Художественная проба для XV яруса. Игровая зона около 30 × 40 м, скальные кулисы выходят за её границы. Полная сетка для осмотра. Две поверхности и верхняя лестница в отдельном стенде. Путям игры и канону статус не присваивался. Рядом с Outpost.exe хранить Models. Автономный просмотр XV.html.",
+      "primary": "glb",
+      "poster": "view",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Руины и каверна без отряда",
+          "path": "Outpost01/Models/Redoubt.glb",
+          "bytes": 120172404,
+          "sha256": "80979baa692794170bcf2a1c0b04e771ca2be752030185e07e3a39f19e612a16",
+          "model": {
+            "triangles": 3682660,
+            "vertices": 2973134,
+            "meshes": 2711,
+            "images": 20,
+            "materials": 20,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "view",
+          "role": "image",
+          "label": "Панорама с искателями",
+          "path": "Outpost01/Views/Vista.png",
+          "bytes": 9368287,
+          "sha256": "9654c8c9ef288a9d0808303cdb74aa76b908ffc7d3dd574751bf62a31eea991e"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Полная сцена, камеры и свет",
+          "path": "Outpost01/Models/Redoubt.blend",
+          "bytes": 116786875,
+          "sha256": "8fb3cd2f734578c3e72796ad56ef883465d646e11ca2d0e0fe7bbcf246223bf0"
+        },
+        {
+          "slot": "party",
+          "role": "model",
+          "label": "Группа с факелами на основе DI-0052@E37_model01/equipped_lod",
+          "path": "Outpost01/Models/Expedition.glb",
+          "bytes": 27966456,
+          "sha256": "8c1c4ce92001c3e6ab58ac1c8a56873ee71102e8d0a177a86acfadf4d610d8fd",
+          "model": {
+            "triangles": 45225,
+            "vertices": 55811,
+            "meshes": 26,
+            "images": 25,
+            "materials": 16,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [],
+            "clips": {}
+          }
+        },
+        {
+          "slot": "paths",
+          "role": "anchors",
+          "label": "Камеры и пять маршрутов",
+          "path": "Outpost01/Models/site.json",
+          "bytes": 60539,
+          "sha256": "4e1aab955c64de1b7be525fad0dd99e60dced5e4c81bd4a633ddc5a8fbdab8e7"
+        },
+        {
+          "slot": "concept",
+          "role": "reference",
+          "label": "Расположение башен и провала",
+          "path": "Outpost01/Source/Concept.png",
+          "bytes": 3112946,
+          "sha256": "f2ce3ffd29999e4efee12105895a040777bc06fd80aa32df9024c73752b506b6"
+        },
+        {
+          "slot": "film",
+          "role": "movie",
+          "label": "Пролёт из Godot · 24 с · Full HD 60",
+          "path": "Outpost01/Outpost.mp4",
+          "bytes": 33775951,
+          "sha256": "d12b2205805b1207ac91005967dda8cef8600c2b0b85507005374bf46e97c587"
+        },
+        {
+          "slot": "gate",
+          "role": "image",
+          "label": "Внутренние врата",
+          "path": "Outpost01/Views/Gate.png",
+          "bytes": 4391725,
+          "sha256": "9332f360e928a684dd071a779fbe898d6e394a2d5077f84e683af62da03672b1"
+        },
+        {
+          "slot": "socket",
+          "role": "image",
+          "label": "Износ у гнезда ворот",
+          "path": "Outpost01/Views/LeftSocket.png",
+          "bytes": 4445844,
+          "sha256": "da5f042034ea6087f895eeaae0d2c97cddc1fdba0cae5a4b66e1ecdab0fea77b"
+        },
+        {
+          "slot": "vault",
+          "role": "image",
+          "label": "Нижняя галерея",
+          "path": "Outpost01/Views/Vault.png",
+          "bytes": 3446888,
+          "sha256": "43330fa9c67b2112debd15718bc09e37f9ee797f94c28545c30f2d26f77951af"
+        },
+        {
+          "slot": "plan",
+          "role": "image",
+          "label": "Срез без потолка",
+          "path": "Outpost01/Views/Plan.png",
+          "bytes": 5097014,
+          "sha256": "ef3f0fd971a9e5275cbd15d5dc8c459f3e6dfa74b4e25489a9665cf4e530ea3b"
+        }
+      ],
+      "fingerprint": "9599438e450a5441c14f87c2607a1f61ed2a3ca3dec23103ec624519ae9d41bb"
+    }
+  ]
+}
