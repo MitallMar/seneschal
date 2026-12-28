@@ -1,0 +1,74 @@
+{
+  "id": "DI-0006",
+  "version": {
+    "rev": "stride01",
+    "state": "tested",
+    "rights": "review",
+    "primary": "glb",
+    "poster": "poster",
+    "files": [
+      {
+        "slot": "glb",
+        "role": "model",
+        "label": "Боковой ход · Колун",
+        "path": "Stride01/K03/K03.glb"
+      },
+      {
+        "slot": "master",
+        "role": "master",
+        "label": "Игровая модель с действиями Blender",
+        "path": "Stride01/K03/K03.blend"
+      },
+      {
+        "slot": "motion",
+        "role": "motion",
+        "label": "Путь, контакты, события и стыки",
+        "path": "Stride01/K03/route.json"
+      },
+      {
+        "slot": "feet",
+        "role": "anchors",
+        "label": "Восемь опор",
+        "path": "Stride01/K03/feet.json"
+      },
+      {
+        "slot": "program",
+        "role": "source",
+        "label": "Связки и данные показа",
+        "path": "Stride01/K03/program.json"
+      },
+      {
+        "slot": "poster",
+        "role": "image",
+        "label": "Кадр из Godot",
+        "path": "Stride01/K03/poster.png"
+      },
+      {
+        "slot": "video",
+        "role": "movie",
+        "label": "Показ в движении",
+        "path": "Stride01/K03/K03.mp4"
+      },
+      {
+        "slot": "proof",
+        "role": "report",
+        "label": "Положение опор и стыки в Godot",
+        "path": "Stride01/K03/proof.json"
+      },
+      {
+        "slot": "gesture",
+        "role": "report",
+        "label": "Рабочие части клешней",
+        "path": "Stride01/K03/gesture.json"
+      },
+      {
+        "slot": "blender",
+        "role": "report",
+        "label": "Повторное открытие",
+        "path": "Stride01/K03/blender.json"
+      }
+    ],
+    "origin": "Stride01 · DI-0006@motion01 · фазы поворота DI-0007@motion01",
+    "note": "18 клипов. Старт в обе стороны, ход, торможение и разворот на 90°. Молот и подпорка. Масштаб родителя 1, путь отдельно, 30 Гц без оптимизатора. Для просмотра, без замены утверждённых версий."
+  }
+}

@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "digest": "5fc984a2abcc3fea4ac5627eee1a371e7ed72783e9065f8f15aad8a776f4394a",
+  "digest": "bf3b0c9b84c7bc0889485e3257029ff9a8df034ab4b0fd58fc766ec404cc836b",
   "stats": {
     "cards": 108,
-    "versions": 169,
+    "versions": 173,
     "primary_glb": 94,
     "animated": 21,
     "clips": 188,
-    "paths": 1245,
-    "unique_files": 1181,
-    "same_bytes": 47,
-    "glb_hashes": 369,
-    "unique_bytes": 7021990846
+    "paths": 1289,
+    "unique_files": 1217,
+    "same_bytes": 52,
+    "glb_hashes": 373,
+    "unique_bytes": 7229591977
   },
   "entries": {
     "DI-0001": {
@@ -44,28 +44,32 @@
       "current": "slate01",
       "revisions": {
         "v01": "1dd077343f05eb3edb59fd5c128b510410bd69f1a9d5e5873b9914b7ae286508",
-        "slate01": "c099df332d0c476574f4273b26a4e38af96be80ecdea4653c1da9223d6c2c2dd"
+        "slate01": "c099df332d0c476574f4273b26a4e38af96be80ecdea4653c1da9223d6c2c2dd",
+        "stride01": "38e2afdbf748c297884fa9d7423a07c95dfb8bf302a791d393eb6ac9423af089"
       }
     },
     "DI-0005": {
       "current": "ford01",
       "revisions": {
         "F03_v01_ink": "f2be9fa4d75ebab67329d79a433e9fc73d344bbd31da8a8e7ce3a0ef85db2c11",
-        "ford01": "cf2f95a64735379bfb1a511242c015eca6edb5ff475c305fbe636a256069cf19"
+        "ford01": "cf2f95a64735379bfb1a511242c015eca6edb5ff475c305fbe636a256069cf19",
+        "stride01": "f5700fce82469439a2f3cfcbc36a9452761b93aa82a291c9855f9a92b5d68307"
       }
     },
     "DI-0006": {
       "current": "motion01",
       "revisions": {
         "drawing01": "c4a0d6a38a24aa764da46a71df969cfeab61895c2f262cceafd84929c8cd47a3",
-        "motion01": "9d973ddcc47f97e95a94742e824d1ab6e86243f83478eda1c4c2b1ab012d1431"
+        "motion01": "9d973ddcc47f97e95a94742e824d1ab6e86243f83478eda1c4c2b1ab012d1431",
+        "stride01": "ba5044ed64407688cc3e7a605a10ee8771d9cd4668c540edf9c86721ee9b9d12"
       }
     },
     "DI-0007": {
       "current": "motion01",
       "revisions": {
         "drawing01": "29e40412c4bad0bf4378448e3d8fae577f66c4fe56a6ca9b8afbe49d44328745",
-        "motion01": "7035ac0d45b36d5284173c1d79a9ded39b2933d98a4ccf333e5af6d155043ba8"
+        "motion01": "7035ac0d45b36d5284173c1d79a9ded39b2933d98a4ccf333e5af6d155043ba8",
+        "stride01": "fa8562c6df60f5fc9f579c11c2ad9dced0cd40f3fd3eadd87a6783c0e4c507b5"
       }
     },
     "DI-0008": {

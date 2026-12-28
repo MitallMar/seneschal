@@ -1,0 +1,80 @@
+{
+  "id": "DI-0005",
+  "version": {
+    "rev": "stride01",
+    "state": "tested",
+    "rights": "review",
+    "primary": "glb",
+    "poster": "poster",
+    "files": [
+      {
+        "slot": "glb",
+        "role": "model",
+        "label": "Боковой ход · Перевозчик",
+        "path": "Stride01/K02/K02.glb"
+      },
+      {
+        "slot": "master",
+        "role": "master",
+        "label": "Игровая модель с действиями Blender",
+        "path": "Stride01/K02/K02.blend"
+      },
+      {
+        "slot": "motion",
+        "role": "motion",
+        "label": "Путь, контакты, события и стыки",
+        "path": "Stride01/K02/route.json"
+      },
+      {
+        "slot": "feet",
+        "role": "anchors",
+        "label": "Восемь опор",
+        "path": "Stride01/K02/feet.json"
+      },
+      {
+        "slot": "program",
+        "role": "source",
+        "label": "Связки и данные показа",
+        "path": "Stride01/K02/program.json"
+      },
+      {
+        "slot": "poster",
+        "role": "image",
+        "label": "Кадр из Godot",
+        "path": "Stride01/K02/poster.png"
+      },
+      {
+        "slot": "video",
+        "role": "movie",
+        "label": "Показ в движении",
+        "path": "Stride01/K02/K02.mp4"
+      },
+      {
+        "slot": "proof",
+        "role": "report",
+        "label": "Положение опор и стыки в Godot",
+        "path": "Stride01/K02/proof.json"
+      },
+      {
+        "slot": "gesture",
+        "role": "report",
+        "label": "Рабочие части клешней",
+        "path": "Stride01/K02/gesture.json"
+      },
+      {
+        "slot": "blender",
+        "role": "report",
+        "label": "Повторное открытие",
+        "path": "Stride01/K02/blender.json"
+      },
+      {
+        "slot": "grip",
+        "role": "anchors",
+        "label": "Положение ремня в исходном захвате",
+        "path": "Stride01/K02/grip.json"
+      }
+    ],
+    "origin": "Stride01 · DI-0005@ford01 · фазы поворота DI-0007@motion01",
+    "note": "19 клипов. Старт в обе стороны, ход, торможение и разворот на 90°. Крюк и подвижный палец. Масштаб родителя 1.38, путь отдельно, 30 Гц без оптимизатора. Для просмотра, без замены утверждённых версий."
+  }
+}

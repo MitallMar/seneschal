@@ -535,6 +535,264 @@
         }
       ],
       "fingerprint": "c099df332d0c476574f4273b26a4e38af96be80ecdea4653c1da9223d6c2c2dd"
+    },
+    {
+      "rev": "stride01",
+      "state": "tested",
+      "rights": "review",
+      "primary": "glb",
+      "poster": "poster",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Боковой ход · Осыпник",
+          "path": "Stride01/K01/K01.glb",
+          "bytes": 18042552,
+          "sha256": "44af8c8371dd016ab80d15480a1eafeddf8aa22434c23556730957c15bb4a31f",
+          "model": {
+            "triangles": 19672,
+            "vertices": 48262,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 34,
+                "unique": true,
+                "layout": "08bc1bf3cb24bcda3dadeee282274857004822796998264082dea5f5ffd51257",
+                "bind": "2ae47a83aecea6f07e80f8e7ee1b9c974f2e53d36641e9eec1fcb7b9e73f088d",
+                "roots": [
+                  "root"
+                ]
+              }
+            ],
+            "clips": {
+              "F01_Brake": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 545,
+                "digest": "0557b8b76769b1833935398b35a99389ca203238772a7362a6cad28c02e6113c"
+              },
+              "F01_Sidestep": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 1103,
+                "digest": "facce1e6ff3b0106c6f97915ec67c18f01094bbc972f1a2f03702e6a42b59ae6"
+              },
+              "F01_Sweep": {
+                "seconds": 1.6,
+                "tracks": 102,
+                "keys": 1708,
+                "digest": "6bae22cd8eae323d7d152fea49427b20942be15894f4c39e5c6307f52e5b3221"
+              },
+              "K01_Ambush": {
+                "seconds": 1.9,
+                "tracks": 102,
+                "keys": 2052,
+                "digest": "a739f42a83b11e7d74414d0e2d0bab46cda9469ac229c841c0f56b69a975e3a7"
+              },
+              "K01_Idle": {
+                "seconds": 3.0,
+                "tracks": 102,
+                "keys": 9282,
+                "digest": "bcdd09a56ec0e48eb7e8201dffd2122e1c99aaabf09d39d855810f3e36e73781"
+              },
+              "K01_StepL": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 3162,
+                "digest": "2228b921d352ed038d18aab2c24ab8868bf238299ec9504e632691a97d1bbf68"
+              },
+              "K01_BrakeL": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 1326,
+                "digest": "350af233234a817f6a06fe74473d3069dc7645ca2a09755a2e2da96a56e03ba0"
+              },
+              "K01_StartR": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 1326,
+                "digest": "19a84ded201294ebd789d3cf1bf95bdee21e2f37207571646659c9b6ced14ac0"
+              },
+              "K01_PivotR": {
+                "seconds": 5.0,
+                "tracks": 102,
+                "keys": 15402,
+                "digest": "38439d527f879ba6ccfc245c853a0cef3bed000902fd4804ccfb9ce5768bcce8"
+              },
+              "K01_StartL": {
+                "seconds": 0.4,
+                "tracks": 102,
+                "keys": 1326,
+                "digest": "1501e366a6fbbd25dd4655dbe4f2333675652b3e7743645d389ae55395e94d2f"
+              },
+              "K01_PivotL": {
+                "seconds": 5.0,
+                "tracks": 102,
+                "keys": 15402,
+                "digest": "73eee059b3a3d8b884fb95d00614ca0dd241d13380978f3dbcfc8a7272658f2f"
+              },
+              "K01_Hit": {
+                "seconds": 0.9,
+                "tracks": 102,
+                "keys": 2856,
+                "digest": "f8e0c9f984dc1b29840a6ad080fafe7dc2a91db40d74144c61af8c74192fd22d"
+              },
+              "K01_Wind": {
+                "seconds": 0.6,
+                "tracks": 102,
+                "keys": 1938,
+                "digest": "0971a94ba0d5186355b3309b01752b918b244f88bb8710bb45346786d755f5bb"
+              },
+              "K01_SweepOut": {
+                "seconds": 1.0,
+                "tracks": 102,
+                "keys": 3162,
+                "digest": "8b4a71e492a8d81f7288692de34659366c051fe6950de7f0c2f6b40dbc95de8f"
+              },
+              "K01_Surface": {
+                "seconds": 0.7,
+                "tracks": 102,
+                "keys": 2244,
+                "digest": "0d9bef47381468c96f4d0f64393ed2987470783839f48b03a889f626ec601678"
+              },
+              "K01_Lurk": {
+                "seconds": 0.3,
+                "tracks": 102,
+                "keys": 1020,
+                "digest": "c29241fb4cb93230b7b9fee79f55731a7342737c2ed974f0b36b2dc651403f01"
+              },
+              "K01_Hide": {
+                "seconds": 0.7,
+                "tracks": 102,
+                "keys": 2244,
+                "digest": "896c808dd57e5f3c6876b01dca0fd1be3fe098283631b796965b55f7096f06f6"
+              },
+              "K01_Poise": {
+                "seconds": 1.2,
+                "tracks": 102,
+                "keys": 3774,
+                "digest": "f37174cc036b74a4f894bae0f5f151f1a956418b4f7b20e84d08febeb15b0785"
+              },
+              "K01_Lower": {
+                "seconds": 0.733333,
+                "tracks": 102,
+                "keys": 2346,
+                "digest": "26892168299a2b95704ce803dcbc19d5174dc437027a860b97158cd9f4f6ddd2"
+              },
+              "K01_Nip": {
+                "seconds": 1.166667,
+                "tracks": 102,
+                "keys": 3672,
+                "digest": "18e8f25e811a93c3aab0f147aa062d9f3d54294881debcdffb43e76c5ad5e6f0"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Игровая модель с действиями Blender",
+          "path": "Stride01/K01/K01.blend",
+          "bytes": 44151932,
+          "sha256": "d7ee9679ae0e5c32b1cc91c007d623f9435ae2c8ff97371b0fe98eaa8ffe1ac0"
+        },
+        {
+          "slot": "motion",
+          "role": "motion",
+          "label": "Путь, контакты, события и стыки",
+          "path": "Stride01/K01/route.json",
+          "bytes": 394016,
+          "sha256": "9fc7d378f6ea61565fa5598556be4ded370df06955136d0d33964abb4307a379"
+        },
+        {
+          "slot": "feet",
+          "role": "anchors",
+          "label": "Восемь опор",
+          "path": "Stride01/K01/feet.json",
+          "bytes": 3636,
+          "sha256": "6e18889958b7aa6e8fb4946742711d56dd88f920540a5e290bc5ee18ac7646d8"
+        },
+        {
+          "slot": "program",
+          "role": "source",
+          "label": "Связки и данные показа",
+          "path": "Stride01/K01/program.json",
+          "bytes": 298303,
+          "sha256": "a400fc24794b8e9fdbe99635d1d66df9618a57089e0e0b3a4f418100aeae2fb6"
+        },
+        {
+          "slot": "poster",
+          "role": "image",
+          "label": "Кадр из Godot",
+          "path": "Stride01/K01/poster.png",
+          "bytes": 844388,
+          "sha256": "28c9903290212ca5546d829aa6671fb69a8dd7b5a423fc1e9ad58172a5e5e94b"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Показ в движении",
+          "path": "Stride01/K01/K01.mp4",
+          "bytes": 5636712,
+          "sha256": "d48a9d49d877a56858464deabf09f1db0330e2bc01ec6cf9db871fa79d795f4a"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Положение опор и стыки в Godot",
+          "path": "Stride01/K01/proof.json",
+          "bytes": 38923,
+          "sha256": "deab8bcb3d872826f72cf1d5642afe25e0a5459e84c59ad3c35d78970a12fc36"
+        },
+        {
+          "slot": "gesture",
+          "role": "report",
+          "label": "Рабочие части клешней",
+          "path": "Stride01/K01/gesture.json",
+          "bytes": 251,
+          "sha256": "5be0c3ff54f4fd0dee535be508f3ae8ca859a09d0e1fa48f17ecc084f07ff420"
+        },
+        {
+          "slot": "blender",
+          "role": "report",
+          "label": "Повторное открытие",
+          "path": "Stride01/K01/blender.json",
+          "bytes": 324,
+          "sha256": "cf4bb204f005f0b174cfef19ff44385de14dcba0dd873156ac30ff2d2f5ad609"
+        },
+        {
+          "slot": "sweep",
+          "role": "anchors",
+          "label": "Дуга исходного удара",
+          "path": "Stride01/K01/sweep.json",
+          "bytes": 66619,
+          "sha256": "d732cba473b2bdfd788c552a8f75f31f840b41bc81bb10c675851731788df49c"
+        },
+        {
+          "slot": "limit",
+          "role": "anchors",
+          "label": "Край с запасом 23 см",
+          "path": "Stride01/K01/limit.json",
+          "bytes": 13466,
+          "sha256": "8a0b96aeca3aa9ea20864383a3f3f70711dd72db00fa2793fa81fe55d66069fa"
+        },
+        {
+          "slot": "arc",
+          "role": "anchors",
+          "label": "Отсчёты засады",
+          "path": "Stride01/K01/arc.json",
+          "bytes": 290350,
+          "sha256": "d4faa6ec4b2e5144f53a7bfddea179b240ea70795d2c5076a368e2a60d558cac"
+        }
+      ],
+      "origin": "Stride01 · DI-0004@slate01 · фазы поворота DI-0007@motion01",
+      "note": "20 клипов. Старт в обе стороны, ход, торможение и разворот на 90°. Лопата и малая клешня. Масштаб родителя 1.5, путь отдельно, 30 Гц без оптимизатора. Для просмотра, без замены утверждённых версий.",
+      "fingerprint": "38e2afdbf748c297884fa9d7423a07c95dfb8bf302a791d393eb6ac9423af089"
     }
   ]
 }
