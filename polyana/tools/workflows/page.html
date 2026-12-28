@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сенешаль · Карта работ</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1380px;background:#101b21;color:#f8f3e7;padding:32px;font:16px/1.5 system-ui}
+header,.row,nav,.links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:22px}
+p,h1,h2,h3{margin:0}h1,h2{font-weight:550;letter-spacing:-.03em;line-height:1.16}h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(24px,3vw,34px);max-width:700px}
+small,.hint{color:#b4c6cf}small{font-size:14px}.label,h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:650;color:#87dfcc}
+a{color:#a6e4da;text-underline-offset:4px}a:hover{color:white}button,select,input{font:inherit;color:inherit;background:#182a34;border:1px solid #3c5260;border-radius:8px;padding:9px 13px;cursor:pointer;text-align:left}
+button:hover,a.pill:hover{background:#304551}input{cursor:text;background:#0d171c;width:100%;min-width:0}input::placeholder{color:#9db2bc}
+select{max-width:100%}nav{padding:14px 0 20px;border-top:1px solid #2e444e;font-size:14px}nav button{padding:6px 12px}
+main{display:grid;grid-template-columns: minmax(270px,31%) minmax(0,1fr);gap:20px;align-items:start}
+aside,article{border:1px solid #334956;border-radius:14px;background:#172832}aside{padding:13px;position:sticky;top:10px}
+aside .row{margin:10px 0}#list{max-height:58vh;overflow:auto;scrollbar-color:#456074 transparent}
+#list button{display:block;width:100%;border:0;background:transparent;padding:9px 10px;font-size:15px}
+#list button:hover{background:#243d47}#list button[aria-current=true],button.active{background:#a7e8d5;color:#14282d;font-weight:600}
+#list h3{margin:15px 8px 4px}#list .hint{padding:8px}article{padding:clamp(17px,3vw,34px)}
+article .label{margin-bottom:10px}h3{margin-bottom:5px}.step{border-left:2px solid #518e92;padding:1px 14px;margin:17px 0}
+#guard{border-left-color:#e4bb77}#guard h3{color:#f3c880}
+.links{margin:10px 0 22px}.pill,.links button{font-size:14px;padding:5px 10px;border:1px solid #41616c;border-radius:8px;background:#203541;overflow-wrap:anywhere}
+.pill{text-decoration:none}.skill{color:#edc783}.pin{color:#c6c6ff}
+#next button{background:#224744;border-color:#427369}#next button:hover{background:#326459}
+footer{padding-top:20px;font-size:14px;color:#b1c6cd}footer a{margin-right:15px}
+@media(max-width:780px){body{padding:14px}main{display:block}aside{position:static;margin-bottom:12px}#list{max-height:22vh}header{gap:12px}nav{gap:6px}nav button{font-size:13px}}
+</style>
+<header><div><div class="label">Сенешаль　 /　 Лаборатории и навыки</div><h1>Карта работ</h1></div>
+<div><p id="count"></p><small id="totals"></small></div></header>
+<nav aria-label="Примеры"><small>Пример пути</small><select id="example" aria-label="Выбрать маршрут"></select><div class="row" id="trail"></div></nav>
+<main><aside>
+<input type="search" aria-label="Найти задачу" id="search" placeholder="Например, наруч орка">
+<div class="row"><select id="group" aria-label="Раздел"><option value="">Все разделы</option></select><small id="number"></small></div>
+<div id="list"></div></aside>
+<article id="detail"><div class="label" id="section"></div><h2></h2>
+<div class="step"><h3>Взять</h3><p id="start"></p></div>
+<div class="step"><h3>Передать</h3><p id="end"></p></div>
+<div class="step" id="guard"><h3>Проверить заново</h3><p id="check"></p></div>
+<h3>Открыть по задаче</h3><div class="links" id="links"></div>
+<h3>Куда перейти дальше</h3><div class="links" id="next"></div>
+<h3>Откуда приходят результаты</h3><div class="links" id="prev"></div>
+<small>Выбирайте нужный переход. Карта открывает материалы и ничего не запускает.</small></article></main>
+<footer><a href="../../polyana/tools/workflows/README.md">Разбор совпадений</a>
+<a href="../../polyana/tools/workflows/MAP.md">Текстовая карта</a>
+<a href="../../NAVIGATION.md">Ветки</a>　<span class="skill">Навыки</span>　<span class="pin">↗ Отчёты GitHub на закреплённых версиях</span></footer>
+<script>
+const {cards,stats,trails}=/*MAP*/;
+const $=q=>document.querySelector(q), all=Object.values(cards);
+const group=$('#group'),search=$('#search'),list=$('#list');
+const words=s=>new Set(s.toLowerCase().replaceAll('ё','е').match(/[a-zа-я0-9]+/g)||[]);
+const put=(q,t)=>$(q).textContent=t;
+function add(el,tag,text){const node=document.createElement(tag);node.textContent=text;el.append(node);return node}
+function button(el,key,title,reset=true){
+ const b=add(el,'button',title);b.dataset.key=key;
+ b.onclick=()=>{if(reset){search.value='';group.value=''}location.hash=key;draw(key);if(innerWidth<781)$('#detail').scrollIntoView()};
+ return b
+}
+put('#count',stats.cards+' задач　·　'+stats.links+' переходов');
+put('#totals',stats.ustye+' разделов Устья　·　'+stats.skills+' навыков проекта');
+const example=$('#example');
+for(const name of Object.keys(trails))add(example,'option',name);
+function route(){
+ const el=$('#trail');el.replaceChildren();
+ for(const [label,key] of trails[example.value]){if(el.childElementCount)add(el,'small','→');button(el,key,label)}
+}
+example.onchange=()=>{route();$('#trail button').click()};
+route();
+for(const name of new Set(all.map(c=>c.group)))add(group,'option',name);
+function filter(){
+ const q=[...words(search.value)];list.replaceChildren();let last='';
+ const found=[];
+ for(const c of all){
+  if(group.value&&group.value!==c.group)continue;
+  const primary=words([c.key,c.title,c.tags].join(' ')),other=words([c.start,c.end,c.check,...c.links.map(x=>x[0])].join(' '));
+  if(q.every(x=>primary.has(x)||other.has(x)))found.push({c,score:q.filter(x=>primary.has(x)).length})
+ }
+ found.sort((a,b)=>b.score-a.score);
+ for(const {c} of found){
+  if(last!==c.group){add(list,'h3',c.group);last=c.group}
+  button(list,c.key,c.title,false);
+ }
+ put('#number',found.length+' из '+all.length);
+ if(!found.length){add(list,'p','Попробуйте одно слово или ID.').className='hint';button(list,'asset','Сбросить фильтры')}
+ return found.map(x=>x.c.key);
+}
+function draw(key,refresh=true){
+ const ids=refresh?filter():null;
+ const c=Object.hasOwn(cards,key)?cards[key]:cards.asset;
+ $('#detail').hidden=ids!==null&&!ids.includes(c.key);
+ if($('#detail').hidden)return;
+ put('h2',c.title);put('#section',c.group+'　/　'+c.key);
+ for(const field of ['start','end','check'])put('#'+field,c[field]);
+ for(const b of document.querySelectorAll('#list button,nav button'))b.setAttribute('aria-current',String(b.dataset.key===c.key));
+ for(const b of document.querySelectorAll('nav button'))b.classList.toggle('active',b.dataset.key===c.key);
+ const selected=$('#list [aria-current=true]');
+ if(selected)list.scrollTop+=selected.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/3;
+ const links=$('#links');links.replaceChildren();
+ for(const [name,url] of c.links){
+  const pin=url.startsWith('https:');
+  const a=add(links,'a',name+(pin?' ↗':''));
+  a.className='pill '+(pin?'pin':url.endsWith('SKILL.md')?'skill':'');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.title=url
+ }
+ for(const [q,items] of [['#next',c.next],['#prev',all.filter(o=>o.next.includes(c.key)).map(o=>o.key)]]){
+  const container=$(q);container.replaceChildren();for(const id of items)button(container,id,cards[id].title);
+  if(!items.length)add(container,'small','Самостоятельная точка входа')
+ }
+}
+function query(){
+ const ids=filter();$('#detail').hidden=!ids.length;
+ if(ids.length){history.replaceState(null,'','#'+ids[0]);draw(ids[0],false)}
+}
+search.oninput=group.onchange=query;
+window.onhashchange=()=>{const key=location.hash.slice(1);if(!filter().includes(key)){search.value='';group.value=''}draw(key)};
+draw(location.hash.slice(1));
+</script></html>
