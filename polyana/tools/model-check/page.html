@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сенешаль · Сохранность моделей</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:4vw 24px;font:16px/1.5 system-ui;background:#101b22;color:#e8eff2}
+p,small,footer{color:#bed0d9}a,.yes,small{color:#90e6ca}.no{color:#ffcf8f}p,h1,h2{margin:0}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em}h2{font-size:20px;font-weight:550}
+nav,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+button,article{background:#1b2b35;color:inherit;border:1px solid #385464;border-radius:10px;padding:10px 16px;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{color:#102a29;background:#99e6d1}article{padding:18px 22px;flex:auto}b{display:block;font-size:26px;font-weight:550}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}td,th{padding:8px 5px;text-align:left;border-bottom:1px solid #354d5b;overflow-wrap:anywhere}
+th{font-size:13px;font-weight:450;color:#b9c9d1}td:last-child{width:40%;font-family:monospace;font-size:13px}footer{margin-top:24px;font-size:14px}
+a{margin-right:14px}#scope{border-left:2px solid #ffc886;padding:0 12px;margin:18px 0}
+@media(max-width:640px){body{padding:14px 10px}td,th,td:last-child{font-size:12px}nav{gap:4px}button{font-size:13px;padding:8px}article{padding:10px}td:last-child{width:27%}}
+</style>
+<small>СЕНЕШАЛЬ　 /　 ЛАБОРАТОРИИ　 /　 BLENDER 5.2.1</small>
+<h1>Что изменилось в модели?</h1>
+<p>Правки движений и отдельные контрольные повреждения. Все пробы проведены на копиях.</p>
+<nav><button data-lab="jump">Гончая · прыжки</button><button data-lab="run">Гончая · бег</button><button data-lab="carrier">Перевозчик</button></nav>
+<p id="info"></p>
+<div class="row"><article><small>За пределами плана</small><b id="extra"></b></article><article><small>Изменено вращений</small><b id="edits"></b></article><article><small>Внесено и обнаружено</small><b id="score"></b></article></div>
+<p id="ref"></p>
+<div id="scope"></div>
+<h2>Повреждения по одному за пробу</h2>
+<table><thead><tr><th>Правка</th><th>Прежняя функция</th><th>Общая</th><th>Место сигнала</th></tr></thead><tbody></tbody></table>
+<p id="boundary"></p>
+<footer><a id="raw">Измерения JSON</a><a href="../../polyana/tools/model-check/README.md">Методика</a></footer>
+<script>
+const data=/*DATA*/;
+const $=q=>document.querySelector(q),put=(q,v)=>$(q).textContent=v;
+const names={vertex:'Сдвиг вершины',weight:'Вес вершины',uv:'Координата UV',bone_rest:'Конец кости',other_clip:'Соседнее действие',deform:'Флаг деформации',binding:'Отключение рига в рендере',muted:'Отключение кривой',texture:'Подмена карты',scale:'Масштаб объекта',near_key:'Поворот вне интервала',near_time:'Время соседнего ключа'};
+function draw(key){
+ const item=data[key],v=item.real,b=v.after,carrier=key==='carrier';
+ document.querySelectorAll('button').forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.lab===key)));
+ put('#info',b.rig+'　·　Костей '+b.bones+'　·　Сеток '+b.meshes+'　·　Клипов '+b.actions+'　·　Ключей по компонентам '+b.keys.toLocaleString('ru'));
+ put('#extra',v.protected_changes);put('#edits',carrier?'Без правок':v.edited+' из '+v.allowed);
+ put('#score',item.cases.filter(r=>r[2]==='REVIEW').length+' из '+item.cases.length);
+ put('#ref',carrier?'Сравнение с повторно открытой копией DI-0005@stride01. Реальную новую версию здесь не выпускали.':'Эталон GLB совпал. Проверено '+item.reference.samples+' положений костей. Максимальная ошибка матрицы '+item.reference.peak.toExponential(2)+'.');
+ put('#scope',carrier?'У этой модели есть вторая сетка. Прежняя функция требует ровно одну, поэтому сравнительной оценки нет.':'Прежняя колонка относится только к функции signature. В производстве отдельно проверялись выбранные движения по GLB.');
+ $('tbody').replaceChildren();
+ for(const [name,old,status,places] of item.cases){const row=$('tbody').insertRow();
+ row.insertCell().textContent=names[name];const a=row.insertCell();a.textContent=old===null?'—':old?'Нашла':'Пропуск';a.className=old===null?'':old?'yes':'no';
+ const c=row.insertCell();c.textContent=status==='REVIEW'?'Нашла':'Пропуск';c.className='yes';row.insertCell().textContent=places[0].join(' · ')}
+ put('#boundary',key==='jump'?'Отдельная проба с неверным поворотом внутри разрешённого интервала прошла контроль границ. Сверка с GLB выявила ошибку.':'Границы правки, правильность движения и художественное решение проверяются отдельно.');
+ $('#raw').href=key+'-result.json';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>draw(b.dataset.lab));draw('jump');
+</script></html>

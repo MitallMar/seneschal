@@ -20,6 +20,7 @@ class MapTests(unittest.TestCase):
             ("кузнец", "anatomy"),
             ("мокап косоходов", "mocap"),
             ("проверка видео", "video"),
+            ("контроль сохранности моделей", "integrity"),
             ("перенос движения", "transfer"),
             ("наруч орка", "fit"),
             ("отделка крой", "recheck"),

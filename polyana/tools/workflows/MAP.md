@@ -120,7 +120,7 @@
 - Передать — Сопоставление костей и опор, мерки, оси, ограничения и пробное действие на новом теле.
 - Проверить — При другой анатомии описать топологию заново. Совпадение названий костей не гарантирует совпадения движений.
 - Открыть — [motion01/family](../../ustye/motion01/family/README.md) · [FAMILY](../../ustye/workshop/kinematics/FAMILY.md) · [workshop/kinematics](../../ustye/workshop/kinematics/README.md) · [creatures01](../../ustye/creatures01/README.md) · [creatures02](../../ustye/creatures02/README.md) · [kryazh04](../../ustye/kryazh04/README.md) · [hound01](../../ustye/hound01/README.md) · [matron01](../../ustye/matron01/README.md) · [flanker01](../../ustye/flanker01/README.md) · [kosohod01](../../ustye/kosohod01/README.md) · [borzye01](../../ustye/borzye01/README.md) · [creature-workshop](../../codex-skills/packages/creature-workshop/SKILL.md) · [dolya-art](../../codex-skills/packages/dolya-art/SKILL.md)
-- Дальше — [Получить движение из видео](#mocap) · [Перенести или поправить движение](#transfer) · [Сравнить окраску и поверхность зверя](#look)
+- Дальше — [Получить движение из видео](#mocap) · [Перенести или поправить движение](#transfer) · [Сравнить окраску и поверхность зверя](#look) · [Проверить сохранность модели Blender](#integrity)
 - Поиск — семейство Борзые Косоходы Лобачи Кряж Гончая скелет риг оси веса
 
 <a id="look"></a>
@@ -150,8 +150,18 @@
 - Передать — Версия клипа, события, траектория корня и диапазон изменений по фазам.
 - Проверить — Пересчитать опоры, оси и пределы для целевой формы. Клип, выделенная фаза и связка считаются отдельно.
 - Открыть — [motion01/family](../../ustye/motion01/family/README.md) · [stride01](../../ustye/stride01/README.md) · [carriers01](../../ustye/carriers01/README.md) · [roll01](../../ustye/roll01/README.md) · [roll01/TRANSFER](../../ustye/roll01/TRANSFER.md) · [houndrun01](../../ustye/houndrun01/README.md) · [houndturn01](../../ustye/houndturn01/README.md) · [houndturn02](../../ustye/houndturn02/README.md) · [houndwrist01](../../ustye/houndwrist01/README.md) · [houndwrist02](../../ustye/houndwrist02/README.md) · [borzye](../../ustye/workshop/kinematics/borzye/README.md) · [creature-workshop](../../codex-skills/packages/creature-workshop/SKILL.md) · [motion-validation](../../codex-skills/packages/motion-validation/SKILL.md)
-- Дальше — [Проверить действие с нагрузкой и опорами](#action) · [Принять GLB в Godot и показать сборку](#glb)
+- Дальше — [Проверить действие с нагрузкой и опорами](#action) · [Принять GLB в Godot и показать сборку](#glb) · [Проверить сохранность модели Blender](#integrity)
 - Поиск — перенос движения движений ретаргет анимация анимации Перевозчик Косоходы Косоходов stride01 К02 K02 Перевозчика Гончая прыжок кисть вынос перекат
+
+<a id="integrity"></a>
+### Проверить сохранность модели Blender
+
+- Взять — Две версии .blend, SHA-256 исходника и точный список разрешённых изменений вращения по клипу, кости и времени.
+- Передать — Список изменений за пределами плана и результаты независимой проверки целевого движения.
+- Проверить — Без плана все кривые защищены. Сигнал SCOPE_ONLY подтверждает только границы правки. Сравнить правильность вращений с эталоном и опоры в действии.
+- Открыть — [model-check](../../tools/model-check/README.md) · [houndrun01](../../ustye/houndrun01/README.md) · [houndturn02](../../ustye/houndturn02/README.md) · [stride01](../../ustye/stride01/README.md)
+- Дальше — [Проверить действие с нагрузкой и опорами](#action) · [Принять GLB в Godot и показать сборку](#glb)
+- Поиск — контроль сохранности моделей сетки рига скелета UV веса вершин защита клипов соседние ключи кости повреждения анимаций
 
 <a id="action"></a>
 ### Проверить действие с нагрузкой и опорами
