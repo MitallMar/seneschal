@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Устье · Бестиарий</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101717;color:#f6efdb;font:15px system-ui;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+header,footer,main{min-width:0}header,footer{padding:12px 16px}header,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between}b,small{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#edc58b}
+select,button{background:#20302f;color:inherit;font:inherit;border:1px solid #40534f;border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}select{width:100%;text-overflow:ellipsis}header select{max-width:62%;font-weight:600}main{position:relative;background:radial-gradient(ellipse at 52% 47%,#52645e,#253734 56%,#132120);overflow:hidden}canvas{touch-action:none;display:block;width:100%;height:100%}aside,#hint,#msg{position:absolute;pointer-events:none}aside{top:14px;left:18px}h1{font:normal clamp(23px,6vw,36px) Georgia;margin:3px 0;text-shadow:0 2px 6px #101717}#hint{bottom:12px;left:16px;font-size:12px;color:#ccd8cb}#home{position:absolute;right:12px;bottom:10px;font-size:22px}#msg{top:45%;text-align:center;width:100%;padding:12px}footer{background:#121c1b}.row{justify-content:center}button:disabled{opacity:.55}#play,button.on{background:#efc186;color:#17221e;border-color:transparent;font-weight:bold}#play{flex:1;max-width:190px}input{width:100%;min-width:0;accent-color:#efc186;height:36px;margin:2px 0}output{white-space:nowrap;font-size:12px;color:#cfdbce;font-variant-numeric:tabular-nums}#list{display:flex;gap:7px;overflow:auto;scrollbar-width:none;padding-top:12px}#list button{white-space:nowrap;font-size:14px}#all{font-size:13px}#action{min-width:0}#next,#prev{font-size:22px}
+@media(min-aspect-ratio: 13/10) and (max-height:600px){body{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto 1fr}main{grid-column:1;grid-row:1/3}header,footer{grid-column:2;padding:8px}footer{align-self:center}.row{gap:4px}button{padding:0 9px}#hint{font-size:10px}}
+</style>
+<header><b>Устье<br>Бестиарий</b><select id="models" aria-label="Существо"></select></header>
+<main><canvas></canvas><aside><small id="family"></small><h1></h1></aside><div id="msg">Откройте скачанный HTML в браузере с JavaScript и WebGL 2</div><div id="hint">Вращайте пальцем · Двумя — масштаб</div><button id="home" aria-label="Исходный вид">⟲</button></main>
+<footer><div class="row"><select id="action" aria-label="Движение"></select><button id="all">Подряд</button></div>
+<div class="row"><input type="range" min="0" max="1000" value="0" aria-label="Позиция"><output></output></div>
+<div class="row"><button id="prev" aria-label="Предыдущее">‹</button><button id="play">▶ Пуск</button><button id="next" aria-label="Следующее">›</button><button id="speed">1×</button><button id="orbit">360°</button></div><div id="list"></div></footer>
+<script>window.cards=/*assets*/</script><script>/*bundle*/</script><!-- LICENSES --></html>
+
+
