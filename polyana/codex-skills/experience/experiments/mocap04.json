@@ -1,0 +1,26 @@
+{
+  "question": "Как часто выполнен весь контроль опор в прямом восстановлении до склейки при двух и трёх видах близкого бюджета?",
+  "key": [
+    "key",
+    "clip"
+  ],
+  "factor": "method",
+  "variants": [
+    "pair",
+    "budget"
+  ],
+  "metric": "contact_ok",
+  "unit": "Родственная задача движения",
+  "cases": [
+    ["F01","F01_Brake","brake"],
+    ["F01","F01_Sidestep","step"],
+    ["F01","F01_Sweep","sweep"],
+    ["F03","F03_Brake","brake"],
+    ["F03","F03_Sidestep","step"],
+    ["F03","F03_Snatch","snatch"],
+    ["K01","F01_Brake","brake"],
+    ["K01","F01_Sidestep","step"],
+    ["K01","F01_Sweep","sweep"],
+    ["K01","K01_Ambush","ambush"]
+  ]
+}

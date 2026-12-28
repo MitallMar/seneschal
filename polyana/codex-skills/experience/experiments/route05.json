@@ -1,0 +1,51 @@
+{
+  "question": "Как меняется число правок преград при давлении 0 и 100 на тех же исходных раскладках?",
+  "key": [
+    "kind",
+    "seed"
+  ],
+  "factor": "pressure",
+  "split": "kind",
+  "variants": [
+    0,
+    100
+  ],
+  "metric": "changes",
+  "unit": "Тип основы и зерно",
+  "cases": [
+    ["site",4200,"site-4200"],
+    ["site",4201,"site-4201"],
+    ["site",4202,"site-4202"],
+    ["site",4203,"site-4203"],
+    ["site",4204,"site-4204"],
+    ["site",4205,"site-4205"],
+    ["site",4206,"site-4206"],
+    ["site",4207,"site-4207"],
+    ["site",4208,"site-4208"],
+    ["site",4209,"site-4209"],
+    ["site",4210,"site-4210"],
+    ["site",4211,"site-4211"],
+    ["site",4212,"site-4212"],
+    ["site",4213,"site-4213"],
+    ["site",4214,"site-4214"],
+    ["site",4215,"site-4215"],
+    ["site",4216,"site-4216"],
+    ["site",4217,"site-4217"],
+    ["site",4218,"site-4218"],
+    ["site",4219,"site-4219"],
+    ["site",4220,"site-4220"],
+    ["site",4221,"site-4221"],
+    ["site",4222,"site-4222"],
+    ["site",4223,"site-4223"],
+    ["site",4224,"site-4224"],
+    ["site",4225,"site-4225"],
+    ["site",4226,"site-4226"],
+    ["site",4227,"site-4227"],
+    ["site",4228,"site-4228"],
+    ["site",4229,"site-4229"],
+    ["layer",2520,"layer-2520"],
+    ["layer",2521,"layer-2521"],
+    ["layer",2522,"layer-2522"],
+    ["layer",2523,"layer-2523"]
+  ]
+}
