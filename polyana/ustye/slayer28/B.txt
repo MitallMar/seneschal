@@ -1,0 +1,1 @@
+Route B. Generate directly in Blender 5.2 via Python bpy and math only. Runs inside an empty scene. Use mesh.from_pydata or bpy.ops.mesh primitives, link all geometry to current collection. Each closed solid an object, no modifiers, no file I/O, no other operators. Coordinates meters, Z up. No external libraries. Names must start uppercase.

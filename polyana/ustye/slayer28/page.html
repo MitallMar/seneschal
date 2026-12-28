@@ -1,0 +1,13 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Dragon Slayer · Две сборки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141518;color:#faf1de;font:14px system-ui;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header,footer{padding:12px 16px}header{display:flex;justify-content:space-between;align-items:center}h1{font:24px Georgia;margin:0}small{font-size:10px;letter-spacing:2px;color:#dcaa77}main{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse at 50% 40%,#414249,#202127 74%,#191a1e)}canvas{width:100%;height:100%;touch-action:none}nav{display:flex;justify-content:center;gap:6px;margin:6px auto;max-width:620px}button{font:inherit;color:inherit;min-height:43px;background:#28292f;border:1px solid #474950;border-radius:10px;flex:1;padding:0 6px;touch-action:manipulation;white-space:nowrap}button.active{background:#e5b783;color:#191715;font-weight:600}aside{position:absolute;inset:auto 0 47%;text-align:center;pointer-events:none}summary{cursor:pointer;color:#deb689;text-align:center;padding:5px}dialog{background:#202127;color:#faf1de;border:1px solid #655243;border-radius:14px;width:min(92%,460px)}dialog::backdrop{background:#0009}td,th{padding:6px 3px;text-align:right}td:first-child,th:first-child{text-align:left}table{width:100%;border-collapse:collapse}tr{border-bottom:1px solid #505054}dialog button{width:100%}#keys{max-width:140px;padding:0 9px} @media(orientation:landscape) and (max-height:550px){body{display:grid;grid-template-columns:1fr 290px;grid-template-rows:auto 1fr}main{grid-row:1/3;grid-column:1}footer{align-self:center}header,footer{padding:8px}h1{font-size:18px}}
+</style>
+<header><div><small>BERSERK &nbsp; / &nbsp; ГАТС</small><h1>Dragon Slayer</h1></div><button id="keys">Результаты</button></header>
+<main><canvas></canvas><aside>Откройте в браузере с WebGL 2</aside></main>
+<footer><nav id="view"><button>Меч I</button><button class="active">Оба</button><button>Меч II</button></nav>
+<nav id="part"><button class="active">Целиком</button><button>Хват</button><button>Гарда</button><button>Остриё</button></nav>
+<nav><button id="spin">Вращать</button><button id="wire">Сетка</button><button id="reset">Сброс</button></nav>
+<center>Один палец — поворот · Два — масштаб и сдвиг</center></footer>
+<dialog><h2>Две сборки</h2>REPORT<button onclick="this.parentNode.close()">К моделям</button></dialog>
+<script>window.assets=ASSETS</script><script>BUNDLE</script><!--LICENSE--></html>
