@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · План повторных проверок</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b24;color:#edf4f6;font:15px/1.49 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:32px 26px;margin:auto}h1{font-size:clamp(28px,4vw,40px);margin:18px 0 2px;letter-spacing:-1px}h2{font-size:21px;margin:0 0 8px}p{color:#bdced7;max-width:94ch;margin:5px 0 15px}header,.flex,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;font-size:12px;letter-spacing:1.75px;font-weight:650;color:#85e1c4}a{color:#89dece}nav{border-bottom:1px solid #475867;margin:16px 0;gap:0}button,select{font:inherit;color:inherit;background:#203541;border:1px solid #456070;border-radius:6px;cursor:pointer;padding:9px 14px;max-width:100%}button:hover{background:#28414f}nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;color:#a8bcc7}button.active{border-color:#86e2c6;color:#86e2c6}section,.card{background:#192a36;border:1px solid #304554;padding:18px;border-radius:10px;margin-bottom:12px;overflow:auto}strong{font-size:30px;font-weight:600;display:block}small,footer{font-size:13px;color:#a9bfcc}.gold{color:#ffc585}.mint{color:#87dfc6}.red{color:#ffa092}.sky{color:#9bcaff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}table{width:100%;text-align:left;border-collapse:collapse;min-width:580px}th,td{border-bottom:1px solid #314854;padding:10px 12px;vertical-align:top}th{font-size:12px;color:#adc1cd;font-weight:500}td:first-child{width:35%}tr:last-child td{border-bottom:none}code{color:#abd2e3;overflow-wrap:anywhere}summary{cursor:pointer}label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;color:#c0d0da}#options{margin-bottom:20px}footer{margin-top:16px}
+</style>
+<main><header>СЕНЕШАЛЬ &nbsp; / &nbsp; МАСТЕРСКАЯ СНАРЯЖЕНИЯ <a href="matrix.html">Матрица примерок ↗</a></header>
+<h1>План повторных проверок</h1>
+<p>Сравнение учитывает версии, файлы и подтверждённые результаты. Прогноз по комплекту помогает выбрать пары для осмотра до правки.</p>
+<nav id="tabs"></nav><div id="options" class="flex"></div><div id="view"></div>
+<footer>Локальный снимок · Испытания и изменение ассетов не выполнялись. Подтверждение одной проверки не означает готовность изделия.</footer></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id)
+const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const card=(label,x,cls='')=>`<div class="card"><small>${e(label)}</small><strong class="${cls}">${e(x)}</strong></div>`
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(h=>'<th>'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const sel=(id,label,pairs)=>`<label>${label}<select id="${id}">${pairs.map(([v,t])=>`<option value="${e(v)}">${e(t)}</option>`).join('')}</select></label>`
+const groups={repeat:['Проверить заново','gold'],reuse:['Можно зачесть','mint'],unproven:['Найти протокол','sky'],blocked:['Уточнить входы','red'],removed:['Исключено из состава','']}
+const titles={'base → finish':'Новая отделка наруча','base → wide':'Изменённый крой наруча','source_kit → derived_kit':'Сгиб ноги на уступе','source_kit → source_boot':'Добавление сапог'}
+const title=p=>data.demo&&Object.hasOwn(titles,p.title)?titles[p.title]:p.title
+function compare(){
+ $('options').innerHTML=sel('case','Сравнение',data.plans.map((p,i)=>[i,title(p)+'   ·   '+p.title]))
+ $('case').onchange=detail; detail()
+}
+function detail(){
+ const p=data.plans[+$('case').value],ctx=p.context
+ const totals=Object.entries(groups).filter(([k])=>p.groups[k].length||!['blocked','removed'].includes(k))
+ $('view').innerHTML=`<div class="grid">${totals.map(([k,[label,cls]])=>card(label,p.groups[k].length,cls)).join('')}</div>
+ <section><h2>${e(ctx.rig||'Нет совпадения со стандартным телом')}</h2><p>${e(p.sampling?.clips?.join(' · ')||'Клипы не заданы')} · ${e(p.sampling?.hz??'—')} Гц</p>
+ ${ctx.items.map(i=>`<p><b>${e(i.name)} · ${e(i.ref)}</b> &nbsp; <span class="sky">${e(data.labels[i.state])}</span><br>${e(i.note)}</p>`).join('')}
+ <small>Матрица даёт справку по версии. В зачёт идут только результаты с подходящим ключом и проверенной подписью файла.</small>
+ <details><summary>Изменившиеся входы и слоты</summary><pre>${e(JSON.stringify(p.changed,null,2))}</pre>${ctx.items.map(i=>'<code>'+e(i.slots.join(' · '))+'</code><br>').join('')}</details></section>
+ ${Object.entries(p.history).map(([name,ref])=>`<p><button data-ref="${e(ref)}">Соседние контакты · ${e(name)} ↗</button></p>`).join('')}
+ ${['blocked','repeat','reuse','unproven','removed'].map(k=>{
+ const list=p.groups[k];if(!list.length)return ''
+ return `<section><h2 class="${groups[k][1]}">${groups[k][0]}</h2>${k==='unproven'?'<p>Сначала отыскать прежнее подтверждение. При его отсутствии провести проверку.</p>':''}${table(['Проверка','Основание'],list.map(([name,reason])=>[e(data.titles[name.split('/')[0]])+'<br><code>'+e(name)+'</code>',e(reason)]))}</section>`
+ }).join('')}`
+ document.querySelectorAll('button[data-ref]').forEach(b=>b.onclick=()=>{$('scope').click();$('pick').value=b.dataset.ref;draw()})
+}
+function preview(){
+ const items=data.scope.meshes.detail.items
+ $('options').innerHTML=sel('pick','Предмет Outfit01',Object.entries(items).map(([ref,r])=>[ref,r.title+' · '+ref]))+
+ sel('kind','Предполагаемая правка',[['shape','Форма или крепление'],['finish','Только цвет без смещения'],['rig','Риг или траектория'],['unknown','Неизвестны зависимости']])+
+ sel('mesh','Сетка',[['detail','Подробная'],['lod','Облегчённая']])
+ $('pick').value=items['DI-0110@pass01']?'DI-0110@pass01':Object.keys(items)[0]
+ for(const id of ['pick','kind','mesh'])$(id).onchange=draw
+ draw()
+}
+function draw(){
+ const m=data.scope.meshes[$('mesh').value],item=m.items[$('pick').value],kind=$('kind').value
+ const all=m.nodes.flatMap((s,i)=>m.nodes.slice(i+1).map(t=>s+'/'+t))
+ const pairs=kind==='shape'?item.checks:kind==='finish'?[]:all
+ const active=pairs.filter(k=>m.pairs[k]).sort((a,b)=>{const weight=k=>{let [x,y]=m.pairs[k];return (x===0?1000:0)+y-x};return weight(b)-weight(a)})
+ $('view').innerHTML=`<section><h2>Прогноз · мужчина-орк · DI-0045@rig01</h2><p>Снимок ${e(data.scope.name)} · Climb и ClimbGear · 77 отсчётов каждый. Группы выбранной вещи — ${e(item.nodes.join(', '))}.</p>
+ <b class="gold">${({shape:'Показаны прямые пары. Добавь зависимые слои по опорам. Если меняется движение тела, пересмотри весь комплект.',finish:'Проверь вид, карты и выдачу. Геометрия требует подтверждения неизменности обеих сеток, привязок и отсутствия смещения.',rig:'Пересмотри весь комплект для новой кинематики. Старые измерения относятся к прежнему движению.',unknown:'Сначала уточни входы. Прежние подтверждения не переносить.'})[kind]}</b></section>
+ <div class="grid">${card('Пар в исходной сборке',m.total)+card('В области изменения',pairs.length,'gold')+card('Ранее был контакт',active.length,'sky')+card('Без прежних контактов',pairs.length-active.length)}</div>
+ ${pairs.length?`<section><h2>Где смотреть в первую очередь</h2><p>Исходные контакты в двух клипах. Частота — число отсчётов, пик — число пар треугольников в ClimbGear. Пары с нулём в обоих клипах тоже требуют проверки при смене геометрии.</p>
+ ${table(['Пара','Climb','ClimbGear','Кадр пика','Пик'],active.map(k=>{const [a,b,t,n]=m.pairs[k];return ['<code>'+e(k)+'</code>',a,`<b class="${b>a?'gold':''}">${b}</b>`,t??'—',n]}))}
+ <details><summary>Полный список · ${pairs.length}</summary><p>${pairs.map(e).join(' · ')}</p></details></section>`:''}
+ <p>Планирование по архиву не даёт разрешения пропустить проверки. Для точного списка сравни два описания комплекта и старый протокол.</p>`
+}
+for(const [id,t,fn] of [['cmp','Файлы до и после',compare],['scope','Прогноз по Motion01',preview]]){
+ if(id==='cmp'?!data.plans.length:!data.scope)continue
+ let b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=()=>{[...$('tabs').children].forEach(t=>t.classList.toggle('active',t===b));fn()};$('tabs').append(b)
+}
+function openTab(){
+ const ref=decodeURIComponent(location.hash.slice(1))
+ if(ref && data.scope && Object.hasOwn(data.scope.meshes.detail.items,ref)){
+    $('scope').click(); $('pick').value=ref;draw()
+ }else $('tabs').firstChild.click()
+}
+window.onhashchange=openTab;openTab()
+</script></html>

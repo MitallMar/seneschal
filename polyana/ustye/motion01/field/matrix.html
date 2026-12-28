@@ -28,6 +28,12 @@ function show(b){
  b.classList.add('active')
  const r=data.rows[b.dataset.i],p=data.profiles.find(a=>a.key===b.dataset.k),[s,n]=r.cells[p.key]
  $('panel').innerHTML=`<strong>${esc(r.title)} · ${esc(r.ref)} · ${esc(p.title)} · ${esc(p.rig||'ожидается')}</strong><p>${esc(n)}</p>${esc(r.note)} ${r.report?'<a href="'+esc(r.report)+'">Источник по версии ↗</a>':''}`
+ if(p.key==='orc_m' && data.preview?.includes(r.ref)){
+   const a=document.createElement('a')
+   a.href='index.html#'+encodeURIComponent(r.ref)
+   a.textContent='Прогноз контактов Motion01 ↗'
+   $('panel').append(' · ',a)
+ }
 }
 function draw(){
  const profiles=data.profiles.filter(p=>!$('body').value||$('body').value===p.key)
