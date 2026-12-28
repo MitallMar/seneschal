@@ -1,0 +1,39 @@
+{
+  "plan": {
+    "id": "Cavern05 · 222 контрольных перехода",
+    "metric": "Максимальный скачок в см",
+    "direction": "min",
+    "target": 20,
+    "min_gain": 1,
+    "max_attempts": 2,
+    "limits": {}
+  },
+  "baseline": {
+    "score": 47.81,
+    "proof": "a4ab020 · контроль на 222"
+  },
+  "attempts": [
+    {
+      "n": 1,
+      "base": 0,
+      "strategy": "Поиск свободной точки",
+      "proof": "65a7911b · отчёт, первая правка на 222",
+      "score": 48.05,
+      "gate": "unsafe",
+      "verified": false,
+      "blocker": "Сближение 54,62 см при границе 72 см",
+      "cost": {}
+    },
+    {
+      "n": 2,
+      "base": 1,
+      "strategy": "Учёт препятствий на восемь шагов",
+      "proof": "65a7911b · 222 и контроль на 10 000",
+      "score": 16.86,
+      "gate": "pass",
+      "verified": true,
+      "blocker": null,
+      "cost": {}
+    }
+  ]
+}

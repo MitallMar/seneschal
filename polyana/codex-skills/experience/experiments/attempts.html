@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сенешаль · Контроль попыток</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b24;color:#eef3f6;font:15px/1.48 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;padding:26px;margin:auto}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{font-weight:600;letter-spacing:1.75px;font-size:12px;color:#90e6ca}h1{font-size:clamp(28px,4vw,40px);margin:18px 0 4px;letter-spacing:-1px}h2{font-size:21px;margin:0 0 6px}p,small,footer,th{color:#b4cbd7}p{margin:5px 0 12px;max-width:96ch}strong{font-size:28px;display:block}button,select{cursor:pointer;background:#223849;color:#f2f7fa;border:1px solid #495f70;border-radius:6px;padding:8px 12px;font:inherit;max-width:100%}button.active{border-color:#82dfc4;color:#82dfc4}section,.card{border-radius:11px;border:1px solid #324a59;background:#1a2a35;padding:16px;min-width:0;overflow:auto}section{margin:15px 0}table{border-collapse:collapse;text-align:left;width:100%;min-width:705px}th,td{border-bottom:1px solid #334956;padding:8px 11px}th{font-size:12px}tr:last-child td{border-bottom:none}tr[data-i]{cursor:pointer}tr[data-i]:hover,.chosen{background:#243d4e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:15px 0}.warm{color:#ffbe7b}.mint{color:#88e0c3}.flag{padding-left:12px;border-left:3px solid #edac70;margin-top:8px}i{display:inline-block;width:10px;height:12px;border-radius:2px;background:#486178;margin-right:3px}i.yes{background:#82ddbf}i.maybe{background:#e8bb7e}.focus{outline:1px solid #c2d2e0;outline-offset:3px;width:max-content}small,footer{font-size:13px}td button{padding:1px 5px;background:none;border:none}details{margin-top:9px}summary{cursor:pointer;color:#a6d9db}code{color:#aacee6}
+</style>
+<main><header>СЕНЕШАЛЬ &nbsp; / &nbsp; МЕТОДИКА ИССЛЕДОВАНИЙ <span>ЛОКАЛЬНЫЙ ОТЧЁТ</span></header>
+<h1>Эффективность исправлений</h1>
+<div id="summary"></div><div class="bar"><h2>Разбор по шагам</h2><select id="choice" aria-label="Серия"></select></div><div id="view"></div>
+<footer>Рекомендации рассчитаны по предоставленным оценкам. Запусков, отмен, удаления версий и автоматического внедрения нет.</footer></main>
+<script>
+const d=/*DATA*/, $=s=>document.getElementById(s)
+const esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const num=x=>x==null?'—':Number(x).toLocaleString('ru-RU',{maximumFractionDigits:6})
+const card=(title,val,cls='')=>`<div class="card"><small>${title}</small><strong class="${cls}">${esc(val)}</strong></div>`
+const table=(heads,rows)=>`<table><thead><tr>${heads.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+const tr=(fields,i)=>`<tr ${i==null?'':'data-i="'+i+'"'}>${fields.map(f=>'<td>'+f+'</td>').join('')}</tr>`
+const names={sword_q01:'Кромка',sword_q02:'Дозор',sword_q03:'Старший дозор',shield_q01:'Спуск',shield_q03:'Глубокий спуск',helm_q03_breach:'Последний спуск',shovel_q02:'Берег'}
+const all=d.cavern?[...d.records,d.cavern]:d.records
+const dots=(s,chosen)=>`<div class="${chosen?'focus':''}">${[...s].map(x=>'<i class="'+(x==='P'?'yes':x==='U'?'maybe':'')+'"></i>').join('')} ${s.split('P').length-1}</div>`
+const label=r=>Object.hasOwn(names,r.id)?names[r.id]:r.id
+if(d.cavern){
+ const t=d.trajectory,a=d.after_two
+ $('summary').innerHTML=`<p>Gear02 · Семь предметов, три попытки на каждый. Число подтверждённых признаков из 28 по итогам каждого раунда.</p>
+ <div class="grid">${t.map((v,i)=>card(i?'Попытка '+i:'Исходные виды',v+' / 28',i===3?'mint':'')).join('')}</div>
+ <section><div class="bar"><h2>Оценки четырёх видов</h2><small>Контуром отмечен выбор Codex · принято 0 из 7</small></div>
+ ${table(['Предмет','База','Шаг 1','Шаг 2','Шаг 3','После второго шага'],d.records.map((r,i)=>tr(['<button>'+esc(label(r))+'</button>',...r.grades.map((s,j)=>dots(s,j===r.chosen)),a.cases.includes(r.id)?'<span class="warm">Сменить подход</span>':'Есть рост'],i)))}
+ <small>Анфас, первый профиль, оборот, второй профиль. Зелёный — признак виден, серый — нарушение, жёлтый — данных мало.</small>
+ <p class="flag">Четыре сигнала застоя. Позже для двух из этих предметов выбрали третий вариант. Оценка по четырём признакам не отражает всех художественных изменений.</p>
+ <small>${d.jobs} заданий ComfyUI · ${num(d.seconds.reduce((a,b)=>a+b))} с генерации · ${num(d.tokens)} токенов за общий цикл Direct. Время операций может пересекаться.</small></section>`
+}
+const gate={pass:'Условия пройдены',open:'Открыто',unsafe:'Нарушение',invalid:'Ошибка оценки',pending:'Нет статуса',error:'Технический сбой'}
+all.forEach((r,i)=>$('choice').add(new Option(label(r),i)))
+function draw(){
+ let n=+$('choice').value,r=all[n]
+ document.querySelectorAll('tr[data-i]').forEach(x=>x.classList.toggle('chosen',+x.dataset.i===n))
+ $('view').innerHTML=`<section><h2>${esc(r.metric)}</h2><p>Цель · ${r.direction==='max'?'не менее':'не более'} ${num(r.target)} · Контроль ${num(r.baseline_score)}</p>
+ ${table(['Шаг','От версии','Подход','Оценка','Выигрыш к основе','Контроль','Секунды'],r.history.map(h=>tr([h.n,h.base??'—',esc(h.strategy),num(h.score),num(h.local_gain),gate[h.gate],num(h.cost.seconds)])))}
+ <div class="grid">${card('Лучший шаг по числу',r.best_candidate??'—')+card('Подтверждённый шаг',r.confirmed??'—','mint')+card('Выигрыш к контролю',num(r.best_vs_baseline))+card('Учтено секунд',num(r.measured_cost.seconds))}</div>
+ <p class="flag">${esc(r.recommendation)} ${r.limits.map(esc).join('. ')}</p>
+ <small>Положительное значение выигрыша означает улучшение. Шаг 0 — исходник. При равной метрике сохраняется первая лучшая оценка.</small>
+ <details><summary>Основания по шагам</summary>${r.history.map(h=>`<p>${h.n}. ${esc(h.proof)} · ${esc(h.issue)}<br>${esc(d.messages[h.signal])}</p>`).join('')}</details></section>`
+}
+$('choice').onchange=draw
+document.querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>{$('choice').value=t.dataset.i;draw();$('view').scrollIntoView({block:'nearest'})})
+draw()
+</script></html>
