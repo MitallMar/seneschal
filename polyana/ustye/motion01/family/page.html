@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Движения существ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e5efee;background:#0e1920;font:15px/1.53 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1280px;padding:26px;margin:auto}header,.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}header{font-weight:600;letter-spacing:2px;color:#91ddc7;font-size:12px}h1{font-size:clamp(29px,4vw,40px);margin:18px 0 2px;letter-spacing:-1.3px}h2{font-size:21px;margin:0 0 7px}p,small,footer,th{color:#afc5ce}p{margin:6px 0 13px}a,.green{color:#86e1c4}small{font-size:13px}nav{display:flex;gap:5px;border-bottom:1px solid #3b505b;flex-wrap:wrap;margin:15px 0}label{min-width:0;flex:1;display:grid;gap:6px;font-size:13px;color:#bccfd7}button,select,input{font:inherit;color:#e4eeee;cursor:pointer;background:#203440;border:1px solid #415969;border-radius:6px;padding:9px 13px;max-width:100%}input{cursor:text}nav button{background:none;border:none;color:#b1c0c8;border-radius:0;border-bottom:3px solid transparent}button:hover,button:focus-visible,button.on{color:#93efd2;background:#233c47}button.on{border-color:#8ae5c9}section,.card{background:#192a34;border:1px solid #314653;border-radius:12px;padding:16px;min-width:0;overflow:auto}section{margin:13px 0}strong{font-size:27px;font-weight:600;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:15px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols section{margin:0}.warm{color:#ffbf84}.pill{display:inline-block;background:#223e45;color:#9be3cd;border-radius:6px;padding:4px 8px;font-size:13px;margin:3px}code{color:#b0d7e6;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #344856;padding:9px 10px}th{font-size:12px}tr:hover{background:#223742}.track{height:12px;position:relative;background:#0f1d25;border-radius:5px;overflow:hidden}.track i{position:absolute;background:#6fcfb5;height:100%;border-radius:3px;min-width:2px}.lane{display:grid;grid-template-columns:65px 1fr;align-items:center;gap:8px;font-size:13px;margin-top:6px}.axis{display:flex;justify-content:space-between;margin:6px 0 5px 73px;font-size:12px;color:#99b7c1}.flag{border-left:3px solid #ffbd7e;padding-left:13px}footer{margin-top:22px;font-size:13px}details{margin-top:10px}summary{cursor:pointer;color:#abdadf}td button{padding:4px 9px}.cols p{font-size:14px}.card small{display:block}.wide{width:100%}#selectors{align-items:flex-end}#selectors select{width:100%;min-width:0;font-size:15px}
+@media(max-width:750px){main{padding:14px}.cols{grid-template-columns:1fr}#selectors{display:grid;grid-template-columns:100%}.grid{grid-template-columns:1fr 1fr}.card{padding:11px}}
+</style>
+<main><header>СЕНЕШАЛЬ &nbsp; / &nbsp; УСТЬЕ <span>БИБЛИОТЕКА ДВИЖЕНИЙ &nbsp; 01</span></header>
+<h1>Движения существ</h1>
+<p id="info"></p><nav id="nav"></nav><div id="view"></div>
+<footer>Локальный снимок · Сравнение по данным DI, траекториям и отчётам. Совпадение названий, ролей и дорожек не подтверждает качество переноса. Новую форму проверяй на её собственной сетке.</footer></main>
+<script>
+const data=/*DATA*/, $=s=>document.getElementById(s), V=$('view'), R=data.entries, P=data.profiles, S=data.summary
+const esc=s=>String(s??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const num=(n,k=3)=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:k})
+const tag=s=>`<span class="pill">${esc(s)}</span>`
+const cards=items=>'<div class="grid">'+items.map(([t,v])=>`<div class="card"><small>${esc(t)}</small><strong>${esc(v)}</strong></div>`).join('')+'</div>'
+const tbl=(h,rows)=>'<table><thead><tr>'+h.map(s=>'<th>'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const choose=(id,title,keys,selected,format=x=>x)=>`<label>${title}<select id="${id}">${keys.map(k=>`<option value="${esc(k)}" ${k===selected?'selected':''}>${esc(format(k))}</option>`).join('')}</select></label>`
+const label=k=>R[k].title+' · '+k+(R[k].current?' ★':'')
+const scope=r=>`${r.current?'★ Основная DI':'Версия DI · основная '+esc(r.selected)} · ${esc(r.status)}`
+const names=Object.keys(R).sort((a,b)=>a.localeCompare(b,'ru'))
+const defaultRef='DI-0005@stride01'
+let left=R[defaultRef]?defaultRef:names[0],right='DI-0004@stride01',action='StepR'
+$('info').textContent=S.cards+' карточек существ · '+S.versions+' версий с GLB · '+S.occurrences+' записей клипов с историей · '+S.tracks+' разных отпечатков дорожек'
+function phase(c){
+ if(!c?.contacts)return '<p>Нет разметки опор в этой таблице.</p>'
+ return '<small>Размеченные опоры · секунды</small>'+Object.entries(c.contacts).map(([k,blocks])=>`<div class="lane"><span>${esc(k)}</span><div class="track">${blocks.map(([a,b])=>`<i title="${num(a)} — ${num(b)} с" style="left:${Math.min(99.5,100*a/c.seconds)}%;width:${100*(b-a)/c.seconds}%"></i>`).join('')}</div></div>`).join('')+`<div class="axis"><span>0</span><span>${num(c.seconds/2)}</span><span>${num(c.seconds)} с</span></div>`
+}
+function pane(r,c){
+ const plan=P[r.family]
+ let s=`<h2>${esc(r.title)} · ${Object.keys(r.clips).length} клипов</h2><small>${scope(r)}</small>`
+ s+='<div style="min-height:36px">'+(r.author_motion?'<span class="green">Предварительно одобрено автором · 19 движений</span>':r.baseline?'<span class="sub">Добавлено клипов к исходной версии · '+r.added.length+'</span>':'')+'</div>'
+ if(!c)return s+'<p>Для выбранной роли у этой версии нет клипа. Нужна отдельная постановка.</p>'
+ s+=`<p><code>${esc(c.name)}</code> · ${num(c.seconds)} с · ${c.tracks} дорожек</p><p>Состояния &nbsp; ${esc(c.begin)} → ${esc(c.end)}<br>Смещение в плане ${num(c.shift)} м · масштаб ×${num(c.scale)}<br>Ключи ${num(c.hz)} Гц · путь ${num(c.rate)} Гц</p>`
+ s+=phase(c)
+ if(c.events?.length)s+='<p>'+c.events.map(v=>tag(num(v.t)+' с · '+v.name)).join('')+'</p>'
+ if(plan?.checks[r.animal])s+='<p><b>Контроль формы</b> · '+esc(plan.checks[r.animal])+'</p>'
+ if(c.end)s+='<details><summary>Следующие действия по состоянию</summary>'+Object.entries(r.clips).filter(([k,x])=>x.begin===c.end).map(([k])=>tag(k)).join('')+'</details>'
+ return s+`<details><summary>Версия и источники</summary><p>${esc(r.coordinate||'Оси сверить по исходному профилю')}<br>${c.legacy?'Сокращённый путь по dx.':''}</p>${Object.values(r.source).map(f=>`<p><code>${esc(f.path)}</code> · ${esc(f.sha.slice(0,12))}</p>`).join('')}</details>`
+}
+function pair(){
+ const a=R[left],others=names.filter(k=>k!==left&&R[k].family===a.family)
+ if(!others.includes(right))right=P[a.family]?.sample.find(k=>others.includes(k)&&R[k].animal!==a.animal)||others.find(k=>R[k].animal!==a.animal)||others[0]
+ const b=R[right],m=data.matches[left][right],plan=P[a.family]
+ let keys=[...new Set([...Object.keys(a.clips),...Object.keys(b?.clips||{})])].sort()
+ if(!keys.includes(action))action=keys.find(k=>a.clips[k]&&b?.clips[k])||keys[0]
+ V.innerHTML=`<div class="bar" id="selectors">${choose('left','Исходная форма',names,left,label)}${choose('right','Сопоставить в семействе',others,right,label)}${choose('role','Роль действия',keys,action)}</div>`
+ $('left').onchange=t=>{left=t.target.value;pair()};$('right').onchange=t=>{right=t.target.value;pair()};$('role').onchange=t=>{action=t.target.value;pair()}
+ const c=m?.pairs.find(x=>x.role===action)
+ const eq=v=>v==null?'Нет данных':v?'Совпали':'Различаются'
+ const msg={adapt:'Общая схема костей, разная привязка. Переносить метод и фазы, заново настроить цепи и опоры.',verify:'Одинаковая привязка. Сравнить путь, опоры и сетку после импорта.',insufficient:'Недостаточно данных для сопоставления ригов.',separate:'Архив не используется для подбора.'}
+ V.insertAdjacentHTML('beforeend',cards([['Общих ролей пары',m?.pairs.length??'—'],['Дорожки клипа',eq(c?.tracks)],['Путь и масштаб',eq(c?.path)],['Окна опор',eq(c?.contacts)]]))
+ V.insertAdjacentHTML('beforeend',`<p class="flag">${m?msg[m.level]:'Нет второго варианта семейства.'} ${c?.states===false?'Вход и выход различаются. Стык нужно поставить заново.':''}</p><div class="cols"><section>${pane(a,a.clips[action])}</section><section>${b?pane(b,b.clips[action]):'Нет сопоставимой версии.'}</section></div>`)
+ if(plan)V.insertAdjacentHTML('beforeend',`<section><h2>${esc(a.family)} · что взять для нового существа</h2><p>${esc(plan.reuse)}</p><p class="warm">${esc(plan.adapt)}</p><p>${esc(plan.proof)} <a href="${esc(plan.report)}">Основание ↗</a></p><b>Общее ядро проверяемой группы · ${plan.common.length}</b><p>${plan.sample.map(esc).join(' · ')}</p>${plan.common.map(tag).join('')}</section>`)
+}
+function jump(ref,role){left=ref;right=null;action=role;$('pair').click()}
+function list(){
+ V.innerHTML=`<div class="bar"><input id="q" placeholder="Например, StepR или Гончая run" aria-label="Поиск"><label style="display:block;flex:none"><input type="checkbox" id="current"> Только основные DI</label></div><section id="rows"></section>`
+ function draw(){
+  let tokens=$('q').value.trim().toLowerCase().split(/\s+/),rows=[]
+  for(const key of names){
+   const r=R[key];if($('current').checked&&!r.current)continue
+   for(const [role,c] of Object.entries(r.clips)){
+    const s=[key,r.family,r.title,role,c.name].join(' ').toLowerCase()
+    if(!tokens.every(t=>s.includes(t)))continue
+    rows.push([`<button data-ref="${esc(key)}" data-role="${esc(role)}">${esc(label(key))}</button>`,esc(role),esc(c.name),num(c.seconds),num(c.shift),esc(c.begin)+' → '+esc(c.end)])
+   }
+  }
+  $('rows').innerHTML=`<h2>Клипы DI · ${rows.length}</h2>`+tbl(['Версия','Роль','Клип','Секунды','Сдвиг, м','Состояния'],rows)
+  bind()
+ }
+ $('q').oninput=draw;$('current').onchange=draw;draw()
+}
+function bind(){document.querySelectorAll('button[data-ref]').forEach(x=>x.onclick=()=>jump(x.dataset.ref,x.dataset.role))}
+function families(){
+ V.innerHTML=Object.entries(P).map(([family,p])=>`<section><h2>${esc(family)} · ${p.common.length} общих ролей</h2><p>${esc(p.reuse)}</p>${p.common.map(tag).join('')}${tbl(['Версия','Костей','Клипов','Окон опоры','Стыков по меткам'],p.sample.map(k=>{const r=R[k];return [`<button data-ref="${esc(k)}">${esc(label(k))}</button>`,r.rigs[0]?.bones??'—',Object.keys(r.clips).length,r.windows,num(r.joins)]}))}<p>${esc(p.adapt)}</p><details><summary>За пределами общего набора</summary>${p.sample.map(k=>`<p>${esc(R[k].title)} · ${p.specific[k].map(tag).join('')}</p>`).join('')}</details></section>`).join('')
+ V.insertAdjacentHTML('beforeend','<section><h2>Основная версия без клипов</h2>'+[...data.missing,...Object.values(R).filter(r=>r.current&&!Object.keys(r.clips).length)].map(r=>tag((r.id||r.animal)+' · '+r.title)).join('')+'<p>Другие версии могут содержать движение. Проверь историю DI.</p></section>')
+ bind()
+}
+function roll(){
+ V.innerHTML='<section><h2>Дополнительные выпуски Roll01</h2><p>Показаны только добавленные клипы. Открывать с GLB и таблицей пути того же выпуска. Для каждой формы проверены отпечатки исходной модели, пути и сохранность прежних движений.</p></section>'+data.extra.map(x=>`<section><h2>${esc(R[x.base].title)} · ${esc(x.ref)}</h2><p><code>${esc(x.source.glb.path)}</code> · ${esc(x.source.motion.path)}</p><div class="grid">${Object.entries(x.extra).map(([k,c])=>`<section><b>${esc(k)} · ${num(c.seconds)} с</b><p>${esc(c.begin)} → ${esc(c.end)}</p>${phase(c)}</section>`).join('')}</div></section>`).join('')
+}
+for(const [id,title,fn] of [['pair','Сравнение',pair],['families','Семейства',families],['search','Поиск клипов',list],['roll','Дополнения Roll01',roll]]){
+ const b=document.createElement('button');b.textContent=title;b.id=id;b.onclick=()=>{[...$('nav').children].forEach(t=>t.classList.toggle('on',t===b));fn()};$('nav').append(b)
+}
+$('pair').click()
+</script></html>
