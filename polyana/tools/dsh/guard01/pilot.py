@@ -281,7 +281,23 @@ if __name__ == "__main__":
         ROOT.mkdir(parents=True, exist_ok=True)
         physical(ROOT)
         job.mkdir()
-        result = live(job)
+        try:
+            import runpy
+
+            _log = runpy.run_path(HERE.parents[1] / "lab-stats/stats.py")["start"](
+                "guard"
+            )
+        except Exception:  # noqa: BLE001 - optional local observer
+
+            def _log(*args):
+                pass
+
+            print("lab-stats: журнал недоступен", file=sys.stderr)
+        result = None
+        try:
+            result = live(job)
+        finally:
+            _log(task(), args.key, result)
         print(json.dumps(result, ensure_ascii=False))
         sys.exit(0 if result["status"] == "review" else 1)
     else:

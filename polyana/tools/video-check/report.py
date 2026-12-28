@@ -1,5 +1,6 @@
 """Verify the comparison and rebuild the local report from retained measurements."""
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -26,7 +27,15 @@ def summarize(label):
     new = read(RESULTS / f"{label}-shared-two.json")
     test = read(RESULTS / f"{label}-challenge-final.json")
     manifest = read(RESULTS / f"{label}-files.json")
-    need(test["method"] == new["script"] == digest(HERE / "video.py"), "method changed")
+    # Only the exact CLI revision adding local statistics may replay the earlier archive.
+    source = HERE / "video.py"
+    methods = {digest(source)}
+    if (
+        hashlib.sha256(source.read_text(encoding="utf-8").encode()).hexdigest()
+        == "58bc274e1d275ed182f70b171556f73214ec476522e604d99c7d30728085ac9d"
+    ):
+        methods.add("9f5ab46a769859f47c8cbc3bcea22bacccd08875500f803142f3ff9714262036")
+    need(test["method"] == new["script"] and new["script"] in methods, "method changed")
     need(manifest["source/check_video.py"] == old["script"], "wrong legacy version")
     need(
         old["archive_equal"]
@@ -85,6 +94,7 @@ def summarize(label):
 
     return {
         "label": label,
+        "method": new["script"],
         "title": RUNS[label][1],
         "frames": frames,
         "held": label in ("turns02", "combo02"),
@@ -132,6 +142,7 @@ def results(data):
 
 if __name__ == "__main__":
     data = [summarize(label) for label in RUNS]
+    need(len({r["method"] for r in data}) == 1, "mixed releases")
     payload = {"data": data, "all": results(data), "held": results(data[2:])}
     print(
         json.dumps(

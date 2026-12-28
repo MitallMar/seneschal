@@ -240,7 +240,21 @@ if __name__ == "__main__":
     args = cli.parse_args()
     cv.setNumThreads(2)
     try:
-        print(json.dumps(compare(args.root, args.label), allow_nan=False))
+        import runpy
+
+        _log = runpy.run_path(
+            Path(__file__).resolve().parents[1] / "lab-stats/stats.py"
+        )["start"]("video")
+    except Exception:  # noqa: BLE001 - optional local observer
+
+        def _log(*args):
+            pass
+
+        print("lab-stats: журнал недоступен", file=sys.stderr)
+    try:
+        result = compare(args.root, args.label)
+        print(json.dumps(result, allow_nan=False))
+        _log(args.label, result, False)
     except (
         ValueError,
         TypeError,
@@ -249,4 +263,11 @@ if __name__ == "__main__":
         subprocess.SubprocessError,
         cv.error,
     ) as error:
+        _log(
+            args.label,
+            None,
+            (error.width, error.index, error.reason)
+            if isinstance(error, Failure)
+            else None,
+        )
         sys.exit(f"FAIL {error}")

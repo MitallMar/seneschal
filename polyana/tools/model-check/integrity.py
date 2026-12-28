@@ -406,14 +406,26 @@ def main():
     result = compare(*states)
     result.update(version=bpy.app.version_string, sha256=hashes)
     print("MODEL_CHECK", json.dumps(result, ensure_ascii=False), flush=True)
-    if result["protected_changes"]:
-        raise RuntimeError("protected data changed")
+    return result
 
 
 if __name__ == "__main__":
     try:
-        main()
+        import runpy
+
+        _log = runpy.run_path(
+            Path(__file__).resolve().parents[1] / "lab-stats/stats.py"
+        )["start"]("model")
+    except Exception:  # noqa: BLE001 - optional local observer
+
+        def _log(*args):
+            pass
+
+        print("lab-stats: журнал недоступен", file=sys.stderr)
+    try:
+        _result = main()
     except (ValueError, TypeError, OSError, RuntimeError, KeyError) as err:
+        _log(None)
         if not isinstance(err, RuntimeError):
             print(
                 "MODEL_CHECK",
@@ -421,3 +433,6 @@ if __name__ == "__main__":
                 flush=True,
             )
         raise
+    _log(_result)
+    if _result["protected_changes"]:
+        raise RuntimeError("protected data changed")

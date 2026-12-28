@@ -179,6 +179,7 @@ def run(label, version, tag):
         stdout=subprocess.PIPE,
         encoding="utf-8",
         cwd=root,
+        env={**os.environ, "SENESCHAL_LAB_STATS":"off"},
     ) as process:
         job.attach(process)
         try:

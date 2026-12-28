@@ -240,6 +240,18 @@ if __name__ == "__main__":
     cli.add_argument("mode", choices=("quick", "standard", "full"))
     a = cli.parse_args()
     try:
+        import runpy
+
+        _log = runpy.run_path(HERE.parents[1] / "tools" / "lab-stats/stats.py")[
+            "start"
+        ]("motion")
+    except Exception:  # noqa: BLE001 - optional local observer
+
+        def _log(*args):
+            pass
+
+        print("lab-stats: журнал недоступен", file=sys.stderr)
+    try:
         result = analyze(inside(LAB, Path("inputs") / a.snapshot), a.mode)
         import msvcrt
 
@@ -247,5 +259,7 @@ if __name__ == "__main__":
             f.seek(0)
             msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
             store(result)
+        _log(a.snapshot, a.mode, result)
     except (OSError, ValueError, TypeError, KeyError, IndexError) as e:
+        _log(a.snapshot, a.mode, None)
         sys.exit("Отчёт не обновлён. " + str(e))

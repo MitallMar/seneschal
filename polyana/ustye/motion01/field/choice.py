@@ -134,7 +134,18 @@ if __name__ == "__main__":
     a = cli.parse_args()
     try:
         if a.action == "add":
-            print(add(ROOT, LOG, a.case, a.source, a.use, a.reason, a.method, a.result))
+            status = add(
+                ROOT, LOG, a.case, a.source, a.use, a.reason, a.method, a.result
+            )
+            print(status)
+            if status == "Сохранено локально":
+                try:
+                    import runpy
+
+                    stats = runpy.run_path(ROOT / "polyana/tools/lab-stats/stats.py")
+                    stats["start"]("choice")(a.source, a.use, a.reason, a.method)
+                except Exception:  # noqa: BLE001 - optional local observer
+                    print("lab-stats: журнал недоступен", file=sys.stderr)
         else:
             print(json.dumps(report(ROOT, LOG), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError) as e:
