@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Устье · Управляющий · Учебный макет</title>
+<style>
+:root{--ink:#172e2b;--muted:#576961;--line:#d6dcd4;--pine:#113d34;--green:#146657;--accent:#bee5bd;--pale:#e5f1e7;--gold:#ffdf91;--amber:#91460d;--paper:#f5f5ee;--white:#fffffc;--water:#d8e9f2}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.49 "Segoe UI Variable","Segoe UI",Arial,sans-serif}
+button,input{font:inherit}button{color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #d87b30;outline-offset:3px}
+svg{display:block;flex-shrink:0}svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}h1,h2,.book{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.14;letter-spacing:-.025em}h1{font-size:clamp(34px,3.55vw,50px)}h2{font-size:27px}h3{font-size:17px;font-weight:650;line-height:1.36}p{color:var(--muted)}
+small,.small{font-size:13px;color:var(--muted)}strong{font-weight:650}
+.kicker{font-size:11px;line-height:1.4;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+[hidden]{display:none!important}.frame{max-width:1760px;margin:auto;display:grid;grid-template-columns:224px minmax(0,1fr)}
+aside{background:var(--pine);color:#e5f0e9;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;overflow:auto;isolation:isolate}
+.brand{display:flex;gap:12px;align-items:center;margin:34px 22px 50px}.brand .book{color:white;font-size:30px}
+.brand small{display:block;color:#b8d2c8;margin-top:3px}
+nav{display:grid;gap:5px;margin:0 12px}
+nav button{display:flex;align-items:center;gap:11px;border-radius:8px;padding:13px 15px;font-size:14px;font-weight:550;white-space:nowrap}nav button:hover{background:#ffffff17}
+nav button[aria-current=page]{color:#102f26;background:var(--accent)}
+.sidefoot{margin-top:auto;padding-top:36px;color:#c5ded1}.sidefoot p{color:#c5ded1;font-size:13px;margin:8px 0 0}.sidefoot>div{padding:0 25px 24px}.sidefoot svg{width:100%;height:auto}
+main{width:100%;max-width:1390px;min-width:0;margin-inline:auto;padding:0 clamp(22px,3.6vw,65px) 25px}
+header,.spread,.lineup,.actions,.pager{display:flex;align-items:center;gap:12px}header,.spread,.pager{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);margin-bottom:31px;color:var(--muted);font-size:13px}
+header b{font-weight:600;color:var(--ink)}.slash{padding:0 9px;color:#91a096}
+.sample{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#425b51}.sample:before{content:'';border:1.5px solid currentColor;width:7px;height:7px;border-radius:50%}
+.intro{margin:9px 0 25px;max-width:84ch;text-wrap:pretty}.deck{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(315px,1fr);gap:20px;align-items:start}
+.panel,.hero,.note{border:1px solid var(--line);border-radius:15px;background:var(--white);overflow:hidden}
+.panel{padding:24px}.hero{padding:clamp(23px,2.4vw,36px);background:#e2eee3;border-color:#c3d7c6}
+.hero .kicker{color:#275b43}.hero h2{margin:13px 0 10px;font-size:clamp(27px,2.3vw,36px)}
+.hero p{color:#365549}.hero .actions{margin-top:22px;flex-wrap:wrap}
+.action,.secondary{padding:11px 17px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:11px;line-height:1.3;font-size:14px;font-weight:600;min-height:44px}
+.action{color:white;background:var(--green)}.action:hover{background:var(--pine)}.secondary{border:1px solid #b9c9bf;background:var(--white)}
+.secondary:not(:disabled):hover{background:#e3ede6}.soft{font-size:14px;color:var(--green);font-weight:650;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8fb3a7}
+.pill{display:inline-flex;gap:6px;align-items:center;justify-content:center;line-height:1.25;font-size:12px;font-weight:650;border-radius:6px;padding:6px 9px;background:#edf0ea;color:#425b52}
+.pill.good{color:#105442;background:#d8eddf}.pill.ask{background:#ffead1;color:#8b420b}.pill.blue{background:var(--water);color:#1b5068}
+.list{padding:0}.list>.spread{padding:22px 23px 16px}.case{position:relative;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;align-items:center;padding:17px 23px;border-top:1px solid #e0e5df;width:100%}
+.case[aria-pressed=true]{background:#e7f2e9;box-shadow:inset 4px 0 var(--green)}
+.case:hover{background:#f1f5ee}.case b{font-size:16px;display:block;font-weight:620}.case small{display:block;margin-top:3px}
+.stack{display:grid;gap:18px;min-width:0}.note{font-size:14px;padding:17px 20px;display:flex;gap:13px;align-items:flex-start}.note svg{color:var(--green);margin-top:1px}
+.note p{margin-top:4px}.meta{display:grid;gap:14px;padding-top:19px;border-top:1px solid #bdcfc2;margin-top:19px}.meta p{font-size:14px;margin-top:3px}
+.pager{margin-top:22px}.pager .action{margin-left:auto}
+.variant{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:11px 0 20px}
+.variant p{max-width:64ch}.variant label{display:flex;gap:9px;align-items:center;cursor:pointer;background:#f8eedf;padding:8px 11px;border-radius:8px;color:#653712;font-weight:600;font-size:14px}
+.options{display:flex;gap:7px;flex-wrap:wrap}
+.variant input{width:18px;height:18px;accent-color:var(--amber);cursor:pointer;margin:0}
+#history.missed .hero{background:#fcf1e4;border-color:#e4c9a8}
+#history.missed .meta{border-color:#e4c9a8}#history.missed .hero p,#history.missed .hero .kicker{color:#71451d}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 20px}
+.stages button{padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:var(--white);font-size:14px;font-weight:600}
+.stages button:hover{border-color:var(--green)}.stages span{display:block;margin-bottom:6px;font-size:12px;opacity:.82;font-variant-numeric:tabular-nums}
+.stages [aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+.flow{display:grid;gap:0}.node{display:grid;grid-template-columns:28px 1fr;gap:11px;position:relative;padding-bottom:24px}.node:last-child{padding-bottom:0}
+.node:not(:last-child):before{content:"";position:absolute;top:26px;left:13px;bottom:0;border-left:1.5px dashed #9cb1a6}
+.dot{width:28px;height:28px;border-radius:50%;background:#e9ede8;display:grid;place-items:center;font-size:13px;font-weight:650;color:var(--muted)}
+.dot.good{background:var(--green);color:white}.dot.ask{color:#6e4412;background:var(--gold)}.node p{font-size:14px;margin-top:3px}.flow h2{margin-bottom:22px}.node .spread{flex-wrap:wrap;gap:6px}
+footer{padding-top:18px;border-top:1px solid var(--line);margin-top:30px;font-size:13px;color:var(--muted)}.mini{font-size:14px}
+.num{font-family:Georgia,serif;font-weight:400;letter-spacing:-.04em;font-size:38px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums;display:block}
+.disknums{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0 20px}.disknums small{display:block;margin-top:6px}.control{display:block;margin:20px 0}.control output{white-space:nowrap;color:var(--green);font-size:18px;font-weight:650}
+input[type=range]{accent-color:var(--green);width:100%;margin:12px 0 0;cursor:pointer}
+.gauge{display:flex;overflow:hidden;height:14px;background:#c1dfc9;border-radius:4px}.gauge span{display:block}
+#spent{background:var(--pine)}#peakbar{background:#ce894c}.gaugekey{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin:10px 0 0}
+.gaugekey span:before{content:'';display:inline-block;margin-right:6px;border-radius:3px;background:var(--c);height:10px;width:10px}
+.row{margin-top:19px}.row .spread{font-size:14px;margin:0 0 7px}.bar{height:10px;background:#e6ebe3;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#5b977f}
+.risk{margin-top:19px;border-top:1px solid #b8d3bf;padding-top:15px}.risk.warn h3,.warn .num{color:var(--amber)}
+.risk p{margin-top:4px;font-size:14px}
+.layer{display:grid;grid-template-columns:minmax(145px,.35fr) minmax(220px,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
+.layer:first-of-type{border-top:0;padding-top:0}.layer:last-child{padding-bottom:0}.layer p{font-size:14px;margin-top:5px}.layer .pill{justify-self:start}
+#scope .deck{grid-template-columns:1.45fr 1fr}#scope .hero p+p{margin-top:15px}
+@media(min-width:1500px){.frame{grid-template-columns:248px minmax(0,1fr)}.case{padding-block:21px}}
+@media(max-width:1120px){.frame{grid-template-columns:190px minmax(0,1fr)}nav button{font-size:13px;padding:12px 10px;gap:8px}.brand{margin-inline:17px}.brand .book{font-size:26px}.brand svg{width:38px}
+main{padding-inline:22px}.case{padding-inline:15px}.case .pill{font-size:11px}.hero,.panel:not(.list){padding:20px}.stages button{font-size:13px;padding:10px}.layer{grid-template-columns:1fr;gap:7px}}
+@media(max-width:960px){.frame{display:block}aside{height:auto;position:static;overflow:visible}.sidefoot{display:none}.brand{margin:13px 19px;gap:10px}.brand svg{width:32px;height:35px}.brand div{display:flex;gap:12px;align-items:center}.brand .book{font-size:23px}
+nav{grid-template-columns:repeat(4,1fr);margin:0 15px 14px;gap:6px}nav button{justify-content:center}
+header{height:56px;margin-bottom:22px}.stages{gap:5px}.deck{gap:14px}}
+@media(max-width:760px){.deck,#scope .deck{grid-template-columns:1fr}.sidefoot{display:none}.stages{grid-template-columns:repeat(5,1fr)}.stages button{font-size:12px;padding:10px 5px;text-align:center;overflow-wrap:anywhere}nav button{flex-direction:column;font-size:12px;padding:8px 2px;gap:4px}nav{margin:0 10px 10px}nav .i{height:18px;width:18px}.intro{margin-bottom:17px}main{padding-inline:16px}.case b{font-size:15px}.note{padding:15px}.hero .actions{margin-top:17px}.layer{grid-template-columns:125px 1fr}.stack{gap:14px}.list>.spread{padding:17px 16px}.num{font-size:32px}}
+@media(max-width:520px){header .crumb{display:none}header{font-size:12px;gap:6px}.sample{font-size:12px}.layer{grid-template-columns:1fr}.stages{display:flex;flex-wrap:wrap;gap:5px}.stages button{padding:8px 9px;flex-grow:1}.stages span{display:inline;margin:0 5px 0 0}.case{gap:4px 10px;padding-block:14px}.case .pill{max-width:94px;text-align:center}.hero h2,h2{font-size:24px}.pager .action,.pager .secondary{padding:9px 13px}.control .spread{font-size:14px}.control output{font-size:16px}.disknums{gap:10px}.num{font-size:29px}nav button{white-space:normal;text-align:center;line-height:1.2}.sidefoot{display:none}.brand small{font-size:12px;margin:0}.note p,.meta p{font-size:13px}.mini{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .15s, border-color .15s}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<symbol id="inbox" viewBox="0 0 24 24"><path d="M3 13 6 4h12l3 9v7H3zM3 13h5l2 3h4l2-3h5"/></symbol>
+<symbol id="chain" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8v8.5M6 15c2-6 10 2 12-4"/></symbol>
+<symbol id="drive" viewBox="0 0 24 24"><path d="m3 14 2-9h14l2 9v6H3zM3 14h18M6 17h1m3 0h1"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></symbol>
+</defs>
+</svg>
+<div class="frame">
+<aside>
+  <div class="brand">
+    <svg viewBox="0 0 48 53" width="46" height="51" fill="none" stroke="#dcf2d5" stroke-width="1.7" aria-hidden="true">
+      <path d="M24 2 44 10v17Q43 40 24 51 5 40 4 27V10Z"/>
+      <path d="M10 26h8l2-10h8l2 10h8M12 31l5-1 7 2 7-2 5 1m-20 5 4-1 5 2 5-2 3 1M9 21l8-5m14 0 8 5m-15-6V8"/>
+      <circle cx="24" cy="13" r="2.7" fill="#ffdf91" stroke="none"/>
+    </svg>
+    <div><span class="book">Устье</span><small>Управляющий</small></div>
+  </div>
+  <nav aria-label="Разделы макета">
+    <button data-view="desk" aria-current="page"><svg class="i"><use href="#inbox"/></svg>Сегодня</button>
+    <button data-view="history"><svg class="i"><use href="#chain"/></svg>Передача дел</button>
+    <button data-view="disk"><svg class="i"><use href="#drive"/></svg>Место на диске</button>
+    <button data-view="scope"><svg class="i"><use href="#layers"/></svg>Состав проекта</button>
+  </nav>
+  <div class="sidefoot">
+    <div><span class="kicker">Проектирование</span><p>Все примеры условные. Связи с Codex и файлами нет.</p></div>
+    <svg viewBox="0 0 224 155" fill="none" aria-hidden="true">
+      <circle cx="145" cy="57" r="23" fill="#ebcf8c"/>
+      <path d="M0 56 34 31 51 46 72 35 108 66 138 59 162 74 190 44 224 70V155H0Z" fill="#387165"/>
+      <path d="M0 61 34 31 17 58 38 47 51 46M72 35 61 54 74 50 91 57Z" fill="#89ad98"/>
+      <path d="M0 85 43 57 77 84 108 64 145 79 183 66 224 47V155H0Z" fill="#225448"/>
+      <path d="M0 102h224v53H0z" fill="#568a7c"/>
+      <path d="M120 108h40m-33 7h40m-31 6h12m-27 6h38m-20 8h19m-30 6h20" stroke="#dfcf89" stroke-width="1.5"/>
+      <path d="M0 102V69l16 9 2-12 5 14 15 4 4-18 6 20 7 2 4-33h10l4 36 21 3 12 8ZM224 60 196 80 192 61 184 86 166 98 224 106V60Z" fill="#103d35"/>
+      <path d="M56 57h16l-8-10Z" fill="#16392f"/><path d="M62 60h4v6h-4z" fill="#f3d084"/>
+      <path d="M0 110h78m-50 7h71m77-5h48m-28 7h28m-171 9h70m46 4h37m-125 9h23" stroke="#9cbcac"/>
+      <path d="M0 126q41-3 85 29H0Zm224 7-33 5-41 17h74Z" fill="#18493d"/>
+    </svg>
+  </div>
+</aside>
+<main>
+<header>
+  <span><b>Управляющий</b><span class="crumb"><span class="slash">/</span><span id="crumb">Сегодня</span></span></span>
+  <span class="sample">Учебный макет · 01 из 07</span>
+</header>
+<section id="desk">
+  <h1>Что требует внимания</h1>
+  <p class="intro">Выберите тему, чтобы увидеть, что мешает работе и как её продолжить.</p>
+  <div class="deck">
+    <div class="stack">
+      <div class="panel list">
+        <div class="spread"><h2>В работе</h2><span class="small">4 темы</span></div>
+        <div id="rows"></div>
+      </div>
+      <div class="note"><svg class="i"><use href="#layers"/></svg><div><h3>Вне рабочего списка</h3><p>Завершённое испытание щита сохранилось в лабораториях. У мастера остаётся ссылка на результат.</p></div></div>
+    </div>
+    <div class="hero" aria-live="polite">
+      <div class="kicker" id="dtag"></div>
+      <h2 id="dtitle"></h2>
+      <p id="dtext"></p>
+      <div class="meta"><div><strong>Следующий шаг</strong><p id="dnext"></p></div>
+        <div><strong>Основание</strong><p id="dsource"></p></div></div>
+      <div class="actions"><button id="detailBtn" class="action"><span>Проследить передачу</span><svg class="i"><use href="#arrow"/></svg></button></div>
+    </div>
+  </div>
+</section>
+<section id="history" hidden>
+  <h1>Как передаётся работа</h1>
+  <div class="variant"><p>Выберите шаг. Сравните, что меняется при пропуске отчёта и потере доступа к ответу.</p>
+    <div class="options"><label><input type="checkbox" id="missed">Агент забыл отчитаться</label>
+    <label><input type="checkbox" id="noAccess">Недоступен ответ получателя</label></div></div>
+  <div class="stages" id="steps" aria-label="Шаги учебной передачи"></div>
+  <div class="deck">
+    <div class="hero" aria-live="polite">
+      <div class="kicker" id="htag"></div>
+      <h2 id="htitle"></h2>
+      <p id="htext"></p>
+      <div class="meta">
+        <div><strong>Запись Управляющего</strong><p id="hrecord"></p></div>
+        <div><strong>Старый тред</strong><p id="hstatus"></p></div>
+      </div>
+    </div>
+    <div class="panel flow"><h2>Кто продолжает</h2><div id="chainlist"></div></div>
+  </div>
+  <div class="pager"><button class="secondary" id="prev">← Назад</button><button class="action" id="next"></button></div>
+</section>
+<section id="disk" hidden>
+  <h1>Хватит ли места</h1>
+  <p class="intro">Учебный расчёт на четыре дня. Оцените новый запуск при задержке уборки. Цифры не связаны с вашим диском.</p>
+  <div class="deck">
+    <div class="hero">
+      <div class="kicker">Если уборка задержится</div>
+      <div class="disknums"><div><span class="num">320 ГБ</span><small>Свободно в примере</small></div>
+      <div id="leftBox"><span id="left" class="num"></span><small id="leftDesc">Останется через 4 дня</small></div></div>
+      <div class="gauge"><span id="spent"></span><span id="peakbar"></span></div>
+      <div class="gaugekey"><span style="--c:var(--pine)">За 4 дня</span><span style="--c:#ce894c">Новая серия</span><span style="--c:#86b796">Остаток</span></div>
+      <label class="control"><span class="spread"><strong>Обычный расход в сутки</strong><output for="daily" id="dailyText"></output></span>
+        <input id="daily" type="range" min="30" max="50" value="50" step="5"></label>
+      <label class="control"><span class="spread"><strong>Дополнительно на серию</strong><output for="extra" id="extraText"></output></span>
+        <input id="extra" type="range" min="0" max="150" value="90" step="5"></label>
+      <div class="risk" id="risk" aria-live="polite"><h3 id="riskHead"></h3><p id="riskText"></p></div>
+    </div>
+    <div class="stack">
+      <div class="panel">
+        <h2>В очереди 180 ГБ</h2>
+        <p class="mini" style="margin-top:8px">Когда наступит срок первой попытки</p>
+        <div class="row"><div class="spread">Первые сутки<strong>12 ГБ</strong></div><div class="bar"><div style="width:13.6364%"></div></div></div>
+        <div class="row"><div class="spread">Вторые сутки<strong>88 ГБ</strong></div><div class="bar"><div style="width:100%"></div></div></div>
+        <div class="row"><div class="spread">Третьи сутки<strong>80 ГБ</strong></div><div class="bar"><div style="width:90.9091%"></div></div></div>
+        <div class="row"><strong>Удалено по журналу за сутки</strong><p class="mini">6 ГБ уже учтены в свободном месте.</p></div>
+      </div>
+      <div class="note"><svg class="i"><use href="#info"/></svg><div><h3>Почему такой запас</h3><p>72 часа на отмену и ещё сутки на возможную задержку. Отменённые и изменившиеся файлы могут остаться на диске.</p></div></div>
+    </div>
+  </div>
+</section>
+<section id="scope" hidden>
+  <h1>Что входит в «Устье»</h1>
+  <p class="intro">Повседневные дела отделены от справочных материалов. Перенос старых тредов для этого не требуется.</p>
+  <div class="deck">
+    <div class="panel">
+      <div class="layer"><span class="pill good">Каждый день</span><div><h3>Устье и Доля искателя</h3><p>ГДД, прототип, текущие работы мастерских, лабораторий и библиотек. Для закрытых материалов действует отдельный доступ.</p></div></div>
+      <div class="layer"><span class="pill blue">По ссылке</span><div><h3>Мир и предыдущие решения</h3><p>Основной проект в main, канон в lore2, архив в lore. Ранние игры и старые испытания нужны по конкретному вопросу.</p></div></div>
+      <div class="layer"><span class="pill blue">По задаче</span><div><h3>Общие инструменты</h3><p>Сборка, движение, примерка и проверки. В рабочую сводку попадает результат нужной версии.</p></div></div>
+      <div class="layer"><span class="pill">Вне обзора</span><div><h3>Другие направления</h3><p>Анна, Великий Лес, Unreal и прежние сцены остаются на своих местах. Их файлы и обсуждения сохраняются.</p></div></div>
+    </div>
+    <div class="hero">
+      <div class="kicker">Проверка отдельного входа</div><h2>Сначала один новый тред</h2>
+      <p>Проверить видимость проекта в меню и стартовую папку нового разговора. Сверить ветку, инструкции и доступ к нужным источникам.</p>
+      <p>Повторить после обычного перезапуска. Если вход не сохранился, продолжить через прежнее меню. Не переносить остальные треды.</p>
+      <div class="actions"><button class="secondary" data-go="desk">Вернуться к рабочему дню</button></div>
+    </div>
+  </div>
+</section>
+<footer>Проект «Устье» · Этап проектирования. Здесь нельзя запускать работы, перемещать треды или удалять файлы.</footer>
+</main>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cards=[
+  ["Крепление щита","Мастерская снаряжения","Ваш выбор","ask","Какой вариант оставить?","Оба варианта прошли проверку. Второй даёт больше свободы при подъёме руки, первый требует меньше переделок.","После выбора мастер передаст одну версию в сборку. Согласование касается только этой пробы.","Отчёт примерки, версия 2. Вопрос о выборе пока открыт.","history","Проследить передачу",1],
+  ["Правила переправы","ГДД · переход через реку","Можно продолжить","good","Вернуться к цене переправы","Готов расчёт для двух размеров отряда. В прежнем обсуждении договорились вернуться к цене после этого расчёта.","Сравнить затраты для малого и большого отрядов. Отдельно решить, берут ли плату за груз.","Условие возврата совпало с новым отчётом по переправам.","scope","Посмотреть границы проекта",0],
+  ["Захват движения","Подготовка кадров","Нужно место","ask","Поместится ли новая серия?","Мастерская готова снимать движения. До начала важно проверить запас на временные кадры и повторный монтаж.","Оценить максимальный размер серии при задержке уборки. При малом запасе выбрать короткую пробу.","Учебная заявка на 90 ГБ сверх обычного расхода.","disk","Рассчитать запас",0],
+  ["Проверка ремня","Лаборатория примерки","Ожидание","blue","Нужна проверка при подъёме руки","Сохранился протокол в спокойной позе. Он не отвечает на вопрос о натяжении при движении.","После проверки нужной позы карточка вернётся в список доступных дел.","Протокол стойки и отдельно записанное условие возврата.","history","Как работает ожидание",0]
+];
+const scenes=[
+  ["Пауза","Ждём испытания","Два крепления щита готовы. Осталось проверить, мешают ли они поднимать руку. Автор переключается на другое дело.","Условие возврата — испытание двух вариантов в нужной позе. Спрашивать автора о выборе пока рано.","Остаётся на виду сегодня и завтра. При долгом ожидании доступен в тематическом разделе и карточке ожидания.",
+    [["Проверяет","blue","Сравнивает два крепления."],["Ждёт","ask","Продолжит после испытания."],["Пока нет","","Новая работа не запущена."]]],
+  ["Испытание","Оба варианта подходят","Лаборатория передала подходящий протокол. Для выбора между свободой движения и объёмом переделок нужно решение автора.","Испытание завершено. Вопрос поднят на рабочий стол один раз, с результатом и вариантами выбора.","Остаётся в работе. Одного отчёта лаборатории недостаточно для перехода к сборке.",
+    [["Завершила","good","Результат сохранён с версией."],["Ваш выбор","ask","Нужно выбрать один вариант."],["Пока нет","","Не получает поручений."]]],
+  ["Выбор","Автор выбрал второй вариант","По просьбе автора мастер передал сборку в новый тред. Получатель пока не подтвердил, что забрал именно эту работу.","Выбор записан для пробы. Передача ожидает подтверждения. Повторный запуск запрещён.","Остаётся на виду. Мастер отвечает за передачу, но не начинает параллельную сборку.",
+    [["Завершила","good","Отчёт доступен по ссылке."],["Передаёт","ask","Проверяет, кому досталась задача."],["Нет ответа","ask","Работа ещё не принята."]]],
+  ["Приём","Преемник подтвердил приём","Новый тред подтвердил вариант, цель и следующий шаг. Незавершённых вопросов у отправителя не осталось.","Изменился ответственный. Приём не означает запуск или готовность сборки. Старый и новый треды связаны.","Переходит в тематический раздел. Ждать семь суток в верхней группе не требуется.",
+    [["Завершила","good","Основание остаётся доступным."],["Передала","good","Своих открытых вопросов нет."],["Принял","blue","Знает, с какой версии начать."]]],
+  ["Архив","Семь суток спустя","С последней активности прошло семь полных суток. Итог доступен, передача проверена. Защищённых тредов и открытых дел у отправителя нет.","Сохранены адрес, итог, версия, получатель и путь возврата. Файлы при архивации треда не удаляются.","Подходит для архива. При появлении нового вопроса сначала проверяются его актуальность и владелец.",
+    [["Завершила","good","Проверку можно воспроизвести."],["В архиве","","Продолжение найдено по связи."],["Ответственный","blue","Активная работа остаётся на виду."]]]
+];
+const missing=[
+  ["Пауза","Тред изменился без отчёта","Исполнитель передал крепление на испытание и не зарегистрировал паузу. При сверке обнаружился новый ход.","Сравнить новые сообщения с последней карточкой. Восстановить условие возврата по заданию лаборатории. Автору не нужно повторять поручение.","Остаётся на виду до сверки.",
+    [["Проверяет","blue","Задание найдено."],["Нет отчёта","ask","Причину паузы надо сверить."],["Пока нет","","Новая работа не запущена."]]],
+  ["Испытание","Нашёлся протокол","Лаборатория зарегистрировала проверку в своём журнале. Агент мастерской ещё не прислал обновление.","Сверить версию и позу с заданием. Если совпали, связать результат с работой. Открытым остаётся вопрос о выборе крепления.","Ждёт выбора автора. Технический результат не заменяет решение.",
+    [["Завершила","good","Версия и поза совпали."],["Ваш выбор","ask","Пропуск восполнен по источникам."],["Пока нет","","Не получает поручений."]]],
+  ["Выбор","Решение есть в переписке","В новом сообщении автор выбрал второй вариант для пробы. Получателю отправлена задача, запись о передаче отсутствует.","Сохранить ссылку на выбор автора. Проверить отдельно, действительно ли получатель принял эту работу. Не посылать ему задание повторно.","Остаётся на виду, пока нет подтверждения.",
+    [["Завершила","good","Проверка уже учтена."],["Передаёт","ask","Ответственность остаётся здесь."],["Нет ответа","ask","Нет подтверждённого приёма."]]],
+  ["Приём","Подтверждение нашлось в новом треде","Управляющий нашёл в переписке точную версию крепления и подтверждение приёма. Сообщение агента в очереди отсутствовало.","Восстановить передачу со ссылкой на первоисточник. Если забытый отчёт придёт позже, сверить его с этой записью один раз.","Переходит в тематический раздел, как и при своевременном отчёте.",
+    [["Завершила","good","Испытание учтено один раз."],["Передала","good","Отдельного отчёта нет, основание найдено."],["Принял","blue","Подтвердил нужную версию."]]],
+  ["Архив","Итоги восстановлены","Семь суток прошли. Сверка подтвердила приём и сохранность итогов. Новых вопросов и ограничений на перенос нет.","Зафиксировать, по каким источникам восстановлен отчёт. Повторно спрашивать автора о выборе не нужно.","Подходит для архива. Точка возврата сохранена.",
+    [["Завершила","good","Протокол остаётся доступным."],["В архиве","","Передача восстановлена."],["Ответственный","blue","Продолжает с принятой версии."]]]
+];
+const unavailable=[
+  ["Приём","Проверка передачи остановилась","Новый тред найден, но его последние сообщения недоступны. Одного названия недостаточно для подтверждения приёма.","Отметить пробел и вернуться к нему при следующей сверке. Если найдётся подтверждение, связать треды и учесть передачу один раз.","Пока остаётся ответственным. Параллельная сборка не запускается.",
+    [["Завершила","good","Протокол сохранён."],["На сверке","ask","Не подтверждён переход."],["Нет доступа","ask","Статус работы неизвестен."]]],
+  ["Архив","Семь суток прошли, а вопрос остался","Сверка всё ещё не нашла подтверждения приёма. Нельзя считать передачу завершённой только из-за возраста треда.","Оставить один вопрос о получателе. Не просить автора заново выбирать вариант щита. Сохранить последний проверенный результат.","Остаётся в работе. Автоматический архив отложен.",
+    [["Завершила","good","Дальше её участие не нужно."],["На виду","ask","Сохраняет точку возврата."],["Нет доступа","ask","Повторный запуск исключён."]]]
+];
+const make=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function pressed(group,index){[...$(group).children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))}
+function show(id){
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!==id);
+  for(const b of document.querySelectorAll("nav button")){
+    if(b.dataset.view===id){b.setAttribute("aria-current","page");$("crumb").textContent=b.textContent}
+    else b.removeAttribute("aria-current")
+  }
+  window.scrollTo(0,0)
+}
+document.querySelectorAll("[data-view],[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.view||b.dataset.go));
+function selectCard(i){
+  const c=cards[i];pressed('rows',i);
+  $("dtag").textContent=c[1];["dtitle","dtext","dnext","dsource"].forEach((k,n)=>$(k).textContent=c[4+n]);
+  $("detailBtn").firstElementChild.textContent=c[9];
+  $("detailBtn").onclick=()=>{if(c[8]==="history")step(c[10]);show(c[8])};
+}
+cards.forEach((c,i)=>{
+  const b=make('button','case'),title=make('div','');
+  title.append(make("b","",c[0]),make("small","",c[1]));
+  b.append(title,make("span","pill "+c[3],c[2]));
+  b.onclick=()=>{selectCard(i);if(matchMedia("(max-width:760px)").matches)$("dtag").parentElement.scrollIntoView({block:"nearest"})};
+  $("rows").append(b)
+});
+let chosen=0;
+function step(i){
+  const noAccess=$("noAccess").checked&&i>=3;
+  const s=noAccess?unavailable[i-3]:($("missed").checked?missing:scenes)[i];chosen=i;pressed('steps',i);
+  $("history").classList.toggle("missed",$("missed").checked||noAccess);
+  $("htag").textContent="Шаг "+(i+1)+" из "+scenes.length;
+  ["htitle","htext","hrecord","hstatus"].forEach((k,n)=>$(k).textContent=s[1+n]);
+  $("chainlist").replaceChildren();
+  s[5].forEach((a,j)=>{
+    const row=make("div","node"),part=make("div",""),header=make("div","spread");
+    header.append(make("strong","",["Лаборатория","Мастерская","Новый тред"][j]),make("span","pill "+a[1],a[0]));
+    part.append(header,make("p","",a[2]));row.append(make("span","dot "+a[1],String(j+1)),part);
+    $("chainlist").append(row)
+  });
+  $("prev").disabled=i===0;$("next").textContent=i===scenes.length-1?"С начала ↺":"Дальше →"
+}
+scenes.forEach((s,i)=>{const b=make('button','');b.append(make("span","","0"+(i+1)),document.createTextNode(s[0]));b.onclick=()=>step(i);$("steps").append(b)});
+$("missed").onchange=()=>step(chosen);
+$("noAccess").onchange=()=>step($("noAccess").checked?Math.max(chosen,3):chosen);
+function move(i){step(i);if(matchMedia("(max-width:760px)").matches)$("steps").scrollIntoView({block:"start"})}
+$("prev").onclick=()=>move(Math.max(0,chosen-1));$("next").onclick=()=>move((chosen+1)%scenes.length);
+function capacity(){
+  const daily=Number($("daily").value),extra=Number($("extra").value),ordinary=4*daily,left=320-ordinary-extra,limit=320-ordinary-50;
+  $("dailyText").textContent=daily+" ГБ";$("extraText").textContent=extra+" ГБ";
+  $("left").textContent=(left<0?"−":"")+Math.abs(left)+" ГБ";
+  $("leftDesc").textContent=left<0?"Дефицит через 4 дня":"Останется через 4 дня";
+  $("spent").style.width=(ordinary/320*100)+"%";$("peakbar").style.width=(Math.min(320-ordinary,extra)/320*100)+"%";
+  ["risk","leftBox"].forEach(id=>$(id).classList.toggle("warn",left<50));
+  $("riskHead").textContent=left>=50?"Резерв 50 ГБ сохраняется":"До резерва не хватает "+(50-left)+" ГБ";
+  $("riskText").textContent="Без учёта уборки можно выделить до "+limit+" ГБ на новую серию."+(left<50?" Уменьшите пробу или дождитесь подтверждённого освобождения места.":"")
+}
+for(const id of ["daily","extra"])$(id).oninput=capacity;
+selectCard(0);step(0);capacity();
+</script>
+</body>
+</html>
