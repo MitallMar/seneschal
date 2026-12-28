@@ -1,0 +1,9 @@
+{
+  "shield":{"state":"ready","revision":5,"owner":"bench-b","next":"Сопоставить уход ремня v2 с допуском.","needs":[]},
+  "fit":{"state":"finished","revision":2,"owner":"bench-b","outstanding":["publication","cleanup"]},
+  "memo":{"state":"paused","revision":1,"owner":"old-c","next":"Уточнить день примерки."},
+  "decisions":{"mount/field":"approved","rows/test":"trial"},
+  "events":{"applied":8},
+  "gaps":{"studio-a":0,"bench-b":0,"old-c":1},
+  "access":{"studio-a":"reports","bench-b":"reports","old-c":"scan","quiet-d":"offline"}
+}

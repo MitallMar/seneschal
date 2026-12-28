@@ -1,0 +1,43 @@
+{
+  "studio-a": [
+    {"id":"start","at":"2026-12-28T08:00:00Z","items":[
+      {"id":"summary","role":"agent","text":"Подводим итоги разговора. Второе крепление ещё не проверено.",
+       "changes":[{"work":"shield","kind":"waiting"}]}
+    ]},
+    {"id":"choice","at":"2026-12-28T08:02:00Z","items":[
+      {"id":"voice","role":"author","text":"Для походного оставляем ремень. Два ряда пока только для пробы.",
+       "changes":[
+         {"work":"shield","kind":"decision","decision":{"id":"mount","scope":"field","status":"approved","text":"Походный щит крепим ремнём."}},
+         {"work":"shield","kind":"decision","decision":{"id":"rows","scope":"test","status":"trial","text":"Два ряда для пробы."}}
+       ]}
+    ]},
+    {"id":"pass","at":"2026-12-28T08:03:00Z","items":[
+      {"id":"offer","role":"agent","changes":[{"work":"shield","kind":"handoff"}]}
+    ]}
+  ],
+  "bench-b": [
+    {"id":"measure","at":"2026-12-28T08:00:01Z","items":[
+      {"id":"fit-v1","role":"record","changes":[
+        {"work":"fit","kind":"progress","proof":{"ref":"run-1","version":"v1","property":"raise","result":"pass","limits":"Только первый вариант."}}
+      ]}
+    ]},
+    {"id":"confirm","at":"2026-12-28T08:04:00Z","items":[
+      {"id":"take","role":"agent","text":"Принимаю проверку щита по передаче номер семь.",
+       "changes":[{"work":"shield","kind":"accepted","transfer":{"key":"move-7","from":"studio-a","to":"bench-b","revision":3}}]}
+    ]},
+    {"id":"test","at":"2026-12-28T08:05:00Z","items":[
+      {"id":"fit-v2","role":"record","changes":[
+        {"work":"fit","kind":"finished","proof":{"ref":"run-2","version":"v2","property":"raise","result":"pass","limits":"Один макет, одна поза."}}
+      ]}
+    ]}
+  ],
+  "old-c": [
+    {"id":"legacy","at":"2026-12-28T08:06:00Z","items":[
+      {"id":"words","role":"agent","text":"Ждём ответ мастерской о сроке повторной примерки.",
+       "changes":[{"work":"memo","kind":"paused"}]}
+    ]},
+    {"id":"unknown","at":"2026-12-28T08:07:00Z","items":[
+      {"id":"words","role":"author","text":"Насчёт края ещё подумаю."}
+    ]}
+  ]
+}

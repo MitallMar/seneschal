@@ -1,0 +1,45 @@
+{
+  "wait": {
+    "thread":"studio-a","turn":"start","item":"summary","work":"shield","kind":"waiting",
+    "change":{"summary":"Разговор подытожили, примерка не закончена.","next":"Сопоставить уход ремня с допуском.",
+              "needs":[{"work":"fit","version":"v2","property":"raise","condition":"Подъём руки с креплением v2."}]}
+  },
+  "old_test": {
+    "thread":"bench-b","turn":"measure","item":"fit-v1","work":"fit","kind":"progress",
+    "change":{"summary":"Первый вариант прошёл проверку.","next":"Повторить на v2.",
+              "proof":{"ref":"run-1","version":"v1","property":"raise","result":"pass","limits":"Только первый вариант."}}
+  },
+  "approved": {
+    "thread":"studio-a","turn":"choice","item":"voice","work":"shield","kind":"decision",
+    "change":{"summary":"Автор выбрал походное крепление.","next":"Дождаться примерки v2.",
+              "decision":{"id":"mount","scope":"field","status":"approved","text":"Походный щит крепим ремнём."}}
+  },
+  "trial": {
+    "thread":"studio-a","turn":"choice","item":"voice","slot":1,"work":"shield","kind":"decision",
+    "change":{"summary":"Число рядов задано для опыта.","next":"Дождаться примерки v2.",
+              "decision":{"id":"rows","scope":"test","status":"trial","text":"Два ряда для пробы."}}
+  },
+  "offer": {
+    "thread":"studio-a","turn":"pass","item":"offer","work":"shield","kind":"handoff",
+    "change":{"summary":"Проверку передали в мастерскую.","next":"Сверить версию протокола.",
+              "transfer":{"key":"move-7","from":"studio-a","to":"bench-b","revision":3},"left":"У отправителя остаётся описание ремня."}
+  },
+  "accept": {
+    "thread":"bench-b","turn":"confirm","item":"take","work":"shield","kind":"accepted",
+    "change":{"summary":"Мастерская приняла проверку.","next":"Сопоставить уход ремня v2 с допуском.",
+              "transfer":{"key":"move-7","from":"studio-a","to":"bench-b","revision":3}}
+  },
+  "test": {
+    "thread":"bench-b","turn":"test","item":"fit-v2","work":"fit","kind":"finished",
+    "change":{"summary":"Подъём руки проверен на v2.","next":"Передать вывод мастеру щита.",
+              "proof":{"ref":"run-2","version":"v2","property":"raise","result":"pass","limits":"Один макет, одна поза."},
+              "criterion":"Рука поднимается без касания.","result":"Касаний не обнаружено.","limits":"На одном макете.",
+              "remaining":[],"publication":{"state":"required","why":"Протокол ещё не опубликован."},
+              "cleanup":{"state":"checking","why":"Ждём квитанцию создателя."}}
+  },
+  "forgotten": {
+    "thread":"old-c","turn":"legacy","item":"words","work":"memo","kind":"paused",
+    "change":{"summary":"Срок повторной примерки пока не определён.","last":"Проверена длина ремня.",
+              "next":"Уточнить день примерки.","needs":[{"question":"date","who":"bench-b","condition":"Получить дату от мастерской."}]}
+  }
+}
