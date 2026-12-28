@@ -18,7 +18,8 @@
       "note": "Ориентир семейства. Совместимость не проверялась."
     }
   ],
-  "current": "motion01",
+  "current": "stride01",
+  "preliminary": "stride01",
   "versions": [
     {
       "rev": "drawing01",

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "digest": "ef2e500b5ad23084563cc5bcffca71b049d12d89e6dda2cdb92cf3c78c9370e4",
+  "digest": "6ca79b7038d0b3861a01ce7b012d36acf691ce2e6184f76ef383876aa9254907",
   "stats": {
     "cards": 110,
     "versions": 175,
     "primary_glb": 96,
     "animated": 21,
-    "clips": 188,
+    "clips": 238,
     "paths": 1307,
     "unique_files": 1235,
     "same_bytes": 52,
@@ -41,7 +41,7 @@
       }
     },
     "DI-0004": {
-      "current": "slate01",
+      "current": "stride01",
       "revisions": {
         "v01": "1dd077343f05eb3edb59fd5c128b510410bd69f1a9d5e5873b9914b7ae286508",
         "slate01": "c099df332d0c476574f4273b26a4e38af96be80ecdea4653c1da9223d6c2c2dd",
@@ -49,7 +49,7 @@
       }
     },
     "DI-0005": {
-      "current": "ford01",
+      "current": "stride01",
       "revisions": {
         "F03_v01_ink": "f2be9fa4d75ebab67329d79a433e9fc73d344bbd31da8a8e7ce3a0ef85db2c11",
         "ford01": "cf2f95a64735379bfb1a511242c015eca6edb5ff475c305fbe636a256069cf19",
@@ -57,7 +57,7 @@
       }
     },
     "DI-0006": {
-      "current": "motion01",
+      "current": "stride01",
       "revisions": {
         "drawing01": "c4a0d6a38a24aa764da46a71df969cfeab61895c2f262cceafd84929c8cd47a3",
         "motion01": "9d973ddcc47f97e95a94742e824d1ab6e86243f83478eda1c4c2b1ab012d1431",
@@ -65,7 +65,7 @@
       }
     },
     "DI-0007": {
-      "current": "motion01",
+      "current": "stride01",
       "revisions": {
         "drawing01": "29e40412c4bad0bf4378448e3d8fae577f66c4fe56a6ca9b8afbe49d44328745",
         "motion01": "7035ac0d45b36d5284173c1d79a9ded39b2933d98a4ccf333e5af6d155043ba8",
