@@ -284,19 +284,28 @@ def lookup(root, scope, query, config):
 
 
 def deployed(root, installed, issues):
+    code = str(Path(__file__).resolve().parents[1])
+    if code not in sys.path:
+        sys.path.insert(0, code)
+    from sync_skills import content, read_tree
+
     files = {}
-    for path in sorted((root / L.PACKAGES).rglob("*")):
-        if path.suffix not in {".md", ".py", ".yaml", ".json"} or not path.is_file():
-            continue
-        rel = path.relative_to(root / L.PACKAGES)
-        try:
-            src = L.read(L.safe(root, L.PACKAGES / rel)).replace(b"\r\n", b"\n")
-            files[rel.as_posix()] = L.digest(src)
-            dest = L.read(L.safe(installed, rel)).replace(b"\r\n", b"\n")
-            if src != dest:
-                issues.append("Версия установки отличается " + rel.as_posix())
-        except (ValueError, OSError):
-            issues.append("Не проверена установка " + rel.as_posix())
+    try:
+        base = L.safe(root, L.PACKAGES)
+        names = {p.name for p in base.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()}
+        source = read_tree(base, names)
+        local = read_tree(installed, names)
+        for rel, raw in sorted(source.items()):
+            src = content(rel, raw)
+            files[rel] = L.digest(src)
+            if rel not in local:
+                issues.append("Не проверена установка " + rel)
+            elif src != content(rel, local[rel]):
+                issues.append("Версия установки отличается " + rel)
+        for rel in sorted(local.keys() - source.keys()):
+            issues.append("Дополнительный локальный файл " + rel)
+    except (ValueError, OSError, RuntimeError) as err:
+        issues.append("Не удалось сверить пакеты: " + str(err))
     if not files:
         issues.append("Нет исходников навыков.")
     return files
