@@ -21,6 +21,7 @@ class MapTests(unittest.TestCase):
             ("мокап косоходов", "mocap"),
             ("проверка видео", "video"),
             ("контроль сохранности моделей", "integrity"),
+            ("контроль автономной работы DeepSeek", "autonomy"),
             ("перенос движения", "transfer"),
             ("наруч орка", "fit"),
             ("отделка крой", "recheck"),

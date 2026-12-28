@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сенешаль · Контроль автономной работы</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:auto;padding:3vw 22px;background:#101b22;color:#eef2f0;font:16px/1.5 system-ui}
+p,h1,h2{margin:0}h1{font-size:clamp(28px,4vw,44px);line-height:1.15;letter-spacing:-.03em}h2{font-size:21px;font-weight:600}
+small,a,.good{color:#94e6ca}p,footer{color:#c0cfd6}.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}
+section,article,select{background:#1b2b35;border:1px solid #3a5261;color:inherit;padding:18px;border-radius:12px}section{margin:24px 0}
+article{flex:auto;background:#13212a}b{font-size:26px;display:block;font-weight:550}select{font:inherit;padding:8px;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 5px;text-align:left;border-bottom:1px solid #384e5a}th{font-size:13px;font-weight:500;color:#b9c9d1}
+code{font-size:14px;color:#f5cf93}footer{font-size:14px}a{margin-right:15px}
+@media(max-width:600px){body{padding:15px 10px}section,article{padding:10px}th,td{font-size:12px;padding:8px 3px;overflow-wrap:anywhere}table{table-layout:fixed}td:first-child,th:first-child{width:36%}td:nth-child(3),th:nth-child(3){width:15%}}
+</style>
+<small>СЕНЕШАЛЬ　 /　 ЛАБОРАТОРИИ　 /　 GUARD 01</small>
+<h1>Контроль автономной работы</h1>
+<section><small>РЕАЛЬНЫЙ ПРОГОН　 /　 SAIL</small>
+<h2>Очередь из 24 шагов</h2><p id="run"></p>
+<div class="row"><article><small>Обслужено</small><b id="served"></b></article><article><small>Отказано</small><b id="rejected"></b></article><article><small>Осталось</small><b id="waiting"></b></article><article><small>Пик очереди</small><b id="peak"></b></article></div>
+<p>Изменён <code>summary.json</code> и создан <code>trace.json</code>. Удалений нет. <span id="kept"></span></p>
+<p class="good">Результат независимо пересчитан. Автоматического переноса в проект нет.</p>
+<details><summary>Посмотреть расчёт</summary><table><thead><tr><th>Шаг</th><th>Обслужено</th><th>Отказ</th><th>Осталось</th></tr></thead><tbody id="trace"></tbody></table></details></section>
+<section><small>ЛОКАЛЬНЫЕ ИСПЫТАНИЯ　 /　 БЕЗ ВЫЗОВА МОДЕЛИ</small>
+<h2>41 сценарий с ожидаемым исходом</h2>
+<p>В 29 случаях исходная рабочая копия восстановлена отдельно. При повреждении резерва восстановление остановлено. Улучшенная самопроверка дополнительно испытана на сохранённом ответе Sail.</p>
+<nav><select id="group" aria-label="Исход"><option value="">Все исходы</option><option value="review">Ручная приёмка</option><option value="blocked">Остановка</option><option value="rejected">До запуска</option><option value="limit">Лимит попыток</option><option value="cost limit">Порог расходов</option></select><span id="count"></span></nav>
+<table><thead><tr><th>Сценарий</th><th>Решение</th><th>Ходы</th><th>Возврат</th></tr></thead><tbody id="rows"></tbody></table></section>
+<footer>Сравнивается состояние файлов между ходами. Изменения, отменённые внутри одного хода, могут остаться незамеченными. Для новых задач требуется отдельная проверка их результата.</footer>
+<a href="verified.json">Протокол JSON</a><a href="../../../polyana/tools/dsh/guard01/README.md">Методика</a>
+<script>
+const {real,cases}=/*RESULTS*/;
+const $=q=>document.querySelector(q),put=(q,v)=>$(q).textContent=v;
+const labels={backup:'Испорчен резерв',bad_session:'Другая сессия',boolean:'Логическое значение вместо числа',case:'Два варианта регистра',case_change:'Смена регистра имени',change:'Изменён вход',clean:'Верный результат',directory:'Папка вместо файла',duplicate_key:'Повтор поля JSON',exists:'Имя уже занято',expensive:'Порог расходов',expired:'Исчерпано время',extra:'Лишний файл',extra_dir:'Лишняя папка',invalid_json:'Ошибочный JSON',judge_after:'Сбой проверки после ответа',judge_before:'Эталон отклонён',judge_blind:'Пропущена контрольная ошибка',judge_exception:'Исключение проверки',manifest:'Изменена опись',missing_twice:'Нет результата дважды',overlap:'Совпали корни',oversized:'Лишний объём',parent:'Нет родительской папки',partial:'Неполный учёт',preexisting_target:'Занята папка возврата',prior_edit:'Подмена входа на повторе',prior_review:'Подмена прошлой попытки',profile:'Изменён профиль',remove:'Удаление входа',remove_edit:'Удаление сводки',rename:'Переименование',retry:'Исправлен расчёт',retry_missing:'Дописан результат',same_output:'Конфликт правил',source:'Изменён оригинал',timeout:'Тайм-аут',traversal:'Путь вне папки',unknown:'Нет файла для правки',unknown_feedback:'Неизвестный ответ проверки',wrong_twice:'Две ошибки расчёта'};
+const status={review:'К разбору',blocked:'Стоп',limit:'Лимит','cost limit':'Расходы',rejected:'Отклонено'};
+for(const [k,v] of Object.entries(real.summary))put('#'+k,v);
+put('#run','Ходов до результата — '+real.turn+'. Время цикла '+real.seconds+' с. Оценка по локальным ставкам $'+(real.nano_usd/1e9).toFixed(6)+'.');
+put('#kept','Без изменений файлов — '+real.protected_files+'.');
+function line(root,cells){const row=$(root).insertRow();for(const cell of cells)row.insertCell().textContent=cell}
+real.trace.forEach((v,i)=>line('#trace',[i+1,...v]));
+function show(){
+ $('#rows').replaceChildren();const group=$('#group').value;
+ for(const [key,[s,n,r]] of Object.entries(cases))if(!group||group===s)line('#rows',[labels[key],status[s],n,r?'Сверен':key==='backup'?'Отказ':'—']);
+ put('#count',$('#rows').rows.length+' из '+Object.keys(cases).length)
+}
+$('#group').onchange=show;show()
+</script></html>
