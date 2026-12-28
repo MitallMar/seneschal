@@ -19,6 +19,7 @@ class MapTests(unittest.TestCase):
         for query, want in [
             ("кузнец", "anatomy"),
             ("мокап косоходов", "mocap"),
+            ("проверка видео", "video"),
             ("перенос движения", "transfer"),
             ("наруч орка", "fit"),
             ("отделка крой", "recheck"),

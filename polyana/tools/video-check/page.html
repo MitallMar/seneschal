@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сенешаль · Испытание проверки видео</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;padding:4vw 22px;margin:auto;background:#111b20;color:#efeee8;font:16px/1.5 system-ui}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,46px);font-weight:550;letter-spacing:-.03em;line-height:1.22;margin:6px 0}
+small,a,.ok{color:#86e1c4}.miss{color:#ffc486}p,footer{color:#bed0da}
+.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}nav{margin:24px 0 12px}
+select,button{padding:9px 13px;font:inherit;background:#20313b;color:inherit;border:1px solid #49616d;border-radius:8px;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{color:#102a29;background:#97e4ce}
+section{margin:16px 0;background:#1a2a33;border:1px solid #354c58;border-radius:12px;padding:clamp(12px,2vw,24px)}
+section .row{justify-content:space-between}strong{font-size:clamp(18px,3vw,30px);display:block;letter-spacing:-.02em;font-weight:550}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #354c58;padding:10px 6px}
+th{font-size:14px;color:#b8cbd5;font-weight:450}td:first-child,th:first-child{text-align:left}
+h2{font-size:21px;font-weight:550}#detail p,footer,.note{font-size:14px;margin:12px 0}#note{margin-top:16px}
+@media(max-width:620px){body{padding:18px 10px}table,th{font-size:12px}td,th{padding:8px 2px}section{padding:12px 8px}nav{gap:6px}select,button{font-size:14px}.row{align-items:flex-start}}
+</style>
+<small>СЕНЕШАЛЬ　 /　 ЛАБОРАТОРИИ　 /　 ПРИЁМКА ВИДЕО</small>
+<h1>Что заметила проверка монтажа?</h1>
+<p>Четыре монтажа, три разметки. Исходные фильмы прошли обе проверки. Ошибки внесены в память после декодирования.</p>
+<nav id="scope"><button aria-pressed="true">Все четыре</button><button>Отложенная серия</button></nav>
+<section><div class="row"><div><p>Прежняя проверка</p><strong id="old"></strong></div><div><p>Общая проверка</p><strong id="new" class="ok"></strong></div><div><p>Верно указан кадр</p><strong id="exact"></strong></div></div>
+<p class="note" id="paired"></p></section>
+<h2>Разбор по кадрам</h2>
+<nav><select id="film" aria-label="Монтаж"></select><select id="quality" aria-label="Разрешение"><option value="3840">4К</option><option value="1920">1080p</option></select></nav>
+<section id="detail"><p id="method"></p>
+<table><thead><tr><th>Изменение</th><th>Внесено</th><th>Прежняя</th><th>Общая</th></tr></thead><tbody></tbody></table>
+<p id="note">Номера с нуля. Жёлтым отмечены пропуски и обнаружение позже места ошибки. Для потерянного кадра обе проверки могут заметить только ранний конец фрагмента.</p>
+<p id="cost"></p><a id="raw">Измерения по этому монтажу</a></section>
+<footer>Время и пиковая память всех процессов измерены на паре полных файлов в двух разрешениях. Сравнение скорости ориентировочное. Контроль монтажа не оценивает качество анимации, контакты лап или художественное решение.</footer>
+<a href="summary.json">Сводные данные</a>　<a href="../../polyana/tools/video-check/README.md">Методика</a>
+<script>
+const results=/*RESULTS*/;
+const $=q=>document.querySelector(q),film=$('#film'),resolution=$('#quality');
+const put=(q,t)=>$(q).textContent=t;
+const cases={control:'Без правок',drop:'Пропуск',append:'Лишний кадр',cut_swap:'Обмен на склейке',motion_swap:'Обмен в движении',near_swap:'Обмен соседей',repeat:'Повтор',empty_panel:'Пустая область'};
+function show(){
+ const item=results.data[film.value];
+ put('#method',(item.held?'Отложенная серия':'Разработка')+' · '+item.frames+' исходных кадров');
+ $('tbody').replaceChildren();
+ for(const r of item.rows.filter(x=>x.width===Number(resolution.value))){
+  const tr=$('tbody').insertRow();tr.insertCell().textContent=cases[r.case]+(r.identical?' *':'');tr.insertCell().textContent=r.at??'—';
+  for(const key of ['old','new']){
+   const cell=tr.insertCell();cell.className=r[key]===r.at?'ok':'miss';
+   cell.textContent=r.at===null?'Чисто':r.identical?'Равны *':r[key]===null?'Пропуск':r[key]===r.at?'№ '+r[key]:'Позже · '+r[key];
+  }
+ }
+ put('#cost','Пара файлов · время '+item.old.seconds+' → '+item.new.seconds+' с. Пик выделенной памяти '+item.old.peak_mib+' → '+item.new.peak_mib+' МиБ.');
+ $('#raw').href=item.label+'-challenge-final.json';
+}
+const controls=[...document.querySelectorAll('button')];
+function setScope(held){
+ controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===held)));
+ const s=held?results.held:results.all;
+ put('#old',s.old.paired_hits+' из '+s.trials/2);put('#new',s.new.paired_hits+' из '+s.trials/2);
+ put('#exact',s.old.paired_exact+' → '+s.new.paired_exact);
+ put('#paired','Зачёт только при обнаружении в обоих разрешениях. * У разворотов исходные JPEG № 201 и 202 одинаковы. Если исключить эту перестановку, результат меняется с '+s.old.distinct_hits+' до '+s.new.distinct_hits+' из '+(s.trials/2-s.identical_pairs)+'.');
+ film.replaceChildren();results.data.forEach((item,i)=>{if(!held||item.held)film.add(new Option(item.title,i))});show();
+}
+controls.forEach((b,i)=>b.onclick=()=>setScope(i));film.onchange=resolution.onchange=show;setScope(0);
+</script></html>
