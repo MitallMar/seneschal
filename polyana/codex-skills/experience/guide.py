@@ -410,6 +410,13 @@ def overview(now, prev):
         len(now["skills"]),
     )
     if prev:
+        if "setbacks" in now:
+            if "setbacks" not in prev:
+                print("Отрицательный опыт · исходный срез", len(now["setbacks"]))
+            else:
+                for event, ids in changes(prev["setbacks"], now["setbacks"]).items():
+                    if ids:
+                        print("Отрицательный опыт", event, len(ids), "·", ", ".join(ids[:5]))
         for field in ("lessons", "cards", "proposals", "analogies", "skills", "docs"):
             if field == "docs":
                 before, after = set(prev["refs"]), set(now["refs"])
@@ -498,6 +505,8 @@ def main():
     config = json.loads(L.read(S.CONFIG))
     if config["project"] != "seneshal":
         raise ValueError("Другой проект.")
+    import negative
+
     if args.command == "find":
         hits, warnings = lookup(ROOT, args.scope, " ".join(args.query), config)
         for name, excerpt in hits:
@@ -506,8 +515,15 @@ def main():
             print("Совпадений нет.")
         for warning in warnings[:3]:
             print("Проверить ·", warning)
+        negative.hint(ROOT, args.scope, " ".join(args.query))
     else:
         now = snapshot(ROOT, config, Path.home() / ".codex/skills")
+        rows, issues = negative.inventory(ROOT)
+        now["setbacks"] = {
+            r["id"]: L.digest(L.encode({k: v for k, v in r.items() if k != "refs"}))
+            for r in rows
+        }
+        now["warnings"].extend("Отрицательный опыт · " + s for s in issues)
         weekly(ROOT, now, args.save)
         return int(bool(now["warnings"]))
     return 0

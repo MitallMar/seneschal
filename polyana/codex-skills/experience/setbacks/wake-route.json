@@ -1,0 +1,35 @@
+{
+  "alternative": "В испытании версии 3 после отдыха вызывали wakeTeam. Эффект относится к этой модели.",
+  "attempts": null,
+  "cause": "В этой серии wakeSurface отправляла отряд к спуску независимо от доступных запасов.",
+  "factors": {
+    "conditions": "нулевая доза",
+    "method": "wakeSurface"
+  },
+  "id": "wake-route",
+  "kind": "corrected",
+  "match": [
+    "добыча отравление",
+    "отряд добыча",
+    "wakeSurface отдых",
+    "маршрут отравление"
+  ],
+  "observed": "При нулевой дозе у 50 отрядов сдано 15 045 единиц, при восстановлении обычного выбора на месте — 55 994.",
+  "scope": "ustye",
+  "sources": [
+    {
+      "path": "codex/dolya-iskatelya:world-perf/AUDIT.md",
+      "sha256": "81467aedc1be09a1b7766b30b2a1188fd9abc0643a472ebab3328e71ba3953cd"
+    },
+    {
+      "path": "codex/dolya-iskatelya:world-perf/AUDIT.md",
+      "sha256": "fd5f5a393eba820bb16b0a0eaa65e34b7045f12b2120baceb0826858e87e1ea2"
+    },
+    {
+      "path": "codex/dolya-iskatelya:world-perf/AUDIT.md",
+      "sha256": "630e0d2357c69edc7b4228c6a00859d117a9f5e7b98fc683b21dd25f952171b5"
+    }
+  ],
+  "test": "Удержать маршрут неизменным при сравнении доз, затем отдельно проверить смену маршрута на одинаковых мирах.",
+  "trial": "Виртуальный мир 01 · добыча после отдыха"
+}

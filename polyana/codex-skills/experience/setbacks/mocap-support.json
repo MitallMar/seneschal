@@ -1,0 +1,32 @@
+{
+  "alternative": "При близком бюджете пикселей проверить третий синхронный вид. Измерять уход опоры за фазу.",
+  "attempts": null,
+  "cause": null,
+  "factors": {
+    "conditions": "два вида 448",
+    "sample": "10 клипов MoCap04"
+  },
+  "id": "mocap-support",
+  "kind": "limit",
+  "match": [
+    "MoCap04 опоры",
+    "Косоходы скольжение",
+    "MoCap04 два ракурса",
+    "мокап опоры",
+    "уход опоры"
+  ],
+  "observed": "До склейки на двух видах 448² контроль опор прошли 0 из 10 клипов, на трёх по 365² — 9 из 10.",
+  "scope": "ustye",
+  "sources": [
+    {
+      "path": "polyana/ustye/workshop/mocap04/README.md",
+      "sha256": "e598b34308ec92bc2d28758a7a2829b0ac16135d12a23f4d4ffe2a1874fc3d45"
+    },
+    {
+      "path": "polyana/ustye/workshop/mocap04/PROTOCOL.md",
+      "sha256": "c81ef8565d0060e56702c275e437451cc61625ac6b5e7d325ca5e1c8c2dd03a9"
+    }
+  ],
+  "test": "Сверить опоры, рабочую точку и полёт отдельно. Одинаковые фазы родственников не считать независимыми.",
+  "trial": "MoCap04 · опоры Косоходов"
+}
