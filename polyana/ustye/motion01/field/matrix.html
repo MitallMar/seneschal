@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Примерки снаряжения</title>
+<style>
+*{box-sizing:border-box}body{background:#101b23;color:#ecf0f3;font:15px/1.45 "Segoe UI",sans-serif;margin:0}main{max-width:1360px;padding:26px;margin:auto}header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{color:#8adfc7;letter-spacing:2px;font-size:12px;font-weight:600;justify-content:space-between}h1{font-size:clamp(24px,4vw,36px);margin:18px 0 0}p,small{color:#b6c8d3}p{margin:5px 0 12px}.bar{margin:16px 0}input,select,button{font:inherit;background:#20313e;color:inherit;border:1px solid #425867;border-radius:6px;padding:8px}input{flex:1;min-width:170px}button{cursor:pointer}button:hover,button:focus-visible,button.active{outline:2px solid #fff}button.active{font-weight:bold}aside{background:#1b3040;padding:14px 18px;border-left:3px solid #78cdbd;margin:12px 0;min-height:110px}aside p{margin:4px 0}a{color:#9edfd4}.grid{max-height:59vh;overflow:auto;border:1px solid #394d5c;border-radius:8px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}td,th{background:#172630;border-bottom:1px solid #304554;padding:6px;text-align:center;min-width:92px}th{position:sticky;top:0;z-index:2;background:#213646;font-size:13px;padding:10px 6px}th:first-child,td:first-child{position:sticky;left:0;min-width:226px;text-align:left;z-index:1;padding-left:14px}th:first-child{z-index:3}td button{width:100%;padding:5px 2px;border-color:transparent}.motion{background:#164a44;color:#a6f1db}.fit{background:#203f62;color:#c2dfff}.review,.stale{background:#553c25;color:#ffd9a1}.unknown{color:#acbdc5}.absent{background:#1a2530;color:#92a3ae}#legend{gap:15px;color:#c2cfda;font-size:13px}#legend span{border-radius:6px;padding:5px 9px}footer{margin-top:15px;color:#aabcc7;font-size:13px}strong{font-size:17px}
+</style>
+<main><header>УСТЬЕ / СНАРЯЖЕНИЕ <span id="counts"></span></header>
+<h1>Примерки снаряжения</h1>
+<p>Выбери ячейку, чтобы увидеть условия проверки. Строка соответствует одной версии вещи. ★ отмечает текущую версию DI.</p>
+<div class="bar" id="legend"></div>
+<div class="bar"><input id="q" placeholder="Название, код или ID" aria-label="Поиск"><select id="body" aria-label="Фигура"><option value="">Все тела</option></select><select id="state" aria-label="Доказательство"><option value="">Все статусы</option></select><label><input id="selected" type="checkbox"> Текущие версии ★</label><button id="reset">Сбросить</button></div>
+<aside id="panel" aria-live="polite"></aside>
+<div class="grid"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<footer>Проба — есть проверка конкретных движений. Осмотр — есть ограничения или сигналы для разбора. В сборке — подтверждено присутствие, полный контроль пары не установлен. Прочерк — прямых данных нет. Числа отражают объём доказательств, не допуск в игру.</footer>
+</main>
+<script>
+const data=/*DATA*/, $=s=>document.getElementById(s)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const order=r=>{const states=Object.values(r.cells).map(c=>c[0]);return ['stale','review','motion','fit'].findIndex(k=>states.includes(k))<0?4:['stale','review','motion','fit'].findIndex(k=>states.includes(k))}
+data.rows.sort((a,b)=>order(a)-order(b)||Number(b.current)-Number(a.current)||a.ref.localeCompare(b.ref))
+const fields=['q','body','state','selected']
+data.profiles.forEach(p=>$('body').add(new Option(p.title,p.key)))
+Object.entries(data.labels).forEach(([k,v])=>$('state').add(new Option(v,k)))
+$('counts').textContent=data.items+' ВЕЩЕЙ · '+data.rows.length+' ВЕРСИЙ · '+data.profiles.length+' ФИГУР'
+function show(b){
+ document.querySelectorAll('.active').forEach(t=>t.classList.remove('active'))
+ if(!b){$('panel').textContent='Нет совпадений. Измени фильтры.';return}
+ b.classList.add('active')
+ const r=data.rows[b.dataset.i],p=data.profiles.find(a=>a.key===b.dataset.k),[s,n]=r.cells[p.key]
+ $('panel').innerHTML=`<strong>${esc(r.title)} · ${esc(r.ref)} · ${esc(p.title)} · ${esc(p.rig||'ожидается')}</strong><p>${esc(n)}</p>${esc(r.note)} ${r.report?'<a href="'+esc(r.report)+'">Источник по версии ↗</a>':''}`
+}
+function draw(){
+ const profiles=data.profiles.filter(p=>!$('body').value||$('body').value===p.key)
+ const filter=$('state').value, q=$('q').value.trim().toLowerCase(),totals={}
+ $('head').innerHTML='<tr><th>Вещь и версия</th>'+profiles.map(p=>'<th>'+esc(p.title)+'<br><small>'+esc(p.rig?.split('@')[0]||'—')+'</small></th>').join('')+'</tr>'
+ $('rows').innerHTML=data.rows.map((r,i)=>{
+ if(($('selected').checked&&!r.current)||![r.title,r.ref,r.code].join(' ').toLowerCase().includes(q)||!profiles.some(p=>!filter||r.cells[p.key][0]===filter))return ''
+ return `<tr><td>${esc(r.title)}<br><small>${r.current?'★ ':''}${esc(r.code)} · ${esc(r.ref)}</small></td>`+profiles.map(p=>{
+ const k=r.cells[p.key][0]
+ if(filter&&k!==filter)return '<td></td>'
+ totals[k]=(totals[k]||0)+1
+ return `<td><button class="${k}" data-k="${p.key}" data-i="${i}" title="${esc(p.title+' · '+r.ref)}">${data.labels[k]}</button></td>`}).join('')+'</tr>'}).join('')
+ $('legend').innerHTML=Object.entries(data.labels).map(([k,v])=>`<span class="${k}">${v} · ${totals[k]||0}</span>`).join('')
+ document.querySelectorAll('td button').forEach(b=>b.onclick=()=>show(b))
+ show(document.querySelector('td button.review')||document.querySelector('td button.motion')||document.querySelector('td button'))
+}
+fields.forEach(s=>$(s).oninput=draw)
+$('reset').onclick=()=>{fields.slice(0,3).forEach(s=>$(s).value='');$('selected').checked=false;draw()}
+draw()
+</script></html>
