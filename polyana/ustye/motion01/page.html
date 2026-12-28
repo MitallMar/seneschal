@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Лаборатория движения</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e7edf0;background:#111b24;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;padding:32px 24px;margin:auto}
+header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.sub,p,footer{color:#afc2ce}header{font-weight:600;letter-spacing:2px;color:#87decb;font-size:12px}h1{font-size:clamp(28px,5vw,41px);letter-spacing:-1.3px;line-height:1.16;margin:22px 0 6px}h2{font-size:21px;margin:0 0 8px}p{margin:5px 0 15px;max-width:86ch}
+nav{justify-content:flex-start;border-bottom:1px solid #3c5262;margin:22px 0 18px;gap:5px}
+button,select{background:#203240;color:#e7edf0;border:1px solid #425661;padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit}
+nav button{background:none;border:none;color:#b9ccd5;border-radius:0;border-bottom:3px solid transparent}nav button.on{border-color:#82dbc1;color:#92eed4}
+button:hover,select:hover{background:#304659}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:17px 0}
+section,.stat{background:#192934;border:1px solid #304554;padding:18px;border-radius:12px;min-width:0}section{margin:14px 0;overflow:auto}
+strong{font-size:27px;font-weight:600;display:block}b,.warm{color:#ffbe80}.mint{color:#84dec3}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #304655}th{font-size:12px;color:#a8c2ce}td:first-child,th:first-child{text-align:left}
+tbody tr:hover,.selected{background:#263e4d}tr[data-i]{cursor:pointer}tr[data-i] button{background:transparent;padding:0;border:0;color:inherit}
+svg{display:block;width:100%;min-width:440px;margin-top:8px}input{width:100%;accent-color:#ffbe80}
+footer{padding:14px 0;font-size:13px}summary{cursor:pointer;color:#99cfdb}code{color:#97decf}a{color:#92eed4}
+</style>
+<main><header>УСТЬЕ &nbsp; / &nbsp; ИССЛЕДОВАНИЯ <span id="id"></span></header>
+<h1>Лаборатория движения</h1><div id="subtitle" class="sub"></div>
+<nav id="tabs"></nav><div id="view"></div><footer>Отдельный стенд · Только сохранённые данные · Итоговую видимость и допустимость контактов оценивает автор.</footer></main>
+<script>
+const d=/*DATA*/, $=s=>document.getElementById(s), fmt=(x,n=3)=>Number(x).toLocaleString('ru-RU',{maximumFractionDigits:n})
+const safe=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const stat=(a,b,c='')=>`<div class="stat"><small>${a}</small><strong class="${c}">${b}</strong></div>`
+const table=(cols,rows)=>`<table><thead><tr>${cols.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`
+const tr=(a,i)=>`<tr ${i==null?'':'data-i="'+i+'"'}>${a.map(s=>'<td>'+s+'</td>').join('')}</tr>`
+const chart=(a,b,unit,step,first,second)=>{const max=Math.max(1,...a,...b),n=a.length
+const path=arr=>arr.map((v,i)=>(i?'L':'M')+(54+892*i/(n-1))+','+(174-150*v/max)).join(' ')
+return `<div class="flex"><span class="mint">● ${first}</span><b>● ${second}</b><small>${unit}</small></div>
+<svg viewBox="0 0 960 207"><g font-size="13" fill="#b5c8d2">${[0,.5,1].map(t=>`<path stroke="#39505f" d="M54 ${174-150*t}h892"/><text x="0" y="${178-150*t}">${fmt(max*t,1)}</text>`).join('')}${[0,.25,.5,.75,1].map(t=>`<text x="${54+t*892}" y="198" text-anchor="middle">${fmt((n-1)*t*step,1)}</text>`).join('')}</g><path fill="none" stroke="#84dec3" stroke-width="3" d="${path(a)}"/><path fill="none" stroke="#ffbe80" stroke-width="2.6" d="${path(b)}"/><path id="cursor" stroke="#fff" stroke-dasharray="4 4" d="M0 10V177"/></svg><input aria-label="Кадр" type="range" min="0" max="${n-1}" id="frame"><div id="tip"></div>`}
+function slider(a,b,step,t){const f=$('frame');f.value=Math.round(t/step);f.oninput=()=>{let i=+f.value;$('cursor').setAttribute('transform','translate('+(54+i*892/(a.length-1))+',0)');$('tip').innerHTML=`Кадр ${fmt(i*step)} &nbsp; · &nbsp; <span class="mint">${fmt(a[i])}</span> → <b>${fmt(b[i])}</b>`}; f.oninput()}
+let mesh='detail',filter='diff'
+function orc(){
+ const rows=d.orc.rows[mesh], quick=d.mode==='quick'
+ $('view').innerHTML=`<div class="flex"><h2>Орк · Подъём на уступ</h2><select aria-label="Детализация" id="mesh"><option value="detail">Подробная сетка</option><option value="lod">Облегчённая сетка</option></select></div>
+ <p>${safe(d.orc.body)} · Outfit01 · Climb → ClimbGear · 77 отсчётов на вариант. ${quick?'Только рукав и пояс.':'Сравнение 351 пары. Пары без пересечений скрыты.'}</p>
+ <div class="grid">${stat('Контакты реже',rows.filter(r=>r.after<r.before).length,'mint')+stat('Контакты чаще',rows.filter(r=>r.after>r.before).length,'warm')+stat('Из них новые пары',rows.filter(r=>!r.before).length)+stat('Расхождения с GLB',d.orc.disagreements??'—')}</div>
+ <section id="plot"></section>
+ <section><div class="flex"><h2>Пары поверхностей</h2><select id="filter" aria-label="Показать пары"><option value="diff">Изменения частоты</option><option value="hidden">Сдвиг фазы или рост пика</option><option value="more">Стало чаще</option><option value="all">Все с контактом</option></select></div><p>Выбери пару для графика. Пик — число пар треугольников за отсчёт. Глубина и видимость не измерены.</p><div id="list"></div></section>
+ <details><summary>Восемь стандартных профилей · без редактора телосложения</summary>${table(['Тело','Пол','Версия','Эта проверка'],d.orc.profiles.map(([n,s,r])=>tr([n,s=='m'?'М':'Ж',r?safe(r):'Пока нет модели',r==d.orc.body?'В выборке':'—'])))}</details>`
+ $('mesh').value=mesh;$('mesh').onchange=e=>{mesh=e.target.value;orc()}
+ $('filter').value=filter;$('filter').onchange=e=>{filter=e.target.value;orc()}
+ let show=rows.filter(r=>filter==='all'||(filter==='diff'?r.after!=r.before:filter==='hidden'?r.after<=r.before&&(r.first!=null||r.peak_b>r.peak_a):r.after>r.before)).sort((a,b)=>(b.status==='new')-(a.status==='new')||(b.after-b.before)-(a.after-a.before))
+ $('list').innerHTML=table(['Пара','До','После','Пик до','Пик после','Кадр пика B'],show.map((r,i)=>tr(['<button>'+safe(r.pair)+'</button>',r.before,`<span class="${r.after>r.before?'warm':'mint'}">${r.after}</span>`,r.peak_a,r.peak_b,r.frame??'—'],i)))
+ const draw=i=>{const r=show[i];if(!r){$('plot').textContent='Нет пар в этом отборе.';return}
+ document.querySelectorAll('tr[data-i]').forEach(t=>t.classList.toggle('selected',+t.dataset.i===i))
+ const hits=d.orc.sections?.filter(t=>t.mesh===mesh&&t.strict&&r.pair==='E37.'+t.side+'/EQ17')||[]
+ $('plot').innerHTML=`<h2>${safe(r.pair)} ${r.pair==='E37.L/EQ17'?'· Левый рукав и пояс':''} · ${r.before} → ${r.after} из 77</h2>${hits.map(h=>`<p>Проверка по GLB · ${h.clip}, кадр ${h.frame}, ${h.strict} пересечений. Индексы первой пары граней ${h.points[0]?.slice(0,2).join(' / ')}. Требуется осмотр.</p>`).join('')}${chart(...r.values,'Пары треугольников · кадр 60 Гц',.5,'Climb','ClimbGear')}`
+ slider(...r.values,.5,r.frame??r.values[0].indexOf(r.peak_a))}
+ document.querySelectorAll('tr[data-i]').forEach(t=>t.onclick=()=>draw(+t.dataset.i));draw(0)
+}
+function dog(){
+ const h=d.dog
+ $('view').innerHTML=`<h2>Гончая · Подъём с бока</h2><p>${safe(h.body)} · Spring · Версия из Roll01. Сравнение ключей траектории и контрольных замеров, без расчёта сил.</p>
+ <div class="grid">${stat('Сигналы по профилю',h.alerts.length,h.alerts.length?'warm':'mint')+stat('Пик ухода, мм · 240 Гц',fmt(Math.max(...h.legs.map(r=>r.peak))))+stat('Лапы с опорой',h.legs.length)}</div><b>${h.alerts.join(' · ')}</b>
+ <section><h2>Удержание опоры</h2><p>На ключах 60 Гц проверен дрейф относительно начала опоры. Архив Roll01 проверял также промежуточные положения при 240 Гц. Порог опыта — менее 5 мм.</p>
+ ${table(['Лапа','Кадры 60 Гц','Ключи, мм','Пик 240 Гц, мм','Такт пика','Углы, °'],h.legs.map(r=>tr([r.leg,r.start+'–'+r.end,fmt(r.keys,5),fmt(r.peak),r.tick,r.angles.map(a=>fmt(a,1)).join(' / ')])))}</section>
+ <section><h2>Высота нижней точки</h2>${table(['Источник','Минимум, мм','Максимум, мм'],h.floor.map(([k,a,b])=>tr([k,fmt(a,5),fmt(b,5)])))}<p>Проверены максимумы углов, положение в начале и конце и сохранённая оценка стыка. Нижние границы углов и плавность всей траектории требуют отдельных данных.</p></section>`
+}
+function crab(){
+ const [a,b]=d.crab
+ $('view').innerHTML=`<h2>Перевозчик · Захват ремня</h2><p>F03 · 193 отсчёта по 120 Гц. Сравнение восстановления без сети и с сетью. Удержание оценивается отдельно на 57 отсчётах.</p>
+ <div class="grid">${stat('Удержание без сети · p95, мм',fmt(a.hold,2),'warm')+stat('С сетью · p95, мм',fmt(b.hold,2),'mint')}</div>
+ <section><h2>Максимальная ошибка поверхности</h2>${chart(a.trace,b.trace,'мм · кадр 30 Гц',.25,'Без сети','С сетью')}</section>
+ <section>${table(['Вариант','Центры p95','Кончик p95','Уход опоры','Пик сетки','Кадр'],d.crab.map(r=>tr([r.method,fmt(r.centres),fmt(r.tip),fmt(r.slip),fmt(r.peak),r.frame])))}<p>Длины в мм. Порог 30 мм для удержания — экспериментальный порог лаборатории. Это отдельная метрика от кончика пальца. Натяжение ремня не моделировалось.</p><b>${d.crab.flatMap(r=>r.alerts.map(s=>r.method+' · '+s)).join(' / ')}</b></section>`
+ slider(a.trace,b.trace,.25,a.frame)
+}
+function journal(){
+ $('view').innerHTML=`<h2>Наблюдения этого расчёта</h2><p>Снимков всех режимов — ${d.count}. Уникальных сигналов в журнале — ${d.journal}. Повторные разборы тех же данных не считаются независимыми опытами.</p>
+ ${d.previous?`<p>Сравнение с ${d.previous.id} в этом режиме. Новых записей ${d.previous.new}, отсутствуют ${d.previous.missing}. ${d.previous.same_inputs?'Те же входы.':'Изменились входы. Смена записи не доказывает исправление.'}</p>`:''}
+ <section>${table(['Источник','Вариант','Сигнал','Измерение','Кадр','Решение'],d.observations.map(r=>tr([r.subject,r.scope,safe(r.signal),safe(r.detail||'—'),r.frame??'—',r.decision?(r.decision==='allowed'?'Допустимо':'Дефект')+' · '+safe(r.reason):safe(r.state)])))}</section>
+ <p>Решений вне текущего набора — ${d.unused_decisions?.length||0}. Проверки не меняют навыки. Версия расчёта ${d.implementation.slice(0,12)}. Полные исходные отпечатки доступны в result.json рядом с архивным отчётом.</p>`
+}
+$('id').textContent='01  /  '+d.id.slice(0,10)
+$('subtitle').textContent=({full:'Полный разбор трёх примеров',standard:'Примерка и проверка геометрии',quick:'Быстрая проверка'})[d.mode]+'   ·   Сигналов для разбора: '+d.observations.length
+const tabs=[['Орк',orc],...(d.dog?[['Гончая',dog],['Перевозчик',crab]]:[]),['Журнал',journal]]
+for(const [name,fn] of tabs){const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>{[...$('tabs').children].forEach(t=>t.classList.toggle('on',t===btn));fn()};$('tabs').append(btn)}
+$('tabs').firstChild.click()
+</script></html>
