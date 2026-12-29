@@ -93,6 +93,8 @@ def search(index, c, query, limit=8, history=False):
     if index == "words":
         view = "facts" if history else "current_facts"
         order = "" if history else "historical, "
+        if not history and "проверка" not in kinds:
+            order += "EXISTS (SELECT 1 FROM links WHERE fact=f.id AND relation='сверено'), "
         fields = "words.label || ' ' || words.body || ' ' || words.scope AS indexed," if forms else ""
         sql = f"""SELECT f.*, {fields} json_extract(f.extra,'$.historical') IS 1 AS historical,
           bm25(words,5,1,3) AS weight FROM words
@@ -134,6 +136,62 @@ def search(index, c, query, limit=8, history=False):
             return (row["kind"] in kinds, len(codes.intersection(scope)))
         matches.sort(key=direct, reverse=True)
     return matches[:limit]
+
+
+def topic_words(text):
+    return [form_key(t) for t in re.findall(r"\w+(?:\.\d+)*", normalize(text)) if t not in STOP]
+
+
+def suggestions(c, query, limit):
+    """Offer leads for long questions only, never a new match for find or docs."""
+    terms = tokens(query)
+    if len(terms) < 3 or limit < 1:
+        return []
+    kinds = set(terms) & KINDS
+    keys = list(map(form_key, terms))
+    wanted = set(keys)
+    codes = {t for t in terms if any(ch.isdigit() for ch in t)}
+    pairs = {frozenset((a, b)) for a, b in zip(keys, keys[1:]) if a != b and min(len(a), len(b)) >= 2}
+    if not pairs:
+        return []
+    # Prefix hits are only candidates. Keep whole words near one another in
+    # a title or scope. A code can also match a nonadjacent word in its scope.
+    expr = " OR ".join(match_expr([t]) for t in sorted(codes or wanted))
+    sql = """SELECT f.*, words.body AS indexed, json_extract(f.extra,'$.historical') IS 1 AS historical,
+          bm25(words,5,1,3) AS weight FROM words
+          JOIN facts f ON f.rowid=words.rowid JOIN current_facts v ON v.id=f.id
+          WHERE words MATCH ? AND NOT EXISTS
+            (SELECT 1 FROM links WHERE fact=f.id AND relation='сверено')"""
+    hits = []
+    for item in c.execute(sql, (expr,)):
+        row = dict(item)
+        title, scope = topic_words(row["title"]), topic_words(row["scope"])
+        body = row.pop("indexed")
+        matched = wanted.intersection(title + scope)
+        direct = bool(codes and row["kind"] in kinds and codes.issubset(scope))
+        if direct:
+            matched.add(form_key(row["kind"]))
+        if len(matched) < 2:
+            continue
+        phrase = any(frozenset((a, b)) in pairs for field in (scope, title)
+                     for d in (1, 2) for a, b in zip(field, field[d:]))
+        if not phrase and not (codes and codes.issubset(scope)):
+            continue
+        all_hits = matched | wanted.intersection(topic_words(body))
+        if not codes.issubset(all_hits):
+            continue
+        hints = [t for t, k in zip(terms, keys) if k in matched]
+        score = (direct, not row["historical"], 0 if direct else len(all_hits), len(matched),
+                 phrase, row["status"] != "закрыто", -row["weight"], row["at"])
+        hits.append((score, hints, row))
+    if not hits:
+        return []
+    hits.sort(key=lambda hit: hit[0], reverse=True)
+    # Keep one topic. Two different forms of the same word count once.
+    score, words, _ = hits[0]
+    anchor = set(map(form_key, words))
+    return [(w, row) for s, w, row in hits
+            if s[0] == score[0] and len(anchor.intersection(map(form_key, w))) >= 2][:limit]
 
 
 def ref(c, src):
@@ -266,14 +324,24 @@ def concise(c, query, limit=5, domain=False, budget=4096):
               ORDER BY historical,status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]
     else:
         rows = search("words", c, query, limit)
+    docs, partial = [], []
+    if not rows and not domain:
+        docs = search("paragraphs", c, query, limit)
+        if not docs:
+            partial = suggestions(c, query, limit)
+            rows = [r for _, r in partial]
     if rows:
         notes = sorted(set(w for f in rows for w in warnings(c, f)))
         blocks = [line(c, f) for f in rows]
+        if partial:
+            advisory += ("По полному запросу совпадений нет. Ниже подсказки по части слов. "
+                         "Уточните тему и сверьте основания.\n")
+            blocks = ["Совпали слова «" + " ".join(words) + "»\n" + block
+                      for (words, _), block in zip(partial, blocks)]
         if notes:
             advisory += "Внимание — " + ", ".join(notes) + "\n"
     else:
         advisory += "В разобранных положениях совпадений нет. Это не доказывает отсутствия решения.\n"
-        docs = [] if domain else search("paragraphs", c, query, limit)
         blocks = [f"Документ d{r['doc']}.{r['line']} · {r['branch']}@{r['rev'][:9]} {r['path']}\n"
                   f"{r['snippet']}\n" for r in docs]
         if docs:

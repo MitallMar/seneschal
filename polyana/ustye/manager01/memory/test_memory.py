@@ -449,6 +449,65 @@ class Check(unittest.TestCase):
             self.assertIn("[light@2]", lookup.concise(self.c, q))
         self.assertNotIn("[light@2]", lookup.concise(self.c, "посадка щитка"))
 
+    def test_partial_question_is_a_hint(self):
+        self.fill()
+        q = "Когда поменяли медный свет на маяке?"
+        before = storage.integrity(self.c)
+        out = lookup.concise(self.c, q)
+        self.assertIn("по части слов", out)
+        self.assertIn("Совпали слова «медный свет»", out)
+        self.assertIn("[light@2]", out)
+        self.assertNotIn("[light]", out)
+        self.assertFalse(lookup.search("words", self.c, q, history=True))
+        self.assertNotIn("по части слов", lookup.concise(self.c, "медный свет"))
+        self.assertEqual(before, storage.integrity(self.c))
+
+    def test_partial_question_needs_two_distinct_words_and_current_evidence(self):
+        self.fill()
+        for q in ("медный якорь", "свет светом маяков", "медный парус светлячка",
+                  "лазурный свет маяка", "ответ предложение маяк"):
+            self.assertNotIn("[light", lookup.concise(self.c, q), q)
+        self.c.execute("UPDATE threads SET error='проверка' WHERE alias=1")
+        out = lookup.concise(self.c, "выбрали медный свет маяка")
+        self.assertIn("пересверить 1.", out)
+        self.assertIn("[light@2]", out)
+
+    def test_partial_numbered_topic(self):
+        self.receive()
+        cases = [["pier", "sample", "вопрос", "открыто", "Б08.2 · причал",
+                  "Где оставить шлюпку?", "", "1.1.1", {"next": "Сверить глубину"}],
+                 ["pier_old", "sample", "наблюдение", "обнаружено", "Б08 · причал",
+                  "Глубина причала", "", "1.2.2", {}]]
+        with self.c:
+            journal.apply(self.c, {"facts": cases})
+        out = lookup.concise(self.c, "Какой вопрос Б08.2 ещё требует ответа?")
+        self.assertIn("[pier]", out)
+        self.assertNotIn("pier_old", out)
+        self.assertNotIn("[pier", lookup.concise(self.c, "почему глубина причала Б08.4"))
+        self.assertNotIn("[pier]", lookup.concise(self.c, "какой вопрос Б08 требует ответа"))
+
+    def test_full_document_before_partial_question(self):
+        self.fill()
+        with self.c:
+            sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d",
+                            "# Маяк\nМедный свет на маяке")
+        out = lookup.concise(self.c, "медный свет на маяке")
+        self.assertIn("Документ d", out)
+        self.assertNotIn("[light@2]", out)
+        self.assertNotIn("по части слов", out)
+
+    def test_document_checks_do_not_crowd_out_topic(self):
+        self.fill()
+        cases = [[f"proof{i}", "sample", "проверка", "испытано", "Медный свет",
+                  "Медный свет", "Прежний текст", "1.2.2", {"version": str(i)}] for i in range(24)]
+        with self.c:
+            journal.apply(self.c, {"facts": cases,
+                                   "links": [[x[0], "сверено", "light@2"] for x in cases]})
+        self.assertIn("[light@2]", lookup.concise(self.c, "медный свет", 1))
+        self.assertIn("[light@2]", lookup.concise(self.c, "медный свет маяка", 1))
+        self.assertIn("[proof", lookup.concise(self.c, "проверка медный свет", 1))
+        self.assertEqual(len(lookup.search("words", self.c, "медный свет", 30, history=True)), 25)
+
     def test_first_start_after_handoffs(self):
         self.receive()
         second = Fixture(KEY[:-1] + "3")
