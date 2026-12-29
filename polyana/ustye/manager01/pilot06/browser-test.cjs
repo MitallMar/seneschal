@@ -7,7 +7,7 @@ const { chromium } = require("playwright-core");
 
 async function main() {
   const name = process.argv[2] || "";
-  assert.match(name, /^run-[0-9a-f]{10}$/);
+  assert.match(name, /^(run|questions)-[0-9a-f]{10}$/);
   const base = path.join(process.env.LOCALAPPDATA, "Seneschal", "UstyeMemory", "pilot-06", name);
   const url = pathToFileURL(path.resolve(__dirname, "../monitor/index.html")).href;
   const resources = ["index.html", "style.css", "app.js"].map(x => new URL(x, url).href);
@@ -34,7 +34,11 @@ async function main() {
       };
     });
     await page.goto(url);
-    for (const [part, fact] of [["rollback", "pilot.lamp"], ["", "pilot.lamp@8"]]) {
+    const cases = name.startsWith("questions-") ?
+      [["", "pilot.lamp@3", "Пропущен вопрос"], ["later", "pilot.lamp@3", "Ожидает ответа"],
+       ["answered", "pilot.lamp@3", "Мастер получил"]] :
+      [["rollback", "pilot.lamp"], ["", "pilot.lamp@8"]];
+    for (const [part, fact, marker] of cases) {
       const current = path.join(base, part, "Сейчас");
       const data = JSON.parse(fs.readFileSync(path.join(current, "Обзор.json"), "utf8"));
       const brief = fs.readFileSync(path.join(current, "Сводка.txt"), "utf8");
@@ -46,6 +50,10 @@ async function main() {
       const step = await page.locator("#detail .next p").innerText();
       assert.equal(step, card.next);
       assert.equal(await page.locator("#detail .last p").innerText(), card.result);
+      if (marker) {
+        assert(card.result.includes(marker));
+        assert.equal(card.result.includes("Кто проверит крепление перед показом?"), part !== "answered");
+      }
       await page.locator("#brief").click();
       assert(await page.locator("#dialog").isVisible());
       const shown = await page.locator("#preview").textContent();

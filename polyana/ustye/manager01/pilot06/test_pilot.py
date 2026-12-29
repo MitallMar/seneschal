@@ -12,7 +12,7 @@ from stand import f, journal, storage, monitor, MAKER, STUDIO, WORK, IDS
 from flow import OFFICE
 
 
-class Pilot(unittest.TestCase):
+class PilotBase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.folder = stand.fresh("checks")
@@ -42,6 +42,8 @@ class Pilot(unittest.TestCase):
                 return card
         self.fail(stage)
 
+
+class Pilot(PilotBase):
     def test_independent_source_and_repeat(self):
         turn, item = self.api.add(STUDIO, "U", "Для макета v2 выбираю синее стекло. Передай Управляющему.")
         p = f.packet(STUDIO, turn, item, "decision", WORK, "v2", "синее стекло")

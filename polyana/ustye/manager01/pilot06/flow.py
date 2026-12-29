@@ -11,6 +11,7 @@ import history
 import journal
 import lookup
 import monitor
+import points
 import storage
 from receiver import mail, observe, protocol
 from storage import encode, require, sha
@@ -87,6 +88,11 @@ def validate(actor, data):
         if key != "value" or data[key] != "":
             protocol.line(data[key], 240)
     kind = data["kind"]
+    if kind in points.KINDS:
+        expected = OFFICE if kind == "answer" else STUDIO
+        require(actor == expected and data["sender"] == IDS[expected] and data["value"],
+                "Неверный отправитель пункта")
+        return kind
     require(kind in STEPS and STEPS[kind][1] == actor and data["sender"] == IDS[actor],
             "Отправитель не уполномочен")
     require(("{value}" in TEXT[kind]) == bool(data["value"]), "Проверьте содержание")
@@ -142,6 +148,11 @@ def scan(db, api, root):
                             storage.observe(db, actor, "pilot.reconstructed", dict(turn=ref["turn"]))
             with db:
                 history.acknowledge(db, receipt)
+                work = current(db)
+                if actor == STUDIO and work["stage"] == "received":
+                    for _, n, _, state, messages, _ in batch:
+                        if state == "completed":
+                            points.index(db, work, actor, n, messages)
         except (ValueError, OSError) as exc:
             problems[actor] = str(exc)
     return problems
@@ -225,20 +236,31 @@ def receive(db, actor, data):
             receipt = json.loads(seen[0])
             require(receipt["fingerprint"] == fingerprint, "Конфликт квитанции")
             return receipt["fact"]
-        n = proof(db, actor, data, kind)
-        # На стенде допускается ровно один пункт в ходе. Повтор с другим ID — та же операция.
+        if kind in points.KINDS:
+            binding(db, actor)
+            n, part = points.match(db, actor, data)
+        else:
+            n, part = proof(db, actor, data, kind), None
+        slot = part["slot"] if part else None
+        # У нескольких пунктов одного хода разные квитанции. Смена ID не меняет пункт.
         earlier = db.execute("""SELECT value FROM observations WHERE what='pilot.receipt'
-            AND t=? AND json_extract(value,'$.n')=?""", (actor, n)).fetchone()
+            AND t=? AND json_extract(value,'$.n')=? AND json_extract(value,'$.slot') IS ?""",
+            (actor, n, slot)).fetchone()
         if earlier:
             receipt = json.loads(earlier[0])
             require(receipt["fingerprint"] == fingerprint, "Конфликт операции")
             key = receipt["fact"]
         else:
-            require(not db.execute("SELECT 1 FROM turns WHERE t=? AND n<? AND reviewed IS NULL",
-                                   (actor, n)).fetchone(), "Пробел в предыдущем ходе")
-            key = advance(db, current(db), actor, n, data, kind)
+            earlier = [r[0] for r in db.execute("SELECT n FROM turns WHERE t=? AND n<? AND reviewed IS NULL",
+                                                (actor, n))]
+            require(not earlier or points.questions_only(db, earlier, part), "Пробел в предыдущем ходе")
+            if kind in points.KINDS:
+                key = points.record(db, current(db), actor, n, data, part)
+            else:
+                key = advance(db, current(db), actor, n, data, kind)
         storage.observe(db, actor, "pilot.receipt",
-                        dict(n=n, ticket=ticket, fingerprint=fingerprint, fact=key, file=sha(encode(data))))
+                        dict(n=n, slot=slot, ticket=ticket, fingerprint=fingerprint, fact=key,
+                             file=sha(encode(data))))
         return key
 
 
@@ -273,7 +295,10 @@ def pending_files(db, root, actors=IDS):
 def drain(db, root):
     todo, errors = pending_files(db, root)
     # Возможна доставка подтверждения раньше его основания. Порядок задают переходы.
-    for actor, data in sorted(todo, key=lambda x: list(STEPS).index(x[1]["kind"])):
+    order = [*STEPS, *points.KINDS]
+    sequence = {(t, uid): n for t, uid, n in db.execute("SELECT t,uid,n FROM turns")} if todo else {}
+    for actor, data in sorted(todo, key=lambda x: (order.index(x[1]["kind"]),
+                                                   sequence.get((x[0], x[1]["turn"]), 0))):
         try:
             receive(db, actor, data)
         except ValueError as exc:
@@ -294,18 +319,24 @@ def publish(db, root, issues):
     pending = [f"{t}.{n}" for t, n in db.execute(
         "SELECT t,n FROM turns WHERE reviewed IS NULL ORDER BY t,n")]
     warnings = []
+    note, follow = points.summary(db)
+    if note:
+        warnings.append(note)
     if row["stage"] in ("returned", "shown"):
         warnings.append(lookup.detail(db, row["report"])["title"])
     if issues:
         reason = " ".join(next(iter(issues.values())).split())[:160].rstrip(".")
         warnings.append("Сверить источник или пакет. " + reason + ".")
-    if pending:
-        warnings.append("Ожидают сверки " + ", ".join(pending[:5]) + ".")
+    indexed = {f"{p['t']}.{p['n']}" for p in points.ledger(db)[0]}
+    other = [r for r in pending if r not in indexed]
+    if other:
+        warnings.append("Ожидают сверки " + ", ".join(other[:5]) + ".")
     if row.get("to"):
         warnings.append("Нет подтверждения от адресата «" + NAMES[row["to"]] + "».")
-    record = dict(id=uid, status="check" if pending or issues else row["display"],
+    display = "active" if follow else row["display"]
+    record = dict(id=uid, status="check" if pending or issues else display,
                   stamp=stamp, title=SCOPE, line=row["status"].capitalize() + " · " + row["version"],
-                  result=" ".join([row["title"], *warnings]), next=row["follow"],
+                  result=" ".join([row["title"], *warnings]), next=follow or row["follow"],
                   fact=row["id"], hold=True, label="Проба 06 · " + row["id"])
     records = {}
     monitor.register(record, records, people, listing, {PROJECT}, stamp)
@@ -318,6 +349,7 @@ def publish(db, root, issues):
 def refresh(db, api, root):
     issues = scan(db, api, root)
     issues.update(drain(db, root))
+    points.reconcile(db)
     publish(db, root, issues)
     return read_view(db, root)
 
@@ -332,6 +364,8 @@ def read_view(db, root):
             "Разошлись окно и сводка")
     if not card["unverified"]:
         actual = current(db)
-        require(card["fact"] == actual["id"] and card["next"] == actual["follow"],
+        note, follow = points.summary(db)
+        require(card["fact"] == actual["id"] and card["next"] == (follow or actual["follow"])
+                and (not note or note in card["result"]),
                 "Снимок отстал от памяти")
     return data
