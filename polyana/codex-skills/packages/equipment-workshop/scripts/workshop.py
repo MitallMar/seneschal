@@ -11,12 +11,18 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from equipment.catalog import Catalog
-from equipment.common import BLENDER, HERE, SCULTA, fresh, read, require, save
+from equipment.common import BLENDER, FROZEN_SCULTA, HERE, SCULTA, fresh, read, require, save
 from equipment.compare import build
 from equipment.delivery import pack, verify
 from equipment.parts import STOCK, compose, lookup
 from equipment.pipeline import Pipeline
 from equipment.recipes import ARM, tools
+
+
+def compiler(args):
+    """Keep the original exporter for exact DI replays."""
+    replay = args.action == "build" and "/" not in args.item and not args.options
+    return args.sculta or (FROZEN_SCULTA if replay else SCULTA)
 
 
 def parser():
@@ -27,7 +33,7 @@ def parser():
         help="trusted Seneschal checkout, otherwise current directory",
     )
     p.add_argument("--art", type=Path, help="local DI art tree")
-    p.add_argument("--sculta", type=Path, default=SCULTA)
+    p.add_argument("--sculta", type=Path, help="override compiler for this run")
     p.add_argument("--blender", type=Path, default=BLENDER)
     subs = p.add_subparsers(dest="action", required=True)
 
@@ -225,7 +231,7 @@ def run(a):
             "checked": len(record["files"]),
             "source_sha256": record["source_sha256"],
         }
-    pipe = Pipeline(a.sculta, a.blender)
+    pipe = Pipeline(compiler(a), a.blender)
 
     def catalog():
         return Catalog(a.repo, a.art)

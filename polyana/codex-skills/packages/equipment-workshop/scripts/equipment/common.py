@@ -7,7 +7,9 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCULTA = Path("C:/Polyana/Tools/Sculta/0.5.1/sculta.exe")
+SCULTA_ROOT = Path("C:/Polyana/Tools/Sculta")
+FROZEN_SCULTA = SCULTA_ROOT / "0.5.1/sculta.exe"
+SCULTA = SCULTA_ROOT / "0.6.0/sculta.exe"
 BLENDER = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 SUFFIXES = ("", "_lod")
 

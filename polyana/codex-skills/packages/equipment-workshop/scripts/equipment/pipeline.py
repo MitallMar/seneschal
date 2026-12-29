@@ -86,7 +86,8 @@ class Pipeline:
 
     def generate(self, path, family, recipe):
         version = subprocess.check_output([self.cli, "--version"], timeout=20).decode().strip()
-        require(version == "sculta 0.5.1", "expected sculta 0.5.1, got " + version)
+        require(version in ("sculta 0.5.1", "sculta 0.6.0"), "unsupported Sculta: " + version)
+        self.sculta_version = version
         recipe = dict(recipe)
         stats = {}
         books = {}
@@ -103,7 +104,7 @@ class Pipeline:
             stats[key] = self.stage("sculta", sculta, scene, obj.parts, path, key, self.cli)
             if family in MODELS:
                 recipe["anchors_mm"] = obj.anchors
-                recipe["tool"] = "Sculta 0.5.1"
+                recipe["tool"] = version.capitalize()
                 recipe["axes"] = "mm X strike / Z handle / front -Y ; GLB m Y up"
             elif family != "kit":
                 stats[key].pop("parts")
@@ -136,6 +137,7 @@ class Pipeline:
         }
         summary = dict(
             fields,
+            sculta=getattr(self, "sculta_version", None),
             inputs=catalog.inputs if catalog else {},
             files=files,
             source_sha256=self.source,

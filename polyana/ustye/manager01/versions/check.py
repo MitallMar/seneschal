@@ -135,6 +135,12 @@ if __name__ == "__main__":
     cli.add_argument("--online", action="store_true", help="Разово запросить метаданные открытых проектов")
     args = cli.parse_args()
     rows = validate(json.loads(args.catalog.read_text(encoding="utf-8-sig")))
+    if args.catalog.resolve() == CATALOG.resolve():
+        # Историческая общая опись шире текущей зоны ответственности Управляющего.
+        rows = [r for r in rows if r[1] not in {
+            "anomalyco/baku", "PCGEx/PCGExtendedToolkit", "PinWright/pinwright-ue",
+            "kismetai-io/Kismet", "ahujasid/blender-mcp",
+        }]
     if args.online:
         print(json.dumps(dict(at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                               entries=check(rows)), ensure_ascii=False, indent=2))
