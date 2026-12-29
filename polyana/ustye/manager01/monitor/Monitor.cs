@@ -12,6 +12,14 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 internal sealed class ReviewWindow : Form {
+    static readonly Color Canvas=Color.FromArgb(16,20,25);
+    static readonly Color Surface=Color.FromArgb(25,31,38);
+    sealed class TrayColors : ProfessionalColorTable {
+        public override Color ToolStripDropDownBackground {get{return Surface;}}
+        public override Color MenuBorder {get{return Color.FromArgb(65,79,93);}}
+        public override Color MenuItemSelected {get{return Color.FromArgb(35,75,67);}}
+        public override Color MenuItemBorder {get{return Color.FromArgb(55,102,92);}}
+    }
     static readonly string home=AppDomain.CurrentDomain.BaseDirectory;
     static readonly string current=Path.Combine(home,"Сейчас");
     static readonly string page=new Uri(Path.Combine(home,"index.html")).AbsoluteUri;
@@ -31,6 +39,14 @@ internal sealed class ReviewWindow : Form {
 
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] static extern uint GetDpiForSystem();
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
+    protected override void OnHandleCreated(EventArgs e){
+        base.OnHandleCreated(e);
+        if(SystemInformation.HighContrast)return;
+        int dark=1;
+        if(DwmSetWindowAttribute(Handle,20,ref dark,sizeof(int))!=0)
+            DwmSetWindowAttribute(Handle,19,ref dark,sizeof(int));
+    }
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string cls,string name);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr handle,int msg,IntPtr wp,IntPtr lp);
     protected override void WndProc(ref Message m){
@@ -82,11 +98,17 @@ internal sealed class ReviewWindow : Form {
                 }
             }
         }
-        BackColor=Color.FromArgb(244,246,247);
+        BackColor=Canvas;
         web.DefaultBackgroundColor=BackColor;
         web.Dock=DockStyle.Fill;Controls.Add(web);
         tray.Icon=Icon;tray.Text=title;
         tray.ContextMenuStrip=new ContextMenuStrip();
+        if(!SystemInformation.HighContrast){
+            tray.ContextMenuStrip.ShowImageMargin=false;
+            tray.ContextMenuStrip.BackColor=Surface;
+            tray.ContextMenuStrip.ForeColor=Color.FromArgb(238,242,245);
+            tray.ContextMenuStrip.Renderer=new ToolStripProfessionalRenderer(new TrayColors());
+        }
         tray.ContextMenuStrip.Items.Add("Открыть монитор",null,(s,e)=>RestoreOffice());
         tray.ContextMenuStrip.Items.Add("Обновить",null,(s,e)=>RefreshFeed());
         tray.ContextMenuStrip.Items.Add("Папка данных",null,(s,e)=>OpenFolder());
@@ -218,6 +240,7 @@ internal sealed class ReviewWindow : Form {
         var v=web.CoreWebView2;
         await Task.Delay(380);
         await AssertPage("!!snapshot && snapshot.cards.length>0 && document.querySelectorAll('.row').length===Math.min(snapshot.cards.length,7)");
+        await AssertPage("getComputedStyle(document.documentElement).colorScheme==='dark' && ['header','#metrics','#detail','#dialog','#sources','#search','#compactFilter'].every(s=>getComputedStyle($(s)).backgroundColor==='rgb(25, 31, 38)')");
         await AssertPage("document.documentElement.scrollWidth<=innerWidth && !$('#metrics').hidden && $('#disk').textContent && !!$('#marked').textContent");
         await Shot("desktop");
         await AssertPage("(()=>{$('#fees').click();return $('#sources').open && $('#evidence').textContent.length>20})()");
