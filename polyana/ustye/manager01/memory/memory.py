@@ -22,6 +22,8 @@ def parse():
     act.add_parser("index").add_argument("--rescan", action="store_true")
     act.add_parser("status").add_argument("t", nargs="?", type=int)
     act.add_parser("sync").add_argument("aliases", nargs="*", type=int)
+    for key in ("opening", "resume-review"):
+        act.add_parser(key).add_argument("t", type=int)
     act.add_parser("ack").add_argument("receipt")
     p = act.add_parser("read")
     p.add_argument("t", type=int)
@@ -82,6 +84,11 @@ def run(c, a):
     if op == "sync":
         with history.Codex() as api:
             return history.sync(c, api, a.aliases or None)
+    if op in ("opening", "resume-review"):
+        with history.Codex() as api, c:
+            if op == "opening":
+                return history.opening(c, api, a.t)
+            return history.resume_review(c, api, a.t)
     if op == "index":
         result = sources.index(c, rescan=a.rescan)
         if (HOME / "reports.json").exists():
@@ -158,7 +165,8 @@ def main():
     a = parse()
     if not DB.exists() and a.action not in ("init", "restore-test"):
         sys.exit("Локальная память не найдена. Откройте START.md и профильные материалы, отметьте пробел.")
-    write = a.action in ("init", "add", "read", "ack", "record", "sync", "index")
+    write = a.action in ("init", "add", "read", "ack", "record", "sync", "index",
+                         "opening", "resume-review")
     c = None
     try:
         if a.action != "restore-test":

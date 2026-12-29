@@ -218,6 +218,27 @@ def turn_content(api, tid, uid):
     return page_count, counts, out
 
 
+def resume_review(c, api, t):
+    """Make an earlier reviewer's completed history eligible for its first full read."""
+    row = c.execute("SELECT * FROM threads WHERE alias=?", (t,)).fetchone()
+    require(row and row["role"] == "in_progress" and row["source"] == "codex" and
+            row["host"] == "local", "Нужна прежняя привязка ревизии")
+    require(c.execute("""SELECT count(*) FROM turns WHERE t=? AND gap='только начало'
+                       AND digest IS NULL AND n IN (1,2)""", (t,)).fetchone()[0] == 2,
+            "Начало не привязано")
+    meta = directory(api).get(row["uuid"])
+    with c:
+        require(c.execute("UPDATE threads SET role='review' WHERE alias=? AND role='in_progress'",
+                          (t,)).rowcount, "Изменился доступ")
+        current = c.execute("SELECT * FROM threads WHERE alias=?", (t,)).fetchone()
+        sync_one(c, api, current, meta)
+        last = c.execute("SELECT * FROM turns WHERE t=? ORDER BY n DESC LIMIT 1", (t,)).fetchone()
+        require(last["ended"] and last["state"] in ("completed", "interrupted", "failed"),
+                "Сначала дождитесь окончания хода")
+        observe(c, t, "resume_review", {"previous": row["role"], "turns": last["n"]})
+    return {"pending": last["n"]}
+
+
 def collect(c, api, t, maximum=8, budget=22000, retry=False):
     require(1 <= maximum <= 100 and budget > 0, "Порция 1–100 ходов")
     row = c.execute("SELECT * FROM threads WHERE alias=?", (t,)).fetchone()
@@ -251,11 +272,18 @@ def collect(c, api, t, maximum=8, budget=22000, retry=False):
             num, counts, messages = turn_content(api, row["uuid"], uid)
             signature = sha(encode(messages))
             require(not v["digest"] or v["digest"] == signature, "Выданный ход изменился")
+            for item in c.execute("SELECT * FROM items WHERE t=? AND n=?", (t, n)):
+                k = item["k"]
+                require(1 <= k <= len(messages), "Нет ранее привязанной реплики")
+                iid, role, _, body, flags = messages[k-1]
+                require((iid, role, sha(body), encode(flags)) ==
+                        (item["uid"], item["role"], item["digest"], item["flags"]),
+                        "Ранее привязанная реплика изменилась")
         except Exception:
             with c:
                 c.execute("INSERT INTO reads(t,n,at,again,outcome) VALUES(?,?,?,?,?)",
                           (t, n, now(), again, "partial"))
-                c.execute("UPDATE turns SET gap='страница' WHERE t=? AND n=?", (t, n))
+                c.execute("UPDATE turns SET gap=coalesce(gap,'страница') WHERE t=? AND n=?", (t, n))
             raise
         chars = sum(len(m[3]) for m in messages)
         b = sum(len(m[3].encode()) for m in messages)

@@ -28,7 +28,10 @@ def evidence(c, src):
     t, n, k = map(int, src.split("."))
     row = c.execute("""SELECT role,moment,started,read_at,gap,flags FROM items JOIN turns USING(t,n)
                       WHERE t=? AND n=? AND k=?""", (t, n, k)).fetchone()
-    require(row and (row["read_at"] or row["gap"] == "только начало"), f"Нет прочитанного основания {src}")
+    # The two original anchors remain valid during an interrupted full read and journal replay.
+    require(row and (row["read_at"] or (k <= 2 and c.execute(
+        "SELECT 1 FROM reads WHERE t=? AND n=? AND outcome='opening'", (t, n)).fetchone())),
+        f"Нет прочитанного основания {src}")
     require(not {"empty", "truncated"}.intersection(json.loads(row["flags"])),
             "Пустая или обрезанная реплика не доказывает выбор")
     return row["role"], when(row["moment"] / 1000 if row["moment"] else row["started"])

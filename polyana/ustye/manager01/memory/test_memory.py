@@ -61,6 +61,27 @@ class Fixture:
                 "1" if not offset or self.issue == "repeat" else None}
 
 
+class Handoff(Fixture):
+    def call(self, method, params):
+        if method != "thread/items/list":
+            result = super().call(method, params)
+            if self.issue == "live" and method == "thread/turns/list":
+                result["data"][-1].update(completedAt=None, status="interrupted")
+            return result
+        uid = params["turnId"]
+        self.opened.append(uid)
+        pair = [{"id": "p1", "type": "userMessage",
+                 "content": [{"type": "text", "text": "Начинай"}]},
+                {"id": "p2", "type": "agentMessage", "phase": "commentary", "text": "Начинаю"}]
+        if uid == "1":
+            pair[0] = {"id": "p1", "type": "functionCallOutput", "kind": "delegation",
+                       "output": "Передача"}
+            pair[1].update(phase="final_answer", text="Получено")
+        if self.issue == "changed":
+            pair[1]["text"] = "Иное"
+        return {"data": [{"turnId": uid, "item": x} for x in pair], "nextCursor": None}
+
+
 def make():
     c = sqlite3.connect(":memory:")
     c.row_factory = sqlite3.Row
@@ -102,6 +123,54 @@ class Check(unittest.TestCase):
         history.acknowledge(self.c, token)
         self.assertEqual(storage.progress(self.c)["reviewed"], 0)
         self.assertEqual(history.collect(self.c, self.api, 1)[0][0][1], 2)
+
+    def opening(self):
+        api = Handoff()
+        with self.c:
+            self.c.execute("DELETE FROM turns WHERE t=1")
+            self.c.execute("UPDATE threads SET role='in_progress' WHERE alias=1")
+            history.opening(self.c, api, 1)
+            journal.apply(self.c, {"facts": [CHOICE[:-2] + ["1.2.1", {}]]})
+        api.opened.clear()
+        return api
+
+    def test_resume_review(self):
+        api = self.opening()
+        api.limit = 3
+        self.assertEqual(history.resume_review(self.c, api, 1), {"pending": 3})
+        self.assertEqual(api.opened, [])
+        self.assertEqual(storage.progress(self.c)["reviewed"], 0)
+        batch, code = history.collect(self.c, api, 1)
+        self.assertEqual(len(batch), 3)
+        self.assertRaises(ValueError, journal.evidence, self.c, "1.3.1")
+        with self.c:
+            journal.replay(self.c)
+        memory.record(self.c, {"review": [[1, 1, 3]], "receipt": code, "note": "Прочитано"})
+        self.assertEqual(storage.progress(self.c)["reviewed"], 3)
+        self.assertEqual(storage.progress(self.c)["reads"]["reopened"], 2)
+        api.opened.clear()
+        self.assertFalse(history.sync(self.c, api)["problems"])
+        self.assertEqual(history.collect(self.c, api, 1), ([], None))
+        self.assertEqual(api.opened, [])
+
+    def test_resume_denied(self):
+        api = self.opening()
+        api.issue = "live"
+        for alias in (1, 2):
+            self.assertRaises(ValueError, history.resume_review, self.c, api, alias)
+        self.assertEqual(storage.progress(self.c, 1)["доступ"], "in_progress")
+        self.assertEqual(storage.progress(self.c, 2)["доступ"], "reports")
+        self.assertEqual(api.opened, [])
+
+    def test_resume_changed(self):
+        api = self.opening()
+        history.resume_review(self.c, api, 1)
+        api.issue = "changed"
+        self.assertRaisesRegex(ValueError, "реплика изменилась", history.collect, self.c, api, 1)
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        self.assertEqual(storage.progress(self.c)["gaps"], 2)
+        with self.c:
+            journal.replay(self.c)
 
     def test_receipt_atomic(self):
         batch, token = history.collect(self.c, self.api, 1)
