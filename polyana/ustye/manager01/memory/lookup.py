@@ -58,27 +58,43 @@ def match_expr(parts):
     return " AND ".join("(" + " OR ".join(f'"{v}"*' for v in spelling(p)) + ")" for p in parts)
 
 
+def form_key(word):
+    # Keep the и in -ие/-ия and their oblique forms. Otherwise a name ending
+    # in -ень and a term ending in -ение can collapse to the same prefix.
+    noun = re.fullmatch(r"([а-я]{3,}и)(?:е|я|й|и|ю|ем|ям|ях|ями)", word)
+    if noun:
+        return noun[1]
+    if re.fullmatch(r"[а-я]{3}[ыиауеяюоь]", word):
+        return word[:-1]
+    return prefix(word)
+
+
 def search(index, c, query, limit=8, history=False):
     terms = tokens(query)
     if not terms:
         return []
+    kinds = KINDS.intersection(terms) if index == "words" else set()
+    codes = {term for term in terms if any(ch.isdigit() for ch in term)} if kinds else set()
+    # Only narrow the current brief. Keep fragment searches in find and docs.
+    forms = set()
+    if index == "words" and not history and not codes:
+        forms = {form_key(t) for t in terms if re.fullmatch(r"[а-я]{3,}", t)}
+    stems = [min((prefix(t), form_key(t)), key=len) if forms else prefix(t) for t in terms]
     sets = []
-    for token in terms:
-        term = prefix(token)
+    for term in stems:
         alts = {term}
         for group in ALIASES:
             if any(term.startswith(x) or (len(term) >= 4 and x.startswith(term)) for x in group):
                 alts.update(group)
         sets.append("(" + " OR ".join("(" + match_expr(a.split()) + ")" for a in sorted(alts)) + ")")
-    strict = match_expr([prefix(t) for t in terms])
+    strict = match_expr(stems)
     queries = [strict, " AND ".join(sets)]
     results = {}
-    kinds = KINDS.intersection(terms) if index == "words" else set()
-    codes = {term for term in terms if any(ch.isdigit() for ch in term)} if kinds else set()
     if index == "words":
         view = "facts" if history else "current_facts"
         order = "" if history else "historical, "
-        sql = f"""SELECT f.*,json_extract(f.extra,'$.historical') IS 1 AS historical,
+        fields = "words.label || ' ' || words.body || ' ' || words.scope AS indexed," if forms else ""
+        sql = f"""SELECT f.*, {fields} json_extract(f.extra,'$.historical') IS 1 AS historical,
           bm25(words,5,1,3) AS weight FROM words
           JOIN facts f ON f.rowid=words.rowid JOIN {view} x ON x.id=f.id
           WHERE words MATCH ? ORDER BY {order}weight, f.at DESC LIMIT ?"""
@@ -87,15 +103,28 @@ def search(index, c, query, limit=8, history=False):
           snippet(paragraphs,1,'‹','›','…',34) AS snippet,
           bm25(paragraphs,2,1) AS weight FROM paragraphs JOIN sections s ON s.id=paragraphs.rowid
           JOIN docs d ON d.id=s.doc WHERE paragraphs MATCH ? AND d.active ORDER BY weight LIMIT ?"""
+    fragments = {}
     for expression in dict.fromkeys(queries):
         # A short title mentioning a numbered task can outrank the task itself.
         # Compare exact kind and scope before discarding lower-ranked hits.
-        size = -1 if codes else limit * (3 if index == 'words' else 16)
+        size = -1 if codes or forms else limit * (3 if index == 'words' else 16)
         for r in c.execute(sql, (expression, size)):
             key = r["id"] if index == "words" else (r["blob"], r["line"])
-            results.setdefault(key, dict(r))
+            row = dict(r)
+            if forms:
+                body = row.pop("indexed")
+                if expression == strict:
+                    words = re.findall(r"\b[а-я]+\b", normalize(body))
+                    if not forms.issubset(form_key(w) for w in words):
+                        fragments[key] = row
+                        continue
+                elif key in fragments:
+                    continue
+            results.setdefault(key, row)
         if sum(history or not r.get("historical") for r in results.values()) >= limit:
             break
+    if fragments and not any(not r["historical"] for r in results.values()):
+        results.update(fragments)
     matches = list(results.values())
     if index == "words" and not history:
         matches.sort(key=lambda r: r["historical"])

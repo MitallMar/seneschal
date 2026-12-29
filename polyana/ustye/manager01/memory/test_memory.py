@@ -414,6 +414,41 @@ class Check(unittest.TestCase):
         self.assertIn("Отключённый", lookup.search("paragraphs", self.c, "отключенный маяк")[0]["snippet"])
         self.assertFalse(lookup.search("paragraphs", self.c, "зеленый фонарь"))
 
+    def test_whole_word_before_limit(self):
+        self.fill()
+        # A rare noun in a search tag should survive many shorter prefix hits.
+        rows = [[f"brief{i}", "sample", "наблюдение", "записано", "Сводка",
+                 "Сводка за сутки", "", "1.2.2", {}] for i in range(24)]
+        with self.c:
+            journal.apply(self.c, {"facts": rows, "terms": [["light@2", "под сводом"]],
+                                   "note": "Свет под аркой"})
+        self.assertIn("[light@2]", lookup.concise(self.c, "свод", 1))
+        self.assertNotIn("[brief", lookup.concise(self.c, "свод"))
+        self.assertIn("[brief", lookup.concise(self.c, "сводки"))
+        self.assertEqual(len(lookup.search("words", self.c, "свод", 30, history=True)), 25)
+        self.assertNotIn("indexed", lookup.search("words", self.c, "свод")[0])
+
+    def test_distinct_endings_and_fragments(self):
+        self.fill()
+        fence = ["fence", "sample", "наблюдение", "записано", "Двор",
+                 "Плетень у ворот", "", "1.2.2", {}]
+        with self.c:
+            journal.apply(self.c, {"facts": [fence], "terms": [["light@2", "плетение абажура"]],
+                                   "note": "Разные предметы"})
+        for key, expected in (("плетень", "fence"), ("плетения", "light@2"),
+                              ("плетений", "light@2"), ("плетение", "light@2")):
+            self.assertEqual([x["id"] for x in lookup.search("words", self.c, key)], [expected])
+        self.assertEqual(len(lookup.search("words", self.c, "плет")), 2)
+
+    def test_short_case_forms(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"terms": [["light@2", "фонарь щиты посадка"]],
+                                   "note": "Поиск по форме слова"})
+        for q in ("щита", "щит", "щитом", "посадка щита", "фонар"):
+            self.assertIn("[light@2]", lookup.concise(self.c, q))
+        self.assertNotIn("[light@2]", lookup.concise(self.c, "посадка щитка"))
+
     def test_first_start_after_handoffs(self):
         self.receive()
         second = Fixture(KEY[:-1] + "3")
