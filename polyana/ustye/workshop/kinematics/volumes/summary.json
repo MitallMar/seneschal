@@ -1,0 +1,1819 @@
+{
+ "forecast": {
+  "poses": 1685,
+  "seconds": 8.286240799934603,
+  "region": {
+   "all": {
+    "small": {
+     "ref": 3102,
+     "alerts": 1470,
+     "hits": 1318,
+     "missed": 1784,
+     "without_line": 152,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 3102,
+     "alerts": 2534,
+     "hits": 2244,
+     "missed": 858,
+     "without_line": 290,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 3102,
+     "alerts": 2796,
+     "hits": 2444,
+     "missed": 658,
+     "without_line": 290,
+     "only_exempt": 62
+    },
+    "outer": {
+     "ref": 3102,
+     "alerts": 20639,
+     "hits": 3102,
+     "missed": 0,
+     "without_line": 12079,
+     "only_exempt": 5458
+    },
+    "large": {
+     "ref": 3102,
+     "alerts": 21175,
+     "hits": 3102,
+     "missed": 0,
+     "without_line": 12615,
+     "only_exempt": 5458
+    }
+   },
+   "self": {
+    "small": {
+     "ref": 732,
+     "alerts": 776,
+     "hits": 624,
+     "missed": 108,
+     "without_line": 152,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 732,
+     "alerts": 920,
+     "hits": 630,
+     "missed": 102,
+     "without_line": 290,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 732,
+     "alerts": 920,
+     "hits": 630,
+     "missed": 102,
+     "without_line": 290,
+     "only_exempt": 0
+    },
+    "outer": {
+     "ref": 732,
+     "alerts": 8425,
+     "hits": 732,
+     "missed": 0,
+     "without_line": 7693,
+     "only_exempt": 0
+    },
+    "large": {
+     "ref": 732,
+     "alerts": 8425,
+     "hits": 732,
+     "missed": 0,
+     "without_line": 7693,
+     "only_exempt": 0
+    }
+   },
+   "join": {
+    "small": {
+     "ref": 1282,
+     "alerts": 414,
+     "hits": 414,
+     "missed": 868,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 1282,
+     "alerts": 814,
+     "hits": 814,
+     "missed": 468,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 1282,
+     "alerts": 1020,
+     "hits": 958,
+     "missed": 324,
+     "without_line": 0,
+     "only_exempt": 62
+    },
+    "outer": {
+     "ref": 1282,
+     "alerts": 6740,
+     "hits": 1282,
+     "missed": 0,
+     "without_line": 0,
+     "only_exempt": 5458
+    },
+    "large": {
+     "ref": 1282,
+     "alerts": 6740,
+     "hits": 1282,
+     "missed": 0,
+     "without_line": 0,
+     "only_exempt": 5458
+    }
+   },
+   "below": {
+    "small": {
+     "ref": 784,
+     "alerts": 38,
+     "hits": 38,
+     "missed": 746,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 784,
+     "alerts": 530,
+     "hits": 530,
+     "missed": 254,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 784,
+     "alerts": 580,
+     "hits": 580,
+     "missed": 204,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "outer": {
+     "ref": 784,
+     "alerts": 3494,
+     "hits": 784,
+     "missed": 0,
+     "without_line": 2710,
+     "only_exempt": 0
+    },
+    "large": {
+     "ref": 784,
+     "alerts": 3613,
+     "hits": 784,
+     "missed": 0,
+     "without_line": 2829,
+     "only_exempt": 0
+    }
+   },
+   "between": {
+    "small": {
+     "ref": 304,
+     "alerts": 242,
+     "hits": 242,
+     "missed": 62,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 304,
+     "alerts": 270,
+     "hits": 270,
+     "missed": 34,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 304,
+     "alerts": 276,
+     "hits": 276,
+     "missed": 28,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "outer": {
+     "ref": 304,
+     "alerts": 1980,
+     "hits": 304,
+     "missed": 0,
+     "without_line": 1676,
+     "only_exempt": 0
+    },
+    "large": {
+     "ref": 304,
+     "alerts": 2397,
+     "hits": 304,
+     "missed": 0,
+     "without_line": 2093,
+     "only_exempt": 0
+    }
+   },
+   "free": {
+    "small": {
+     "ref": 1088,
+     "alerts": 280,
+     "hits": 280,
+     "missed": 808,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "inscribed": {
+     "ref": 1088,
+     "alerts": 800,
+     "hits": 800,
+     "missed": 288,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "work": {
+     "ref": 1088,
+     "alerts": 856,
+     "hits": 856,
+     "missed": 232,
+     "without_line": 0,
+     "only_exempt": 0
+    },
+    "outer": {
+     "ref": 1088,
+     "alerts": 5474,
+     "hits": 1088,
+     "missed": 0,
+     "without_line": 4386,
+     "only_exempt": 0
+    },
+    "large": {
+     "ref": 1088,
+     "alerts": 6010,
+     "hits": 1088,
+     "missed": 0,
+     "without_line": 4922,
+     "only_exempt": 0
+    }
+   }
+  },
+  "pose": {
+   "length": {
+    "ref": 1402,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 1402,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "angle": {
+    "ref": 1402,
+    "alerts": 612,
+    "hits": 570,
+    "missed": 832,
+    "without_line": 0,
+    "only_exempt": 42
+   },
+   "small": {
+    "ref": 1402,
+    "alerts": 964,
+    "hits": 940,
+    "missed": 462,
+    "without_line": 0,
+    "only_exempt": 24
+   },
+   "inscribed": {
+    "ref": 1402,
+    "alerts": 1152,
+    "hits": 1110,
+    "missed": 292,
+    "without_line": 0,
+    "only_exempt": 42
+   },
+   "work": {
+    "ref": 1402,
+    "alerts": 1256,
+    "hits": 1187,
+    "missed": 215,
+    "without_line": 0,
+    "only_exempt": 69
+   },
+   "outer": {
+    "ref": 1402,
+    "alerts": 1685,
+    "hits": 1402,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 283
+   },
+   "large": {
+    "ref": 1402,
+    "alerts": 1685,
+    "hits": 1402,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 283
+   }
+  },
+  "zones": {
+   "body/body": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/FR": {
+    "ref": 215,
+    "alerts": 251,
+    "hits": 192,
+    "missed": 23,
+    "without_line": 59,
+    "only_exempt": 0
+   },
+   "FL/FL": {
+    "ref": 215,
+    "alerts": 251,
+    "hits": 192,
+    "missed": 23,
+    "without_line": 59,
+    "only_exempt": 0
+   },
+   "HR/HR": {
+    "ref": 151,
+    "alerts": 209,
+    "hits": 123,
+    "missed": 28,
+    "without_line": 86,
+    "only_exempt": 0
+   },
+   "HL/HL": {
+    "ref": 151,
+    "alerts": 209,
+    "hits": 123,
+    "missed": 28,
+    "without_line": 86,
+    "only_exempt": 0
+   },
+   "body/FR+": {
+    "ref": 365,
+    "alerts": 204,
+    "hits": 204,
+    "missed": 161,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/FL+": {
+    "ref": 367,
+    "alerts": 204,
+    "hits": 204,
+    "missed": 163,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/HR+": {
+    "ref": 275,
+    "alerts": 306,
+    "hits": 275,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 31
+   },
+   "body/HL+": {
+    "ref": 275,
+    "alerts": 306,
+    "hits": 275,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 31
+   },
+   "body/FR-": {
+    "ref": 227,
+    "alerts": 167,
+    "hits": 167,
+    "missed": 60,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/FL-": {
+    "ref": 227,
+    "alerts": 167,
+    "hits": 167,
+    "missed": 60,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/HR-": {
+    "ref": 165,
+    "alerts": 123,
+    "hits": 123,
+    "missed": 42,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/HL-": {
+    "ref": 165,
+    "alerts": 123,
+    "hits": 123,
+    "missed": 42,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/FL": {
+    "ref": 18,
+    "alerts": 13,
+    "hits": 13,
+    "missed": 5,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/HR": {
+    "ref": 130,
+    "alerts": 120,
+    "hits": 120,
+    "missed": 10,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/HL": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FL/HR": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FL/HL": {
+    "ref": 130,
+    "alerts": 120,
+    "hits": 120,
+    "missed": 10,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "HR/HL": {
+    "ref": 26,
+    "alerts": 23,
+    "hits": 23,
+    "missed": 3,
+    "without_line": 0,
+    "only_exempt": 0
+   }
+  },
+  "cgal": {
+   "seconds": 69.7036171000218,
+   "totals": [
+    1199565,
+    1203239,
+    0,
+    3674
+   ],
+   "extra_areas": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "play": {
+  "poses": 6725,
+  "seconds": 30.332104399916716,
+  "region": {
+   "all": {
+    "small": {
+     "ref": 16636,
+     "alerts": 9350,
+     "hits": 3572,
+     "missed": 13064,
+     "without_line": 5483,
+     "only_exempt": 295,
+     "episodes": {
+      "total": 409,
+      "found": 109,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 282,
+      "calls_with_reference": 112
+     }
+    },
+    "inscribed": {
+     "ref": 16636,
+     "alerts": 19266,
+     "hits": 9621,
+     "missed": 7015,
+     "without_line": 9145,
+     "only_exempt": 500,
+     "episodes": {
+      "total": 409,
+      "found": 225,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 430,
+      "calls_with_reference": 219
+     }
+    },
+    "work": {
+     "ref": 16636,
+     "alerts": 26084,
+     "hits": 12284,
+     "missed": 4352,
+     "without_line": 10266,
+     "only_exempt": 3534,
+     "episodes": {
+      "total": 409,
+      "found": 293,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 2,
+      "clips_with_reference": 32,
+      "calls": 536,
+      "calls_with_reference": 254
+     }
+    },
+    "outer": {
+     "ref": 16636,
+     "alerts": 79720,
+     "hits": 16613,
+     "missed": 23,
+     "without_line": 47778,
+     "only_exempt": 15329,
+     "episodes": {
+      "total": 409,
+      "found": 408,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 32,
+      "calls": 454,
+      "calls_with_reference": 205
+     }
+    },
+    "large": {
+     "ref": 16636,
+     "alerts": 84992,
+     "hits": 16636,
+     "missed": 0,
+     "without_line": 53027,
+     "only_exempt": 15329,
+     "episodes": {
+      "total": 409,
+      "found": 409,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 32,
+      "calls": 506,
+      "calls_with_reference": 205
+     }
+    }
+   },
+   "self": {
+    "small": {
+     "ref": 1802,
+     "alerts": 7514,
+     "hits": 1736,
+     "missed": 66,
+     "without_line": 5483,
+     "only_exempt": 295,
+     "episodes": {
+      "total": 54,
+      "found": 47,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 19,
+      "calls": 216,
+      "calls_with_reference": 46
+     }
+    },
+    "inscribed": {
+     "ref": 1802,
+     "alerts": 11283,
+     "hits": 1772,
+     "missed": 30,
+     "without_line": 9124,
+     "only_exempt": 387,
+     "episodes": {
+      "total": 54,
+      "found": 48,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 19,
+      "calls": 252,
+      "calls_with_reference": 42
+     }
+    },
+    "work": {
+     "ref": 1802,
+     "alerts": 12378,
+     "hits": 1772,
+     "missed": 30,
+     "without_line": 10206,
+     "only_exempt": 400,
+     "episodes": {
+      "total": 54,
+      "found": 48,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 19,
+      "calls": 274,
+      "calls_with_reference": 42
+     }
+    },
+    "outer": {
+     "ref": 1802,
+     "alerts": 33625,
+     "hits": 1802,
+     "missed": 0,
+     "without_line": 31277,
+     "only_exempt": 546,
+     "episodes": {
+      "total": 54,
+      "found": 54,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 19,
+      "calls": 165,
+      "calls_with_reference": 40
+     }
+    },
+    "large": {
+     "ref": 1802,
+     "alerts": 33625,
+     "hits": 1802,
+     "missed": 0,
+     "without_line": 31277,
+     "only_exempt": 546,
+     "episodes": {
+      "total": 54,
+      "found": 54,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 19,
+      "calls": 165,
+      "calls_with_reference": 40
+     }
+    }
+   },
+   "join": {
+    "small": {
+     "ref": 12117,
+     "alerts": 1806,
+     "hits": 1806,
+     "missed": 10311,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 290,
+      "found": 60,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 64,
+      "calls_with_reference": 64
+     }
+    },
+    "inscribed": {
+     "ref": 12117,
+     "alerts": 7769,
+     "hits": 7656,
+     "missed": 4461,
+     "without_line": 0,
+     "only_exempt": 113,
+     "episodes": {
+      "total": 290,
+      "found": 173,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 173,
+      "calls_with_reference": 173
+     }
+    },
+    "work": {
+     "ref": 12117,
+     "alerts": 13382,
+     "hits": 10248,
+     "missed": 1869,
+     "without_line": 0,
+     "only_exempt": 3134,
+     "episodes": {
+      "total": 290,
+      "found": 239,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 2,
+      "clips_with_reference": 32,
+      "calls": 251,
+      "calls_with_reference": 204
+     }
+    },
+    "outer": {
+     "ref": 12117,
+     "alerts": 26900,
+     "hits": 12117,
+     "missed": 0,
+     "without_line": 0,
+     "only_exempt": 14783,
+     "episodes": {
+      "total": 290,
+      "found": 290,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 132,
+      "calls_with_reference": 119
+     }
+    },
+    "large": {
+     "ref": 12117,
+     "alerts": 26900,
+     "hits": 12117,
+     "missed": 0,
+     "without_line": 0,
+     "only_exempt": 14783,
+     "episodes": {
+      "total": 290,
+      "found": 290,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 32,
+      "calls": 132,
+      "calls_with_reference": 119
+     }
+    }
+   },
+   "below": {
+    "small": {
+     "ref": 2567,
+     "alerts": 0,
+     "hits": 0,
+     "missed": 2567,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 59,
+      "found": 0,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 21,
+      "calls": 0,
+      "calls_with_reference": 0
+     }
+    },
+    "inscribed": {
+     "ref": 2567,
+     "alerts": 135,
+     "hits": 135,
+     "missed": 2432,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 59,
+      "found": 1,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 21,
+      "calls": 1,
+      "calls_with_reference": 1
+     }
+    },
+    "work": {
+     "ref": 2567,
+     "alerts": 201,
+     "hits": 201,
+     "missed": 2366,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 59,
+      "found": 3,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 21,
+      "calls": 5,
+      "calls_with_reference": 5
+     }
+    },
+    "outer": {
+     "ref": 2567,
+     "alerts": 12265,
+     "hits": 2559,
+     "missed": 8,
+     "without_line": 9706,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 59,
+      "found": 58,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 21,
+      "calls": 115,
+      "calls_with_reference": 40
+     }
+    },
+    "large": {
+     "ref": 2567,
+     "alerts": 13642,
+     "hits": 2567,
+     "missed": 0,
+     "without_line": 11075,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 59,
+      "found": 59,
+      "entirely_between_keys": 0,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 21,
+      "calls": 96,
+      "calls_with_reference": 40
+     }
+    }
+   },
+   "between": {
+    "small": {
+     "ref": 150,
+     "alerts": 30,
+     "hits": 30,
+     "missed": 120,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 6,
+      "found": 2,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 4,
+      "calls": 2,
+      "calls_with_reference": 2
+     }
+    },
+    "inscribed": {
+     "ref": 150,
+     "alerts": 79,
+     "hits": 58,
+     "missed": 92,
+     "without_line": 21,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 6,
+      "found": 3,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 4,
+      "calls": 4,
+      "calls_with_reference": 3
+     }
+    },
+    "work": {
+     "ref": 150,
+     "alerts": 123,
+     "hits": 63,
+     "missed": 87,
+     "without_line": 60,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 6,
+      "found": 3,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 4,
+      "calls": 6,
+      "calls_with_reference": 3
+     }
+    },
+    "outer": {
+     "ref": 150,
+     "alerts": 6930,
+     "hits": 135,
+     "missed": 15,
+     "without_line": 6795,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 6,
+      "found": 6,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 4,
+      "calls": 42,
+      "calls_with_reference": 6
+     }
+    },
+    "large": {
+     "ref": 150,
+     "alerts": 10825,
+     "hits": 150,
+     "missed": 0,
+     "without_line": 10675,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 6,
+      "found": 6,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 4,
+      "calls": 113,
+      "calls_with_reference": 6
+     }
+    }
+   },
+   "free": {
+    "small": {
+     "ref": 2717,
+     "alerts": 30,
+     "hits": 30,
+     "missed": 2687,
+     "without_line": 0,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 65,
+      "found": 2,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 22,
+      "calls": 2,
+      "calls_with_reference": 2
+     }
+    },
+    "inscribed": {
+     "ref": 2717,
+     "alerts": 214,
+     "hits": 193,
+     "missed": 2524,
+     "without_line": 21,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 65,
+      "found": 4,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 22,
+      "calls": 5,
+      "calls_with_reference": 4
+     }
+    },
+    "work": {
+     "ref": 2717,
+     "alerts": 324,
+     "hits": 264,
+     "missed": 2453,
+     "without_line": 60,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 65,
+      "found": 6,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 0,
+      "clips_with_reference": 22,
+      "calls": 11,
+      "calls_with_reference": 8
+     }
+    },
+    "outer": {
+     "ref": 2717,
+     "alerts": 19195,
+     "hits": 2694,
+     "missed": 23,
+     "without_line": 16501,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 65,
+      "found": 64,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 22,
+      "calls": 157,
+      "calls_with_reference": 46
+     }
+    },
+    "large": {
+     "ref": 2717,
+     "alerts": 24467,
+     "hits": 2717,
+     "missed": 0,
+     "without_line": 21750,
+     "only_exempt": 0,
+     "episodes": {
+      "total": 65,
+      "found": 65,
+      "entirely_between_keys": 1,
+      "found_only_between_keys": 1,
+      "clips_with_reference": 22,
+      "calls": 209,
+      "calls_with_reference": 46
+     }
+    }
+   }
+  },
+  "pose": {
+   "length": {
+    "ref": 5163,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 5163,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "angle": {
+    "ref": 5163,
+    "alerts": 4183,
+    "hits": 3899,
+    "missed": 1264,
+    "without_line": 0,
+    "only_exempt": 284
+   },
+   "small": {
+    "ref": 5163,
+    "alerts": 4080,
+    "hits": 3947,
+    "missed": 1216,
+    "without_line": 0,
+    "only_exempt": 133
+   },
+   "inscribed": {
+    "ref": 5163,
+    "alerts": 5152,
+    "hits": 4863,
+    "missed": 300,
+    "without_line": 0,
+    "only_exempt": 289
+   },
+   "work": {
+    "ref": 5163,
+    "alerts": 5594,
+    "hits": 5146,
+    "missed": 17,
+    "without_line": 0,
+    "only_exempt": 448
+   },
+   "outer": {
+    "ref": 5163,
+    "alerts": 6725,
+    "hits": 5163,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 1562
+   },
+   "large": {
+    "ref": 5163,
+    "alerts": 6725,
+    "hits": 5163,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 1562
+   }
+  },
+  "zones": {
+   "body/body": {
+    "ref": 0,
+    "alerts": 898,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 898,
+    "only_exempt": 0
+   },
+   "FR/FR": {
+    "ref": 272,
+    "alerts": 2479,
+    "hits": 251,
+    "missed": 21,
+    "without_line": 2129,
+    "only_exempt": 99
+   },
+   "FL/FL": {
+    "ref": 358,
+    "alerts": 2635,
+    "hits": 349,
+    "missed": 9,
+    "without_line": 2069,
+    "only_exempt": 217
+   },
+   "HR/HR": {
+    "ref": 728,
+    "alerts": 3313,
+    "hits": 728,
+    "missed": 0,
+    "without_line": 2538,
+    "only_exempt": 47
+   },
+   "HL/HL": {
+    "ref": 444,
+    "alerts": 3053,
+    "hits": 444,
+    "missed": 0,
+    "without_line": 2572,
+    "only_exempt": 37
+   },
+   "body/FR+": {
+    "ref": 3712,
+    "alerts": 3743,
+    "hits": 3217,
+    "missed": 495,
+    "without_line": 0,
+    "only_exempt": 526
+   },
+   "body/FL+": {
+    "ref": 3762,
+    "alerts": 3766,
+    "hits": 3118,
+    "missed": 644,
+    "without_line": 0,
+    "only_exempt": 648
+   },
+   "body/HR+": {
+    "ref": 2242,
+    "alerts": 3212,
+    "hits": 2038,
+    "missed": 204,
+    "without_line": 0,
+    "only_exempt": 1174
+   },
+   "body/HL+": {
+    "ref": 2401,
+    "alerts": 2661,
+    "hits": 1875,
+    "missed": 526,
+    "without_line": 0,
+    "only_exempt": 786
+   },
+   "body/FR-": {
+    "ref": 1031,
+    "alerts": 30,
+    "hits": 30,
+    "missed": 1001,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/FL-": {
+    "ref": 1260,
+    "alerts": 171,
+    "hits": 171,
+    "missed": 1089,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/HR-": {
+    "ref": 185,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 185,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "body/HL-": {
+    "ref": 91,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 91,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/FL": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/HR": {
+    "ref": 26,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 26,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FR/HL": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FL/HR": {
+    "ref": 0,
+    "alerts": 0,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "FL/HL": {
+    "ref": 124,
+    "alerts": 63,
+    "hits": 63,
+    "missed": 61,
+    "without_line": 0,
+    "only_exempt": 0
+   },
+   "HR/HL": {
+    "ref": 0,
+    "alerts": 60,
+    "hits": 0,
+    "missed": 0,
+    "without_line": 60,
+    "only_exempt": 0
+   }
+  },
+  "weighted": {
+   "clips": [
+    [
+     "alert",
+     433,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     "bite",
+     201,
+     106,
+     122,
+     0,
+     106,
+     0
+    ],
+    [
+     "fall",
+     217,
+     201,
+     207,
+     200,
+     201,
+     200
+    ],
+    [
+     "hit",
+     125,
+     81,
+     96,
+     34,
+     81,
+     34
+    ],
+    [
+     "interrupt",
+     125,
+     91,
+     102,
+     64,
+     91,
+     64
+    ],
+    [
+     "left180",
+     481,
+     423,
+     468,
+     462,
+     423,
+     420
+    ],
+    [
+     "left90",
+     241,
+     200,
+     228,
+     222,
+     200,
+     197
+    ],
+    [
+     "miss",
+     297,
+     241,
+     252,
+     195,
+     241,
+     183
+    ],
+    [
+     "prepare",
+     121,
+     80,
+     96,
+     74,
+     80,
+     74
+    ],
+    [
+     "right180",
+     481,
+     430,
+     467,
+     458,
+     430,
+     424
+    ],
+    [
+     "right90",
+     241,
+     205,
+     227,
+     218,
+     205,
+     199
+    ],
+    [
+     "run",
+     137,
+     137,
+     137,
+     137,
+     137,
+     137
+    ],
+    [
+     "runTrot",
+     153,
+     153,
+     153,
+     99,
+     153,
+     99
+    ],
+    [
+     "start",
+     185,
+     155,
+     166,
+     165,
+     155,
+     155
+    ],
+    [
+     "stop",
+     193,
+     141,
+     159,
+     159,
+     141,
+     141
+    ],
+    [
+     "strike",
+     245,
+     190,
+     223,
+     201,
+     190,
+     170
+    ],
+    [
+     "trot",
+     161,
+     161,
+     161,
+     82,
+     161,
+     82
+    ],
+    [
+     "trotIn",
+     125,
+     58,
+     69,
+     42,
+     58,
+     34
+    ],
+    [
+     "trotOut",
+     129,
+     93,
+     101,
+     37,
+     93,
+     31
+    ],
+    [
+     "trotRun",
+     153,
+     149,
+     153,
+     125,
+     149,
+     121
+    ],
+    [
+     "trotWalk",
+     193,
+     190,
+     193,
+     92,
+     190,
+     89
+    ],
+    [
+     "walk",
+     241,
+     241,
+     241,
+     67,
+     241,
+     67
+    ],
+    [
+     "walkIn",
+     145,
+     58,
+     83,
+     53,
+     52,
+     30
+    ],
+    [
+     "walkOut",
+     149,
+     105,
+     116,
+     33,
+     105,
+     23
+    ],
+    [
+     "walkTrot",
+     193,
+     186,
+     186,
+     96,
+     179,
+     89
+    ],
+    [
+     "leapLeft180",
+     181,
+     158,
+     162,
+     120,
+     158,
+     120
+    ],
+    [
+     "leapLeft360",
+     249,
+     221,
+     225,
+     181,
+     221,
+     181
+    ],
+    [
+     "leapLeft90",
+     145,
+     125,
+     128,
+     90,
+     125,
+     90
+    ],
+    [
+     "leapRight180",
+     181,
+     158,
+     162,
+     120,
+     158,
+     120
+    ],
+    [
+     "leapRight360",
+     249,
+     221,
+     225,
+     181,
+     221,
+     181
+    ],
+    [
+     "leapRight90",
+     145,
+     125,
+     128,
+     90,
+     125,
+     90
+    ],
+    [
+     "stepLeft45",
+     105,
+     40,
+     79,
+     43,
+     38,
+     27
+    ],
+    [
+     "stepRight45",
+     105,
+     40,
+     79,
+     43,
+     38,
+     27
+    ]
+   ],
+   "means": [
+    0.7672336483379589,
+    0.8414273250777615,
+    0.5916312822846621,
+    0.7637262550503263,
+    0.550001121492064
+   ],
+   "alert_delta_mean": 0.24979604279309922,
+   "median": 0.21600000000000003,
+   "omit_one": [
+    0.23503992846648317,
+    0.2576021691303836
+   ]
+  },
+  "playback_s": [
+   0.2740182999987155,
+   0.01753149996511638,
+   2.1230604000156745
+  ],
+  "match_without_angles": 1239,
+  "free_match_without_angles": 22,
+  "length_error_mm": 0.0004933284358243917,
+  "shortest_margin_mm": 8.552573607235603,
+  "windows": 292,
+  "key_error_mm": 0.0014008790418231717,
+  "drift_mm": 1.6612641962483714,
+  "double_mm": 741.1781821856283,
+  "low_mm": -1.4699809748230497,
+  "support_mm": 1.4699809748230497,
+  "flight_ticks": 1027,
+  "phase": {
+   "FR": {
+    "True": {
+     "samples": 3831,
+     "self": {
+      "ref": 0,
+      "alerts": 602,
+      "hits": 0,
+      "missed": 0,
+      "without_line": 602,
+      "only_exempt": 0
+     },
+     "below": {
+      "ref": 349,
+      "alerts": 14,
+      "hits": 14,
+      "missed": 335,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    },
+    "False": {
+     "samples": 2894,
+     "self": {
+      "ref": 272,
+      "alerts": 1877,
+      "hits": 251,
+      "missed": 21,
+      "without_line": 1527,
+      "only_exempt": 99
+     },
+     "below": {
+      "ref": 682,
+      "alerts": 16,
+      "hits": 16,
+      "missed": 666,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    }
+   },
+   "FL": {
+    "True": {
+     "samples": 3605,
+     "self": {
+      "ref": 0,
+      "alerts": 669,
+      "hits": 0,
+      "missed": 0,
+      "without_line": 669,
+      "only_exempt": 0
+     },
+     "below": {
+      "ref": 459,
+      "alerts": 14,
+      "hits": 14,
+      "missed": 445,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    },
+    "False": {
+     "samples": 3120,
+     "self": {
+      "ref": 358,
+      "alerts": 1966,
+      "hits": 349,
+      "missed": 9,
+      "without_line": 1400,
+      "only_exempt": 217
+     },
+     "below": {
+      "ref": 801,
+      "alerts": 157,
+      "hits": 157,
+      "missed": 644,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    }
+   },
+   "HR": {
+    "True": {
+     "samples": 3732,
+     "self": {
+      "ref": 82,
+      "alerts": 1229,
+      "hits": 82,
+      "missed": 0,
+      "without_line": 1147,
+      "only_exempt": 0
+     },
+     "below": {
+      "ref": 0,
+      "alerts": 0,
+      "hits": 0,
+      "missed": 0,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    },
+    "False": {
+     "samples": 2993,
+     "self": {
+      "ref": 646,
+      "alerts": 2084,
+      "hits": 646,
+      "missed": 0,
+      "without_line": 1391,
+      "only_exempt": 47
+     },
+     "below": {
+      "ref": 185,
+      "alerts": 0,
+      "hits": 0,
+      "missed": 185,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    }
+   },
+   "HL": {
+    "True": {
+     "samples": 3720,
+     "self": {
+      "ref": 27,
+      "alerts": 1132,
+      "hits": 27,
+      "missed": 0,
+      "without_line": 1105,
+      "only_exempt": 0
+     },
+     "below": {
+      "ref": 0,
+      "alerts": 0,
+      "hits": 0,
+      "missed": 0,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    },
+    "False": {
+     "samples": 3005,
+     "self": {
+      "ref": 417,
+      "alerts": 1921,
+      "hits": 417,
+      "missed": 0,
+      "without_line": 1467,
+      "only_exempt": 37
+     },
+     "below": {
+      "ref": 91,
+      "alerts": 0,
+      "hits": 0,
+      "missed": 91,
+      "without_line": 0,
+      "only_exempt": 0
+     }
+    }
+   }
+  },
+  "cross_limb_episodes": [
+   [
+    "run",
+    "FR/HR",
+    16.25,
+    16.75,
+    3,
+    0
+   ],
+   [
+    "run",
+    "FL/HL",
+    12.25,
+    21.5,
+    38,
+    18
+   ],
+   [
+    "runTrot",
+    "FL/HL",
+    12.25,
+    21.0,
+    36,
+    23
+   ],
+   [
+    "start",
+    "FR/HR",
+    25.75,
+    31.25,
+    23,
+    0
+   ],
+   [
+    "start",
+    "FL/HL",
+    24.75,
+    33.75,
+    37,
+    22
+   ],
+   [
+    "trotRun",
+    "FL/HL",
+    23.0,
+    26.0,
+    13,
+    0
+   ]
+  ],
+  "blender": [
+   6725,
+   0.0013145283960874052,
+   0.31475752424582815
+  ],
+  "cgal": {
+   "seconds": 284.0553180000279,
+   "totals": [
+    4212040,
+    4212082,
+    0,
+    42
+   ],
+   "extra_areas": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

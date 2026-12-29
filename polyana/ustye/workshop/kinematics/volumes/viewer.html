@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гончая · проверка объёмов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9efee;background:#0e151b;font:15px/1.45 'Segoe UI',sans-serif}
+main{max-width:1460px;margin:auto;padding:22px 3vw 36px}header,.row,.buttons,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.8px;margin:6px 0}
+small,.small,.muted{color:#a7bac3;font-size:13px}.eyebrow{font-weight:650;font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:#8ebfc6}
+button,select{border:1px solid #35444d;border-radius:8px;padding:8px 12px;color:#cedbde;background:#18232c;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#9fc4c9}button[aria-pressed=true]{color:#102126;background:#a2e3e5;border-color:#a2e3e5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffcf82}nav{gap:7px;margin:0 0 16px}
+nav button{font-size:14px}section{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:18px}
+#view,aside,.bottom{border:1px solid #2b3a43;border-radius:14px;overflow:hidden;background:#141f27}
+#stage{height:clamp(350px,48vh,660px);position:relative;background:radial-gradient(ellipse at 50% 40%,#2d424d,#172630 78%)}
+#stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#stage canvas:active{cursor:grabbing}
+#stamp{position:absolute;top:15px;left:16px;color:#d5e0e2;font:13px consolas,monospace;pointer-events:none}
+#tip{position:absolute;bottom:10px;left:14px;color:#a6bbc5;font-size:12px;pointer-events:none}
+#game{position:absolute;right:10px;bottom:10px;text-align:center;color:#c5d2d7;background:#0b141cca;padding:6px;border-radius:9px;font-size:11px}
+#game img{display:block;width:220px;max-width:19vw}#game:hover img{width:450px;max-width:42vw}
+.bar{padding:12px 16px;border-top:1px solid #2b3a43}.slider{display:grid;grid-template-columns:104px 1fr 61px;gap:10px;align-items:center;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#89d5d9;min-width:0}output{color:#c3edf1;text-align:right;font-variant-numeric:tabular-nums}
+aside{padding:18px}h2{font-size:22px;line-height:1.2;margin:6px 0 12px}
+#where{font-size:16px;margin:0 0 14px}p{margin:7px 0 12px}#outcome{font-size:19px;font-weight:650;letter-spacing:-.3px;margin:15px 0 10px}
+#gap,#line{display:block;font-size:20px;line-height:1.28;margin:4px 0;font-weight:620;font-variant-numeric:tabular-nums}
+.metric{padding:12px 0;border-top:1px solid #31434d}#level{width:100%;margin:7px 0 2px}
+.cyan{color:#6eddec}.orange{color:#ffb16e}.red{color:#ff7487}.good{color:#9cddc3}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:16px 20px;margin-top:16px}
+.bottom p{margin:3px 0}.bottom h3{margin:0 0 6px;font-size:15px}#note{color:#c0d0d6}
+a{color:#9fdce1}button{font-weight:500}.buttons button,.row button{font-size:13px;padding:7px 11px} [hidden]{display:none!important}
+@media(max-width:930px){section{grid-template-columns:1fr}#game img{max-width:24vw}.bottom{grid-template-columns:1fr;gap:14px}#stage{height:46vw;min-height:290px}}
+@media(max-width:590px){main{padding:14px 10px}#tip{display:none}nav button{font-size:13px;padding:7px 9px}#game{display:none}.slider{grid-template-columns:80px 1fr 50px}.buttons,.row{gap:6px}.bar{padding:10px}#stage{min-height:260px}}
+</style>
+<main>
+<header><div><div class="eyebrow">Мастерская существ &nbsp; / &nbsp; DI-0001 · v11</div><h1>Гончая &nbsp;·&nbsp; Где сходятся лапы</h1></div>
+<div class="muted">33 движения &nbsp;·&nbsp; 6 725 положений &nbsp;·&nbsp; 240 Гц</div></header>
+<nav id="tabs"></nav>
+<section>
+<div id="view">
+<div id="stage"><div id="stamp"></div><div id="tip">Тяните для поворота · Колесо меняет масштаб</div>
+<div id="game"><img id="thumbnail" alt="Обычный вид в выбранный момент"><span id="caption"></span></div></div>
+<div class="bar">
+<div id="transport" class="row"><button id="back" title="На четверть кадра назад">−¼</button><button id="play">Пуск ×¼</button>
+<button id="next" title="На четверть кадра вперёд">+¼</button><button id="reset">К примеру</button></div>
+<div id="couple" class="row" hidden><button id="single">Только правая</button><button id="both">Обе лапы</button></div>
+<div class="slider"><label id="axis1" for="slider">Кадр</label><input id="slider" type="range" min="0" step="1"><output id="value"></output></div>
+<div class="slider" id="second" hidden><label for="elbow">Локоть</label><input id="elbow" type="range" min="0" max="22" step="1"><output id="angle"></output></div>
+<div class="buttons"><button id="mesh">Сетка</button><button id="shell">Сферы</button><button id="mixed">Вместе</button>
+<button id="zoom">К контакту</button><button id="solo">Только пара</button><button id="home">Общий вид</button></div>
+</div></div>
+<aside>
+<div id="tag" class="eyebrow"></div><h2 id="title"></h2><p id="where"></p>
+<label class="small" for="level">Размер оболочки</label><select id="level"><option>Уменьшенный</option><option>Вписанный</option><option selected>Рабочий</option><option>Внешний</option><option>Увеличенный</option></select>
+<div id="outcome"></div>
+<div class="metric"><div class="small">Прогноз сфер</div><span id="gap"></span><span id="pair" class="small"></span></div>
+<div class="metric"><div class="small">Пересечение сеток в выбранной области</div><span id="line"></span><span id="details" class="small"></span></div>
+<div class="metric"><div id="support"></div><div id="angles" class="small"></div></div>
+</aside></section>
+<div class="bottom"><div><h3>Что проверить</h3><p id="note"></p><div id="frames"></div></div>
+<div><h3>Как читать</h3><p class="muted">Розовые точки отмечают середины отрезков пересечения треугольников, в том числе за поверхностью. Светлые кольца выделяют ближайшую по порогу пару сфер. Суммарная длина линий не измеряет глубину. Здесь оценивается только выбранная область.</p>
+<p class="muted">Сферы жёстко следуют за костями, сетка деформируется по весам. Показаны пять основных оболочек без накладок. Вставка из Blender показывает полную модель в исходном кадре примера, около 180 пикселей по длине. Точная игровая камера не задана.</p></div></div>
+</main>
+<script src="web/node_modules/three/build/three.min.js"></script><script src="geometry.js"></script>
+<script>
+const $=id=>document.getElementById(id),T=THREE;
+const cases={
+ runTrot:['Бег → рысь','Лапы при смене аллюра',2,4,61,-1,'Вернитесь к кадру 15,25. Левая передняя лапа перекрывает заднюю. Отдельные сгибы проходят. На виде сбоку цвета помогают различить две поверхности.'],
+ start:['Старт','Вынос на старте',1,3,116,1,'В кадре 29 правая передняя лапа входит в заднюю. Между рабочими сферами ещё есть зазор. Сравните с внешним размером.'],
+ miss:['Промах','Сближение у таза',3,4,136,1,'В кадре 34 сферы сходятся наверху у таза. Поверхности задних лап остаются раздельными, все четыре лапы стоят на опоре.'],
+ run:['Между ключами','На полном бегу',1,3,66,1,'Сравните 16, 16,5 и 17. Сетки правых лап пересекаются только на промежуточных отсчётах. На целых кадрах этого не видно.'],
+ leapLeft360:['Прыжок','Под грудью',0,1,158,1,'В кадре 39,5 предплечье входит в корпус ниже границы стыка. Сравните с кадром 23, где рабочие сферы дают сигнал.'],
+ both:['Две лапы','Поворот внутрь',1,2,10,0,'Задайте 10° и переключите одну лапу на две. Затем сравните 8°, 9° и 10°. Угол каждой лапы задан от привязки. Стойка на полу здесь не требуется.'],
+ arm:['Плечо и локоть','Соседнее звено',0,1,6,1,'Оставьте локоть на +20°. Меняйте поворот плеча от −10° до −40°. Сетка под локтем пересекает корпус раньше сфер. Повороты относительно нейтрали, шаг 10°.']
+};
+const labels=['Корпус','Правая передняя','Левая передняя','Правая задняя','Левая задняя'];
+const read=(str,C=Float32Array)=>new C(Uint8Array.from(atob(str),ch=>ch.charCodeAt(0)).buffer);
+const x=read(D.x),part=read(D.part,Int8Array),ids=read(D.ids,Uint8Array),ws=read(D.weights),tri=read(D.tri,Uint16Array);
+const st=$('stage'),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.01,30);
+const gl=new T.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(2,devicePixelRatio));st.prepend(gl.domElement);
+scene.add(new T.HemisphereLight(0xe4f6ff,0xa8b5c5,1.42));
+for(const [x,y,z,i] of [[3,5,4,2.1],[-4,3,-4,1.6]]){const l=new T.DirectionalLight(0xfffaf0,i);l.position.set(x,y,z);scene.add(l)}
+const colors=[0x829ba6,0x21c5dc,0xfa9442],xyz=new Float32Array(x.length),geom=new T.BufferGeometry();
+const attr=new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage);geom.setAttribute('position',attr);
+const blocks=[[],[],[],[],[]];
+for(let i=0;i<tri.length;i+=3){let b=part[tri[i]];if(b>=0)blocks[b].push(tri[i],tri[i+1],tri[i+2])}
+let index=[];for(let b=0;b<5;b++){geom.addGroup(index.length,blocks[b].length,b);index.push(...blocks[b])}
+geom.setIndex(index);
+const mat=()=>new T.MeshStandardMaterial({roughness:.72,side:T.DoubleSide});
+const body=new T.Mesh(geom,blocks.map(mat));body.frustumCulled=false;scene.add(body);
+const sphere=new T.SphereGeometry(1,28,18),balls=D.c.map(()=>{let o=new T.Mesh(sphere,mat());scene.add(o);return o});
+const rings=[0,1].map(()=>{let o=new T.Mesh(new T.RingGeometry(.978,1.022,80),new T.MeshBasicMaterial({color:0xfff6cf,transparent:true,opacity:.93,depthTest:false,depthWrite:false,side:T.DoubleSide}));o.renderOrder=5;scene.add(o);return o});
+const marks=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xff2958,size:5,sizeAttenuation:false,transparent:true,depthTest:false,depthWrite:false}));marks.renderOrder=6;marks.frustumCulled=false;scene.add(marks);
+let name='runTrot',mode='mixed',solo=false,focus=false,one=false,yaw,pitch,scale=1,target=new T.Vector3(),cache={},timer=0;
+const fmt=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:2}),press=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+function draw(){
+ const a=st.clientWidth/st.clientHeight,r=Math.max(1.35,2.46/a)*scale*.5;
+ Object.assign(camera,{top:r,bottom:-r,left:-r*a,right:r*a});camera.updateProjectionMatrix();
+ camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(5).add(target);
+ camera.lookAt(target);rings.forEach(o=>o.quaternion.copy(camera.quaternion));gl.render(scene,camera)
+}
+function resize(){gl.setSize(st.clientWidth,st.clientHeight,false);draw()}
+new ResizeObserver(resize).observe(st);
+function transform(q,b,x,y,z,k,weight=1){
+ const j=b*12;
+ for(let l=0;l<3;l++){let i=j+l*4;k[l]+=weight*(q[i]*x+q[i+1]*y+q[i+2]*z+q[i+3])}
+}
+function pose(q){
+ const p=[0,0,0];
+ for(let j=0;j<part.length;j++){
+  if(part[j]<0)continue;
+  p.fill(0);let i=j*3;
+  for(let k=j*4;k<j*4+4;k++)if(ws[k])transform(q,ids[k],x[i],x[i+1],x[i+2],p,ws[k]);
+  xyz.set(p,i)
+ }
+ attr.needsUpdate=true;geom.computeVertexNormals();
+ D.c.forEach((v,j)=>{p.fill(0);transform(q,D.bone[j],...v,p);balls[j].position.fromArray(p)})
+}
+
+function update(){
+ let key=name==='both'&&one?'R':name,d=D.cases[key],i=+$('slider').value,l=$('level').selectedIndex;
+ const c=cases[name],a=c[2],b=c[3],el=+$('elbow').value;
+ let k=name==='arm'?i*23+el:i;
+ cache[key]??=read(d.d);pose(cache[key].subarray(k*384,(k+1)*384));
+ const row=d.points[k],coords=read(row.x),best=d.best[k][l],mm=d.mm[k][l],hit=mm>0,yes=row.count>0;
+ marks.geometry.dispose();marks.geometry=new T.BufferGeometry();marks.geometry.setAttribute('position',new T.BufferAttribute(coords,3));
+ marks.visible=yes&&mode!=='shell';
+ const color=j=>j===a?1:j===b?2:0;
+ body.visible=mode!=='shell';
+ body.material.forEach((m,j)=>{m.color.setHex(colors[color(j)]);m.visible=!solo||color(j)>0;
+  m.opacity=mode==='mesh'?1:(color(j)?.25:.11);m.transparent=mode==='mixed';m.depthWrite=!m.transparent});
+ balls.forEach((o,j)=>{const u=color(D.bpart[j]);o.visible=mode!=='mesh'&&(!solo||u>0);o.scale.setScalar(D.r[l][j]);o.material.color.setHex(colors[u]);o.material.emissive.setHex(best.includes(j)?0x443117:0)});
+ rings.forEach((o,j)=>{const ball=balls[best[j]];o.visible=mode!=='mesh';o.position.copy(ball.position);o.scale.copy(ball.scale)});
+ if(focus){
+  target.copy(balls[best[0]].position).lerp(balls[best[1]].position,.5);
+  if(yes&&mode!=='shell'){let center=new T.Vector3();for(let i=0;i<coords.length;i+=3)center.add(new T.Vector3().fromArray(coords,i));target.lerp(center.divideScalar(coords.length/3),.65)}
+ }else{target.set(0,.57,0);if(d.hold)target.y=(new T.Box3().setFromBufferAttribute(attr).max.y)*.48}
+ $('value').textContent=d.hold?fmt(i/4):name==='arm'?(i*10-80)+'°':i+'°';
+ $('angle').textContent=(el*10-100)+'°';
+ $('stamp').textContent=d.hold?name+'  /  '+fmt(i/4)+'  ·  60 Гц':name==='arm'?'Плечо '+$('value').textContent+'  ·  локоть '+$('angle').textContent:(one?'Справа':'Обе стороны')+'  ·  '+i+'°';
+ $('gap').textContent=(hit?'Перекрытие ':'Зазор ')+fmt(Math.abs(mm))+' мм';
+ $('pair').textContent=best.map(j=>D.names[D.bone[j]]+' №'+j).join('  ·  ');
+ $('line').textContent=yes?'Есть пересечение':'Нет пересечения';
+ $('details').textContent=yes?row.count+' пар треугольников · '+fmt(row.mm)+' мм линий':'Учитываются только выбранные части';
+ $('outcome').textContent=hit?(yes?'Сигнал подтверждён':'Лишняя тревога'):(yes?'Пропуск':'Обе проверки чисты');
+ $('outcome').className=hit===yes?'good':'red';
+ $('support').textContent=d.hold?'Опора — '+(d.hold[k].map((v,j)=>v?['ПП','ЛП','ПЗ','ЛЗ'][j]:'').filter(Boolean).join(', ')||'не задана'):'Опора не задана в пробе';
+ $('angles').textContent='Отдельные сгибы — '+(d.flags[k].some(Boolean)?'есть превышение':'в пределах пробы');
+ ['mesh','mixed','shell'].forEach(id=>press(id,mode===id));press('solo',solo);press('zoom',focus);press('both',!one);press('single',one);
+ draw()
+}
+function stop(){if(timer)cancelAnimationFrame(timer);timer=0;$('play').textContent='Пуск ×¼'}
+function home(){
+ const side=cases[name][5];yaw=side?side*1.35:Math.PI;pitch=side?.21:.07;scale=1;focus=false;solo=false;update()
+}
+function choose(n){
+ stop();name=n;one=false;let c=cases[n],d=D.cases[n];
+ for(const item of $('tabs').children)item.setAttribute('aria-pressed',String(item.dataset.key===n));
+ $('title').textContent=c[1];$('tag').textContent=d.hold?'Клип · '+n:'Контрольная поза';
+ $('where').innerHTML='<span class="cyan">'+labels[c[2]]+'</span> и <span class="orange">'+labels[c[3]].toLowerCase()+'</span>';
+ $('note').textContent=c[6];$('transport').hidden=!d.hold;$('couple').hidden=n!=='both';$('second').hidden=n!=='arm';
+ $('axis1').textContent=d.hold?'Кадр':n==='arm'?'Плечо':'Угол';
+ $('slider').max=n==='arm'?16:d.mm.length-1;$('slider').value=c[4];$('elbow').value=12;
+ $('level').selectedIndex=2;mode='mixed';
+ let picture=d.hold&&n!=='run';$('game').hidden=!picture;$('frames').innerHTML='';
+ if(picture){
+  $('thumbnail').src='frames/'+n+'-skin.png';$('caption').textContent='Blender · кадр '+fmt(c[4]/4);
+  $('frames').innerHTML='<a href="frames/'+n+'-skin.png" target="_blank">Полный кадр</a> &nbsp;·&nbsp; <a href="frames/'+n+'-pieces.png" target="_blank">Те же части в цвете</a>'
+ }
+ home()
+}
+for(const [n,c] of Object.entries(cases)){const b=document.createElement('button');b.textContent=c[0];b.dataset.key=n;b.onclick=()=>{history.replaceState(null,'','#'+n);choose(n)};$('tabs').appendChild(b)}
+for(const id of ['mesh','mixed','shell'])$(id).onclick=()=>{mode=id;update()};
+$('solo').onclick=()=>{solo=!solo;update()};$('zoom').onclick=()=>{focus=!focus;scale=focus?.45:1;update()};
+$('home').onclick=home;$('reset').onclick=()=>choose(name);$('level').onchange=update;
+for(const id of ['slider','elbow'])$(id).oninput=()=>{stop();update()};
+for(const id of ['single','both'])$(id).onclick=()=>{one=id==='single';update()};
+for(const id of ['back','next'])$(id).onclick=()=>{stop();$('slider').value=+$('slider').value+(id==='back'?-1:1);update()};
+$('play').onclick=()=>{
+ if(timer){stop();return}
+ let t0=performance.now(),k0=+$('slider').value;$('play').textContent='Пауза';
+ if(k0===+$('slider').max)k0=0;
+ function step(t){
+  let k=k0+Math.floor((t-t0)*.06);$('slider').value=k;update();
+  if(k>=+$('slider').max)stop();else timer=requestAnimationFrame(step)
+ }
+ timer=requestAnimationFrame(step)
+};
+const cv=gl.domElement;let prev;
+cv.onpointerdown=e=>{prev=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!cv.hasPointerCapture(e.pointerId))return;
+ yaw-=(e.clientX-prev[0])*.009;pitch=Math.max(-1.52,Math.min(1.52,pitch+(e.clientY-prev[1])*.009));prev=[e.clientX,e.clientY];draw()};
+cv.onwheel=e=>{e.preventDefault();scale=Math.max(.16,Math.min(2.5,scale*Math.exp(e.deltaY*.001)));draw()};
+choose(Object.hasOwn(cases,location.hash.slice(1))?location.hash.slice(1):'runTrot');resize();
+</script></html>
