@@ -7,6 +7,7 @@ $frames = @{
     spring = @('spring-rise.png',1.075)
     folded = @('bar-rest.png',1.375)
     fan = @('bar-fan.png',1.86)
+    lash = @('bar-lash.png',1.30)
     loop01 = @('source/01.png',2.95)
     spring01 = @('source/02.png',2.75)
     bar01 = @('source/03.png',3.38)
@@ -58,3 +59,13 @@ Write-Comparison 'game.png' 740 488 @(
 $before=@(@('loop01',-2.46,0),@('seeker',-.54,0),@('spring01',.88,0),@('bar01',3.37,0))
 $after=@(@('loop',-2.46,0),@('seeker',-.54,0),@('spring',.88,0),@('fan',3.37,.1))
 Write-Comparison 'archive.png' 1792 906 @((185,$false,$before,270),(185,$false,$after,735))
+$current=@(@('loop',-1.80,0),@('seeker',-.54,.00),@('spring',.53,.03),@('lash',1.85,.13))
+Write-Comparison 'chosen-scale.png' 1696 476 @(,(312,$false,$current,238))
+Write-Comparison 'chosen-distance.png' 704 484 @(
+    (124,$false,$current,90),
+    (124,$true,$current,265),
+    (72,$false,$current,383),
+    (32,$false,$current,457)
+)
+$last=@(@('loop',-2.46,0),@('seeker',-.54,0),@('spring',.88,0),@('lash',3.37,.13))
+Write-Comparison 'revisions.png' 1792 906 @((185,$false,$before,270),(185,$false,$last,735))
