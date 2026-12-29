@@ -1,0 +1,202 @@
+{
+  "controls": {
+    "injected_drift_mm": 9.99470886701729,
+    "between_keys": [
+      0,
+      16,
+      16,
+      8,
+      0
+    ],
+    "crab_pairs": 158
+  },
+  "methods": {
+    "hound/original": {
+      "episodes": 6,
+      "pair_ticks": 150,
+      "support": 292,
+      "max_marker": 1.660897,
+      "max_sole": 1.469743,
+      "seam_count": 457,
+      "samples": 6725,
+      "glb": "0cffcb3217aa45bac86d3187fbe9ecee967ac48c00e6090d4afb55ae3e30df94"
+    },
+    "hound/scipy": {
+      "episodes": 0,
+      "pair_ticks": 0,
+      "support": 292,
+      "max_marker": 1.660897,
+      "max_sole": 1.469743,
+      "seam_count": 457,
+      "samples": 6725,
+      "glb": "a0feb0dea2b7ec1519349b02a01a3e83bc1f02018a8df0e5598822681a1a7ac2"
+    },
+    "hound/momentum": {
+      "episodes": 0,
+      "pair_ticks": 0,
+      "support": 292,
+      "max_marker": 1.660897,
+      "max_sole": 1.469743,
+      "seam_count": 457,
+      "samples": 6725,
+      "glb": "a31b67b07b444e1feac08dfc79959aef855526e067034cfa64b73e7df66b31eb"
+    },
+    "crab/original": {
+      "episodes": 48,
+      "pair_ticks": 754,
+      "support": 376,
+      "max_marker": 0.780139,
+      "max_sole": 0.068134,
+      "seam_count": 116,
+      "samples": 2775,
+      "glb": "6cba678f0264983c891e1e0f549013b0e21f3c066412097a81a531a394164688"
+    },
+    "crab/scipy": {
+      "episodes": 0,
+      "pair_ticks": 0,
+      "support": 376,
+      "max_marker": 0.776598,
+      "max_sole": 0.257667,
+      "seam_count": 116,
+      "samples": 2775,
+      "glb": "3af3a6c63d6feeeafc5f5e9849c96278b9a6792c3da013824c610902348eb56c"
+    },
+    "crab/momentum": {
+      "episodes": 0,
+      "pair_ticks": 0,
+      "support": 376,
+      "max_marker": 0.776598,
+      "max_sole": 0.257737,
+      "seam_count": 116,
+      "samples": 2775,
+      "glb": "e8cabc86c4594d5b16043fe6356d9a87734c946d66dc453b8bc8a6c83e20bec6"
+    }
+  },
+  "bodies": {
+    "hound": {
+      "peak_ab_mm": 5.485899241172237e-05,
+      "peak_free_tip_mm": 103.25400674066883,
+      "peak_anchor_change_mm": 0.6899515186040396,
+      "speed_change_pct": 0.34288813365107274
+    },
+    "crab": {
+      "peak_ab_mm": 8.133646326848749e-05,
+      "peak_free_tip_mm": 0.6214864576059479,
+      "peak_anchor_change_mm": 0.27458121580286865,
+      "speed_change_pct": 0.46037509603304727
+    }
+  },
+  "timing": {
+    "seconds": {
+      "scipy": {
+        "hound": [
+          3.47613,
+          3.48853,
+          3.51252
+        ],
+        "crab": [
+          5.76046,
+          5.82819,
+          5.98636
+        ],
+        "both": [
+          9.23659,
+          9.34071,
+          9.47489
+        ]
+      },
+      "momentum": {
+        "hound": [
+          3.47261,
+          3.47268,
+          3.56723
+        ],
+        "crab": [
+          4.99924,
+          5.01133,
+          5.05435
+        ],
+        "both": [
+          8.47193,
+          8.52696,
+          8.57856
+        ]
+      },
+      "banded": {
+        "hound": [
+          3.33148,
+          3.35394,
+          3.6805
+        ],
+        "crab": [
+          5.00559,
+          5.00864,
+          5.03462
+        ],
+        "both": [
+          8.33707,
+          8.38856,
+          8.68914
+        ]
+      }
+    },
+    "inner_ms": {
+      "scipy": {
+        "hound": [
+          112.307,
+          114.883,
+          137.3637
+        ],
+        "crab": [
+          706.6365,
+          714.5505,
+          781.4939
+        ],
+        "total": [
+          819.2805,
+          828.9844,
+          918.8576
+        ]
+      },
+      "momentum": {
+        "hound": [
+          94.1875,
+          101.6613,
+          119.9346
+        ],
+        "crab": [
+          29.4169,
+          33.0559,
+          43.631
+        ],
+        "total": [
+          126.6686,
+          133.7904,
+          154.6789
+        ]
+      },
+      "banded": {
+        "hound": [
+          2.0566,
+          2.4157,
+          3.4785
+        ],
+        "crab": [
+          2.279,
+          2.4539,
+          4.4289
+        ],
+        "total": [
+          4.3356,
+          4.8847,
+          7.9074
+        ]
+      }
+    }
+  },
+  "banded_exact": true,
+  "movie": {
+    "frames": 869,
+    "sha256": "cb1fb5af282dd9ac8d3a0ee99577542953d20cc7f0024eedfdaad56b5297a9b8"
+  }
+}

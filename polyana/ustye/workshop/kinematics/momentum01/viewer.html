@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мастерская движения · Проверка шага</title>
+<style>
+:root{color-scheme:dark;--bg:#10171d;--pane:#18232c;--rule:#33434d;--ink:#f4efe4;--dim:#b3c2ca;--mint:#90e4d7;--gold:#ffbc83;--heat:#fd746d;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",sans-serif}main{max-width:1536px;padding:24px 36px 40px;margin:auto}button,select,a{font:inherit;color:inherit}button,select{cursor:pointer;border:1px solid var(--rule);background:var(--pane);padding:8px 14px;border-radius:6px;min-height:38px}button:hover,select:hover{border-color:var(--mint)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold)}button.on{color:#102327;background:var(--mint);border-color:var(--mint);font-weight:600}button[disabled]{opacity:.38;cursor:default}select{font-weight:600}h1{font:500 clamp(27px,3vw,42px)/1.16 Georgia,serif;letter-spacing:-.7px;margin:6px 0 2px}.label{letter-spacing:2.1px;font-size:12px;color:var(--mint);font-weight:650;text-transform:uppercase}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}.bar{margin:17px 0 12px}.selector{display:flex;flex-wrap:wrap;gap:6px}.control{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.muted{color:var(--dim)}.nums{font-variant-numeric:tabular-nums}
+#stage{position:relative;overflow:hidden;border:1px solid var(--rule);border-radius:11px;background:linear-gradient(#1b2b34,#253940 68%,#26393d);height:clamp(335px,32vw,525px);touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}#stage canvas{width:100%;height:100%;display:block}#stage:after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:#57707a;opacity:.65;pointer-events:none}
+.flag{position:absolute;top:14px;left:16px;background:#101920dc;border-radius:5px;padding:6px 11px;font-size:15px;font-weight:600;pointer-events:none}.boot{position:absolute;bottom:14px;left:16px;font-weight:600;font-size:14px;color:var(--mint);background:#101920e3;border-radius:5px;padding:6px 11px;pointer-events:none}
+.right{left:calc(50% + 16px)}.boot.warn{color:#ff948b}.tall{font-size:20px}#layers{margin:12px 0 15px}.key{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:50%}.tip{font-size:14px;color:var(--dim)}
+.panel{padding:16px 18px 14px;background:var(--pane);border:1px solid var(--rule);border-radius:10px}
+#line{position:relative;height:44px;margin:11px 0 7px;touch-action:none;cursor:pointer}#events{position:absolute;width:100%;height:32px;top:4px;left:0;pointer-events:none}
+input[type=range]{width:100%;position:absolute;margin:0;top:0;height:40px;appearance:none;background:none;cursor:ew-resize}input[type=range]::-webkit-slider-thumb{appearance:none;width:4px;height:40px;background:#fff2ce;border-radius:1px}input[type=range]::-moz-range-thumb{width:4px;height:40px;background:#fff2ce;border:0;border-radius:1px}
+#caption{font-size:15px;padding:13px 0;color:var(--ink);line-height:1.55}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.stats>div{border-left:2px solid var(--rule);padding:0 12px}.stats b{font:500 26px/1.45 Georgia,serif;display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding-top:16px;margin-top:8px;border-top:1px solid var(--rule);color:var(--dim)}p{margin:0 0 8px}strong{color:var(--ink)}a{color:var(--mint);text-underline-offset:3px}.sm{font-size:13px}.grow{flex:1}
+#loading{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:var(--bg)}#loading[hidden]{display:none}
+#cinema{display:none}body.film main{width:100%;max-width:none;padding:0 28px}body.film header,body.film .bar,body.film #layers,body.film .panel,body.film footer{display:none}
+body.film #cinema{display:flex;height:110px}body.film #stage{height:calc(100vh - 220px)}body.film #caption{font-size:20px;line-height:1.45;padding:14px 0;max-width:1350px}body.film .flag,body.film .boot{font-size:19px}body.film .label{font-size:15px}
+@media(max-width:850px){main{padding:15px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.flag,.boot{left:6px;top:7px;padding:4px 7px;font-size:12px}.right{left:calc(50% + 6px)}.boot{top:auto;bottom:6px}.panel{padding:12px}button,select{font-size:14px;padding:7px 10px}#stage{height:clamp(225px,50vw,380px)}.stats b{font-size:23px}.tip{font-size:13px}}
+@media(max-width:500px){main{padding:10px}#stage{height:235px}.stats{gap:12px 4px}.stats b{font-size:20px}.label{font-size:10px}.panel{padding:9px}.stats .tip{font-size:11px}body{font-size:14px}.boot{font-size:11px}#counter{font-size:15px}#layers .tip{font-size:12px}}
+</style></head>
+<body><main>
+<header class="spread"><div><div class="label">Устье · Мастерская существ &nbsp; / &nbsp; Опыт 01</div><h1>Когда сходятся лапы</h1></div>
+<div class="selector"><button id="hound" class="on">Гончая</button><button id="crab">Перевозчик</button></div></header>
+<div id="cinema" class="spread"><div><div class="label">Устье · Мастерская существ</div><h1 id="movieTitle"></h1></div><div class="nums tall" id="movieTime"></div></div>
+<div class="bar spread"><nav id="clips" class="selector"></nav><div class="control"><span class="tip">Справа</span><select id="method" aria-label="Решатель"><option value="momentum">Meta Momentum</option><option value="scipy">SciPy</option></select></div></div>
+<section id="stage"><div id="loading">Загружаю модели…</div>
+<div class="flag">До исправления</div><div id="methodTitle" class="flag right"></div>
+<div class="boot nums" id="before"></div><div class="boot right nums" id="after"></div></section>
+<div class="spread" id="layers"><div class="selector"><button id="skin">Материал</button><button id="marked">Подсветить лапы</button><button id="isolate">Только пара</button>
+<button id="spots">Пересечения</button></div><div class="selector"><button id="home">Общий вид</button><button id="close">Крупно</button><button id="top">Сверху</button><button id="field">Поле 16 м</button></div></div>
+<section class="panel"><div class="spread">
+<div class="control"><button id="play" class="on">▶ Пуск</button><button id="prev" aria-label="Четверть кадра назад">−¼</button><button id="next" aria-label="Четверть кадра вперёд">+¼</button>
+<select id="speed" aria-label="Скорость"><option value="1">1×</option><option value=".5">½×</option><option value=".25" selected>¼×</option><option value=".125">⅛×</option></select>
+<button id="event">К пересечению</button>
+<select aria-label="Сторона существа" id="side"><option value="L">Слева у зверя</option><option value="R">Справа у зверя</option></select>
+</div><div id="counter" class="nums tall"></div></div>
+<div id="line"><canvas id="events"></canvas><input id="seek" type="range" min="0" max="152" step="1" value="61" aria-label="Положение в движении"></div>
+<div class="spread tip"><span><i class="key" style="background:var(--heat)"></i>Пересечение выбранной пары в исходнике</span><span id="hold" class="nums"></span></div></section>
+<div id="caption"></div>
+<footer><div class="stats nums">
+<div><span class="tip">Эпизоды в клипе · обе стороны</span><b id="total"></b></div>
+<div><span class="tip">Уход опоры в клипе</span><b id="slip"></b></div>
+<div><span class="tip">Длительность</span><b id="duration"></b></div>
+<div><span class="tip">Частота проверки</span><b id="hz"></b></div></div>
+<div class="grid"><div>
+<p><strong>Как смотреть.</strong> Потяните модель мышью для поворота. Колесо меняет масштаб. Стрелки перемещают на четверть кадра, пробел включает паузу. При воспроизведении клип повторяется с начала.</p>
+<p>Камера следует за перемещением корпуса. В общем виде виден поворот в мире. На крупном плане ракурс закреплён относительно зверя.</p></div>
+<div><p><strong>Граница сравнения.</strong> Два синхронных вида построены по позам Godot 4.8. Метки указывают пересечения треугольников выбранной пары лап в измеренный момент. Они не показывают глубину и не учитывают стыки туловища.</p>
+<p id="source"></p><p><a href="Comparison.mp4">Открыть ролик</a> · <a href="README.md">Описание и файлы</a></p></div></div></footer>
+</main><script>window.MOTION={};</script>
+<script src="viewer/three.min.js"></script><script src="viewer/hound.js"></script><script src="viewer/crab.js"></script>
+<script src="viewer/viewer.js"></script></body></html>
