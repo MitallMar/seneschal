@@ -177,6 +177,11 @@ class Check(unittest.TestCase):
     def test_roles(self):
         self.assertEqual(history.extract({"type": "functionCallOutput", "kind": "delegation",
                                           "output": "просьба"})[0], "D")
+        legacy = {"type": "functionCallOutput", "kind": None, "namespace": "codex_app",
+                  "name": "create_thread", "output": "<codex_delegation>передача</codex_delegation>"}
+        self.assertEqual(history.extract(legacy)[0], "D")
+        self.assertIsNone(history.extract(dict(legacy, name="other"))[0])
+        self.assertIsNone(history.extract(dict(legacy, output="Выполнено"))[0])
         self.assertIsNone(history.extract({"type": "commandExecution", "command": "не исполнять"})[0])
         self.receive()
         for change in (CHOICE[:-2] + ["1.1.2", {}], CHOICE[:-2] + ["1.1.1", {"level": "контекст"}]):

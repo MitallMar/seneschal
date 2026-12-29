@@ -179,7 +179,10 @@ def extract(item):
             flags.append("moderation")
     elif kind == "plan":
         role, body = "P", item["text"]
-    elif kind == "functionCallOutput" and item.get("kind") == "delegation":
+    elif kind == "functionCallOutput" and (item.get("kind") == "delegation" or (
+            item.get("namespace") == "codex_app" and item.get("name") == "create_thread"
+            and isinstance(item.get("output"), str)
+            and item["output"].lstrip().startswith("<codex_delegation>"))):
         role, body = "D", item["output"]
     elif kind == "functionCallOutput" and item.get("name") in (
             "request_user_input_async", "request_user_input", "send_message_to_user_async"):
