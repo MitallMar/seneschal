@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import history
 import journal
 import lookup
+import memory
 import sources
 import storage
 
@@ -101,6 +102,20 @@ class Check(unittest.TestCase):
         history.acknowledge(self.c, token)
         self.assertEqual(storage.progress(self.c)["reviewed"], 0)
         self.assertEqual(history.collect(self.c, self.api, 1)[0][0][1], 2)
+
+    def test_receipt_atomic(self):
+        batch, token = history.collect(self.c, self.api, 1)
+        self.assertIn("1.2.1 U", memory.transcript(batch, token))
+        use = {"receipt": token, "review": [[1, 1, 1]], "note": "Свет"}
+        self.assertRaises(ValueError, memory.record, self.c, use)
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        use.update(review=[[1, 1, 2]], facts=[CHOICE], links=[["light", "связано", "absent"]])
+        self.assertRaises(ValueError, memory.record, self.c, use)
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        use.pop("links")
+        memory.record(self.c, use)
+        self.assertEqual(storage.progress(self.c)["reviewed"], 2)
+        self.assertEqual(memory.record(self.c, use), "уже учтено")
 
     def test_hidden(self):
         self.assertRaises(ValueError, history.collect, self.c, self.api, 2)

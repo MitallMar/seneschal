@@ -11,7 +11,7 @@ import journal
 import lookup
 import sources
 from storage import (DB, HOME, check_backup, connect, copy_db, encode, integrity, progress, register,
-                     require, secure_path)
+                     require, secure_path, when)
 
 
 def parse():
@@ -28,6 +28,7 @@ def parse():
     p.add_argument("--max", type=int, default=8)
     p.add_argument("--budget", type=int, default=18000)
     p.add_argument("--retry", action="store_true")
+    p.add_argument("--text", action="store_true", help="компактный вывод для разбора")
     for key in ("backup", "restore-test"):
         act.add_parser(key).add_argument("name")
     for key in ("show", "source", "topic", "trail"):
@@ -44,6 +45,30 @@ def parse():
 
 def local_json(path):
     return json.loads(secure_path(HOME / path).read_text(encoding="utf-8-sig"))
+
+
+def transcript(batch, receipt):
+    rows = []
+    for t, n, started, state, items, _ in batch:
+        rows.append(f"Ход {t}.{n} · {when(started)} · {state}")
+        for k, (role, flags, body) in enumerate(items, 1):
+            rows.append(f"{t}.{n}.{k} {role} {' '.join(flags)}\n{body}")
+    rows.append("receipt " + (receipt or "нет остатка"))
+    return "\n".join(rows)
+
+
+def record(c, inputs):
+    data = dict(inputs)
+    receipt = data.pop("receipt", None)
+    with c:
+        if receipt is not None:
+            history.acknowledge(c, receipt)
+            expected = set(tuple(r) for r in c.execute("SELECT t,n FROM turns WHERE receipt=?", (receipt,)))
+            intervals = data.get("review", [])
+            require(all(0 <= b-a < 100 for t,a,b in intervals), "Слишком большой интервал")
+            actual = {(t,n) for t,a,b in intervals for n in range(a,b+1)}
+            require(expected == actual, "Состав порции отличается от квитанции")
+        return journal.apply(c, data)
 
 
 def run(c, a):
@@ -66,14 +91,14 @@ def run(c, a):
     if op == "read":
         with history.Codex() as api:
             batch, receipt = history.collect(c, api, a.t, a.max, a.budget, a.retry)
+        if a.text:
+            return transcript(batch, receipt)
         return {"turns": batch, "receipt": receipt}
     if op == "ack":
         with c:
             return history.acknowledge(c, a.receipt)
     if op == "record":
-        inputs = json.load(sys.stdin.buffer)
-        with c:
-            return journal.apply(c, inputs)
+        return record(c, json.load(sys.stdin.buffer))
     if op == "status":
         return progress(c, a.t)
     if op == "queue":
