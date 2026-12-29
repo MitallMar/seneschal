@@ -42,8 +42,19 @@ def prefix(s):
     return s
 
 
+def spelling(part):
+    # unicode61 keeps е and ё distinct. Expand one vowel per word, never
+    # all combinations across the query. Leave the source index intact.
+    term = normalize(part)
+    yield term
+    if len(term) <= 64:
+        for i, char in enumerate(term):
+            if char == "е":
+                yield term[:i] + "ё" + term[i+1:]
+
+
 def match_expr(parts):
-    return " AND ".join('"' + p + '"*' for p in parts)
+    return " AND ".join("(" + " OR ".join(f'"{v}"*' for v in spelling(p)) + ")" for p in parts)
 
 
 def search(index, c, query, limit=8, history=False):
@@ -167,13 +178,16 @@ def line(c, f):
               f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,
               link, proofs]
     if f["kind"] == "передача" and f["rev"] > 1:
-        history = c.execute("""SELECT id,status FROM facts WHERE subject=? AND rev<?
-                            ORDER BY rev""", (f["subject"], f["rev"]))
+        history = list(c.execute("""SELECT id,status,title FROM facts WHERE subject=? AND rev<?
+                                 ORDER BY rev""", (f["subject"], f["rev"])))
         steps = [f"{r['id']} {r['status']}" for r in history]
         if steps:
             if len(steps) > 5:
                 steps = steps[:3] + ["…"] + steps[-2:]
             fields.append("До этого — " + " → ".join(steps))
+            first = next((r for r in history if r["status"] == "начато"), None)
+            if first:
+                fields.append(f"Первый запуск [{first['id']}] — {first['title']}")
     return "\n".join(x for x in fields if x) + "\n"
 
 

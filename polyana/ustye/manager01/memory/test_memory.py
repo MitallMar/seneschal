@@ -21,7 +21,8 @@ NEXT = ["light@2", "sample", "правило", "принято", "сцена", "
 
 
 class Fixture:
-    def __init__(self):
+    def __init__(self, key=KEY):
+        self.key = key
         self.counter = 0
         self.limit = 2
         self.issue = None
@@ -31,9 +32,9 @@ class Fixture:
     def call(self, method, params):
         self.counter += 1
         if method == "thread/list":
-            data = [{"id": KEY, "cwd": "test", "updatedAt": 5, "name": "Показ"}]
+            data = [{"id": self.key, "cwd": "test", "updatedAt": 5, "name": "Показ"}]
             return {"data": [] if params["archived"] or self.issue == "missing" else data, "nextCursor": None}
-        assert params["threadId"] == KEY
+        assert params["threadId"] == self.key
         offset = int(params["cursor"] or 0)
         if method == "thread/turns/list":
             assert params["itemsView"] == "notLoaded" and params["sortDirection"] == "asc"
@@ -306,6 +307,50 @@ class Check(unittest.TestCase):
         for q in ("запас управляющего", "вода и еда", "объем"):
             self.assertIn("[light@2]", lookup.concise(self.c, q))
         self.assertNotIn("[light@2]", lookup.concise(self.c, "управляющий якорем"))
+
+    def test_variant_spelling(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"terms": [["light@2", "зелёный огонёк"]],
+                                   "note": "Сочетание двух слов с ё"})
+            sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d",
+                            "# Зелёный огонек\nОтключённый маяк")
+        for q in ("зеленый огонек", "ЗЕЛЁНЫЙ ОГОНЁК", "огонек зелёный"):
+            self.assertEqual([x["id"] for x in lookup.search("words", self.c, q)], ["light@2"])
+            self.assertEqual([x["doc"] for x in lookup.search("paragraphs", self.c, q)], [1])
+        self.assertIn("Отключённый", lookup.search("paragraphs", self.c, "отключенный маяк")[0]["snippet"])
+        self.assertFalse(lookup.search("paragraphs", self.c, "зеленый фонарь"))
+
+    def test_first_start_after_handoffs(self):
+        self.receive()
+        second = Fixture(KEY[:-1] + "3")
+        with self.c:
+            storage.register(self.c, {3: {"id": second.key, "title": "Смена", "role": "review",
+                                         "cwd": "test", "updated": 5, "registered": True,
+                                         "section": "Пример", "archived": False}})
+        self.assertEqual(history.sync(self.c, second, [3])["new"], {3: 2})
+        _, code = history.collect(self.c, second, 3)
+        with self.c:
+            history.acknowledge(self.c, code)
+        opts = {"mode": "продолжение", "left": "осмотр",
+                "return": "после осмотра", "next": "осмотреть"}
+        facts, links = [], []
+        for i in range(9):
+            key = "task" if not i else f"task@{i+1}"
+            state = ("передано", "приём", "начато")[i % 3]
+            owner = 1 if (i // 3 + int(i % 3 == 0)) % 2 == 0 else 3
+            title = "Выход в море" if i == 2 else f"Смена {i}"
+            if facts:
+                links.append([key, "переход", facts[-1][0]])
+            facts.append([key, "sample", "передача", state, "Парус", title, "",
+                          f"{owner}.1.2", dict(opts, owner=owner, other=4-owner)])
+        with self.c:
+            journal.apply(self.c, {"facts": facts, "links": links})
+        out = lookup.concise(self.c, "парус")
+        self.assertIn("[task@9] начато", out)
+        self.assertIn("task@3 начато", out)
+        self.assertIn("Выход в море", out)
+        self.assertNotIn("Смена 5", out)
 
     def test_transfer_summary(self):
         self.receive()
