@@ -150,6 +150,140 @@
       "primary": "glb",
       "poster": "art",
       "fingerprint": "997d71e8129b97a103085ba211a5deef6fac1434ba380894481608d477ad7e20"
+    },
+    {
+      "rev": "loop01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Loop01 v03 · Петля G · новая ось и сетка в Blender 5.2.1",
+      "note": "Одно обвивание на неподвижных сапогах с шагом между осями 40,6 см. Ось 3,20 м, M5_Wait и M5_Cinch. Проверены сохранённый стенд и импорт в Godot 4.8. Не подстраивается под другую стойку.",
+      "primary": "glb",
+      "poster": "top",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Петля с двумя движениями",
+          "path": "Loop01/v03/Petlya.glb",
+          "bytes": 9986432,
+          "sha256": "54d94fcade6c5a16553d0b3893a436f7db5b243c7e6f5ce3bb9c5a75a5b34e18",
+          "model": {
+            "triangles": 36632,
+            "vertices": 19557,
+            "meshes": 1,
+            "images": 2,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 69,
+                "unique": true,
+                "layout": "850beb6179b9d18f927fe8c759b73a881c21dd8a9efa82c51f8851d2ff3c025e",
+                "bind": "788ec363eabc4e9f79ffd77c809b4263065e625302a8d3a10853c3b23f9b3993",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "M5_Cinch": {
+                "seconds": 5.0,
+                "tracks": 207,
+                "keys": 62307,
+                "digest": "f5b6ef1bd12f20e5925abead758f6657d71bed4b7af01dd9c1d11f3273647a55"
+              },
+              "M5_Wait": {
+                "seconds": 2.8,
+                "tracks": 207,
+                "keys": 34983,
+                "digest": "b4ea961c38062ba64f7fc76623be50d49f5bad24d3827a19c6cc5a00530e7382"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Модель и риг",
+          "path": "Loop01/v03/Petlya.blend",
+          "bytes": 11010394,
+          "sha256": "95c4d4997c840d78137efee6490df019b03068836f6e47ae73c3942f22e6b3de"
+        },
+        {
+          "slot": "stand",
+          "role": "source",
+          "label": "Стенд с сапогами",
+          "path": "Loop01/v03/Stand.blend",
+          "bytes": 11786909,
+          "sha256": "e2718c8b77f676b66ea19f7fb9b32ab5155737e6ec76826d4fce7ff4e42cf6f0"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Обхват и возврат",
+          "path": "Loop01/v03/Cinch.mp4",
+          "bytes": 2418267,
+          "sha256": "f86375ca1890b94f8cec1fe816756fcd30a6e0d7b6e35bd63418b7c2230750e2"
+        },
+        {
+          "slot": "top",
+          "role": "image",
+          "label": "Кольцо и выход",
+          "path": "Loop01/v03/Petlya.png",
+          "bytes": 3652388,
+          "sha256": "ae9a7a38ea663507f9169c9889efa8ef0dbcfa4710b254ce3909f365dd12d885"
+        },
+        {
+          "slot": "catch",
+          "role": "image",
+          "label": "Захват",
+          "path": "Loop01/v03/contact.png",
+          "bytes": 3813685,
+          "sha256": "a4567308f0502313e3919e10b518940cf03f44d98ee31f7dd50fa8f71dfd7d4b"
+        },
+        {
+          "slot": "anchor",
+          "role": "image",
+          "label": "Хвостовая опора",
+          "path": "Loop01/v03/anchor.png",
+          "bytes": 3417269,
+          "sha256": "229199ab8a3881362b53076ca3b63f3ca8a63b1f28cc1a20c1e26f69e075ae6d"
+        },
+        {
+          "slot": "start",
+          "role": "image",
+          "label": "Вход",
+          "path": "Loop01/v03/open.png",
+          "bytes": 3854083,
+          "sha256": "aebfd01fc5a3554fc792fb1813f8bf777d89a1cad146c166a15ba02b5dbaca72"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверки и ограничения",
+          "path": "Loop01/v03/README.md",
+          "bytes": 9243,
+          "sha256": "b6d206833b50c19c840c4b31d564114af342e9e32c1f5f094eadf251d6cee386"
+        },
+        {
+          "slot": "surface",
+          "role": "report",
+          "label": "Сетка и опора",
+          "path": "Loop01/v03/Surface.json",
+          "bytes": 8079,
+          "sha256": "be5b5fa7e29f98fa0d7b68e88918182b7e040a48e873096b2539890340a0eac0"
+        },
+        {
+          "slot": "engine",
+          "role": "report",
+          "label": "Импорт Godot",
+          "path": "Loop01/v03/Import.json",
+          "bytes": 1177,
+          "sha256": "c5c11ad5d1d249c7abf90ee6acefc9b7919abeb7035dca7699635de8071f2f09"
+        }
+      ],
+      "fingerprint": "8babb75b60cf906f2cc28c01c19a6b781fe75cae66831d5a124818b1371ff052"
     }
   ]
 }
