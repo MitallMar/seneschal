@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Управляющий</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#14685b"/><path d="M8 10v12l10 6 10-6V10M18 7v17M13 13v7m10-7v7" stroke="white" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Управляющий</div>
+  <span class="game">Доля искателя</span>
+  <div class="spacer"></div>
+  <span id="sync" role="status">Читаю данные…</span>
+  <button class="tool" id="reload" title="Обновить список (Ctrl+R)" aria-label="Обновить список"><i data-icon="sync"></i></button>
+  <button class="secondary" id="brief" disabled><i data-icon="file"></i>Сводка</button>
+</header>
+<main>
+  <div id="warning" role="alert" hidden></div>
+  <div class="heading"><h1>Рабочий обзор</h1><span id="day"></span></div>
+  <section id="metrics" hidden aria-label="Ресурсы">
+    <div><div class="metricTitle"><i data-icon="disk"></i>Свободно на C:</div><strong id="disk"></strong></div>
+    <div><div class="metricTitle"><i data-icon="bin"></i>В очереди на C:</div><strong id="marked"></strong></div>
+    <div class="due"><div class="metricTitle">Срок наступил</div><strong id="due"></strong></div>
+    <div class="due"><div class="metricTitle">До 24 ч</div><strong id="d1"></strong></div>
+    <div class="due"><div class="metricTitle">24–48 ч</div><strong id="d2"></strong></div>
+    <div class="due"><div class="metricTitle">48–72 ч</div><strong id="d3"></strong></div>
+    <button id="fees" aria-label="Показать расходы за сегодня"><span class="metricTitle"><i data-icon="wallet"></i>Расходы сегодня<i data-icon="chevron"></i></span><strong id="paid"></strong></button>
+  </section>
+  <div class="strip">
+    <nav id="filters" aria-label="Отбор по состоянию"></nav>
+    <select id="compactFilter" aria-label="Состояние темы"></select>
+    <div class="spacer"></div>
+    <div class="search"><i data-icon="search"></i><input placeholder="Найти тему" id="search" aria-label="Искать по тредам" maxlength="100" type="search" autocomplete="off"></div>
+  </div>
+  <div class="space">
+    <section class="pane entries" aria-label="Актуальные треды">
+      <div class="bar"><span id="counter">Актуальные темы</span><button id="show" class="link" hidden></button></div>
+      <div id="list"></div>
+    </section>
+    <aside class="pane" aria-label="Подробности" id="detail"></aside>
+  </div>
+  <footer>
+    <button class="link" id="files"><i data-icon="folder"></i>Папка данных</button>
+    <span id="time" title="Дата сверки единой памяти. Список тредов обновляется отдельно."></span>
+  </footer>
+</main>
+<dialog id="sources"><div class="head"><h2 id="modalTitle">Основания</h2><button class="tool" id="dismiss" aria-label="Закрыть"><i data-icon="close"></i></button></div><div id="evidence"></div></dialog>
+<dialog id="dialog">
+  <div class="head"><h2>Короткая сводка</h2><button class="tool" id="close" title="Закрыть" aria-label="Закрыть"><i data-icon="close"></i></button></div>
+  <p id="stale" hidden>Показана последняя доступная сводка.</p>
+  <pre id="preview"></pre>
+  <div class="actions"><span id="clipmsg" role="status"></span><button id="copy" class="primary"><i data-icon="copy"></i>Скопировать</button></div>
+</dialog>
+<script src="app.js"></script>
+</body></html>
