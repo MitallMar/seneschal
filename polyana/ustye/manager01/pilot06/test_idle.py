@@ -33,7 +33,8 @@ class Idle(unittest.TestCase):
         self.report = json.loads(Path(__file__).with_name("idle-example.json").read_text(encoding="utf-8"))
 
     def prepare(self, now=NOW):
-        return idle.prepare(self.db, self.api, self.root, now)
+        # Контроль первого способа использует исходный ответ на четыре хода.
+        return idle.prepare(self.db, self.api, self.root, now, screen=False)
 
     def inspect(self, now=NOW):
         return idle.inspect(self.db, self.api, now)
@@ -234,11 +235,11 @@ class Idle(unittest.TestCase):
 
     def test_extra_pair_does_not_imply_open_question(self):
         self.api.append_scene()
-        ticket = idle.prepare(self.db, self.api, self.root, NOW, screen=True)
+        ticket = idle.prepare(self.db, self.api, self.root, NOW)
         p = idle.get_packet(self.root, ticket)
         self.assertEqual(p["direct_questions"], ["1.3.1", "1.6.1", "1.11.1"])
         self.assertEqual(len(self.api.opened), 10)
-        self.report = example.example_review(screen=True)
+        self.report = example.example_review()
         done = self.record()
         self.assertEqual(done["left"], [4, 7, 8, 9])
         self.assertEqual(self.inspect()["state"], "sampled")

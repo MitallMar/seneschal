@@ -106,7 +106,7 @@ class PassReader:
         return self.pages[key]
 
 
-def prepare(db, api, root, now, *, screen=False):
+def prepare(db, api, root, now, *, screen=True):
     """Создать или найти одну выборку для читателя. Содержимое остаётся у стенда."""
     reader = PassReader(api)
     plan = inspect(db, reader, now)
@@ -139,7 +139,7 @@ def prepare(db, api, root, now, *, screen=False):
         read(focus[0])
         selected.append(focus[0])
     if screen:
-        # Альтернативная проба. Короткий контекст для читателя, больше местных чтений.
+        # Выбранный вариант. Короткий контекст для читателя, больше местных чтений.
         # Не обходить старый остаток повторно при каждом следующем периоде простоя.
         previous = last(db, "draft")
         floor = previous["through"] if previous else 0

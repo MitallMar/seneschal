@@ -64,7 +64,7 @@ class Conversation(stand.Source):
         return page
 
 
-def sample(review=None, *, screen=False):
+def sample(review=None, *, screen=True):
     root = stand.fresh("idle-more" if screen else "idle")
     expected = [3, 5, 6, 10, 11, 12] if screen else [5, 10, 11, 12]
     opened = len(CONVERSATION) if screen else len(expected)
@@ -79,7 +79,7 @@ def sample(review=None, *, screen=False):
         source.opened.clear()
         before = idle.inspect(db, source, NOW-1)
         require(before["state"] == "waiting" and before["due"] == NOW, "Порог")
-        require(idle.prepare(db, source, root, NOW-1) is None and not source.opened, "Раннее чтение")
+        require(idle.prepare(db, source, root, NOW-1, screen=screen) is None and not source.opened, "Раннее чтение")
         at = idle.inspect(db, source, NOW)
         require(at["state"] == "due", "Пропущен срок")
         ticket = idle.prepare(db, source, root, NOW, screen=screen)
@@ -104,7 +104,7 @@ def sample(review=None, *, screen=False):
         print(data["brief"])
     with closing(storage.connect(root / "trial.sqlite", write=True)) as db:
         require(idle.record(db, source, root, NOW+2, review) == done, "Повтор вывода")
-        require(idle.prepare(db, source, root, END+168*3600) is None, "Повтор на седьмые сутки")
+        require(idle.prepare(db, source, root, END+168*3600, screen=screen) is None, "Повтор на седьмые сутки")
         require(len(source.opened) == opened and storage.integrity(db) == count, "Изменение без повода")
         require(not any(stand.f.inbox(db, i) for i in stand.IDS), "Выдано поручение")
         require(stand.f.current(db)["id"] == packet["base"] and
@@ -126,7 +126,7 @@ def sample(review=None, *, screen=False):
     return root
 
 
-def example_review(screen=False):
+def example_review(screen=True):
     review = json.loads(Path(__file__).with_name("idle-example.json").read_text(encoding="utf-8"))
     if screen:
         extra = json.loads(Path(__file__).with_name("idle-extra.json").read_text(encoding="utf-8"))
@@ -137,7 +137,9 @@ def example_review(screen=False):
 if __name__ == "__main__":
     import argparse
     args = argparse.ArgumentParser(description=__doc__)
-    args.add_argument("--screen", action="store_true", help="Дополнительный поиск вопросов скриптом")
+    selection = args.add_mutually_exclusive_group()
+    selection.add_argument("--screen", action="store_true", default=True, help="Поиск вопросов включён по умолчанию")
+    selection.add_argument("--tail", action="store_false", dest="screen", help="Старая проба без поиска вопросов")
     group = args.add_mutually_exclusive_group()
     group.add_argument("--replay", action="store_true", help="Подставить сохранённый разбор примера")
     group.add_argument("--record", action="store_true", help="Разбор из stdin")
