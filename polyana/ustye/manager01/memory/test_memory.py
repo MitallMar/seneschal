@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import sqlite3
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import history
@@ -737,6 +738,33 @@ class Check(unittest.TestCase):
         self.assertIn("Статус согласования", lookup.concise(self.c, "свет"))
         self.assertEqual(lookup.ref(self.c, "d1.2")["line"], 2)
         self.assertRaises(ValueError, lookup.ref, self.c, "d1.3")
+
+    def test_review_time_and_snapshot_rows(self):
+        self.receive()
+        start = "2026-01-01T10:00:00+00:00"
+        later = "2026-01-01T10:00:01+00:00"
+        with patch.object(journal, "now", side_effect=[start, later, later]) as clock, self.c:
+            journal.apply(self.c, {"review": [[1, 1, 2]], "note": "Свет проверен"})
+        self.assertEqual(clock.call_count, 1)
+        self.assertEqual([x[0] for x in self.c.execute("SELECT reviewed FROM turns")], [start, start])
+        # A legacy reader could assign a later timestamp to a turn in the same event.
+        with self.c:
+            self.c.execute("UPDATE turns SET reviewed=? WHERE n=2", (later,))
+        dst = make()
+        self.addCleanup(dst.close)
+        self.c.backup(dst)
+        with dst:
+            journal.replay(dst)
+        memory.compare_snapshot(self.c, dst)
+        with dst:
+            dst.execute("UPDATE turns SET reviewed=? WHERE n=2", (start,))
+        with self.assertRaisesRegex(ValueError, "turns"):
+            memory.compare_snapshot(self.c, dst)
+        # The journal alone decides whether there is a review at all.
+        with dst:
+            dst.execute("UPDATE turns SET reviewed=NULL WHERE n=1")
+            journal.replay(dst)
+        self.assertEqual(dst.execute("SELECT reviewed FROM turns WHERE n=1").fetchone()[0], start)
 
     def test_snapshot(self):
         self.fill()

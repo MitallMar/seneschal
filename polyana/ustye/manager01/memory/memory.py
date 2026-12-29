@@ -12,7 +12,7 @@ import lookup
 import sources
 from storage import (DB, HOME, DOMAINS, SELECTED, check_backup, connect, copy_db, encode,
                      excluded_branches, integrity, inventory, observe, progress, register, require, secure_path,
-                     unbound, when)
+                     sha, unbound, when)
 
 
 def parse():
@@ -131,6 +131,16 @@ def narrow(c, data):
         return progress(c)
 
 
+def compare_snapshot(src, dst):
+    """Compare the logical contents, not SQLite page allocation or FTS internals."""
+    for table in ("threads", "observations", "turns", "items", "reads", "branches", "docs",
+                  "sections", "paragraphs", "facts", "domains", "links", "evidence", "reviews",
+                  "words", "changes"):
+        q = f"SELECT rowid,* FROM {table} ORDER BY rowid"
+        require(all(a == b for a, b in zip(src.execute(q), dst.execute(q), strict=True)),
+                f"Различия {table}")
+
+
 def run(c, a):
     op = a.action
     if op in ("init", "add"):
@@ -198,12 +208,12 @@ def run(c, a):
                 with dst:
                     result["replayed"] = journal.replay(dst)
                     require(integrity(dst) == integrity(src), "Разошлись счётчики")
-                    for table in ("facts", "domains", "links", "evidence", "reviews", "words", "changes"):
-                        q = f"SELECT * FROM {table} ORDER BY rowid"
-                        require(list(src.execute(q)) == list(dst.execute(q)), f"Различия {table}")
+                    compare_snapshot(src, dst)
                 result["verified"] = True
             finally:
                 dst.close()
+            result["before_replay_sha256"] = result["sha256"]
+            result["sha256"] = sha(target.read_bytes())
         finally:
             src.close()
         return result

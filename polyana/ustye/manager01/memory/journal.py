@@ -125,7 +125,7 @@ def bind_extra(c, t, n, seq, stamp):
         require(actual and tuple(actual) == record, "Конфликт прежнего адреса")
 
 
-def apply(c, event):
+def apply(c, event, *, recorded_at=None):
     require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements", "move",
                            "priority"},
             "Неизвестный раздел")
@@ -133,7 +133,8 @@ def apply(c, event):
     stamp = sha(raw)
     if c.execute("SELECT 1 FROM changes WHERE stamp=?", (stamp,)).fetchone():
         return "уже учтено"
-    seq = c.execute("INSERT INTO changes(at,stamp,payload) VALUES(?,?,?)", (now(), stamp, raw)).lastrowid
+    recorded_at = recorded_at or now()
+    seq = c.execute("INSERT INTO changes(at,stamp,payload) VALUES(?,?,?)", (recorded_at, stamp, raw)).lastrowid
     for extra in event.get("supplements", []):
         require(event.get("note"), "Нужен разбор дополнения")
         bind_extra(c, *extra)
@@ -187,7 +188,7 @@ def apply(c, event):
         require(1 <= first <= last and event.get("note"), "Укажите границы и итог разбора")
         for n in range(first, last + 1):
             require(c.execute("""UPDATE turns SET reviewed=? WHERE t=? AND n=? AND reviewed IS NULL
-                                 AND read_at IS NOT NULL AND gap IS NULL""", (now(), t, n)).rowcount,
+                                 AND read_at IS NOT NULL AND gap IS NULL""", (recorded_at, t, n)).rowcount,
                     f"Разбор до чтения, повтор или пробел {t}.{n}")
             c.execute("INSERT INTO reviews VALUES(?,?,?)", (t, n, seq))
     return seq
@@ -196,13 +197,19 @@ def apply(c, event):
 def replay(c):
     """Call only on an isolated copy. No external actions, no Codex calls."""
     journal = list(c.execute("SELECT * FROM changes ORDER BY id"))
+    # Older snapshots sampled the clock once per turn, sometimes crossing
+    # a second boundary. Keep that metadata only for the same replayed review.
+    times = list(c.execute("""SELECT v.reviewed, v.t, v.n, r.change
+        FROM turns v JOIN reviews r USING(t,n) JOIN changes j ON j.id=r.change
+        WHERE v.reviewed<>j.at"""))
     for name in ("words", "reviews", "links", "evidence", "facts", "domains", "changes"):
         c.execute(f"DELETE FROM {name}")
     c.execute("UPDATE turns SET reviewed=NULL")
     for row in journal:
         require(sha(row["payload"]) == row["stamp"], "Повреждён журнал")
-        require(apply(c, json.loads(row["payload"])) == row["id"], "Смещение журнала")
-        c.execute("UPDATE changes SET at=? WHERE id=?", (row["at"], row["id"]))
-        c.execute("""UPDATE turns SET reviewed=? WHERE (t,n) IN
-                     (SELECT t,n FROM reviews WHERE change=?)""", (row["at"], row["id"]))
+        require(apply(c, json.loads(row["payload"]), recorded_at=row["at"]) == row["id"],
+                "Смещение журнала")
+    c.executemany("""UPDATE turns SET reviewed=? WHERE t=? AND n=? AND EXISTS
+                     (SELECT 1 FROM reviews r WHERE r.t=turns.t AND r.n=turns.n AND r.change=?)""",
+                  times)
     return len(journal)
