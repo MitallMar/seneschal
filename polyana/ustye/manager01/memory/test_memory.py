@@ -448,6 +448,23 @@ class Check(unittest.TestCase):
         self.assertIn("boat передано", out)
         self.assertNotIn("[boat] передано", out)
 
+    def test_numbered_kind(self):
+        self.receive()
+        opts = {"mode": "часть", "owner": 1, "other": 2, "left": "осмотр",
+                "return": "после осмотра", "next": "осмотреть"}
+        cases = [["watch", "sample", "передача", "начато", "Дозор 07",
+                  "Получатель ведёт осмотр", "Сверить состав", "1.1.2", opts],
+                 ["watch2", "sample", "передача", "сдано", "Дозор 07.2",
+                  "Передача 07 в отчёте", "", "1.2.2", opts]]
+        for i in range(24):
+            cases.append([f"note{i}", "sample", "наблюдение", "обнаружено", "Наблюдения",
+                          "Передача 07", "Передача 07", "1.2.2", {}])
+        with self.c:
+            journal.apply(self.c, {"facts": cases})
+        self.assertIn("[watch] начато", lookup.concise(self.c, "передача 07", limit=1))
+        self.assertIn("[watch2] сдано", lookup.concise(self.c, "передача 07.2", limit=1))
+        self.assertIn("[note", lookup.concise(self.c, "наблюдение 07", limit=1))
+
     def test_doc(self):
         with self.c:
             sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d", "# Итог\nСвет")

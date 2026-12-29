@@ -3,6 +3,7 @@ import json
 import re
 from collections import defaultdict
 
+from journal import KINDS
 from storage import progress, require
 
 STOP = set(("а о в во что как где по на при к со это кто из у от чем для был была или про мы ли и с не "
@@ -72,6 +73,8 @@ def search(index, c, query, limit=8, history=False):
     strict = match_expr([prefix(t) for t in terms])
     queries = [strict, " AND ".join(sets)]
     results = {}
+    kinds = KINDS.intersection(terms) if index == "words" else set()
+    codes = {term for term in terms if any(ch.isdigit() for ch in term)} if kinds else set()
     if index == "words":
         view = "facts" if history else "current_facts"
         sql = f"""SELECT f.*,bm25(words,5,1,3) AS weight FROM words
@@ -83,12 +86,21 @@ def search(index, c, query, limit=8, history=False):
           bm25(paragraphs,2,1) AS weight FROM paragraphs JOIN sections s ON s.id=paragraphs.rowid
           JOIN docs d ON d.id=s.doc WHERE paragraphs MATCH ? AND d.active ORDER BY weight LIMIT ?"""
     for expression in dict.fromkeys(queries):
-        for r in c.execute(sql, (expression, limit * (3 if index == 'words' else 16))):
+        # A short title mentioning a numbered task can outrank the task itself.
+        # Compare exact kind and scope before discarding lower-ranked hits.
+        size = -1 if codes else limit * (3 if index == 'words' else 16)
+        for r in c.execute(sql, (expression, size)):
             key = r["id"] if index == "words" else (r["blob"], r["line"])
             results.setdefault(key, dict(r))
         if len(results) >= limit:
             break
-    return list(results.values())[:limit]
+    matches = list(results.values())
+    if codes:
+        def direct(row):
+            scope = re.findall(r"\w+(?:\.\d+)*", normalize(row["scope"]))
+            return (row["kind"] in kinds, len(codes.intersection(scope)))
+        matches.sort(key=direct, reverse=True)
+    return matches[:limit]
 
 
 def ref(c, src):
