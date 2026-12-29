@@ -212,6 +212,16 @@ class Check(unittest.TestCase):
         self.assertFalse(sources.allowed("reports/any", "docs/../other.md"))
         self.assertFalse(sources.allowed(sources.MAIN, "polyana/other/report.md"))
 
+    def test_art_references(self):
+        for path in ("IMAGE_TO_3D.md", "REFERENCE_TO_VIEWS.md", "pixal_orc/README.md",
+                     "pixal_kryazh/README.md"):
+            self.assertTrue(sources.allowed(sources.MAIN, "polyana/comfy/" + path))
+            self.assertFalse(sources.allowed("main", "polyana/comfy/" + path))
+            self.assertFalse(sources.allowed("reports/any", "polyana/comfy/" + path))
+        for path in ("pixal_orc/other.md", "pixal_kryazh/README.md.bak", "other/README.md",
+                     "IMAGE_TO_3D.md/other.md", "pixal_orc/../README.md"):
+            self.assertFalse(sources.allowed(sources.MAIN, "polyana/comfy/" + path))
+
     def test_noop_delta(self):
         self.fill()
         self.api.opened.clear()

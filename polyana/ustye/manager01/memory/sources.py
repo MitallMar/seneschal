@@ -6,6 +6,9 @@ from pathlib import Path
 from storage import REPO, now, observe, require
 
 MAIN = "codex/anna-c1"
+# Only the shared references used by the Ustye multi-view workflow.
+ART_REFERENCES = {"polyana/comfy/IMAGE_TO_3D.md", "polyana/comfy/REFERENCE_TO_VIEWS.md",
+                  "polyana/comfy/pixal_orc/README.md", "polyana/comfy/pixal_kryazh/README.md"}
 HISTORY = ("codex/ustye", "codex/guild-concepts", "codex/dolya-iskatelya", "codex/hound-fk27")
 COMMON = ("polyana/tools/workflows/", "polyana/tools/lab-stats/", "polyana/tools/capture01/",
           "polyana/tools/model-check/", "polyana/comfy/pixal_ustye/", "polyana/comfy/klein_mv/",
@@ -24,7 +27,7 @@ def allowed(branch, path):
     if branch.startswith("reports/"):
         return bool(PRIVATE.fullmatch(path))
     if branch == MAIN:
-        return path.startswith(("polyana/ustye/", *COMMON))
+        return path in ART_REFERENCES or path.startswith(("polyana/ustye/", *COMMON))
     if branch == "codex/ustye":
         return path.startswith("ustye/")
     if branch == "codex/hound-fk27":
