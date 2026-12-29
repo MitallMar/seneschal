@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плевун · движение мешка</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#f2bd79;--b:#8fcec1;--ink:#f3e7d2;--muted:#a8b7b3;--line:#374846}
+body{background:#101a1a;color:var(--ink);font:16px/1.45 "Segoe UI",sans-serif;margin:0}
+main{width:min(1280px,94%);margin:clamp(16px,4vh,64px) auto}
+header,section,.bar,nav,.control,.sizes{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+h1{font:normal clamp(27px,4vw,47px) Georgia,serif;margin:3px 0}
+h2{font-size:17px;font-weight:600;margin:0}
+p{margin:5px 0;color:var(--muted)}
+small{color:var(--muted);font-size:13px;letter-spacing:.13em;text-transform:uppercase}
+button,select{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#182525;padding:8px 14px;cursor:pointer}
+button:hover,select:hover{border-color:var(--muted)}
+button[aria-pressed=true],#play{background:var(--ink);color:#11201e;border-color:transparent}
+#play{width:112px;font-weight:600}
+section{padding:16px 0;border-top:1px solid var(--line);justify-content:space-between}
+input[type=range]{accent-color:var(--a);margin:0;cursor:pointer}
+#size{width:clamp(150px,18vw,295px)}
+#count{min-width:105px;color:var(--a);font-weight:600;font-variant-numeric:tabular-nums}
+.sizes{gap:6px}
+.sizes button{padding:6px 13px;font-size:15px}
+figure{margin:0;padding:16px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+figure.close{grid-template-columns:repeat(2,1fr)}
+figure.close article:first-child{display:none}
+article{min-width:0;text-align:center}
+.stage{display:grid;place-items:center;overflow:hidden;height:clamp(338px,41vh,500px);background:radial-gradient(ellipse at center,#2c3b39,#151f20 85%);border-radius:8px}
+.close .stage{height:auto;aspect-ratio:886/742}
+canvas{display:block}
+article h2{margin-bottom:13px}
+article:nth-child(2) h2{color:var(--a)}
+article:nth-child(3) h2{color:var(--b)}
+.bar{justify-content:space-between;margin:9px 0}
+#frame{color:var(--muted);font:15px Consolas,monospace}
+#phase{font:normal 24px Georgia,serif}
+#seek{width:100%;margin:12px 0}
+nav{gap:9px}
+nav button{font-size:14px}
+#caption{font-size:14px;margin:17px 0}
+#msg{color:var(--a)}
+@media(max-width:850px){.stage{height:320px}figure{overflow-x:auto;grid-template-columns:repeat(3,minmax(270px,1fr))}figure.close{grid-template-columns:repeat(2,minmax(280px,1fr))}#caption{margin-bottom:3px}}
+</style>
+<main>
+<header>
+<div><small>Старые озёра &nbsp; / &nbsp; Венечники &nbsp; / &nbsp; M6-2</small><h1>Плевун &nbsp;·&nbsp; работа мешка</h1></div>
+<div class="sizes"><button id="native" aria-pressed="true">Игровой размер</button><button id="detail" aria-pressed="false">Складки крупно</button></div>
+</header>
+<section id="measure">
+<label class="control" for="size">Высота Плевуна <input id="size" type="range" min="150" max="300" value="200" step="1"><span id="count"></span></label>
+<div class="sizes" id="presets"><button>150</button><button>200</button><button>250</button><button>300</button></div>
+<span id="height"></span>
+</section>
+<figure id="sheet">
+<article><h2>Мерка &nbsp;·&nbsp; 1,40 м</h2><div class="stage"><canvas></canvas></div></article>
+<article><h2 id="method">А &nbsp; Морфы</h2><div class="stage"><canvas></canvas></div></article>
+<article><h2>Б &nbsp; Физика · Blender Cloth</h2><div class="stage"><canvas></canvas></div></article>
+</figure>
+<div class="bar"><div class="control"><button id="play">Пауза</button>
+<select aria-label="Скорость" id="speed"><option value="1">1 ×</option><option value=".5">½ ×</option><option value=".25">¼ ×</option></select>
+<button id="prev" title="На кадр назад">←</button><button id="next" title="На кадр вперёд">→</button></div>
+<span id="phase"></span><span id="frame"></span></div>
+<input type="range" min="0" max="269" value="0" step="1" id="seek" aria-label="Кадр">
+<nav><button data-frame="0">Покой</button><button data-frame="38">Вдох</button><button data-frame="145">Наполнение</button><button data-frame="162">Выброс</button><button data-frame="174">Сжатие</button><button data-frame="211">Возврат</button><button style="margin-left:auto" id="compact" aria-pressed="false">Сравнить с 4 морфами из физики</button></nav>
+<p id="caption">Слева исходный рисунок. Движется один боковой мешок в двух пробах. Масштаб оценён по видимой высоте всего силуэта и ближнего мешка в покое. Для покадрового просмотра нажмите ← или →.</p>
+<p id="msg"></p>
+</main>
+<video id="v" hidden muted loop playsinline preload="auto" src="data:video/mp4;base64,%%VIDEO%%"></video>
+<img hidden id="ref" alt="" src="data:image/png;base64,%%REF%%">
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const v=$('v'),ref=$('ref'),cs=[...document.querySelectorAll('canvas')];
+let detail=false,compressed=false,pausedFrame=0;
+function fit(){
+ const h=Number($('size').value),d=window.devicePixelRatio||1;
+ $('count').textContent=h+' пикс.';
+ $('height').textContent='Мешок в покое ≈ '+Math.round(h*359/1158)+' пикс.';
+ for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.textContent===h);
+ $('sheet').classList.toggle('close',detail);
+ $('measure').style.display=detail?'none':'flex';
+ $('native').setAttribute('aria-pressed',!detail);
+ $('detail').setAttribute('aria-pressed',detail);
+ $('caption').textContent=(detail?'Вид крупным планом для сравнения складок. Слева три управляемые формы, справа запись расчёта Blender Cloth.':'Слева исходный рисунок. Масштаб оценён по видимой высоте силуэта и ближнего мешка в покое. Движется один мешок в двух пробах.')+' Для покадрового просмотра нажмите ← или →.';
+ if(compressed)$('caption').textContent='Вместо авторских морфов показаны четыре формы, снятые с расчёта Blender Cloth. Справа полная запись того же расчёта. Стрелки ← и → меняют кадр.';
+ $('method').textContent=compressed?'В　4 морфа из физики':'А　Морфы';
+ $('compact').setAttribute('aria-pressed',compressed);
+ $('compact').textContent=compressed?'Вернуть авторские морфы':'Сравнить с 4 морфами из физики';
+ cs.forEach((c,i)=>{
+    const w=detail?Math.round(c.parentElement.clientWidth*d):Math.round(i?h*886/1158:h*1254/1158);
+    c.width=w;c.height=i?Math.round(w*742/886):w;
+    c.style.width=(w/d)+'px';c.style.height=(c.height/d)+'px';
+ });
+ draw();
+}
+function draw(){
+ if(ref.naturalWidth&&!detail)cs[0].getContext('2d').drawImage(ref,0,0,cs[0].width,cs[0].height);
+ if(v.readyState>=2){
+ for(let i=1;i<3;i++){
+    const c=cs[i],g=c.getContext('2d');
+    g.imageSmoothingQuality='high';
+    g.drawImage(v,(i-1)*914,compressed?742:0,886,742,0,0,c.width,c.height);
+ }
+ }
+ const f=v.paused?pausedFrame:Math.min(269,Math.floor(v.currentTime*60));
+ $('seek').value=f;
+ $('frame').textContent='Кадр '+String(f+1).padStart(3,'0')+' / 270';
+ $('phase').textContent=f<76?'Дыхание':f<138?'Наполнение':f<153?'Натяжение':f<168?'Выброс':f<186?'Сжатие':f<252?'Возврат':'Покой';
+ $('play').textContent=v.paused?'Пуск':'Пауза';
+}
+function tick(){if(!v.paused)draw();requestAnimationFrame(tick)}
+function jump(i){v.pause();pausedFrame=((+i+270)%270);v.currentTime=(pausedFrame+.25)/60;draw()}
+function toggle(){if(v.paused){v.play().catch(()=>{$('msg').textContent='Воспроизведение недоступно. Откройте MP4 из папки Review.'})}else{jump(Math.floor(v.currentTime*60))}}
+$('size').oninput=fit;
+$('compact').onclick=()=>{compressed=!compressed;fit()};
+$('native').onclick=()=>{detail=false;fit()};
+$('detail').onclick=()=>{detail=true;fit()};
+for(const b of $('presets').children)b.onclick=()=>{$('size').value=b.textContent;fit()};
+$('play').onclick=toggle;
+$('speed').onchange=()=>{v.playbackRate=+$('speed').value};
+$('seek').oninput=()=>jump($('seek').value);
+$('prev').onclick=()=>jump(+$('seek').value-1);
+$('next').onclick=()=>jump(+$('seek').value+1);
+for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>jump(b.dataset.frame);
+window.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+ if(['ArrowRight','ArrowLeft',' '].includes(e.key)){e.preventDefault();if(e.key===' ')toggle();else jump(+$('seek').value+(e.key==='ArrowRight'?1:-1))}
+};
+window.onresize=fit;ref.onload=fit;v.onloadeddata=draw;v.onseeked=draw;
+v.onerror=()=>{$('msg').textContent='Браузер не смог открыть H.264. Рядом есть оба ролика в MP4.'};
+fit();v.play().catch(()=>draw());tick();
+</script>
+</html>
