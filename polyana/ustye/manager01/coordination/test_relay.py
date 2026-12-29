@@ -27,6 +27,47 @@ class Coordination(unittest.TestCase):
     def change(self, value="Скоба"):
         return study.rule(self.db, study.FIELD, value)
 
+    def test_handoff_with_fifty_reports(self):
+        db = study.database()
+        self.addCleanup(db.close)
+        study.rule(db, study.FIELD, "Ремень")
+        study.rule(db, study.ART, "Волна")
+
+        def submit(job):
+            run, ref = "run-" + job, "proof-" + job
+            relay.witness(db, "fit-lab", ref, job, run, relay.view(db, job)["basis"])
+            return relay.apply(db, "submit-" + job, job, "fit-lab", "submit", run=run, proof=ref)
+
+        for i in range(1, 52):
+            job = f"order-{i}"
+            rule = study.FIELD if i == 3 else study.ART
+            relay.apply(db, "give-" + job, job, "studio-a", "assign", work=study.PARENT,
+                        worker="fit-lab", rules=[rule], revision=2)
+            relay.apply(db, "ack-" + job, job, "fit-lab", "accept")
+            relay.apply(db, "run-" + job, job, "fit-lab", "start", basis=relay.view(db, job)["current"])
+            if i <= 50:
+                submit(job)
+            if 4 <= i <= 50:
+                demo.review(db, job)
+        study.rule(db, study.FIELD, "Скоба")
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM evidence").fetchone()[0], 50)
+        study.handoff(db, "bench-b")
+        self.assertEqual(submit("order-51")["at_submission"], "held")
+        submit("order-12")  # повтор уже принятого отчёта
+
+        restored = study.database()
+        self.addCleanup(restored.close)
+        db.backup(restored)
+        acceptance = study.take(restored)["event_id"]
+        relay.resume(restored, study.PARENT, "bench-b", acceptance, persistent=True, command="go")
+        brief = relay.overview(restored, study.PARENT)
+        self.assertEqual(brief["customer"], "bench-b")
+        self.assertEqual(brief["open"], ["order-1", "order-2", "order-3", "order-51"])
+        self.assertEqual(sum(r["valid"] for r in brief["orders"].values()), 47)
+        self.assertEqual(sum(r["ready"] for r in brief["orders"].values()), 3)
+        self.assertEqual(brief["orders"]["order-3"]["old"], 1)
+        self.assertEqual(restored.execute("SELECT COUNT(*) FROM evidence").fetchone()[0], 51)
+
     def test_issue_does_not_transfer_parent(self):
         parent = study.parent(self.db)
         self.actor("fit", "accept")
