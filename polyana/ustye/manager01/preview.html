@@ -173,7 +173,7 @@ header{height:56px;margin-bottom:22px}.stages{gap:5px}.deck{gap:14px}}
 </section>
 <section id="disk" hidden>
   <h1>Хватит ли места</h1>
-  <p class="intro">Учебный расчёт на четыре дня. Оцените новый запуск при задержке уборки. Цифры не связаны с вашим диском.</p>
+  <p class="intro">Учебный пример. Для запуска важен объём, который нужен серии сейчас. Прогноз на четыре дня служит для предупреждения. Данные вымышлены.</p>
   <div class="deck">
     <div class="hero">
       <div class="kicker">Если уборка задержится</div>
@@ -183,8 +183,9 @@ header{height:56px;margin-bottom:22px}.stages{gap:5px}.deck{gap:14px}}
       <div class="gaugekey"><span style="--c:var(--pine)">За 4 дня</span><span style="--c:#ce894c">Новая серия</span><span style="--c:#86b796">Остаток</span></div>
       <label class="control"><span class="spread"><strong>Обычный расход в сутки</strong><output for="daily" id="dailyText"></output></span>
         <input id="daily" type="range" min="30" max="50" value="50" step="5"></label>
-      <label class="control"><span class="spread"><strong>Дополнительно на серию</strong><output for="extra" id="extraText"></output></span>
-        <input id="extra" type="range" min="0" max="150" value="90" step="5"></label>
+      <label class="control"><span class="spread"><strong>На серию в пике</strong><output for="extra" id="extraText"></output></span>
+        <input id="extra" type="range" min="0" max="400" value="90" step="5"></label>
+      <div class="risk" id="start" aria-live="polite"><h3 id="startHead"></h3><p id="startText"></p></div>
       <div class="risk" id="risk" aria-live="polite"><h3 id="riskHead"></h3><p id="riskText"></p></div>
     </div>
     <div class="stack">
@@ -196,7 +197,7 @@ header{height:56px;margin-bottom:22px}.stages{gap:5px}.deck{gap:14px}}
         <div class="row"><div class="spread">Третьи сутки<strong>80 ГБ</strong></div><div class="bar"><div style="width:90.9091%"></div></div></div>
         <div class="row"><strong>Удалено по журналу за сутки</strong><p class="mini">6 ГБ уже учтены в свободном месте.</p></div>
       </div>
-      <div class="note"><svg class="i"><use href="#info"/></svg><div><h3>Почему такой запас</h3><p>72 часа на отмену и ещё сутки на возможную задержку. Отменённые и изменившиеся файлы могут остаться на диске.</p></div></div>
+      <div class="note"><svg class="i"><use href="#info"/></svg><div><h3>Почему четыре дня</h3><p>72 часа на отмену и ещё сутки на возможную задержку. В примере для предупреждения выбран запас 50 ГБ. Он не ограничивает запуск.</p></div></div>
     </div>
   </div>
 </section>
@@ -227,7 +228,7 @@ const $=id=>document.getElementById(id);
 const cards=[
   ["Крепление щита","Мастерская снаряжения","Ваш выбор","ask","Какой вариант оставить?","Оба варианта прошли проверку. Второй даёт больше свободы при подъёме руки, первый требует меньше переделок.","После выбора мастер передаст одну версию в сборку. Согласование касается только этой пробы.","Отчёт примерки, версия 2. Вопрос о выборе пока открыт.","history","Проследить передачу",1],
   ["Правила переправы","ГДД · переход через реку","Можно продолжить","good","Вернуться к цене переправы","Готов расчёт для двух размеров отряда. В прежнем обсуждении договорились вернуться к цене после этого расчёта.","Сравнить затраты для малого и большого отрядов. Отдельно решить, берут ли плату за груз.","Условие возврата совпало с новым отчётом по переправам.","scope","Посмотреть границы проекта",0],
-  ["Захват движения","Подготовка кадров","Нужно место","ask","Поместится ли новая серия?","Мастерская готова снимать движения. До начала важно проверить запас на временные кадры и повторный монтаж.","Оценить максимальный размер серии при задержке уборки. При малом запасе выбрать короткую пробу.","Учебная заявка на 90 ГБ сверх обычного расхода.","disk","Рассчитать запас",0],
+  ["Захват движения","Подготовка кадров","Проверить место","ask","Поместится ли новая серия?","Мастерская готова снимать движения. До начала важно проверить запас на временные кадры и повторный монтаж.","Сравнить потребность серии со свободным местом сейчас. При риске только в прогнозе предупредить автора.","Учебная заявка на 90 ГБ сверх обычного расхода.","disk","Рассчитать запас",0],
   ["Проверка ремня","Лаборатория примерки","Ожидание","blue","Нужна проверка при подъёме руки","Сохранился протокол в спокойной позе. Он не отвечает на вопрос о натяжении при движении.","После проверки нужной позы карточка вернётся в список доступных дел.","Протокол стойки и отдельно записанное условие возврата.","history","Как работает ожидание",0]
 ];
 const scenes=[
@@ -306,17 +307,27 @@ $("noAccess").onchange=()=>step($("noAccess").checked?Math.max(chosen,3):chosen)
 function move(i){step(i);if(matchMedia("(max-width:760px)").matches)$("steps").scrollIntoView({block:"start"})}
 $("prev").onclick=()=>move(Math.max(0,chosen-1));$("next").onclick=()=>move((chosen+1)%scenes.length);
 function capacity(){
-  const daily=Number($("daily").value),extra=Number($("extra").value),ordinary=4*daily,left=320-ordinary-extra,limit=320-ordinary-50;
+  const free=320,daily=Number($("daily").value),extra=Number($("extra").value);
+  const ordinary=4*daily,now=free-extra,left=now-ordinary;
   $("dailyText").textContent=daily+" ГБ";$("extraText").textContent=extra+" ГБ";
   $("left").textContent=(left<0?"−":"")+Math.abs(left)+" ГБ";
   $("leftDesc").textContent=left<0?"Дефицит через 4 дня":"Останется через 4 дня";
-  $("spent").style.width=(ordinary/320*100)+"%";$("peakbar").style.width=(Math.min(320-ordinary,extra)/320*100)+"%";
+  $("spent").style.width=(ordinary/free*100)+"%";$("peakbar").style.width=(Math.min(free-ordinary,extra)/free*100)+"%";
+  $("start").classList.toggle("warn",now<0);
+  $("startHead").textContent=now<0?"Задержать запуск и сообщить автору":"Серия помещается";
+  $("startText").textContent=now<0
+    ? "Съёмка отложена. Нужно "+extra+" ГБ, на C: свободно "+free+" ГБ. Не хватает "+(-now)+" ГБ."
+    : "На пике останется "+now+" ГБ. Оснований задерживать запуск из-за места нет.";
   ["risk","leftBox"].forEach(id=>$(id).classList.toggle("warn",left<50));
-  $("riskHead").textContent=left>=50?"Резерв 50 ГБ сохраняется":"До резерва не хватает "+(50-left)+" ГБ";
-  $("riskText").textContent="Без учёта уборки можно выделить до "+limit+" ГБ на новую серию."+(left<50?" Уменьшите пробу или дождитесь подтверждённого освобождения места.":"")
+  $("riskHead").textContent=left>=50?"Прогноз · запас сохраняется":"Прогноз · предупреждение";
+  $("riskText").textContent=now<0
+    ? "Прогноз рассчитан для полной серии. Причина задержки — нехватка места уже сейчас."
+    : left<50?"Через четыре дня запас может стать меньше 50 ГБ. Прогноз не задерживает запуск."
+    : "Даже при задержке уборки через четыре дня останется не менее 50 ГБ."
 }
 for(const id of ["daily","extra"])$(id).oninput=capacity;
 selectCard(0);step(0);capacity();
+if(location.hash==="#disk")show("disk");
 </script>
 </body>
 </html>
