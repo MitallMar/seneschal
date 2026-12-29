@@ -295,14 +295,21 @@ def resume_review(c, api, t):
     return {"pending": last["n"]}
 
 
-def collect(c, api, t, maximum=8, budget=22000, retry=False):
+def collect(c, api, t, maximum=8, budget=22000, retry=False, *, only=None):
     require(1 <= maximum <= 100 and budget > 0, "Порция 1–100 ходов")
+    require(only is None or type(only) is int and 0 < only < 2**63, "Номер хода")
     row = c.execute("SELECT * FROM threads WHERE alias=?", (t,)).fetchone()
     require(row and row["role"] == "review" and not row["error"] and row["checked"],
             "Тред не сверён или недоступен")
     require(row["source"] == "codex" and row["host"] == "local", "Неверный источник")
-    pending = list(c.execute("SELECT * FROM turns WHERE t=? AND read_at IS NULL ORDER BY n LIMIT ?",
-                             (t, maximum)))
+    query = "SELECT * FROM turns WHERE t=? AND read_at IS NULL"
+    args = [t]
+    if only is not None:
+        query += " AND n=?"
+        args.append(only)
+    query += " ORDER BY n LIMIT ?"
+    args.append(maximum)
+    pending = list(c.execute(query, args))
     if not pending:
         return [], None
     meta = directory(api).get(row["uuid"])
@@ -310,8 +317,7 @@ def collect(c, api, t, maximum=8, budget=22000, retry=False):
     if meta["updatedAt"] != row["updated"]:
         with c:
             sync_one(c, api, row, meta)
-        pending = list(c.execute("SELECT * FROM turns WHERE t=? AND read_at IS NULL ORDER BY n LIMIT ?",
-                                 (t, maximum)))
+        pending = list(c.execute(query, args))
     batch, size = [], 0
     for v in pending:
         n, uid = v["n"], v["uid"]
