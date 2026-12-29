@@ -68,6 +68,9 @@ input[type=range]{accent-color:var(--green);width:100%;margin:12px 0 0;cursor:po
 .row{margin-top:19px}.row .spread{font-size:14px;margin:0 0 7px}.bar{height:10px;background:#e6ebe3;border-radius:4px;overflow:hidden}.bar div{height:100%;background:#5b977f}
 .risk{margin-top:19px;border-top:1px solid #b8d3bf;padding-top:15px}.risk.warn h3,.warn .num{color:var(--amber)}
 .risk p{margin-top:4px;font-size:14px}
+.retry{margin-top:18px}.retry p{margin-top:8px}.retry .actions{margin-top:14px;flex-wrap:wrap}
+.retry select{max-width:100%;font:inherit;color:inherit;padding:9px 10px;border:1px solid #b9c9bf;border-radius:8px;background:white}
+.retry output{display:block;color:var(--green);font-weight:600;margin-top:12px}
 .layer{display:grid;grid-template-columns:minmax(145px,.35fr) minmax(220px,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:start}
 .layer:first-of-type{border-top:0;padding-top:0}.layer:last-child{padding-bottom:0}.layer p{font-size:14px;margin-top:5px}.layer .pill{justify-self:start}
 #scope .deck{grid-template-columns:1.45fr 1fr}#scope .hero p+p{margin-top:15px}
@@ -200,6 +203,24 @@ header{height:56px;margin-bottom:22px}.stages{gap:5px}.deck{gap:14px}}
       <div class="note"><svg class="i"><use href="#info"/></svg><div><h3>Почему четыре дня</h3><p>72 часа на отмену и ещё сутки на возможную задержку. В примере для предупреждения выбран запас 50 ГБ. Он не ограничивает запуск.</p></div></div>
     </div>
   </div>
+  <div class="panel retry">
+    <h2>После задержки</h2>
+    <p>Отдельный пример. Для съёмки нужно 350 ГБ. При 320 ГБ Управляющий отложил запуск и сообщил автору о нехватке 30 ГБ. Выберите, что изменилось к следующей проверке.</p>
+    <div class="actions">
+      <select id="returnCase" aria-label="Состояние при следующей проверке">
+        <option value="ready">360 ГБ · поручение в силе</option>
+        <option value="short">340 ГБ · места ещё мало</option>
+        <option value="busy">360 ГБ · идёт другая тяжёлая работа</option>
+        <option value="pause">360 ГБ · автор поставил на паузу</option>
+        <option value="cancel">360 ГБ · автор отменил поручение</option>
+        <option value="unknown">360 ГБ · исход запуска неизвестен</option>
+      </select>
+      <button class="action" id="recheckDisk">Показать сверку</button>
+      <button class="secondary" id="resetDisk">Сначала</button>
+    </div>
+    <output id="diskEvent" aria-live="polite"></output>
+    <p class="mini" id="diskLog"></p>
+  </div>
 </section>
 <section id="scope" hidden>
   <h1>Что входит в «Устье»</h1>
@@ -326,6 +347,50 @@ function capacity(){
     : "Даже при задержке уборки через четыре дня останется не менее 50 ГБ."
 }
 for(const id of ["daily","extra"])$(id).oninput=capacity;
+// Один учебный запуск. Кнопка имитирует событие сверки без обращения к ОС.
+const trialCases={
+  ready:{free:360},short:{free:340},busy:{free:360,busy:true},
+  pause:{stop:"Автор поставил задачу на паузу."},cancel:{stop:"Автор отменил поручение."},
+  unknown:{free:360,unknown:true}
+};
+let trialState;
+function resetTrial(){
+  trialState="waiting";
+  $("returnCase").disabled=false;
+  $("returnCase").value="ready";
+  $("diskEvent").textContent="Ждём места для съёмки.";
+  $("diskLog").textContent="Сообщение о задержке уже учтено.";
+}
+function checkTrial(){
+  const c=trialCases[$("returnCase").value];
+  if(trialState==="running"){
+    $("diskEvent").textContent="Съёмка уже идёт. Повторного запуска и сообщения нет.";
+    return;
+  }
+  if(trialState!=="waiting")return;
+  if(c.stop){
+    trialState="stopped";
+    $("diskEvent").textContent=c.stop+" Запуска нет.";
+  }else if(c.free<350){
+    $("diskEvent").textContent="По новому замеру не хватает "+(350-c.free)+" ГБ. Съёмка пока ждёт.";
+    return;
+  }else if(c.busy){
+    $("diskEvent").textContent="Места хватает. Дождёмся своей очереди и снова проверим диск.";
+    return;
+  }else if(c.unknown){
+    trialState="unknown";
+    $("diskEvent").textContent="Уточняем у исполнителя, началась ли съёмка. Повторного запуска нет.";
+    $("diskLog").textContent="До подтверждения сообщение о старте не отправляется.";
+  }else{
+    trialState="running";
+    $("diskEvent").textContent="Управляющий запустил съёмку. Исполнитель подтвердил старт.";
+    $("diskLog").textContent="Сообщение автору · «Место освободилось. Запустил отложенную съёмку. На C: доступно 360 ГБ, для серии нужно 350 ГБ».";
+  }
+  $("returnCase").disabled=true;
+}
+$("recheckDisk").onclick=checkTrial;
+$("resetDisk").onclick=resetTrial;
+resetTrial();
 selectCard(0);step(0);capacity();
 if(location.hash==="#disk")show("disk");
 </script>
