@@ -190,6 +190,10 @@ def graph(c, key, depth=2, limit=35):
             links = edges(c, node)
             result.append(dict(row, depth=step, links=links, warnings=warnings(c, row)))
             for link in links:
+                # Sharing a document check does not connect the subjects of the check.
+                # Keep the proof in links and allow inspection via show.
+                if link["relation"] == "сверено":
+                    continue
                 if link["id"] not in seen and len(seen) < limit:
                     new.append(link["id"])
                     seen.add(link["id"])
@@ -199,7 +203,8 @@ def graph(c, key, depth=2, limit=35):
 
 def line(c, f):
     proofs = " ".join(x[0] for x in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)))
-    link = ", ".join(e["side"] + e["relation"] + " " + e["id"] for e in edges(c, f["id"])[:4])
+    related = sorted(edges(c, f["id"]), key=lambda e: e["relation"] == "сверено")
+    link = ", ".join(e["side"] + e["relation"] + " " + e["id"] for e in related[:4])
     mark = " · история проекта" if f["historical"] else ""
     fields = [f"[{f['id']}] {f['status']}{mark} · {f['level']} · {f['scope']} · {f['at'][:10]}",
               f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,

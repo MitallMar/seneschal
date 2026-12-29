@@ -593,6 +593,22 @@ class Check(unittest.TestCase):
         with self.assertRaises(ValueError), self.c:
             journal.apply(self.c, {"facts": [wrong]})
 
+    def test_shared_document_check_is_not_a_topic(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"facts": [
+                ["boat", "sample", "наблюдение", "обнаружено", "Причал", "Лодка", "", "1.2.2", {}],
+                ["lamp", "sample", "наблюдение", "обнаружено", "Свет", "Фонарь", "", "1.2.2", {}],
+                ["check", "sample", "проверка", "испытано", "Версия", "Сверка", "Текст тот же",
+                 "1.2.2", {"version": "2"}]],
+                "links": [["check", "сверено", "light@2"], ["check", "сверено", "boat"],
+                          ["lamp", "связано", "light@2"]]})
+        rows = lookup.graph(self.c, "light@2", depth=3)
+        self.assertEqual({r["id"] for r in rows}, {"light", "light@2", "lamp"})
+        self.assertTrue(any(x["id"] == "check" for x in rows[0]["links"]))
+        self.assertEqual({x["id"] for x in lookup.detail(self.c, "check")["links"]},
+                         {"light@2", "boat"})
+
     def test_document_update(self):
         with self.c:
             for n in (1, 2):
