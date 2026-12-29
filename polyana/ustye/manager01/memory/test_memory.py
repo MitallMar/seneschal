@@ -580,6 +580,35 @@ class Check(unittest.TestCase):
         self.assertIn("boat передано", out)
         self.assertNotIn("[boat] передано", out)
 
+    def test_handoff_and_recipient_report(self):
+        self.receive()
+        opts = {"mode": "часть", "owner": 1, "other": 2, "left": "осмотр",
+                "return": "после осмотра", "next": "осмотреть"}
+        start = ["dock", "sample", "передача", "начато", "Верфь 09",
+                 "Начали осмотр", "", "1.1.2", opts]
+        def result(key, owner, ref):
+            return [key, "sample", "работа", "сдано", "Осмотр",
+                    "Результат " + key, "", ref, {"owner": owner, "next": "Ждать решения"}]
+        with self.c:
+            journal.apply(self.c, {"facts": [start, result("other", 2, "1.2.2"),
+                                               result("earlier", 1, "1.1.2"),
+                                               result("near", 1, "1.2.2")],
+                                   "links": [["other", "отчёт", "dock"], ["earlier", "отчёт", "dock"],
+                                             ["near", "связано", "dock"]]})
+        self.assertNotIn("Связанный отчёт", lookup.concise(self.c, "Верфь 09"))
+        with self.c:
+            journal.apply(self.c, {"facts": [result("later", 1, "1.2.2")],
+                                   "links": [["later", "отчёт", "dock"]]})
+        out = lookup.concise(self.c, "Верфь 09", 1)
+        self.assertIn("Шаг на момент передачи", out)
+        self.assertIn("[later] сдано", out)
+        self.assertIn("[dock] начато", out)
+        self.assertNotIn("принято-заказчиком", out)
+        self.assertNotIn("Результат other", out)
+        self.assertNotIn("Результат earlier", out)
+        self.assertNotIn("Результат near", out)
+        self.assertEqual(lookup.detail(self.c, "dock")["status"], "начато")
+
     def test_numbered_kind(self):
         self.receive()
         opts = {"mode": "часть", "owner": 1, "other": 2, "left": "осмотр",

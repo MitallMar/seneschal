@@ -327,13 +327,27 @@ def graph(c, key, depth=2, limit=35):
     return result
 
 
-def line(c, f):
+def handoff_report(c, f):
+    """A later delivery by the recipient is evidence, not implicit acceptance."""
+    if f["kind"] != "передача" or f["status"] not in ("начато", "приём", "продолжается", "пауза"):
+        return None
+    return c.execute(f"""SELECT x.*,json_extract(x.extra,'$.historical') IS 1 AS historical
+        FROM links l JOIN {SELECTED} x ON x.id=l.fact
+        WHERE l.target=? AND l.relation='отчёт' AND x.kind='работа' AND x.owner=?
+          AND x.status IN ('сдано','принято-заказчиком','закрыто')
+          AND julianday(x.at)>julianday(?)
+        ORDER BY julianday(x.at) DESC,x.id LIMIT 1""", (f["id"], f["owner"], f["at"])).fetchone()
+
+
+def line(c, f, report=None):
     proofs = " ".join(x[0] for x in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)))
     related = sorted(edges(c, f["id"]), key=lambda e: e["relation"] == "сверено")
     link = ", ".join(e["side"] + e["relation"] + " " + e["id"] for e in related[:4])
     mark = " · история проекта" if f["historical"] else ""
+    next_label = "Шаг на момент передачи" if report else "Далее"
     fields = [f"[{f['id']}] {f['status']}{mark} · {f['level']} · {f['scope']} · {f['at'][:10]}",
-              f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,
+              f["title"], f["why"], f["version"], next_label + " — " + f["follow"] if f["follow"] else None,
+              f"Позднее — {report['status']} [{report['id']}]" if report else None,
               link, proofs]
     if f["kind"] == "передача" and f["rev"] > 1:
         history = list(c.execute(f"""SELECT id,status,title FROM {ALL_SELECTED} WHERE subject=? AND rev<?
@@ -381,8 +395,13 @@ def concise(c, query, limit=5, domain=False, budget=4096):
             revised = {}
             notes.update(warnings(c, f, revised=revised))
             label = "Совпали слова «" + " ".join(partial[i][0]) + "»\n" if partial else ""
-            blocks.append(label + line(c, f))
+            report = handoff_report(c, f)
+            blocks.append(label + line(c, f, report))
             shown.add(f["id"])
+            if report and report["id"] not in shown:
+                notes.update(warnings(c, report))
+                blocks.append("Связанный отчёт получателя\n" + line(c, report))
+                shown.add(report["id"])
             for key, (old, rule) in revised.items():
                 if key not in shown:
                     notes.update(warnings(c, rule))
