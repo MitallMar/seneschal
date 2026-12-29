@@ -190,7 +190,7 @@ def select(listing, people, records, facts, now, new_roots):
                     ORDER.index(x["state"]),-x["time"],x["id"]))
 
 
-def summary(cards, stamp, stats=None):
+def summary(cards, stamp, stats=None, *, include_steps=False):
     lines = ["Устье · "+stamp.strftime("%d.%m.%Y, %H:%M")+" МСК"]
     if not cards:
         lines.append("Актуальных тем в рабочем разделе нет.")
@@ -198,7 +198,10 @@ def summary(cards, stamp, stats=None):
                         ({"ready"},"Можно продолжить"),({"active"},"В работе"),
                         ({"fresh","check"},"Сверить")]:
         picks = [x for x in cards[:7] if x["state"] in state]
-        if picks:
+        if include_steps:
+            for card in picks:
+                lines.append(f"{label} — {card['title']}. {card['result']} {card['next']}")
+        elif picks:
             lines.append(label+" — "+", ".join((("№"+x["number"]+" ") if x["number"] else "")
                         + x["title"] for x in picks)+".")
     if len(cards)>7:
@@ -208,10 +211,10 @@ def summary(cards, stamp, stats=None):
     return "\n".join(lines)
 
 
-def save(base, cards, stamp, checked, stats=None):
+def save(base, cards, stamp, checked, stats=None, *, include_steps=False):
     dest=folder(base/CURRENT)
     data={"schema":1,"updated":stamp.isoformat(timespec="seconds"),"memory":checked,
-          "cards":cards,"resources":stats,"brief":summary(cards,stamp,stats)}
+          "cards":cards,"resources":stats,"brief":summary(cards,stamp,stats,include_steps=include_steps)}
     raw=json.dumps(data,ensure_ascii=False,indent=2)+"\n"
     if len(raw.encode("utf-8"))>3000000:
         raise ValueError("Превышен размер снимка")
