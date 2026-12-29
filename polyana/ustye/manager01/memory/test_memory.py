@@ -277,6 +277,49 @@ class Check(unittest.TestCase):
         self.assertIn("совпадений нет", lookup.concise(self.c, 'нетданных " OR * --'))
         self.assertNotIn("СЛУЖЕБНЫЙ_МАРКЕР", "\n".join(self.c.iterdump()))
 
+    def test_terms_replay(self):
+        self.fill()
+        before = lookup.detail(self.c, "light@2")
+        event = {"terms": [["light@2", "фонарь смотрящий"], ["light", "пристань"]],
+                 "note": "Слова из описания места"}
+        with self.c:
+            journal.apply(self.c, event)
+            self.assertEqual(journal.apply(self.c, event), "уже учтено")
+        for iteration in range(2):
+            out = lookup.concise(self.c, "фонарь смотрящего")
+            self.assertIn("[light@2]", out)
+            self.assertNotIn("смотрящий", out)
+            self.assertEqual(lookup.detail(self.c, "light@2"), before)
+            self.assertNotIn("[light]", lookup.concise(self.c, "пристань"))
+            self.assertEqual(lookup.search("words", self.c, "пристань", history=True)[0]["id"], "light")
+            with self.c:
+                journal.replay(self.c)
+        with self.assertRaises(ValueError), self.c:
+            journal.apply(self.c, {"terms": [["light@2", "причал"], ["нет", "маяк"]], "note": "место"})
+        self.assertNotIn("[light@2]", lookup.concise(self.c, "причал"))
+
+    def test_search_forms(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"terms": [["light@2", "управляющий запас воды и еды объём"]],
+                                   "note": "Именительный и родительный падеж"})
+        for q in ("запас управляющего", "вода и еда", "объем"):
+            self.assertIn("[light@2]", lookup.concise(self.c, q))
+        self.assertNotIn("[light@2]", lookup.concise(self.c, "управляющий якорем"))
+
+    def test_transfer_summary(self):
+        self.receive()
+        opts = {"owner": 1, "other": 2, "mode": "часть", "left": "осмотр",
+                "return": "после осмотра", "next": "осмотреть"}
+        sent = ["boat", "sample", "передача", "передано", "Лодка", "Отправлено", "", "1.1.1", opts]
+        start = ["boat@2", "sample", "передача", "начато", "Лодка", "В работе", "", "1.2.1", opts]
+        with self.c:
+            journal.apply(self.c, {"facts": [sent, start], "links": [["boat@2", "переход", "boat"]]})
+        out = lookup.concise(self.c, "Лодка")
+        self.assertIn("[boat@2] начато", out)
+        self.assertIn("boat передано", out)
+        self.assertNotIn("[boat] передано", out)
+
     def test_doc(self):
         with self.c:
             sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d", "# Итог\nСвет")

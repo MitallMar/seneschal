@@ -110,7 +110,8 @@ def relate(c, key, relation, target):
 
 
 def apply(c, event):
-    require(set(event) <= {"domains", "facts", "links", "review", "note", "times"}, "Неизвестный раздел")
+    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms"},
+            "Неизвестный раздел")
     raw = encode(event)
     stamp = sha(raw)
     if c.execute("SELECT 1 FROM changes WHERE stamp=?", (stamp,)).fetchone():
@@ -131,6 +132,12 @@ def apply(c, event):
         c.execute("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?)", (key, source, role, moment))
     for fact in event.get("facts", []):
         add_fact(c, seq, fact)
+    for key, words in event.get("terms", []):
+        require(event.get("note") and isinstance(words, str) and 0 < len(words.strip()) <= 240,
+                "Нужны краткие поисковые слова и причина")
+        require(c.execute("""UPDATE words SET body=body||' '||?
+                          WHERE rowid=(SELECT rowid FROM facts WHERE id=?)""",
+                          (words.strip(), key)).rowcount, "Нет редакции для поисковых слов")
     for link in event.get("links", []):
         relate(c, *link)
     for t, first, last in event.get("review", []):
