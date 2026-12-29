@@ -127,7 +127,22 @@ def spans(numbers):
     return ",".join(str(a) if a == b else f"{a}–{b}" for a, b in out) or "—"
 
 
+def unbound(c):
+    """Reconcile the latest full page counts with attributed message IDs, without fetching text."""
+    rows = c.execute("""WITH totals AS (
+        SELECT t,n,max(id) AS last FROM reads WHERE outcome LIKE '{%' GROUP BY t,n
+    ), bound AS (
+        SELECT t,n,count(*) AS assigned FROM items WHERE role IN ('D','H','Q') GROUP BY t,n
+    )
+    SELECT v.t,v.n,json_extract(r.outcome,'$.functionCallOutput') - coalesce(b.assigned,0) AS missing
+    FROM totals a JOIN reads r ON r.id=a.last JOIN turns v ON v.t=a.t AND v.n=a.n
+    JOIN threads h ON h.alias=v.t LEFT JOIN bound b ON b.t=v.t AND b.n=v.n
+    WHERE h.role='review' AND missing>0 ORDER BY v.t,v.n""")
+    return {(r["t"], r["n"]): r["missing"] for r in rows}
+
+
 def progress(c, alias=None):
+    missing = unbound(c)
     if alias is not None:
         row = c.execute("SELECT * FROM threads WHERE alias=?", (alias,)).fetchone()
         require(row, "Нет такого источника")
@@ -136,13 +151,16 @@ def progress(c, alias=None):
                  "ошибка": row["error"], "увидены": spans(r["n"] for r in turns)}
         for label, field in (("прочитаны", "read_at"), ("разобраны", "reviewed"), ("пробелы", "gap")):
             items[label] = spans(r["n"] for r in turns if r[field])
-        items["продолжить"] = next((r["n"] for r in turns if not r["reviewed"] or r["gap"]), None)
+        items["сверить входы"] = spans(n for t,n in missing if t == alias)
+        items["продолжить"] = next((r["n"] for r in turns if not r["reviewed"] or r["gap"]
+                                    or (alias, r["n"]) in missing), None)
         return items
     summary = dict(c.execute("SELECT role,count(*) FROM threads GROUP BY role"))
     summary.update(dict(c.execute("""SELECT count(*) AS seen, count(read_at) AS read,
         count(reviewed) AS reviewed,count(gap) AS gaps FROM turns
         JOIN threads ON t=alias WHERE role='review'""").fetchone()))
     summary["issues"] = c.execute("SELECT count(*) FROM threads WHERE error IS NOT NULL").fetchone()[0]
+    summary["unbound"] = len(missing)
     summary["checked"] = c.execute("SELECT min(checked) FROM threads WHERE role='review'").fetchone()[0]
     summary["reads"] = dict(c.execute("""SELECT count(*) AS opened,sum(again) AS reopened,
         sum(pages) AS pages, sum(chars) AS chars,sum(bytes) AS bytes FROM reads""").fetchone())

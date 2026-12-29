@@ -11,14 +11,18 @@ import journal
 import lookup
 import sources
 from storage import (DB, HOME, check_backup, connect, copy_db, encode, integrity, progress, register,
-                     require, secure_path, when)
+                     require, secure_path, unbound, when)
 
 
 def parse():
     cli = argparse.ArgumentParser(description=__doc__)
     act = cli.add_subparsers(dest="action")
-    for choice in ("map", "check", "init", "add", "queue", "record", "pending", "recheck"):
+    for choice in ("map", "check", "init", "add", "queue", "record", "pending", "recheck", "unbound"):
         act.add_parser(choice)
+    extra = act.add_parser("supplement")
+    extra.add_argument("t", type=int)
+    extra.add_argument("n", type=int)
+    extra.add_argument("--retry", action="store_true")
     act.add_parser("index").add_argument("--rescan", action="store_true")
     act.add_parser("status").add_argument("t", nargs="?", type=int)
     act.add_parser("sync").add_argument("aliases", nargs="*", type=int)
@@ -70,7 +74,12 @@ def record(c, inputs):
             require(all(0 <= b-a < 100 for t,a,b in intervals), "Слишком большой интервал")
             actual = {(t,n) for t,a,b in intervals for n in range(a,b+1)}
             require(expected == actual, "Состав порции отличается от квитанции")
-        return journal.apply(c, data)
+        change = journal.apply(c, data)
+        if data.get("review"):
+            missing = unbound(c)
+            require(not any((t,n) in missing for t,a,b in data["review"] for n in range(a,b+1)),
+                    "Проверьте входящие сообщения через unbound")
+        return change
 
 
 def run(c, a):
@@ -81,6 +90,11 @@ def run(c, a):
         return progress(c)
     if op == "check":
         return integrity(c)
+    if op == "unbound":
+        return [[t, n, diff] for (t,n),diff in unbound(c).items()]
+    if op == "supplement":
+        with history.Codex() as api:
+            return history.supplement(c, api, a.t, a.n, a.retry)
     if op == "sync":
         with history.Codex() as api:
             return history.sync(c, api, a.aliases or None)
@@ -166,7 +180,7 @@ def main():
     if not DB.exists() and a.action not in ("init", "restore-test"):
         sys.exit("Локальная память не найдена. Откройте START.md и профильные материалы, отметьте пробел.")
     write = a.action in ("init", "add", "read", "ack", "record", "sync", "index",
-                         "opening", "resume-review")
+                         "opening", "resume-review", "supplement")
     c = None
     try:
         if a.action != "restore-test":

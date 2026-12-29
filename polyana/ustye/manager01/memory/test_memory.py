@@ -83,6 +83,24 @@ class Handoff(Fixture):
         return {"data": [{"turnId": uid, "item": x} for x in pair], "nextCursor": None}
 
 
+class Legacy(Fixture):
+    def call(self, method, params):
+        page = super().call(method, params)
+        if method != "thread/items/list" or params["cursor"] or params["turnId"] != "1":
+            return page
+        row = page["data"][0]
+        if self.issue == "changed":
+            row["item"]["content"][0]["text"] = "Иное"
+        for ns, name, tag in (("agent", "automation_run", "heartbeat"),
+                              ("codex_app", "send_message_to_thread", "codex_delegation")):
+            item = {"type": "functionCallOutput", "id": name, "namespace": ns, "name": name,
+                    "output": f"<{tag}>СЛУЖЕБНЫЙ_МАРКЕР</{tag}>"}
+            if self.issue == "short":
+                item["outputTruncated"] = True
+            page["data"].insert(0, {"turnId": row["turnId"], "item": item})
+        return page
+
+
 def make():
     c = sqlite3.connect(":memory:")
     c.row_factory = sqlite3.Row
@@ -250,6 +268,8 @@ class Check(unittest.TestCase):
         legacy = {"type": "functionCallOutput", "kind": None, "namespace": "codex_app",
                   "name": "create_thread", "output": "<codex_delegation>передача</codex_delegation>"}
         self.assertEqual(history.extract(legacy)[0], "D")
+        self.assertEqual(history.extract(dict(legacy, name="send_message_to_thread"))[0], "D")
+        self.assertIsNone(history.extract(dict(legacy, namespace="other"))[0])
         self.assertIsNone(history.extract(dict(legacy, name="other"))[0])
         self.assertIsNone(history.extract(dict(legacy, output="Выполнено"))[0])
         self.assertIsNone(history.extract({"type": "commandExecution", "command": "не исполнять"})[0])
@@ -266,6 +286,69 @@ class Check(unittest.TestCase):
             with self.assertRaises(ValueError), self.c:
                 journal.apply(self.c, {"facts": [CHOICE, new], "links": [["light@2", "замена", "light"]]})
         self.assertFalse(list(self.c.execute("SELECT id FROM facts")))
+
+    def flag_legacy(self):
+        with self.c:
+            self.c.execute("UPDATE reads SET outcome=? WHERE n=1",
+                           (storage.encode({"functionCallOutput": 2}),))
+        self.assertEqual(storage.unbound(self.c), {(1, 1): 2})
+        self.assertIn("unbound", lookup.concise(self.c, "свет"))
+
+    def test_incoming(self):
+        api = Legacy()
+        batch, code = history.collect(self.c, api, 1)
+        self.assertEqual([x[0] for x in batch[0][4]], ["D", "H", "U", "A"])
+        self.assertFalse(storage.unbound(self.c))
+        with self.c:
+            history.acknowledge(self.c, code)
+        for ref in ("1.1.1", "1.1.2"):
+            with self.assertRaises(ValueError), self.c:
+                journal.apply(self.c, {"facts": [CHOICE[:-2] + [ref, {}]]})
+
+    def test_legacy_extra(self):
+        self.fill()
+        self.flag_legacy()
+        before = lookup.detail(self.c, "light@2")
+        api = Legacy()
+        extra = history.supplement(self.c, api, 1, 1)
+        self.assertEqual([x[:3] for x in extra["messages"]], [["1.1.3", 1, "D"], ["1.1.4", 2, "H"]])
+        self.assertRaises(ValueError, history.supplement, self.c, api, 1, 1)
+        self.assertEqual(extra, history.supplement(self.c, api, 1, 1, retry=True))
+        event = {"supplements": [extra["supplement"]], "note": "Сверены входы"}
+        self.assertRaises(ValueError, memory.record, self.c, dict(event, links=[["x","связано","y"]]))
+        self.assertEqual(storage.unbound(self.c), {(1, 1): 2})
+        memory.record(self.c, event)
+        self.assertEqual(memory.record(self.c, event), "уже учтено")
+        self.assertFalse(storage.unbound(self.c))
+        api.opened.clear()
+        self.assertRaises(ValueError, history.supplement, self.c, api, 1, 1)
+        self.assertEqual(api.opened, [])
+        self.assertNotIn("СЛУЖЕБНЫЙ_МАРКЕР", "\n".join(self.c.iterdump()))
+        with self.c:
+            journal.replay(self.c)
+        self.assertEqual(lookup.detail(self.c, "light@2"), before)
+        self.assertEqual(lookup.ref(self.c, "1.1.4")["role"], "H")
+        self.assertEqual(lookup.ref(self.c, "1.1.4")["supplement_position"], 2)
+
+    def test_pending_extra(self):
+        original, code = history.collect(self.c, self.api, 1)
+        self.flag_legacy()
+        use = {"receipt": code, "review": [[1,1,2]], "note": "Проверка"}
+        self.assertRaisesRegex(ValueError, "unbound", memory.record, self.c, use)
+        api = Legacy()
+        self.assertRaises(ValueError, history.supplement, self.c, api, 2, 1)
+        self.assertFalse(api.opened)
+        for issue in ("changed", "short"):
+            api.issue = issue
+            self.assertRaises(ValueError, history.supplement, self.c, api, 1, 1)
+        api.issue = None
+        extra = history.supplement(self.c, api, 1, 1)["supplement"]
+        self.assertEqual(history.collect(self.c, api, 1, retry=True), (original, code))
+        self.assertRaises(ValueError, memory.record, self.c, dict(use, supplements=[extra[:-1]+["x"]]))
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        memory.record(self.c, dict(use, supplements=[extra]))
+        self.assertEqual(storage.progress(self.c)["reviewed"], 2)
+        self.assertFalse(storage.unbound(self.c))
 
     def test_evidence(self):
         self.fill()

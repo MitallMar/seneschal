@@ -101,11 +101,20 @@ def ref(c, src):
             "SELECT id,branch,rev,path FROM docs WHERE blob=? AND active AND id<>?", (row["blob"], d))]
         return {"source": src, "branch": row["branch"], "commit": row["rev"], "same_text": copies,
                 "path": row["path"], "line": n, "heading": row["heading"], "current": bool(row["active"])}
+    t, n, k = map(int, src.split("."))
     row = c.execute("""SELECT h.source,h.host,h.uuid AS thread,h.title,h.error,h.checked,v.uid AS turn,
       v.gap,i.uid AS item,i.role,i.moment,i.flags,i.digest FROM threads h JOIN turns v ON h.alias=v.t
-      JOIN items i ON i.t=v.t AND i.n=v.n WHERE v.t=? AND v.n=? AND i.k=?""", tuple(map(int, src.split(".")))).fetchone()
+      JOIN items i ON i.t=v.t AND i.n=v.n WHERE v.t=? AND v.n=? AND i.k=?""", (t, n, k)).fetchone()
     require(row, "Нет реплики")
-    return dict(row)
+    result = dict(row)
+    if row["role"] in ("D", "H"):
+        for obs in c.execute("SELECT value FROM observations WHERE t=? AND what='extra_delivery'", (t,)):
+            data = json.loads(obs[0])
+            if data["n"] == n:
+                for entry in data["entries"]:
+                    if entry[0] == k and entry[1] == row["item"]:
+                        result["supplement_position"] = entry[-1]
+    return result
 
 
 def edges(c, key):
@@ -197,6 +206,8 @@ def concise(c, query, limit=5, domain=False, budget=4096):
                 f"{status['reviewed']}/{status['seen']} · пробелов {status['gaps']} · ошибок "
                 f"{status['issues'] + status['warnings']}. Отдельно по отчётам {status.get('reports', 0)}. "
                 "Покрытие ограничено. Сверяйте версию и источник.\n")
+    if status["unbound"]:
+        advisory += f"Сверить входящие сообщения в {status['unbound']} ходах. См. unbound.\n"
     if domain:
         rows = [dict(r) for r in c.execute("""SELECT * FROM current_facts WHERE domain=?
               ORDER BY status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]

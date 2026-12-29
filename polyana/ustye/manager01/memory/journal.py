@@ -109,14 +109,33 @@ def relate(c, key, relation, target):
     c.execute("INSERT INTO links VALUES(?,?,?)", (key, relation, target))
 
 
+def bind_extra(c, t, n, seq, stamp):
+    delivery = c.execute("""SELECT value FROM observations WHERE seq=? AND t=?
+                            AND what='extra_delivery'""", (seq, t)).fetchone()
+    require(delivery and sha(delivery[0]) == stamp, "Не совпала квитанция дополнения")
+    data = json.loads(delivery[0])
+    require(n == data["n"] and c.execute("""SELECT 1 FROM threads JOIN turns ON alias=t
+            WHERE t=? AND n=? AND digest=? AND role='review' AND read_at IS NOT NULL AND gap IS NULL""",
+            (t, n, data["base"])).fetchone(), "Не подтверждено чтение исходного хода")
+    for k, uid, role, moment, size, digest, pos in data["entries"]:
+        require(role in ("D", "H") and pos > 0, "Неизвестный вход")
+        record = (t, n, k, uid, role, moment, size, digest, "[]")
+        c.execute("INSERT OR IGNORE INTO items VALUES(?,?,?,?,?,?,?,?,?)", record)
+        actual = c.execute("SELECT * FROM items WHERE t=? AND n=? AND k=?", (t,n,k)).fetchone()
+        require(actual and tuple(actual) == record, "Конфликт прежнего адреса")
+
+
 def apply(c, event):
-    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms"},
+    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements"},
             "Неизвестный раздел")
     raw = encode(event)
     stamp = sha(raw)
     if c.execute("SELECT 1 FROM changes WHERE stamp=?", (stamp,)).fetchone():
         return "уже учтено"
     seq = c.execute("INSERT INTO changes(at,stamp,payload) VALUES(?,?,?)", (now(), stamp, raw)).lastrowid
+    for extra in event.get("supplements", []):
+        require(event.get("note"), "Нужен разбор дополнения")
+        bind_extra(c, *extra)
     for domain in event.get("domains", []):
         c.execute("INSERT INTO domains VALUES(?,?,?,?)", domain)
     # A sender can report an event after the receiver has already acknowledged it.

@@ -6,7 +6,7 @@ import subprocess
 import threading
 from collections import Counter
 
-from storage import encode, now, observe, require, sha
+from storage import encode, now, observe, require, sha, unbound
 
 
 class Codex:
@@ -180,10 +180,15 @@ def extract(item):
     elif kind == "plan":
         role, body = "P", item["text"]
     elif kind == "functionCallOutput" and (item.get("kind") == "delegation" or (
-            item.get("namespace") == "codex_app" and item.get("name") == "create_thread"
+            item.get("namespace") == "codex_app" and item.get("name") in (
+                "create_thread", "send_message_to_thread")
             and isinstance(item.get("output"), str)
             and item["output"].lstrip().startswith("<codex_delegation>"))):
         role, body = "D", item["output"]
+    elif (kind == "functionCallOutput" and item.get("namespace") == "agent"
+          and item.get("name") == "automation_run" and isinstance(item.get("output"), str)
+          and item["output"].lstrip().startswith("<heartbeat>")):
+        role, body = "H", item["output"]
     elif kind == "functionCallOutput" and item.get("name") in (
             "request_user_input_async", "request_user_input", "send_message_to_user_async"):
         role, body = "Q", encode(item.get("output"))
@@ -216,6 +221,57 @@ def turn_content(api, tid, uid):
                 moment = row.get("startedAtMs") or row.get("completedAtMs")
                 out.append((item["id"], role, moment, body, flags))
     return page_count, counts, out
+
+
+def supplement(c, api, t, n, retry=False):
+    """Read only a flagged legacy turn. Keep old locators, supply new messages separately."""
+    row = c.execute("""SELECT h.*,v.uid,v.digest FROM threads h JOIN turns v ON h.alias=v.t
+                       WHERE v.t=? AND v.n=?""", (t, n)).fetchone()
+    require(row and row["role"] == "review" and row["source"] == "codex" and row["host"] == "local"
+            and not row["error"] and row["checked"], "Нет проверенного доступа к ходу")
+    missing = unbound(c).get((t, n))
+    require(missing, "Нет пропущенных входов")
+    previous = c.execute("""SELECT seq,value FROM observations WHERE t=? AND what='extra_delivery'
+                            AND json_extract(value,'$.n')=? ORDER BY seq DESC LIMIT 1""", (t, n)).fetchone()
+    require(not previous or retry, "Дополнение выдано, проверьте разбор до повтора")
+    meta = directory(api).get(row["uuid"])
+    require(meta and meta["cwd"] == row["root"] and meta["updatedAt"] == row["updated"],
+            "Сначала повторите сверку метаданных")
+    old = list(c.execute("SELECT * FROM items WHERE t=? AND n=? ORDER BY k", (t, n)))
+    known = {x["uid"] for x in old}
+    try:
+        pages_count, counts, messages = turn_content(api, row["uuid"], row["uid"])
+        original = [m for m in messages if m[0] in known]
+        require(len(original) == len(old) and sha(encode(original)) == row["digest"],
+                "Изменились прежние реплики")
+        for before, (uid, role, moment, body, flags) in zip(old, original):
+            require((before["uid"], before["role"], before["digest"], before["flags"]) ==
+                    (uid, role, sha(body), encode(flags)), "Изменился адрес")
+        new, view = [], []
+        for pos, (uid, role, moment, body, flags) in enumerate(messages, 1):
+            if uid in known:
+                continue
+            require(role in ("D", "H") and not flags, "Неизвестный или неполный вход")
+            k = len(old) + len(new) + 1
+            new.append([k, uid, role, moment, len(body), sha(body), pos])
+            view.append([f"{t}.{n}.{k}", pos, role, body])
+        require(len(new) == missing, "Не все пропуски объяснены")
+        payload = encode(dict(n=n, base=row["digest"], entries=new))
+        require(not previous or previous["value"] == payload, "Изменилось дополнение")
+    except Exception:
+        with c:
+            c.execute("INSERT INTO reads(t,n,at,again,outcome) VALUES(?,?,?,1,'extra_partial')",
+                      (t, n, now()))
+        raise
+    with c:
+        c.execute("""INSERT INTO reads(t,n,at,pages,items,chars,bytes,again,outcome)
+                     VALUES(?,?,?,?,?,?,?,1,'extra')""",
+                  (t, n, now(), pages_count, sum(counts.values()), sum(len(m[3]) for m in messages),
+                   sum(len(m[3].encode()) for m in messages)))
+        seq = previous["seq"] if previous else c.execute(
+            "INSERT INTO observations(t,at,what,value) VALUES(?,?,'extra_delivery',?)",
+            (t, now(), payload)).lastrowid
+    return {"messages": view, "supplement": [t, n, seq, sha(payload)]}
 
 
 def resume_review(c, api, t):
@@ -270,6 +326,17 @@ def collect(c, api, t, maximum=8, budget=22000, retry=False):
         again = int(c.execute("SELECT 1 FROM reads WHERE t=? AND n=?", (t, n)).fetchone() is not None)
         try:
             num, counts, messages = turn_content(api, row["uuid"], uid)
+            missing = unbound(c).get((t, n)) if retry and v["digest"] else None
+            if missing:
+                # Re-issue exactly the old batch after an interruption. Only
+                # supplement may assign new addresses to the additional inputs.
+                known = {r[0] for r in c.execute("SELECT uid FROM items WHERE t=? AND n=?", (t, n))}
+                require(all(role in ("D", "H") and not flags for iid, role, _, _, flags in messages
+                            if iid not in known), "Проверьте состав прежней порции")
+                require(counts["functionCallOutput"] == missing + sum(
+                    m[0] in known and m[1] in ("D", "H", "Q") for m in messages),
+                    "Изменилось число входов")
+                messages = [m for m in messages if m[0] in known]
             signature = sha(encode(messages))
             require(not v["digest"] or v["digest"] == signature, "Выданный ход изменился")
             for item in c.execute("SELECT * FROM items WHERE t=? AND n=?", (t, n)):
