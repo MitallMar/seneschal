@@ -15,6 +15,13 @@ HOME = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "Sen
 DB = HOME / "v1/memory.sqlite"
 MSK = timezone(timedelta(hours=3))
 
+# Selection metadata survives the same SQLite snapshot as registration and
+# coverage. Keep the unfiltered tables available for integrity checks and replay.
+DOMAINS = """(SELECT * FROM domains WHERE id NOT IN
+    (SELECT json_extract(value,'$.name') FROM observations WHERE what='exclude_domain'))"""
+ALL_SELECTED = f"(SELECT * FROM facts WHERE domain IN (SELECT id FROM {DOMAINS}))"
+SELECTED = f"(SELECT * FROM current_facts WHERE domain IN (SELECT id FROM {DOMAINS}))"
+
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -70,6 +77,11 @@ def connect(path=DB, write=False, create=False):
 def observe(c, alias, what, value):
     c.execute("INSERT INTO observations(t,at,what,value) VALUES(?,?,?,?)",
               (alias, now(), what, encode(value)))
+
+
+def excluded_branches(c):
+    return {json.loads(r[0])["name"] for r in c.execute(
+        "SELECT value FROM observations WHERE what='exclude_branch'")}
 
 
 def register(c, selected):
@@ -153,18 +165,19 @@ def progress(c, alias=None):
             items[label] = spans(r["n"] for r in turns if r[field])
         items["сверить входы"] = spans(n for t,n in missing if t == alias)
         items["продолжить"] = next((r["n"] for r in turns if not r["reviewed"] or r["gap"]
-                                    or (alias, r["n"]) in missing), None)
+                                    or (alias, r["n"]) in missing), None) if row["role"] == "review" else None
         return items
     summary = dict(c.execute("SELECT role,count(*) FROM threads GROUP BY role"))
     summary.update(dict(c.execute("""SELECT count(*) AS seen, count(read_at) AS read,
         count(reviewed) AS reviewed,count(gap) AS gaps FROM turns
         JOIN threads ON t=alias WHERE role='review'""").fetchone()))
-    summary["issues"] = c.execute("SELECT count(*) FROM threads WHERE error IS NOT NULL").fetchone()[0]
+    summary["issues"] = c.execute(
+        "SELECT count(*) FROM threads WHERE role!='excluded' AND error IS NOT NULL").fetchone()[0]
     summary["unbound"] = len(missing)
     summary["checked"] = c.execute("SELECT min(checked) FROM threads WHERE role='review'").fetchone()[0]
     summary["reads"] = dict(c.execute("""SELECT count(*) AS opened,sum(again) AS reopened,
         sum(pages) AS pages, sum(chars) AS chars,sum(bytes) AS bytes FROM reads""").fetchone())
     summary["docs"] = c.execute("SELECT count(*) FROM docs WHERE active").fetchone()[0]
     summary["warnings"] = c.execute("SELECT count(*) FROM branches WHERE warning IS NOT NULL").fetchone()[0]
-    summary["facts"] = c.execute("SELECT count(*) FROM facts").fetchone()[0]
+    summary["facts"] = c.execute(f"SELECT count(*) FROM {ALL_SELECTED}").fetchone()[0]
     return summary

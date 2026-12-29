@@ -3,7 +3,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from storage import REPO, now, observe, require
+from storage import REPO, excluded_branches, now, observe, require
 
 MAIN = "codex/anna-c1"
 # Only the shared references used by the Ustye multi-view workflow.
@@ -37,7 +37,7 @@ def allowed(branch, path):
     if branch == "main":
         return path in {"docs/design/README.md", "docs/design/koncept-3.md"}
     if branch == "lore2":
-        return path in {"kanon/README.md", "kanon/02-magiya.md", "kanon/03-labirinty.md",
+        return path in {"kanon/README.md", "kanon/01-priliv.md", "kanon/02-magiya.md", "kanon/03-labirinty.md",
                         "kanon/04-labirinty-dobycha.md", "kanon/07-narody.md", "kanon/10-dengi.md",
                         "teksty/62.md", "teksty/110.md"}
     if branch == "lore":
@@ -96,6 +96,7 @@ def add_doc(c, branch, rev, path, digest, body):
 
 
 def inspect_branch(c, root, name, rev, rescan=False):
+    require(name not in excluded_branches(c), "Ветка вне текущей области")
     require(re.fullmatch(r"[a-f0-9]{40,64}", rev), "Нужна полная версия")
     previous = c.execute("SELECT tip FROM branches WHERE name=?", (name,)).fetchone()
     if previous and previous[0] == rev and not rescan:
@@ -140,8 +141,11 @@ def index(c, root=REPO, reports=(), rescan=False):
         names = set(reports)
         require(all(re.fullmatch("codex/[a-z0-9-]+", n) for n in names), "Недопустимая ветка")
     result = {}
+    excluded = excluded_branches(c)
     for ref in sorted(names):
         name = "reports/" + ref if private else ref
+        if name in excluded:
+            continue
         try:
             rev = git(root, "rev-parse", "--verify", "refs/remotes/origin/" + ref).decode().strip()
             with c:

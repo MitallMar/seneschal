@@ -126,7 +126,7 @@ def bind_extra(c, t, n, seq, stamp):
 
 
 def apply(c, event):
-    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements",
+    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements", "move",
                            "priority"},
             "Неизвестный раздел")
     raw = encode(event)
@@ -139,6 +139,16 @@ def apply(c, event):
         bind_extra(c, *extra)
     for domain in event.get("domains", []):
         c.execute("INSERT INTO domains VALUES(?,?,?,?)", domain)
+    for key, old, new in event.get("move", []):
+        require(event.get("note") and old != new and
+                c.execute("SELECT 1 FROM domains WHERE id=?", (new,)).fetchone(),
+                "Нужны основание и другое направление")
+        row = c.execute("SELECT rowid,scope,kind,status FROM facts WHERE id=? AND domain=?",
+                        (key, old)).fetchone()
+        require(row, "Изменилось направление записи")
+        c.execute("UPDATE facts SET domain=? WHERE id=?", (new, key))
+        c.execute("UPDATE words SET scope=? WHERE rowid=?",
+                  (f"{key} {row['scope']} {new} {row['kind']} {row['status']}", row["rowid"]))
     # A sender can report an event after the receiver has already acknowledged it.
     # Retain both sources and the original timestamp in the immutable event log.
     for key, old, source, why in event.get("times", []):

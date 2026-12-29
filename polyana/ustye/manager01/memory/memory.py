@@ -10,8 +10,9 @@ import history
 import journal
 import lookup
 import sources
-from storage import (DB, HOME, check_backup, connect, copy_db, encode, integrity, progress, register,
-                     require, secure_path, unbound, when)
+from storage import (DB, HOME, DOMAINS, SELECTED, check_backup, connect, copy_db, encode,
+                     excluded_branches, integrity, observe, progress, register, require, secure_path,
+                     unbound, when)
 
 
 def parse():
@@ -19,6 +20,7 @@ def parse():
     act = cli.add_subparsers(dest="action")
     for choice in ("map", "check", "init", "add", "queue", "record", "pending", "recheck", "unbound"):
         act.add_parser(choice)
+    act.add_parser("narrow", help="сузить местную опись по проверенному списку из stdin")
     extra = act.add_parser("supplement")
     extra.add_argument("t", type=int)
     extra.add_argument("n", type=int)
@@ -65,6 +67,7 @@ def transcript(batch, receipt):
 
 def record(c, inputs):
     data = dict(inputs)
+    require("move" not in data, "Перенос между направлениями возможен только при проверке области")
     receipt = data.pop("receipt", None)
     with c:
         if receipt is not None:
@@ -80,6 +83,52 @@ def record(c, inputs):
             require(not any((t,n) in missing for t,a,b in data["review"] for n in range(a,b+1)),
                     "Проверьте входящие сообщения через unbound")
         return change
+
+
+def narrow(c, data):
+    """Reduce the local selection, never broaden access or overwrite history."""
+    require(isinstance(data, dict) and set(data) == {"threads", "branches", "domains", "move", "note"} and
+            isinstance(data["note"], str) and data["note"].strip() and
+            isinstance(data["branches"], dict) and isinstance(data["domains"], dict) and
+            isinstance(data["threads"], list) and isinstance(data["move"], list) and
+            any(data[k] for k in ("domains", "branches", "threads")), "Проверьте опись и основание")
+    require(all(isinstance(pair, list) and len(pair) == 2 and isinstance(pair[1], str)
+                for pair in data["threads"]) and
+            all(isinstance(row, list) and len(row) == 3 and all(isinstance(x, str) for x in row)
+                for row in data["move"]) and
+            all(isinstance(ids, list) and all(isinstance(x, str) for x in ids)
+                for ids in data["domains"].values()) and
+            all(isinstance(tip, str) for tip in data["branches"].values()), "Неверный формат описи")
+    with c:
+        if data["move"]:
+            for key, old, new in data["move"]:
+                require(old in data["domains"] and new not in data["domains"] and
+                        c.execute(f"SELECT 1 FROM {DOMAINS} WHERE id=?", (new,)).fetchone(),
+                        "Проверьте сохраняемое направление")
+            journal.apply(c, {"move": data["move"], "note": data["note"]})
+        for alias, uid in data["threads"]:
+            require(type(alias) is int and c.execute(
+                "SELECT 1 FROM threads WHERE role='review' AND alias=? AND uuid=?", (alias, uid)).fetchone(),
+                "Сверьте ID и режим доступа")
+            require(not c.execute("""SELECT 1 FROM turns WHERE t=? AND reviewed IS NULL
+                    AND (receipt IS NOT NULL OR read_at IS NOT NULL)""", (alias,)).fetchone(),
+                    "Сначала закончите выданную порцию")
+            c.execute("UPDATE threads SET role='excluded' WHERE alias=?", (alias,))
+            observe(c, alias, "exclude_thread", {"id": uid, "note": data["note"]})
+        for name, tip in data["branches"].items():
+            require(name in sources.HISTORY and name not in excluded_branches(c) and
+                    c.execute("SELECT 1 FROM branches WHERE name=? AND tip=?", (name, tip)).fetchone(),
+                    "Сверьте ветку и её редакцию")
+            c.execute("UPDATE docs SET active=0 WHERE branch=?", (name,))
+            c.execute("UPDATE branches SET warning=NULL WHERE name=?", (name,))
+            observe(c, None, "exclude_branch", {"name": name, "tip": tip, "note": data["note"]})
+        for name, expected in data["domains"].items():
+            require(c.execute(f"SELECT 1 FROM {DOMAINS} WHERE id=?", (name,)).fetchone() and
+                    sorted(expected) == [r[0] for r in c.execute(
+                        "SELECT id FROM facts WHERE domain=? ORDER BY id", (name,))],
+                    "Изменился состав направления")
+            observe(c, None, "exclude_domain", {"name": name, "ids": expected, "note": data["note"]})
+        return progress(c)
 
 
 def run(c, a):
@@ -120,14 +169,16 @@ def run(c, a):
             return history.acknowledge(c, a.receipt)
     if op == "record":
         return record(c, json.load(sys.stdin.buffer))
+    if op == "narrow":
+        return narrow(c, json.load(sys.stdin.buffer))
     if op == "status":
         return progress(c, a.t)
     if op == "queue":
-        return [dict(r) for r in c.execute("""SELECT f.id,f.status,f.title,f.follow,f.owner FROM current_facts f
+        return [dict(r) for r in c.execute(f"""SELECT f.id,f.status,f.title,f.follow,f.owner FROM {SELECTED} f
             WHERE f.status IN ('открыто','пауза','неясно','передано','приём','начато','отложено','продолжается')
             OR f.kind='расхождение' ORDER BY domain,at""")]
     if op == "recheck":
-        return [{"id": f["id"], "warnings": w} for f in c.execute("SELECT id FROM current_facts")
+        return [{"id": f["id"], "warnings": w} for f in c.execute(f"SELECT id FROM {SELECTED}")
                 if (w := lookup.warnings(c, f))]
     if op == "pending":
         return [dict(r) for r in c.execute("""SELECT alias,title,error,count(n) AS turns,
@@ -180,7 +231,7 @@ def main():
     if not DB.exists() and a.action not in ("init", "restore-test"):
         sys.exit("Локальная память не найдена. Откройте START.md и профильные материалы, отметьте пробел.")
     write = a.action in ("init", "add", "read", "ack", "record", "sync", "index",
-                         "opening", "resume-review", "supplement")
+                         "opening", "resume-review", "supplement", "narrow")
     c = None
     try:
         if a.action != "restore-test":

@@ -1,5 +1,6 @@
 """Independent, fictional sources. No profile, service, session, network or disk database."""
 from pathlib import Path
+from types import SimpleNamespace
 import sqlite3
 import sys
 import unittest
@@ -634,6 +635,90 @@ class Check(unittest.TestCase):
         self.assertEqual(lookup.detail(self.c, "light"), lookup.detail(dst, "light"))
         dst.execute("UPDATE changes SET payload='{}' WHERE id=1")
         self.assertRaises(ValueError, storage.integrity, dst)
+
+    def prepare_narrow(self):
+        self.fill()
+        with self.c:
+            branch = "codex/ustye"
+            self.c.execute("INSERT INTO branches VALUES(?,?,?,NULL)", (branch, "a", "2026-01-01"))
+            sources.add_doc(self.c, branch, "a", "ustye/example.md", "d", "# Итог\nЛодка на реке")
+            sources.add_doc(self.c, sources.MAIN, "b", "polyana/ustye/river.md", "r", "# Утро\nЛодка")
+            journal.apply(self.c, {
+                "domains": [["river", "Река", "Путь", "переход"]],
+                "facts": [
+                    ["boat", "sample", "вопрос", "открыто", "У берега", "Лодка на реке", "",
+                     "d1.2", {"date": "2026-01-01", "next": "Проверить"}],
+                    ["ship", "sample", "документ", "записано", "В пути", "Корабль", "",
+                     "d2.2", {"date": "2026-01-01"}]],
+                "links": [["boat", "связано", "ship"]]})
+        return {"domains": {"sample": ["light", "light@2", "boat"]},
+                "move": [["ship", "sample", "river"]], "threads": [[1, KEY]],
+                "branches": {branch: "a"}, "note": "Сохранить только корабль"}
+
+    def test_narrow_selection_and_replay(self):
+        data = self.prepare_narrow()
+        before = storage.integrity(self.c)
+        status = memory.narrow(self.c, data)
+        self.assertEqual((status["reviewed"], status["seen"], status["facts"], status["docs"]), (0, 0, 1, 1))
+        self.assertEqual(storage.progress(self.c, 1)["доступ"], "excluded")
+        self.assertRaises(ValueError, history.collect, self.c, self.api, 1)
+        calls = self.api.counter
+        history.sync(self.c, self.api)
+        self.assertEqual(self.api.counter - calls, 2)  # only the directory
+        self.assertRaises(ValueError, sources.inspect_branch, self.c, None, "codex/ustye", "a"*40, True)
+        for _ in range(2):
+            self.assertEqual([x["id"] for x in lookup.project(self.c)], ["river"])
+            for op in ("pending", "queue", "recheck"):
+                self.assertEqual(memory.run(self.c, SimpleNamespace(action=op)), [])
+            self.assertFalse(lookup.search("words", self.c, "свет", history=True))
+            self.assertFalse(lookup.suggestions(self.c, "где лодка на реке вчера", 1))
+            self.assertNotIn("[boat]", lookup.concise(self.c, "sample", domain=True))
+            self.assertNotIn("[light", lookup.concise(self.c, "свет"))
+            self.assertEqual([r["doc"] for r in lookup.search("paragraphs", self.c, "лодка")], [2])
+            self.assertEqual([r["id"] for r in lookup.graph(self.c, "ship")], ["ship"])
+            self.assertIn("[ship]", lookup.concise(self.c, "river"))
+            self.assertEqual(lookup.detail(self.c, "ship")["domain"], "river")
+            self.assertRaises(ValueError, lookup.detail, self.c, "boat")
+            for src in ("1.1.1", "d1.2"):
+                self.assertEqual(lookup.ref(self.c, src), {"source": src, "excluded": True})
+            self.assertEqual(storage.integrity(self.c), dict(before, changes=before["changes"] + 1))
+            with self.c:
+                journal.replay(self.c)
+
+    def test_narrow_failure_is_atomic(self):
+        data = self.prepare_narrow()
+        status = storage.progress(self.c)
+        for invalid in ({"threads": [[1, OTHER]]}, {"threads": [[2, OTHER]]},
+                        {"branches": {"codex/ustye": "b"}}, {"note": " "},
+                        {"domains": {"sample": ["light"]}}, {"move": [["ship", "sample", "absent"]]}):
+            with self.assertRaises(ValueError):
+                memory.narrow(self.c, dict(data, **invalid))
+            self.assertEqual(status, storage.progress(self.c))
+            self.assertEqual(lookup.detail(self.c, "ship")["domain"], "sample")
+            self.assertFalse(storage.excluded_branches(self.c))
+            self.assertTrue(lookup.ref(self.c, "d1.2")["current"])
+
+    def test_narrow_blocks_unconfirmed_read(self):
+        history.collect(self.c, self.api, 1)
+        with self.assertRaisesRegex(ValueError, "порцию"):
+            memory.narrow(self.c, {"threads": [[1, KEY]], "branches": {}, "domains": {},
+                                   "move": [], "note": "Проверка границы"})
+        self.assertEqual(storage.progress(self.c, 1)["доступ"], "review")
+
+    def test_calendar_path_and_mixed_reference(self):
+        self.assertTrue(sources.allowed("lore2", "kanon/01-priliv.md"))
+        self.assertFalse(sources.allowed("main", "kanon/01-priliv.md"))
+        self.assertFalse(sources.allowed("lore2", "kanon/other.md"))
+        data = self.prepare_narrow()
+        with self.c:
+            journal.apply(self.c, {"facts": [
+                ["mixed", "river", "документ", "записано", "В пути", "Пристань", "",
+                 "d1.2 d2.2", {"date": "2026-01-01"}]]})
+        memory.narrow(self.c, data)
+        card = lookup.detail(self.c, "mixed")
+        self.assertEqual(card["warnings"], ["вне текущей области d1.2"])
+        self.assertTrue(any(r.get("current") for r in card["sources"]))
+        self.assertNotIn("ustye/example.md", str(card))
 
     def test_repeat(self):
         self.receive()

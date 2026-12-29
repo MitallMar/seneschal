@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 
 from journal import KINDS
-from storage import progress, require
+from storage import ALL_SELECTED, DOMAINS, SELECTED, excluded_branches, progress, require
 
 STOP = set(("а о в во что как где по на при к со это кто из у от чем для был была или про мы ли и с не "
             "почему какой какая какие можно сейчас какие есть нам теперь за решили решения когда которому "
@@ -91,7 +91,7 @@ def search(index, c, query, limit=8, history=False):
     queries = [strict, " AND ".join(sets)]
     results = {}
     if index == "words":
-        view = "facts" if history else "current_facts"
+        view = ALL_SELECTED if history else SELECTED
         order = "" if history else "historical, "
         if not history and "проверка" not in kinds:
             order += "EXISTS (SELECT 1 FROM links WHERE fact=f.id AND relation='сверено'), "
@@ -157,9 +157,9 @@ def suggestions(c, query, limit):
     # Prefix hits are only candidates. Keep whole words near one another in
     # a title or scope. A code can also match a nonadjacent word in its scope.
     expr = " OR ".join(match_expr([t]) for t in sorted(codes or wanted))
-    sql = """SELECT f.*, words.body AS indexed, json_extract(f.extra,'$.historical') IS 1 AS historical,
+    sql = f"""SELECT f.*, words.body AS indexed, json_extract(f.extra,'$.historical') IS 1 AS historical,
           bm25(words,5,1,3) AS weight FROM words
-          JOIN facts f ON f.rowid=words.rowid JOIN current_facts v ON v.id=f.id
+          JOIN facts f ON f.rowid=words.rowid JOIN {SELECTED} v ON v.id=f.id
           WHERE words MATCH ? AND NOT EXISTS
             (SELECT 1 FROM links WHERE fact=f.id AND relation='сверено')"""
     hits = []
@@ -200,16 +200,21 @@ def ref(c, src):
         row = c.execute("""SELECT d.*,s.heading FROM docs d JOIN sections s ON s.doc=d.id
                            WHERE d.id=? AND s.line<=? AND s.until>=?""", (d, n, n)).fetchone()
         require(row, "Нет строки")
+        if row["branch"] in excluded_branches(c):
+            return {"source": src, "excluded": True}
         copies = [dict(x) for x in c.execute(
             "SELECT id,branch,rev,path FROM docs WHERE blob=? AND active AND id<>?", (row["blob"], d))]
         return {"source": src, "branch": row["branch"], "commit": row["rev"], "same_text": copies,
                 "path": row["path"], "line": n, "heading": row["heading"], "current": bool(row["active"])}
     t, n, k = map(int, src.split("."))
-    row = c.execute("""SELECT h.source,h.host,h.uuid AS thread,h.title,h.error,h.checked,v.uid AS turn,
+    row = c.execute("""SELECT h.role AS access,h.source,h.host,h.uuid AS thread,h.title,h.error,h.checked,v.uid AS turn,
       v.gap,i.uid AS item,i.role,i.moment,i.flags,i.digest FROM threads h JOIN turns v ON h.alias=v.t
       JOIN items i ON i.t=v.t AND i.n=v.n WHERE v.t=? AND v.n=? AND i.k=?""", (t, n, k)).fetchone()
     require(row, "Нет реплики")
+    if row["access"] == "excluded":
+        return {"source": src, "excluded": True}
     result = dict(row)
+    result.pop("access")
     if row["role"] in ("D", "H"):
         for obs in c.execute("SELECT value FROM observations WHERE t=? AND what='extra_delivery'", (t,)):
             data = json.loads(obs[0])
@@ -221,22 +226,24 @@ def ref(c, src):
 
 
 def edges(c, key):
-    return [dict(r) for r in c.execute("""SELECT relation,target AS id,'→' AS side FROM links WHERE fact=?
-             UNION ALL SELECT relation,fact,'←' FROM links WHERE target=?""", (key, key))]
+    return [dict(r) for r in c.execute(f"""SELECT e.* FROM (
+             SELECT relation,target AS id,'→' AS side FROM links WHERE fact=?
+             UNION ALL SELECT relation,fact,'←' FROM links WHERE target=?) e
+             JOIN {ALL_SELECTED} v ON v.id=e.id""", (key, key))]
 
 
 def detail(c, key):
-    f = c.execute("SELECT * FROM facts WHERE id=?", (key,)).fetchone()
+    f = c.execute(f"SELECT * FROM {ALL_SELECTED} WHERE id=?", (key,)).fetchone()
     require(f, "Нет записи")
     data = dict(f)
     data["extra"] = json.loads(f["extra"])
     data["sources"] = [ref(c, r[0]) for r in c.execute("SELECT src FROM evidence WHERE fact=?", (key,))]
     data["history"] = [dict(r) for r in c.execute(
-        "SELECT id,at,status,title,scope FROM facts WHERE subject=? ORDER BY rev", (f["subject"],))]
+        f"SELECT id,at,status,title,scope FROM {ALL_SELECTED} WHERE subject=? ORDER BY rev", (f["subject"],))]
     data["links"] = edges(c, key)
     data["warnings"] = warnings(c, f)
     data["owners"] = [dict(x) for x in c.execute(
-        "SELECT alias,title,uuid FROM threads WHERE alias IN (?,?)", (f["owner"], f["other"]))]
+        "SELECT alias,title,uuid FROM threads WHERE role!='excluded' AND alias IN (?,?)", (f["owner"], f["other"]))]
     data["current"] = bool(c.execute("SELECT id FROM current_facts WHERE id=?", (key,)).fetchone())
     return data
 
@@ -245,12 +252,14 @@ def warnings(c, f):
     result = []
     for (src,) in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)):
         r = ref(c, src)
-        if r.get("gap") == "только начало":
+        if r.get("excluded"):
+            result.append("вне текущей области " + src)
+        elif r.get("gap") == "только начало":
             result.append("только начало текущего треда")
         elif r.get("error") or r.get("gap"):
             result.append("пересверить " + src)
         elif not r.get("current", True):
-            proof = c.execute("""SELECT 1 FROM links l JOIN current_facts v ON l.fact=v.id
+            proof = c.execute(f"""SELECT 1 FROM links l JOIN {SELECTED} v ON l.fact=v.id
                 JOIN evidence e ON e.fact=l.fact JOIN docs d ON e.src LIKE 'd'||d.id||'.%'
                 WHERE l.target=? AND l.relation='сверено' AND d.active AND d.path=? AND d.branch=?""",
                 (f["id"], r["path"], r["branch"])).fetchone()
@@ -271,8 +280,8 @@ def graph(c, key, depth=2, limit=35):
     for step in range(depth + 1):
         new = []
         for node in pending:
-            row = c.execute("""SELECT id,status,title,scope,
-                json_extract(extra,'$.historical') IS 1 AS historical FROM facts WHERE id=?""", (node,)).fetchone()
+            row = c.execute(f"""SELECT id,status,title,scope,
+                json_extract(extra,'$.historical') IS 1 AS historical FROM {ALL_SELECTED} WHERE id=?""", (node,)).fetchone()
             require(row, "Нет записи")
             links = edges(c, node)
             result.append(dict(row, depth=step, links=links, warnings=warnings(c, row)))
@@ -297,7 +306,7 @@ def line(c, f):
               f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,
               link, proofs]
     if f["kind"] == "передача" and f["rev"] > 1:
-        history = list(c.execute("""SELECT id,status,title FROM facts WHERE subject=? AND rev<?
+        history = list(c.execute(f"""SELECT id,status,title FROM {ALL_SELECTED} WHERE subject=? AND rev<?
                                  ORDER BY rev""", (f["subject"], f["rev"])))
         steps = [f"{r['id']} {r['status']}" for r in history]
         if steps:
@@ -319,8 +328,8 @@ def concise(c, query, limit=5, domain=False, budget=4096):
     if status["unbound"]:
         advisory += f"Сверить входящие сообщения в {status['unbound']} ходах. См. unbound.\n"
     if domain:
-        rows = [dict(r) for r in c.execute("""SELECT *,json_extract(extra,'$.historical') IS 1 AS historical
-              FROM current_facts WHERE domain=?
+        rows = [dict(r) for r in c.execute(f"""SELECT *,json_extract(extra,'$.historical') IS 1 AS historical
+              FROM {SELECTED} WHERE domain=?
               ORDER BY historical,status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]
     else:
         rows = search("words", c, query, limit)
@@ -358,7 +367,7 @@ def concise(c, query, limit=5, domain=False, budget=4096):
 
 def project(c):
     result = []
-    for d in c.execute("SELECT * FROM domains ORDER BY id"):
+    for d in c.execute(f"SELECT * FROM {DOMAINS} ORDER BY id"):
         stats = defaultdict(int)
         for f in c.execute("SELECT * FROM current_facts WHERE domain=?", (d["id"],)):
             stats[f["kind"]] += 1
