@@ -1,0 +1,208 @@
+"""Read side of project memory. Single-level links by default, full provenance on demand."""
+import json
+import re
+from collections import defaultdict
+
+from storage import progress, require
+
+STOP = set(("а о в во что как где по на при к со это кто из у от чем для был была или про мы ли и с не "
+            "почему какой какая какие можно сейчас какие есть нам теперь за решили решения когда которому "
+            "говорили принятое действует будет уже еще наш будет бы каких чем какую").split())
+ALIASES = (("картограф", "карт", "план ярус"), ("харч", "провиант", "паек", "питани", "снабжен"),
+           ("гдд", "gdd", "геймдизайн"), ("бой", "боя", "боев", "сражен"), ("косоход", "перевозчик", "осыпник"),
+           ("снаряжен", "экипировк", "доспех"), ("травм", "ранен"), ("отравлен", "яд"),
+           ("мокап", "mocap", "захват движен"), ("передач", "продолжен"),
+           ("доказ", "свидетельств", "подтвержд", "подтверд"), ("прототип", "п01"),
+           ("монстр", "твар", "существ"), ("оплат", "плат", "вознагражд"),
+           ("отказ", "исключил", "отверг", "отклон"), ("отлож", "перенес", "перспектив"),
+           ("поход", "экспедиц", "выход"), ("маршрут", "линии", "линию", "путь"),
+           ("уход", "отставк"), ("заместител", "заместитель"), ("преемник", "наследник"),
+           ("дневник", "личные запис"), ("спасен", "поиск пропавш"), ("наем", "найм", "наним"),
+           ("легендарн", "выдающ"), ("преемствен", "преемник"), ("выигр", "побед"))
+
+
+def normalize(s):
+    return s.casefold().replace("ё", "е")
+
+
+def tokens(s):
+    normalized = normalize(s).replace("без капитана", "заместитель")
+    raw = re.findall(r"\w+(?:\.\d+)*", normalized)
+    return list(dict.fromkeys(x for x in raw if x not in STOP))[:14]
+
+
+def prefix(s):
+    if re.fullmatch("[а-я]{5,}", s):
+        stem = re.sub(r"(иями|ого|ому|ами|ями|ыми|ими|ая|ия|ий|ой|ое|ый|ые|ых|ую|ах|ях|ов|ев|ей|ом|ям|ам|ем|ы|и|а|у|е|я|ю|о|ь)$", "", s)
+        return stem if len(stem) >= 3 else s
+    return s
+
+
+def match_expr(parts):
+    return " AND ".join('"' + p + '"*' for p in parts)
+
+
+def search(index, c, query, limit=8, history=False):
+    terms = tokens(query)
+    if not terms:
+        return []
+    sets = []
+    for token in terms:
+        term = prefix(token)
+        alts = {term}
+        for group in ALIASES:
+            if any(term.startswith(x) or (len(term) >= 4 and x.startswith(term)) for x in group):
+                alts.update(group)
+        sets.append("(" + " OR ".join("(" + match_expr(a.split()) + ")" for a in sorted(alts)) + ")")
+    strict = match_expr([prefix(t) for t in terms])
+    queries = [strict, " AND ".join(sets)]
+    results = {}
+    if index == "words":
+        view = "facts" if history else "current_facts"
+        sql = f"""SELECT f.*,bm25(words,5,1,3) AS weight FROM words
+          JOIN facts f ON f.rowid=words.rowid JOIN {view} x ON x.id=f.id
+          WHERE words MATCH ? ORDER BY weight, f.at DESC LIMIT ?"""
+    else:
+        sql = """SELECT s.id,s.doc,s.line,s.heading,d.branch,d.rev,d.path,d.blob,
+          snippet(paragraphs,1,'‹','›','…',34) AS snippet,
+          bm25(paragraphs,2,1) AS weight FROM paragraphs JOIN sections s ON s.id=paragraphs.rowid
+          JOIN docs d ON d.id=s.doc WHERE paragraphs MATCH ? AND d.active ORDER BY weight LIMIT ?"""
+    for expression in dict.fromkeys(queries):
+        for r in c.execute(sql, (expression, limit * (3 if index == 'words' else 16))):
+            key = r["id"] if index == "words" else (r["blob"], r["line"])
+            results.setdefault(key, dict(r))
+        if len(results) >= limit:
+            break
+    return list(results.values())[:limit]
+
+
+def ref(c, src):
+    if src.startswith("d"):
+        d, n = map(int, src[1:].split("."))
+        row = c.execute("""SELECT d.*,s.heading FROM docs d JOIN sections s ON s.doc=d.id
+                           WHERE d.id=? AND s.line<=? AND s.until>=?""", (d, n, n)).fetchone()
+        require(row, "Нет строки")
+        copies = [dict(x) for x in c.execute(
+            "SELECT id,branch,rev,path FROM docs WHERE blob=? AND active AND id<>?", (row["blob"], d))]
+        return {"source": src, "branch": row["branch"], "commit": row["rev"], "same_text": copies,
+                "path": row["path"], "line": n, "heading": row["heading"], "current": bool(row["active"])}
+    row = c.execute("""SELECT h.source,h.host,h.uuid AS thread,h.title,h.error,h.checked,v.uid AS turn,
+      v.gap,i.uid AS item,i.role,i.moment,i.flags,i.digest FROM threads h JOIN turns v ON h.alias=v.t
+      JOIN items i ON i.t=v.t AND i.n=v.n WHERE v.t=? AND v.n=? AND i.k=?""", tuple(map(int, src.split(".")))).fetchone()
+    require(row, "Нет реплики")
+    return dict(row)
+
+
+def edges(c, key):
+    return [dict(r) for r in c.execute("""SELECT relation,target AS id,'→' AS side FROM links WHERE fact=?
+             UNION ALL SELECT relation,fact,'←' FROM links WHERE target=?""", (key, key))]
+
+
+def detail(c, key):
+    f = c.execute("SELECT * FROM facts WHERE id=?", (key,)).fetchone()
+    require(f, "Нет записи")
+    data = dict(f)
+    data["extra"] = json.loads(f["extra"])
+    data["sources"] = [ref(c, r[0]) for r in c.execute("SELECT src FROM evidence WHERE fact=?", (key,))]
+    data["history"] = [dict(r) for r in c.execute(
+        "SELECT id,at,status,title,scope FROM facts WHERE subject=? ORDER BY rev", (f["subject"],))]
+    data["links"] = edges(c, key)
+    data["warnings"] = warnings(c, f)
+    data["owners"] = [dict(x) for x in c.execute(
+        "SELECT alias,title,uuid FROM threads WHERE alias IN (?,?)", (f["owner"], f["other"]))]
+    data["current"] = bool(c.execute("SELECT id FROM current_facts WHERE id=?", (key,)).fetchone())
+    return data
+
+
+def warnings(c, f):
+    result = []
+    for (src,) in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)):
+        r = ref(c, src)
+        if r.get("gap") == "только начало":
+            result.append("только начало текущего треда")
+        elif r.get("error") or r.get("gap"):
+            result.append("пересверить " + src)
+        elif not r.get("current", True):
+            proof = c.execute("""SELECT 1 FROM links l JOIN current_facts v ON l.fact=v.id
+                JOIN evidence e ON e.fact=l.fact JOIN docs d ON e.src LIKE 'd'||d.id||'.%'
+                WHERE l.target=? AND l.relation='сверено' AND d.active AND d.path=? AND d.branch=?""",
+                (f["id"], r["path"], r["branch"])).fetchone()
+            if not proof:
+                result.append("пересверить " + src)
+    for edge in edges(c, f["id"]):
+        if edge["relation"] == "противоречие":
+            result.append("противоречие " + edge["id"])
+        elif edge["relation"] in ("зависит", "использует", "проверяет", "реализует", "описывает") and edge["side"] == "→":
+            if not c.execute("SELECT 1 FROM current_facts WHERE id=?", (edge["id"],)).fetchone():
+                result.append("сверить с новой редакцией " + edge["id"])
+    return list(dict.fromkeys(result))
+
+
+def graph(c, key, depth=2, limit=35):
+    require(1 <= depth <= 4, "Глубина 1–4")
+    seen, pending, result = {key}, [key], []
+    for step in range(depth + 1):
+        new = []
+        for node in pending:
+            row = c.execute("SELECT id,status,title,scope FROM facts WHERE id=?", (node,)).fetchone()
+            require(row, "Нет записи")
+            links = edges(c, node)
+            result.append(dict(row, depth=step, links=links, warnings=warnings(c, row)))
+            for link in links:
+                if link["id"] not in seen and len(seen) < limit:
+                    new.append(link["id"])
+                    seen.add(link["id"])
+        pending = new
+    return result
+
+
+def line(c, f):
+    proofs = " ".join(x[0] for x in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)))
+    link = ", ".join(e["side"] + e["relation"] + " " + e["id"] for e in edges(c, f["id"])[:4])
+    fields = [f"[{f['id']}] {f['status']} · {f['level']} · {f['scope']} · {f['at'][:10]}",
+              f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,
+              link, proofs]
+    return "\n".join(x for x in fields if x) + "\n"
+
+
+def concise(c, query, limit=5, domain=False, budget=4096):
+    status = progress(c)
+    advisory = (f"Срез {str(status['checked'] or 'не сверено')[:10]} · ходов в разборе "
+                f"{status['reviewed']}/{status['seen']} · пробелов {status['gaps']} · ошибок "
+                f"{status['issues'] + status['warnings']}. Отдельно по отчётам {status.get('reports', 0)}. "
+                "Покрытие ограничено. Сверяйте версию и источник.\n")
+    if domain:
+        rows = [dict(r) for r in c.execute("""SELECT * FROM current_facts WHERE domain=?
+              ORDER BY status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]
+    else:
+        rows = search("words", c, query, limit)
+    if rows:
+        notes = sorted(set(w for f in rows for w in warnings(c, f)))
+        blocks = [line(c, f) for f in rows]
+        if notes:
+            advisory += "Внимание — " + ", ".join(notes) + "\n"
+    else:
+        advisory += "В разобранных положениях совпадений нет. Это не доказывает отсутствия решения.\n"
+        docs = [] if domain else search("paragraphs", c, query, limit)
+        blocks = [f"Документ d{r['doc']}.{r['line']} · {r['branch']}@{r['rev'][:9]} {r['path']}\n"
+                  f"{r['snippet']}\n" for r in docs]
+        if docs:
+            advisory += "Ниже подсказки из документов. Статус согласования по ним не установлен.\n"
+    tail = "Ещё есть материалы. Уточните запрос или откройте карточку по ID.\n"
+    out = advisory
+    for block in blocks:
+        if len((out + block + tail).encode()) > budget:
+            out += tail
+            break
+        out += "\n" + block
+    return out.strip()
+
+
+def project(c):
+    result = []
+    for d in c.execute("SELECT * FROM domains ORDER BY id"):
+        stats = defaultdict(int)
+        for f in c.execute("SELECT * FROM current_facts WHERE domain=?", (d["id"],)):
+            stats[f["kind"]] += 1
+        result.append(dict(d, counts=dict(stats)))
+    return result

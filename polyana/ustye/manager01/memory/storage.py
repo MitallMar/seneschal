@@ -1,0 +1,152 @@
+"""Store only the project index and a reviewed, replayable journal."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sqlite3
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[3]
+HOME = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "Seneschal/UstyeMemory"
+DB = HOME / "v1/memory.sqlite"
+MSK = timezone(timedelta(hours=3))
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def when(ts):
+    return datetime.fromtimestamp(ts, MSK).isoformat(timespec="seconds") if ts else None
+
+
+def encode(data):
+    return json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def sha(s):
+    return hashlib.sha256(s if isinstance(s, bytes) else s.encode("utf-8")).hexdigest()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def secure_path(path):
+    resolved = path.resolve()
+    require(not resolved.is_relative_to(REPO) and resolved.is_relative_to(HOME.resolve()),
+            "Для базы нужна отдельная локальная папка")
+    require(not any((p / ".git").exists() for p in resolved.parents), "Хранилище попало в Git")
+    require(all(not p.is_symlink() and not (hasattr(p, "is_junction") and p.is_junction())
+                for p in (path, *path.parents) if p.exists()), "Переадресованный путь")
+    return resolved
+
+
+def connect(path=DB, write=False, create=False):
+    path = secure_path(path)
+    if create:
+        require(write and not path.exists(), "База уже существует")
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        path.touch(exist_ok=False, mode=0o600)
+    mode = "rw" if write else "ro"
+    c = sqlite3.connect(path.as_uri() + "?mode=" + mode, uri=True, timeout=5)
+    c.row_factory = sqlite3.Row
+    c.execute("PRAGMA foreign_keys=ON")
+    c.execute("PRAGMA temp_store=MEMORY")
+    c.execute("PRAGMA trusted_schema=OFF")
+    if create:
+        c.executescript((HERE / "schema.sql").read_text(encoding="utf-8"))
+    require(c.execute("PRAGMA user_version").fetchone()[0] == 1, "Неизвестный формат")
+    if not write:
+        c.execute("PRAGMA query_only=ON")
+    return c
+
+
+def observe(c, alias, what, value):
+    c.execute("INSERT INTO observations(t,at,what,value) VALUES(?,?,?,?)",
+              (alias, now(), what, encode(value)))
+
+
+def register(c, selected):
+    for alias, item in selected.items():
+        require(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", item["id"]),
+                "Требуется полный ID")
+        require(item["role"] in ("review", "reports", "in_progress", "excluded"), "Неизвестный доступ")
+        c.execute("INSERT INTO threads(alias,source,host,uuid,title,role,root,section,archived,"
+                  "registered,updated) VALUES(?,'codex','local',?,?,?,?,?,?,?,?)",
+                  (int(alias), item["id"], item["title"], item["role"], item["cwd"],
+                   item["section"], item["archived"], item["registered"], item["updated"]))
+        observe(c, int(alias), "register", item)
+
+
+def integrity(c):
+    require([r[0] for r in c.execute("PRAGMA integrity_check")] == ["ok"], "Ошибка целостности")
+    require(not list(c.execute("PRAGMA foreign_key_check")), "Потеряна связь")
+    for r in c.execute("SELECT stamp,payload FROM changes"):
+        require(r["stamp"] == sha(r["payload"]), "Нарушена целостность журнала")
+    for table, index in (("sections", "paragraphs"), ("facts", "words")):
+        require(not c.execute(f"SELECT rowid FROM {table} EXCEPT SELECT rowid FROM {index}").fetchone()
+                and not c.execute(f"SELECT rowid FROM {index} EXCEPT SELECT rowid FROM {table}").fetchone(),
+                "Неполный поисковый индекс")
+    return {t: c.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in
+            ("threads", "turns", "items", "facts", "changes", "links", "reviews", "docs", "sections")}
+
+
+def copy_db(c, target):
+    target = secure_path(target)
+    target.parent.mkdir(exist_ok=True, parents=True, mode=0o700)
+    target.touch(mode=0o600, exist_ok=False)
+    with sqlite3.connect(target) as dst:
+        c.backup(dst)
+    dst.close()
+    dst = connect(target)
+    try:
+        counts = integrity(dst)
+        return {"copy": target.name, "counts": counts, "sha256": sha(target.read_bytes())}
+    finally:
+        dst.close()
+
+
+def check_backup(name):
+    require(re.fullmatch(r"[A-Za-z0-9_-]+", name), "Неверное имя копии")
+    return HOME / "backups" / (name + ".sqlite")
+
+
+def spans(numbers):
+    out = []
+    for n in numbers:
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ",".join(str(a) if a == b else f"{a}–{b}" for a, b in out) or "—"
+
+
+def progress(c, alias=None):
+    if alias is not None:
+        row = c.execute("SELECT * FROM threads WHERE alias=?", (alias,)).fetchone()
+        require(row, "Нет такого источника")
+        turns = list(c.execute("SELECT * FROM turns WHERE t=? ORDER BY n", (alias,)))
+        items = {"тред": row["title"], "доступ": row["role"], "сверка": row["checked"],
+                 "ошибка": row["error"], "увидены": spans(r["n"] for r in turns)}
+        for label, field in (("прочитаны", "read_at"), ("разобраны", "reviewed"), ("пробелы", "gap")):
+            items[label] = spans(r["n"] for r in turns if r[field])
+        items["продолжить"] = next((r["n"] for r in turns if not r["reviewed"] or r["gap"]), None)
+        return items
+    summary = dict(c.execute("SELECT role,count(*) FROM threads GROUP BY role"))
+    summary.update(dict(c.execute("""SELECT count(*) AS seen, count(read_at) AS read,
+        count(reviewed) AS reviewed,count(gap) AS gaps FROM turns
+        JOIN threads ON t=alias WHERE role='review'""").fetchone()))
+    summary["issues"] = c.execute("SELECT count(*) FROM threads WHERE error IS NOT NULL").fetchone()[0]
+    summary["checked"] = c.execute("SELECT min(checked) FROM threads WHERE role='review'").fetchone()[0]
+    summary["reads"] = dict(c.execute("""SELECT count(*) AS opened,sum(again) AS reopened,
+        sum(pages) AS pages, sum(chars) AS chars,sum(bytes) AS bytes FROM reads""").fetchone())
+    summary["docs"] = c.execute("SELECT count(*) FROM docs WHERE active").fetchone()[0]
+    summary["warnings"] = c.execute("SELECT count(*) FROM branches WHERE warning IS NOT NULL").fetchone()[0]
+    summary["facts"] = c.execute("SELECT count(*) FROM facts").fetchone()[0]
+    return summary

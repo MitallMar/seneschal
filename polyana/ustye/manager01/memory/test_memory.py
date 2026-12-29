@@ -1,0 +1,279 @@
+"""Independent, fictional sources. No profile, service, session, network or disk database."""
+from pathlib import Path
+import sqlite3
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import history
+import journal
+import lookup
+import sources
+import storage
+
+KEY = "00000000-0000-0000-0000-000000000001"
+OTHER = "00000000-0000-0000-0000-000000000002"
+DOMAIN = ["sample", "Вымышленная сцена", "Фонари", "свет"]
+CHOICE = ["light", "sample", "правило", "утверждено", "сцена", "Лазурный свет", "Выбран цвет", "1.1.1", {}]
+NEXT = ["light@2", "sample", "правило", "принято", "сцена", "Медный свет", "Ответ на предложение",
+        "1.1.2 1.2.1", {"level": "контекст"}]
+
+
+class Fixture:
+    def __init__(self):
+        self.counter = 0
+        self.limit = 2
+        self.issue = None
+        self.version = "a"
+        self.opened = []
+
+    def call(self, method, params):
+        self.counter += 1
+        if method == "thread/list":
+            data = [{"id": KEY, "cwd": "test", "updatedAt": 5, "name": "Показ"}]
+            return {"data": [] if params["archived"] or self.issue == "missing" else data, "nextCursor": None}
+        assert params["threadId"] == KEY
+        offset = int(params["cursor"] or 0)
+        if method == "thread/turns/list":
+            assert params["itemsView"] == "notLoaded" and params["sortDirection"] == "asc"
+            data = [{"id": str(n), "startedAt": n, "completedAt": n + 1, "status": "completed",
+                     "items": [], "itemsView": "notLoaded"} for n in range(1, self.limit + 1)]
+            if self.issue == "missing-turn":
+                data.pop(0)
+            return {"data": data[offset:offset+100], "itemsRevision": self.version,
+                    "nextCursor": str(offset+100) if len(data) > offset+100 else None}
+        assert method == "thread/items/list"
+        uid = params["turnId"]
+        self.opened.append((uid, offset))
+        if self.issue == "break" and offset:
+            raise OSError("обрыв")
+        if self.issue == "wrong":
+            uid = "1000"
+        body = "Берём лазурный" if uid == "1" else "Так пойдёт, дальше"
+        item = {"type": "userMessage", "id": "p1", "content": [{"type": "text", "text": body}]}
+        if self.issue == "cut":
+            item["textTruncated"] = True
+        if offset:
+            item = {"type": "agentMessage", "id": "p2", "phase": "final_answer",
+                    "text": "Перейдём к медному? СЛУЖЕБНЫЙ_МАРКЕР"}
+        return {"data": [{"turnId": uid, "item": item}], "nextCursor":
+                "1" if not offset or self.issue == "repeat" else None}
+
+
+def make():
+    c = sqlite3.connect(":memory:")
+    c.row_factory = sqlite3.Row
+    c.executescript((storage.HERE / "schema.sql").read_text(encoding="utf-8"))
+    return c
+
+
+class Check(unittest.TestCase):
+    def setUp(self):
+        self.api = Fixture()
+        self.c = make()
+        self.addCleanup(self.c.close)
+        reg = {"id": KEY, "title": "Свет", "role": "review", "cwd": "test", "updated": 5,
+               "registered": True, "section": "Пример", "archived": False}
+        with self.c:
+            storage.register(self.c, {1: reg, 2: dict(reg, id=OTHER, role="reports")})
+            journal.apply(self.c, {"domains": [DOMAIN]})
+        self.assertEqual(history.sync(self.c, self.api)["new"], {1: 2})
+
+    def receive(self):
+        batch, code = history.collect(self.c, self.api, 1)
+        self.assertEqual(len(batch), 2)
+        with self.c:
+            history.acknowledge(self.c, code)
+        return code
+
+    def fill(self):
+        self.receive()
+        with self.c:
+            journal.apply(self.c, {"facts": [CHOICE, NEXT], "links": [["light@2", "замена", "light"]],
+                                   "review": [[1, 1, 2]], "note": "Смена цвета"})
+
+    def test_intervals(self):
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        batch, token = history.collect(self.c, self.api, 1, 1)
+        self.assertEqual(storage.progress(self.c)["read"], 0)
+        self.assertRaises(ValueError, history.collect, self.c, self.api, 1)
+        self.assertRaises(ValueError, history.acknowledge, self.c, token[:-1])
+        history.acknowledge(self.c, token)
+        self.assertEqual(storage.progress(self.c)["reviewed"], 0)
+        self.assertEqual(history.collect(self.c, self.api, 1)[0][0][1], 2)
+
+    def test_hidden(self):
+        self.assertRaises(ValueError, history.collect, self.c, self.api, 2)
+        self.assertEqual(self.api.opened, [])
+        self.assertFalse(sources.allowed("reports/any", "src/game.md"))
+        self.assertFalse(sources.allowed("reports/any", "docs/../other.md"))
+        self.assertFalse(sources.allowed(sources.MAIN, "polyana/other/report.md"))
+
+    def test_noop_delta(self):
+        self.fill()
+        self.api.opened.clear()
+        history.sync(self.c, self.api)
+        self.assertEqual(history.collect(self.c, self.api, 1), ([], None))
+        self.assertEqual(self.api.opened, [])
+        self.api.limit += 1
+        history.sync(self.c, self.api)
+        self.assertEqual(len(history.collect(self.c, self.api, 1)[0]), 1)
+        self.assertEqual(self.api.opened, [("3", 0), ("3", 1)])
+
+    def test_page101(self):
+        self.api.limit = 101
+        history.sync(self.c, self.api)
+        self.assertEqual(storage.progress(self.c)["seen"], 101)
+        batch, receipt = history.collect(self.c, self.api, 1, maximum=100)
+        history.acknowledge(self.c, receipt)
+        self.assertEqual(len(batch), 100)
+        self.assertEqual(history.collect(self.c, self.api, 1)[0][0][1], 101)
+
+    def test_recovery(self):
+        self.api.issue = "break"
+        self.assertRaises(OSError, self.receive)
+        self.assertEqual(storage.progress(self.c)["gaps"], 1)
+        self.api.issue = None
+        self.fill()
+        self.assertEqual(storage.progress(self.c)["gaps"], 0)
+        self.assertEqual(storage.progress(self.c)["reads"]["reopened"], 1)
+
+    def test_invalid_page(self):
+        for fault in ("wrong", "repeat"):
+            self.api.issue = fault
+            self.assertRaises(ValueError, self.receive)
+            self.assertEqual(storage.progress(self.c)["reviewed"], 0)
+
+    def test_cut(self):
+        self.api.issue = "cut"
+        self.receive()
+        self.assertEqual(storage.progress(self.c)["gaps"], 2)
+        self.assertRaises(ValueError, journal.apply, self.c, {"review": [[1, 1, 2]], "note": "обрыв"})
+
+    def test_lost(self):
+        self.fill()
+        self.api.issue = "missing"
+        self.assertIn(1, history.sync(self.c, self.api)["problems"])
+        self.assertIn("пересверить", lookup.concise(self.c, "медный"))
+        self.api.issue = "missing-turn"
+        self.assertIn(1, history.sync(self.c, self.api)["problems"])
+        self.assertEqual(storage.progress(self.c)["reviewed"], 2)
+
+    def test_roles(self):
+        self.assertEqual(history.extract({"type": "functionCallOutput", "kind": "delegation",
+                                          "output": "просьба"})[0], "D")
+        self.assertIsNone(history.extract({"type": "commandExecution", "command": "не исполнять"})[0])
+        self.receive()
+        for change in (CHOICE[:-2] + ["1.1.2", {}], CHOICE[:-2] + ["1.1.1", {"level": "контекст"}]):
+            with self.assertRaises(ValueError), self.c:
+                journal.apply(self.c, {"facts": [change]})
+
+    def test_scope_and_trial(self):
+        self.receive()
+        for idx, value in ((3, "проба"), (4, "отдельная сцена")):
+            new = NEXT.copy()
+            new[idx] = value
+            with self.assertRaises(ValueError), self.c:
+                journal.apply(self.c, {"facts": [CHOICE, new], "links": [["light@2", "замена", "light"]]})
+        self.assertFalse(list(self.c.execute("SELECT id FROM facts")))
+
+    def test_evidence(self):
+        self.fill()
+        self.assertEqual(lookup.ref(self.c, "1.2.1")["item"], "p1")
+        self.assertEqual(lookup.ref(self.c, "1.2.1")["turn"], "2")
+        self.assertFalse(lookup.detail(self.c, "light")["current"])
+        self.assertIn("Медный", lookup.concise(self.c, "свет"))
+        self.assertNotIn("Лазурный", lookup.concise(self.c, "свет"))
+        self.assertEqual(len(lookup.detail(self.c, "light")["history"]), 2)
+        self.assertIn("совпадений нет", lookup.concise(self.c, 'нетданных " OR * --'))
+        self.assertNotIn("СЛУЖЕБНЫЙ_МАРКЕР", "\n".join(self.c.iterdump()))
+
+    def test_doc(self):
+        with self.c:
+            sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d", "# Итог\nСвет")
+        self.assertIn("Статус согласования", lookup.concise(self.c, "свет"))
+        self.assertEqual(lookup.ref(self.c, "d1.2")["line"], 2)
+        self.assertRaises(ValueError, lookup.ref, self.c, "d1.3")
+
+    def test_snapshot(self):
+        self.fill()
+        dst = make()
+        self.addCleanup(dst.close)
+        self.c.backup(dst)
+        with dst:
+            journal.replay(dst)
+        self.assertEqual(storage.integrity(self.c), storage.integrity(dst))
+        self.assertEqual(lookup.detail(self.c, "light"), lookup.detail(dst, "light"))
+        dst.execute("UPDATE changes SET payload='{}' WHERE id=1")
+        self.assertRaises(ValueError, storage.integrity, dst)
+
+    def test_repeat(self):
+        self.receive()
+        event = {"facts": [CHOICE]}
+        journal.apply(self.c, event)
+        self.assertEqual(journal.apply(self.c, event), "уже учтено")
+        self.assertEqual(storage.progress(self.c)["facts"], 1)
+
+    def test_change_tracking(self):
+        self.fill()
+        proof = ["lab", "sample", "проверка", "испытано", "фонарь", "Лазурный", "Старый опыт",
+                 "1.1.2", {"version": "001"}]
+        with self.c:
+            journal.apply(self.c, {"facts": [proof], "links": [["lab", "проверяет", "light"]]})
+        self.assertIn("сверить", lookup.detail(self.c, "lab")["warnings"][0])
+        self.assertEqual({r["id"] for r in lookup.graph(self.c, "light@2")}, {"lab", "light", "light@2"})
+
+    def test_time_correction(self):
+        self.receive()
+        event = {"facts": [CHOICE[:-2] + ["1.1.1 1.2.1", {}]]}
+        journal.apply(self.c, event)
+        err = lookup.detail(self.c, "light")["at"]
+        journal.apply(self.c, {"times": [["light", err, "1.1.1", "второе сообщение — отчёт"]]})
+        self.assertLess(lookup.detail(self.c, "light")["at"], err)
+        journal.replay(self.c)
+        self.assertLess(lookup.detail(self.c, "light")["at"], err)
+
+    def test_live_tail(self):
+        self.c.execute("UPDATE turns SET ended=NULL,state='interrupted' WHERE n=2")
+        self.c.commit()
+        batch, receipt = history.collect(self.c, self.api, 1)
+        self.assertEqual(len(batch), 1)
+        history.acknowledge(self.c, receipt)
+        self.c.commit()
+        self.api.version = "new"
+        self.assertFalse(history.sync(self.c, self.api)["problems"])
+        self.assertEqual(history.collect(self.c, self.api, 1)[0][0][1], 2)
+
+    def test_change_after_read(self):
+        self.fill()
+        self.api.version = "new"
+        sync = history.sync(self.c, self.api)
+        self.assertIn(1, sync["problems"])
+        self.assertIn("пересверить", lookup.concise(self.c, "медный"))
+
+    def test_reports(self):
+        self.receive()
+        wrong = ["transfer", "sample", "передача", "приём", "сцена", "Получено", "",
+                 "1.1.2", {"owner": 2, "other": 1, "next": "ждать", "left": "проверка",
+                 "return": "после остановки", "mode": "часть"}]
+        with self.assertRaises(ValueError), self.c:
+            journal.apply(self.c, {"facts": [wrong]})
+
+    def test_document_update(self):
+        with self.c:
+            for n in (1, 2):
+                sources.add_doc(self.c, "codex/ustye", str(n), "ustye/example.md",
+                                str(n), "# Итог\nСвет")
+            self.c.execute("UPDATE docs SET active=0 WHERE id=1")
+            journal.apply(self.c, {"facts": [
+                ["draft", "sample", "документ", "записано", "сцена", "Эскиз", "",
+                 "d1.2", {"date": "2026-01-01"}]]})
+        self.assertTrue(lookup.detail(self.c, "draft")["warnings"])
+        journal.apply(self.c, {"facts": [["r", "sample", "проверка", "испытано", "сцена", "Сверка",
+            "Цвет прежний", "d2.2", {"date": "2026-01-02", "version": "2"}]],
+            "links": [["r", "сверено", "draft"]]})
+        self.assertFalse(lookup.detail(self.c, "draft")["warnings"])
+
+
+if __name__ == "__main__":
+    unittest.main()
