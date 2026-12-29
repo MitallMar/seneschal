@@ -4,7 +4,7 @@ from math import cos, pi, radians, sin
 
 import numpy as np
 from base import RECIPE, directions, legs, require, save, sha
-from equipment.common import SCULTA, SUFFIXES
+from equipment.common import FROZEN_SCULTA as SCULTA, SUFFIXES
 from equipment.glb import Glb
 from equipment.leather import Hide, sheet, steps
 from equipment.mount import Mount

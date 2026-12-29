@@ -13,7 +13,7 @@ SCRIPTS = (
 )
 sys.path.insert(0, str(SCRIPTS))
 from equipment.catalog import Catalog
-from equipment.common import BLENDER, SCULTA, fresh, read, require, save, sha
+from equipment.common import BLENDER, FROZEN_SCULTA as SCULTA, fresh, read, require, save, sha
 from equipment.glb import YUP, Glb
 from equipment.records import BOOK
 from equipment.rig import Body, joined, points

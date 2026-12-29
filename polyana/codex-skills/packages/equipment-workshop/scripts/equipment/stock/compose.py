@@ -3,6 +3,7 @@ from .registry import *
 from scipy.spatial.transform import Rotation
 from ..primitives import shift,spin
 from ..pipeline import sculta
+from ..tooling import select
 from ..common import numeric
 from math import ceil
 import uuid
@@ -128,10 +129,9 @@ def glb(dest,sets):
     for idx,(_,v,f) in enumerate(p for part in sets for p in part):
         x,t=test.mesh(idx)
         require(t.shape==f.shape and np.allclose(v[f],x[t],rtol=0,atol=.002),'GLB roundtrip')
-def native(dest,sets,mounts,library):
+def native(dest,sets,mounts,library,tool):
     # Use the signed Sculta texts only. Never pass a browser string to the evaluator.
     programs=read(library/'sources.json')
-    if not all('expr' in r for section in sets for r,v,f in section):return False
     parts={}
     for i,section in enumerate(sets):
         suffix=''
@@ -145,7 +145,7 @@ def native(dest,sets,mounts,library):
             require(sha_text(expr)==row['expr'] and 'load(' not in expr,'unsafe import')
             parts[f'G{i:02}_{j:03}']=expr+suffix
     source='units("m")\n'+'\n'.join(k+' = '+f for k,f in parts.items())+'\n'
-    sculta(source,parts,dest,'model',SCULTA)
+    sculta(source,parts,dest,'model',tool.verify().path)
     bounds_by_name={k:[v.min(0),v.max(0)] for k,v,f in raw_parts(dest/'model.glb')}
     for i,section in enumerate(sets):
         for j,(_,v,f) in enumerate(section):
@@ -156,13 +156,17 @@ def emit(library,out,config,levels,mesh_only=False):
     db=payload(library/'stock.js','equipmentStock')
     pool=payload(library/'shapes.js','equipmentShapes')
     sets={l:affected(db,pool,config,l) for l in levels}
+    native_levels={l for l,(batch,_) in sets.items() if not mesh_only
+                   and all('expr' in r for section in batch for r,v,f in section)}
+    tool=select() if native_levels else None
     fresh(out)
     save(out/'recipe.json',config)
+    if tool:save(out/'tool.json',tool.passport())
     report={}
     for l,(batch,mounts) in sets.items():
         d=fresh(out/l)
         glb(d/'gear.glb',batch)
-        strict=False if mesh_only else native(d,batch,mounts,library)
+        strict=l in native_levels and native(d,batch,mounts,library,tool)
         save(d/'layers.json',dict(groups=[[p for p,v,f in section] for section in batch],placements=mounts))
         report[l]=dict(parts=sum(map(len,batch)),sculta=strict)
     return report

@@ -7,7 +7,7 @@ SCRIPTS = HERE / 'scripts'
 if not (SCRIPTS / 'equipment').is_dir():
     SCRIPTS = HERE.parents[1] / 'codex-skills/packages/equipment-workshop/scripts'
 sys.path.insert(0, str(SCRIPTS))
-from equipment.common import read, save, sha, require, SCULTA, BLENDER, fresh
+from equipment.common import read, save, sha, require, FROZEN_SCULTA as SCULTA, BLENDER, fresh
 from equipment.catalog import Catalog
 FAMILY = read(HERE / 'family.json')
 BASE = 'DI-0084@E11_model01'

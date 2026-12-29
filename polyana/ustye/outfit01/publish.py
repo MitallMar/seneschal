@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
-from base import HERE, SCRIPTS, YUP, Glb, fresh, read, require, save, sha
+from base import HERE, YUP, Glb, fresh, read, require, save, sha
+from equipment.delivery import sources
 from film import ORDER
 from shoot import stage
 from sizes import variant
@@ -49,10 +50,7 @@ def archive(path):
         if f.suffix in (".md", ".json", ".py", ".gd", ".godot", ".ps1", ".html", ".cjs")
         and f.is_file()
     }
-    for f in (SCRIPTS / "equipment").iterdir():
-        if f.is_file() and f.suffix in (".json", ".py", ".gd", ".html"):
-            files["scripts/equipment/" + f.name] = f
-    files["scripts/workshop.py"] = SCRIPTS / "workshop.py"
+    files.update(("scripts/" + name, src) for name, src in sources())
     with zipfile.ZipFile(path, "x") as f:
         for name, value in sorted(files.items()):
             f.writestr(

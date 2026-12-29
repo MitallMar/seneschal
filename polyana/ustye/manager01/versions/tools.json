@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "tools": {
+    "Sculta": {
+      "updates": "standalone",
+      "current": "0.6.0",
+      "previous": "0.5.1",
+      "pins": {"di": "0.5.1", "dt": "0.5.1", "legacy": "0.5.1"},
+      "versions": {
+        "0.5.1": {
+          "path": "Sculta/0.5.1/sculta.exe",
+          "sha256": "94a038da7e9868b0b98cf42176a766965d8a6b55904fa8372da569d49391a947"
+        },
+        "0.6.0": {
+          "path": "Sculta/0.6.0/sculta.exe",
+          "sha256": "769a380386f239a93178665f93d59d4dbebd08bd0cecd231544f72a97bf8cf1e"
+        }
+      }
+    }
+  }
+}

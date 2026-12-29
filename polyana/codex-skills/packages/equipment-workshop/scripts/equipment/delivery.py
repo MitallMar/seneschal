@@ -5,9 +5,12 @@ import zipfile
 from pathlib import PurePosixPath, PureWindowsPath
 
 from .common import HERE, read, require, sha
+from .tooling import directory, load
 
 
-def sources():
+def sources(repo=None):
+    for name in ("tool_paths.py", "tools.json"):
+        yield "versions/" + name, directory(repo) / name
     for path in [
         HERE.parent / "workshop.py",
         *sorted(HERE.glob("*.py")),
@@ -18,15 +21,15 @@ def sources():
         yield path.relative_to(HERE.parent).as_posix(), path
 
 
-def revision(files=None):
-    """Generator identity. The mutable DI ledger is data, never executable input.
+def revision(files=None, *, repo=None):
+    """Generator identity. The mutable DI and tool registries are data.
 
     sources() still includes the exact ledger for a self-contained snapshot. Callers
     selecting DI data validate their own slots. Archived packs keep their original code.
     """
     digest = hashlib.sha256()
-    for name, file in (sources() if files is None else files):
-        if name == "equipment/items.json":
+    for name, file in (sources(repo) if files is None else files):
+        if name in ("equipment/items.json", "versions/tools.json"):
             continue
         digest.update((name + " " + sha(file) + "\n").encode())
     return digest.hexdigest()
@@ -51,17 +54,26 @@ def verify(root):
             f.resolve(strict=True).is_relative_to(root) and f.is_file() and sha(f) == digest,
             "changed file " + name,
         )
+    if "tool" in data:
+        require("tool.json" in data["files"] and read(root / "tool.json") == data["tool"],
+                "inconsistent tool passport")
     return data
 
 
-def pack(root, destination):
+def pack(root, destination, *, repo=None):
     summary = verify(root)
-    require(summary["source_sha256"] == revision(), "builder changed since this run")
+    require(summary["source_sha256"] == revision(repo=repo), "builder changed since this run")
+    resolver = load(directory(repo))
+    passport = summary["tool"]
+    versions = resolver.validate(resolver.read(resolver.BOOK))["Sculta"]["versions"]
+    require(passport["name"] == "Sculta" and passport["version"] in versions
+            and versions[passport["version"]]["sha256"] == passport["sha256"],
+            "unknown compiler in report")
     require(destination.suffix == ".zip", "expected .zip destination")
-    files = dict(sources())
+    files = dict(sources(repo))
     files["run/report.json"] = root / "report.json"
     for name in summary["files"]:
-        if PurePosixPath(name).name in ("recipe.json", "input.json", "parts.json"):
+        if PurePosixPath(name).name in ("recipe.json", "input.json", "parts.json", "tool.json"):
             files["run/" + name] = root / name
     with zipfile.ZipFile(destination, "x") as archive:
         for name, path in sorted(files.items()):

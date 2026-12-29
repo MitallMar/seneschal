@@ -5,7 +5,8 @@ import struct
 import subprocess
 import time
 
-from .common import BLENDER, HERE, SCULTA, SUFFIXES, require, save, sha
+from .common import BLENDER, HERE, SUFFIXES, read, require, save, sha
+from .tooling import select
 from .recipes import MODELS, assemble
 
 
@@ -44,11 +45,13 @@ def sculta(scene, names, out, key, exe):
 
 
 class Pipeline:
-    def __init__(self, cli=SCULTA, blender=BLENDER):
+    def __init__(self, cli=None, blender=BLENDER, *, repo=None):
         from .delivery import revision
 
-        self.source = revision()
-        self.cli = cli
+        self.repo = repo
+        self.source = revision(repo=repo)
+        self.tool = cli if hasattr(cli, "passport") else select(repo=repo, override=cli)
+        self.cli = self.tool.path
         self.blender = blender
         self.seconds = {}
         self.started = time.perf_counter()
@@ -85,9 +88,11 @@ class Pipeline:
             raise RuntimeError(f"{job} failed, see {log}\n" + text[-900:])
 
     def generate(self, path, family, recipe):
+        self.tool.verify()
         version = subprocess.check_output([self.cli, "--version"], timeout=20).decode().strip()
-        require(version in ("sculta 0.5.1", "sculta 0.6.0"), "unsupported Sculta: " + version)
+        require(version == "sculta " + self.tool.version, "unexpected Sculta: " + version)
         self.sculta_version = version
+        save(path / "tool.json", self.tool.passport())
         recipe = dict(recipe)
         stats = {}
         books = {}
@@ -101,6 +106,7 @@ class Pipeline:
                 scene = obj.program()
             else:
                 obj, scene = self.stage("assembly", assemble, family, recipe, bool(s))
+            self.tool.verify()
             stats[key] = self.stage("sculta", sculta, scene, obj.parts, path, key, self.cli)
             if family in MODELS:
                 recipe["anchors_mm"] = obj.anchors
@@ -129,7 +135,11 @@ class Pipeline:
     def report(self, path, catalog, **fields):
         from .delivery import revision
 
-        require(revision() == self.source, "workshop code changed during build")
+        require(revision(repo=self.repo) == self.source, "workshop code changed during build")
+        self.tool.verify()
+        if not (path / "tool.json").exists():
+            save(path / "tool.json", self.tool.passport())
+        require(read(path / "tool.json") == self.tool.passport(), "tool passport changed")
         files = {
             p.relative_to(path).as_posix(): sha(p)
             for p in path.rglob("*")
@@ -138,6 +148,7 @@ class Pipeline:
         summary = dict(
             fields,
             sculta=getattr(self, "sculta_version", None),
+            tool=self.tool.passport(),
             inputs=catalog.inputs if catalog else {},
             files=files,
             source_sha256=self.source,

@@ -2,11 +2,10 @@
 from .collect import *
 from ..recipes import assemble
 from ..pipeline import sculta
-from ..common import FROZEN_SCULTA
 from ..parts import compose
 from .naming import PALETTE
 
-def fitted(lib):
+def fitted(lib,tool):
     # Produce exactly the recorded six pairs rather than finding unversioned working files.
     for path in sorted((ART/'Bracer03').glob('*/recipe.json')):
         body=path.parent.name
@@ -17,7 +16,7 @@ def fitted(lib):
         for low,l in enumerate(LEVELS):
             group,src=assemble('auto',rec,bool(low))
             obj='raw_lod' if low else 'raw'
-            proof=sculta(src,group.parts,d,obj,FROZEN_SCULTA)
+            proof=sculta(src,group.parts,d,obj,tool.verify().path)
             require(all(proof[k]==rec['checks'][obj][k] for k in ('source','glb')),'Bracer03 mismatch '+body)
             for k,v,f in raw_parts(d/(obj+'.glb')):lib.add(item,l,k,k.split('_')[0],v,f,group.parts[k])
     require(len([k for k in lib.items if k.startswith('E18@auto03/')])==6,'missing bracer variant')
@@ -116,7 +115,7 @@ def w04(lib):
     for row in lib.items.values():
         for nodes in row['levels'].values():require(len({p['name'] for p in nodes})==len(nodes) and nodes,'ambiguous or empty item '+row['title'])
 
-def kit(lib):
+def kit(lib,tool):
     # One physical sample for every procedural kit ID. Limits remain on the original constructors.
     params={'surface':{'stations':[0,65,130,195,260],'radii':[[53]*16,[58]*16,[61]*16,[64]*16,[62]*16],'ease':1}}
     from ..mount import Mount
@@ -141,5 +140,5 @@ def kit(lib):
         for level in LEVELS:
             obj=compose(row['recipe'],level=='lod')
             src='units("m")\n'+'\n'.join(k+' = '+f for k,f in obj.parts.items())+'\n'
-            sculta(src,obj.parts,out,level,FROZEN_SCULTA)
+            sculta(src,obj.parts,out,level,tool.verify().path)
             for k,v,f in raw_parts(out/(level+'.glb')):lib.add(row,level,k,k.split('_')[0],v,f,obj.parts[k])

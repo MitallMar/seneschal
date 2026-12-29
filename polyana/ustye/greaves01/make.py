@@ -9,7 +9,7 @@ from batch import correct, validate
 from boot import build_boot
 from calibrate import search
 from equipment.catalog import Catalog
-from equipment.common import SCULTA
+from equipment.common import FROZEN_SCULTA as SCULTA
 from invoke import call
 from profile_check import check
 from symmetry import verify

@@ -2,9 +2,13 @@
 import argparse
 from pathlib import Path
 import subprocess
+import sys
 import time
 
-SCULTA = Path("C:/Polyana/Tools/Sculta/0.5.1/sculta.exe")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "manager01/versions"))
+from tool_paths import resolve
+
+SCULTA = resolve("Sculta", role="legacy").path
 # Approximate swatches from the weapon viewer. No UVs or baked detail in this pass.
 PAINT = {
     "Steel": ("9cadb8", .68, .375), "Iron": ("474e59", .56, .47),

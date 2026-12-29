@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устье · Инструменты и испытания</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#eef3f6;--quiet:#adbcc9;--line:#35424c;--mint:#8be3c2}
+body{margin:0;background:#101419;color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1180px;padding:38px 28px 64px;margin:auto}
+small,output,.legend,p{color:var(--quiet)} small{font-size:13px;display:block}
+header>small{letter-spacing:.12em;color:var(--mint);font-weight:600}
+h1{font-size:clamp(26px,4vw,39px);line-height:1.2;margin:8px 0 14px}
+p{margin:5px 0;max-width:850px}h2{font-size:19px;margin:6px 0}
+input,button{background:#1b222a;color:inherit;font:inherit;border:1px solid #485761;border-radius:7px;padding:8px 12px}
+input{width:min(100%,395px);margin-right:auto}button{cursor:pointer}button[aria-pressed=true]{color:#102324;background:var(--mint)}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:25px 0 10px}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #ffdb9a;outline-offset:3px}
+output{font-size:14px;display:block;margin-bottom:12px}
+summary,.legend{display:grid;grid-template-columns: minmax(0,2fr) 1fr 1.15fr 1fr;gap:15px;align-items:center;padding:13px 15px 13px 33px}
+.legend{font-size:13px}details{border-top:1px solid var(--line);overflow-wrap:anywhere}
+summary{list-style:none;position:relative;cursor:pointer}
+summary:before{content:'›';position:absolute;left:11px;color:var(--mint);font-size:20px}
+summary::-webkit-details-marker{display:none}
+details[open] summary:before{transform:rotate(90deg)}
+details[open],summary:hover{background:#182128}details[open] summary{background:#202d34}
+summary>*{min-width:0}code{font:14px Consolas,monospace}
+.decision{color:var(--quiet)}[data-history="1"] .decision,strong{color:var(--mint)}
+section{padding:10px 33px 17px}article{padding:14px 0 6px;border-top:1px solid var(--line);margin-top:14px}
+article p{color:#d9e3eb}article small:last-child{margin-top:12px}strong{margin-right:7px;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:21px 14px}input{width:100%;margin-bottom:4px}button{font-size:14px}
+.legend{display:none}summary{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;font-size:14px;padding:13px 4px 13px 24px}
+summary:before{left:6px}summary span:first-child{grid-column:span 2}summary code{grid-row:2;grid-column:1}
+summary .decision{grid-row:2;grid-column:2}summary span:nth-child(3){grid-column:span 2;color:var(--quiet)}
+section{padding:10px 14px;font-size:15px}}
+</style></head>
+<body><main><header><small>УСТЬЕ &nbsp; / &nbsp; УПРАВЛЯЮЩИЙ &nbsp; / &nbsp; 06</small>
+<h1>Инструменты и испытания</h1>
+<p>В журнале @EVENTS@ записей. Раскройте строку, чтобы увидеть результат, причину решения и условия повторной проверки.</p>
+<p>Версии взяты из реестра и отчётов. Страница работает без сети. Фоновая установка отключена.</p></header>
+<nav aria-label="Отбор записей"><input type="search" aria-label="Поиск по перечню и журналу" placeholder="Название, версия или результат">
+<button value="all">Все</button><button value="history">С журналом</button>
+<button value="declined">Отказы</button><button value="weights">Веса</button><button value="separate">Свой обзор</button></nav>
+<output aria-live="polite">Позиций @COUNT@</output>
+<div class="legend"><span>Название и источник</span><span>Версия или хеш</span><span>Обновление</span><span>Последняя запись</span></div>
+@ROWS@
+</main><script>
+const query=document.querySelector('input'), buttons=[...document.querySelectorAll('button')], rows=[...document.querySelectorAll('details')];
+let mode='all';
+function show(){
+  const terms=query.value.trim().toLowerCase().split(/\s+/);
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.value===mode));
+  let n=0;
+  for(const r of rows){
+    const match=mode==='all'||mode==='history'&&r.dataset.history==='1'||
+      mode==='declined'&&r.querySelector('.decision').textContent==='Отказ'||
+      mode==='weights'&&r.dataset.kind==='Файл весов'||mode==='separate'&&r.dataset.mode==='Отдельный обзор';
+    const text=r.textContent.toLowerCase();
+    r.hidden=!match||!terms.every(t=>text.includes(t));
+    if(!r.hidden)n++;
+  }
+  document.querySelector('output').textContent='Показано '+n+' из '+rows.length;
+}
+for(const b of buttons)b.onclick=()=>{mode=b.value;show()};
+query.oninput=show;show();
+</script></body></html>

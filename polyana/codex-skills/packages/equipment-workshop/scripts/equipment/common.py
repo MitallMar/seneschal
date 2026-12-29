@@ -7,11 +7,17 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SCULTA_ROOT = Path("C:/Polyana/Tools/Sculta")
-FROZEN_SCULTA = SCULTA_ROOT / "0.5.1/sculta.exe"
-SCULTA = SCULTA_ROOT / "0.6.0/sculta.exe"
 BLENDER = Path("C:/Program Files/Blender Foundation/Blender 5.2/blender.exe")
 SUFFIXES = ("", "_lod")
+
+
+def __getattr__(name):
+    # Older standalone generators import these paths. Data-only commands need no installation.
+    if name in ("SCULTA", "FROZEN_SCULTA"):
+        from .tooling import select
+
+        return select("current" if name == "SCULTA" else "legacy").path
+    raise AttributeError(name)
 
 
 def sha(path):

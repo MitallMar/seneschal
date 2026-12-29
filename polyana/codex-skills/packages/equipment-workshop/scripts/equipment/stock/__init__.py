@@ -1,7 +1,7 @@
 """Common equipment stock. No modification of a donor, DI or the user's scenes."""
 from pathlib import Path
 import os,json,sys,hashlib,subprocess,re,shutil,base64,zlib,struct
-from ..common import read,save,require,fresh,sha,numeric,keys,SCULTA,BLENDER
+from ..common import read,save,require,fresh,sha,numeric,keys,BLENDER
 from ..catalog import project
 from ..glb import Glb,YUP
 from ..rig import parts as raw_parts

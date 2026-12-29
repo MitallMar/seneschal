@@ -10,7 +10,7 @@ E=SKILLS/'equipment-workshop/scripts/equipment'
 SH=USTYE/'shield01'
 OUTFIT=USTYE/'outfit01'
 sys.path[:0]=[str(HERE),str(E.parent),str(SH),str(OUTFIT)]
-from equipment.common import fresh,require,sha,read,save,BLENDER,SCULTA
+from equipment.common import fresh,require,sha,read,save,BLENDER,FROZEN_SCULTA as SCULTA
 from equipment.catalog import Catalog
 from bridge import ROOM,ART,ENGINE,BASE,KIT,BODIES
 WORK=Path(os.environ.get('EQUIPMENT02_WORK','C:/Polyana/_work/Ustye/Workshop02'))

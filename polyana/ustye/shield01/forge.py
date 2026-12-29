@@ -46,7 +46,7 @@ def build(ref,path,changes=None,finish=False,audit=False):
         require(code in FAMILY and all(prior[k]==v for k,v in FAMILY[code]['base'].items()),
                 'recipe is not the selected master')
     path=fresh(path)
-    pipe=Pipeline()
+    pipe=Pipeline(SCULTA)
     pipe.stage('raw',make_raw,code,path,changes)
     if audit or finish:
         pipe.stage('audit',job,path,'audit')

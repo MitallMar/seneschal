@@ -4,10 +4,15 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+import sys
 import urllib.error
 import urllib.request
 
 CATALOG = Path(__file__).with_name("catalog.json")
+sys.path.insert(0, str(CATALOG.resolve().parent))
+import tool_paths
+
+SEPARATE = {"anthropics/rattle", "qubitpage/rattle-windows", "azakhary/humanoit"}
 IDENT = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,100}")
 COMMIT = re.compile(r"[a-f0-9]{40}")
 VERSION = re.compile(r"v?(\d+(?:\.\d+){1,4})(-stable|-beta)?", re.I)
@@ -129,18 +134,33 @@ def check(rows, get=fetch):
     return result
 
 
+def project_rows(tools=None):
+    """Keep the wider historical inventory intact. The launch registry owns active releases."""
+    if tools is None:
+        tools = tool_paths.validate(tool_paths.read(tool_paths.BOOK))
+    rows = validate(json.loads(CATALOG.read_text(encoding="utf-8-sig")))
+    rows = [r for r in rows if r[1] not in {
+        "anomalyco/baku", "PCGEx/PCGExtendedToolkit", "PinWright/pinwright-ue",
+        "kismetai-io/Kismet", "ahujasid/blender-mcp",
+    }]
+    require(tools.keys() <= {r[0] for r in rows if r[2] == "release"}, "Нет источника выпуска")
+    for row in rows:
+        if row[0] in tools:
+            row[3] = ("v" if row[3].startswith("v") else "") + tools[row[0]]["current"]
+    return validate(rows)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--catalog", type=Path, default=CATALOG)
     cli.add_argument("--online", action="store_true", help="Разово запросить метаданные открытых проектов")
     args = cli.parse_args()
-    rows = validate(json.loads(args.catalog.read_text(encoding="utf-8-sig")))
     if args.catalog.resolve() == CATALOG.resolve():
-        # Историческая общая опись шире текущей зоны ответственности Управляющего.
-        rows = [r for r in rows if r[1] not in {
-            "anomalyco/baku", "PCGEx/PCGExtendedToolkit", "PinWright/pinwright-ue",
-            "kismetai-io/Kismet", "ahujasid/blender-mcp",
-        }]
+        rows = project_rows()
+        if args.online:
+            rows = [r for r in rows if r[1] not in SEPARATE]
+    else:
+        rows = validate(json.loads(args.catalog.read_text(encoding="utf-8-sig")))
     if args.online:
         print(json.dumps(dict(at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                               entries=check(rows)), ensure_ascii=False, indent=2))

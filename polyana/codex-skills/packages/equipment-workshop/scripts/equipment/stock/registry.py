@@ -1,5 +1,6 @@
 """One immutable projection of DI and native workshops into a common coordinate and material model."""
 from .register import *
+from ..tooling import select
 import uuid,ast,time
 from collections import Counter
 
@@ -41,16 +42,18 @@ def link_originals(lib):
     lib.group('tool-grip@1','DI-0097@v02',lambda r:r['name']=='Hide_grip','Кожаная часть рукояти')
 
 def compile_stock(dest,extend=False):
+    donor_tool=select('dt')
     fresh(dest)
     work=fresh(WORK/('input-'+uuid.uuid4().hex[:12]))
     lib=Library(work)
+    save(work/'tool.json',donor_tool.passport())
     lib.founders()
     lib.blender()
     lib.outfit()
     standard(lib)
-    kit(lib)
+    kit(lib,donor_tool)
     w04(lib)
-    fitted(lib)
+    fitted(lib,donor_tool)
     link_originals(lib)
     for k,item in lib.items.items():
         for level,rows in item['levels'].items():

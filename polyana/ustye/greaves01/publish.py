@@ -5,24 +5,21 @@ import json
 import zipfile
 from pathlib import Path
 
-from base import HERE, SCRIPTS, read, require, save, sha
+from base import HERE, read, require, save, sha
+from equipment.delivery import sources
 from evaluate import audit
 from profile_check import check
 from room import TITLES, copy
 
 
 def archive(target):
-    equipment = SCRIPTS / "equipment"
     files = {
         p.name: p
         for p in HERE.iterdir()
         if p.is_file()
         and p.suffix in (".py", ".gd", ".godot", ".json", ".html", ".md", ".ps1", ".cjs")
     }
-    for p in equipment.iterdir():
-        if p.is_file() and p.suffix in (".py", ".json", ".gd", ".html"):
-            files["scripts/equipment/" + p.name] = p
-    files["scripts/workshop.py"] = SCRIPTS / "workshop.py"
+    files.update(("scripts/" + name, src) for name, src in sources())
     with zipfile.ZipFile(target, "x") as out:
         for name, path in sorted(files.items()):
             out.writestr(

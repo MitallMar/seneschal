@@ -8,7 +8,7 @@ import zipfile
 HOME = Path(__file__).resolve().parent
 SCRIPTS = HOME.parent.parent/'codex-skills/packages/equipment-workshop/scripts'
 sys.path[:0] = [str(HOME), str(HOME if (HOME/'equipment').is_dir() else SCRIPTS)]
-from equipment.common import fresh, read, require, save, sha, SUFFIXES
+from equipment.common import fresh, read, require, save, sha, SUFFIXES, FROZEN_SCULTA
 from equipment.delivery import sources, verify
 from equipment.pipeline import Pipeline, sculta, run_logged
 from skopa import BASE, Sword, DONOR, GROUPS
@@ -47,7 +47,7 @@ def archive(root):
     files = dict(sources())
     for name in ('build.py','skopa.py','finish.py','studio.py','viewer.js','index.html','publish.cjs','test.cjs','card.py'):
         files[name] = HOME/name
-    for name in ('recipe.json','parts.json','report.json'):
+    for name in ('recipe.json','parts.json','report.json','tool.json'):
         files['run/'+name] = root/name
     out = root/'skopa-source.zip'
     with zipfile.ZipFile(out,'x',zipfile.ZIP_DEFLATED) as z:
@@ -58,7 +58,7 @@ def archive(root):
 
 
 def build(args):
-    p = Pipeline()
+    p = Pipeline(FROZEN_SCULTA)
     require(subprocess.check_output([p.cli,'--version']).strip()==b'sculta 0.5.1','Sculta version')
     cat = None if args.portable else check_sources()
     out = fresh(args.out).resolve()
