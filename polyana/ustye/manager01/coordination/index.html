@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Устье · Один щит, три поручения</title>
+<style>
+:root{color-scheme:light;--ink:#172e2b;--green:#115944;--pine:#103f36;--muted:#546861;--line:#d6ded5;--paper:#f5f5ee;--ivory:#fffffc;--mint:#e1f1e4;--gold:#ffdf91;--amber:#88430b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 "Segoe UI Variable","Segoe UI",sans-serif}
+button,input{font:inherit}
+button, label{cursor:pointer;touch-action:manipulation}
+button{color:inherit;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible+span{outline:3px solid #ae5921;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+main{width:min(1140px,94%);margin:0 auto;padding:22px 0 32px}
+.top,.controls,.choice,nav,footer,.title,.who,.switch{display:flex;align-items:center}
+.top,footer{justify-content:space-between;gap:12px}
+.top{border-bottom:1px solid #ccd5cc;padding-bottom:13px;font-size:14px;color:var(--muted)}
+.title{gap:10px;font-weight:650;color:var(--green)}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.13;text-wrap:balance}
+h1{font-size:clamp(32px,3.8vw,48px);letter-spacing:-.03em;margin:19px 0 17px}
+.controls{gap:18px 34px;flex-wrap:wrap}
+fieldset{border:0;min-width:0;margin:0;padding:0;display:flex;align-items:center;gap:12px}
+legend{float:left;font-size:14px;line-height:38px;color:var(--muted);padding:0}
+.choice{background:#e5e9e1;gap:3px;padding:3px;border-radius:10px}
+label{position:relative}
+label input{position:absolute;width:1px;height:1px;opacity:0}
+.choice span{display:block;font-weight:600;font-size:14px;line-height:1.25;padding:8px 14px;border-radius:7px;white-space:nowrap}
+input:checked+span{color:white;background:var(--green);box-shadow:0 1px 3px #162d292f}
+input:not(:checked)+span:hover{background:#f8faf5}
+nav{display:grid;grid-template-columns:repeat(8,1fr);margin:22px 0 14px;gap:4px}
+nav button{padding:10px 0 11px;border-top:3px solid var(--line);font-size:14px;color:var(--muted)}
+nav button:hover{background:#e6eee6}
+nav .past{border-color:#86b4a1}
+nav [aria-current=step]{color:var(--pine);font-weight:700;border-color:var(--green);background:#e3efe3}
+nav b{font-size:12px;margin-right:6px;color:var(--green);font-variant-numeric:tabular-nums}
+.scene{display:grid;grid-template-columns:145px 1fr 218px;align-items:center;gap:27px;background:var(--pine);color:white;padding:21px 30px 21px 15px;border-radius:16px}
+.scene small{font-size:12px;letter-spacing:.105em;text-transform:uppercase;font-weight:650}
+.scene small{color:var(--gold)}
+h2{font-size:clamp(23px,2.4vw,32px);letter-spacing:-.02em;margin:5px 0 8px}
+p{margin:0}
+.scene p{color:#e4f0e8;max-width:70ch;font-size:15px}
+.shield{width:100%;max-height:142px}
+#owner{border-left:1px solid #ffffff3d;padding-left:23px}
+#owner strong{display:block;font-size:20px;margin:5px 0 2px}
+#owner p{font-size:14px}
+table{width:100%;border-spacing:0;border:1px solid var(--line);border-radius:14px;background:var(--ivory);margin-top:16px;table-layout:fixed;text-align:left;overflow:hidden}
+th,td{padding:13px 17px;vertical-align:middle}
+thead th{font-size:13px;font-weight:600;color:var(--muted);padding-block:10px;background:#edf0e9}
+tbody th,td{border-top:1px solid #e1e6de}
+thead th:nth-child(1){width:23%}
+thead th:nth-child(2){width:19%}
+thead th:nth-child(3){width:26%}
+.who{gap:12px}
+.icon{width:37px;height:37px;background:#e6f0e7;color:var(--green);border-radius:50%;display:grid;place-items:center;flex:none}
+.icon svg{width:23px;height:23px}
+td,tbody th{font-size:15px}
+td small,tbody th small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:3px}
+.tag{display:inline-block;font-size:13.5px;font-weight:650;line-height:1.4;padding:4px 10px;border-radius:6px;background:#ecefe9;color:#456056}
+.warn{background:#fff0d6;color:#89440e}
+.info{background:#e1edf6;color:#215671}
+.good{background:#def1e4;color:#135b39}
+footer{margin-top:17px}
+footer p{font-size:14px;color:var(--muted);max-width:68ch}
+.switch{gap:10px;flex:none}
+.switch button{font-size:15px;font-weight:600;border-radius:9px;min-height:43px;padding:8px 17px;border:1px solid #bdccc0}
+.switch button:not(:disabled):hover{background:#e1ede1}
+.switch #next{color:white;background:var(--green);border-color:var(--green)}
+.switch #next:hover{background:#0d4736}
+.count{font-size:14px;font-variant-numeric:tabular-nums;min-width:39px;text-align:center}
+@media(min-width:981px) and (max-height:820px){
+  main{padding-block:12px}
+  .top{padding-bottom:9px}
+  h1{font-size:40px;margin:12px 0}
+  nav{margin:14px 0 11px}
+  .scene{padding-block:13px}
+  .shield{max-height:125px}
+  table,footer{margin-top:12px}
+  th,td{padding-block:10px}
+}
+@media(max-width:980px){
+  .scene{grid-template-columns:100px 1fr 188px;gap:17px;padding-right:20px}
+  #owner{padding-left:17px}
+  nav button{font-size:13px}
+  nav b{display:block;margin:0}
+  .controls{gap:10px 20px}
+  fieldset{display:block}
+  legend{float:none;line-height:24px}
+  td,th{padding:12px 10px}
+  .who{gap:6px}.icon{width:31px;height:31px}
+}
+@media(max-width:760px){
+  main{width:92%;padding-top:14px}
+  .top{font-size:12px}
+  h1{margin-top:15px;font-size:32px}
+  .scene{grid-template-columns:1fr 90px;padding:18px;gap:13px 8px}
+  .scene h2{font-size:25px}
+  .scene .text{grid-column:1;grid-row:1}
+  .scene p{font-size:14px}
+  #owner{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;grid-column:1/-1;
+    border-left:0;border-top:1px solid #ffffff40;padding:10px 0 0}
+  #owner strong{font-size:16px;margin:0}
+  #owner small{font-size:11px}
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+  label{flex:1}
+  .choice span{text-align:center;padding:10px 5px;font-size:13px}
+  nav{margin-top:14px}
+  nav button{font-size:0;padding-block:9px}
+  nav b{font-size:15px}
+  table,tbody{display:block}
+  thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  tr{display:grid;grid-template-columns:1fr 1fr;gap:11px 15px;padding:14px 16px}
+  tr+tr{border-top:1px solid var(--line)}
+  tbody th,td{padding:0;border:0;font-size:14px}
+  .who{gap:10px}
+  tbody th{align-self:center}
+  .tag{font-size:13px}
+  td:nth-child(2){text-align:right}
+  td:nth-child(3):before,td:nth-child(4):before{content:attr(data-label);font-size:12px;display:block;color:var(--muted);margin-bottom:5px}
+  footer{flex-direction:column-reverse;align-items:stretch}
+  .switch button{flex:1}
+}
+@media(max-width:530px){
+  .controls{grid-template-columns:1fr}
+  fieldset{display:flex;gap:8px}
+  legend{font-size:13px;float:left;min-width:72px}
+  .choice{flex:1}
+  .choice span{white-space:normal}
+  .scene{grid-template-columns:1fr 64px;padding:16px}
+  .scene h2{font-size:23px}
+  .top>span:last-child{text-align:right}
+  .scene .text{display:contents}
+  .scene .text p{grid-column:1/-1}
+  .scene small{grid-column:1}
+  h2{margin:0;grid-column:1}
+  .shield{grid-column:2;grid-row:1/3}
+  .who small{display:none}
+}
+@media(max-width:365px){.icon{display:none} .title{gap:5px}.title svg{display:none} .choice span{font-size:12px} tr{padding-inline:11px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <span class="title"><svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5Q6 1 11 5T20 5L24 3M2 11Q6 7 11 11T20 11L24 9M2 17Q6 13 11 17T20 17L24 15"/></svg> Устье · Управляющий</span>
+  <span>Учебная проверка · 02</span>
+</div>
+<h1>Один щит, три поручения</h1>
+<div class="controls">
+  <fieldset><legend>Скоба</legend><div class="choice">
+    <label><input type="radio" name="change" value="1" checked><span>Для похода</span></label>
+    <label><input type="radio" name="change" value="0"><span>Только проба</span></label>
+  </div></fieldset>
+  <fieldset><legend>Преемник</legend><div class="choice">
+    <label><input type="radio" name="reply" value="1" checked><span>Подтвердит</span></label>
+    <label><input type="radio" name="reply" value="0"><span>Нет ответа</span></label>
+  </div></fieldset>
+</div>
+<nav aria-label="Шаги проверки"></nav>
+<section class="scene" aria-live="polite" aria-labelledby="headline">
+  <svg class="shield" viewBox="0 0 160 156" role="img" aria-label="Щит с волной и крепление">
+    <defs>
+      <path id="shape" d="M24 25 Q72 5 120 25 L118 69 Q114 111 72 139 Q30 111 26 69Z"/>
+      <clipPath id="cut"><use href="#shape"/></clipPath>
+    </defs>
+    <g transform="rotate(-11 72 77)">
+      <use href="#shape" fill="#28755d" stroke="#fcdfa3" stroke-width="4"/>
+      <g clip-path="url(#cut)">
+        <path stroke="#124837" stroke-opacity=".55" stroke-width="2" d="M40 0v140M56 0v140M72 0v140M88 0v140M104 0v140"/>
+        <path d="M15 80 Q49 55 69 75 T125 70 M18 93 Q49 68 69 88 T125 83" fill="none" stroke="#c5e0d1" stroke-width="5"/>
+        <path d="M30 30 Q72 14 114 30 L112 67 Q107 109 72 131 Q37 109 32 67Z" fill="none" stroke="#efca80" stroke-width="1.7"/>
+      </g>
+      <g fill="#ffda91"><circle cx="40" cy="37" r="3"/><circle cx="104" cy="37" r="3"/><circle cx="72" cy="119" r="3"/></g>
+    </g>
+    <circle cx="122" cy="107" r="32" fill="#f3e5bf" stroke="#103f36" stroke-width="4"/>
+    <g id="belt" transform="rotate(32 122 107)">
+      <rect x="114" y="85" width="16" height="44" rx="4" fill="#995631"/>
+      <rect x="110" y="100" width="24" height="15" rx="3" stroke="#63391d" fill="none" stroke-width="4"/>
+      <path stroke="#63391d" stroke-width="3" d="M122 100v11"/>
+    </g>
+    <g id="bracket" fill="none" stroke="#163c36" stroke-linecap="round" stroke-width="5">
+      <path d="M100 118h6l6-20q1-4 5-4h10q4 0 5 4l6 20h6"/>
+      <path stroke-width="2" d="M114 116l5-16h6l5 16"/>
+    </g>
+  </svg>
+  <div class="text"><small id="phase"></small><h2 id="headline"></h2><p id="reason"></p></div>
+  <div id="owner"><small>Заказчик</small><strong id="contact"></strong><p id="session"></p></div>
+</section>
+<table aria-label="Поручения трёх мастерских">
+<thead><tr><th>Исполнитель</th><th>Основание работы</th><th>Смена крепления</th><th>Ход работы</th></tr></thead>
+<tbody></tbody>
+</table>
+<footer>
+  <p>Меняйте условия и переходите по шагам. Здесь только вымышленные поручения. Настоящие треды не получают сообщений.</p>
+  <div class="switch">
+    <button id="prev">← Назад</button><span class="count"></span><button id="next">Дальше →</button>
+  </div>
+</footer>
+<noscript>Для просмотра примера нужен JavaScript.</noscript>
+</main>
+<script id="trace" type="application/json">{"frames":[{"owner":"studio-a","rows":{"cost":0,"fit":0,"paint":1},"rule":1,"session":"active"},{"owner":"studio-a","rows":{"cost":2,"fit":2,"paint":3},"rule":1,"session":"active"},{"owner":"studio-a","rows":{"cost":4,"fit":4,"paint":5},"rule":1,"session":"active"},{"owner":"studio-a","rows":{"cost":6,"fit":6,"paint":7},"rule":1,"session":"handoff"},{"owner":"bench-b","rows":{"cost":6,"fit":6,"paint":7},"rule":1,"session":"awaiting_start"},{"owner":"bench-b","rows":{"cost":4,"fit":4,"paint":8},"rule":1,"session":"active"},{"owner":"bench-b","rows":{"cost":9,"fit":9,"paint":8},"rule":1,"session":"active"},{"owner":"studio-a","rows":{"cost":11,"fit":10,"paint":3},"rule":4,"session":"active"},{"owner":"studio-a","rows":{"cost":13,"fit":12,"paint":5},"rule":4,"session":"active"},{"owner":"studio-a","rows":{"cost":13,"fit":12,"paint":7},"rule":4,"session":"handoff"},{"owner":"studio-a","rows":{"cost":12,"fit":14,"paint":7},"rule":4,"session":"handoff"},{"owner":"studio-a","rows":{"cost":14,"fit":14,"paint":7},"rule":4,"session":"handoff"},{"owner":"bench-b","rows":{"cost":13,"fit":12,"paint":7},"rule":4,"session":"awaiting_start"},{"owner":"bench-b","rows":{"cost":12,"fit":15,"paint":8},"rule":4,"session":"active"},{"owner":"bench-b","rows":{"cost":16,"fit":16,"paint":8},"rule":4,"session":"active"}],"paths":{"00":[0,1,1,2,3,3,3,3],"01":[0,1,1,2,3,4,5,6],"10":[0,1,7,8,9,9,10,11],"11":[0,1,7,8,9,12,13,14]},"rows":[{"basis":1,"notice":"none","old":0,"ready":false,"state":"issued","valid":false},{"basis":2,"notice":"none","old":0,"ready":false,"state":"issued","valid":false},{"basis":1,"notice":"none","old":0,"ready":false,"state":"running","valid":false},{"basis":2,"notice":"none","old":0,"ready":false,"state":"running","valid":false},{"basis":1,"notice":"none","old":0,"ready":true,"state":"returned","valid":false},{"basis":2,"notice":"none","old":0,"ready":true,"state":"returned","valid":false},{"basis":1,"notice":"none","old":0,"ready":false,"state":"returned","valid":false},{"basis":2,"notice":"none","old":0,"ready":false,"state":"returned","valid":false},{"basis":2,"notice":"none","old":0,"ready":false,"state":"reviewed","valid":true},{"basis":1,"notice":"none","old":0,"ready":false,"state":"reviewed","valid":true},{"basis":1,"notice":"seen","old":0,"ready":false,"state":"running","valid":false},{"basis":1,"notice":"unread","old":0,"ready":false,"state":"running","valid":false},{"basis":4,"notice":"none","old":1,"ready":false,"state":"running","valid":false},{"basis":1,"notice":"unread","old":1,"ready":false,"state":"returned","valid":false},{"basis":4,"notice":"none","old":1,"ready":false,"state":"returned","valid":false},{"basis":4,"notice":"none","old":1,"ready":true,"state":"returned","valid":false},{"basis":4,"notice":"none","old":1,"ready":false,"state":"reviewed","valid":true}],"steps":["Поручения","Проба","Выбор","Сдача","Переход","Приём","Старт","Итог"]}</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const trace = JSON.parse($("#trace").textContent);
+const jobs = {
+  fit: ["Примерка","Проверить хват","M4 20V6a2 2 0 012-2h12a2 2 0 012 2v14M4 11h16m-12 0v5m8-5v5M2 20h5m10 0h5"],
+  cost: ["Смета","Сосчитать расходы","M5 8v10c0 3 14 3 14 0V8M5 8a7 3 0 1 1 14 0 7 3 0 1 1-14 0M5 13c0 4 14 4 14 0"],
+  paint: ["Роспись","Нанести волну","M10 15l-2-2L18 3q2-1 3 0t0 3L11 16zM8 13q-4 0-4 4t-2 4q10 1 9-5"]
+};
+let step = 2;
+const page = trace.steps.map((name,i) => {
+  const b = document.createElement("button");
+  b.innerHTML = "<b>" + String(i+1).padStart(2,"0") + "</b>" + name;
+  b.setAttribute("aria-label", (i+1) + ". " + name);
+  b.addEventListener("click", () => {step=i; render()});
+  $("nav").append(b);
+  return b;
+});
+for (const [id,[name,task,path]] of Object.entries(jobs)){
+  const tr = document.createElement("tr");
+  tr.id = id;
+  tr.innerHTML = '<th scope="row"><div class="who"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="'+path+'"/></svg></span><div>'+name+'<small>'+task+'</small></div></div></th>'+
+    '<td><span></span><small></small></td><td data-label="Смена крепления"><span></span></td><td data-label="Ход работы"><span></span><small></small></td>';
+  $("tbody").append(tr);
+}
+function present(id, r, changed) {
+  const t = $("#"+id).cells;
+  t[1].firstChild.textContent = ({1:"Ремень",2:"Волна",4:"Скоба"})[r.basis];
+  t[1].lastChild.textContent = "Решение № " + r.basis;
+  const note = r.notice==="unread" ? ["Не прочитано","warn"] :
+               r.notice==="seen" ? ["Прочитано","info"] :
+               id==="paint" ? ["Не касается",""] :
+               changed ? ["Учтено","good"] : ["Без изменений",""];
+  t[2].firstChild.textContent=note[0];
+  t[2].firstChild.className="tag "+note[1];
+  const out = r.valid ? "Результат принят" : r.state==="issued" ? "Ждём приёма задания" :
+              r.state==="running" ? r.notice!=="none" ? "Ещё работают с ремнём" : "В работе" :
+              r.notice!=="none" ? "Сдано по старой версии" :
+              r.ready ? "Сдано, можно принять" : "Сдано, ждём заказчика";
+  t[3].firstChild.textContent=out;
+  t[3].firstChild.className=r.valid ? "tag good" : "";
+  t[3].lastChild.textContent=r.old ? "Первый отчёт сохранён для сравнения" : "";
+}
+function render() {
+  const choices = ["change","reply"].map(k=>$("input[name="+k+"]:checked").value).join("");
+  const frame = trace.frames[trace.paths[choices][step]];
+  const changed=frame.rule===4, pending=frame.session==="handoff";
+  const all=Object.values(frame.rows).filter(i=>trace.rows[i].valid).length;
+  const copy = [
+    ["Один заказчик, три исполнителя","Тред А продолжает работу над щитом. Примерка и смета зависят от крепления. Для росписи важен только рисунок."],
+    ["Скобу проверяют на стенде","Все три задания приняты и начаты. Опыт со скобой пока не меняет походный щит. У мастеров нет новых уведомлений."],
+    changed ? ["Скоба меняет два поручения","Для похода выбрали скобу. Мастер примерки прочитал изменение, сметчик ещё нет. Оба начали работу с ремнём."]
+            : ["В поход берут щит с ремнём","Скоба осталась на стенде. Условия всех трёх поручений прежние. Повторять расчёты не нужно."],
+    changed ? ["В смете остался ремень","Сметчик пропустил изменение. При сдаче отчёта Управляющий заметил старое крепление. Примерку уже повторяют со скобой. Роспись можно принять."]
+            : ["Все результаты подходят","Три мастерские сдали работу на согласованных условиях. Итог каждого поручения ещё должен принять заказчик."],
+    ["Основной тред передаёт дела","Пока тред Б не подтвердил передачу, за заказ отвечает тред А. Приёмка приостановлена. Мастерские продолжают свои задания."],
+    pending ? ["Подтверждения пока нет","Ответственным остаётся тред А. Заново выдавать поручения не нужно. Сданные материалы остаются у заказа."]
+            : ["Тред Б принял дела","Теперь заказчик — тред Б. До включения Persistent и команды автора он не приступает к работе. Принятых результатов пока нет."],
+    pending ? ["Мастерские продолжают работу",changed ? "Примерка со скобой завершена. Сметчик обновил исходные данные. Для приёмки по-прежнему нужно подтверждение передачи." : "Все три отчёта сохранены. Пока тред Б не ответил, тред А остаётся контактом по всем трём поручениям."]
+            : ["Преемник приступил к работе",changed ? "Тред Б принял роспись. Мастер сдал новую примерку. Сметчик прочитал изменение и пересчитывает стоимость скобы." : "Тред Б принял роспись. Ему доступны смета и примерка по исходному креплению."],
+    pending ? ["Три отчёта ждут приёмки","Мастерские закончили свою часть. Переход не подтверждён, заказ остаётся открытым. Результаты можно принять после завершения передачи."]
+            : ["Принято " + all + " из 3 результатов",changed ? "Преемник принял примерку и смету по скобе. Старые отчёты по ремню сохранились. Роспись приняли без повторной работы." : "Все три отчёта подошли с первого раза. Испытание скобы не потребовало переделывать походный щит."]
+  ][step];
+  $("#phase").textContent=(step+1)+" / 8 · "+trace.steps[step];
+  $("#headline").textContent=copy[0];
+  $("#reason").textContent=copy[1];
+  $("#belt").style.display=changed?"none":"";
+  $("#bracket").style.display=changed?"":"none";
+  $(".shield").setAttribute("aria-label", changed ? "Щит с волной и скобой" : "Щит с волной и ремнём");
+  $("#contact").textContent=frame.owner==="studio-a" ? "Тред А" : "Тред Б";
+  $("#session").textContent=({active:"В работе",handoff:"Ждёт ответа треда Б",awaiting_start:"Ждёт команды начать"})[frame.session];
+  for (const [id,idx] of Object.entries(frame.rows)) present(id,trace.rows[idx],changed);
+  page.forEach((b,i)=>{
+    b.classList.toggle("past",i<step);
+    if(i===step)b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+  $("#prev").disabled=step===0;
+  $("#next").textContent=step===7?"Сначала ↺":"Дальше →";
+  $(".count").textContent=(step+1)+" / 8";
+}
+function advance(target){
+  step=target;render();
+  if($("#headline").getBoundingClientRect().top<0)$("nav").scrollIntoView();
+}
+$("#prev").addEventListener("click",()=>advance(Math.max(0,step-1)));
+$("#next").addEventListener("click",()=>advance((step+1)%8));
+document.querySelectorAll("input").forEach(i=>i.addEventListener("change",()=>{
+  step=Math.max(step,i.name==="change"?2:5);render();
+}));
+$("nav").addEventListener("keydown",e=>{
+  if(!["ArrowRight","ArrowLeft"].includes(e.key))return;
+  e.preventDefault();step=Math.max(0,Math.min(7,step+(e.key==="ArrowRight"?1:-1)));
+  render();page[step].focus();
+});
+render();
+</script>
+</body>
+</html>
