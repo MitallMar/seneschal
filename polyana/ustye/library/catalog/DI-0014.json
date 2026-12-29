@@ -284,6 +284,188 @@
         }
       ],
       "fingerprint": "8babb75b60cf906f2cc28c01c19a6b781fe75cae66831d5a124818b1371ff052"
+    },
+    {
+      "rev": "loop02",
+      "state": "study",
+      "rights": "review",
+      "origin": "Loop02 v02 · ревизия поверхности DI-0014@loop01 · Blender 5.2.1",
+      "note": "Кожа, рог и мягкие складки. Изменены форма, привязка вершин и материалы, прежние 69 костей и два действия. Слева в сравнениях Loop01. Проверена одна стойка в сапогах. Художественный выбор открыт.",
+      "primary": "glb",
+      "poster": "top",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Петля с двумя движениями",
+          "path": "Loop02/v02/Petlya.glb",
+          "bytes": 20087232,
+          "sha256": "e02871b2fcdf589675adc6c09d7c58276d14479570efdecbbe6b168d34c676c3",
+          "model": {
+            "triangles": 36632,
+            "vertices": 19543,
+            "meshes": 1,
+            "images": 3,
+            "materials": 1,
+            "morphs": 0,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 69,
+                "unique": true,
+                "layout": "850beb6179b9d18f927fe8c759b73a881c21dd8a9efa82c51f8851d2ff3c025e",
+                "bind": "788ec363eabc4e9f79ffd77c809b4263065e625302a8d3a10853c3b23f9b3993",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "M5_Cinch": {
+                "seconds": 5.0,
+                "tracks": 207,
+                "keys": 62307,
+                "digest": "f5b6ef1bd12f20e5925abead758f6657d71bed4b7af01dd9c1d11f3273647a55"
+              },
+              "M5_Wait": {
+                "seconds": 2.8,
+                "tracks": 207,
+                "keys": 34983,
+                "digest": "b4ea961c38062ba64f7fc76623be50d49f5bad24d3827a19c6cc5a00530e7382"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Модель и риг",
+          "path": "Loop02/v02/Petlya.blend",
+          "bytes": 28608559,
+          "sha256": "0104eb44237899b6977de41779dab44f8646c7e32b9438d1d39d7d28f922c75b"
+        },
+        {
+          "slot": "stand",
+          "role": "source",
+          "label": "Стенд с сапогами",
+          "path": "Loop02/v02/Stand.blend",
+          "bytes": 29363788,
+          "sha256": "0cab629426ad3834211c547a157560297d9fb8337f9221da1fb8f26a4660054c"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Обхват и возврат",
+          "path": "Loop02/v02/Cinch.mp4",
+          "bytes": 2788737,
+          "sha256": "c2301517facd9375ed67c70366fb2d389648254692423c2eb797d98be6642d89"
+        },
+        {
+          "slot": "top",
+          "role": "image",
+          "label": "Кольцо и выход",
+          "path": "Loop02/v02/Petlya.png",
+          "bytes": 3744554,
+          "sha256": "32dbd454477918da3ff0e08f0295d75bb435aaa32494ecf3effcb96107ae132d"
+        },
+        {
+          "slot": "catch",
+          "role": "image",
+          "label": "Захват",
+          "path": "Loop02/v02/contact.png",
+          "bytes": 3861748,
+          "sha256": "736e4b2f27dbf6c4591be5e096def9597f7236f8914745e13eb0b7ce5abd38c6"
+        },
+        {
+          "slot": "anchor",
+          "role": "image",
+          "label": "Хвостовая опора",
+          "path": "Loop02/v02/anchor.png",
+          "bytes": 3482296,
+          "sha256": "f600ac28a906a3cdcc511068eaae7f66e062614757d63191b3f0a99fc7f524e7"
+        },
+        {
+          "slot": "start",
+          "role": "image",
+          "label": "Вход",
+          "path": "Loop02/v02/open.png",
+          "bytes": 3911734,
+          "sha256": "83a9fa03d112d323e51b07192c5af11eba21781bf28b5700c17d17da6a097e25"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверки и ограничения",
+          "path": "Loop02/v02/README.md",
+          "bytes": 10725,
+          "sha256": "e343b5a1d3a3ebab56215b3e38c851e3e2b0a7496ffc0d390f913cf396399ed6"
+        },
+        {
+          "slot": "surface",
+          "role": "report",
+          "label": "Сетка и опора",
+          "path": "Loop02/v02/Surface.json",
+          "bytes": 8084,
+          "sha256": "796eed0a5f394f03055cc3d907dead67b3f78676d8c94c8140256f42d48ec016"
+        },
+        {
+          "slot": "engine",
+          "role": "report",
+          "label": "Импорт Godot",
+          "path": "Loop02/v02/Import.json",
+          "bytes": 1198,
+          "sha256": "e335215349d97d68baf38ca5ad555c0a1fc7db8c9f7d6358784565021ec1ee8f"
+        },
+        {
+          "slot": "pair",
+          "role": "movie",
+          "label": "До и после · 5 с",
+          "path": "Loop02/v02/Compare.mp4",
+          "bytes": 5629325,
+          "sha256": "35e38cad00b696bc14700feac23d9c568e57770977a6476518be9dbbcce0ac25"
+        },
+        {
+          "slot": "shape",
+          "role": "image",
+          "label": "Изменения формы и окраски",
+          "path": "Loop02/v02/pair-Petlya.png",
+          "bytes": 1303684,
+          "sha256": "7ad199d06dc71d4734227536fb534577232b6546f7f189cdcb4a2a86b62d40b4"
+        },
+        {
+          "slot": "detail",
+          "role": "image",
+          "label": "Жвала и кольца",
+          "path": "Loop02/v02/pair-detail.png",
+          "bytes": 2344546,
+          "sha256": "34a26ff1bcaf15a9064f004c59d650e30a00e29505dbae00906cfe7485103cd8"
+        },
+        {
+          "slot": "feet",
+          "role": "image",
+          "label": "Четыре крюка",
+          "path": "Loop02/v02/pair-anchor.png",
+          "bytes": 1354938,
+          "sha256": "ff1ce196e3a5b07a003fcde96337270cfd240ffb45087a3f20b83e5844e3f27d"
+        },
+        {
+          "slot": "hold",
+          "role": "image",
+          "label": "Обхват в двух версиях",
+          "path": "Loop02/v02/pair-contact.png",
+          "bytes": 1212198,
+          "sha256": "3c209d0eacf1c5aa2c5098dff5852ae784f0b7b00f4ff90f89ec3adb02bcb108"
+        },
+        {
+          "slot": "scale",
+          "role": "image",
+          "label": "Сопоставление отделки с Гончей и Косоходами",
+          "path": "Loop02/v02/models.png",
+          "bytes": 1932252,
+          "sha256": "e857847ff843283af6c2fc769e1e98c4264e88baa9ec488215d434447db12fb4"
+        }
+      ],
+      "fingerprint": "072523bac4795bef9118de3bea730874a7d1ddb9fca8c4f58f9dfca48c7cad8d"
     }
   ]
 }

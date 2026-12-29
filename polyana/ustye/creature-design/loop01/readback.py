@@ -33,12 +33,12 @@ def ingest(exe,out):
 def read(exe,out):
     engine(exe,out,'sample',['--headless','--script','res://readback.gd','--',out.as_posix()],'READBACK OK')
 
-def compare(out):
+def compare(out, *, vertex_colors=True):
     base=out.parent
     info=json.loads((out/'imported.json').read_text('utf8'))
     print(info,flush=True)
     assert set(CLIPS)==set(info['clips'])
-    assert info['albedo'] and info['normal'] and info['vertex_colors']
+    assert info['albedo'] and info['normal'] and info['vertex_colors']==vertex_colors
     assert info['triangles']==json.loads((base/'build.json').read_text())['triangles']
     size=info['vertices'];n=info['weights']
     with (out/'binding.bin').open('rb') as f:
