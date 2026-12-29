@@ -465,6 +465,53 @@ class Check(unittest.TestCase):
         self.assertIn("[watch2] сдано", lookup.concise(self.c, "передача 07.2", limit=1))
         self.assertIn("[note", lookup.concise(self.c, "наблюдение 07", limit=1))
 
+    def test_historical_priority(self):
+        self.fill()
+        cases = [[f"sample{i}", "sample", "наблюдение", "открыто", "Ранняя проба",
+                  "Свет", "Свет лампы", "1.2.2", {}] for i in range(20)]
+        change = {"priority": [[f[0], "история"] for f in cases], "note": "Свет в ранней пробе"}
+        with self.c:
+            journal.apply(self.c, {"facts": cases})
+        original = lookup.search("words", self.c, "свет", history=True)
+        self.assertNotEqual(original[0]["id"], "light@2")
+        with self.c:
+            journal.apply(self.c, change)
+            self.assertEqual(journal.apply(self.c, change), "уже учтено")
+        for _ in range(2):
+            self.assertIn("[light@2]", lookup.concise(self.c, "свет", 1))
+            self.assertIn("[light@2]", lookup.concise(self.c, "sample", 1, domain=True))
+            self.assertIn("история проекта", lookup.concise(self.c, "ранняя проба", 1))
+            self.assertTrue(lookup.graph(self.c, "sample0")[0]["historical"])
+            self.assertEqual([x["id"] for x in original],
+                             [x["id"] for x in lookup.search("words", self.c, "свет", history=True)])
+            with self.c:
+                journal.replay(self.c)
+        with self.c:
+            journal.apply(self.c, {"priority": [["sample0", "обычный"]], "note": "Повторная сверка"})
+        self.assertNotIn("historical", lookup.detail(self.c, "sample0")["extra"])
+        self.assertEqual(lookup.search("words", self.c, "свет", 1)[0]["id"], "sample0")
+
+    def test_historical_fallback(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"facts": [
+                ["test", "sample", "наблюдение", "обнаружено", "Опыт", "Раненый", "", "1.2.2", {}]],
+                "terms": [["light@2", "травма"]], "priority": [["test", "история"]],
+                "note": "Словарь испытаний"})
+        # A literal historical hit must not stop expansion to a current synonym.
+        self.assertIn("[light@2]", lookup.concise(self.c, "раненый", 1))
+        self.assertEqual(lookup.search("words", self.c, "раненый", 1, history=True)[0]["id"], "test")
+
+    def test_priority_rollback(self):
+        self.fill()
+        before = lookup.detail(self.c, "light@2")
+        for bad in ({"priority": [["light@2", "история"]]},
+                    {"priority": [["light@2", "удалить"]], "note": "Ошибка"},
+                    {"priority": [["light@2", "история"], ["missing", "обычный"]], "note": "Ошибка"}):
+            with self.assertRaises(ValueError), self.c:
+                journal.apply(self.c, bad)
+            self.assertEqual(lookup.detail(self.c, "light@2"), before)
+
     def test_doc(self):
         with self.c:
             sources.add_doc(self.c, "codex/ustye", "a", "ustye/example.md", "d", "# Итог\nСвет")

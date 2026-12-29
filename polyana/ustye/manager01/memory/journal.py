@@ -126,7 +126,8 @@ def bind_extra(c, t, n, seq, stamp):
 
 
 def apply(c, event):
-    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements"},
+    require(set(event) <= {"domains", "facts", "links", "review", "note", "times", "terms", "supplements",
+                           "priority"},
             "Неизвестный раздел")
     raw = encode(event)
     stamp = sha(raw)
@@ -151,6 +152,19 @@ def apply(c, event):
         c.execute("INSERT OR IGNORE INTO evidence VALUES(?,?,?,?)", (key, source, role, moment))
     for fact in event.get("facts", []):
         add_fact(c, seq, fact)
+    # A prototype may still be useful as evidence while no longer guiding current work.
+    # Scope the display hint to the exact revision. Preserve its status, date and sources.
+    for key, mode in event.get("priority", []):
+        require(event.get("note") and mode in ("история", "обычный"),
+                "Нужны причина и приоритет выдачи")
+        row = c.execute("SELECT extra FROM facts WHERE id=?", (key,)).fetchone()
+        require(row, "Нет редакции для приоритета")
+        opts = json.loads(row["extra"])
+        if mode == "история":
+            opts["historical"] = True
+        else:
+            opts.pop("historical", None)
+        c.execute("UPDATE facts SET extra=? WHERE id=?", (encode(opts), key))
     for key, words in event.get("terms", []):
         require(event.get("note") and isinstance(words, str) and 0 < len(words.strip()) <= 240,
                 "Нужны краткие поисковые слова и причина")

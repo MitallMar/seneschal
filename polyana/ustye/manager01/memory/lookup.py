@@ -77,9 +77,11 @@ def search(index, c, query, limit=8, history=False):
     codes = {term for term in terms if any(ch.isdigit() for ch in term)} if kinds else set()
     if index == "words":
         view = "facts" if history else "current_facts"
-        sql = f"""SELECT f.*,bm25(words,5,1,3) AS weight FROM words
+        order = "" if history else "historical, "
+        sql = f"""SELECT f.*,json_extract(f.extra,'$.historical') IS 1 AS historical,
+          bm25(words,5,1,3) AS weight FROM words
           JOIN facts f ON f.rowid=words.rowid JOIN {view} x ON x.id=f.id
-          WHERE words MATCH ? ORDER BY weight, f.at DESC LIMIT ?"""
+          WHERE words MATCH ? ORDER BY {order}weight, f.at DESC LIMIT ?"""
     else:
         sql = """SELECT s.id,s.doc,s.line,s.heading,d.branch,d.rev,d.path,d.blob,
           snippet(paragraphs,1,'‹','›','…',34) AS snippet,
@@ -92,9 +94,11 @@ def search(index, c, query, limit=8, history=False):
         for r in c.execute(sql, (expression, size)):
             key = r["id"] if index == "words" else (r["blob"], r["line"])
             results.setdefault(key, dict(r))
-        if len(results) >= limit:
+        if sum(history or not r.get("historical") for r in results.values()) >= limit:
             break
     matches = list(results.values())
+    if index == "words" and not history:
+        matches.sort(key=lambda r: r["historical"])
     if codes:
         def direct(row):
             scope = re.findall(r"\w+(?:\.\d+)*", normalize(row["scope"]))
@@ -180,7 +184,8 @@ def graph(c, key, depth=2, limit=35):
     for step in range(depth + 1):
         new = []
         for node in pending:
-            row = c.execute("SELECT id,status,title,scope FROM facts WHERE id=?", (node,)).fetchone()
+            row = c.execute("""SELECT id,status,title,scope,
+                json_extract(extra,'$.historical') IS 1 AS historical FROM facts WHERE id=?""", (node,)).fetchone()
             require(row, "Нет записи")
             links = edges(c, node)
             result.append(dict(row, depth=step, links=links, warnings=warnings(c, row)))
@@ -195,7 +200,8 @@ def graph(c, key, depth=2, limit=35):
 def line(c, f):
     proofs = " ".join(x[0] for x in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)))
     link = ", ".join(e["side"] + e["relation"] + " " + e["id"] for e in edges(c, f["id"])[:4])
-    fields = [f"[{f['id']}] {f['status']} · {f['level']} · {f['scope']} · {f['at'][:10]}",
+    mark = " · история проекта" if f["historical"] else ""
+    fields = [f"[{f['id']}] {f['status']}{mark} · {f['level']} · {f['scope']} · {f['at'][:10]}",
               f["title"], f["why"], f["version"], "Далее — " + f["follow"] if f["follow"] else None,
               link, proofs]
     if f["kind"] == "передача" and f["rev"] > 1:
@@ -221,8 +227,9 @@ def concise(c, query, limit=5, domain=False, budget=4096):
     if status["unbound"]:
         advisory += f"Сверить входящие сообщения в {status['unbound']} ходах. См. unbound.\n"
     if domain:
-        rows = [dict(r) for r in c.execute("""SELECT * FROM current_facts WHERE domain=?
-              ORDER BY status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]
+        rows = [dict(r) for r in c.execute("""SELECT *,json_extract(extra,'$.historical') IS 1 AS historical
+              FROM current_facts WHERE domain=?
+              ORDER BY historical,status IN ('открыто','пауза','неясно') DESC,at DESC LIMIT ?""", (query, limit))]
     else:
         rows = search("words", c, query, limit)
     if rows:
