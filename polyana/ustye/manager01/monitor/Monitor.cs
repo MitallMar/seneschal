@@ -27,7 +27,8 @@ internal sealed class ReviewWindow : Form {
     static readonly JavaScriptSerializer json=new JavaScriptSerializer {MaxJsonLength=4000000};
     const string title="Управляющий · Устье";
     const int Wake=0x8007;
-    readonly WebView2 web=new WebView2();
+    WebView2 web;
+    DateTime hiddenSince=DateTime.MinValue;
     readonly NotifyIcon tray=new NotifyIcon();
     readonly Timer timer=new Timer { Interval=30000 };
     readonly string qa;
@@ -38,6 +39,8 @@ internal sealed class ReviewWindow : Form {
     bool haveSnapshot;
 
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd,int command);
     [DllImport("user32.dll")] static extern uint GetDpiForSystem();
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int attr,ref int value,int size);
     protected override void OnHandleCreated(EventArgs e){
@@ -60,17 +63,32 @@ internal sealed class ReviewWindow : Form {
         if(!Visible || quitting)return;
         Save();
         Hide();
+        hiddenSince=DateTime.UtcNow;
+    }
+    void ReleaseView(){
+        // The data refresh is independent of the browser and the window.
+        if(Visible || !ready || web==null || qa!=null)return;
+        ready=false;
+        haveSnapshot=false;
+        Controls.Remove(web);
+        web.Dispose();
+        web=null;
+        ids.Clear();
     }
     void RestoreOffice(){
         if(restoring || quitting)return;
         restoring=true;
         if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
-        Show(); Activate();
+        Show();
+        // A launcher can set SW_HIDE for the first native ShowWindow call.
+        if(!IsWindowVisible(Handle))ShowWindow(Handle,1);
+        Activate();
         restoring=false;
-        if(ready && qa==null)RefreshFeed();
+        if(web==null)Initialize(this,EventArgs.Empty);
+        else if(ready && qa==null)RefreshFeed();
     }
     void Save(){
-        if(qa!=null)return;
+        if(qa!=null || !Visible)return;
         var r=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
         if(r.Width<100 || r.Height<100)return;
         try{File.WriteAllText(bounds,String.Join(",",r.X,r.Y,r.Width,r.Height));}
@@ -99,8 +117,6 @@ internal sealed class ReviewWindow : Form {
             }
         }
         BackColor=Canvas;
-        web.DefaultBackgroundColor=BackColor;
-        web.Dock=DockStyle.Fill;Controls.Add(web);
         tray.Icon=Icon;tray.Text=title;
         tray.ContextMenuStrip=new ContextMenuStrip();
         if(!SystemInformation.HighContrast){
@@ -126,13 +142,27 @@ internal sealed class ReviewWindow : Form {
         };
         timer.Tick+=(s,e)=>{
             var now=DateTime.UtcNow;
+            if(!Visible && (now-hiddenSince).TotalSeconds>=30)ReleaseView();
             bool nextDay=now.AddHours(3).Date!=lastSuccessfulDay;
             if((nextDay||Visible)&&(now-lastAttempt).TotalSeconds>=(nextDay?60:600))RefreshFeed();
         };
         Shown+=Initialize;
     }
+    void StartInTray(){
+        // A hidden top-level window receives the existing single-instance wake message.
+        var handle=Handle;
+        FormClosed+=(s,e)=>Application.ExitThread();
+        timer.Start();
+        RefreshFeed();
+        Application.Run();
+    }
     async void Initialize(object sender,EventArgs args){
+        if(web!=null || quitting)return;
         try{
+            web=new WebView2();
+            web.DefaultBackgroundColor=BackColor;
+            web.Dock=DockStyle.Fill;
+            Controls.Add(web);
             var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(home,"WebView"));
             if(quitting)return;
             await web.EnsureCoreWebView2Async(env);
@@ -210,17 +240,18 @@ internal sealed class ReviewWindow : Form {
         Send(new {type="snapshot",data=data,message=warning});
     }
     async void RefreshFeed(){
-        if(!ready||loading||quitting)return;
+        if(loading||quitting)return;
         loading=true;lastAttempt=DateTime.UtcNow;
         Send(new {type="busy"});
         try{
             await Task.Run((Action)Collect);
             if(quitting)return;
-            Publish("");
             lastSuccessfulDay=lastAttempt.AddHours(3).Date;
+            if(!ready)return;
+            Publish("");
             if(qa!=null)await Verify();
         }catch(Exception e){
-            if(quitting)return;
+            if(quitting || !ready)return;
             if(qa!=null){Fail(e.ToString());return;}
             try{
                 if(!haveSnapshot)Publish("Нет связи с источниками. Показан предыдущий снимок.");
@@ -283,14 +314,18 @@ internal sealed class ReviewWindow : Form {
             if(Directory.Exists(qa)){Environment.ExitCode=2;return;}
             Directory.CreateDirectory(qa);
         }
+        bool trayStart=args.Length==1 && args[0]=="--tray";
         bool first;
         using(var mutex=new System.Threading.Mutex(true,"Local\\UstyeReview05",out first)){
             if(!first){
-                if(qa==null)PostMessage(FindWindow(null,title),Wake,IntPtr.Zero,IntPtr.Zero);
-                else Environment.ExitCode=3;
+                if(qa!=null)Environment.ExitCode=3;
+                else if(!trayStart)PostMessage(FindWindow(null,title),Wake,IntPtr.Zero,IntPtr.Zero);
                 return;
             }
-            using(var form=new ReviewWindow(qa))Application.Run(form);
+            using(var form=new ReviewWindow(qa)){
+                if(trayStart)form.StartInTray();
+                else Application.Run(form);
+            }
         }
     }
 }
