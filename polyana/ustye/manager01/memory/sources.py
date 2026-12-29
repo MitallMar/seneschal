@@ -38,8 +38,9 @@ def allowed(branch, path):
         return path in {"docs/design/README.md", "docs/design/koncept-3.md"}
     if branch == "lore2":
         return path in {"kanon/README.md", "kanon/01-priliv.md", "kanon/02-magiya.md", "kanon/03-labirinty.md",
-                        "kanon/04-labirinty-dobycha.md", "kanon/07-narody.md", "kanon/10-dengi.md",
-                        "teksty/62.md", "teksty/110.md"}
+                        "kanon/04-labirinty-dobycha.md", "kanon/07-narody.md", "kanon/08-bogi.md",
+                        "kanon/10-dengi.md", "yadro.md", "kraya/kadrum.md",
+                        "teksty/62.md", "teksty/110.md", "teksty/175.md"}
     if branch == "lore":
         return path in {"README.md", "istochniki/labirinty-veshchestvo-21.11.md"}
     return (branch.startswith(("codex/cavern05-", "codex/u19-")) or

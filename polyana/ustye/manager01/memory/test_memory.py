@@ -134,6 +134,24 @@ class Check(unittest.TestCase):
             journal.apply(self.c, {"facts": [CHOICE, NEXT], "links": [["light@2", "замена", "light"]],
                                    "review": [[1, 1, 2]], "note": "Смена цвета"})
 
+    def test_selected_inventory(self):
+        opts = SimpleNamespace(action="status", t=None)
+        before = memory.run(self.c, opts)
+        self.assertEqual(before["coverage"]["active"],
+                         dict(threads=1, seen=2, read=0, reviewed=0, gaps=0, complete=0))
+        self.assertEqual(before["coverage"]["archived"], dict.fromkeys(before["coverage"]["active"], 0))
+        self.fill()
+        with self.c:
+            self.c.execute("UPDATE threads SET archived=1 WHERE alias=1")
+        status = memory.run(self.c, opts)
+        self.assertEqual(status["coverage"]["active"]["threads"], 0)
+        self.assertEqual(status["coverage"]["archived"],
+                         dict(threads=1, seen=2, read=2, reviewed=2, gaps=0, complete=1))
+        self.assertEqual((status["current"], status["facts"], status["links"]), (1, 2, 1))
+        with self.c:
+            self.c.execute("""UPDATE reads SET outcome='{"functionCallOutput":1}' WHERE n=2""")
+        self.assertEqual(storage.inventory(self.c)["coverage"]["archived"]["complete"], 0)
+
     def test_intervals(self):
         self.assertEqual(storage.progress(self.c)["read"], 0)
         batch, token = history.collect(self.c, self.api, 1, 1)
@@ -212,6 +230,15 @@ class Check(unittest.TestCase):
         self.assertFalse(sources.allowed("reports/any", "src/game.md"))
         self.assertFalse(sources.allowed("reports/any", "docs/../other.md"))
         self.assertFalse(sources.allowed(sources.MAIN, "polyana/other/report.md"))
+
+    def test_lore_evidence(self):
+        for path in ("yadro.md", "kanon/08-bogi.md", "kraya/kadrum.md", "teksty/175.md"):
+            self.assertTrue(sources.allowed("lore2", path))
+            for other in ("lore", "main", sources.MAIN, "reports/any"):
+                self.assertFalse(sources.allowed(other, path))
+        for path in ("teksty/174.md", "kraya/other.md", "arhiv/yadro.md",
+                     "teksty/../yadro.md", "kanon/08-bogi.md/other.md"):
+            self.assertFalse(sources.allowed("lore2", path))
 
     def test_art_references(self):
         for path in ("IMAGE_TO_3D.md", "REFERENCE_TO_VIEWS.md", "pixal_orc/README.md",
@@ -570,6 +597,64 @@ class Check(unittest.TestCase):
         self.assertIn("[watch2] сдано", lookup.concise(self.c, "передача 07.2", limit=1))
         self.assertIn("[note", lookup.concise(self.c, "наблюдение 07", limit=1))
 
+    def test_numbered_heading_before_mentions(self):
+        self.receive()
+        cases = [[f"ref{i}", "sample", "наблюдение", "обнаружено", "Тара · Маяк 07",
+                  "Маяк 07", "Маяк 07", "1.1.2", {}] for i in range(24)]
+        cases.extend([
+            ["lamp", "sample", "работа", "пауза", "Маяк 07 · лампа",
+             "Нужны новые стёкла", "", "1.2.2", {"owner": 1, "next": "Сверить размер"}],
+            ["lamp2", "sample", "работа", "начато", "Маяк 07.2 · копия",
+             "Новый фитиль", "", "1.1.2", {"owner": 1, "next": "Показать"}],
+            ["glow", "sample", "наблюдение", "обнаружено", "Маяк 07 · огонь",
+             "Маяк 07", "", "1.1.2", {}],
+        ])
+        with self.c:
+            journal.apply(self.c, {"facts": cases})
+        self.assertIn("[lamp]", lookup.concise(self.c, "Маяк 07", 1))
+        self.assertIn("[lamp2]", lookup.concise(self.c, "Маяк 07.2", 1))
+        self.assertIn("[ref", lookup.concise(self.c, "Тара Маяк 07", 1))
+        self.assertEqual(len(lookup.search("words", self.c, "маяк 07", 30, history=True)), 27)
+
+    def test_prior_trial_points_to_revised_rule(self):
+        self.fill()
+        with self.c:
+            journal.apply(self.c, {"facts": [
+                ["trial", "sample", "проверка", "испытано", "Линза",
+                 "Свет в тумане", "", "1.1.2", {"version": "v1"}],
+                ["light@3", "sample", "правило", "принято", "сцена",
+                 "Янтарный свет", "Согласовано", "1.2.1", {}],
+                ["light@4", "sample", "правило", "идея", "сцена",
+                 "Оранжевый свет", "", "1.2.2", {}]],
+                "links": [["trial", "проверяет", "light"], ["light@3", "замена", "light@2"],
+                          ["light@4", "связано", "light@3"]]})
+        out = lookup.concise(self.c, "Линза", limit=1)
+        self.assertIn("[trial] испытано", out)
+        self.assertIn("По связи с light", out)
+        self.assertIn("[light@3] принято", out)
+        self.assertIn("Янтарный свет", out)
+        self.assertNotIn("Медный", out)
+        self.assertNotIn("Оранжевый", out)
+        self.assertEqual(lookup.concise(self.c, "свет").count("[light@3]"), 1)
+        self.assertEqual(lookup.detail(self.c, "trial")["links"][0]["id"], "light")
+        # A check originally run against a prior revision stays there after replay.
+        with self.c:
+            journal.replay(self.c)
+        self.assertEqual(out, lookup.concise(self.c, "Линза", limit=1))
+        # A newer rule may become unavailable or leave the review entirely.
+        with self.c:
+            self.c.execute("UPDATE threads SET error='проверка' WHERE alias=1")
+        self.assertIn("пересверить 1.2.1", lookup.concise(self.c, "Линза", 1))
+        with self.c:
+            journal.apply(self.c, {"domains": [["lab", "Оптика", "Стенд", "оптика"]]})
+        memory.narrow(self.c, {"move": [["trial", "sample", "lab"]],
+            "domains": {"sample": ["light", "light@2", "light@3", "light@4"]},
+            "threads": [], "branches": {}, "note": "Сохранить только измерение"})
+        out = lookup.concise(self.c, "Линза", 1)
+        self.assertIn("[trial]", out)
+        self.assertNotIn("Янтарный", out)
+        self.assertNotIn("light", out)
+
     def test_historical_priority(self):
         self.fill()
         cases = [[f"sample{i}", "sample", "наблюдение", "открыто", "Ранняя проба",
@@ -660,6 +745,8 @@ class Check(unittest.TestCase):
         before = storage.integrity(self.c)
         status = memory.narrow(self.c, data)
         self.assertEqual((status["reviewed"], status["seen"], status["facts"], status["docs"]), (0, 0, 1, 1))
+        active = storage.inventory(self.c)
+        self.assertEqual((active["links"], active["current"], active["coverage"]["active"]["threads"]), (0, 1, 0))
         self.assertEqual(storage.progress(self.c, 1)["доступ"], "excluded")
         self.assertRaises(ValueError, history.collect, self.c, self.api, 1)
         calls = self.api.counter

@@ -181,3 +181,29 @@ def progress(c, alias=None):
     summary["warnings"] = c.execute("SELECT count(*) FROM branches WHERE warning IS NOT NULL").fetchone()[0]
     summary["facts"] = c.execute(f"SELECT count(*) FROM {ALL_SELECTED}").fetchone()[0]
     return summary
+
+
+def inventory(c):
+    """Local status of the selected snapshot, including threads with no known turns."""
+    summary = progress(c)
+    summary["coverage"] = {}
+    missing = {t for t, n in unbound(c)} if summary["unbound"] else set()
+    for archived, key in enumerate(("active", "archived")):
+        counts = c.execute("""
+            WITH per_thread AS (
+                SELECT alias, error, checked, count(n) AS seen, count(read_at) AS read,
+                       count(reviewed) AS reviewed, count(gap) AS gaps
+                FROM threads LEFT JOIN turns ON t=alias
+                WHERE role='review' AND archived=? GROUP BY alias
+            )
+            SELECT count(*) AS threads, sum(seen) AS seen, sum(read) AS read,
+                   sum(reviewed) AS reviewed, sum(gaps) AS gaps,
+                   count(CASE WHEN seen>0 AND seen=reviewed AND gaps=0
+                         AND alias NOT IN (SELECT value FROM json_each(?))
+                         AND error IS NULL AND checked IS NOT NULL THEN 1 END) AS complete
+            FROM per_thread""", (archived, encode(sorted(missing)))).fetchone()
+        summary["coverage"][key] = {field: counts[field] or 0 for field in counts.keys()}
+    summary["links"] = c.execute(f"""SELECT count(*) FROM links l
+        JOIN {ALL_SELECTED} a ON a.id=l.fact JOIN {ALL_SELECTED} b ON b.id=l.target""").fetchone()[0]
+    summary["current"] = c.execute(f"SELECT count(*) FROM {SELECTED}").fetchone()[0]
+    return summary

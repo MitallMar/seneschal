@@ -75,6 +75,11 @@ def search(index, c, query, limit=8, history=False):
         return []
     kinds = KINDS.intersection(terms) if index == "words" else set()
     codes = {term for term in terms if any(ch.isdigit() for ch in term)} if kinds else set()
+    # A numbered topic has its own heading. References in the middle of
+    # other headings, and subnumbers such as 07.2, are not the same topic.
+    heading = (index == "words" and not history and not kinds
+               and any(any(ch.isdigit() for ch in t) for t in terms)
+               and any(any(ch.isalpha() for ch in t) for t in terms))
     # Only narrow the current brief. Keep fragment searches in find and docs.
     forms = set()
     if index == "words" and not history and not codes:
@@ -109,7 +114,7 @@ def search(index, c, query, limit=8, history=False):
     for expression in dict.fromkeys(queries):
         # A short title mentioning a numbered task can outrank the task itself.
         # Compare exact kind and scope before discarding lower-ranked hits.
-        size = -1 if codes or forms else limit * (3 if index == 'words' else 16)
+        size = -1 if codes or forms or heading else limit * (3 if index == 'words' else 16)
         for r in c.execute(sql, (expression, size)):
             key = r["id"] if index == "words" else (r["blob"], r["line"])
             row = dict(r)
@@ -129,6 +134,14 @@ def search(index, c, query, limit=8, history=False):
         results.update(fragments)
     matches = list(results.values())
     if index == "words" and not history:
+        if heading:
+            def topic_rank(row):
+                if tokens(row["scope"].partition("·")[0]) != terms:
+                    return (False, False, "")
+                ongoing = (row["kind"] in ("работа", "передача")
+                           and row["status"] in ("начато", "пауза", "продолжается"))
+                return (True, ongoing, row["at"] if ongoing else "")
+            matches.sort(key=topic_rank, reverse=True)
         matches.sort(key=lambda r: r["historical"])
     if codes:
         def direct(row):
@@ -248,7 +261,21 @@ def detail(c, key):
     return data
 
 
-def warnings(c, f):
+def rule_successors(c, key):
+    """Follow explicit changes only. A matching title or newer date is not a replacement."""
+    return c.execute(f"""WITH RECURSIVE successors(id) AS (
+        SELECT id FROM {ALL_SELECTED} WHERE id=? AND kind='правило'
+        UNION
+        SELECT l.fact FROM successors old JOIN links l ON l.target=old.id
+        JOIN {ALL_SELECTED} visible ON visible.id=l.fact
+        WHERE l.relation IN ('замена','отмена','уточнение')
+    )
+    SELECT f.*,json_extract(f.extra,'$.historical') IS 1 AS historical
+    FROM successors s JOIN {SELECTED} f ON s.id=f.id
+    WHERE f.kind='правило' AND f.id<>? ORDER BY f.rev DESC""", (key, key))
+
+
+def warnings(c, f, *, revised=None):
     result = []
     for (src,) in c.execute("SELECT src FROM evidence WHERE fact=?", (f["id"],)):
         r = ref(c, src)
@@ -271,6 +298,9 @@ def warnings(c, f):
         elif edge["relation"] in ("зависит", "использует", "проверяет", "реализует", "описывает") and edge["side"] == "→":
             if not c.execute("SELECT 1 FROM current_facts WHERE id=?", (edge["id"],)).fetchone():
                 result.append("сверить с новой редакцией " + edge["id"])
+                if revised is not None:
+                    for update in rule_successors(c, edge["id"]):
+                        revised[update["id"]] = (edge["id"], update)
     return list(dict.fromkeys(result))
 
 
@@ -321,7 +351,7 @@ def line(c, f):
 
 def concise(c, query, limit=5, domain=False, budget=4096):
     status = progress(c)
-    advisory = (f"Срез {str(status['checked'] or 'не сверено')[:10]} · ходов в разборе "
+    advisory = (f"Срез {str(status['checked'] or 'не сверено')[:10]} · разобрано ходов "
                 f"{status['reviewed']}/{status['seen']} · пробелов {status['gaps']} · ошибок "
                 f"{status['issues'] + status['warnings']}. Отдельно по отчётам {status.get('reports', 0)}. "
                 "Покрытие ограничено. Сверяйте версию и источник.\n")
@@ -340,15 +370,26 @@ def concise(c, query, limit=5, domain=False, budget=4096):
             partial = suggestions(c, query, limit)
             rows = [r for _, r in partial]
     if rows:
-        notes = sorted(set(w for f in rows for w in warnings(c, f)))
-        blocks = [line(c, f) for f in rows]
+        notes, shown = set(), set()
         if partial:
             advisory += ("По полному запросу совпадений нет. Ниже подсказки по части слов. "
                          "Уточните тему и сверьте основания.\n")
-            blocks = ["Совпали слова «" + " ".join(words) + "»\n" + block
-                      for (words, _), block in zip(partial, blocks)]
+        blocks = []
+        for i, f in enumerate(rows):
+            if f["id"] in shown:
+                continue
+            revised = {}
+            notes.update(warnings(c, f, revised=revised))
+            label = "Совпали слова «" + " ".join(partial[i][0]) + "»\n" if partial else ""
+            blocks.append(label + line(c, f))
+            shown.add(f["id"])
+            for key, (old, rule) in revised.items():
+                if key not in shown:
+                    notes.update(warnings(c, rule))
+                    blocks.append(f"По связи с {old} · новая редакция правила\n" + line(c, rule))
+                    shown.add(key)
         if notes:
-            advisory += "Внимание — " + ", ".join(notes) + "\n"
+            advisory += "Внимание — " + ", ".join(sorted(notes)) + "\n"
     else:
         advisory += "В разобранных положениях совпадений нет. Это не доказывает отсутствия решения.\n"
         blocks = [f"Документ d{r['doc']}.{r['line']} · {r['branch']}@{r['rev'][:9]} {r['path']}\n"

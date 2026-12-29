@@ -11,7 +11,7 @@ import journal
 import lookup
 import sources
 from storage import (DB, HOME, DOMAINS, SELECTED, check_backup, connect, copy_db, encode,
-                     excluded_branches, integrity, observe, progress, register, require, secure_path,
+                     excluded_branches, integrity, inventory, observe, progress, register, require, secure_path,
                      unbound, when)
 
 
@@ -172,7 +172,7 @@ def run(c, a):
     if op == "narrow":
         return narrow(c, json.load(sys.stdin.buffer))
     if op == "status":
-        return progress(c, a.t)
+        return inventory(c) if a.t is None else progress(c, a.t)
     if op == "queue":
         return [dict(r) for r in c.execute(f"""SELECT f.id,f.status,f.title,f.follow,f.owner FROM {SELECTED} f
             WHERE f.status IN ('открыто','пауза','неясно','передано','приём','начато','отложено','продолжается')
