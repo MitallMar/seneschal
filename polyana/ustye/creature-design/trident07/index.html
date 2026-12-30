@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пикировщик M4 · Трезубец 07</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d302f;--sub:#616962;--paper:#f9f6ec;--line:#d8d2c2;--teal:#165551;--orange:#a94318}
+body{margin:0;color:var(--ink);font:16px/1.45 'Segoe UI',sans-serif;background:var(--paper)}
+button,select{font:inherit;font-weight:500;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:7px;color:inherit;padding:.5em .84em;touch-action:manipulation}
+button:hover,select:hover{background:#e8e4d7}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cf773c;outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--teal);color:white;border-color:var(--teal)}
+button[aria-pressed=true]:hover,#play:hover{background:#24655f}
+.shell{height:100dvh;min-height:624px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:15px 28px;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;text-transform:uppercase;letter-spacing:.2em;color:var(--orange);font-weight:700}
+h1,h2{font:normal clamp(27px,2.4vw,36px)/1.13 Georgia,serif;margin:3px 0}
+h2{font-size:23px;margin:0 0 11px}
+small,.small{font-size:14px;color:var(--sub)}
+main{display:grid;grid-template-columns:1fr clamp(306px,25vw,372px);min-height:0}
+#field{position:relative;min-width:0;background:radial-gradient(ellipse at 48% 46%,#fffcf2 8%,#f2ecdc 68%,#e7dfce)}
+#field.night{background:radial-gradient(ellipse at 48% 46%,#354449 8%,#24333c 68%,#172531)}
+.night #stamp,.night #caption,.night #frame,.night #label{color:#fff7e2}
+#model{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+#model:active{cursor:grabbing}
+#stamp,#frame,#caption{position:absolute;pointer-events:none}
+#stamp{top:20px;left:28px}
+#action{font:normal 23px Georgia,serif;margin-top:3px}
+#frame{right:25px;top:21px;font-variant-numeric:tabular-nums}
+#caption{bottom:15px;left:28px}
+aside{padding:20px 22px;overflow:auto;border-left:1px solid var(--line)}
+section+section,details{padding-top:15px;border-top:1px solid var(--line);margin-top:16px}
+.grid{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+.grid button{padding:8px 4px}
+aside p{margin:10px 0 0}
+aside select{width:100%;min-width:0}
+footer{padding:15px 26px 18px;border-top:1px solid var(--line);gap:20px}
+#play{min-width:106px;text-align:center;padding:11px}
+#track{flex:1}
+input[type=range]{margin:0;width:100%;accent-color:var(--teal);cursor:pointer}
+#marks{display:flex;justify-content:space-between}
+#marks button{background:none;border:0;border-bottom:1px dotted #96775a;border-radius:0;padding:0 0 1px;font-size:14px}
+#marks button:hover,#marks button.current{color:var(--orange);border-bottom:2px solid var(--orange)}
+#marks button.current{font-weight:650}
+#prev,#next{padding:.44em .7em;font-size:18px}
+summary{cursor:pointer;color:var(--teal);font-weight:650}
+#joint{margin:10px 0}
+details label{display:grid;grid-template-columns:15px 1fr 42px;gap:7px;margin:5px 0}
+output{text-align:right;font-variant-numeric:tabular-nums}
+#zero{width:100%;margin-top:7px}
+#error{background:#fffaf0f0;padding:20px;position:absolute;inset:42% auto auto 50%;transform:translateX(-50%);border-radius:9px}
+[hidden]{display:none!important}
+@media(max-height:880px){header{padding:9px 22px}aside{padding:13px 15px;font-size:15px}aside h2{font-size:20px;margin:0 0 7px}section+section,details{margin-top:11px;padding-top:10px}.grid button{padding:6px 3px}footer{padding:12px 24px}}
+@media(max-width:1020px){header .small{display:none}.row{gap:7px}#caption{font-size:12px}#marks button{font-size:12px}footer{gap:14px}}
+@media(max-width:850px){.shell{height:auto;min-height:0;display:flex;flex-direction:column}main{display:contents}header{padding:11px 16px}header .row{font-size:13px}#field{height:55dvh;min-height:330px}#stamp{left:15px;top:11px}#frame{right:14px;top:12px;font-size:12px}#action{font-size:18px}#caption{display:none}footer{order:2;display:grid;grid-template-columns:1fr auto;gap:14px;padding:13px 15px}#track{grid-row:1;grid-column:1/-1}#marks button{font-size:12px}#play{min-width:85px;padding:9px}aside{order:3;overflow:visible;border:0;border-top:1px solid var(--line);padding:16px}h2{font-size:21px}#speed{max-width:122px}#marks{flex-wrap:wrap;gap:8px}}
+@media(max-width:550px){h1{font-size:23px}header .row{flex-direction:column;align-items:stretch;gap:4px}header button{padding:4px 9px}.brand{font-size:10px}#frame{font-size:11px}#marks button{font-size:11px}#marks{gap:4px}#speed{max-width:110px}}
+</style></head>
+<body><div class="shell">
+<header><div><div class="brand">Устье &nbsp; / &nbsp; Пикировщик M4</div><h1>Трезубец · риг 07</h1></div>
+<div class="row"><span class="small">Тело 61 см &nbsp; · &nbsp; 130 костей &nbsp; · &nbsp; 60 кадров/с &nbsp;</span>
+<button id="dark">Тёмный фон</button><button id="reset">Сбросить вид</button></div></header>
+<main><div id="field"><canvas id="model" aria-label="Пикировщик с подвижными крыльями и надкрыльями"></canvas>
+<div id="stamp"><div class="brand" id="label">Трезубец</div><div id="action"></div></div>
+<div id="frame" class="small"></div>
+<div id="caption" class="small">Мышь — поворот и зум &nbsp; · &nbsp; Пробел — пауза &nbsp; · &nbsp; Стрелки — по кадру</div>
+<div id="error">Открываю модель…</div></div>
+<aside id="panel">
+<section><h2>Движение</h2><div class="grid">
+<button data-clip="Unfurl">Оба крыла</button><button data-clip="Guard">Охрана</button>
+<button data-clip="Left">Левое</button><button data-clip="Right">Правое</button></div></section>
+<section><h2>Ракурс</h2><div class="grid">
+<button data-cam="home">В три четверти</button><button data-cam="front">Спереди</button>
+<button data-cam="top">Со спины</button><button data-cam="side">Сбоку</button>
+<button data-cam="nest">Паз крупно</button><button data-cam="belly">Снизу</button>
+<button data-cam="head">Жвалы</button><button data-cam="rear">С хвоста</button></div></section>
+<section><h2>Надкрылья</h2><div class="grid"><button data-lid="full">Обычные</button><button data-lid="ghost">Прозрачные</button>
+<button data-lid="one">Снять левое</button><button data-lid="off">Снять оба</button></div></section>
+<section><h2>Скелет</h2><select id="bones" aria-label="Какие кости показать">
+<option value="none">Скрыт</option><option value="all">Все кости</option><option value="wing">Крылья и надкрылья</option>
+<option value="body">Ось, жвалы, лапы и жало</option><option value="vein">Три жилки и основание</option></select></section>
+<details id="manual"><summary>Повернуть отдельную кость</summary>
+<select id="joint" aria-label="Кость"></select>
+<label>X<input aria-label="Угол X" type="range" min="-24" max="24" id="ax" value="0"><output id="vx">0°</output></label>
+<label>Y<input aria-label="Угол Y" type="range" min="-24" max="24" id="ay" value="0"><output id="vy">0°</output></label>
+<label>Z<input aria-label="Угол Z" type="range" min="-24" max="24" id="az" value="0"><output id="vz">0°</output></label>
+<button id="zero">Убрать поворот</button>
+<p class="small">Оранжевая кость выделена. Ручная поза действует до смены кадра. За пределами клипа возможны пересечения. Файл модели не меняется.</p>
+</details>
+</aside></main>
+<footer><div class="row"><button id="play">Пуск</button><button aria-label="На кадр назад" id="prev">‹</button><button aria-label="На кадр вперёд" id="next">›</button></div>
+<div id="track"><input aria-label="Кадр" id="slider" type="range" min="0" max="216" value="82" step=".25">
+<div id="marks"></div></div>
+<select id="speed" aria-label="Скорость"><option value="1">1 ×</option><option value=".5" selected>0,5 ×</option><option value=".25">0,25 ×</option><option value=".125">0,125 ×</option></select></footer>
+</div><!--PROGRAM--></body></html>
