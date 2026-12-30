@@ -1,0 +1,59 @@
+{
+  "Game": {
+    "glb": "85ce04264e971101666f043547e9e99cdb33522c2b2ce23fb843761c3870f557",
+    "source": "b493853d812b36cd8715fb425c9f3e695aaa54d372155bf8e10552a27b09a542",
+    "poses": 2438,
+    "source_clips": {
+      "Idle": "Anemone",
+      "Watch": "Attend"
+    },
+    "matched_meshes": 6,
+    "matched_clips": 8
+  },
+  "Full": {
+    "glb": "8549c49f87067337ec8f0a90ad2f411a81548543291d3cd53b72a6147c60b537",
+    "source": "bfeff7f5206a11961f22f4810b3e1d02e1da053932fd6c4e6ef7c6c4a6634273",
+    "poses": 2438,
+    "source_clips": {
+      "Idle": "Anemone",
+      "Watch": "Attend"
+    },
+    "matched_meshes": 6,
+    "matched_clips": 8
+  },
+  "stage": {
+    "imported": 2438,
+    "materials": 5.960464477539063e-08,
+    "independent": true,
+    "ui": true
+  },
+  "rev": "spitter03",
+  "fps": 60,
+  "role": "M6-2",
+  "clips": 8,
+  "triangles": 28114,
+  "bones": 10,
+  "morphs": 20,
+  "pictures": {
+    "Body": {
+      "frames": 12,
+      "max_mean": 8.218595297029703e-05
+    },
+    "Face": {
+      "frames": 12,
+      "max_mean": 6.83012462797619e-05
+    },
+    "Game": {
+      "frames": 12,
+      "max_mean": 3.814697265625e-05
+    }
+  },
+  "video": {
+    "frames": 1380,
+    "panels": 4140,
+    "max_mae": 1.494208916083916,
+    "worst": 249,
+    "sha256": "13283d6134545facf94bae14611e538176b36477510469a966df508081b6b4b5"
+  },
+  "archive": "5fc64aa18fc968ab3f0a3991dfde12a41a751e8cf53d6a1b032eee66a8d143c4"
+}

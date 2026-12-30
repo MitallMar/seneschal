@@ -17,7 +17,7 @@
       "note": "Ориентир семейства. Совместимость не проверялась."
     }
   ],
-  "current": "spitter02",
+  "current": "spitter03",
   "versions": [
     {
       "rev": "drawing01",
@@ -566,6 +566,254 @@
         }
       ],
       "fingerprint": "456634b2efcb409dcd8d7fb354f900ced5200c4210c4ab26cbc7b8074745f87b"
+    },
+    {
+      "rev": "spitter03",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Anemone01 · выбор автора · DI-0018@spitter02, Б+ 1К · Valve01, P17, локальный Klein",
+      "note": "Актиния. Выбраны покой Idle на 18 с и осмотр Watch на 5 с. Восемь действий с прежними именами, 10 костей, 20 морфов. Для игровой камеры брать слот stage со сценой Spitter/SpitterPlus.tscn. Отдельный GLB содержит базу Б без динамического материала мешков. Сетка и движения одинаковы у 1К и 2К. Свет локации и игровая логика отдельно.",
+      "primary": "glb",
+      "poster": "idle",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Б · 1К · для Б+ взять комплект stage",
+          "path": "Spitter01/v03/Spitter.glb",
+          "bytes": 9325112,
+          "sha256": "85ce04264e971101666f043547e9e99cdb33522c2b2ce23fb843761c3870f557",
+          "model": {
+            "triangles": 28114,
+            "vertices": 15991,
+            "meshes": 6,
+            "images": 3,
+            "materials": 1,
+            "morphs": 20,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "9ea06eb5ea77ec7a4f6414cef9d47064033ce700f814a04b7985fda45eb56fb0"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 34,
+                "keys": 2278,
+                "digest": "c6db9aa3a531b984ec29eabfc50e1d8f480bd7043becd7e83a90c8ca6b9dfe01"
+              },
+              "Idle": {
+                "seconds": 18.0,
+                "tracks": 34,
+                "keys": 36754,
+                "digest": "b1a1f909feac0a0fd2efa7e0d9dd5df764d51add0d5106821da1fecab5f8e141"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "ae550fdb4643df047214ca7bc6670810087ac287a75d47b68f9d835adff09134"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "f71993e0f43b30f726b9d661e8ae316ebefd357b66b4e72a99c5e31fd7e5a207"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "d810ed687a191a62a65520186aaf37cf34c59a47fa03ba16aa5372ea973ae454"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 34,
+                "keys": 10234,
+                "digest": "a388f1784697dd4fcb70415b7d8a7f3a6e9e555d5e7c026b9b3571657346dab4"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "5dd45e02ed7d6d6585ce65d6636d8ec3932417abe22893637c9e8c8079cf0e63"
+              }
+            }
+          }
+        },
+        {
+          "slot": "stage",
+          "role": "package",
+          "label": "Б+ 1К · Актиния и стенд Godot 4.8",
+          "path": "Spitter01/v03/Stage.zip",
+          "bytes": 7565093,
+          "sha256": "5fc64aa18fc968ab3f0a3991dfde12a41a751e8cf53d6a1b032eee66a8d143c4"
+        },
+        {
+          "slot": "guide",
+          "role": "source",
+          "label": "Подключение Б+ и управление",
+          "path": "Spitter01/v03/README.md",
+          "bytes": 2788,
+          "sha256": "6b9050f644d3f915776777cbfd55f656d8c77f645f0ba6c19563bbda1fd6d070"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Б · игровая модель 1К, восемь действий",
+          "path": "Spitter01/v03/Spitter.blend",
+          "bytes": 6700351,
+          "sha256": "b493853d812b36cd8715fb425c9f3e695aaa54d372155bf8e10552a27b09a542"
+        },
+        {
+          "slot": "full",
+          "role": "model",
+          "label": "Б · для крупного плана 2К",
+          "path": "Spitter01/v03/SpitterFull.glb",
+          "bytes": 22650900,
+          "sha256": "8549c49f87067337ec8f0a90ad2f411a81548543291d3cd53b72a6147c60b537",
+          "model": {
+            "triangles": 28114,
+            "vertices": 15991,
+            "meshes": 6,
+            "images": 3,
+            "materials": 1,
+            "morphs": 20,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "9ea06eb5ea77ec7a4f6414cef9d47064033ce700f814a04b7985fda45eb56fb0"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 34,
+                "keys": 2278,
+                "digest": "c6db9aa3a531b984ec29eabfc50e1d8f480bd7043becd7e83a90c8ca6b9dfe01"
+              },
+              "Idle": {
+                "seconds": 18.0,
+                "tracks": 34,
+                "keys": 36754,
+                "digest": "b1a1f909feac0a0fd2efa7e0d9dd5df764d51add0d5106821da1fecab5f8e141"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "ae550fdb4643df047214ca7bc6670810087ac287a75d47b68f9d835adff09134"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "f71993e0f43b30f726b9d661e8ae316ebefd357b66b4e72a99c5e31fd7e5a207"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "d810ed687a191a62a65520186aaf37cf34c59a47fa03ba16aa5372ea973ae454"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 34,
+                "keys": 10234,
+                "digest": "a388f1784697dd4fcb70415b7d8a7f3a6e9e555d5e7c026b9b3571657346dab4"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "5dd45e02ed7d6d6585ce65d6636d8ec3932417abe22893637c9e8c8079cf0e63"
+              }
+            }
+          }
+        },
+        {
+          "slot": "fullsource",
+          "role": "master",
+          "label": "Б · мастер 2К, восемь действий",
+          "path": "Spitter01/v03/SpitterFull.blend",
+          "bytes": 20026334,
+          "sha256": "bfeff7f5206a11961f22f4810b3e1d02e1da053932fd6c4e6ef7c6c4a6634273"
+        },
+        {
+          "slot": "events",
+          "role": "anchors",
+          "label": "Выстрел и направление пасти",
+          "path": "Spitter01/v03/Markers.json",
+          "bytes": 17105,
+          "sha256": "f27931e17c4a9f071a3a3b34b6f01f1dabc585d8373db12e0ec108f06c433631"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок 02 Б",
+          "path": "Spitter01/v01/Design.png",
+          "bytes": 1906672,
+          "sha256": "b26390ce64f31cd3433bb291f2c574b01f34fcac0976727c80a94067d75520f5"
+        },
+        {
+          "slot": "preview",
+          "role": "image",
+          "label": "Готовность к выстрелу · Б+ 1К",
+          "path": "Spitter01/v02/Ready.png",
+          "bytes": 453172,
+          "sha256": "f2d5e6cc0668d3cb495c54bba0d74b9df48fa5fd9bbdfaf950f03d77cdb7054e"
+        },
+        {
+          "slot": "idle",
+          "role": "image",
+          "label": "Покой «Актиния» · Б+ 1К",
+          "path": "Spitter01/v03/Idle.png",
+          "bytes": 434047,
+          "sha256": "479b3d043ac78c5bb73c03f70264ea977c39c3bb75d409cd0409c746e8d8cfa1"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Актиния · покой и осмотр · Б+ 1К",
+          "path": "Spitter01/v03/IdleWatch.mp4",
+          "bytes": 12633798,
+          "sha256": "13283d6134545facf94bae14611e538176b36477510469a966df508081b6b4b5"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка движений и архива",
+          "path": "Spitter01/v03/Check.json",
+          "bytes": 1479,
+          "sha256": "392cc3f925bd2897d0d9a9d73d775a4cea2791053f37c31ba4c4a21d1ed52176"
+        }
+      ],
+      "fingerprint": "50c0abd160c0a5c70273001a43f2934f878c3655fd022eadd6998f422fd0fd57"
     }
   ]
 }
