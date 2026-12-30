@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path');
 const esbuild=require(process.env.ESB||'esbuild'),three=process.env.THREEDIR;
 const [src,out,study]=process.argv.slice(2);
 const book=JSON.parse(fs.readFileSync(path.join(src,'model.json'),'utf8'));
-if(!['Trident14','Trident15'].includes(book.stem))throw Error('Incorrect model');
+if(!['Trident14','Trident15','Trident16'].includes(book.stem))throw Error('Incorrect model');
+const pulse=book.stem==='Trident16'?require('../trident16/player.cjs'):null;
 const buf=fs.readFileSync(study?path.join(study,'Sting.glb'):path.join(src,book.stem+'.glb'));
 if(study){
  const trial=JSON.parse(fs.readFileSync(path.join(study,'study.json'),'utf8'));
@@ -14,6 +15,7 @@ if(study){
 const raw={sha:require('node:crypto').createHash('sha256').update(buf).digest('hex'),data:buf.toString('base64'),
            lengths:book.clips,target:book.target,hit:book.hit,beat:book.beat};
 if(book.rawTip!=null)raw.tip=book.rawTip;
+if(pulse)raw.previous=JSON.parse(fs.readFileSync(path.join(src,'before.json'),'utf8'));
 if(raw.sha!==book.sha||book.beat!==6)throw Error('Incorrect GLB');
 const base=path.join(__dirname,'../trident10');
 const read=f=>fs.readFileSync(path.join(base,f),'utf8');
@@ -66,6 +68,7 @@ stage=change(stage,"else set({clip,f:0,run:true,loop:clip!=='Takeoff',...(state.
  `else set({clip,f:0,run:true,loop:clip!=='Takeoff',cam:clip==='All'?'wide':clip==='Dive'?'strike':clip==='Hover'?'shell':'follow',angle:0});`);
 stage=change(stage,"size();set({cam:'wide'});",study||book.stem==='Trident15'?
  "size();set({cam:'strike',clip:'Dive',f:56,speed:.25});":"size();set({cam:'shell'});");
+if(pulse)stage=pulse.stage(stage,change);
 const code=esbuild.buildSync({stdin:{contents:stage,resolveDir:base},alias:{three},bundle:true,
  write:false,format:'iife',minify:true,target:'es2020'}).outputFiles[0].text;
 let page=read('index.html').replace('M4 &nbsp; / &nbsp; 10','M4 &nbsp; / &nbsp; 14')
@@ -78,6 +81,7 @@ if(book.stem==='Trident15')page=page.replace('M4 &nbsp; / &nbsp; 14','M4 &nbsp; 
  .replace('Пикировщик M4 · В2 «Сколы»','Пикировщик M4 · Жало вперёд');
 if(study)page=page.replace('Трезубец · В2 «Сколы»','Жало · вынос на 22 мм')
  .replace('Пикировщик M4 · В2 «Сколы»','Пикировщик M4 · проба жала');
+if(pulse)page=pulse.page(page);
 const lic=fs.readFileSync(path.join(three,'LICENSE'),'utf8');
 page=page.replace('<!--PROGRAM-->',()=>'<script>const RAW='+JSON.stringify(raw)+';\n'+code.replace(/<\/script/gi,'<\\/script')+'</script>\n<!--\n'+lic+'\n-->');
 fs.writeFileSync(out,page,{flag:'wx'});
