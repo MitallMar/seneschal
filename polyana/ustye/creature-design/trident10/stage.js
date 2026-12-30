@@ -10,7 +10,7 @@ const duration={...RAW.lengths,All:356};
 const labels={
  All:[[0,'Покой'],[20,'Отрыв'],[55,'Подъём'],[132,'Зависание'],[244,'Замах'],[263,'Пике'],[284,'Укол'],[308,'Отход'],[356,'Возврат']],
  Takeoff:[[0,'Покой'],[11,'Створки'],[20,'Отрыв'],[36,'Подъём'],[61,'Торможение'],[84,'Зависание']],
- Hover:[[0,'Верх взмаха'],[4,'Вниз'],[8,'Вверх'],[36,'Крен'],[72,'Полцикла'],[144,'Стык']],
+ Hover:[[0,'Верх взмаха'],[RAW.beat/2,'Вниз'],[RAW.beat,'Вверх'],[36,'Крен'],[72,'Полцикла'],[144,'Стык']],
  Dive:[[0,'Зависание'],[16,'Замах'],[27,'Наклон'],[39,'Пике'],[56,'Укол'],[72,'Отход'],[104,'Торможение'],[128,'Возврат']]
 };
 const phases={Takeoff:[[0,'Подготовка'],[9,'Раскрытие'],[20,'Взлёт'],[54,'Торможение'],[73,'Зависание']],
@@ -60,7 +60,7 @@ async function boot(){
  for(const a of asset.animations){
    const ac=mixer.clipAction(a);ac.setLoop(T.LoopOnce,1);ac.clampWhenFinished=true;acts[a.name]=ac;
  }
- let action,dirty=true,last=null,prevFocus=null;
+ let action,dirty=true,last=null,prevFocus=null,pending=0;
  const trail=new T.Group();scene.add(trail);
  function evaluate(key,f){
    if(action!==acts[key]){if(action)action.stop();action=acts[key];action.reset().play()}
@@ -175,8 +175,13 @@ async function boot(){
  orbit.addEventListener('change',()=>dirty=true);
  new ResizeObserver(size).observe(field);
  function tick(now){
-   if(state.run){
-     state.f+=60*Math.min(.10,(now-(last??now))/1000)*state.speed;
+   const dt=60*Math.min(.10,(now-(last??now))/1000);
+   if(state.run)pending+=dt;else pending=0;
+   // At most 60 automatic animation updates per second on fast displays.
+   // Camera interaction and manual sub-frame seeks are independent.
+   const advance=RAW.beat===6?Math.floor(pending+.008):pending;
+   if(state.run&&advance>0){
+     state.f+=advance*state.speed;pending-=advance;
      if(state.f>=end()){
        if(!state.loop){state.f=end();state.run=false}
        else state.f=(state.clip==='All'?84:0)+state.f-end();

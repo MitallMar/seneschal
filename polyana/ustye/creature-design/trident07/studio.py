@@ -9,7 +9,7 @@ mode,folder,proof=sys.argv[sys.argv.index('--')+1:]
 root=Path(folder);trace=Path(proof)
 book=json.loads((root/'model.json').read_text('utf8'))
 stem=book.get('stem','Trident07')
-assert stem in ('Trident07','Trident09','Trident10')
+assert stem in ('Trident07','Trident09','Trident10','Trident11')
 model=root/(stem+'.glb')
 sha=hashlib.sha256(model.read_bytes()).hexdigest()
 dest=root/(stem+'.blend')

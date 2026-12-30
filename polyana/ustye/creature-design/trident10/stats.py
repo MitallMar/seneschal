@@ -30,9 +30,10 @@ def stats(root,prev):
             p=A.locate(data['Membrane.'+side],m)
             allpts.append((p-m[1,:3,3])@m[1,:3,:3])
         x=np.stack(allpts)
-        step=float(np.max(np.linalg.norm(x[8:]-x[:-8],axis=2)))
+        period=b['beat']
+        step=float(np.max(np.linalg.norm(x[period:]-x[:-period],axis=2)))
         assert step<.002
-        pk=np.ptp(x[:8,:,1],axis=0)
+        pk=np.ptp(x[:period,:,1],axis=0)
         report[side]=dict(beatError=step,travelMM=float(pk.max()))
     jaw=[]
     for m in poses['Dive']:

@@ -8,8 +8,8 @@ from motion import A,GLB,sha,dump
 
 def load(p):return json.loads(p.read_text('utf8'))
 
-def surface(root,out):
-    file=out/'Trident10.glb'
+def surface(root,out,stem='Trident10'):
+    file=out/(stem+'.glb')
     page=(out/'index.html').read_text('utf8')
     data=page.split('const RAW=',1)[1].split(';\n',1)[0]
     asset=json.loads(data)
@@ -63,16 +63,18 @@ def movie(folder,file,n):
     print(file.name,summary['frames'],summary['worst'],summary['worstFrame'],flush=True)
     return summary
 
-def seal(root,out):
+def seal(root,out,stem='Trident10'):
     b=load(root/'flight2/model.json')
-    ff=out/'Trident10.glb'
+    ff=out/(stem+'.glb')
     assert b['sha']==sha(ff)==sha(root/'studio'/ff.name)
-    files=['Trident10.glb','Trident10.blend','index.html','Trident10.mp4','Tactics.mp4','Readme.txt','Preview.png']
+    files=[stem+'.glb',stem+'.blend','index.html',stem+'.mp4','Tactics.mp4','Readme.txt','Preview.png']
+    if stem=='Trident11':files.append('Compare.mp4')
     manifest={k:sha(out/k) for k in files}
-    assert sha(root/'studio/Trident10.blend')==manifest['Trident10.blend']
+    assert sha(root/'studio'/(stem+'.blend'))==manifest[stem+'.blend']
     assert load(root/'studio/read/deviation.json')['peakMM']<.01
     media=load(root/'media.json')
-    assert media['browser']['sha']==b['sha'] and media['flight']['sha']==manifest['Trident10.mp4']
+    assert media['browser']['sha']==b['sha'] and media['flight']['sha']==manifest[stem+'.mp4']
+    if stem=='Trident11':assert media['pair']['sha']==manifest['Compare.mp4']
     assert media['tactics']['sha']==manifest['Tactics.mp4']
     count=0
     for name in M.LENGTHS:
@@ -82,7 +84,7 @@ def seal(root,out):
         assert not any(row[1] for samples in d['cgal'].values() for row in samples)
         count+=d['count']
     assert count==1427 and load(root/'stats.json')['sha']==b['sha']
-    zpath=out/'Trident10.zip'
+    zpath=out/(stem+'.zip')
     with zipfile.ZipFile(zpath,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for name in files:z.write(out/name,name)
     with zipfile.ZipFile(zpath) as z:
@@ -95,7 +97,12 @@ def seal(root,out):
 if __name__=='__main__':
     root,out=map(Path,sys.argv[1:3])
     cv2.setNumThreads(1)
-    if sys.argv[3]=='media':dump(root/'media.json',dict(browser=surface(root,out),
-        flight=movie(root/'film',out/'Trident10.mp4',1439),tactics=movie(root/'tactic',out/'Tactics.mp4',562)))
-    elif sys.argv[3]=='seal':seal(root,out)
+    stem=load(root/'flight2/model.json')['stem']
+    assert stem in ('Trident10','Trident11')
+    if sys.argv[3]=='media':
+        report=dict(browser=surface(root,out,stem),flight=movie(root/'film',out/(stem+'.mp4'),1439),
+                    tactics=movie(root/'tactic',out/'Tactics.mp4',562))
+        if stem=='Trident11':report['pair']=movie(root/'pair',out/'Compare.mp4',432)
+        dump(root/'media.json',report)
+    elif sys.argv[3]=='seal':seal(root,out,stem)
     else:raise ValueError(sys.argv[3])

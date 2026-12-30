@@ -1,6 +1,6 @@
 # Устье · память подпроекта
 
-**30.12.2026 · [Пикировщик M4 · полёт Трезубца](creature-design/trident10/README.md).** Открыть C:/Polyana/Dolya/research/Trident10/index.html. Взлёт, циклическое зависание и пике с возвратом. В Tactics.mp4 показ на полях 16 и 32 м. [Прежний риг с перепонкой Б](creature-design/trident09/README.md) сохранён с ручной позой и охраной. В игру и DI не переносили.
+**30.12.2026 · [Пикировщик M4 · полёт Трезубца 11](creature-design/trident11/README.md).** Открыть C:/Polyana/Dolya/research/Trident11/index.html. В Compare.mp4 показаны 7,5 и 10 взмахов в секунду. В Tactics.mp4 показ на полях 16 и 32 м. [Прежний риг с перепонкой Б](creature-design/trident09/README.md) сохранён с ручной позой и охраной. В игру и DI не переносили.
 
 **29.12.2026 · [Гончая и Перевозчик · Momentum01](workshop/kinematics/momentum01/README.md).** На шести клипах Кинематика 2.0 с SciPy и Meta Momentum устранила 54 эпизода между ногами. У Перевозчика сохранены ранние повороты по 4 с. У Гончей остались отдельные складки и входы в корпус. На ПК в исследованиях открыть Momentum01/index.html. Основные версии DI не менялись.
 

@@ -19,12 +19,12 @@ def times(g,frames,starts=START,lengths=A.rig.CLIPS):
 def run(folder,trace):
     book=json.loads((folder/'model.json').read_text('utf8'))
     stem=book.get('stem','Trident07')
-    assert stem in ('Trident07','Trident09','Trident10')
+    assert stem in ('Trident07','Trident09','Trident10','Trident11')
     file=folder/(stem+'.glb')
     g=A.GLB(file)
     data=np.load(trace/'samples.npz')
     frame=data['frames']
-    motions=times(g,frame,{'Takeoff':0,'Hover':84,'Dive':228} if stem=='Trident10' else START,book['clips'])
+    motions=times(g,frame,{'Takeoff':0,'Hover':84,'Dive':228} if stem in ('Trident10','Trident11') else START,book['clips'])
     rows={}
     for node in g.nodes:
         if 'mesh' not in node:continue

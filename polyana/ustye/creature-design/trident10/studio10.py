@@ -39,8 +39,9 @@ def references(s):
 def build():
     s,r,track,groups=core.assemble(START,'Полёт · взлёт, зависание, пике')
     s.frame_end=356
-    s.name='Трезубец 10 · полёт'
-    for f,tag in [(0,'Покой'),(20,'Отрыв'),(61,'Подъём'),(84,'Зависание'),(92,'Период 8 кадров'),
+    s.name=f'Трезубец {core.stem[-2:]} · полёт'
+    period=book['beat']
+    for f,tag in [(0,'Покой'),(20,'Отрыв'),(61,'Подъём'),(84,'Зависание'),(84+period,f'Период {period} кадров'),
                   (228,'Начало атаки'),(244,'Замах'),(263,'Пике'),(284,'Укол'),(303,'Отход'),(356,'Зависание')]:
         s.timeline_markers.new(tag,frame=f)
     images=[im for im in bpy.data.images if im.packed_file]

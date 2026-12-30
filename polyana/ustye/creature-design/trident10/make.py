@@ -6,7 +6,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import motion as M
 from motion import A,GLB,inverse,quats
 
-def build(source,out):
+def build(source,out,period=M.BEAT):
+    stem='Trident11' if period==6 else 'Trident10'
     base=source/'Trident09.glb'
     assert M.sha(base)==M.PIN
     g,b,data=A.parts(source)
@@ -19,8 +20,8 @@ def build(source,out):
     doc['bufferViews']=doc['bufferViews'][:first]
     doc['accessors']=doc['accessors'][:start]
     doc['animations']=[]
-    doc['asset']['generator']='M4 Trident10 / Flight'
-    doc['scenes'][0]['name']='Trident10'
+    doc['asset']['generator']='M4 '+stem+' / Flight'
+    doc['scenes'][0]['name']=stem
     buf=bytearray(g.bin[:cut])
     def add(data,ty,bounds=False):
         a=np.ascontiguousarray(data,dtype='<f4')
@@ -36,7 +37,7 @@ def build(source,out):
     rest[:,:3,3]*=1000
     tracks={};count={}
     for name,length in M.LENGTHS.items():
-        skin=M.motion(g,b,name)
+        skin=M.motion(g,b,name,period)
         world=skin@rest
         local=world.copy()
         local[:,1:]=inverse(world[:,np.array(g.parent)[1:]])@world[:,1:]
@@ -64,7 +65,7 @@ def build(source,out):
         assert np.max(abs(tracks[a][-1]-tracks[z][0]))<.001
     doc['buffers']=[dict(byteLength=len(buf))]
     out.mkdir(exist_ok=False)
-    file=out/'Trident10.glb'
+    file=out/(stem+'.glb')
     GLB.save(None,file,doc=doc,binary=buf)
     new=GLB(file)
     assert new.names==g.names and new.bin[:cut]==g.bin[:cut] and np.array_equal(new.bind,g.bind)
@@ -77,9 +78,9 @@ def build(source,out):
     idx=x[:,1].argmin()
     assert data['Body'][2][idx,0]==new.names.index('Sting')
     point=x[idx]
-    book=dict(stem='Trident10',source=M.PIN,sha=M.sha(file),preservedBytes=cut,keys=count,
-        clips=M.LENGTHS,hit=M.HIT,lift=M.LIFT,ground=M.GROUND,beat=M.BEAT,target=point.tolist(),point=int(idx),
+    book=dict(stem=stem,source=M.PIN,sha=M.sha(file),preservedBytes=cut,keys=count,
+        clips=M.LENGTHS,hit=M.HIT,lift=M.LIFT,ground=M.GROUND,beat=period,target=point.tolist(),point=int(idx),
         **{k:b[k] for k in ('joints','parents','groups','heads','tips','parts','vertices','triangles','bones')})
     M.dump(out/'model.json',book)
     print(file.name,book['sha'][:12],point.round(2),book['keys'],file.stat().st_size)
-if __name__=='__main__':build(*map(Path,sys.argv[1:3]))
+if __name__=='__main__':build(*map(Path,sys.argv[1:3]),period=int(sys.argv[3]) if len(sys.argv)>3 else M.BEAT)

@@ -1,4 +1,4 @@
-"""One 8-frame beat, a slow body cycle and a short attack path for the approved skin.
+"""One periodic beat, a slow body cycle and a short attack path for the approved skin.
 Positions in mm, +Y up, +Z forward. No physics or per-frame IK at playback."""
 import numpy as np
 from pathlib import Path
@@ -31,14 +31,23 @@ def pulse(f,start,peak,finish):
 def matrix(rot,offset):
     return homogeneous(rot,offset)
 
-def motion(g,b,name):
+def motion(g,b,name,period=BEAT):
     f=np.arange(LENGTHS[name]+1,dtype=float)
     up=name=='Takeoff';attack=name=='Dive'
     t=f-(LENGTHS[name] if up else 0)
     zero=f*0.
     on=fade(f,LIFT,LIFT+18) if up else zero+1.
     phi=2*np.pi*t/144.
-    beat=2*np.pi*t/BEAT
+    if period==BEAT:
+        cycles=t/BEAT
+    elif period==6:
+        # Fit 11 strokes into the 64 frames after release. Approach the exact
+        # hover rate at the join. Hide the attack phase reset under tucked wings.
+        clock=(f-LIFT+2*fade(f,LIFT,78)) if up else f
+        if attack:clock=f-2*fade(f,37,43)
+        cycles=clock/period
+    else:raise ValueError('unsupported period')
+    beat=2*np.pi*cycles
     flap=.5-.5*np.cos(beat)
     phase=np.arccos(np.clip(np.cos(beat),-1.,1.))/np.pi
     prep=pulse(f,0,16,30) if attack else zero
@@ -59,7 +68,7 @@ def motion(g,b,name):
     # The shoulder carries the large stroke. Already-authored vein poses add the soft tips.
     fall=-16.*flap*loose*flying
     drive=1.-fade(f,0,16)+fade(f,101,128) if attack else on
-    # Hover: two gentle sways over 18 beats. No individual tissue simulation.
+    # Hover: two gentle sways. No individual tissue simulation.
     bob=35*np.sin(2*phi)+7*np.sin(4*phi+.38)
     side=24*np.sin(phi)
     fore=24*np.sin(2*phi-.55)
