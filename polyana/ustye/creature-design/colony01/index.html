@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Устье · четыре облика охотника</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3e8;color:#272b2c;font:16px/1.35 "Segoe UI",sans-serif}
+main{width:min(97%,1730px);margin:auto;padding:22px 1.6% 12px}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+h1,h2{font:normal clamp(24px,2.4vw,48px) Georgia,serif;margin:4px 0}
+h2{font-size:clamp(20px,1.7vw,34px);margin-top:0}
+small{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:650;color:#965328}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:2%;margin:16px 0 30px}
+article{text-align:center}a{color:inherit;text-decoration:none}
+article img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+p{margin:5px 0;font-size:15px;color:#565750}
+button,select{cursor:pointer;border:1px solid #bbb4a3;border-radius:6px;padding:8px 13px;background:transparent;color:inherit;font:inherit}
+button:hover,select:hover{border-color:#a04a2b}
+[aria-pressed=true]{color:white;background:#2c4b48}
+body.dark{background:#242729;color:#f5ecd8}
+.dark p,.dark small{color:#dfc7a6}.dark select{background:#242729}
+nav{border-top:1px solid #90857166;padding:13px 0}
+#frame{overflow-x:auto;border-bottom:1px solid #90857166}
+.test{display:flex;min-width:max-content;align-items:center;justify-content:space-evenly;gap:22px;padding:14px 0 19px}
+.test img{flex:none;display:block}
+footer{padding-top:10px}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr;gap:20px}p{font-size:13px}nav{justify-content:start}button,select{font-size:14px;padding:6px 8px}main{padding-top:12px}}
+</style>
+<main>
+<header>
+<div><small>Устье  ·  Кочевая колония  /  Эскизы 01</small><h1>Четыре облика охотника</h1></div>
+<div><button id="theme" type="button" aria-pressed="false">Тёмный фон</button></div>
+</header>
+<section>
+<article><a href="A.png"><img alt="Крюк" src="A.png"><h2>А · Крюк</h2></a><p>Тёмная дуга и янтарная перепонка</p></article>
+<article><a href="B.png"><img alt="Веер" src="B.png"><h2>Б · Веер</h2></a><p>Складки на светлых рёбрах</p></article>
+<article><a href="C.png"><img alt="Слюда" src="C.png"><h2>В · Слюда</h2></a><p>Тонкие жилки и тёмные концы</p></article>
+<article><a href="D.png"><img alt="Трезубец" src="D.png"><h2>Г · Трезубец</h2></a><p>Три лопасти с просветами</p></article>
+</section>
+<nav><strong>Сравнение с искательницей ростом 1,75 м</strong>
+<label>Высота на экране <select id="height" aria-label="Высота искательницы в пикселях"></select></label>
+<label>Ширина летуна <select id="span" aria-label="Условная ширина летуна"></select></label>
+</nav>
+<div id="frame"><div class="test" id="row"></div></div>
+<footer><p>Внизу у всех четырёх одинаковая ширина в проекции. Поворот крыла и высота полёта условны.</p><p>Нажмите на рисунок, чтобы открыть оригинал.</p></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(const [id,vs,u] of [['height',[35,78,100,150,200],' пкс'],['span',[90,100,110,120],' см']]){
+ for(const v of vs)$(id).add(new Option(v+u,v));
+ $(id).onchange=draw;
+}
+$('height').value=150;$('span').value=110;
+$('theme').onclick=()=>{const d=document.body.classList.toggle('dark');$('theme').textContent=d?'Светлый фон':'Тёмный фон';$('theme').setAttribute('aria-pressed',String(d))};
+const assets=[['person',1536,1396],['A',1254,1191],['B',1254,1244],['C',1254,1230],['D',1536,1505]];
+function draw(){
+ const h=Number($('height').value),angle=h===35?54:49;
+ const size=h*Number($('span').value)/100/(1.75*Math.cos(angle*Math.PI/180));
+ $('row').replaceChildren(...assets.map(([file,w,box],i)=>{
+   const img=new Image();img.alt=i?file:'Искательница';img.src=file+'.png';
+   img.style.width=(w/box*(i?size:h))+'px';return img;
+ }));
+}
+draw();
+</script>
+</html>
