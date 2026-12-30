@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плевун · Актиния</title>
+<style>
+:root{color-scheme:dark;--base:#111b1c;--fg:#f1e8d5;--grey:#abc2c0;--gold:#edbc7d;--rule:#354747;--well:#213333}
+*{box-sizing:border-box}
+body{margin:auto;padding:17px clamp(14px,3vw,54px) 36px;max-width:1990px;color:var(--fg);background:var(--base);font:16px/1.5 "Segoe UI",sans-serif}
+header,nav,.row,.tools,.heading,.links,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.heading,.controls{justify-content:space-between}
+header{padding-bottom:11px;border-bottom:1px solid var(--rule)}
+h1,p,figure{margin:0}
+h1{font:normal clamp(27px,2.4vw,41px) Georgia,serif}
+small,.meta{font-size:14px;color:var(--grey)}
+.meta{letter-spacing:.1em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:5px;text-decoration-color:#8f795c}
+a:hover{color:var(--gold)}
+nav{gap:4px}button{cursor:pointer;background:transparent;color:var(--grey);font:600 15px/1.3 "Segoe UI",sans-serif;border:1px solid transparent;padding:8px 13px;border-radius:4px}
+button:hover{background:var(--well);color:var(--fg)}
+button[aria-pressed=true]{color:#1d211e;background:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.tools,.links{gap:7px}
+.tools button,.links button{font-weight:500;padding:6px 12px;border-color:var(--rule)}
+.tools button[aria-pressed=true]{background:#304541;color:#fff4db;border-color:#78948e}
+.box{min-height:320px;display:grid;place-items:center;margin:auto;background:#0e1718}
+video{display:block;width:auto;max-height:calc(100vh - 255px);min-height:280px;max-width:100%;cursor:pointer}
+#game{max-height:none;min-height:0;width:836px}
+[hidden]{display:none!important}
+#clock{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:122px}
+#play{min-width:82px;background:#a86f39;color:white}
+.controls{margin:12px 0}
+input[type=range]{accent-color:var(--gold);flex:1;min-width:150px;cursor:ew-resize}
+.links button{font-size:14px}
+.links span,.note{color:var(--grey)}
+.note{margin:15px 0;font-size:15px}
+footer{padding-top:15px;margin-top:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:18px}
+@media(max-width:900px){video{width:100%;height:auto;min-height:0;max-height:none}.box{min-height:0}.controls{gap:8px}.tools button{padding:7px}nav button{padding:8px}#game{width:100%}}
+</style></head>
+<body>
+<header><div class="row"><h1>Плевун</h1><span class="meta">Актиния &nbsp; / &nbsp; Б+ 1К</span></div>
+<nav aria-label="Ракурс" id="nav">
+<button data-lens="body" aria-pressed="true">Сравнение</button><button data-lens="face" aria-pressed="false">Пасть крупно</button><button data-lens="game" aria-pressed="false">Камера 49°</button>
+</nav></header>
+<main>
+<section class="box">
+<video id="body" src="Compare.mp4" poster="Body-0388.png" preload="auto" muted playsinline loop></video>
+<video id="face" src="Mouth.mp4" poster="Face-0388.png" preload="metadata" muted playsinline loop hidden></video>
+<video id="game" src="Game.mp4" poster="Game-0388.png" preload="metadata" muted playsinline loop hidden></video>
+</section>
+<div class="controls">
+<div class="tools"><button id="play">Пуск</button><button id="prev" title="На кадр назад" aria-label="На кадр назад">−1</button><button id="next" title="На кадр вперёд" aria-label="На кадр вперёд">+1</button></div>
+<input type="range" min="0" max="1379" step="1" value="0" aria-label="Кадр" id="time">
+<span id="clock">00,00 / 23 с</span>
+<div class="tools"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button id="big">Во весь экран</button></div></div>
+<div class="links"><span>Перейти</span><button data-at="0">Начало</button><button data-at="150">Лопасти · 2,5 с</button><button data-at="324">Подъём · 5,4 с</button><button data-at="405">Пауза · 6,75 с</button><button data-at="697">Поворот · 11,6 с</button><button data-at="1080">Осмотр · 18 с</button></div>
+<p class="note" id="note">Слева повторяется нынешний покой, справа идёт один цикл с разными вдохами. Последние пять секунд — осмотр. При смене ракурса время сохраняется. Пробел — пауза, стрелки — по кадру.</p>
+</main>
+<footer><a href="Compare.mp4">Общий ролик</a><a href="Mouth.mp4">Пасть крупно</a><a href="Game.mp4">Игровой размер</a><a href="Anemone.blend">Blender</a><a href="Spitter.glb">GLB</a><a href="Stage.zip">Сцена Godot Б+</a></footer>
+<p class="note">На компьютере откройте Stage/Start.cmd. Q — нынешнее движение, E — «Актиния», 1 — покой, 2 — осмотр, U — пасть. Мышью можно менять угол и масштаб. Отдельный GLB содержит движения и основу Б. Динамика материала мешков подключена в сцене Godot.</p>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
+let active=$('#body'),speed=1
+const seek=$('#time')
+const clock=$('#clock')
+const toggle=()=>active.paused?active.play():active.pause()
+function go(n,stop){
+ if(stop)active.pause()
+ const frame=Math.min(1379,Math.max(0,Number(n)))
+ active.currentTime=(frame+.05)/60
+ seek.value=frame
+}
+function show(){
+ const f=Math.min(1379,Math.floor(active.currentTime*60+.001))
+ seek.value=f
+ clock.textContent=(f/60).toFixed(2).padStart(5,'0').replace('.',',')+' / 23 с'
+ $('#play').textContent=active.paused?'Пуск':'Пауза'
+ requestAnimationFrame(show)
+}
+function step(n){go(Math.floor(active.currentTime*60+.01)+n,true)}
+for(const v of all('video'))v.onclick=toggle
+for(const b of all('[data-lens]'))b.onclick=()=>{
+ const next=$('#'+b.dataset.lens)
+ if(next===active)return
+ const running=!active.paused,t=active.currentTime
+ active.pause();active.hidden=true;active=next;active.hidden=false
+ active.currentTime=t;active.playbackRate=speed
+ if(running)active.play()
+ all('[data-lens]').forEach(x=>x.setAttribute('aria-pressed',x===b))
+ $('#note').textContent=({body:'Слева четыре повтора по 4,5 с, справа один цикл на 18 с. С 18-й секунды оба переходят к осмотру. Пробел — пауза, стрелки — по кадру.',face:'Проследите, как сначала отходит одна лопасть, затем соседние. При осмотре камера остаётся на месте. Для разбора включите ½×.',game:'Высота фигуры в покое 200 пикселей. Для натурального масштаба смотрите при 100 % на окне шире 900 пикселей. Сравните остановку после подъёма на 7-й секунде.'})[b.dataset.lens]
+}
+for(const b of all('[data-rate]'))b.onclick=()=>{
+ speed=Number(b.dataset.rate);active.playbackRate=speed
+ all('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',x===b))
+}
+for(const b of all('[data-at]'))b.onclick=()=>go(b.dataset.at,false)
+$('#play').onclick=toggle;$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1)
+$('#big').onclick=async()=>{if(document.fullscreenElement){await document.exitFullscreen();return}await active.requestFullscreen()}
+seek.oninput=()=>go(seek.value,true)
+document.addEventListener('keydown',e=>{
+ if(e.key===' '){e.preventDefault();toggle()}
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+})
+show();active.play().catch(()=>{})
+</script></body></html>
