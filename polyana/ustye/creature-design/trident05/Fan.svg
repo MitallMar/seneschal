@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="915" viewBox="0 0 1660 915" font-family="Segoe UI, sans-serif">
+<defs>
+<linearGradient id="s" x2="1" y2=".24">
+<stop offset="0" stop-color="#1c2028"/>
+<stop offset="0.25" stop-color="#434e61"/>
+<stop offset="0.5" stop-color="#606979"/>
+<stop offset="0.75" stop-color="#2b313f"/>
+<stop offset="1" stop-color="#171c26"/>
+</linearGradient>
+<linearGradient id="c" x2="1" y2=".24">
+<stop offset="0" stop-color="#141821"/>
+<stop offset="0.3333333333333333" stop-color="#3b3028"/>
+<stop offset="0.6666666666666666" stop-color="#614c37"/>
+<stop offset="1" stop-color="#362b27"/>
+</linearGradient>
+<linearGradient id="a" x2="1" y2=".24">
+<stop offset="0" stop-color="#bb541c"/>
+<stop offset="0.25" stop-color="#e88b2d"/>
+<stop offset="0.5" stop-color="#ffce65"/>
+<stop offset="0.75" stop-color="#ffa339"/>
+<stop offset="1" stop-color="#d77325"/>
+</linearGradient>
+<linearGradient id="skin" x2="1" y2=".24">
+<stop offset="0" stop-color="#f5c46e"/>
+<stop offset="0.5" stop-color="#ffd991"/>
+<stop offset="1" stop-color="#cb6422"/>
+</linearGradient>
+</defs>
+<rect width="1660" height="915" fill="#faf2df"/>
+<text x="52" y="47" fill="#915126" font-size="17" text-anchor="start" font-weight="600" letter-spacing="2">УСТЬЕ     /     M4     ·     РИСУНОК КРЫЛА</text>
+<text x="50" y="103" fill="#202e3a" font-size="43" text-anchor="start" font-family="Georgia">Трезубец · как убрать крыло</text>
+<text x="1605" y="67" fill="#1c373b" font-size="24" text-anchor="end" font-weight="600">Длина каждой жилки постоянна</text>
+<text x="1605" y="101" fill="#66584c" font-size="21" text-anchor="end" >Вид со спины. Одна створка условно снята.</text>
+<path d="M50 128H1610M50 822H1610 M569 156V799 M1090 156V799" fill="none" stroke="#c9b99c" stroke-width="1.4" />
+<text x="310" y="175" fill="#222f3c" font-size="28" text-anchor="middle" font-family="Georgia">01   Расправлено</text>
+<g transform="translate(240 557)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-42 9L-42 -354C-122 -354 -159 -248 -150 -100 Q-145 1 -42 9Z" fill="url(#s)" stroke="#222735" stroke-width="3" />
+<path d="M-37 9L-37 -354C40 -352 88 -252 84 -106 Q81 3 -37 9Z" fill="url(#c)" stroke="#292834" stroke-width="3" />
+<path d="M-28 0L-28 -342C29 -334 77 -241 76 -109 Q73 -10 -28 0Z" fill="#1d1c22" stroke="#a07445" stroke-width="2" />
+<path d="M-51 -4L-51 -340 C-88 -326 -151 -242 -138 -104 Q-127 -31 -51 -4Z" fill="none" stroke="#b7935c" stroke-width="2" />
+<path d="M-68 -284 Q-140 -197 -100 -61 Q-119 -164 -68 -284Z" fill="#b2b1a3" stroke="none" stroke-width="1" opacity=".32"/>
+<path d="M-147 -39Q-92 -8 -40 -3 Q7 -3 57 -27 Q50 55 -41 60 Q-117 56 -147 -39Z" fill="url(#s)" stroke="#30313d" stroke-width="3" />
+<path d="M-40 0V48 M-125 -20 Q-103 18 -53 38" fill="none" stroke="#b59262" stroke-width="1.8" />
+<path d="M0 0 Q19.98,-196.09 142.91,-293.01 Q138.29,-217.38 126.41,-161.54 Q105.42,-125.63 137.13,-152.54 Q190.13,-165.33 242.71,-176.34 Q224.15,-127.01 187.45,-83.28 Q145.57,-58.81 192.69,-70.3 Q245.5,-56.72 275.29,-38.69 Q142.87,46.57 0 0 Z" fill="url(#a)" stroke="#833e1c" stroke-width="2.4" />
+<path d="M0 0L118.92,-141.72L75.4,-154.59Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L118.92,-141.72L135.91,-98.75Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L118.92,-141.72" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L167.82,-67.8L139.15,-101.1Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L167.82,-67.8L166.37,-23.38Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L167.82,-67.8" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L142.91,-293.01" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L142.91,-293.01" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M29.81,-61.12Q44.78,-84.97 57.21,-94.48" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M50.85,-104.26Q65.82,-128.11 78.25,-137.63" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M71.89,-147.4Q86.86,-171.25 99.29,-180.77" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M92.93,-190.54Q107.91,-214.4 120.33,-223.91" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="142.91" cy="-293.01" r="6.1" fill="#196b67" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L242.71,-176.34" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L242.71,-176.34" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M55.01,-39.97Q79.43,-54 94.87,-56.57" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M93.85,-68.18Q118.26,-82.21 133.7,-84.78" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M132.68,-96.4Q157.09,-110.43 172.54,-112.99" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M171.51,-124.61Q195.93,-138.64 211.37,-141.21" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="242.71" cy="-176.34" r="6.1" fill="#873f37" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L275.29,-38.69" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L275.29,-38.69" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M67.34,-9.46Q95.48,-10.39 110.6,-3.43" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M114.87,-16.14Q143.02,-17.07 158.13,-10.11" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M162.4,-22.82Q190.55,-23.75 205.67,-16.79" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M209.94,-29.5Q238.08,-30.43 253.2,-23.47" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="275.29" cy="-38.69" r="6.1" fill="#855b10" stroke="#fffae9" stroke-width="2"/>
+<circle cx="0" cy="0" r="12" fill="#8f481d" stroke="#e3a452" stroke-width="3"/>
+<circle cx="-2" cy="-3" r="4" fill="#fdcb7a" stroke="none" stroke-width="1"/>
+</g>
+<path d="M172.69,701.56L241.34,708.44L310,701.56L378.66,708.44L447.31,701.56" fill="none" stroke="#85401c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172.69,701.56L241.34,708.44L310,701.56L378.66,708.44L447.31,701.56" fill="none" stroke="#ffb54b" stroke-width="4.3" stroke-linejoin="round"/>
+<circle cx="172.69" cy="701.56" r="7.4" fill="#196b67" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="241.34" cy="708.44" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="310" cy="701.56" r="7.4" fill="#873f37" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="378.66" cy="708.44" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="447.31" cy="701.56" r="7.4" fill="#855b10" stroke="#fff4d8" stroke-width="2"/>
+<text x="310" y="789" fill="#3e3930" font-size="21" text-anchor="middle" >Между жилками натянута кожа</text>
+<text x="830" y="175" fill="#222f3c" font-size="28" text-anchor="middle" font-family="Georgia">02   Веер сходится</text>
+<g transform="translate(810 557)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-42 9L-42 -354C-122 -354 -159 -248 -150 -100 Q-145 1 -42 9Z" fill="url(#s)" stroke="#222735" stroke-width="3" />
+<path d="M-37 9L-37 -354C40 -352 88 -252 84 -106 Q81 3 -37 9Z" fill="url(#c)" stroke="#292834" stroke-width="3" />
+<path d="M-28 0L-28 -342C29 -334 77 -241 76 -109 Q73 -10 -28 0Z" fill="#1d1c22" stroke="#a07445" stroke-width="2" />
+<path d="M-51 -4L-51 -340 C-88 -326 -151 -242 -138 -104 Q-127 -31 -51 -4Z" fill="none" stroke="#b7935c" stroke-width="2" />
+<path d="M-68 -284 Q-140 -197 -100 -61 Q-119 -164 -68 -284Z" fill="#b2b1a3" stroke="none" stroke-width="1" opacity=".32"/>
+<path d="M-147 -39Q-92 -8 -40 -3 Q7 -3 57 -27 Q50 55 -41 60 Q-117 56 -147 -39Z" fill="url(#s)" stroke="#30313d" stroke-width="3" />
+<path d="M-40 0V48 M-125 -20 Q-103 18 -53 38" fill="none" stroke="#b59262" stroke-width="1.8" />
+<path d="M0 0 Q11.77,-187.73 78.87,-316.32 Q76,-244.89 68.51,-193.24 Q57.43,-153.61 75.07,-190.79 Q104.15,-228.64 136.2,-267.3 Q129.14,-221.51 110.23,-172.88 Q86.65,-130.92 116.07,-169.01 Q152.91,-199.35 178.69,-212.96 Q112.06,-82.2 0 0 Z" fill="url(#a)" stroke="#833e1c" stroke-width="2.4" />
+<path d="M0 0L64.79,-173.28L41.61,-166.89Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L64.79,-173.28L76.27,-149.69Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L64.79,-173.28" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L99.9,-150.93L78.09,-153.25Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L99.9,-150.93L107.99,-128.7Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L99.9,-150.93" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L78.87,-316.32" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L78.87,-316.32" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M16.45,-65.98Q24.68,-92.79 31.46,-105.52" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M28.06,-112.55Q36.29,-139.36 43.08,-152.1" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M39.68,-159.13Q47.9,-185.93 54.69,-198.67" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M51.29,-205.7Q59.52,-232.51 66.3,-245.25" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="78.87" cy="-316.32" r="6.1" fill="#196b67" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L136.2,-267.3" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L136.2,-267.3" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M30.87,-60.59Q44.92,-84.86 54.39,-95.74" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M52.66,-103.36Q66.71,-127.62 76.19,-138.51" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M74.45,-146.13Q88.5,-170.39 97.98,-181.28" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M96.25,-188.89Q110.29,-213.16 119.77,-224.05" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="136.2" cy="-267.3" r="6.1" fill="#873f37" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L178.69,-212.96" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L178.69,-212.96" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M43.71,-52.09Q62.86,-72.58 75.3,-80.41" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M74.56,-88.86Q93.71,-109.35 106.16,-117.18" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M105.42,-125.63Q124.56,-146.12 137.01,-153.95" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M136.27,-162.4Q155.42,-182.89 167.86,-190.72" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="178.69" cy="-212.96" r="6.1" fill="#855b10" stroke="#fffae9" stroke-width="2"/>
+<circle cx="0" cy="0" r="12" fill="#8f481d" stroke="#e3a452" stroke-width="3"/>
+<circle cx="-2" cy="-3" r="4" fill="#fdcb7a" stroke="none" stroke-width="1"/>
+</g>
+<path d="M734.85,680.01L782.42,729.99L830,680.01L877.58,729.99L925.15,680.01" fill="none" stroke="#85401c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M734.85,680.01L782.42,729.99L830,680.01L877.58,729.99L925.15,680.01" fill="none" stroke="#ffb54b" stroke-width="4.3" stroke-linejoin="round"/>
+<circle cx="734.85" cy="680.01" r="7.4" fill="#196b67" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="782.42" cy="729.99" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="830" cy="680.01" r="7.4" fill="#873f37" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="877.58" cy="729.99" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="925.15" cy="680.01" r="7.4" fill="#855b10" stroke="#fff4d8" stroke-width="2"/>
+<text x="830" y="789" fill="#3e3930" font-size="21" text-anchor="middle" >Кожа уходит в две складки</text>
+<text x="1350" y="175" fill="#222f3c" font-size="28" text-anchor="middle" font-family="Georgia">03   Под надкрыльем</text>
+<g transform="translate(1390 557)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-42 9L-42 -354C-122 -354 -159 -248 -150 -100 Q-145 1 -42 9Z" fill="url(#s)" stroke="#222735" stroke-width="3" />
+<path d="M-37 9L-37 -354C40 -352 88 -252 84 -106 Q81 3 -37 9Z" fill="url(#c)" stroke="#292834" stroke-width="3" />
+<path d="M-28 0L-28 -342C29 -334 77 -241 76 -109 Q73 -10 -28 0Z" fill="#1d1c22" stroke="#a07445" stroke-width="2" />
+<path d="M-51 -4L-51 -340 C-88 -326 -151 -242 -138 -104 Q-127 -31 -51 -4Z" fill="none" stroke="#b7935c" stroke-width="2" />
+<path d="M-68 -284 Q-140 -197 -100 -61 Q-119 -164 -68 -284Z" fill="#b2b1a3" stroke="none" stroke-width="1" opacity=".32"/>
+<path d="M-147 -39Q-92 -8 -40 -3 Q7 -3 57 -27 Q50 55 -41 60 Q-117 56 -147 -39Z" fill="url(#s)" stroke="#30313d" stroke-width="3" />
+<path d="M-40 0V48 M-125 -20 Q-103 18 -53 38" fill="none" stroke="#b59262" stroke-width="1.8" />
+<path d="M0 0 Q-22.28,-184.13 -15.93,-325.61 Q-6.86,-255.97 -2.44,-204.99 Q-0.86,-164 0.29,-205 Q5.35,-250.98 11.52,-299.78 Q15.48,-255.59 15.44,-204.42 Q12.86,-156.47 18.16,-204.2 Q27.2,-249.56 34.84,-275.81 Q29.69,-132.32 0 0 Z" fill="url(#a)" stroke="#833e1c" stroke-width="2.4" />
+<path d="M0 0L-0.97,-185L-8.4,-171.79Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L-0.97,-185L6.45,-167.88Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L-0.97,-185" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L14.83,-180.39L6.6,-171.87Z" fill="#ffde90" stroke="none" stroke-width="1" opacity=".66"/>
+<path d="M0 0L14.83,-180.39L21.06,-166.68Z" fill="#b35419" stroke="none" stroke-width="1" opacity=".48"/>
+<path d="M0 0L14.83,-180.39" fill="none" stroke="#7a361d" stroke-width="1.8" stroke-dasharray="6 5"/>
+<path d="M0 0L-15.93,-325.61" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L-15.93,-325.61" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M-3.32,-67.92Q-4.11,-95.91 -3.43,-109.96" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M-5.67,-115.86Q-6.45,-143.86 -5.77,-157.91" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M-8.01,-163.8Q-8.79,-191.8 -8.12,-205.85" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M-10.36,-211.75Q-11.14,-239.74 -10.46,-253.79" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="-15.93" cy="-325.61" r="6.1" fill="#196b67" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L11.52,-299.78" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L11.52,-299.78" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M2.61,-67.95Q4.27,-95.91 6.17,-109.84" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M4.45,-115.91Q6.11,-143.87 8.01,-157.81" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M6.3,-163.88Q7.96,-191.84 9.86,-205.77" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M8.14,-211.84Q9.8,-239.8 11.7,-253.74" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="11.52" cy="-299.78" r="6.1" fill="#873f37" stroke="#fffae9" stroke-width="2"/>
+<path d="M0 0L34.84,-275.81" fill="none" stroke="#68341e" stroke-width="4.6" />
+<path d="M0 0L34.84,-275.81" fill="none" stroke="#f8ca75" stroke-width="1.2" />
+<path d="M8.52,-67.46Q12.61,-95.17 16.11,-108.84" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M14.54,-115.09Q18.63,-142.79 22.12,-156.46" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M20.55,-162.71Q24.64,-190.41 28.14,-204.08" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<path d="M26.57,-210.33Q30.66,-238.03 34.16,-251.7" fill="none" stroke="#9b4a1f" stroke-width="1.3" opacity=".66"/>
+<circle cx="34.84" cy="-275.81" r="6.1" fill="#855b10" stroke="#fffae9" stroke-width="2"/>
+<circle cx="0" cy="0" r="12" fill="#8f481d" stroke="#e3a452" stroke-width="3"/>
+<circle cx="-2" cy="-3" r="4" fill="#fdcb7a" stroke="none" stroke-width="1"/>
+</g>
+<path d="M1318.43,671.41L1334.22,738.59L1350,671.41L1365.78,738.59L1381.57,671.41" fill="none" stroke="#85401c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1318.43,671.41L1334.22,738.59L1350,671.41L1365.78,738.59L1381.57,671.41" fill="none" stroke="#ffb54b" stroke-width="4.3" stroke-linejoin="round"/>
+<circle cx="1318.43" cy="671.41" r="7.4" fill="#196b67" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="1334.22" cy="738.59" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="1350" cy="671.41" r="7.4" fill="#873f37" stroke="#fff4d8" stroke-width="2"/>
+<circle cx="1365.78" cy="738.59" r="4.6" fill="#ffe9b6" stroke="#884a20" stroke-width="1.7"/>
+<circle cx="1381.57" cy="671.41" r="7.4" fill="#855b10" stroke="#fff4d8" stroke-width="2"/>
+<text x="1350" y="789" fill="#3e3930" font-size="21" text-anchor="middle" >Острия направлены назад</text>
+<text x="52" y="865" fill="#4e473c" font-size="22" text-anchor="start" >Внизу — поперечный срез перепонки у основания.</text>
+<text x="52" y="894" fill="#6d6053" font-size="20" text-anchor="start" >Складки идут вдоль крыла. Кончики не подгибаются.</text>
+<circle cx="1020" cy="872" r="8" fill="#196b67" stroke="none" stroke-width="1"/>
+<text x="1036" y="879" fill="#3f3930" font-size="21" text-anchor="start" >Длинная</text>
+<circle cx="1218" cy="872" r="8" fill="#873f37" stroke="none" stroke-width="1"/>
+<text x="1234" y="879" fill="#3f3930" font-size="21" text-anchor="start" >Средняя</text>
+<circle cx="1418" cy="872" r="8" fill="#855b10" stroke="none" stroke-width="1"/>
+<text x="1434" y="879" fill="#3f3930" font-size="21" text-anchor="start" >Короткая</text>
+</svg>
