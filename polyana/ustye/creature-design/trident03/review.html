@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трезубец · первая сетка</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#272e33;font:16px/1.35 "Segoe UI",sans-serif;background:#f7f3e8}
+main{width:min(2000px,100%);height:100dvh;min-height:540px;margin:auto;display:flex;flex-direction:column}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header{padding:15px 3%;border-bottom:1px solid #cfc8ba}
+h1{font:normal clamp(27px,2.1vw,41px) Georgia,serif;margin:3px 0}
+small{text-transform:uppercase;letter-spacing:1.75px;font-size:12px;color:#95511c;font-weight:650}
+button{color:inherit;background:transparent;border:1px solid #c5bca9;cursor:pointer;font:inherit;white-space:nowrap;touch-action:manipulation;padding:8px 13px;border-radius:6px}
+button:hover{border-color:#44545c}button[aria-pressed=true]{color:white;background:#2c4b50;border-color:#2c4b50}
+button:focus-visible{outline:2px solid #c1762f}
+section{position:relative;display:flex;flex:1;background:radial-gradient(ellipse at 50% 40%,#fffdf5,#e2dbce);min-height:260px;overflow:hidden}
+#stage,#guide{flex:1;position:relative;min-width:0}
+#guide{background:#000;overflow:hidden;display:none}#guide img{position:absolute;display:block;width:100%;height:100%;object-fit:contain}
+section.compare #guide{display:block}
+canvas{display:block;width:100%;height:100%;position:absolute;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.tag{position:absolute;top:15px;left:20px;pointer-events:none;background:#fff9edeb;color:#374347;border-radius:6px;padding:5px 12px;font-size:14px}
+#guide .tag{background:#222a;color:white}
+nav{padding:12px 3%;border-top:1px solid #cfc8ba}
+footer{padding:0 3% 12px;color:#636560;font-size:13px}
+#note{position:absolute;inset:43% 0 auto;text-align:center;pointer-events:none}
+#strip{display:none;position:absolute;inset:0;background:#111;grid-template-columns:repeat(4,1fr);align-content:center;justify-items:stretch}
+#strip figure{margin:0;text-align:center;color:#fff4db;display:flex;flex-direction:column;align-items:center;gap:5px}
+#strip img{width:100%;max-height:58vh;object-fit:contain}
+body.night section{background:radial-gradient(ellipse at 50% 33%,#414448,#191c21)}
+@media(max-width:1000px){body{font-size:14px}button{padding:6px 9px}header{padding:7px 2%}nav{padding:8px 2%}.row{gap:4px}small{font-size:10px}}
+@media(max-width:700px){section{flex-direction:column}.tag{top:5px;left:5px;font-size:12px}#strip{grid-template-columns:repeat(2,1fr)}#strip img{max-height:calc(22vh - 20px)}.row{justify-content:start}footer{font-size:12px}body{font-size:13px}main{min-height:730px}}
+</style>
+<main><header>
+<div><small>Устье · M4 · Pixal3D</small><h1>Трезубец</h1></div>
+<div class="row"><button id="solo">Объём</button><button id="pair">С рисунком</button><button id="refs">Четыре вида</button></div>
+<div class="row"><button data-m="color">Окраска</button><button data-m="clay">Глина</button><button data-m="wire">Сетка</button><button id="light">Фон</button></div>
+</header>
+<section><div id="guide"><img alt="Рисунок для Pixal3D"><span class="tag">Вход Pixal3D</span></div>
+<div id="stage"><canvas id="model"></canvas><div class="tag" id="label">Первая сетка</div><div id="note">Загружаю сетку…</div></div><div id="strip"></div></section>
+<nav><div class="row" id="views"><button data-v="hero">Общий</button><button data-v="0">Анфас</button><button data-v="1">Нос влево</button><button data-v="2">Сзади</button><button data-v="3">Нос вправо</button><button data-v="top">Сверху</button><button data-v="bottom">Снизу</button><button data-v="jaw">Жвалы</button></div>
+<div class="row"><button id="spin">Вращать</button><button id="reset">Сброс</button></div></nav>
+<footer><span>Потяните мышью для вращения · колесо приближает · правая кнопка сдвигает · двойной щелчок возвращает камеру</span><span id="counts"></span></footer>
+</main>
+<!--PROGRAM-->
+</html>
