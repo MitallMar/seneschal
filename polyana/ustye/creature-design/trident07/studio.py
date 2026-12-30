@@ -7,11 +7,12 @@ from mathutils import Vector
 
 mode,folder,proof=sys.argv[sys.argv.index('--')+1:]
 root=Path(folder);trace=Path(proof)
-model=root/'Trident07.glb'
-sha=hashlib.sha256(model.read_bytes()).hexdigest()
-dest=root/'Trident07.blend'
-hand=root/'Pose.blend'
 book=json.loads((root/'model.json').read_text('utf8'))
+stem='Trident09' if book.get('stem')=='Trident09' else 'Trident07'
+model=root/(stem+'.glb')
+sha=hashlib.sha256(model.read_bytes()).hexdigest()
+dest=root/(stem+'.blend')
+hand=root/'Pose.blend'
 assert sha==book['sha']
 starts={'Unfurl':0,'Guard':240,'Left':420,'Right':660}
 groups={'Axis':('01 · Ось и жало','THEME04'),'Bite':('02 · Жвалы','THEME01'),
@@ -125,7 +126,7 @@ def build():
         'В файле Pose.blend дорожка NLA выключена, остаётся поза взмаха. Кости доступны для поворота. '
         'Коллекции 06 и 07 показывают жилки и складки. Вращайте Wing.L целиком, затем отдельные жилки. '
         'Локальные оси и родители уже выставлены. Выход за проверенные позы требует контроля пересечений. '
-        'Для возврата к показу откройте Trident07.blend.')
+        f'Для возврата к показу откройте {stem}.blend.')
     bpy.context.preferences.filepaths.save_version=0
     s.frame_set(82);pose_view(False)
     rig.select_set(False)

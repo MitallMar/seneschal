@@ -17,7 +17,9 @@ def times(g,frames):
     return m
 
 def run(folder,trace):
-    g=A.GLB(folder/'Trident07.glb')
+    book=json.loads((folder/'model.json').read_text('utf8'))
+    file=folder/('Trident09.glb' if book.get('stem')=='Trident09' else 'Trident07.glb')
+    g=A.GLB(file)
     data=np.load(trace/'samples.npz')
     frame=data['frames']
     motions=times(g,frame)
@@ -46,7 +48,7 @@ def run(folder,trace):
             errors.append(float(d))
         rows[tag]=[max(errors),float(frame[np.argmax(errors)]),len(p),len(v[0]),bool(direct)]
     report=dict(count=len(frame),vertexPairs=int(sum(x[2] for x in rows.values())*len(frame)),
-        peakMM=max(a[0] for a in rows.values()),parts=rows,sha=A.sha(folder/'Trident07.glb'))
+        peakMM=max(a[0] for a in rows.values()),parts=rows,sha=A.sha(file))
     print(trace.name,report['count'],report['vertexPairs'],'peak mm',report['peakMM'],sorted(rows.items(),key=lambda i:-i[1][0])[:3],flush=True)
     A.dump(trace/'deviation.json',report)
     assert len(rows)==14 and report['peakMM']<.1

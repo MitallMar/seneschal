@@ -10,8 +10,8 @@ from export import GLB,sha,dump
 from weights import skin_subset
 
 def parts(folder):
-    file=folder/'Trident07.glb'
     book=json.loads((folder/'model.json').read_text('utf8'))
+    file=folder/('Trident09.glb' if book.get('stem')=='Trident09' else 'Trident07.glb')
     assert sha(file)==book['sha']
     g=GLB(file)
     xyz,j,weights,f=g.geometry()

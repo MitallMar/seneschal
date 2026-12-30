@@ -9,8 +9,8 @@ from export import GLB,sha,dump
 def load(file):
     return json.loads(file.read_text('utf8'))
 
-def browser(root,out):
-    file=out/'Trident07.glb'
+def browser(root,out,stem='Trident07'):
+    file=out/(stem+'.glb')
     page=(out/'index.html').read_text('utf8')
     data=page.split('const RAW=',1)[1].split(';\n',1)[0]
     asset=json.loads(data)
@@ -34,9 +34,9 @@ def browser(root,out):
     print('Browser',len(rows),'max mm',peak)
     return dict(sha=sha(file),count=len(rows),peakMM=peak,parts=worst)
 
-def movie(root,out):
+def movie(root,out,stem='Trident07'):
     cv2.setNumThreads(1)
-    film=out/'Trident07.mp4'
+    film=out/(stem+'.mp4')
     cuts=load(root/'film/cuts.json')
     cap=cv2.VideoCapture(str(film))
     assert cap.isOpened() and abs(cap.get(cv2.CAP_PROP_FPS)-30)<.001
@@ -64,11 +64,11 @@ def movie(root,out):
     print('Film',summary['frames'],summary['worst'],summary['worstFrame'],flush=True)
     return summary
 
-def seal(root,out):
-    g=out/'Trident07.glb';h=sha(g)
+def seal(root,out,stem='Trident07'):
+    g=out/(stem+'.glb');h=sha(g)
     a=root/'a2';ready=root/'ready'
     assert h==sha(a/g.name)
-    files=['Trident07.glb','Trident07.blend','Pose.blend','index.html','Trident07.mp4','Readme.txt','Preview.png']
+    files=[stem+'.glb',stem+'.blend','Pose.blend','index.html',stem+'.mp4','Readme.txt','Preview.png']
     manifest={name:sha(out/name) for name in files}
     for name in files[:3]:assert sha(ready/name)==manifest[name]
     total=0
@@ -85,8 +85,8 @@ def seal(root,out):
         assert report['sha']==h and report['peakMM']<.1
     assert load(ready/'hand/hand.json')['delta']['Membrane.L']>15.
     record=load(root/'media.json')
-    assert record['browser']['sha']==h and record['film']['sha']==manifest['Trident07.mp4']
-    zipname=out/'Trident07.zip'
+    assert record['browser']['sha']==h and record['film']['sha']==manifest[stem+'.mp4']
+    zipname=out/(stem+'.zip')
     with zipfile.ZipFile(zipname,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for name in files:z.write(out/name,name)
     with zipfile.ZipFile(zipname) as z:
@@ -98,6 +98,7 @@ def seal(root,out):
 
 if __name__=='__main__':
     root,out=map(Path,sys.argv[1:3])
-    if sys.argv[3]=='media':dump(root/'media.json',dict(browser=browser(root,out),film=movie(root,out)))
-    elif sys.argv[3]=='seal':seal(root,out)
+    stem='Trident09' if load(root/'a2/model.json').get('stem')=='Trident09' else 'Trident07'
+    if sys.argv[3]=='media':dump(root/'media.json',dict(browser=browser(root,out,stem),film=movie(root,out,stem)))
+    elif sys.argv[3]=='seal':seal(root,out,stem)
     else:raise ValueError(sys.argv[3])
