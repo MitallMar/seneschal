@@ -1,0 +1,150 @@
+[
+  {
+    "name": "01-Ustye",
+    "wav_sha256": "974ac4724f207ba270dd7392c03b2a4bf600e05aa6450460dae5e4c203f5912f",
+    "request": {
+      "seconds": 120,
+      "caption": {
+        "description": "Original instrumental fantasy RPG score, one continuous coherent piece with a real acoustic ensemble. No singing, voices, narration or sound effects. Bright, rustic and a little homesick, the main theme of a river town growing up around the mouth of a labyrinth. Lilting 6/8 at 76 dotted beats per minute. A simple, beautifully singable eight-bar tune in D Mixolydian has a distinctive pickup of two short rising notes, a long held high note and a step down. Warm close-miked acoustic detail with the natural space of a timber hall.",
+        "genres": [
+          "orchestral fantasy",
+          "video game soundtrack",
+          "acoustic folk"
+        ]
+      },
+      "sections": [
+        {
+          "description": "A nimble plucked lute pattern springs to life; a clear low wooden whistle plays the complete warm melody over it, a little space between phrases.",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "description": "A solo fiddle takes the tune with ornaments, answered by low viola, soft frame drum and lightly stepping cello. A hint of melancholy in a relative minor passage.",
+          "start": 28,
+          "end": 63
+        },
+        {
+          "description": "The village grows into a town as a small string orchestra and rounded mellow horns bloom beneath the returning whistle tune. Buoyant, welcoming, never bombastic.",
+          "start": 63,
+          "end": 100
+        },
+        {
+          "description": "The strings fall away, the opening lute and whistle answer one another, final soft resolved chord with room for it to ring.",
+          "start": 100,
+          "end": 120
+        }
+      ]
+    }
+  },
+  {
+    "name": "02-LastLantern",
+    "wav_sha256": "2767d7bbb5452f89e4b12a1e1f0002eec4782c90da6bb9aff6aee7fa48e50c38",
+    "request": {
+      "seconds": 120,
+      "caption": {
+        "description": "Original instrumental fantasy RPG score, one continuous coherent piece with a real acoustic ensemble. No singing, voices, narration or sound effects. Suspenseful, very spacious orchestral exploration music. The expedition has just passed the last lantern and a vast still black lake appears under stone. A quiet uneven tread in 5/4 around 68 BPM, A Dorian. Sparse sharply defined acoustic instruments surrounded by dark cavernous reflections. Sense of curious wonder and vulnerability; soft enough for a player to hear footsteps. Pure music.",
+        "genres": [
+          "orchestral fantasy",
+          "video game soundtrack",
+          "cinematic classical"
+        ]
+      },
+      "sections": [
+        {
+          "description": "Muted pizzicato cellos set a gently off-balance walking figure. An isolated glassy harp harmonic echoes across the stereo field and a breathy alto flute cautiously answers.",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "description": "A solo bass clarinet sings a winding modal phrase above the footsteps. Soft high bowed harmonics rise like reflected light. Leave breathing spaces in the rhythm.",
+          "start": 28,
+          "end": 63
+        },
+        {
+          "description": "The floor seems to fall away; a dark low string swell builds tension, three quiet wooden drum taps. Upper strings open into a brief, luminous, unexpected major chord.",
+          "start": 63,
+          "end": 100
+        },
+        {
+          "description": "The walking figure dwindles, the flute asks its opening question once, disappearing into a long stone echo. Natural quiet end.",
+          "start": 100,
+          "end": 120
+        }
+      ]
+    }
+  },
+  {
+    "name": "03-StoneSky",
+    "wav_sha256": "af5e70bd06d4616c98f2df84ace3bedf2260b75935f65c4f7a82ec6006b19b02",
+    "request": {
+      "seconds": 120,
+      "caption": {
+        "description": "Original instrumental fantasy RPG score, one continuous coherent piece with a real acoustic ensemble. No singing, voices, narration or sound effects. Monumental symphonic instrumental for a subterranean stone vault so enormous it seems to have its own sky. Majestic, vertiginous and ancient. Deliberate 4/4 at 58 BPM, C minor. Unusually deep orchestral register, resonant low brass choir made entirely of instruments, strings, timpani and ringing suspended bronze. Huge natural stone hall with sharply defined orchestral attacks, great distance between drums. Broad melodic writing, not trailer beats.",
+        "genres": [
+          "orchestral fantasy",
+          "video game soundtrack",
+          "cinematic classical"
+        ]
+      },
+      "sections": [
+        {
+          "description": "A profound sustained contrabass pedal beneath a lonely bass trombone call. A distant French horn answers and divided low strings begin moving in slow heavy steps.",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "description": "Trombones and horns build a solemn broad rising melody in staggered imitation. Cellos climb while double basses descend. Timpani gather like great doors swinging open.",
+          "start": 28,
+          "end": 63
+        },
+        {
+          "description": "The vault is revealed. Full symphony orchestra opens in immense slow chords with a soaring, noble horn line high above massive low brass and rolling timpani. The peak is awe, tinged with danger.",
+          "start": 63,
+          "end": 100
+        },
+        {
+          "description": "Let the upper strings hang in the air as the brass drops away. A last low bell hangs over the deep open fifth and decays into silence.",
+          "start": 100,
+          "end": 120
+        }
+      ]
+    }
+  },
+  {
+    "name": "04-HereBeforeUs",
+    "wav_sha256": "d192dff663d9fe1898e2055b8cced22c80e30eb168b761ee228e914253067ce2",
+    "request": {
+      "seconds": 120,
+      "caption": {
+        "description": "Original instrumental fantasy RPG score, one continuous coherent piece with a real acoustic ensemble. No singing, voices, narration or sound effects. Elegiac, human orchestral theme for the discovery of an abandoned thousand-year-old imperial fortress in the deepest caverns. The feeling of finding a human handprint where no human should ever have been. An intimate cello melody opening into a dignified lost processional, then returning to solitude. Slow 3/4 at 66 BPM, D minor opening into D major. Broad bow strokes, expressive rubato, subtle breathing between phrases, great dynamic range, natural concert hall decay.",
+        "genres": [
+          "orchestral fantasy",
+          "video game soundtrack",
+          "cinematic classical"
+        ]
+      },
+      "sections": [
+        {
+          "description": "A solo cello quietly sings a spare tune with two rising pickup notes, a long held high note and a single step down. A very distant muted horn repeats a fragment after a pause.",
+          "start": 0,
+          "end": 28
+        },
+        {
+          "description": "Violas and bassoons gently harmonise the cello. The same tune becomes a stately, weathered processional, anchored by occasional soft field drum taps and warm lower strings.",
+          "start": 28,
+          "end": 63
+        },
+        {
+          "description": "An old imperial anthem blossoms out of that small tune in full French horns, lyrical violins and rich brass chords. Bittersweet major resolution, moving and restrained, an ache of recognition.",
+          "start": 63,
+          "end": 100
+        },
+        {
+          "description": "The music falls back to one unaccompanied cello, joined by a single wooden flute like a memory of home. Resolve gently, the last notes ring into empty space.",
+          "start": 100,
+          "end": 120
+        }
+      ]
+    }
+  }
+]
