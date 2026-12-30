@@ -1,0 +1,1156 @@
+{
+  "id": "c40745b1-1f23-4a69-8db6-da3ce965543d",
+  "revision": 0,
+  "last_node_id": 20,
+  "last_link_id": 27,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "pos": [
+        -210,
+        50
+      ],
+      "size": [
+        380,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple",
+        "models": [
+          {
+            "name": "ace_music_v1_flash_int8_convrot.safetensors",
+            "url": "https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors",
+            "hash": "488199ccb20e60b094a89b4f0a1e3a1d490a474e82eafe81ccb7c8baaa7fa71f",
+            "hash_type": "SHA256",
+            "directory": "checkpoints"
+          }
+        ]
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 1,
+          "links": [
+            1,
+            6
+          ]
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 2,
+          "links": [
+            21
+          ]
+        }
+      ],
+      "widgets_values": [
+        "ace_music_v1_flash_int8_convrot.safetensors"
+      ],
+      "widgets_values_named": {
+        "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+      },
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 2,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        -220,
+        345
+      ],
+      "size": [
+        380,
+        340
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            2,
+            7
+          ]
+        }
+      ],
+      "title": "Описание · Дорога домой",
+      "widgets_values": [
+        "Pastoral medieval fantasy chamber music, warm melodic instrumental RPG exploration score. A gently rolling gut-strung lute, delicate Celtic harp, mellow viola and cello trade a memorable lilting folk tune in a soft acoustic ensemble. The instrumental parts weave together in a slow dance in 6/8 at 74 BPM. A tender minor-key middle passage unfolds into warm major harmony and a flowing string countermelody, then a soft unhurried cadence. Intimate natural wood room, gentle plucking, soft bowed strings, subtle dynamics, clear warm production."
+      ],
+      "widgets_values_named": {
+        "value": "Pastoral medieval fantasy chamber music, warm melodic instrumental RPG exploration score. A gently rolling gut-strung lute, delicate Celtic harp, mellow viola and cello trade a memorable lilting folk tune in a soft acoustic ensemble. The instrumental parts weave together in a slow dance in 6/8 at 74 BPM. A tender minor-key middle passage unfolds into warm major harmony and a flowing string countermelody, then a soft unhurried cadence. Intimate natural wood room, gentle plucking, soft bowed strings, subtle dynamics, clear warm production."
+      }
+    },
+    {
+      "id": 3,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        -220,
+        750
+      ],
+      "size": [
+        380,
+        145
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            3,
+            8
+          ]
+        }
+      ],
+      "title": "Слова · пусто для инструментала",
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "value": ""
+      }
+    },
+    {
+      "id": 4,
+      "type": "PrimitiveFloat",
+      "pos": [
+        -220,
+        980
+      ],
+      "size": [
+        380,
+        80
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PrimitiveFloat"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "FLOAT",
+          "type": "FLOAT",
+          "slot_index": 0,
+          "links": [
+            4,
+            9
+          ]
+        }
+      ],
+      "title": "Предел длительности, с",
+      "widgets_values": [
+        180
+      ],
+      "widgets_values_named": {
+        "value": 180
+      }
+    },
+    {
+      "id": 5,
+      "type": "SeedNode",
+      "pos": [
+        -220,
+        1130
+      ],
+      "size": [
+        380,
+        90
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "SeedNode"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "seed",
+          "type": "INT",
+          "slot_index": 0,
+          "links": [
+            5,
+            10,
+            19
+          ]
+        }
+      ],
+      "widgets_values": [
+        326302,
+        "fixed"
+      ],
+      "widgets_values_named": {
+        "seed": 326302,
+        "control_after_generate": "fixed"
+      }
+    },
+    {
+      "id": 6,
+      "type": "AceMusicFlashGenerateABC",
+      "pos": [
+        310,
+        60
+      ],
+      "size": [
+        430,
+        550
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "showAdvanced": false,
+      "properties": {
+        "Node name for S&R": "AceMusicFlashGenerateABC"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        },
+        {
+          "name": "caption",
+          "type": "STRING",
+          "widget": {
+            "name": "caption"
+          },
+          "link": 2
+        },
+        {
+          "name": "lyrics",
+          "type": "STRING",
+          "widget": {
+            "name": "lyrics"
+          },
+          "link": 3
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": 4
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "abc",
+          "type": "STRING",
+          "slot_index": 0,
+          "links": [
+            12,
+            26
+          ]
+        },
+        {
+          "name": "plan",
+          "type": "STRING",
+          "slot_index": 1,
+          "links": [
+            24,
+            27
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        31,
+        7,
+        "fixed",
+        8192,
+        "generate",
+        1,
+        30,
+        0.9,
+        1,
+        0,
+        0.7,
+        30,
+        0.9,
+        1.005,
+        100,
+        2
+      ],
+      "widgets_values_named": {
+        "caption": "",
+        "lyrics": "",
+        "duration": 31,
+        "seed": 7,
+        "control_after_generate": "fixed",
+        "max_abc_tokens": 8192,
+        "plan_mode": "generate",
+        "plan_mode.plan_temperature": 1,
+        "plan_mode.plan_top_k": 30,
+        "plan_mode.plan_top_p": 0.9,
+        "plan_mode.plan_repetition_penalty": 1,
+        "plan_mode.plan_penalty_window": 0,
+        "abc_temperature": 0.7,
+        "abc_top_k": 30,
+        "abc_top_p": 0.9,
+        "abc_repetition_penalty": 1.005,
+        "abc_penalty_window": 100,
+        "loop_depth": 2
+      }
+    },
+    {
+      "id": 7,
+      "type": "TextEncodeAceMusicFlash",
+      "pos": [
+        310,
+        690
+      ],
+      "size": [
+        440,
+        660
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "showAdvanced": false,
+      "properties": {
+        "Node name for S&R": "TextEncodeAceMusicFlash"
+      },
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 6
+        },
+        {
+          "name": "caption",
+          "type": "STRING",
+          "widget": {
+            "name": "caption"
+          },
+          "link": 7
+        },
+        {
+          "name": "lyrics",
+          "type": "STRING",
+          "widget": {
+            "name": "lyrics"
+          },
+          "link": 8
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "widget": {
+            "name": "duration"
+          },
+          "link": 9
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 10
+        },
+        {
+          "name": "plan_mode.plan",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "plan_mode.plan"
+          },
+          "link": 24
+        },
+        {
+          "name": "abc",
+          "shape": 7,
+          "type": "STRING",
+          "widget": {
+            "name": "abc"
+          },
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            14,
+            16
+          ]
+        },
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "slot_index": 1,
+          "links": [
+            13
+          ]
+        }
+      ],
+      "widgets_values": [
+        "",
+        "",
+        31,
+        7,
+        "fixed",
+        false,
+        "use supplied plan",
+        "",
+        "",
+        1,
+        100,
+        0.95,
+        1.2,
+        50,
+        0.7,
+        30,
+        0.9,
+        1.005,
+        100,
+        2
+      ],
+      "widgets_values_named": {
+        "caption": "",
+        "lyrics": "",
+        "duration": 31,
+        "seed": 7,
+        "control_after_generate": "fixed",
+        "use_abc": false,
+        "plan_mode": "use supplied plan",
+        "plan_mode.plan": "",
+        "abc": "",
+        "music_temperature": 1,
+        "music_top_k": 100,
+        "music_top_p": 0.95,
+        "music_repetition_penalty": 1.2,
+        "music_penalty_window": 50,
+        "abc_temperature": 0.7,
+        "abc_top_k": 30,
+        "abc_top_p": 0.9,
+        "abc_repetition_penalty": 1.005,
+        "abc_penalty_window": 100,
+        "loop_depth": 2
+      }
+    },
+    {
+      "id": 8,
+      "type": "EmptyAceMusicFlashLatentAudio",
+      "pos": [
+        870,
+        100
+      ],
+      "size": [
+        330,
+        110
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "EmptyAceMusicFlashLatentAudio"
+      },
+      "inputs": [
+        {
+          "name": "seconds",
+          "type": "FLOAT",
+          "widget": {
+            "name": "seconds"
+          },
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            18
+          ]
+        }
+      ],
+      "widgets_values": [
+        31,
+        1
+      ],
+      "widgets_values_named": {
+        "seconds": 31,
+        "batch_size": 1
+      }
+    },
+    {
+      "id": 9,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        550,
+        1390
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 10,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      },
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "KSampler",
+      "pos": [
+        880,
+        430
+      ],
+      "size": [
+        330,
+        300
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 15
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "widget": {
+            "name": "seed"
+          },
+          "link": 19
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 16
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 17
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            20
+          ]
+        }
+      ],
+      "widgets_values": [
+        7,
+        "fixed",
+        15,
+        1,
+        "ab3",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 7,
+        "control_after_generate": "fixed",
+        "steps": 15,
+        "cfg": 1,
+        "sampler_name": "ab3",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 11,
+      "type": "VAEDecodeAudio",
+      "pos": [
+        1310,
+        370
+      ],
+      "size": [
+        300,
+        90
+      ],
+      "flags": {
+        "collapsed": false
+      },
+      "order": 13,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio"
+      },
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 20
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 21
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "slot_index": 0,
+          "links": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "SaveAudioAdvanced",
+      "pos": [
+        1310,
+        510
+      ],
+      "size": [
+        880,
+        160
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "properties": {},
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        "audio/Ustye/ACE_Homeward",
+        "flac"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "audio/Ustye/ACE_Homeward",
+        "format": "flac"
+      }
+    },
+    {
+      "id": 14,
+      "type": "MarkdownNote",
+      "pos": [
+        -820,
+        10
+      ],
+      "size": [
+        480,
+        560
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "Устье · ACE Music V1 Flash",
+      "widgets_values": [
+        "## Дорога домой\n\n**Run** запускает локальную генерацию. Описание на английском, поле слов пустое. Измените seed, чтобы получить другой вариант.\n\n**180 с** — верхняя граница. Реальный трек может закончиться раньше.\n\nСправа видны ноты ABC и план. Скопируйте их перед изменением мелодии. Для своего варианта отсоедините оба входа от Generate ABC и вставьте свои ABC и план в Generate Music.\n\n**Результат** — FLAC в output/audio/Ustye."
+      ],
+      "widgets_values_named": {
+        "text": "## Дорога домой\n\n**Run** запускает локальную генерацию. Описание на английском, поле слов пустое. Измените seed, чтобы получить другой вариант.\n\n**180 с** — верхняя граница. Реальный трек может закончиться раньше.\n\nСправа видны ноты ABC и план. Скопируйте их перед изменением мелодии. Для своего варианта отсоедините оба входа от Generate ABC и вставьте свои ABC и план в Generate Music.\n\n**Результат** — FLAC в output/audio/Ustye."
+      },
+      "color": "#262b31",
+      "bgcolor": "#141619"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "pos": [
+        830,
+        850
+      ],
+      "size": [
+        410,
+        550
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "The two big nodes — what they do, how to use them",
+      "widgets_values": [
+        "# ACE Music Flash Generate ABC — writes the score\ncaption + lyrics → an ABC score (two voices + chord symbols) and a YAML plan (bpm / key / metre / language). **No audio.**\n\nIts `abc` and `plan` outputs are already wired into Generate Music, so score and plan stay in sync. `seed` changes the tune; `plan_mode = use supplied plan` is the only way to pin an exact bpm or `language: ja`. To skip this node, disconnect its `abc` and `plan` outputs: **Ctrl+B** would feed the caption into `plan`, where Generate Music expects a YAML mapping.\n\n# ACE Music Flash Generate Music — turns text into audio\ncaption + lyrics + the wired score → audio codes: `CONDITIONING` for KSampler and `seconds` for the empty latent. **`seconds` is the real length**; your duration only caps it.\n\nHow to run it: score wired (default, best structure) · `abc` and `plan` disconnected + `plan_mode = generate` + `use_abc = true` (Generate Music writes its own score) · the same with `use_abc = false` (no score, fastest). Empty lyrics = instrumental.\n\nKeep `plan_mode = use supplied plan` while the plan wire is connected; `generate` would invent a plan and ignore that wire."
+      ],
+      "widgets_values_named": {
+        "text": "# ACE Music Flash Generate ABC — writes the score\ncaption + lyrics → an ABC score (two voices + chord symbols) and a YAML plan (bpm / key / metre / language). **No audio.**\n\nIts `abc` and `plan` outputs are already wired into Generate Music, so score and plan stay in sync. `seed` changes the tune; `plan_mode = use supplied plan` is the only way to pin an exact bpm or `language: ja`. To skip this node, disconnect its `abc` and `plan` outputs: **Ctrl+B** would feed the caption into `plan`, where Generate Music expects a YAML mapping.\n\n# ACE Music Flash Generate Music — turns text into audio\ncaption + lyrics + the wired score → audio codes: `CONDITIONING` for KSampler and `seconds` for the empty latent. **`seconds` is the real length**; your duration only caps it.\n\nHow to run it: score wired (default, best structure) · `abc` and `plan` disconnected + `plan_mode = generate` + `use_abc = true` (Generate Music writes its own score) · the same with `use_abc = false` (no score, fastest). Empty lyrics = instrumental.\n\nKeep `plan_mode = use supplied plan` while the plan wire is connected; `generate` would invent a plan and ignore that wire."
+      },
+      "color": "#262b31",
+      "bgcolor": "#141619"
+    },
+    {
+      "id": 17,
+      "type": "MarkdownNote",
+      "pos": [
+        -820,
+        660
+      ],
+      "size": [
+        480,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "inputs": [],
+      "outputs": [],
+      "title": "Model download — ACE Music Flash",
+      "widgets_values": [
+        "## Model Links\n\n- [Hugging Face:Comfy-Org/ACE-Music-V1-Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/ACE-Music-V1-Flash](https://modelscope.cn/models/Comfy-Org/ACE-Music-V1-Flash)\n\n**checkpoints**\n\n- [ace_music_v1_flash_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (6.92 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 checkpoints/\n│   │   └── ace_music_v1_flash_int8_convrot.safetensors\n```"
+      ],
+      "widgets_values_named": {
+        "text": "## Model Links\n\n- [Hugging Face:Comfy-Org/ACE-Music-V1-Flash](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash)\n\n### Alternative Repos\n\n- [ModelScope:Comfy-Org/ACE-Music-V1-Flash](https://modelscope.cn/models/Comfy-Org/ACE-Music-V1-Flash)\n\n**checkpoints**\n\n- [ace_music_v1_flash_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/ACE-Music-V1-Flash/resolve/main/checkpoints/ace_music_v1_flash_int8_convrot.safetensors) (6.92 GB)\n\n## Model Storage Location\n\n```\n📂 ComfyUI/\n├── 📂 models/\n│   ├── 📂 checkpoints/\n│   │   └── ace_music_v1_flash_int8_convrot.safetensors\n```"
+      },
+      "color": "#262b31",
+      "bgcolor": "#141619"
+    },
+    {
+      "id": 19,
+      "type": "PreviewAny",
+      "pos": [
+        1300,
+        860
+      ],
+      "size": [
+        430,
+        470
+      ],
+      "title": "Мелодия и аккорды · ABC",
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 26
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 20,
+      "type": "PreviewAny",
+      "pos": [
+        1760,
+        860
+      ],
+      "size": [
+        430,
+        470
+      ],
+      "title": "План композиции",
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 27
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      13,
+      7,
+      1,
+      8,
+      0,
+      "FLOAT"
+    ],
+    [
+      14,
+      7,
+      0,
+      9,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      15,
+      1,
+      0,
+      10,
+      0,
+      "MODEL"
+    ],
+    [
+      20,
+      10,
+      0,
+      11,
+      0,
+      "LATENT"
+    ],
+    [
+      21,
+      1,
+      2,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      19,
+      5,
+      0,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      16,
+      7,
+      0,
+      10,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      17,
+      9,
+      0,
+      10,
+      3,
+      "CONDITIONING"
+    ],
+    [
+      18,
+      8,
+      0,
+      10,
+      4,
+      "LATENT"
+    ],
+    [
+      1,
+      1,
+      1,
+      6,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      2,
+      0,
+      6,
+      1,
+      "STRING"
+    ],
+    [
+      3,
+      3,
+      0,
+      6,
+      2,
+      "STRING"
+    ],
+    [
+      4,
+      4,
+      0,
+      6,
+      3,
+      "FLOAT"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      4,
+      "INT"
+    ],
+    [
+      6,
+      1,
+      1,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      7,
+      2,
+      0,
+      7,
+      1,
+      "STRING"
+    ],
+    [
+      8,
+      3,
+      0,
+      7,
+      2,
+      "STRING"
+    ],
+    [
+      9,
+      4,
+      0,
+      7,
+      3,
+      "FLOAT"
+    ],
+    [
+      10,
+      5,
+      0,
+      7,
+      4,
+      "INT"
+    ],
+    [
+      24,
+      6,
+      1,
+      7,
+      5,
+      "STRING"
+    ],
+    [
+      12,
+      6,
+      0,
+      7,
+      6,
+      "STRING"
+    ],
+    [
+      23,
+      11,
+      0,
+      13,
+      0,
+      "AUDIO"
+    ],
+    [
+      26,
+      6,
+      0,
+      19,
+      0,
+      "STRING"
+    ],
+    [
+      27,
+      6,
+      1,
+      20,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "1 · Модель",
+      "bounding": [
+        -280,
+        -30,
+        510,
+        230
+      ],
+      "color": "#444",
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2 · Тема и длительность",
+      "bounding": [
+        -280,
+        240,
+        510,
+        1160
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3 · Ноты и план",
+      "bounding": [
+        260,
+        -30,
+        530,
+        1430
+      ],
+      "color": "#444",
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4 · Длина записи",
+      "bounding": [
+        830,
+        -30,
+        410,
+        290
+      ],
+      "color": "#444",
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "5 · Синтез",
+      "bounding": [
+        830,
+        290,
+        410,
+        500
+      ],
+      "color": "#444",
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "6 · Готовая запись",
+      "bounding": [
+        1270,
+        290,
+        950,
+        500
+      ],
+      "color": "#3f789e",
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.48,
+      "offset": [
+        855,
+        92
+      ]
+    },
+    "frontendVersion": "1.61.17",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4
+}
