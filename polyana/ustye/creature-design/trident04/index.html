@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трезубец · левое крыло</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f4eb;color:#213b40;font:16px/1.35 "Segoe UI",sans-serif}main{max-width:2300px;min-height:575px;height:100dvh;margin:auto;display:flex;flex-direction:column}
+header,footer,.line,nav,.set{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:14px 2.8%;border-bottom:1px solid #d5ccbb}h1{font:normal clamp(27px,2.4vw,40px) Georgia,serif;letter-spacing:-.7px;margin:1px 0}
+small{display:block;font-size:12px;letter-spacing:1.75px;text-transform:uppercase;font-weight:650;color:#9b5423}
+.set{gap:4px;justify-content:start}button,select{color:inherit;font:inherit;cursor:pointer;background:transparent;padding:7px 12px;border:1px solid transparent;border-radius:6px;touch-action:manipulation;white-space:nowrap}button:hover,select:hover{background:#e2e7db}button[aria-pressed=true],#run{color:#fff;background:#21494a}button:focus-visible,select:focus-visible{outline:2px solid #bd7532}
+.group{border:1px solid #c8c0af;padding:3px;border-radius:9px}select,.border{border:1px solid #c8c0af}
+section{position:relative;min-height:240px;flex:1;background:radial-gradient(ellipse at 50% 35%,#fffdf7,#e7ded0);overflow:hidden}
+body.dark section{background:radial-gradient(ellipse at 50% 33%,#454c54,#171f25)}
+canvas{height:100%;width:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.tag{position:absolute;background:#fffaf0dc;border-radius:5px;padding:5px 10px;top:15px;font-variant-numeric:tabular-nums;font-size:14px;pointer-events:none}
+#frame{right:2.5%}#phase{left:2.5%}#loading{position:absolute;top:47%;text-align:center;width:100%;pointer-events:none}
+nav{padding:10px 2.8%;border-top:1px solid #d3ccbd}
+aside{padding:10px 2.8% 12px;background:#fffcf4;border-top:1px solid #d3ccbd}
+#slider{width:100%;accent-color:#b15c26;cursor:pointer;margin:0 0 7px}
+#run{min-width:111px}#steps{flex:1;justify-content:space-between}#steps button{color:#894920;padding:5px 8px;font-size:14px}#steps .on{background:#f6ead7;box-shadow:inset 0 -2px #ad5a21}
+footer{padding:7px 2.8%;font-size:13px;color:#625f58}
+@media(max-width:1180px){body{font-size:14px}button,select{padding:6px 8px}#steps button{font-size:13px;padding:5px 4px}header{padding:8px 2%}nav{padding:6px 2%}footer{font-size:12px}#run{min-width:90px}}
+@media(max-width:1000px){#steps{order:6;flex-basis:100%}#steps button{padding:4px 6px}aside{padding:8px 2%}small{display:none}.line{gap:6px}}
+@media(max-width:740px){body{font-size:13px}main{min-height:720px}header{gap:6px}h1{font-size:22px}button,select{padding:5px 6px}nav{gap:4px}.tag{font-size:12px;top:7px}footer{display:none}#steps{display:grid;grid-template-columns:repeat(4,1fr)}#steps button{font-size:11px;white-space:normal}}
+</style>
+<main><header>
+<div><small>Устье · М4 · левое крыло</small><h1>Трезубец</h1></div>
+<div class="set group" id="direction"><button data-dir="Stow">Складывание</button><button data-dir="Deploy">Раскрытие</button></div>
+<div class="set group" id="shell"><button data-lid="solid">Надкрылье</button><button data-lid="ghost">Прозрачное</button><button data-lid="hide">Скрыть</button></div>
+</header>
+<section><canvas id="model"></canvas><div class="tag" id="phase"></div><div class="tag" id="frame"></div><span id="loading">Открываю модель…</span></section>
+<nav><div class="set" id="views"><button data-view="home">Общий</button><button data-view="top">Сверху</button><button data-view="front">Спереди</button><button data-view="back">Сзади</button><button data-view="side">Сбоку</button><button data-view="joint">Шарнир</button><button data-view="tip">Сгиб</button><button data-view="inside">Укладка</button></div>
+<div class="set">
+<select id="material" aria-label="Вид поверхности"><option value="color">Окраска</option><option value="clay">Глина</option><option value="wire">Сетка</option></select>
+<button class="border" id="rig">Оси лучей</button><button class="border" id="solo">Только крыло</button><button class="border" id="bg">Фон</button><button class="border" id="reset">Сброс</button>
+</div></nav>
+<aside><input type="range" min="0" max="72" step="any" value="0" id="slider" aria-label="Кадр">
+<div class="line"><div class="set"><button id="run">▶ Пуск</button><button class="border" id="prev" title="Кадр назад">◀</button><button class="border" id="next" title="Кадр вперёд">▶</button>
+<select id="speed" aria-label="Скорость"><option value=".125">⅛ ×</option><option value=".25" selected>¼ ×</option><option value=".5">½ ×</option><option value="1">1 ×</option></select></div>
+<div class="set" id="steps"></div><button id="repeat" class="border">По кругу</button></div></aside>
+<footer><span>Вращайте мышью · колесо приближает · правая кнопка сдвигает · двойной щелчок возвращает камеру</span><span>Пробел — пауза · ← → по кадру · 1–8 фазы</span></footer>
+</main>
+<!--PROGRAM-->
+</html>
