@@ -498,6 +498,14 @@ def main():
     report_now = report(rows, now, 3 if command == "brief" else 7)
     if command == "weekly":
         report_now["previous"] = report(rows, now - 7 * DAY * 10**9, 7)
+        try:
+            import runpy
+
+            shadow = runpy.run_path(HERE / "router.py")["weekly"](now)
+            if shadow:
+                report_now["shadow_routes"] = shadow
+        except Exception:  # noqa: BLE001 - keep the main statistics available
+            report_now["shadow_routes"] = {"unavailable": True}
     report_now["invalid"] = bad
     for window in (report_now, report_now.get("previous", {})):
         for key, summary in window.get("labs", {}).items():

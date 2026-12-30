@@ -146,6 +146,14 @@ if __name__ == "__main__":
                     stats["start"]("choice")(a.source, a.use, a.reason, a.method)
                 except Exception:  # noqa: BLE001 - optional local observer
                     print("lab-stats: журнал недоступен", file=sys.stderr)
+                try:
+                    import runpy
+
+                    observer = runpy.run_path(ROOT / "polyana/tools/lab-stats/router.py")
+                    observer["finish"]("motion", a.case, a.source, a.use, a.method,
+                                       a.result, a.reason, optional=True)
+                except Exception:  # noqa: BLE001 - never block an independent choice
+                    print("Теневое сопоставление недоступно", file=sys.stderr)
         else:
             print(json.dumps(report(ROOT, LOG), ensure_ascii=False, indent=2))
     except (OSError, ValueError, RuntimeError) as e:

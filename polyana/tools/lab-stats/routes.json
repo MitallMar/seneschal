@@ -1,0 +1,21 @@
+{
+  "motion": {
+    "revision": 1,
+    "verified_only": ["orc", "dog", "crab"],
+    "context": ["locomotion", "structure", "support", "rig", "gear"],
+    "profiles": [
+      {"when":{"body":"DI-0045@rig01","clip":"Climb","kit":"pass01"}, "requires":["orc"], "covers":["sleeve"]},
+      {"when":{"body":"DI-0045@rig01","clip":"ClimbGear","kit":"pass01"}, "requires":["orc"], "covers":["sleeve"]},
+      {"when":{"body":"DI-0001@v11","clip":"Spring"}, "requires":["dog"], "covers":["support"]},
+      {"when":{"body":"MoCap04-F03","clip":"F03_Snatch"}, "requires":["crab"], "covers":["grip"]}
+    ],
+    "alternatives": [
+      {"requires":["godot"],"covers":["visibility"],"method":"godot"},
+      {"requires":["film"],"covers":["visibility"],"method":"video"},
+      {"requires":["mesh"],"covers":["collision","sleeve"],"method":"geometry"},
+      {"requires":["scene"],"covers":["collision","sleeve","rig","deformation"],"method":"blender"},
+      {"requires":["mesh","contacts"],"covers":["grip","support"],"method":"geometry"},
+      {"requires":["scene","contacts"],"covers":["grip","support"],"method":"blender"}
+    ]
+  }
+}
