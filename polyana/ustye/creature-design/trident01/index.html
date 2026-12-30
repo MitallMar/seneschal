@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трезубец · крыло и жвалы</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1440px,96%);color:#322a26;background:#f9f4e8;font:16px/1.35 "Segoe UI",sans-serif}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin:20px 0 12px}h1{font:normal 34px Georgia,serif;margin:0}small{color:#8f4b24;text-transform:uppercase;letter-spacing:2px}
+button{background:none;border:1px solid #c9b8a0;border-radius:4px;padding:7px 12px;color:inherit;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#42382f;color:white}button:hover{border-color:#9c4a24}
+main{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 22px;padding:12px 0}
+a{color:inherit;text-decoration:none}img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain}
+strong{font:normal 22px Georgia,serif;color:#793c1b;margin-right:10px}
+p{margin:6px 0}main.small{grid-template-columns:repeat(3,1fr)}main.small a{display:flex;flex-direction:column;align-items:center}main.small img{width:var(--size)}main.small a:last-child{display:none}main.small p{display:none}
+footer{border-top:1px solid #c9b8a0;padding:13px 0;font-size:14px;color:#635446}
+@media(max-width:850px){main,main.small{grid-template-columns:1fr}h1{font-size:27px}}
+section{display:grid;grid-template-columns:9fr 4fr;align-items:start;gap:14px;padding-top:10px}
+section a:last-child img{aspect-ratio:2/3}
+[hidden]{display:none}
+@media(max-width:850px){section{grid-template-columns:1fr}section a:last-child img{max-height:70vh}}
+</style>
+<header><div><small>Устье · M4 · рисунки</small><h1>Трезубец</h1></div>
+<nav><button data-w="-1" aria-pressed="true">Надкрылья</button><button data-w="0">Варианты</button>
+<button data-w="120">Мелко</button><button data-w="240">Средне</button>
+<button id="switch" aria-pressed="false" hidden>Прежние клыки в А и Б</button></nav></header>
+<section>
+<a href="Covers.png"><img alt="Ланцет с парными надкрыльями" src="Covers.png"><p><strong>Ланцет · надкрылья</strong>В полёте створки подняты, в покое смыкаются вдоль спины</p></a>
+<a href="Fold.png"><img alt="Схема укладки под створкой" src="Fold.png"><p><strong>Вид сверху</strong>Справа створка условно снята</p></a>
+</section>
+<main hidden>
+<a href="Lancet.png"><img alt="Узкое крыло" src="Lancet.png"><p><strong>А · Ланцет</strong>Три узкие лопасти собираются вдоль спины</p></a>
+<a href="Leaf.png"><img alt="Широкое крыло" src="Leaf.png"><p><strong>Б · Лист</strong>Широкие лопасти перекрывают друг друга</p></a>
+<a href="C.png"><img alt="Изогнутое крыло" src="C.png"><p><strong>В · Серп</strong>Три изогнутые лопасти огибают бока</p></a>
+<a href="Jaws.png"><img alt="Два варианта жвал" src="Jaws.png"><p><strong>Жвалы</strong>Вверху захват с выемкой, внизу режущие кромки</p></a>
+</main>
+<footer><span>Нажмите на лист для просмотра в полном размере. Во вкладке «Варианты» сохранены ранние рисунки без надкрылий.</span>
+<span>Проба силуэта. Масштаб и позы условны.</span></footer>
+<script>
+const main=document.querySelector('main'),old=document.querySelector('#switch');
+old.onclick=()=>{
+ const enabled=old.getAttribute('aria-pressed')!=='true';
+ old.setAttribute('aria-pressed',String(enabled));
+ const files=enabled?['A','B']:['Lancet','Leaf'];
+ files.forEach((f,i)=>{const a=main.children[i];a.href=f+'.png';a.firstChild.src=f+'.png'});
+};
+for(const btn of document.querySelectorAll('[data-w]'))btn.onclick=()=>{
+ main.hidden=btn.dataset.w==='-1';
+ document.querySelector('section').hidden=!main.hidden;
+ old.hidden=main.hidden;
+ main.classList.toggle('small',Number(btn.dataset.w)>0);
+ main.style.setProperty('--size',btn.dataset.w+'px');
+ for(const b of document.querySelectorAll('[data-w]'))b.setAttribute('aria-pressed',String(btn===b));
+};
+</script></html>
