@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Плевун у жилы</title><style>
+*{box-sizing:border-box}body{margin:0;color:#eadac0;background:#111b1b;font-family:Segoe UI,sans-serif}
+main{width:1600px;display:grid;grid-template-columns:repeat(2,790px);gap:10px;padding:0 5px}
+h2{font:normal 30px Georgia;margin:17px 24px}figure{position:relative;width:790px;height:476px;overflow:hidden;margin:0;background-image:url("@@BANK@@");background-position:-745px -329px}
+.model{position:absolute;width:292px;height:auto;left:527px;top:201px;filter:brightness(.72);pointer-events:none}
+.drop{position:absolute;left:636px;top:369px;width:86px;height:23px;background:#110d07ba;filter:blur(5px);border-radius:50%}
+footer{padding:18px 26px;display:flex;gap:40px;align-items:center;font-size:19px;color:#c5c7bc}label{display:flex;gap:15px;align-items:center}input{width:190px;accent-color:#deb77b}
+</style><main><section><h2>А　Известняк</h2><figure><i class="drop"></i><img class="model" src="@@A@@"></figure></section><section><h2>Б　Охра</h2><figure><i class="drop"></i><img class="model" src="@@B@@"></figure></section></main><footer><label>Яркость обеих моделей <input id="light" type="range" min="40" max="100" value="72"><output>72 %</output></label>Прикидка цвета по кадру Strata01. Свет сцены на модель не перенесён.</footer><script>document.getElementById('light').oninput=e=>{document.querySelectorAll('.model').forEach(x=>x.style.filter='brightness('+e.target.value/100+')');document.querySelector('output').textContent=e.target.value+' %'}</script></html>
