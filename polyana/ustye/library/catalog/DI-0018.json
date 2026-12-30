@@ -38,6 +38,286 @@
       "primary": "art",
       "poster": "art",
       "fingerprint": "6fd5da4e6b873e3c3cbd3bd4793042e1b26a9db431b862a6eb2716770389f7e0"
+    },
+    {
+      "rev": "spitter01",
+      "state": "study",
+      "rights": "review",
+      "origin": "Spitter01 · Blender 5.2.1 и Godot 4.8 · эскиз 02 Б, формы по Bellows01 P17",
+      "note": "Мерка 1,40 м. Десять костей и по четыре формы каждого мешка, восемь движений. Сверены две сетки и перенос всех клипов. Пример спор работает только в отдельном стенде. Урон и игровая интеграция открыты.",
+      "primary": "glb",
+      "poster": "studio",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Игровая модель, 1024",
+          "path": "Spitter01/v01/Spitter.glb",
+          "bytes": 5897968,
+          "sha256": "201a56aefece930c5bb1a47bd7d45bb081ccb464f09dd31e503325e9384eb56e",
+          "model": {
+            "triangles": 18106,
+            "vertices": 10880,
+            "meshes": 3,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 32,
+                "keys": 5408,
+                "digest": "13483d1f8d718cbc0d8aeda816085b4d464144368f198f7c54e093e05377e7a9"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 32,
+                "keys": 2144,
+                "digest": "7389ebe2828ada6430a18132a8e57ec8b1aa0a6523bee2672206a09d77c96de6"
+              },
+              "Idle": {
+                "seconds": 4.5,
+                "tracks": 32,
+                "keys": 8672,
+                "digest": "55a41cebd738e42f723bfe68052eb91d7d3acc0142e35a0829735a3df0c5d64b"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "a12bb54867ea40ca022e948f8a7a8b91fda7ad35c110982ac6274a3c1b6cffb0"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "5a38777892c633a096e641059b55c82bddeb031506cf83d25a52530f57dbae19"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "3c0bdc5749d26c81d8e78cec060fa19a879f5137e026bc7663629eac4e4d810d"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 32,
+                "keys": 9632,
+                "digest": "ba5490c0f1d511a1b78f134623dc4a216e8c71d5d0f43a455d4aa25d22ca51d3"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 32,
+                "keys": 5408,
+                "digest": "f5a71b8578cdfca84a9bf592edffe1d4eb14dd352ef3479e59fc5e23c0ca5e65"
+              }
+            }
+          }
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Редактируемая игровая сетка",
+          "path": "Spitter01/v01/Spitter.blend",
+          "bytes": 5011847,
+          "sha256": "9be83e4c09f0f35259d2ce298b0feda54fcab37c6b125c361c72cc5693ff19a4"
+        },
+        {
+          "slot": "full",
+          "role": "model",
+          "label": "Полная модель, 2048",
+          "path": "Spitter01/v01/SpitterFull.glb",
+          "bytes": 16483496,
+          "sha256": "e408f9eff5dd83d2f1d2387b92cf6acb3c5ed5ce86930c38656b176f24b4a7fa",
+          "model": {
+            "triangles": 31300,
+            "vertices": 18000,
+            "meshes": 9,
+            "images": 3,
+            "materials": 1,
+            "morphs": 8,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 32,
+                "keys": 5408,
+                "digest": "13483d1f8d718cbc0d8aeda816085b4d464144368f198f7c54e093e05377e7a9"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 32,
+                "keys": 2144,
+                "digest": "7389ebe2828ada6430a18132a8e57ec8b1aa0a6523bee2672206a09d77c96de6"
+              },
+              "Idle": {
+                "seconds": 4.5,
+                "tracks": 32,
+                "keys": 8672,
+                "digest": "55a41cebd738e42f723bfe68052eb91d7d3acc0142e35a0829735a3df0c5d64b"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "a12bb54867ea40ca022e948f8a7a8b91fda7ad35c110982ac6274a3c1b6cffb0"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "5a38777892c633a096e641059b55c82bddeb031506cf83d25a52530f57dbae19"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 32,
+                "keys": 6944,
+                "digest": "3c0bdc5749d26c81d8e78cec060fa19a879f5137e026bc7663629eac4e4d810d"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 32,
+                "keys": 9632,
+                "digest": "ba5490c0f1d511a1b78f134623dc4a216e8c71d5d0f43a455d4aa25d22ca51d3"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 32,
+                "keys": 5408,
+                "digest": "f5a71b8578cdfca84a9bf592edffe1d4eb14dd352ef3479e59fc5e23c0ca5e65"
+              }
+            }
+          }
+        },
+        {
+          "slot": "fullsource",
+          "role": "master",
+          "label": "Полная модель в Blender",
+          "path": "Spitter01/v01/SpitterFull.blend",
+          "bytes": 15257989,
+          "sha256": "3e2ffd5539628c2f317813f290ccf12e5e3cb37239dd9f817a0fa58335ab70f1"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Выбранный рисунок 02 Б",
+          "path": "Spitter01/v01/Design.png",
+          "bytes": 1906672,
+          "sha256": "b26390ce64f31cd3433bb291f2c574b01f34fcac0976727c80a94067d75520f5"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Восемь действий в Godot",
+          "path": "Spitter01/v01/Spitter.mp4",
+          "bytes": 12472378,
+          "sha256": "255c771602897f13c07756e1698c54e8e4b85572ae1709a5fe05dd2752274f01"
+        },
+        {
+          "slot": "camera",
+          "role": "movie",
+          "label": "Движение при 150–300 пикселях",
+          "path": "Spitter01/v01/Game.mp4",
+          "bytes": 4529371,
+          "sha256": "f1f3c5bf44b6d533a91f2db21bb48dadb682da4131595b403b695b1840491142"
+        },
+        {
+          "slot": "bones",
+          "role": "movie",
+          "label": "Риг и формы мешков",
+          "path": "Spitter01/v01/Rig.mp4",
+          "bytes": 4880876,
+          "sha256": "ee6bbe83f6eb08d3481fb87dc4c0dac2fd0a8dcbcc127cfa4add6d973a67f30c"
+        },
+        {
+          "slot": "preview",
+          "role": "image",
+          "label": "Покой",
+          "path": "Spitter01/v01/Rest.png",
+          "bytes": 1918355,
+          "sha256": "25032f012f388d016f565897666152af7e38c406643072ce851d1afd7670b938"
+        },
+        {
+          "slot": "shot",
+          "role": "image",
+          "label": "Выпуск спор на стенде",
+          "path": "Spitter01/v01/Flight.png",
+          "bytes": 1953194,
+          "sha256": "be29b5d34d9810c68785021cdb094f8bfb40369c442e265020afc2e922387d37"
+        },
+        {
+          "slot": "scale",
+          "role": "image",
+          "label": "Сравнение двух сеток",
+          "path": "Spitter01/v01/Meshes.png",
+          "bytes": 646754,
+          "sha256": "47603117be5fb1128c383634e547bcad97e85042d56bd61f18dee7752d30dbba"
+        },
+        {
+          "slot": "studio",
+          "role": "image",
+          "label": "Ракурс Blender",
+          "path": "Spitter01/v01/Studio.png",
+          "bytes": 503993,
+          "sha256": "24b70fea864b5c21d431b67e916c265bc9a8433a77f097368964e6f5068949af"
+        },
+        {
+          "slot": "rig",
+          "role": "image",
+          "label": "Схема рига на выбросе",
+          "path": "Spitter01/v01/Rig.png",
+          "bytes": 593426,
+          "sha256": "fbf103ea6ca96f0a9b5d7d10e4015e0482b5b855047c01ae75a0a93692fe271e"
+        },
+        {
+          "slot": "events",
+          "role": "anchors",
+          "label": "Направления пасти и метки",
+          "path": "Spitter01/v01/Markers.json",
+          "bytes": 17075,
+          "sha256": "6b728ef913aefdc9c87b916d960438701b046d056d993bf1953941b79acb8f35"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка двух вариантов",
+          "path": "Spitter01/v01/Check.json",
+          "bytes": 13382,
+          "sha256": "f635405598fe81f426a70d440afd5670ef0372a727ab9d1d2ebe583a39f97d44"
+        },
+        {
+          "slot": "stage",
+          "role": "package",
+          "label": "Стенд Godot 4.8",
+          "path": "Spitter01/v01/Stage.zip",
+          "bytes": 4910877,
+          "sha256": "23d606f23810bcb66ed2cb6d6bba5a27d76e49694028312eb7ffca9d5023e1bd"
+        }
+      ],
+      "fingerprint": "8b82d4456997e63b9448b14b1c433e11623fe48dd1aff094584888704688f829"
     }
   ]
 }

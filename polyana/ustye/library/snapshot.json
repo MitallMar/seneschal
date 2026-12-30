@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "digest": "6a37f1ab6d6645d2009c0c269665552546c4ac022ce338183bc20b903b3d11f1",
+  "digest": "ddc3d789a4c9b19605a84e4dd36a0d5ff7533ca9d4dacc0cc5ebca14a613f19f",
   "stats": {
     "cards": 110,
-    "versions": 177,
+    "versions": 178,
     "primary_glb": 96,
     "animated": 21,
     "clips": 238,
-    "paths": 1335,
-    "unique_files": 1263,
+    "paths": 1351,
+    "unique_files": 1279,
     "same_bytes": 52,
-    "glb_hashes": 378,
-    "unique_bytes": 7737618528
+    "glb_hashes": 380,
+    "unique_bytes": 7814616181
   },
   "entries": {
     "DI-0001": {
@@ -140,7 +140,8 @@
     "DI-0018": {
       "current": "drawing01",
       "revisions": {
-        "drawing01": "6fd5da4e6b873e3c3cbd3bd4793042e1b26a9db431b862a6eb2716770389f7e0"
+        "drawing01": "6fd5da4e6b873e3c3cbd3bd4793042e1b26a9db431b862a6eb2716770389f7e0",
+        "spitter01": "8b82d4456997e63b9448b14b1c433e11623fe48dd1aff094584888704688f829"
       }
     },
     "DI-0019": {
