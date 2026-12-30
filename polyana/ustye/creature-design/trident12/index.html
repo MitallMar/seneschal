@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пикировщик M4 · три панциря</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1f3634;--paper:#f9f5e9;--line:#cfc9b7;--teal:#165551;--orange:#a94318}
+body{margin:0;color:var(--ink);font:16px/1.35 'Segoe UI',sans-serif;background:var(--paper)}
+button,select{font:inherit;font-weight:500;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:7px;color:inherit;padding:.45em .82em;touch-action:manipulation}
+button:hover,select:hover{background:#e8e4d7}
+button:focus-visible,select:focus-visible{outline:3px solid #cf773c;outline-offset:3px}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+button[aria-pressed=true]:hover{background:#24655f}
+.shell{height:100dvh;min-height:575px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:15px 26px;background:#183635;color:#fff9e8}
+header button{border-color:#61716a;color:#fffdf1}
+header button:hover{background:#365654}
+header button[aria-pressed=true]{color:#193331;background:#efcd8e;border-color:#efcd8e}
+.brand{font-size:11px;text-transform:uppercase;letter-spacing:.21em;color:#e3bc76;font-weight:700}
+h1{font:normal clamp(25px,2.4vw,36px)/1.13 Georgia,serif;margin:3px 0}
+main{position:relative;min-width:0;background:#f6f1e4;min-height:0}
+#model{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab;touch-action:none}
+#model:active{cursor:grabbing}
+.row{gap:7px;flex-wrap:wrap}
+footer{padding:13px 22px 15px;flex-wrap:wrap}
+#error{background:#fffaf0f0;padding:20px;position:absolute;inset:42% auto auto 50%;transform:translateX(-50%);border-radius:9px}
+[hidden]{display:none!important}
+@media(max-width:1250px){body{font-size:14px}button,select{padding:.49em .65em}header{padding:12px 19px}footer{padding:10px 18px}.row{gap:6px}}
+@media(max-width:1040px){header{flex-wrap:wrap;gap:7px}footer{gap:8px}h1{font-size:25px}body{font-size:13px}}
+@media(max-width:660px){header{padding:10px 13px}header .row{gap:5px}main{min-height:390px}.brand{font-size:10px}button,select{font-size:13px;padding:7px 8px}footer{padding:10px 12px}.shell{min-height:680px}header .label{display:none}}
+</style></head>
+<body><div class="shell">
+<header><div><div class="brand">Устье &nbsp; / &nbsp; Пикировщик M4</div><h1>Панцирь Трезубца</h1></div>
+<div class="row"><button data-skin="-1">Все три</button><button data-skin="1">А<span class="label"> · Воронёный</span></button><button data-skin="2">Б<span class="label"> · Перелив</span></button><button data-skin="3">В<span class="label"> · Минеральный</span></button><button data-skin="0">Исходный</button></div></header>
+<main id="field"><canvas id="model" aria-label="Сравнение окраски в покое и с раскрытыми крыльями"></canvas><div id="error">Подготавливаю материалы…</div></main>
+<footer><div class="row"><button data-pose="-1">Обе позы</button><button data-pose="0">Покой</button><button data-pose="1">Крылья</button></div>
+<div class="row"><button data-cam="hero">Три четверти</button><button data-cam="front">Спереди</button><button data-cam="back">Со спины</button><button data-cam="side">Сбоку</button></div>
+<div class="row"><button id="rotate">Поворот</button><button id="cave">В сумерках</button><button id="reset">Сброс</button></div></footer>
+</div><!--PROGRAM--></body></html>
