@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трезубец · примерка крыла</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1d302f;--sub:#62675f;--paper:#f9f6ec;--line:#d8d2c2;--teal:#165551;--orange:#ab4820}
+body{margin:0;color:var(--ink);font:16px/1.45 'Segoe UI',sans-serif;background:var(--paper)}
+button,select{font:inherit;font-weight:500;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:8px;color:inherit;padding:.57em .87em}
+button:hover,select:hover{background:#e8e4d7}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #cf773c;outline-offset:3px}
+button[aria-pressed=true],#play{background:var(--teal);color:white;border-color:var(--teal)}
+button[aria-pressed=true]:hover,#play:hover{background:#24655f}
+.shell{height:100dvh;min-height:624px;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 30px;border-bottom:1px solid var(--line)}
+.brand{font-size:12px;text-transform:uppercase;letter-spacing:.2em;color:var(--orange);font-weight:700}
+h1,h2{font:normal clamp(27px,2.4vw,36px)/1.13 Georgia,serif;margin:3px 0}
+h2{font-size:24px;margin:0 0 11px}
+small,.small{font-size:14px;color:var(--sub)}
+main{display:grid;grid-template-columns:1fr clamp(296px,25vw,370px);min-height:0}
+#field{position:relative;min-width:0;background:radial-gradient(ellipse at 48% 46%,#fffcf2 8%,#f2ecdc 68%,#e7dfce)}
+#model{display:block;width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+#model:active{cursor:grabbing}
+#stamp{position:absolute;top:20px;left:28px;pointer-events:none}
+#action{font:normal 23px Georgia,serif;margin-top:3px}
+#caption{position:absolute;bottom:15px;left:28px;pointer-events:none}
+aside{padding:20px 24px;overflow:auto;border-left:1px solid var(--line)}
+section+section{padding-top:17px;border-top:1px solid var(--line);margin-top:19px}
+#options{display:grid;gap:7px}
+#pair{position:absolute;inset:0;pointer-events:none;display:flex}
+#pair span{display:flex;align-items:flex-end;justify-content:center;width:50%;height:100%;padding-bottom:22px;font:normal 20px Georgia,serif}
+#pair span+span{border-left:1px solid #aa95786b}
+#pair.stack{flex-direction:column}
+#pair.stack span{width:100%;height:50%;font:600 13px 'Segoe UI';padding-bottom:6px}
+#pair.stack span+span{border-left:0;border-top:1px solid #aa95786b}
+#pair.stack~#stamp{display:none}
+#pair:not([hidden])~#caption{display:none}
+#options button{display:block;text-align:left;width:100%;padding:8px 13px}
+#options button[data-len="0"]{text-align:center;grid-column:1/-1}
+@media(min-width:851px) and (max-height:850px){aside p.small{font-size:13px;margin-top:6px}}
+#options b{font-weight:600;display:block}
+#options span{font-size:14px;opacity:.88}
+.grid{display:grid;gap:7px;grid-template-columns:1fr 1fr}
+.grid button{padding:8px 6px}
+aside p{margin:10px 0 0}
+footer{padding:16px 30px 19px;border-top:1px solid var(--line);gap:22px}
+#play{min-width:126px;text-align:center;padding:11px}
+#track{flex:1}
+input[type=range]{margin:0;width:100%;accent-color:var(--teal);cursor:pointer}
+#marks{display:flex;justify-content:space-between}
+#marks button{background:none;border:0;border-bottom:1px dotted #96775a;border-radius:0;padding:0 0 1px;font-size:14px}
+#marks button:hover{color:var(--orange)}
+#time{font-variant-numeric:tabular-nums;min-width:74px;text-align:center}
+#error{background:#f8eed8;padding:20px;position:absolute;inset:30% auto auto 15%;max-width:70%}
+[hidden]{display:none!important}
+@media(max-height:900px){header{padding:10px 22px}aside{padding:16px 18px;font-size:15px}aside h2{font-size:20px}section+section{margin-top:12px;padding-top:10px}footer{padding:12px 24px}}
+@media(max-width:850px){.shell{height:auto;min-height:0;display:flex;flex-direction:column}main{display:contents}header{padding:11px 16px}header .small{display:none}#field{height:55dvh;min-height:345px}#stamp{left:15px;top:11px}#action{font-size:18px}#caption{display:none}footer{order:2;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;padding:14px 15px}#track{grid-row:1;grid-column:1/-1}#marks button{font-size:12px}#play{min-width:0;padding:9px}aside{order:3;overflow:visible;border:0;border-top:1px solid var(--line);padding:16px}#options{grid-template-columns:1fr 1fr}#options button{padding:8px}#options span{font-size:12px}h2{font-size:21px}}
+</style></head>
+<body><div class="shell">
+<header><div><div class="brand">Устье &nbsp; / &nbsp; Пикировщик M4</div><h1>Трезубец · примерка крыла</h1></div>
+<div class="small">Этюд 06 &nbsp; / &nbsp; Общая перепонка, средние вырезы</div></header>
+<main><div id="field"><canvas id="model" aria-label="Трёхмерная проба крыла"></canvas>
+<div id="pair" hidden><span>Тело 55 см · крыло 30,8 см</span><span>Тело 61 см · крыло 36,8 см</span></div>
+<div id="stamp"><div class="brand" id="label">Трезубец</div><div id="action">Открываю модель…</div></div>
+<div id="caption" class="small">Зажмите мышь для поворота · Колесо для приближения · Пробел для паузы</div>
+<div id="error" hidden></div></div>
+<aside>
+<section><h2>Пропорции</h2><div id="options">
+<button data-len="0"><b>Оба рядом</b></button>
+<button data-len="308"><b>Короткое крыло</b><span>Тело 55 см · жилка 30,8 см</span></button>
+<button data-len="368"><b>Длинное крыло</b><span>Тело 61 см · жилка 36,8 см</span></button></div>
+<p class="small">У второго варианта спинка длиннее на 6 см. Масштаб при сравнении сохраняется.</p></section>
+<section><h2>Ракурс</h2><div class="grid">
+<button data-cam="home">В три четверти</button><button data-cam="front">Спереди</button>
+<button data-cam="top">Со спины</button><button data-cam="side">Сбоку</button>
+<button data-cam="detail">Крупно</button><button data-cam="back">С хвоста</button></div></section>
+<section><h2>Надкрылья</h2><div class="grid"><button data-lid="full">Обычные</button><button data-lid="ghost">Прозрачные</button>
+<button data-lid="one">Снять одно</button><button data-lid="off">Снять оба</button></div>
+<p class="small">Для осмотра складок снимите одно надкрылье и выберите вид со спины.</p></section>
+</aside></main>
+<footer><button id="play">Пуск</button>
+<div id="track"><input aria-label="Фаза движения" id="slider" type="range" min="0" max="1000" value="395">
+<div id="marks"><button data-t="0">Покой</button><button data-t="242">Вынос</button><button data-t="394">Взмах</button><button data-t="703">Складки</button><button data-t="836">В пазу</button><button data-t="1000">Покой</button></div></div>
+<span id="time">0,00 с</span>
+<select id="speed" aria-label="Темп"><option value="1">Обычный</option><option value=".5" selected>Вдвое медленнее</option><option value=".25">Вчетверо медленнее</option></select></footer>
+</div><!--PROGRAM--></body></html>
