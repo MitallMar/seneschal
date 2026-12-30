@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плевун · Материалы</title>
+<style>
+:root{color-scheme:dark;--bg:#10191a;--fg:#efe9d9;--muted:#a2b9b6;--gold:#edbc7d;--rule:#354747;--surface:#203031}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px clamp(14px,3vw,54px) 40px;max-width:1920px;color:var(--fg);background:var(--bg);font:16px/1.5 "Segoe UI",sans-serif}
+header,nav,.row,.tools,.heading,.caption,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}
+header{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+h1,h2,p,figure{margin:0}
+h1,h2{font:normal clamp(27px,2.7vw,46px) Georgia,serif}
+h2{font-size:clamp(23px,2vw,33px)}
+small,.meta{font-size:14px;color:var(--muted)}
+.meta{letter-spacing:.14em;text-transform:uppercase}
+a{color:inherit;text-underline-offset:5px;text-decoration-color:#8f795c}
+a:hover{color:var(--gold)}
+nav{gap:4px}button,select{cursor:pointer;background:transparent;color:var(--muted);font:600 15px/1.25 "Segoe UI",sans-serif;border:1px solid transparent;padding:9px 13px;border-radius:4px}
+button:hover,select{background:var(--surface);color:var(--fg)}
+button[aria-pressed=true]{color:#1d211e;background:var(--gold)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.heading{margin:25px 0 16px}
+.tools{gap:5px}
+.tools button{font-weight:500;padding:7px 11px;border-color:var(--rule)}
+.tools button[aria-pressed=true]{background:#304541;color:#fff4db;border-color:#78948e}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:13px}
+.picture{position:relative;background:radial-gradient(ellipse at 50% 46%,#3f4b47,#1a2728 76%);overflow:hidden;isolation:isolate;border-radius:3px}
+figure img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain}
+figure a{display:block;text-decoration:none}
+.caption{padding:10px 0 0;font-size:18px;font-weight:600;gap:10px}
+.tag{color:var(--gold);font:normal 24px Georgia,serif;min-width:31px}
+figure p{color:var(--muted);max-width:52ch;font-size:15px;margin-top:3px}
+figure a:hover img{filter:brightness(1.025)}
+.native{height:400px}
+.native img{max-height:none;width:512px;height:448px;position:absolute;max-width:none;top:50%;left:50%;transform:translate(-50%,calc(-50% - var(--shift)))}
+.note{font-size:15px;color:var(--muted);margin:18px 0}
+.footer{margin:24px 0 0;border-top:1px solid var(--rule);padding:19px 0 0}
+.links{gap:20px;margin-top:12px}
+.links b{color:var(--gold)}
+video{width:min(100%,1320px);max-height:70vh;display:block;margin:auto;background:#0e1617}
+#split{width:min(100%,76vh,1000px);margin:auto;position:relative;cursor:ew-resize;touch-action:none}
+#split img{display:block;width:100%;pointer-events:none;user-select:none;aspect-ratio:1/1;object-fit:contain}
+#top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#split:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;background:#f8e6bf;width:1px;pointer-events:none}
+#split span{position:absolute;top:12px;background:#0e1719df;color:var(--fg);padding:6px 12px;border-radius:3px}
+input{display:block;width:min(100%,76vh,1000px);margin:15px auto;accent-color:var(--gold)}
+#links{display:flex;gap:15px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(min-width:1500px){figure img{max-height:65vh}}
+@media(max-width:1150px){.grid[style*="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.heading{margin-top:17px}.meta{font-size:12px}}
+@media(max-width:620px){.grid,.grid[style*="4"]{grid-template-columns:1fr}nav button{padding:8px}header{gap:14px}figure{margin-bottom:10px}.links{gap:10px}body{padding-top:14px}.native{height:360px}.tools button{padding:7px 9px}}
+</style></head>
+<body>
+<header><div class="row"><h1>Плевун</h1><span class="meta">Венечники &nbsp; / &nbsp; M6-2</span></div><nav id="nav" aria-label="Режим просмотра"></nav></header>
+<main>
+<div class="heading"><h2 id="title"></h2><div class="tools" id="tools"></div></div>
+<div id="gallery" class="grid"></div>
+<section id="wipe" hidden>
+<div id="split" class="picture" style="--cut:50%"><img id="under" alt="Справа"><img id="top" alt="Слева"><span id="lt" style="left:12px"></span><span id="rt" style="right:12px"></span></div>
+<input type="range" min="0" max="100" value="50" id="drag" aria-label="Граница сравнения">
+</section>
+<section id="movie" hidden><video controls preload="metadata" playsinline poster="Still0.png" src="Spitter.mp4"></video></section>
+<section id="light" hidden><video controls loop preload="metadata" playsinline poster="Grazing.png" src="Light.mp4"></video></section>
+<p class="note" id="note"></p>
+</main>
+<footer class="footer"><div id="links"><a href="Compare.png">Общий лист</a><a href="Face.png">Пасть и воротник</a><a href="Body.png">Ствол и основание</a><a href="Game.png">Игровые размеры</a><a href="Compact.png">1К и 2К</a><a href="Tension.png">Натяжение кожи</a><a href="Spitter.mp4">Ролик MP4</a><a href="Light.mp4">Скользящий свет</a></div>
+<div class="links"><b>А · 2К</b><a href="A/Spitter.blend">Blender</a><a href="A/Spitter.glb">GLB</a><b>Б · 2К</b><a href="B/Spitter.blend">Blender</a><a href="B/Spitter.glb">GLB</a><b>1К</b><a href="../Compact/A/Spitter.glb">GLB А</a><a href="../Compact/B/Spitter.glb">GLB Б</a><small>Стенд Godot запускается из папки Stand файлом Start.cmd.</small></div>
+<p class="note">На стенде Q, W, E и Y меняют материал в той же позе. Пробел ставит на паузу, стрелки сдвигают время на кадр. Мышь вращает камеру. U показывает пасть, I — мешок, L меняет свет. H скрывает меню.</p>
+</footer>
+<script>
+const $=s=>document.querySelector(s),nav=$('#nav'),tools=$('#tools'),grid=$('#gallery'),vid=$('video')
+const modes=['Крупно','Попарно','В движении','Камера 49°','Мешки Б+','Свет']
+const poses={all:'Выстрел',bud:'Покой',mouth:'Пасть',shut:'Бутон',sac:'Мешок',fold:'Сжатие',foot:'Лучи',neck:'Сбоку',back:'Со спины'}
+const names={O:['0','Исходник','Охра и подвижная пасть Valve01.'],A:['А','Процедурный','Зернистая кожа, тёмные сгибы и потёртые края воротников.'],B:['Б','С фактурой Klein','Плотные светлые гребни на охре, кожистые мешки и бордовая пасть.'],C:['Б+','Натяжение','На вдохе кожа светлеет. При сжатии усиливается рельеф складок.']}
+let mode=0,pose='all',pair='OB',height=200,phase='080',cool=false,compact=false
+const phases={'000':'Покой','080':'Вдох','110':'Сжатие'}
+function button(group,text,selected,action){
+ const b=document.createElement('button');b.textContent=text;b.type='button';b.setAttribute('aria-pressed',selected);b.onclick=action;group.append(b)
+}
+function choice(list,selected,apply){
+ for(const [key,text] of Object.entries(list))button(tools,text,key==selected,()=>{apply(key);render()})
+}
+function image(key){
+ if(mode<2)return key+'/studio/'+pose+'.png'
+ let path=mode===3?'Game/'+(cool?'cold':'')+height:'Close/sac'+(cool?'cool':'silver')
+ return (mode===3&&compact?'../Compact/':'')+path+'-'+key+'-'+phase+'.png'
+}
+function render(){
+ nav.replaceChildren();tools.replaceChildren();grid.replaceChildren()
+ modes.forEach((s,i)=>button(nav,s,i===mode,()=>{mode=i;render()}))
+ $('#wipe').hidden=mode!==1;$('#movie').hidden=mode!==2;grid.hidden=mode===1||mode===2||mode===5
+ $('#light').hidden=mode!==5
+ if(mode!==5)$('#light video').pause()
+ if(mode!==2)vid.pause()
+ $('#title').textContent=['Фактура и цвет','Сравнение в одной позе','Прямой выстрел','Игровой размер','Натяжение кожи','Скользящий свет'][mode]
+ if(mode<2){
+  if(mode===1){
+   const el=document.createElement('select');el.setAttribute('aria-label','Пара')
+   for(const [v,s] of Object.entries({OB:'Исходник и Б',OA:'Исходник и А',AB:'А и Б'}))el.add(new Option(s,v))
+   el.value=pair;el.onchange=()=>{pair=el.value;render()};tools.append(el)
+   $('#under').src=image(pair[1]);$('#top').src=image(pair[0])
+   $('#lt').textContent=names[pair[0]][0];$('#rt').textContent=names[pair[1]][0]
+  }
+  choice(poses,pose,v=>pose=v)
+ }else if(mode===2){
+  for(const [time,label] of [[0,'0 · А · Б'],[3.6,'Повтор ½×'],[10.8,'Б и Б+'],[14.4,'Мешки ½×']])button(tools,label,false,()=>{vid.currentTime=time;vid.play()})
+ }else if(mode===5){
+  const light=$('#light video')
+  for(const [time,label] of [[0,'Слева'],[2,'Сверху'],[4,'Справа'],[6,'Низкий свет']])button(tools,label,false,()=>{light.pause();light.currentTime=time})
+ }else{
+  if(mode===3){
+   choice({150:'150',200:'200',250:'250',300:'300'},height,v=>height=Number(v))
+   for(const k of [1,2])button(tools,k+'К',compact===(k===1),()=>{compact=k===1;render()})
+  }
+  for(const t of ['000','080','110'])button(tools,phases[t],t===phase,()=>{phase=t;render()})
+  button(tools,cool?'Боковой свет':'Тёплый свет',cool,()=>{cool=!cool;render()})
+ }
+ const keys=mode===3?'OABC':mode===4?'BC':'OAB'
+ if(!grid.hidden){
+  grid.style.setProperty('--cols',keys.length)
+  for(const k of keys){
+    let el=document.createElement('figure'),[tag,name,desc]=names[k],path=image(k)
+    if(mode===4&&k==='B'){name='Постоянные карты';desc='Поверхность меняется только за счёт движения модели и света.'}
+    el.innerHTML='<a href="'+path+'" target="_blank"><div class="picture '+(mode===3?'native':'')+'" style="--shift:'+Math.round(height*.144)+'px"><img src="'+path+'" alt="'+name+'"></div><div class="caption"><span class="tag">'+tag+'</span>'+name+'</div></a><p>'+desc+'</p>'
+    grid.append(el)
+  }
+ }
+ $('#note').textContent=[
+ 'Камера и свет Blender совпадают во всех трёх вариантах. Нажмите на изображение, чтобы открыть исходный PNG.',
+ 'Передвигайте границу по изображению мышью или используйте ползунок. Выберите пару в списке.',
+ 'Godot 4.8  ·  60 кадров/с  ·  С 10,8 секунды показаны мешки Б и Б+. В нижнем ряду высота фигуры в покое составляет 200 пикселей.',
+ 'Смотрите при масштабе 100 %. Кнопки 1К и 2К меняют разрешение карт А, Б и Б+. У исходника всегда 1К. Свет берега здесь не проверялся.',
+ 'Б+ использует GLB версии Б и отдельный материал Godot. В покое обе версии выглядят одинаково.',
+ 'За 8 секунд свет проходит по застывшей фигуре и возвращается. Следите за бликом на мешке и влажной кромке пасти. Кнопки позволяют остановить ролик в четырёх положениях.'
+ ][mode]
+}
+const range=$('#drag'),split=$('#split')
+function shift(n){range.value=n;split.style.setProperty('--cut',range.value+'%')}
+range.oninput=()=>shift(range.value)
+function move(e){const box=split.getBoundingClientRect();shift((e.clientX-box.x)*100/box.width)}
+split.onpointerdown=e=>{split.setPointerCapture(e.pointerId);move(e)}
+split.onpointermove=e=>{if(split.hasPointerCapture(e.pointerId))move(e)}
+render()
+</script></body></html>

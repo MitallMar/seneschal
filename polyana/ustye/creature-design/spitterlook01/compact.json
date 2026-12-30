@@ -1,0 +1,53 @@
+{
+  "A": {
+    "glb": "4c19344777320bf5b6432d8e68c9023d4419cadf1a003e0a81b8791ac79d02f8",
+    "blend": "2d764bd5e708d8f88d4fae7fade0585eb2866417adc3a4751435e07597799d31",
+    "maps": {
+      "M6_Relief": "ca0c57b125d6cfc9aa1bf61c55d116558c4be7914a710ee54a38bd75d861c064",
+      "M6_ORM": "fc69a0bab4e430b6581aef023dc4dcf8ad71f1ff5f7a58eba3476bcb0dcf09ad",
+      "M6_Hide": "310e5fa98f097d3974a710f7face69f2897502ff12c995aa1b083ed46d0be6ed"
+    },
+    "protected_bytes": 2602408,
+    "protected_views": 318,
+    "godot_bins": 14,
+    "samples": 1628,
+    "studio_pairs": 10,
+    "bytes": 7399720,
+    "full_bytes": 19667640,
+    "mean": [
+      0.5711939074099064,
+      33.69284804662069
+    ],
+    "worst": [
+      "cold300-A-110.png",
+      1.010972023010254,
+      37.84458541870117
+    ]
+  },
+  "B": {
+    "glb": "56e536248fa1d9325c812d26b7f54788b876cb3d15ae813bb64de90a154224cd",
+    "blend": "7e4dd412a43f8574a0a999420c9e6a39ede65c2c110a4ce71ffdd5b1b8dbecad",
+    "maps": {
+      "M6_Relief": "5ab946b41d71d064c82e7835658deff27736c9895440c2a5c87ffa5339d6b5d8",
+      "M6_ORM": "df73fcd8bc48dc7953a07551dfa94ddb11cb9e799dfdaf32137a0c8d2801f592",
+      "M6_Hide": "3c7b61e284405316d004df4558a8676ff35ddc2775dee7939280169511a607f9"
+    },
+    "protected_bytes": 2602408,
+    "protected_views": 318,
+    "godot_bins": 14,
+    "samples": 1628,
+    "studio_pairs": 10,
+    "bytes": 7505376,
+    "full_bytes": 20831144,
+    "mean": [
+      0.598447156449159,
+      33.47068468729655
+    ],
+    "worst": [
+      "cold300-B-110.png",
+      1.0477244853973389,
+      37.68665313720703
+    ]
+  },
+  "control_peak": 1
+}

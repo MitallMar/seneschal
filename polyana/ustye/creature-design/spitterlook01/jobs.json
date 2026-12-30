@@ -1,0 +1,66 @@
+{
+  "reef": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 391542,
+    "prompt": "Extreme macro scientific photograph of the dorsal integument of one ochre sea star Pisaster ochraceus. Uneven interlocking deep russet channels of densely granular living skin interspersed with sinuous broken chains of golden calcite knobs and tiny pale porous spines. Low irregular rounded bumps of varied sizes embedded in the ochre tissue, deep burnt umber clefts, a subtle network, no single central form. Real, rugged tide pool animal, exquisite crisp detail at all scales. An orthographic PBR base color texture scan of a 22 cm patch. The continuous material fills the entire square edge to edge, perfectly flat diffuse cross polarized light, uniform sharpness and even exposure across frame. No background, no border, no text, no reflection or cast shadow."
+  },
+  "hide": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 391615,
+    "prompt": "Macro natural history plate of thick folded ochre animal skin on the neck of a leathery prehistoric marine reptile. Vertical lengthwise tendon bundles and grain running from bottom to top. Several short diagonal compression wrinkles breaking across, shallow soft furrows, fine hairline cracked pores, scattered small ochre granular pebbling. Deep red-brown in crevices shading to warm honey on raised dry crests, dusty, muted and tactile. Organic, irregular patina. An orthographic PBR base color texture scan of a 22 cm patch. The continuous material fills the entire square edge to edge, perfectly flat diffuse cross polarized light, uniform sharpness and even exposure across frame. No background, no border, no text, no reflection or cast shadow."
+  },
+  "horn": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 391688,
+    "prompt": "Macro texture of a single curved plate of old worn buffalo horn, dull smoky sepia with honey-amber and straw streaks. Fine parallel fibrous striations running vertically from top to bottom. Translucent compact rubbed keratin with a few chipped scratches, splintering and fine growth lines crossing the grain. Staggered delamination, dark mahogany edges of fibers and pale rubbed streaks. Very fine realistic detail. An orthographic PBR base color texture scan of a 22 cm patch. The continuous material fills the entire square edge to edge, perfectly flat diffuse cross polarized light, uniform sharpness and even exposure across frame. No background, no border, no text, no reflection or cast shadow."
+  },
+  "sac": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 391761,
+    "prompt": "Natural history macro texture of a deep garnet red leathery frog throat pouch, crimson leathery translucent membrane, mottled oxblood, thin dark purplish capillaries branching and tapering in the living tissue beneath the leathery surface, very fine pores and stretched silken vertical folds. Soft warm copper streaks, red wine shadows, restrained subtle contrast. Scientific macro photograph. An orthographic PBR base color texture scan of a 22 cm patch. The continuous material fills the entire square edge to edge, perfectly flat diffuse cross polarized light, uniform sharpness and even exposure across frame. No background, no border, no text, no reflection or cast shadow."
+  },
+  "lip": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 391834,
+    "prompt": "Macro photographic texture study of a dark wine red sea anemone oral disc seen at extreme magnification. Living wet compact vermilion fleshy surface with irregular parallel lengthwise narrow wrinkled folds extending vertically, deep plum furrows and soft undulating garnet ridges, fine puckered red granules, close woven fine tissue detail. An orthographic PBR base color texture scan of a 22 cm patch. The continuous material fills the entire square edge to edge, perfectly flat diffuse cross polarized light, uniform sharpness and even exposure across frame. No background, no border, no text, no reflection or cast shadow."
+  },
+  "pumice": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 53276,
+    "prompt": "A seamless PBR albedo texture of Top-down diffuse albedo scan, irregular tiny porous limestone nodules of different sizes fused into a mottled umber and ochre bed of coral, eroded by salt. Intimate texture, many small pits and holes, granular trabecular texture mixed with small clear areas, dusty matte golden rust and sepia. Very subtle irregular islands, no obvious pattern. Sharp focus. Random natural arrangement edge to edge, extreme macro full bleed square photograph, no object, no central motif, no vignette. Shadow free diffuse uniform illumination."
+  },
+  "cord": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 53277,
+    "prompt": "A seamless PBR albedo texture of Tanned kudu hide, dense soft antique saddle tan leather grain, the skin hanging in sinuous relaxed bundles running vertically from top to bottom. Raking fine crinkled wrinkles, diagonal branching creases and a few irregular old pale abrasion marks. Slightly pebbled warm earth brown surface. Matte low contrast rough worn and shrunken. Random natural arrangement edge to edge, extreme macro full bleed square photograph, no object, no central motif, no vignette. Shadow free diffuse uniform illumination."
+  },
+  "bladder": {
+    "size": [
+      1024,
+      1024
+    ],
+    "seed": 53278,
+    "prompt": "A seamless PBR albedo texture of Wine red oxblood aniline leather, fine naturally uneven grain, tight folds and subtle thin branching plum veins visible under red translucent surface, vertical taut shallow long rippling wrinkles in groups, warm muted terracotta and deep bordeaux with lustre removed by polarized lens. Matte texture scan, no glossy highlights. Random natural arrangement edge to edge, extreme macro full bleed square photograph, no object, no central motif, no vignette. Shadow free diffuse uniform illumination."
+  }
+}
