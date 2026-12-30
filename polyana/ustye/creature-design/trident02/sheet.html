@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<title>Трезубец · восемь фаз</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:1800px;background:#faf3e2;color:#292e34;font:22px/1.26 "Segoe UI",sans-serif;padding:32px 38px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0;font-weight:400}
+h1{font:48px Georgia,serif}h2{font:27px Georgia,serif}
+header{margin-bottom:20px}small{color:#915123;text-transform:uppercase;letter-spacing:2.5px;font-weight:600;font-size:16px}
+main{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+article{border:1px solid #d5c7ac;padding:17px 14px 14px;background:#fff9ec;border-radius:12px}
+em{display:inline-block;font:600 19px "Segoe UI",sans-serif;color:white;background:#295752;padding:6px;border-radius:50%;width:37px;text-align:center;margin-right:8px;vertical-align:3px}
+time{font-size:19px;color:#865433}
+article>svg{width:100%;display:block}
+.plan{height:220px}
+p{font-size:20px;line-height:1.28;height:58px;color:#504738}
+.profile{height:103px;background:#f8efdc;border-radius:6px}
+aside{font-size:20px;display:grid;grid-template-columns:repeat(2,auto);gap:7px 22px}
+aside b{font-size:19px}
+footer{margin-top:19px;font-size:19px;color:#514637}
+</style><body>
+<header><div><small>Устье · Трезубец · вид со спины</small><h1></h1></div>
+<aside><b style="color:#13665e">● Длинный луч</b><span>○ Кончик лопасти</span>
+<b style="color:#6b40a5">● Средний луч</b><span>● Место сгиба</span></aside>
+</header><main></main>
+<footer><span>Внизу каждой фазы — профиль луча без поворота плеча. Пунктир показывает путь кончика.</span>
+<span>Пробный темп · размеры условны</span></footer>
+<script src="fold.js"></script><script src="drawing.js"></script>
+<script>
+const dir=Number(location.hash==='#open');
+document.querySelector('h1').textContent=dir?'Раскрытие крыла':'Складывание крыла';
+const notes=dir?[
+  'Под закрытыми створками лежат три лопасти с каждой стороны.',
+  'Сначала поднимаются надкрылья. Лучи остаются в пазах.',
+  'Сложенные крылья выходят из-под створок в стороны.',
+  'Оба сгиба за краем панциря. Концы обращены к развилке.',
+  'Первым распрямляется верхний, самый длинный луч.',
+  'Следом поднимается и распрямляется средний.',
+  'Развилки разворачиваются. Короткий луч идёт целиком.',
+  'Между лопастями видны просветы. Можно начинать взмах.'
+ ]:[
+  'Лапы цепляются за опору. Взмах прекращается.',
+  'Крыло отводится назад. Лопасти немного сближаются.',
+  'Первым подгибается средний луч. Кончик идёт вверх.',
+  'Теперь сгибается длинный луч. Средний уже сложен.',
+  'Оба кончика смотрят к развилке. Короткий луч остаётся прямым.',
+  'Плечо заводит веер над спиной. Длинный луч ложится сверху.',
+  'Лопасти легли вдоль спины. Длинный луч ближе к шву.',
+  'Надкрылья смыкаются. Снаружи остаются лапы и жало.'
+ ];
+function trail(b,x,y){
+ const c=Draw.shade[b.id-1],len=b.a+b.b;
+ return '<g transform="translate('+x+' '+y+') scale(.33)">'+Draw.side(b)+
+ '<text text-anchor="middle" x="'+len/2+'" y="54" font-size="46" font-weight="600" fill="'+c+'">'+Math.round(b.bend)+'°</text></g>';
+}
+document.querySelector('main').innerHTML=Fold.keys[dir].map(([t,name],i)=>{
+ const p=Fold.pose(dir,t);
+ return '<article><div class="row"><h2><em>0'+(i+1)+'</em>'+name+'</h2><time>'+(t*Fold.duration[dir]).toFixed(2).replace('.',',')+' c</time></div>'+
+ '<svg class="plan" viewBox="-600 -386 1200 635">'+(i===0?Draw.defs():'')+
+ Draw.main(p,{marks:true,ghost:dir?i===1:i===6})+
+ '</svg><p>'+notes[i]+'</p><svg class="profile" viewBox="0 0 382 103">'+trail(p.blades[0],38,79)+trail(p.blades[1],230,79)+'</svg></article>';
+}).join('');
+</script></body></html>

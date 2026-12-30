@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Трезубец · как убрать крыло</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252d32;--teal:#165954;--umber:#99501f;--line:#d3c8b3;--paper:#fbf4e4;--mid:#696257}
+body{margin:0 auto;background:#f6efdf;color:var(--ink);font:16px/1.36 "Segoe UI",sans-serif}main{max-width:1600px;margin:auto;padding:1.55% 2.8%}
+h1,h2,p{margin:0}h1{font:normal clamp(27px,2.4vw,44px) Georgia,serif;letter-spacing:-.7px}h2{font:normal 27px Georgia,serif}
+.eyebrow{font-size:12px;letter-spacing:1.9px;color:var(--umber);font-weight:650;text-transform:uppercase;margin-bottom:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select{background:transparent;color:inherit;font:inherit;border:1px solid #c0b59f;border-radius:6px;padding:8px 13px;cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{border-color:var(--teal);background:#ece6d5}
+button[aria-pressed=true],#play{background:var(--teal);color:white;border-color:var(--teal)}button:focus-visible,select:focus-visible{outline:2px solid #bf6329;outline-offset:3px}
+.stage{display:grid;grid-template-columns:2fr 1fr;border-block:1px solid var(--line);margin:18px 0 11px;background:var(--paper)}
+.top{display:flex;flex-direction:column;justify-content:space-between;padding:15px 20px;min-width:0}
+svg{display:block;width:100%;overflow:visible}
+#dorsal{max-height:47vh;min-height:255px}
+#profiles{display:grid;grid-template-rows:1fr 1fr;border-left:1px solid var(--line)}
+.prof{padding:12px 20px 2px;min-width:0}
+.prof+.prof{border-top:1px solid var(--line)}
+.prof svg{max-height:22vh;min-height:120px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mid);align-items:center}
+.point{display:inline-block;background:var(--ink);width:10px;height:10px;border-radius:50%;margin-right:5px}
+.point.end{background:transparent;border:2px solid var(--ink)}
+.b{font-weight:650}.sub{color:var(--mid);font-size:14px}.deg{font:normal 25px Georgia,serif}
+#ghost,#marks{padding:5px 10px;font-size:14px}
+#seek{width:100%;margin:12px 0;accent-color:var(--teal);cursor:pointer}
+#phase{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 16px}
+#phase button{display:flex;flex-direction:column;justify-content:start;align-items:start;text-align:left;gap:1px;padding:7px 8px;line-height:1.17;font-size:14px;min-width:0}
+#phase button svg{max-height:78px;margin:3px auto 5px}
+#phase button[aria-pressed=true]{color:var(--teal);background:#fef9eb;border:2px solid var(--teal);padding:6px 7px}
+.caption{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:center;margin:15px 0 12px}
+#caption{font-size:17px}
+#time{font-variant-numeric:tabular-nums}#play{min-width:128px}
+a{color:var(--teal);text-underline-offset:3px}footer{border-top:1px solid var(--line);padding:12px 0 0;color:var(--mid);font-size:14px}
+#help{margin-top:7px}
+@media(max-width:980px){#phase{grid-template-columns:repeat(4,1fr)}.stage{grid-template-columns:1.65fr 1fr}.prof,.top{padding:8px}.sub{font-size:13px}.caption{grid-template-columns:210px 1fr}#caption{font-size:15px}.legend{gap:7px}}
+@media(max-width:720px){.stage{grid-template-columns:1fr}.caption{grid-template-columns:1fr;gap:5px}#dorsal{min-height:140px}#profiles{grid-template-columns:1fr 1fr;grid-template-rows:1fr;border-top:1px solid var(--line);border-left:none}.prof+.prof{border-top:0;border-left:1px solid var(--line)}.prof svg{min-height:70px}main{padding-top:12px}.prof .sub{display:none}.deg{font-size:18px}button,select,.prof,.legend,#ghost,#marks,#time{font-size:13px}#phase button{font-size:12px;overflow-wrap:anywhere}#phase button svg{max-height:44px}.row{gap:6px}#play{min-width:100px}}
+@media(min-width:981px) and (max-height:960px){
+ main{padding-block:12px}.stage{margin:11px 0 7px}.prof,.top{padding:9px 15px}
+ #dorsal{max-height:42vh}.prof svg{max-height:18vh}
+ .caption{margin:8px 0}#seek{margin:7px 0}#phase{margin:2px 0 10px}
+ #phase button svg{max-height:62px}#phase button{font-size:13px}footer{padding-top:7px;font-size:13px}
+}
+@media(min-width:981px) and (max-height:800px){
+ h1{font-size:26px}h2{font-size:23px}.eyebrow{display:none}
+ .prof svg{min-height:87px;max-height:15vh}#dorsal{min-height:210px;max-height:37vh}
+ .top,.prof{padding:6px 12px}.stage{margin-top:8px}.caption{grid-template-columns:215px 1fr}
+ .caption p{font-size:15px}#phase button svg{max-height:51px}button,select{padding:5px 10px}
+}
+</style>
+<main>
+<header class="row"><div><div class="eyebrow">Устье · М4 · лист движения</div><h1>Трезубец · как убрать крыло</h1></div>
+<div class="row"><button id="close" aria-pressed="true">Складывание</button><button id="open" aria-pressed="false">Раскрытие</button></div></header>
+<div class="stage">
+<div class="top">
+<div class="row"><strong>Со спины</strong><div class="row"><button id="ghost" aria-pressed="false">Просветить надкрылья</button><button id="marks" aria-pressed="true">Метки</button></div></div>
+<svg id="dorsal" viewBox="-600 -385 1200 635" aria-label="Общий вид обоих крыльев"></svg>
+<div class="legend"><span><i class="point"></i>Сгиб</span><span><i class="point end"></i>Кончик</span><span>Короткий луч поворачивается целиком</span></div>
+</div>
+<div id="profiles">
+<div class="prof"><div class="row"><b style="color:#13665e">Длинный луч</b><span id="ang0" class="deg"></span></div>
+<div class="sub">Сбоку · от развилки до кончика 46 см</div>
+<svg id="prof0" viewBox="-62 -241 556 277" aria-label="Длинный луч сбоку"></svg></div>
+<div class="prof"><div class="row"><b style="color:#6b40a5">Средний луч</b><span id="ang1" class="deg"></span></div>
+<div class="sub">Сбоку · от развилки до кончика 36,1 см</div>
+<svg id="prof1" viewBox="-62 -182 556 218" aria-label="Средний луч сбоку"></svg></div>
+</div></div>
+<div class="caption"><h2 id="title"></h2><p id="caption"></p></div>
+<div class="row">
+<div class="row"><button id="play">▶ Пуск</button><button id="prev" title="Предыдущая фаза">←</button><button id="next" title="Следующая фаза">→</button>
+<select aria-label="Скорость показа" id="speed"><option value=".125">⅛ ×</option><option value=".25" selected>¼ ×</option><option value=".5">½ ×</option><option value="1">1 ×</option></select>
+<button id="cycle" aria-pressed="false">По кругу</button></div><output id="time"></output></div>
+<input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Положение во времени">
+<div id="phase" aria-label="Фазы движения"></div>
+<footer><div class="row">
+<span>Эскиз · размеры и темп пробные. На видах сбоку убран поворот плеча.</span>
+<span><a href="Fold.png">Складывание</a> · <a href="Open.png">Раскрытие</a> · <a href="Covers.png">Облик</a> · <a href="Pocket.png">Под створкой</a></span>
+</div>
+<div id="help">Пробел запускает или останавливает показ. Стрелки переключают фазы. Углы отсчитываются от расправленного луча.</div></footer>
+</main>
+<script src="fold.js"></script><script src="drawing.js"></script>
+<script>
+const $=s=>document.getElementById(s);
+const state={dir:0,t:0,run:false,marks:true,ghost:false,cycle:false,speed:.25};
+const fmt=v=>v.toFixed(2).replace('.',',');
+const press=(s,on)=>$(s).setAttribute('aria-pressed',String(on));
+const phase=()=>Fold.nearest(state.dir,state.t);
+const keys=()=>Fold.keys[state.dir];
+const dur=()=>Fold.duration[state.dir];
+const buttonLabel=k=>String(k+1).padStart(2,'0');
+let previous=-1,delay=0,last=0;
+function tabs(){
+ $('phase').innerHTML=keys().map(([t,name],i)=>
+  '<button data-k="'+i+'"><b>'+buttonLabel(i)+'</b><svg viewBox="-595 -370 1190 600">'+Draw.main(Fold.pose(state.dir,t),{ghost:state.ghost})+'</svg><span>'+name+'</span></button>').join('');
+ previous=-1;
+ press('close',!state.dir);press('open',state.dir);
+}
+function show(){
+ const p=Fold.pose(state.dir,state.t),i=phase();
+ $('dorsal').innerHTML=Draw.defs()+Draw.main(p,state);
+ for(const j of [0,1]){
+   $('prof'+j).innerHTML=Draw.side(p.blades[j],state.marks);
+   $('ang'+j).textContent=Math.round(p.blades[j].bend)+'°';
+ }
+ if(i!==previous){
+  $('title').textContent=buttonLabel(i)+' · '+keys()[i][1];
+  $('caption').textContent=keys()[i][2];
+  [...$('phase').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+  previous=i;
+ }
+ $('seek').value=state.t;
+ $('time').textContent=fmt(state.t*dur())+' / '+fmt(dur())+' с';
+ $('play').textContent=state.run?'Ⅱ  Пауза':'▶  Пуск';
+}
+function seek(t){state.run=false;state.t=Fold.clamp(t);delay=0;show()}
+function choose(d){state.dir=d;tabs();seek(0)}
+function step(j){seek(keys()[Math.max(0,Math.min(j,keys().length-1))][0])}
+$('close').onclick=()=>choose(0);$('open').onclick=()=>choose(1);
+$('prev').onclick=()=>step(phase()-1);$('next').onclick=()=>step(phase()+1);
+$('phase').onclick=e=>{const b=e.target.closest('button');if(b)step(+b.dataset.k)};
+$('speed').onchange=e=>state.speed=+e.target.value;
+$('seek').oninput=e=>seek(+e.target.value);
+for(const key of ['marks','ghost','cycle'])$(key).onclick=()=>{
+ state[key]=!state[key];press(key,state[key]);if(key==='ghost')tabs();show();
+};
+function tick(now){
+ if(!state.run)return;
+ const dt=Math.max(0,now-last)/1000;last=now;
+ if(delay>0){
+   delay-=dt;
+   if(delay<=0){state.dir=1-state.dir;state.t=0;tabs();show()}
+ }else{
+   state.t=Fold.clamp(state.t+Math.min(dt,.08)*state.speed/dur());
+   if(state.t===1){if(state.cycle)delay=.65;else state.run=false}
+   show();
+ }
+ if(state.run)raf=requestAnimationFrame(tick);
+}
+let raf;
+$('play').onclick=()=>{
+ cancelAnimationFrame(raf);
+ if(state.t===1&&!state.run){state.dir=1-state.dir;state.t=0;tabs()}
+ state.run=!state.run;last=performance.now();delay=0;show();if(state.run)raf=requestAnimationFrame(tick);
+};
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||e.metaKey||e.altKey||e.ctrlKey)return;
+ const id={'ArrowLeft':'prev','ArrowRight':'next',' ':'play'}[e.key];
+ if(id){e.preventDefault();$(id).click()}
+};
+choose(0);
+</script>
+</html>
