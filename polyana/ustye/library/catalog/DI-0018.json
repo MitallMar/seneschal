@@ -17,7 +17,7 @@
       "note": "Ориентир семейства. Совместимость не проверялась."
     }
   ],
-  "current": "drawing01",
+  "current": "spitter02",
   "versions": [
     {
       "rev": "drawing01",
@@ -318,6 +318,254 @@
         }
       ],
       "fingerprint": "8b82d4456997e63b9448b14b1c433e11623fe48dd1aff094584888704688f829"
+    },
+    {
+      "rev": "spitter02",
+      "state": "tested",
+      "rights": "review",
+      "origin": "Valve01 · Bellows01 P17 · SpitterLook01 · локальный FLUX.2 Klein 4B FP8",
+      "note": "Для игровой камеры выбрана отделка Б+ 1К. Брать слот stage, внутри Spitter/SpitterPlus.tscn. Отдельный GLB содержит базу Б без динамического материала мешков. Высота 1,40 м, пять лопастей пасти, восемь действий. Б 2К оставлен для крупных планов. Движения покоя обсуждаются. Свет локации и игровая логика отдельно.",
+      "primary": "glb",
+      "poster": "preview",
+      "files": [
+        {
+          "slot": "glb",
+          "role": "model",
+          "label": "Б · 1К · сетка для Б+ в комплекте stage",
+          "path": "Spitter01/v02/Spitter.glb",
+          "bytes": 7505376,
+          "sha256": "56e536248fa1d9325c812d26b7f54788b876cb3d15ae813bb64de90a154224cd",
+          "model": {
+            "triangles": 28114,
+            "vertices": 15991,
+            "meshes": 6,
+            "images": 3,
+            "materials": 1,
+            "morphs": 10,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "9c9b3065bb29494e411c1f77227b66e4a69c72a723cb8b773ce5795544a9cf7a"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 34,
+                "keys": 2278,
+                "digest": "b8b63b8cacffe89c2b573c437ebabc4d21a5898613eb088777f849846994e3c1"
+              },
+              "Idle": {
+                "seconds": 4.5,
+                "tracks": 34,
+                "keys": 9214,
+                "digest": "cd3a9ca91ab5fbb7e0737b93d10a5e58ecd062ead8df583dd4ff28c6ccdb173b"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "a24edee98b57f5cc71f079e31476f202de389e777085f472bc051b8d140e7808"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "636aa3ae415d92d0aceac836bcf937a91b12a157362106feff98e3fb7f6b38f4"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "5ca24d1c1a0975e562cd812af0ee631988ebbf683f69b80c3305cd5d4a437301"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 34,
+                "keys": 10234,
+                "digest": "75f3c7670db140ee62423e340015cf85134896ee06bcd45b082e3b62f539c999"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "cb3d53a3600fd63d8155bb2ac03cada67e40def40d642e27ccb4e4e33e40ecf5"
+              }
+            }
+          }
+        },
+        {
+          "slot": "stage",
+          "role": "package",
+          "label": "Б+ 1К · готовая сцена и стенд Godot 4.8",
+          "path": "Spitter01/v02/Stage.zip",
+          "bytes": 7291125,
+          "sha256": "baddd76640e3c7002f0f7965c7163683aca8e96361afcc1e17dacf09d57f8bfd"
+        },
+        {
+          "slot": "guide",
+          "role": "source",
+          "label": "Подключение Б+ и управление",
+          "path": "Spitter01/v02/README.md",
+          "bytes": 2745,
+          "sha256": "c5963e66e66316e49c975ffbe6859ba640ef24d404b9355f3c0bf89ce5b4d2e2"
+        },
+        {
+          "slot": "master",
+          "role": "master",
+          "label": "Б · игровая сетка 1К",
+          "path": "Spitter01/v02/Spitter.blend",
+          "bytes": 6248252,
+          "sha256": "7e4dd412a43f8574a0a999420c9e6a39ede65c2c110a4ce71ffdd5b1b8dbecad"
+        },
+        {
+          "slot": "full",
+          "role": "model",
+          "label": "Б · для крупного плана 2К",
+          "path": "Spitter01/v02/SpitterFull.glb",
+          "bytes": 20831144,
+          "sha256": "aba73109ca1e0c7472e31126ea50e1cccca306c4cb86615d5b95076c3c1ba955",
+          "model": {
+            "triangles": 28114,
+            "vertices": 15991,
+            "meshes": 6,
+            "images": 3,
+            "materials": 1,
+            "morphs": 10,
+            "extensions": [],
+            "rigs": [
+              {
+                "bones": 10,
+                "unique": true,
+                "layout": "c60f7354f05c15e6e9e5baeb1d42e735b2fd92895109c9bb4e3dc4d4d916885b",
+                "bind": "65dbedd6ed4ff435b98160d6c2170ba45530b0a76a0b29b5d425ff12868d7b07",
+                "roots": [
+                  "Root"
+                ]
+              }
+            ],
+            "clips": {
+              "Cancel": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "9c9b3065bb29494e411c1f77227b66e4a69c72a723cb8b773ce5795544a9cf7a"
+              },
+              "Flinch": {
+                "seconds": 1.1,
+                "tracks": 34,
+                "keys": 2278,
+                "digest": "b8b63b8cacffe89c2b573c437ebabc4d21a5898613eb088777f849846994e3c1"
+              },
+              "Idle": {
+                "seconds": 4.5,
+                "tracks": 34,
+                "keys": 9214,
+                "digest": "cd3a9ca91ab5fbb7e0737b93d10a5e58ecd062ead8df583dd4ff28c6ccdb173b"
+              },
+              "Spit": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "a24edee98b57f5cc71f079e31476f202de389e777085f472bc051b8d140e7808"
+              },
+              "SpitLeft": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "636aa3ae415d92d0aceac836bcf937a91b12a157362106feff98e3fb7f6b38f4"
+              },
+              "SpitRight": {
+                "seconds": 3.6,
+                "tracks": 34,
+                "keys": 7378,
+                "digest": "5ca24d1c1a0975e562cd812af0ee631988ebbf683f69b80c3305cd5d4a437301"
+              },
+              "Watch": {
+                "seconds": 5.0,
+                "tracks": 34,
+                "keys": 10234,
+                "digest": "75f3c7670db140ee62423e340015cf85134896ee06bcd45b082e3b62f539c999"
+              },
+              "Wilt": {
+                "seconds": 2.8,
+                "tracks": 34,
+                "keys": 5746,
+                "digest": "cb3d53a3600fd63d8155bb2ac03cada67e40def40d642e27ccb4e4e33e40ecf5"
+              }
+            }
+          }
+        },
+        {
+          "slot": "fullsource",
+          "role": "master",
+          "label": "Б · мастер 2К",
+          "path": "Spitter01/v02/SpitterFull.blend",
+          "bytes": 19574235,
+          "sha256": "4b9e3c2cd99e6bedfbaa46a90bae48aacbbd0ef6128ae6dcc2cfd1f47f020ee8"
+        },
+        {
+          "slot": "events",
+          "role": "anchors",
+          "label": "Выстрел и направление пасти",
+          "path": "Spitter01/v02/Markers.json",
+          "bytes": 17101,
+          "sha256": "9690478798ca05fdc844e24faaed23d1130ffe4abcc7c8c6f1d751b8ea218fa4"
+        },
+        {
+          "slot": "art",
+          "role": "reference",
+          "label": "Рисунок 02 Б",
+          "path": "Spitter01/v01/Design.png",
+          "bytes": 1906672,
+          "sha256": "b26390ce64f31cd3433bb291f2c574b01f34fcac0976727c80a94067d75520f5"
+        },
+        {
+          "slot": "preview",
+          "role": "image",
+          "label": "Готовность к выстрелу · Б+ 1К",
+          "path": "Spitter01/v02/Ready.png",
+          "bytes": 453172,
+          "sha256": "f2d5e6cc0668d3cb495c54bba0d74b9df48fa5fd9bbdfaf950f03d77cdb7054e"
+        },
+        {
+          "slot": "idle",
+          "role": "image",
+          "label": "Покой · Б+ 1К",
+          "path": "Spitter01/v02/Idle.png",
+          "bytes": 414843,
+          "sha256": "b61ea6ee773fbd5765b34a5dabeed644809f96163a48e37ef04edd0cf87622bd"
+        },
+        {
+          "slot": "video",
+          "role": "movie",
+          "label": "Покой и осмотр · Б+ 1К",
+          "path": "Spitter01/v02/IdleWatch.mp4",
+          "bytes": 7455768,
+          "sha256": "63cc37d74090850712cf1ced36a7d2d5777ec9fa1128995ebf2c2445389a5351"
+        },
+        {
+          "slot": "proof",
+          "role": "report",
+          "label": "Проверка двух экземпляров и архива",
+          "path": "Spitter01/v02/Check.json",
+          "bytes": 856,
+          "sha256": "22b4541eb8a9b64d47b6f65ad900ccd5c794ff0245c2200a406523cbc1e8a2b8"
+        }
+      ],
+      "fingerprint": "456634b2efcb409dcd8d7fb354f900ced5200c4210c4ab26cbc7b8074745f87b"
     }
   ]
 }

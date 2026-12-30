@@ -6,7 +6,7 @@
 
 **29.12.2026 · [Риг, движение и пересечения](workshop/kinematics/RESEARCH-29.md).** Интернет-обзор и сверка на Гончей v11. Проверка габаритов по сетке оставила 386 из 40 350 сочетаний пары лап и момента. CGAL подтвердил все 150 положительных отсчётов. Для обсуждения предложена поправка траектории сразу на нескольких позах. Внешние решатели на моделях не испытывались.
 
-**30.12.2026 · [Венечники M6](creature-design/M6.md).** За размножение отвечает Маточник. На [пяти лопастях Плевуна](creature-design/valve01/README.md) с [охрой](creature-design/spitter02/README.md) сравнили [процедурный материал А, гибрид Б и натяжение мешков Б+](creature-design/spitterlook01/README.md). На ПК открыть `C:/Polyana/_work/Ustye/M6/SpitterLook01/Looks/index.html`. Выбор открыт. Свет локации отложен. Первый риг сохранён как DI-0018@spitter01.
+**30.12.2026 · [Венечники M6](creature-design/M6.md).** За размножение отвечает Маточник. На [пяти лопастях Плевуна](creature-design/valve01/README.md) с [охрой](creature-design/spitter02/README.md) сравнили [процедурный материал А, гибрид Б и натяжение мешков Б+](creature-design/spitterlook01/README.md). На ПК открыть `C:/Polyana/_work/Ustye/M6/SpitterLook01/Looks/index.html`. Автор выбрал [Б+ 1К · DI-0018@spitter02](creature-design/spitterplus01/README.md). Для Godot брать комплект stage. Обсуждаются покой и осмотр. Свет локации отложен.
 
 **29.12.2026 · [Кольчатники M5](creature-design/M5.md).** [Петля · DI-0014@loop02](creature-design/loop02/README.md) — рельеф, живописная окраска, новые кромки и складки у жвал. На ПК сравнить `C:/Polyana/Dolya/art/Loop02/v02/Compare.mp4`. Сохранены [исходная проба](creature-design/loop01/README.md) и ключи движения. Основной остаётся v01. [Рисунки трёх форм](creature-design/M5-review.md).
 
