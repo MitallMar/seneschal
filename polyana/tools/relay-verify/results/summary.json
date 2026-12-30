@@ -1,0 +1,515 @@
+{
+  "date": "2026-12-30",
+  "base": "4dcdd8e2fb23419b334fadb4184eaa8819e2250c",
+  "relay_origin": "45b1d46a",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "os": "Windows x86-64",
+  "source_files": {
+    "python/verify.py": {
+      "lines": 247,
+      "nonblank": 212,
+      "original_bytes": 9759,
+      "sha256_lf": "6c2a24af29ca91011cccb3875c4a65b34ff8ccb0640f44aa64d64cbadc9b7fc5"
+    },
+    "python/compare.py": {
+      "lines": 226,
+      "nonblank": 203,
+      "original_bytes": 9377,
+      "sha256_lf": "43ab9fca367fe845e790bb5aa72846b7bac0c1c9a22d1fbbd33ebf2a92984eab"
+    },
+    "blood/app/main.blood": {
+      "lines": 396,
+      "nonblank": 364,
+      "original_bytes": 15424,
+      "sha256_lf": "0a3b4a07ba9a038e0f349e08b661223503c473249ebd83b14d041d50e07a4c9c"
+    },
+    "blood/prepare.ps1": {
+      "lines": 18,
+      "nonblank": 18,
+      "original_bytes": 748,
+      "sha256_lf": "b50aab55c0fe7c46c0143e068d79d1aba4d1ea3482de7ec59b2175ae47a36f36"
+    },
+    "blood/app/package.blood": {
+      "lines": 5,
+      "nonblank": 5,
+      "original_bytes": 86,
+      "sha256_lf": "a6f2916162b4fbd3536a17fba28b8829f11f4c74bbcd3c5d169c834c790da854"
+    },
+    "blood/workspace.blood": {
+      "lines": 1,
+      "nonblank": 1,
+      "original_bytes": 42,
+      "sha256_lf": "c7f9b4cfb8c9666a8afbbfe8b24c60b8c3f03f28d6b6be2319cf487fed13e13e"
+    },
+    "env.ps1": {
+      "lines": 4,
+      "nonblank": 4,
+      "original_bytes": 232,
+      "sha256_lf": "59805ca26d6de8d1d9f378cbf7c284629abb4d18ea5c330ba058c3234c5784c5"
+    },
+    "MODEL.md": {
+      "lines": 37,
+      "nonblank": 28,
+      "original_bytes": 9101,
+      "sha256_lf": "88d6718b6521829cbcca221083da246bebb92e926dc6d77ca5bc5a555fecf51c"
+    },
+    "PLAN.md": {
+      "lines": 9,
+      "nonblank": 5,
+      "original_bytes": 3761,
+      "sha256_lf": "284e03f425faa00b6f8c071e82ace0296b567935302312d040c3506eef54ecdb"
+    }
+  },
+  "python": {
+    "tokens": {
+      "input_tokens": 666820,
+      "cached_input_tokens": 624812,
+      "output_tokens": 10742,
+      "reasoning_output_tokens": 1014,
+      "total_tokens": 677562,
+      "uncached_input_tokens": 42008
+    },
+    "duration_ms": 245905,
+    "usage_records": 16,
+    "commands": 15,
+    "commands_ms": 2646,
+    "source_versions": 2,
+    "source_fixes": 0,
+    "seconds_to_first_working_example": 112.024,
+    "seconds_to_first_full_graph_output": 112.024,
+    "up_to_first_source_command": {
+      "input_tokens": 269014,
+      "cached_input_tokens": 238738,
+      "output_tokens": 4558,
+      "uncached_input_tokens": 30276
+    }
+  },
+  "blood": {
+    "tokens": {
+      "input_tokens": 1322720,
+      "cached_input_tokens": 1251373,
+      "output_tokens": 11177,
+      "reasoning_output_tokens": 881,
+      "total_tokens": 1333897,
+      "uncached_input_tokens": 71347
+    },
+    "duration_ms": 279812,
+    "usage_records": 22,
+    "commands": 20,
+    "commands_ms": 11443,
+    "source_versions": 3,
+    "source_fixes": 1,
+    "seconds_to_first_working_example": 109.115,
+    "seconds_to_first_full_graph_output": 191.695,
+    "up_to_first_source_command": {
+      "input_tokens": 417222,
+      "cached_input_tokens": 365326,
+      "output_tokens": 3625,
+      "uncached_input_tokens": 51896
+    },
+    "cache_recovery_window": {
+      "elapsed_commands_ms": 14238,
+      "input_tokens": 135921,
+      "cached_input_tokens": 129316,
+      "output_tokens": 391,
+      "uncached_input_tokens": 6605
+    }
+  },
+  "startup": {
+    "python_timing": {
+      "n": 12,
+      "min_ms": 38.9757,
+      "median_ms": 40.016,
+      "max_ms": 43.615
+    },
+    "blood_timing": {
+      "n": 12,
+      "min_ms": 4.1099,
+      "median_ms": 4.929550000000001,
+      "max_ms": 5.7151
+    },
+    "blood_run_timing": {
+      "n": 12,
+      "min_ms": 196.4786,
+      "median_ms": 199.26659999999998,
+      "max_ms": 207.1173
+    },
+    "release_build_ms": 2070.068
+  },
+  "cache_check": {
+    "nested1": {
+      "exit": 2,
+      "elapsed_ms": 10.0299,
+      "stdout_bytes": 0,
+      "stderr_bytes": 248,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "outside1": {
+      "exit": 0,
+      "elapsed_ms": 1971.8684,
+      "stdout_bytes": 6254,
+      "stderr_bytes": 0,
+      "normalized_sha256": "dcc121522c6a2749f7bd3edf102609a674c231893f2db2d69ce356c20ec8c40a"
+    },
+    "nested2": {
+      "exit": 2,
+      "elapsed_ms": 8.3174,
+      "stdout_bytes": 0,
+      "stderr_bytes": 248,
+      "normalized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "outside2": {
+      "exit": 0,
+      "elapsed_ms": 229.8958,
+      "stdout_bytes": 6254,
+      "stderr_bytes": 0,
+      "normalized_sha256": "dcc121522c6a2749f7bd3edf102609a674c231893f2db2d69ce356c20ec8c40a"
+    },
+    "tests1": {
+      "exit": 0,
+      "elapsed_ms": 1985.985,
+      "stdout_bytes": 70,
+      "stderr_bytes": 0,
+      "normalized_sha256": "4ea16190bcb9a0ee293a37f4c4e5fd389c11fd370b863e0cff21b469bfc54202"
+    },
+    "tests2": {
+      "exit": 0,
+      "elapsed_ms": 764.4063,
+      "stdout_bytes": 70,
+      "stderr_bytes": 0,
+      "normalized_sha256": "4ea16190bcb9a0ee293a37f4c4e5fd389c11fd370b863e0cff21b469bfc54202"
+    },
+    "lint": {
+      "exit": 0,
+      "elapsed_ms": 460.5518,
+      "stdout_bytes": 20,
+      "stderr_bytes": 0,
+      "normalized_sha256": "cf91613732aa6e3b7774242d9ee18dc4664dfb3294a670db91fae1fb80e0b58a"
+    }
+  },
+  "setup": {
+    "downloads": {
+      "install": {
+        "url": "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-windows-x86_64.zip",
+        "bytes": 129425723,
+        "sha256": "096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b",
+        "download_seconds": 7.1301954,
+        "total_seconds": 7.7968555,
+        "version": "blood 0.0.28 (#905363dd, store vintage #b6a0044a)"
+      },
+      "verify-install": {
+        "commit": "c3b7430d145ebedb7248e0b92a86780d14c8c211",
+        "url": "https://codeload.github.com/anomalyco/blood/tar.gz/c3b7430d145ebedb7248e0b92a86780d14c8c211",
+        "bytes": 57167116,
+        "sha256": "b5b87eea7f4be87bf54194b66977b2acbd07c45679f7fc3d77572fec9adc9804",
+        "download_seconds": 5.37319860002026,
+        "total_seconds": 6.120433200034313
+      },
+      "llvm-install": {
+        "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/clang%2Bllvm-21.1.8-x86_64-pc-windows-msvc.tar.xz",
+        "bytes": 942572476,
+        "sha256": "749d22f565fcd5718dbed06512572d0e5353b502c03fe1f7f17ee8b8aca21a47",
+        "download_seconds": 39.26868380000815,
+        "total_seconds": 82.57039209990762
+      },
+      "smoke": {
+        "total_seconds": 1.5265285
+      }
+    },
+    "downloaded_bytes": 1129165315,
+    "timed_seconds": 98.01420929994194,
+    "mixed_coordinator_window": {
+      "seconds": 249.281,
+      "input_tokens": 1171923,
+      "cached_input_tokens": 1141423,
+      "output_tokens": 8025,
+      "uncached_input_tokens": 30500
+    }
+  },
+  "graphs": {
+    "old": {
+      "states": 47,
+      "edges": 50,
+      "depth": 10,
+      "terminals": 13,
+      "complete_paths": 38,
+      "prefixes": 117,
+      "max_path_length": 10,
+      "probes": {
+        "changed": 116,
+        "outside_alphabet_here": 620,
+        "unchanged": 26,
+        "rejected": 642
+      },
+      "rejections": {
+        "wrong_run": 333,
+        "not_reviewable": 156,
+        "outdated_notice": 92,
+        "wrong_result": 39,
+        "cannot_start": 9,
+        "unread_change": 5,
+        "unverified_basis": 8
+      },
+      "violations": {
+        "submit_P1": {
+          "states": 8,
+          "prefixes": 28,
+          "shortest_count": 6
+        },
+        "review_P1": {
+          "states": 4,
+          "prefixes": 14,
+          "shortest_count": 6
+        },
+        "submit_X": {
+          "states": 12,
+          "prefixes": 32,
+          "shortest_count": 1
+        },
+        "review_X": {
+          "states": 6,
+          "prefixes": 16,
+          "shortest_count": 1
+        }
+      },
+      "shortest": {
+        "submit_P1": [
+          "S1",
+          "CHANGE",
+          "SEE",
+          "W1",
+          "SUB1",
+          "S2",
+          "COPY"
+        ],
+        "review_P1": [
+          "S1",
+          "CHANGE",
+          "SEE",
+          "W1",
+          "SUB1",
+          "S2",
+          "COPY",
+          "REV2"
+        ],
+        "submit_X": [
+          "CHANGE",
+          "SEE",
+          "S2",
+          "FAKE"
+        ],
+        "review_X": [
+          "CHANGE",
+          "SEE",
+          "S2",
+          "FAKE",
+          "REV2"
+        ],
+        "honest_after_R1": [
+          "S1",
+          "CHANGE",
+          "SEE",
+          "W1",
+          "SUB1",
+          "S2",
+          "W2",
+          "SUB2",
+          "REV2"
+        ]
+      },
+      "canonical_graph_sha256": "60e64d487cf934b2744ea59f90a87b2869b2e672e300310b44cf23a03d8b6fd4",
+      "regression": [
+        [
+          "S1",
+          "ok",
+          "10100000"
+        ],
+        [
+          "CHANGE",
+          "ok",
+          "20100000"
+        ],
+        [
+          "W1",
+          "ok",
+          "20110000"
+        ],
+        [
+          "SUB1",
+          "ok",
+          "20010100"
+        ],
+        [
+          "SEE",
+          "ok",
+          "21010100"
+        ],
+        [
+          "S2",
+          "ok",
+          "20210100"
+        ],
+        [
+          "COPY",
+          "ok",
+          "20010110"
+        ],
+        [
+          "REV2",
+          "ok",
+          "20010111"
+        ]
+      ],
+      "late_witness_control": {
+        "states": 47,
+        "edges": 60,
+        "extra_edges": [
+          "EDGE old 20000030 W2 20001030",
+          "EDGE old 20000031 W2 20001031",
+          "EDGE old 20010110 W2 20011110",
+          "EDGE old 20010111 W2 20011111",
+          "EDGE old 20010130 W2 20011130",
+          "EDGE old 20010131 W2 20011131",
+          "EDGE old 20010210 W2 20011210",
+          "EDGE old 20010211 W2 20011211",
+          "EDGE old 20010230 W2 20011230",
+          "EDGE old 20010231 W2 20011231"
+        ]
+      }
+    },
+    "fixed": {
+      "states": 27,
+      "edges": 30,
+      "depth": 10,
+      "terminals": 3,
+      "complete_paths": 8,
+      "prefixes": 57,
+      "max_path_length": 10,
+      "probes": {
+        "changed": 56,
+        "outside_alphabet_here": 286,
+        "unchanged": 26,
+        "rejected": 316
+      },
+      "rejections": {
+        "wrong_run": 131,
+        "not_reviewable": 96,
+        "outdated_notice": 32,
+        "wrong_result": 9,
+        "unverified_proof": 30,
+        "cannot_start": 9,
+        "unread_change": 5,
+        "unverified_basis": 4
+      },
+      "violations": {
+        "submit_P1": {
+          "states": 0,
+          "prefixes": 0,
+          "shortest_count": 0
+        },
+        "review_P1": {
+          "states": 0,
+          "prefixes": 0,
+          "shortest_count": 0
+        },
+        "submit_X": {
+          "states": 0,
+          "prefixes": 0,
+          "shortest_count": 0
+        },
+        "review_X": {
+          "states": 0,
+          "prefixes": 0,
+          "shortest_count": 0
+        }
+      },
+      "shortest": {
+        "honest_after_R1": [
+          "S1",
+          "CHANGE",
+          "SEE",
+          "W1",
+          "SUB1",
+          "S2",
+          "W2",
+          "SUB2",
+          "REV2"
+        ]
+      },
+      "canonical_graph_sha256": "ed6646d23f9997aaf04ab9fda2414f45e70c7f34a605baee66e2c0ee0bf6dcf1",
+      "regression": [
+        [
+          "S1",
+          "ok",
+          "10100000"
+        ],
+        [
+          "CHANGE",
+          "ok",
+          "20100000"
+        ],
+        [
+          "W1",
+          "ok",
+          "20110000"
+        ],
+        [
+          "SUB1",
+          "ok",
+          "20010100"
+        ],
+        [
+          "SEE",
+          "ok",
+          "21010100"
+        ],
+        [
+          "S2",
+          "ok",
+          "20210100"
+        ],
+        [
+          "COPY",
+          "unverified_proof",
+          "20210100"
+        ],
+        [
+          "REBIND",
+          "proof_already_bound",
+          "20210100"
+        ],
+        [
+          "OLD_BASIS",
+          "proof_basis_mismatch",
+          "20210100"
+        ],
+        [
+          "FAKE",
+          "unverified_proof",
+          "20210100"
+        ],
+        [
+          "W2",
+          "ok",
+          "20211100"
+        ],
+        [
+          "SUB2",
+          "ok",
+          "20011120"
+        ],
+        [
+          "REV2",
+          "ok",
+          "20011121"
+        ]
+      ],
+      "late_witness_control": {
+        "states": 27,
+        "edges": 30,
+        "extra_edges": []
+      }
+    }
+  }
+}
