@@ -5,6 +5,7 @@ import {armature} from './shell.js';
 const $=s=>document.getElementById(s), V=(...x)=>new T.Vector3(...x);
 const angles={hero:[.54,.51],front:[.015,.18],side:[1.48,.31],back:[.02,1.35]};
 const names=['Исходный панцирь','А  ·  Воронёный хитин','Б  ·  Жуковый перелив','В  ·  Минеральная маскировка'];
+if(RAW.mineral)names.splice(1,3,'В  ·  Прежний','В1  ·  Вкрапления','В2  ·  Сколы');
 const state={skin:-1,pose:-1,cam:'hero',az:angles.hero[0],el:angles.hero[1],zoom:1,cave:false,rotate:false};
 async function main(){
  const screen=$('model'),field=$('field');
@@ -77,8 +78,8 @@ async function main(){
    const width=(spin?Math.max(.845,.805*ratio):Math.max(...bounds.flatMap(q=>[q.w,q.h*ratio]))*1.10)/zoom;
    camera.left=-width*.5;camera.right=width*.5;camera.top=width/ratio*.5;camera.bottom=-camera.top;
    camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
-   setting.value=skin||1;
-   for(const m of changed)m.material=skin===3&&m.resinMat?m.resinMat:(skin?m.trialMat:m.oldMat);
+   setting.value=RAW.mineral?skin+2:skin||1;
+   for(const m of changed)m.material=skin&&(skin===3||RAW.mineral)&&m.resinMat?m.resinMat:(skin?m.trialMat:m.oldMat);
    if(r.domElement.width!==w||r.domElement.height!==h)r.setSize(w,h,false);
    r.render(scene,camera);
    return r.domElement;
@@ -118,7 +119,7 @@ async function main(){
        const tile=render(s,k,rw,rh,view,state.zoom,opts.spin);
        g.drawImage(tile,x,y+top,rw,rh);
        if(portrait){
-         text(g,['Исходный','А · Воронёный','Б · Перелив','В · Минеральный'][s],x+cellW/2,y+label*.78,titleSize,ink);
+         text(g,RAW.mineral?names[s]:['Исходный','А · Воронёный','Б · Перелив','В · Минеральный'][s],x+cellW/2,y+label*.78,titleSize,ink);
        }else if(j===0)text(g,names[s],x+cellW/2,y+label*.72,Math.min(titleSize,cellW/16.8),ink);
        if(i===0&&!portrait&&!opts.noLabel){
          const note=k?'КРЫЛЬЯ':'ПОКОЙ';

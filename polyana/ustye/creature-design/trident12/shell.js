@@ -79,6 +79,7 @@ float noise3(vec3 p){
 float detail(vec3 p){
  return .55*noise3(p)+.275*noise3(2.03*p+19.2)+.125*noise3(p*4.01-3.)+.05*noise3(p*8.15);
 }
+${RAW.mineral?.pars||''}
 `;
 const pigment=`
 float shellMix=vCarapace.x;
@@ -148,6 +149,7 @@ if(styleID<1.5){
  diffuseColor.a*=1.-.40*resin*(1.-hood);
  rough=mix(.405+.125*mottled,.265,resin);
  metal=.09;coat=.18+.24*resin;detailWeight=.58;
+ ${RAW.mineral?.finish||''}
 }
 diffuseColor.rgb=mix(diffuseColor.rgb,ink,shellMix);
 roughnessFactor=mix(roughnessFactor,rough,shellMix);

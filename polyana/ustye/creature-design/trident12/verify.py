@@ -45,7 +45,7 @@ def verify(root,src,out):
     print(summary['frames'],summary['maxDiff'],summary['peakFrame'],summary['moves'])
     files=['index.html','Sheet.png','Rest.png','Spread.png','Front.png','Dusk.png','Chitin.mp4']
     hashes={k:sha(out/k) for k in files}
-    dest=out/'Trident12.zip'
+    dest=out/('Trident13.zip' if data.get('mineral') else 'Trident12.zip')
     with zipfile.ZipFile(dest,'x',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for name in files:z.write(out/name,name)
     with zipfile.ZipFile(dest) as z:
