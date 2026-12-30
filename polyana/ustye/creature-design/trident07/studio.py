@@ -8,7 +8,8 @@ from mathutils import Vector
 mode,folder,proof=sys.argv[sys.argv.index('--')+1:]
 root=Path(folder);trace=Path(proof)
 book=json.loads((root/'model.json').read_text('utf8'))
-stem='Trident09' if book.get('stem')=='Trident09' else 'Trident07'
+stem=book.get('stem','Trident07')
+assert stem in ('Trident07','Trident09','Trident10')
 model=root/(stem+'.glb')
 sha=hashlib.sha256(model.read_bytes()).hexdigest()
 dest=root/(stem+'.blend')
@@ -59,7 +60,7 @@ def pose_view(manual):
             v.region_3d.view_location=(0.,.041,.083)
             v.region_3d.view_rotation=Vector((-.38,1.,-.74 if manual else -.37)).to_track_quat('-Z','Y')
 
-def build():
+def assemble(starts,track_name):
     assert not dest.exists() and not hand.exists()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s=bpy.context.scene
@@ -99,11 +100,15 @@ def build():
     assert set(actions)==set(starts)
     for t in list(ad.nla_tracks):ad.nla_tracks.remove(t)
     ad.action=None
-    track=ad.nla_tracks.new();track.name='Трезубец · четыре пробы'
+    track=ad.nla_tracks.new();track.name=track_name
     for tag,f in starts.items():
         strip=track.strips.new(tag,f,actions[tag])
         strip.extrapolation='HOLD_FORWARD';strip.blend_type='REPLACE'
         assert strip.frame_start==f and strip.frame_end==f+book['clips'][tag]
+    return s,rig,track,buckets
+
+def build():
+    s,rig,track,buckets=assemble(starts,'Трезубец · четыре пробы')
     for f,tag in [(0,'Покой'),(37,'Подъём'),(57,'Вынос'),(82,'Взмах'),(108,'Расправлено'),
                   (152,'Складки'),(181,'В пазу'),(216,'Закрыто'),(240,'Охрана'),(301,'Жвалы'),
                   (323,'Жало'),(396,'Покой'),(420,'Левое крыло'),(636,'Покой'),(660,'Правое крыло'),(876,'Покой')]:
@@ -192,6 +197,7 @@ def read(manual):
         (trace/'hand.json').write_text(json.dumps(dict(delta=delta,reset=error),indent=2))
     print('READ_OK',len(frames),len(objects),len(rig.data.bones),flush=True)
 
-if mode=='build':build()
-elif mode in ('read','hand'):read(mode=='hand')
-else:raise ValueError(mode)
+if __name__=='__main__':
+    if mode=='build':build()
+    elif mode in ('read','hand'):read(mode=='hand')
+    else:raise ValueError(mode)

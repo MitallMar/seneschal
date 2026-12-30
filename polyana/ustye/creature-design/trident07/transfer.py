@@ -8,21 +8,23 @@ import audit as A
 from weights import skin_subset
 START={'Unfurl':0,'Guard':240,'Left':420,'Right':660}
 
-def times(g,frames):
+def times(g,frames,starts=START,lengths=A.rig.CLIPS):
     m=[]
     for f in frames:
-        clip=max((k for k in START if START[k]<=f),key=START.get)
-        t=min(f-START[clip],A.rig.CLIPS[clip])/60.
+        clip=max((k for k in starts if starts[k]<=f),key=starts.get)
+        t=min(f-starts[clip],lengths[clip])/60.
         m.append(A.frames(g,clip,[t])[0])
     return m
 
 def run(folder,trace):
     book=json.loads((folder/'model.json').read_text('utf8'))
-    file=folder/('Trident09.glb' if book.get('stem')=='Trident09' else 'Trident07.glb')
+    stem=book.get('stem','Trident07')
+    assert stem in ('Trident07','Trident09','Trident10')
+    file=folder/(stem+'.glb')
     g=A.GLB(file)
     data=np.load(trace/'samples.npz')
     frame=data['frames']
-    motions=times(g,frame)
+    motions=times(g,frame,{'Takeoff':0,'Hover':84,'Dive':228} if stem=='Trident10' else START,book['clips'])
     rows={}
     for node in g.nodes:
         if 'mesh' not in node:continue

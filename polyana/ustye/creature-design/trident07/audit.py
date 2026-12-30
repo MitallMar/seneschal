@@ -11,7 +11,9 @@ from weights import skin_subset
 
 def parts(folder):
     book=json.loads((folder/'model.json').read_text('utf8'))
-    file=folder/('Trident09.glb' if book.get('stem')=='Trident09' else 'Trident07.glb')
+    stem=book.get('stem','Trident07')
+    assert stem in ('Trident07','Trident09','Trident10')
+    file=folder/(stem+'.glb')
     assert sha(file)==book['sha']
     g=GLB(file)
     xyz,j,weights,f=g.geometry()
