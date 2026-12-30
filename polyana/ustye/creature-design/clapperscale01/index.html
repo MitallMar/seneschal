@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Хлопун и Скребок · Мерка</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1380px;padding:24px 32px 32px;background:#111b1c;color:#f4ebd8;font:17px/1.45 "Segoe UI",sans-serif}h1,h2,p{margin:0}h1{font:36px Georgia,serif}h2{font-size:21px;font-weight:600}header,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #415150;padding-bottom:15px}small,.hint{color:#b4c6c1;font-size:15px}.measure{display:grid;grid-template-columns:58% 1fr;align-items:center;gap:22px;padding:13px 0}.figures{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{padding:18px 22px;background:#1a292a;border-radius:4px}svg{display:block;width:100%;height:auto;color:#f2e5c7;font:17px "Segoe UI",sans-serif}
+text{fill:currentColor}path,line,circle{stroke-linejoin:round}b,output{color:#f3be7b}b{font-size:20px}output{font-weight:600;font-variant-numeric:tabular-nums}.big{font-size:31px;font-family:Georgia,serif}
+.controls{margin:4px 0 16px;padding:12px 0;border-block:1px solid #415150}.controls label{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+input{accent-color:#edb778;width:145px}button{border:1px solid #637873;background:transparent;color:#f4ebd8;padding:8px 13px;border-radius:4px;font-size:14px;cursor:pointer}
+.description p{margin:6px 0}.choice{display:flex;gap:8px;margin:12px 0}button[aria-pressed=true]{color:#102020;background:#edbc7d;border-color:#edbc7d}.hint{margin-top:11px}.k{color:#8fcebd}.end{margin:16px 0 0}.line{gap:4px}.line h2{flex:1}
+@media(max-width:870px){.measure,.figures{grid-template-columns:1fr}body{padding:14px}h1{font-size:28px}section{padding:10px}.controls label{display:grid;grid-template-columns:1fr 74px}input{grid-column:1/3;width:100%}}
+</style></head>
+<body>
+<header><h1>Как Хлопун достанет Скребка</h1><small>Старая жила &nbsp; / &nbsp; Проверка размера · вид сверху и сбоку</small></header>
+<div class="measure">
+<svg viewBox="-57 -388 1065 495" aria-label="Скребок сбоку с хвостом и без него">
+<path d="@@TAIL@@" fill="#516a67"/><path d="@@WHISK@@" fill="#7a9190"/><path d="@@SIDE@@" fill="#b9a585" stroke="#e3c9a0" stroke-width="2"/>
+<path d="M-25,0H974 M0,-144V-352 M638,-141V-352" stroke="#6b837d" fill="none" stroke-width="1.5"/>
+<path d="M0,-352H638 M0,-363V-341 M638,-363V-341" fill="none" stroke="#f3be7b" stroke-width="2.5"/>
+<text x="319" y="-367" text-anchor="middle" style="font-size:25px;fill:#f3be7b"><tspan id="rump">20 см</tspan> до края крупа</text>
+<circle cx="605.75" cy="-132" r="6" fill="#243635"/><path d="M606,-132L695,-226H770" stroke="#baddcf" stroke-width="2" fill="none"/>
+<text x="684" y="-242" style="font-size:23px">Корень хвоста</text>
+<path d="M0,23V45 M0,34H606 M606,23V45" fill="none" stroke="#98cbbc" stroke-width="2.5"/>
+<text x="303" y="71" text-anchor="middle" style="font-size:24px;fill:#98cbbc"><tspan id="joint">19 см</tspan> до корня хвоста</text>
+<path id="barLine" d="M765,25v15h100v-15" stroke="#eee2c3" fill="none" stroke-width="2.5"/><text x="815" y="72" text-anchor="middle" style="font-size:23px" id="bar">5 см</text>
+</svg>
+<div class="description"><h2>Скребок &nbsp; · &nbsp; Мерка тела</h2>
+<div class="choice"><button id="small" aria-pressed="true">Замысел · 20 см</button><button id="old" aria-pressed="false">Модель · 63,8 см</button></div>
+<p>Длина без усов и хвоста <b id="len"></b></p>
+<p>Ширина <b id="wid"></b> &nbsp; Высота <b id="hei"></b></p>
+<p><span id="about"></span> Хвост остаётся снаружи.</p>
+<p class="hint">Контур DI-0020 в исходной позе. При переключении меняется масштаб схемы. Обе схемы захвата всегда в одном масштабе.</p></div></div>
+<div class="controls">
+<label>От центра зева до носа <output id="nose"></output><input aria-label="Расстояние до носа" id="n" type="range" min="30" max="80" step="5" value="40"></label>
+<label>Запас на загиб каждой лопасти <output id="fold"></output><input aria-label="Запас на загиб" id="f" type="range" min="10" max="25" step="1" value="18"></label>
+<button id="reset">Сбросить</button>
+</div>
+<div class="figures">
+<section><div class="line"><h2>А &nbsp; Подхват за передними лапами</h2><output id="size0" class="big"></output></div><div id="view0"></div><p>До захвата &nbsp;<b id="reach0"></b> &nbsp;·&nbsp; Лопасть с запасом &nbsp;<b id="arm0"></b></p>
+<p class="hint">Край заходит на <span id="mid"></span> от носа. Задние лапы ещё снаружи, зверёк может вырваться.</p></section>
+<section><div class="line"><h2>Б &nbsp; Обхват за крупом</h2><output id="size1" class="big"></output></div><div id="view1"></div><p>До захвата &nbsp;<b id="reach1"></b> &nbsp;·&nbsp; Лопасть с запасом &nbsp;<b id="arm1"></b></p>
+<p class="hint">Лопасти должны пройти по обе стороны всего тела и оказаться ещё на <span id="far"></span> дальше крупа.</p></section>
+</div>
+<p class="end"><b>Размах</b> — удвоенный радиус при полном распрямлении лопастей. Схемы показаны в одном масштабе. <span class="k">Зелёные точки — суставы лап.</span></p>
+<p class="hint">Две рабочие лопасти из пяти. <span id="params"></span> Светлые дуги условно показывают загиб концов. Толщина, изгиб вверх и упор в тело не моделируются. Это оценка досягаемости. Удержание, усилие и размер в покое остаются открытыми.</p>
+<script>
+const $=id=>document.getElementById(id),fmt=(x,n=0)=>x.toFixed(n).replace('.',',')
+const lengthMm=@@LENGTH@@,R=286,X=R*Math.cos(Math.PI/5),Y=R*Math.sin(Math.PI/5)
+let small=true
+const ratio=200/lengthMm
+function setSize(next){
+ small=next
+ $('small').setAttribute('aria-pressed',small)
+ $('old').setAttribute('aria-pressed',!small)
+ const inputs=small?[[10,25,1,15],[3,8,1,6]]:[[30,80,5,40],[10,25,1,18]]
+ for(let [i,id] of ['n','f'].entries()){
+  const [min,max,step,value]=inputs[i];Object.assign($(id),{min,max,step,value})
+ }
+ draw()
+}
+function draw(){
+ const k=small?ratio:1,n=10*+$('n').value/k,fold=10*+$('f').value/k
+ const cm=v=>fmt(v*k/10,1)+' см'
+ $('rump').textContent=$('len').textContent=cm(lengthMm)
+ $('joint').textContent=cm(605.755)
+ $('wid').textContent=cm(292.984);$('hei').textContent=cm(306.349)
+ $('bar').textContent=small?'5 см':'10 см'
+ const bar=small?50/k:100
+ $('barLine').setAttribute('d','M'+(815-bar/2)+',25v15h'+bar+'v-15')
+ $('mid').textContent=cm(280);$('far').textContent=cm(50)
+ $('params').textContent='Радиус крепления '+cm(286)+', угол между лопастями 72°. Для примера просвет зева '+cm(400)+'.'
+ $('about').textContent=small?'Верхняя мерка по замыслу. Пропорции исходной модели сохранены условно.':'С хвостом и усами силуэт занимает 95,3 см в длину.'
+ $('nose').textContent=fmt(n*k/10)+' см';$('fold').textContent=fmt(fold*k/10)+' см'
+ for(let i=0;i<2;i++){
+  const x=n+(i?lengthMm+50:280),r=Math.hypot(x-X,220-Y)
+  $('size'+i).textContent=small?fmt((R+r+fold)*k*.2)+' см':fmt((R+r+fold)*.002,2)+' м'
+  $('reach'+i).textContent=fmt(r*k/10)+' см'
+  $('arm'+i).textContent=fmt((r+fold)*k/10)+' см'
+  let s='<svg viewBox="-355 -394 1940 840" style="font-size:51px" aria-label="Две лопасти сбоку от Скребка"><circle r="286" fill="#2c403e" stroke="#72948b" stroke-width="4"/><circle r="200" fill="#4a2026" stroke="#aa6657" stroke-width="12"/><text text-anchor="middle" y="15">Зев</text>'
+  s+='<g transform="translate('+n+',0)"><path d="@@TOP@@" stroke="#ddc3a0" fill="#b09b7b" stroke-width="4"/>'
+  for(let k of [-1,1]) for(let [a,b] of [[118,82],[-213,108]])s+='<circle cx="'+(336.75-a)+'" cy="'+(k*b)+'" r="17" stroke="#19302e" stroke-width="5" fill="#8fcebd"/>'
+  s+='</g>'
+  for(let sign of [-1,1])s+='<g transform="scale(1,'+sign+')"><path d="M'+X+' '+Y+'L'+x+' 220" stroke="#ba7a43" stroke-width="72" stroke-linecap="round"/><path d="M'+X+' '+Y+'L'+x+' 220" stroke="#ffdaa3" stroke-width="7"/><circle cx="'+X+'" cy="'+Y+'" r="13" fill="#ffe1ae"/><path d="M'+x+' 220 a80 80 0 0 0 '+(80*Math.sin(fold/80))+' '+(80*Math.cos(fold/80)-80)+'" stroke="#ffd693" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="'+x+'" cy="220" r="18" fill="#ffd693"/></g>'
+  s+='<path d="M'+x+' -340V332" stroke="#f8c88c" stroke-dasharray="14 12" stroke-width="5"/><text x="'+x+'" y="-343" text-anchor="middle">Загиб</text>'
+  s+='<path d="M0 315v27H'+n+'v-27 M1110 315v27h200v-27" fill="none" stroke="#b5cac3" stroke-width="5"/><text x="'+n/2+'" y="414" text-anchor="middle">'+fmt(n*k/10)+' см</text><text x="1210" y="414" text-anchor="middle">'+cm(200)+'</text></svg>'
+  $('view'+i).innerHTML=s
+ }
+}
+$('n').oninput=$('f').oninput=draw;$('reset').onclick=()=>setSize(small);$('old').onclick=()=>setSize(false);$('small').onclick=()=>setSize(true);setSize(true)
+</script></body></html>
