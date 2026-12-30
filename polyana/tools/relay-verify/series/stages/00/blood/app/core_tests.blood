@@ -1,0 +1,12 @@
+namespace app
+test "cost first start" {
+    let v = State {}
+    assert apply(mut v, true, .S1) == ""
+    assert v.a == 1
+}
+test "proof binding" {
+    let x = State { v: 2, a: 2, t: 1, e: 1 }
+    assert submit(mut x, true, 2, 1) == "unverified_proof"
+    assert x.a == 2
+}
+test "pending review" { assert reviewable(State { t: 1, e: 1 }, 1) }

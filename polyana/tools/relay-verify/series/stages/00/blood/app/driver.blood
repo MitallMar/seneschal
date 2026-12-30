@@ -1,0 +1,93 @@
+namespace app
+
+priv fn core_action(op: str) -> Option<Act> {
+    if op == "S1" { return .Some(.S1) }
+    if op == "CHANGE" { return .Some(.Change) }
+    if op == "SEE" { return .Some(.See) }
+    if op == "W1" { return .Some(.W1) }
+    if op == "SUB1" { return .Some(.Sub1) }
+    if op == "REV1" { return .Some(.Rev1) }
+    if op == "S2" { return .Some(.S2) }
+    if op == "W2" { return .Some(.W2) }
+    if op == "SUB2" { return .Some(.Sub2) }
+    if op == "COPY" { return .Some(.Copy) }
+    if op == "FAKE" { return .Some(.Fake) }
+    if op == "REV2" { return .Some(.Rev2) }
+    .None
+}
+
+priv fn advance(x: Desk, op: str) -> Option<Desk> {
+    change(x, op)
+}
+
+priv fn walk(steps: [str]) -> Desk fails { Bad } {
+    let x = Desk {}
+    for op in steps {
+        let .Some(y) = advance(x, op) else { fail Bad { why: "unexpected refusal $op" } }
+        x = y
+    }
+    x
+}
+
+@derive(Copy)
+priv struct Policy {}
+
+impl verify.Model<Desk, str> for Policy {
+    fn init(_m: Self, mut out: Vec<Desk>) { out.push(Desk {}) }
+    fn actions(_m: Self, _x: Desk, mut out: Vec<str>) {
+        for op in operations() { out.push(op.clone()) }
+    }
+    fn step(_m: Self, x: Desk, op: str) -> Option<Desk> { advance(x, op) }
+    fn check(_m: Self, x: Desk, mut broken: Vec<verify.FailureId>) {
+        let z = x.base
+        if (z.p != 0 && z.p != 2) || (z.q != 0 && z.p != 2) ||
+           (z.p != 0 && z.f == 0) || (z.t != 0 && z.e == 0) {
+            broken.push(verify.FailureId.invariant("desk", verify.FailureKind.Custom("provenance")))
+        }
+    }
+}
+
+priv fn inspect_desk(exporting: bool) -> str fails { Bad } {
+    let m = Policy {}
+    let r = verify.spec<Policy, Desk, str>(m).try_explore(.{ max_states: .Some(50000) })
+    let states = r.space.states_len()
+    let edges = r.space.generated_edges()
+    match r.verdict {
+        .Proved { stats: .Graph { folded, .. } } => ensure(folded == 0 && r.space.is_exhausted(), "bound")?,
+        _ => fail Bad { why: "cost proof incomplete or violated" },
+    }
+    ensure(states > 1 && edges > 0, "empty graph")?
+    let ops = operations()
+    ensure(ops.contains("COPY") && ops.contains("FAKE"), "missing probes")?
+    let result: str = "OPS"
+    for op in ops { result.push(" $op") }
+    result.push("\nGRAPH $states $edges\n")
+    let good = false
+    let emitted = 0u64
+    for i in 0..states {
+        let .Some(x) = r.space.get_cloned(i) else { fail Bad { why: "missing node" } }
+        if x.base.t > 0 && x.base.q == 1 && x.base.p == 2 { good = true }
+        if exporting {
+            let from_key = key(x)
+            for op in ops {
+                if advance(x, op) is .Some(y) {
+                    ensure(x != y, "self loop")?
+                    result.push("E $from_key $op ${key(y)}\n")
+                    emitted += 1
+                }
+            }
+        }
+    }
+    ensure(good && (!exporting || emitted == edges), "positive control or edge count")?
+    result
+}
+
+pub fn main() needs { std.sys.Stdio } fails { Bad, std.sys.IoError } {
+    let output = inspect_desk(true)?
+    std.sys.Stdio.write_out(output)?
+}
+
+test "all reachable policies" {
+    let summary = inspect_desk(false)?
+    assert summary.len() > 0
+}

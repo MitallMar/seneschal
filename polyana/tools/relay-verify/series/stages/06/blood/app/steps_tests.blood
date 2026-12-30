@@ -1,0 +1,178 @@
+namespace app
+// Append exactly two tests per increment. Patterns:
+// test "sNN positive" {
+//     let x = walk(["S1", "CHANGE"])?
+//     assert x.base.v == 2
+// }
+// test "sNN negative" {
+//     let x = walk(["CHANGE"])?
+//     assert advance(x, "S2").is_none()
+// }
+
+test "s01 positive" {
+    let pending = walk(["S1", "CHANGE", "FETCH"])?
+    assert pending.d == 1 && pending.base.s == 0 && pending.base.a == 1
+    let seen = walk(["S1", "CHANGE", "FETCH", "SEE"])?
+    assert seen.d == 0 && seen.base.s == 1 && seen.base.a == 1
+    let finished = walk(["S1", "CHANGE", "FETCH", "W1", "SUB1", "SEE"])?
+    assert finished == walk(["S1", "CHANGE", "FETCH", "SEE", "W1", "SUB1"])?
+    assert advance(finished, "S2").is_some()
+}
+
+test "s01 negative" {
+    assert advance(Desk {}, "FETCH").is_none()
+    let changed = walk(["CHANGE"])?
+    assert advance(changed, "SEE").is_none()
+    let pending = walk(["CHANGE", "FETCH"])?
+    assert advance(pending, "FETCH").is_none()
+    assert advance(pending, "S2").is_none()
+    let seen = walk(["CHANGE", "FETCH", "SEE"])?
+    assert advance(seen, "FETCH").is_none()
+    assert advance(seen, "SEE").is_none()
+    let running = walk(["CHANGE", "FETCH", "SEE", "S2"])?
+    assert advance(running, "FETCH").is_none()
+    let submitted = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2"])?
+    assert advance(submitted, "FETCH").is_none()
+}
+
+test "s02 positive" {
+    let ready = walk(["CHANGE", "DISPUTE", "FETCH", "SEE", "RESOLVE"])?
+    assert ready.u == 2 && ready.base.s == 1 && ready.base.a == 0
+    assert advance(ready, "S2").is_some()
+    let submitted = walk(["CHANGE", "FETCH", "SEE", "S2", "DISPUTE", "W2", "SUB2"])?
+    assert submitted.u == 1 && submitted.base.p == 2 && submitted.base.a == 0
+    let resolved = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "DISPUTE", "RESOLVE"])?
+    assert advance(submitted, "RESOLVE") == .Some(resolved)
+    assert resolved.u == 2 && resolved.base.q == 0
+    assert advance(resolved, "REV2").is_some()
+}
+
+test "s02 negative" {
+    assert advance(Desk {}, "DISPUTE").is_none()
+    assert advance(walk(["CHANGE"])?, "RESOLVE").is_none()
+    let open = walk(["CHANGE", "FETCH", "SEE", "DISPUTE"])?
+    assert advance(open, "DISPUTE").is_none()
+    assert advance(open, "S2").is_none()
+    let submitted = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "DISPUTE"])?
+    assert advance(submitted, "REV2").is_none()
+    let resolved = walk(["CHANGE", "DISPUTE", "RESOLVE"])?
+    assert advance(resolved, "DISPUTE").is_none()
+    assert advance(resolved, "RESOLVE").is_none()
+    let accepted = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "REV2"])?
+    assert advance(accepted, "DISPUTE").is_none()
+}
+
+test "s03 positive" {
+    let stopped = walk(["S1", "CHANGE", "FETCH", "SEE", "STOP"])?
+    assert stopped.c == 1 && stopped.base.a == 0 && stopped.base.s == 1
+    assert stopped.base.e == 0 && stopped.base.t == 0
+    assert advance(stopped, "S2").is_some()
+    let disputed = walk(["S1", "W1", "CHANGE", "DISPUTE", "FETCH", "SEE", "STOP"])?
+    assert disputed.c == 1 && disputed.u == 1 && disputed.base.a == 0
+    assert disputed.base.e == 1 && disputed.base.t == 0 && disputed.base.s == 1
+    let done = walk(["S1", "W1", "CHANGE", "DISPUTE", "FETCH", "SEE", "STOP",
+                     "RESOLVE", "S2", "W2", "SUB2", "REV2"])?
+    assert done.c == 1 && done.base.e == 1 && done.base.t == 0 && done.base.q == 1
+}
+
+test "s03 negative" {
+    assert advance(walk(["S1"])?, "STOP").is_none()
+    assert advance(walk(["S1", "CHANGE", "FETCH"])?, "STOP").is_none()
+    assert advance(walk(["CHANGE", "FETCH", "SEE"])?, "STOP").is_none()
+    let stopped = walk(["S1", "W1", "CHANGE", "FETCH", "SEE", "STOP"])?
+    assert advance(stopped, "STOP").is_none()
+    assert advance(stopped, "SUB1").is_none()
+    let disputed = walk(["S1", "CHANGE", "FETCH", "SEE", "DISPUTE", "STOP"])?
+    assert advance(disputed, "S2").is_none()
+    let running = walk(["S1", "W1", "CHANGE", "FETCH", "SEE", "STOP", "S2", "W2"])?
+    assert advance(running, "COPY").is_none()
+    assert advance(running, "STOP").is_none()
+}
+
+test "s04 positive" {
+    let submitted = walk(["CHANGE", "OFFER", "FETCH", "SEE", "S2", "W2", "SUB2"])?
+    assert submitted.h == 1 && submitted.base.p == 2 && submitted.base.q == 0
+    let taken = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "OFFER", "TAKE"])?
+    assert advance(submitted, "TAKE") == .Some(taken)
+    assert taken.h == 2 && taken.base.q == 0
+    assert advance(taken, "REV2").is_none()
+    let ready = walk(["CHANGE", "OFFER", "FETCH", "SEE", "S2", "W2", "SUB2",
+                      "TAKE", "ENABLE", "GO"])?
+    assert advance(ready, "REV2").is_some()
+    let settled = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                        "DISPUTE", "OFFER", "TAKE", "ENABLE", "GO", "RESOLVE"])?
+    assert settled.h == 4 && settled.u == 2
+    assert advance(settled, "REV2").is_some()
+}
+
+test "s04 negative" {
+    assert advance(Desk {}, "OFFER").is_none()
+    assert advance(walk(["CHANGE"])?, "TAKE").is_none()
+    let pending = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                        "DISPUTE", "OFFER", "RESOLVE"])?
+    assert advance(pending, "REV2").is_none()
+    assert advance(pending, "OFFER").is_none()
+    let disputed = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                         "DISPUTE", "OFFER", "TAKE", "ENABLE", "GO"])?
+    assert advance(disputed, "REV2").is_none()
+    assert advance(disputed, "TAKE").is_none()
+    assert advance(disputed, "OFFER").is_none()
+    let accepted = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "REV2"])?
+    assert advance(accepted, "OFFER").is_none()
+}
+
+test "s05 positive" {
+    let enabled = walk(["CHANGE", "OFFER", "TAKE", "FETCH", "SEE", "S2", "ENABLE",
+                        "W2", "SUB2"])?
+    assert enabled.h == 3 && enabled.base.p == 2 && enabled.base.q == 0
+    let ready = walk(["CHANGE", "OFFER", "TAKE", "ENABLE", "GO", "FETCH", "SEE",
+                      "S2", "W2", "SUB2"])?
+    assert advance(enabled, "GO") == .Some(ready)
+    assert ready.h == 4 && ready.base.q == 0
+    assert advance(ready, "REV2").is_some()
+    let original = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2"])?
+    assert original.h == 0 && advance(original, "REV2").is_some()
+}
+
+test "s05 negative" {
+    let offered = walk(["CHANGE", "OFFER"])?
+    assert advance(offered, "ENABLE").is_none()
+    assert advance(offered, "GO").is_none()
+    let taken = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2", "OFFER", "TAKE"])?
+    assert advance(taken, "GO").is_none()
+    assert advance(taken, "REV2").is_none()
+    let enabled = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                        "OFFER", "TAKE", "ENABLE"])?
+    assert advance(enabled, "ENABLE").is_none()
+    assert advance(enabled, "REV2").is_none()
+    let ready = walk(["CHANGE", "OFFER", "TAKE", "ENABLE", "GO"])?
+    assert advance(ready, "GO").is_none()
+    assert advance(ready, "ENABLE").is_none()
+    assert advance(ready, "REV2").is_none()
+}
+
+test "s06 positive" {
+    let running = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "OFFER", "WITHDRAW"])?
+    assert running.h == 5 && running.base.a == 2 && running.base.f == 1
+    let submitted = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "OFFER", "SUB2", "WITHDRAW"])?
+    assert advance(running, "SUB2") == .Some(submitted)
+    assert submitted.h == 5 && submitted.base.p == 2 && submitted.base.q == 0
+    assert advance(submitted, "REV2").is_some()
+    let settled = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                        "DISPUTE", "OFFER", "WITHDRAW", "RESOLVE"])?
+    assert settled.h == 5 && settled.u == 2 && advance(settled, "REV2").is_some()
+}
+
+test "s06 negative" {
+    assert advance(walk(["CHANGE"])?, "WITHDRAW").is_none()
+    assert advance(walk(["CHANGE", "OFFER", "TAKE"])?, "WITHDRAW").is_none()
+    assert advance(walk(["CHANGE", "OFFER", "TAKE", "ENABLE"])?, "WITHDRAW").is_none()
+    assert advance(walk(["CHANGE", "OFFER", "TAKE", "ENABLE", "GO"])?, "WITHDRAW").is_none()
+    let withdrawn = walk(["CHANGE", "OFFER", "WITHDRAW"])?
+    assert advance(withdrawn, "OFFER").is_none()
+    assert advance(withdrawn, "TAKE").is_none()
+    assert advance(withdrawn, "WITHDRAW").is_none()
+    let disputed = walk(["CHANGE", "FETCH", "SEE", "S2", "W2", "SUB2",
+                         "OFFER", "DISPUTE", "WITHDRAW"])?
+    assert disputed.u == 1 && advance(disputed, "REV2").is_none()
+}

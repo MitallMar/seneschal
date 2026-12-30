@@ -1,0 +1,10 @@
+namespace app
+// Append exactly two tests per increment. Patterns:
+// test "sNN positive" {
+//     let x = walk(["S1", "CHANGE"])?
+//     assert x.base.v == 2
+// }
+// test "sNN negative" {
+//     let x = walk(["CHANGE"])?
+//     assert advance(x, "S2").is_none()
+// }

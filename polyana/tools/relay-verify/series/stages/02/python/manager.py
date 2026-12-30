@@ -1,0 +1,42 @@
+"""Policy layer for one cost assignment. Operate on immutable states."""
+from dataclasses import dataclass, replace
+from verify import ACTIONS, ROOT, State, step
+
+
+@dataclass(frozen=True)
+class Desk:
+    base: State = ROOT
+    d: int = 0
+    u: int = 0
+
+
+def operations():
+    return [*ACTIONS, "FETCH", "DISPUTE", "RESOLVE"]
+
+
+def key(x: Desk) -> str:
+    return x.base.code() + str(x.d) + str(x.u)
+
+
+def change(x: Desk, op: str) -> Desk | None:
+    z = x.base
+    if op == "DISPUTE":
+        if z.v == 2 and z.q == 0 and x.u == 0:
+            return replace(x, u=1)
+        return None
+    if op == "RESOLVE":
+        return replace(x, u=2) if x.u == 1 else None
+    if x.u == 1 and op in ("S2", "REV2"):
+        return None
+
+    if op == "FETCH":
+        if z.v == 2 and z.s == 0 and z.a != 2 and z.p == 0 and x.d == 0:
+            return replace(x, d=1)
+        return None
+    if op == "SEE" and x.d != 1:
+        return None
+
+    result = step(z, op, "fixed")
+    if isinstance(result, State) and result != z:
+        return replace(x, base=result, d=0 if op == "SEE" else x.d)
+    return None

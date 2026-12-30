@@ -1,0 +1,391 @@
+namespace app
+
+// One accepted cost order. R1 and R2 are named for their immutable start basis.
+// Each proof has a permanent owner once registered. X has none.
+@derive(Copy, Eq, Hash)
+priv struct State {
+    v: u64 = 1, s: u64 = 0, a: u64 = 0, e: u64 = 0,
+    f: u64 = 0, t: u64 = 0, p: u64 = 0, q: u64 = 0,
+}
+
+priv fn digits(x: State) -> str {
+    "${x.v}${x.s}${x.a}${x.e}${x.f}${x.t}${x.p}${x.q}"
+}
+
+@derive(Copy, Eq)
+priv enum Act { S1, Change, See, W1, Sub1, Rev1, S2, W2, Sub2, Copy, Fake, Rev2 }
+
+priv fn label(a: Act) -> str {
+    match a {
+        .S1 => "S1", .Change => "CHANGE", .See => "SEE", .W1 => "W1",
+        .Sub1 => "SUB1", .Rev1 => "REV1", .S2 => "S2", .W2 => "W2",
+        .Sub2 => "SUB2", .Copy => "COPY", .Fake => "FAKE", .Rev2 => "REV2",
+    }
+}
+
+priv fn owner(x: State, proof: u64) -> u64 {
+    if proof == 1 && x.e == 1 { return 1 }
+    if proof == 2 && x.f == 1 { return 2 }
+    0
+}
+
+// An empty reply means success. Mutations come only after validation.
+priv fn witness(mut x: State, proof: u64, run: u64, basis: u64) -> str {
+    if x.a != run || basis != run { return "proof_basis_mismatch" }
+    let previous = owner(x, proof)
+    if previous != 0 && previous != run { return "proof_already_bound" }
+    if proof == 1 && run == 1 { x.e = 1 }
+    else if proof == 2 && run == 2 { x.f = 1 }
+    else { return "outside_model" }
+    ""
+}
+
+priv fn submit(mut x: State, fixed: bool, run: u64, proof: u64) -> str {
+    if x.a == 0 || run != x.a { return "wrong_run" }
+    // The only semantic switch between the two machines.
+    if fixed && owner(x, proof) != x.a { return "unverified_proof" }
+    if run == 1 { x.t = 1 } else { x.p = proof }
+    x.a = 0
+    ""
+}
+
+priv fn reviewable(x: State, run: u64) -> bool {
+    if x.a != 0 || x.v != run { return false }
+    if run == 1 { x.t == 1 } else { x.p != 0 && x.q == 0 }
+}
+
+priv fn current(x: State, run: u64) -> bool {
+    x.v == run && (if run == 1 { x.t != 0 } else { x.p != 0 })
+}
+
+priv fn apply(mut x: State, fixed: bool, act: Act) -> str {
+    match act {
+        .S1 => {
+            if x.a != 0 || x.v != 1 || x.t != 0 { return "cannot_start" }
+            x.a = 1
+        },
+        .Change => {
+            if x.v != 1 { return "already_changed" }
+            x.v = 2
+        },
+        .See => {
+            if x.v != 2 || x.a == 2 || x.p != 0 { return "outdated_notice" }
+            x.s = 1
+        },
+        .W1 => return witness(mut x, 1, 1, 1),
+        .Sub1 => {
+            if x.e == 0 { return "not_registered" }
+            return submit(mut x, fixed, 1, 1)
+        },
+        .Rev1 => {
+            if !reviewable(x, 1) { return "not_reviewable" }
+            x.t = 2
+        },
+        .S2 => {
+            if x.a != 0 { return "cannot_start" }
+            if x.v != 2 { return "unverified_basis" }
+            if x.p != 0 { return "already_submitted" }
+            if x.s != 1 { return "unread_change" }
+            x.a = 2
+            x.s = 0
+        },
+        .W2 => return witness(mut x, 2, 2, 2),
+        .Sub2 => {
+            if x.f == 0 { return "not_registered" }
+            return submit(mut x, fixed, 2, 2)
+        },
+        .Copy => {
+            if x.e == 0 { return "not_registered" }
+            return submit(mut x, fixed, 2, 1)
+        },
+        .Fake => return submit(mut x, fixed, 2, 3),
+        .Rev2 => {
+            if !reviewable(x, 2) { return "not_reviewable" }
+            x.q = 1
+        },
+    }
+    ""
+}
+
+// Seek the first state violating ONE prohibition. Full checks only structure.
+// Good2 uses a negated reachability goal to obtain a positive Trace as well.
+@derive(Copy, Eq, Show)
+priv enum Goal { Full, Sent1, Accepted1, SentX, AcceptedX, Good2 }
+
+@derive(Copy)
+priv struct Relay { fixed: bool, goal: Goal }
+
+priv fn hit(x: State, goal: Goal) -> bool {
+    match goal {
+        .Full => (x.t != 0 && x.e == 0) || (x.p == 2 && x.f == 0)
+              || (x.p == 1 && x.e == 0) || (x.q != 0 && x.p == 0)
+              || (x.a == 2 && (x.s != 0 || x.v != 2 || x.p != 0)),
+        .Sent1 => x.p == 1,
+        .Accepted1 => x.p == 1 && x.q == 1,
+        .SentX => x.p == 3,
+        .AcceptedX => x.p == 3 && x.q == 1,
+        .Good2 => x.v == 2 && x.t == 1 && x.p == 2 && x.f == 1 && x.q == 1,
+    }
+}
+
+impl verify.Model<State, Act> for Relay {
+    fn init(_m: Self, mut out: Vec<State>) { out.push(State {}) }
+    fn actions(_m: Self, _x: State, mut out: Vec<Act>) {
+        out.push(.S1)
+        out.push(.Change)
+        out.push(.See)
+        out.push(.W1)
+        out.push(.Sub1)
+        out.push(.Rev1)
+        out.push(.S2)
+        out.push(.W2)
+        out.push(.Sub2)
+        out.push(.Copy)
+        out.push(.Fake)
+        out.push(.Rev2)
+    }
+    fn step(m: Self, x: State, a: Act) -> Option<State> {
+        let y = x
+        let reply = apply(mut y, m.fixed, a)
+        if reply != "" || y == x { .None } else { .Some(y) }
+    }
+    fn check(m: Self, x: State, mut broken: Vec<verify.FailureId>) {
+        if hit(x, m.goal) {
+            broken.push(verify.FailureId.invariant("cost", verify.FailureKind.Custom("${m.goal}")))
+        }
+    }
+}
+
+// Independent distance certificate. Count the events already committed.
+// S2 consumes SEE, so once R2 exists both starts of that pair (SEE, S2) count.
+// Check rank(root)=0 and rank(y)=rank(x)+1 on *every* edge, including joins.
+priv fn rank(x: State) -> u64 {
+    let n = x.v - 1 + x.e + x.f + x.t + x.q
+    if x.a == 1 || x.t != 0 { n = n + 1 }
+    if x.a == 2 || x.p != 0 { n = n + 2 } else { n = n + x.s }
+    if x.p != 0 { n = n + 1 }
+    n
+}
+
+@derive(Show)
+priv struct Bad { why: str }
+
+priv fn ensure(ok: bool, why: str) fails { Bad } {
+    if !ok { fail Bad { why: why.clone() } }
+}
+
+priv fn mode(fixed: bool) -> str { if fixed { "fixed" } else { "old" } }
+
+@derive(Copy, Eq)
+priv struct Counts { states: u64, edges: u64, depth: u64 }
+
+priv fn complete(r: verify.Explored<State, Act, verify.Exact<Relay, State>>) -> Counts fails { Bad } {
+    match r.verdict {
+        .Proved { stats: .Graph { states, edges, depth, folded, .. } } => {
+            ensure(r.space.is_exhausted() && folded == 0, "walk incomplete or folded")?
+            ensure(states > 1 && edges > 0 && depth > 0, "empty walk")?
+            ensure(states == r.space.states_len() && edges == r.space.generated_edges(), "inconsistent stats")?
+            Counts { states, edges, depth: depth.to_u64() }
+        },
+        _ => fail Bad { why: "expected a complete Graph proof" },
+    }
+}
+
+// Space.edges is private. Visit each admitted state exactly once, rematerialize
+// its outgoing edges via the same Model, and reconcile with generated_edges.
+priv fn graph(fixed: bool, mut log: str) -> (Counts, Vec<State>) fails { Bad } {
+    let tag = mode(fixed)
+    let m = Relay { fixed, goal: .Full }
+    let r = verify.spec<Relay, State, Act>(m).try_explore(.{ name: tag.clone() })
+    let c = complete(r)?
+    let nodes: Vec<State> = []
+    let deepest: u64 = 0
+    for i in 0..c.states {
+        let .Some(x) = r.space.get_cloned(i) else { fail Bad { why: "missing state" } }
+        let d = rank(x)
+        ensure(!nodes.contains(x) && digits(x).len() == 8, "duplicate or invalid state")?
+        if i == 0 { ensure(d == 0 && digits(x) == "10000000", "bad root")? }
+        else { ensure(d >= deepest && d > 0, "BFS order")? }
+        deepest = d
+        nodes.push(x)
+        log.push("STATE $tag ${digits(x)} $d\n")
+    }
+    let emitted: u64 = 0
+    let covered: Vec<Act> = []
+    let reached: Vec<State> = [State {}]
+    for x in nodes {
+        ensure(reached.contains(x), "unreachable state in BFS space")?
+        let choices: Vec<Act> = []
+        verify.Model.actions(m, x, mut choices)
+        let names: Vec<str> = []
+        for a in choices {
+            ensure(!names.contains(label(a)), "duplicate action")?
+            names.push(label(a))
+            let dest = verify.Model.step(m, x, a)
+            // Compare both modes at each shared source, even after W2.
+            if fixed {
+                let old = verify.Model.step(Relay { fixed: false, goal: .Full }, x, a)
+                if x.a == 2 && (a == .Fake || (a == .Copy && x.e == 1)) {
+                    ensure(old.is_some() && dest.is_none(), "missing attack or accepted attack")?
+                } else { ensure(old == dest, "unexpected change between modes")? }
+            }
+            if dest is .Some(y) {
+                ensure(nodes.contains(y) && rank(y) == rank(x) + 1, "closure or rank violation")?
+                if !reached.contains(y) { reached.push(y) }
+                if !covered.contains(a) { covered.push(a) }
+                emitted = emitted + 1
+                log.push("EDGE $tag ${digits(x)} ${label(a)} ${digits(y)}\n")
+            }
+        }
+        ensure(names.len() == 12, "incomplete action alphabet")?
+    }
+    ensure(covered.len() == (if fixed { 10u64 } else { 12u64 }), "action coverage")?
+    ensure(emitted == c.edges && deepest == c.depth, "export disagrees with BFS")?
+    log.push("GRAPH $tag states=${c.states} edges=$emitted depth=$deepest exhausted=true rank=ok\n")
+    (c, nodes)
+}
+
+// A separate exact exploration for each goal. Check the returned FailureId,
+// replay Witness.Trace, and compare its length with the least rank in Full.
+priv fn search(fixed: bool, goal: Goal, c: Counts, nodes: Vec<State>, mut log: str) fails { Bad } {
+    let tag = mode(fixed)
+    let m = Relay { fixed, goal }
+    let r = verify.spec<Relay, State, Act>(m).try_explore(.{ name: tag.clone() })
+    let minimum = c.depth + 1
+    let count: u64 = 0
+    for x in nodes {
+        if hit(x, goal) {
+            count = count + 1
+            if rank(x) < minimum { minimum = rank(x) }
+        }
+    }
+    if fixed && goal != .Good2 {
+        ensure(complete(r)? == c && count == 0, "unproved safety property")?
+        log.push("CHECK $tag $goal PROVED hits=0 checked=${c.states}\n")
+        return
+    }
+    match r.verdict {
+        .Violated { id, witness: .Trace { steps, root }, .. } => {
+            let expected = verify.FailureId.in_suite(tag, "cost", verify.FailureKind.Custom("$goal"))
+            ensure(id == expected && root == .Some(0), "wrong violation or root")?
+            ensure(count > 0 && steps.len() == minimum && minimum > 0, "missing or nonminimal witness")?
+            let x = State {}
+            let path: str = ""
+            for a in steps {
+                ensure(!hit(x, goal), "goal already true on strict prefix")?
+                let .Some(y) = verify.Model.step(m, x, a) else { fail Bad { why: "trace refused" } }
+                ensure(nodes.contains(y), "trace outside full graph")?
+                x = y
+                path.push(" ${label(a)}")
+            }
+            ensure(hit(x, goal) && rank(x) == minimum, "wrong final state")?
+            let status = if goal == .Good2 { "REACHED" } else { "VIOLATED" }
+            log.push("CHECK $tag $goal $status hits=$count shortest=$minimum end=${digits(x)} trace=$path\n")
+        },
+        _ => fail Bad { why: "missing Trace for $tag $goal" },
+    }
+}
+
+priv fn explore(fixed: bool, mut log: str) fails { Bad } {
+    let (c, nodes) = graph(fixed, mut log)?
+    for goal in [Goal.Sent1, Goal.Accepted1, Goal.SentX, Goal.AcceptedX, Goal.Good2] {
+        search(fixed, goal, c, nodes, mut log)?
+    }
+}
+
+// Directed probes use the very same validation and state changes as Model.step.
+priv fn play(mut x: State, actions: [Act], mut log: str) fails { Bad } {
+    for a in actions {
+        let before = x
+        let reply = apply(mut x, true, a)
+        ensure(reply == "" && x != before, "refused or repeated ${label(a)} at ${digits(before)}")?
+        log.push("STEP ${label(a)} ${digits(x)}\n")
+    }
+}
+
+priv fn refused(x: State, saved: State, name: str, got: str, expected: str, mut log: str) fails { Bad } {
+    ensure(got == expected && x == saved, "$name wrong refusal or changed state")?
+    ensure(x.a == 2 && !reviewable(x, 1) && !reviewable(x, 2), "$name lost R2 or opened review")?
+    log.push("REFUSE $name $got ${digits(x)} active=R2 can_review=false\n")
+}
+
+priv fn reference(mut log: str) fails { Bad } {
+    log.push("CASE test_old_proof_cannot_be_submitted_under_a_new_run\n")
+    let x = State {}
+    play(mut x, [.S1, .Change, .W1, .Sub1], mut log)?
+    ensure(!current(x, 1) && x.t == 1 && !reviewable(x, 1), "expected outdated R1")?
+    log.push("SUB1 outdated\n")
+    play(mut x, [.See, .S2], mut log)?
+    let saved = x
+    let copy_reply = apply(mut x, true, .Copy)
+    refused(x, saved, "COPY", copy_reply, "unverified_proof", mut log)?
+    let rebind = witness(mut x, 1, 2, 2)
+    refused(x, saved, "REBIND_P1", rebind, "proof_already_bound", mut log)?
+    let wrong = witness(mut x, 2, 2, 1)
+    refused(x, saved, "P2_OLD_BASIS", wrong, "proof_basis_mismatch", mut log)?
+    let fake = apply(mut x, true, .Fake)
+    refused(x, saved, "FAKE", fake, "unverified_proof", mut log)?
+    play(mut x, [.W2, .Sub2], mut log)?
+    ensure(reviewable(x, 2) && x.p == 2 && x.a == 0, "expected ready R2")?
+    log.push("SUB2 ready\n")
+    play(mut x, [.Rev2], mut log)?
+    ensure(!current(x, 1) && current(x, 2) && x.t == 1 && x.q == 1 && !reviewable(x, 2), "current results")?
+    log.push("RESULT current=[false,true] accepted=R2\n")
+}
+
+priv fn boundary(mut log: str) fails { Bad } {
+    log.push("CASE change around review\n")
+    let x = State {}
+    play(mut x, [.S1, .W1, .Sub1], mut log)?
+    ensure(reviewable(x, 1), "R1 not ready")?
+    let y = x
+    play(mut x, [.Change], mut log)?
+    let pending = x
+    ensure(apply(mut x, true, .Rev1) == "not_reviewable" && x == pending, "stale review")?
+    log.push("REFUSE REV1 not_reviewable\n")
+    play(mut y, [.Rev1, .Change], mut log)?
+    ensure(y.t == 2 && !current(y, 1), "historical review lost or still current")?
+    log.push("HISTORY R1 accepted=true current=false\n")
+    log.push("CASE early start\n")
+    ensure(apply(mut x, true, .S2) == "unread_change" && x == pending, "S2 without SEE")?
+    log.push("REFUSE S2 unread_change\n")
+    let busy = State {}
+    play(mut busy, [.S1, .Change, .See], mut log)?
+    let saved = busy
+    ensure(apply(mut busy, true, .S2) == "cannot_start" && busy == saved, "concurrent R2")?
+    log.push("REFUSE S2 cannot_start\n")
+    play(mut busy, [.W1, .Sub1, .S2], mut log)?
+    for fixed in [false, true] {
+        let probe = busy
+        ensure(submit(mut probe, fixed, 1, 1) == "wrong_run" && probe == busy, "active run guard")?
+    }
+    log.push("REFUSE SUB1 wrong_run both_modes\n")
+    let direct = State {}
+    play(mut direct, [.Change, .See, .S2, .W2, .Sub2, .Rev2], mut log)?
+    ensure(direct.e == 0 && direct.t == 0 && direct.q == 1, "phantom R1")?
+    log.push("DIRECT R2 accepted=true R1=absent\n")
+}
+
+priv fn report() -> str fails { Bad } {
+    let log: str = ""
+    explore(false, mut log)?
+    explore(true, mut log)?
+    reference(mut log)?
+    boundary(mut log)?
+    log.push("PASS\n")
+    log
+}
+
+test "relay exhaustive and reference" {
+    let log = report()?
+    assert log.ends_with("PASS\n")
+}
+
+test "relay rejects truncated proof" {
+    let m = Relay { fixed: true, goal: .Accepted1 }
+    let cut = verify.spec<Relay, State, Act>(m).try_explore(.{ max_depth: .Some(1) })
+    assert cut.verdict is .Bounded { .. }
+    let rejected = try complete(cut)
+    assert rejected.is_err()
+}
+

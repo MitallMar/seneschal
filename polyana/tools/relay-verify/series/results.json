@@ -1,0 +1,1668 @@
+{
+  "python": [
+    {
+      "records": 6,
+      "commands": 4,
+      "duration_ms": 34799,
+      "input_tokens": 133387,
+      "cached_input_tokens": 121404,
+      "output_tokens": 1032,
+      "reasoning_output_tokens": 23,
+      "total_tokens": 134419,
+      "uncached_input_tokens": 11983,
+      "stage": 1,
+      "tests": 8,
+      "check_ms": 422.078,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 3,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 8,
+      "repeat_ms": 378.162,
+      "full_ran": 8,
+      "full_ms": 352.744,
+      "graph": {
+        "stage": 1,
+        "states": 32,
+        "edges": 37,
+        "max_distance": 11,
+        "inputs": 13,
+        "absent": 379,
+        "ends": 3,
+        "digest": "1a3bac6e3c3510d19ee6b507cb9762acde1aa2172642fcf04b559f75d3f33b66"
+      },
+      "faults": [
+        {
+          "op": "SEE",
+          "affected": 5,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "SEE"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s01_negative"
+          ]
+        },
+        {
+          "op": "FETCH",
+          "affected": 2,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s01_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 32,
+        "nonempty": 23,
+        "bytes": 786
+      },
+      "tests_source": {
+        "lines": 33,
+        "nonempty": 28,
+        "bytes": 1177
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 30711,
+      "input_tokens": 124660,
+      "cached_input_tokens": 122481,
+      "output_tokens": 1037,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 125697,
+      "uncached_input_tokens": 2179,
+      "stage": 2,
+      "tests": 10,
+      "check_ms": 430.948,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 5,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 10,
+      "repeat_ms": 332.456,
+      "full_ran": 10,
+      "full_ms": 329.094,
+      "graph": {
+        "stage": 2,
+        "states": 83,
+        "edges": 135,
+        "max_distance": 13,
+        "inputs": 15,
+        "absent": 1110,
+        "ends": 6,
+        "digest": "d2ecb9a8605f662c45d793722d7841af048e51e9a82d6be4527bd920d17dbadd"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "DISPUTE",
+            "REV2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s02_negative"
+          ]
+        },
+        {
+          "op": "SUB2",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "DISPUTE",
+            "SUB2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s02_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 42,
+        "nonempty": 32,
+        "bytes": 1100
+      },
+      "tests_source": {
+        "lines": 63,
+        "nonempty": 52,
+        "bytes": 2415
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 29613,
+      "input_tokens": 135205,
+      "cached_input_tokens": 133097,
+      "output_tokens": 1046,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 136251,
+      "uncached_input_tokens": 2108,
+      "stage": 3,
+      "tests": 12,
+      "check_ms": 519.699,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 7,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 12,
+      "repeat_ms": 368.47,
+      "full_ran": 12,
+      "full_ms": 375.421,
+      "graph": {
+        "stage": 3,
+        "states": 111,
+        "edges": 177,
+        "max_distance": 13,
+        "inputs": 16,
+        "absent": 1599,
+        "ends": 10,
+        "digest": "d38b066668813841c96c716528958c5877f6045d27d8cd0c363612e735b15617"
+      },
+      "faults": [
+        {
+          "op": "STOP",
+          "affected": 12,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "STOP"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s03_negative"
+          ]
+        },
+        {
+          "op": "STOP",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "W1",
+            "STOP"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s03_positive",
+            "test_steps.py::test_s03_negative"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 48,
+        "nonempty": 37,
+        "bytes": 1280
+      },
+      "tests_source": {
+        "lines": 93,
+        "nonempty": 77,
+        "bytes": 3703
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 33060,
+      "input_tokens": 145796,
+      "cached_input_tokens": 143643,
+      "output_tokens": 1065,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 146861,
+      "uncached_input_tokens": 2153,
+      "stage": 4,
+      "tests": 14,
+      "check_ms": 510.801,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 9,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 14,
+      "repeat_ms": 343.738,
+      "full_ran": 14,
+      "full_ms": 336.37,
+      "graph": {
+        "stage": 4,
+        "states": 313,
+        "edges": 695,
+        "max_distance": 15,
+        "inputs": 18,
+        "absent": 4939,
+        "ends": 20,
+        "digest": "dff3e3026eccb370400f82f7f72ccfd8f87326ddb1b32dbdbb11fb5191e4e768"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "REV2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s04_positive",
+            "test_steps.py::test_s04_negative"
+          ]
+        },
+        {
+          "op": "SUB2",
+          "affected": 15,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "OFFER",
+            "SUB2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s04_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 58,
+        "nonempty": 46,
+        "bytes": 1570
+      },
+      "tests_source": {
+        "lines": 124,
+        "nonempty": 103,
+        "bytes": 4983
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 33143,
+      "input_tokens": 157860,
+      "cached_input_tokens": 155242,
+      "output_tokens": 1117,
+      "reasoning_output_tokens": 26,
+      "total_tokens": 158977,
+      "uncached_input_tokens": 2618,
+      "stage": 5,
+      "tests": 16,
+      "check_ms": 578.504,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 11,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 16,
+      "repeat_ms": 361.196,
+      "full_ran": 16,
+      "full_ms": 384.024,
+      "graph": {
+        "stage": 5,
+        "states": 505,
+        "edges": 1203,
+        "max_distance": 17,
+        "inputs": 20,
+        "absent": 8897,
+        "ends": 20,
+        "digest": "c7eeff1eeca6d4b43a6272c0bd865964a3e00dc3a5c4257f6a9fc695a9f18c49"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "TAKE",
+            "ENABLE",
+            "REV2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s05_negative"
+          ]
+        },
+        {
+          "op": "GO",
+          "affected": 15,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "TAKE",
+            "ENABLE",
+            "GO"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s04_positive",
+            "test_steps.py::test_s05_positive",
+            "test_steps.py::test_s05_negative"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 62,
+        "nonempty": 50,
+        "bytes": 1742
+      },
+      "tests_source": {
+        "lines": 155,
+        "nonempty": 130,
+        "bytes": 6241
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 26644,
+      "input_tokens": 169645,
+      "cached_input_tokens": 167486,
+      "output_tokens": 894,
+      "reasoning_output_tokens": 9,
+      "total_tokens": 170539,
+      "uncached_input_tokens": 2159,
+      "stage": 6,
+      "tests": 18,
+      "check_ms": 461.328,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 13,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 18,
+      "repeat_ms": 354.935,
+      "full_ran": 18,
+      "full_ms": 374.617,
+      "graph": {
+        "stage": 6,
+        "states": 611,
+        "edges": 1467,
+        "max_distance": 17,
+        "inputs": 21,
+        "absent": 11364,
+        "ends": 30,
+        "digest": "427cbfbb03239af310f8d651adf7abf1cfda9fef4be79ff1ac63fbd2ad28bb14"
+      },
+      "faults": [
+        {
+          "op": "WITHDRAW",
+          "affected": 96,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "OFFER",
+            "TAKE",
+            "WITHDRAW"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s06_negative"
+          ]
+        },
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "WITHDRAW",
+            "REV2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s06_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 67,
+        "nonempty": 55,
+        "bytes": 1855
+      },
+      "tests_source": {
+        "lines": 185,
+        "nonempty": 154,
+        "bytes": 7332
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 30443,
+      "input_tokens": 180758,
+      "cached_input_tokens": 178438,
+      "output_tokens": 1054,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 181812,
+      "uncached_input_tokens": 2320,
+      "stage": 7,
+      "tests": 20,
+      "check_ms": 553.944,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 15,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 20,
+      "repeat_ms": 372.628,
+      "full_ran": 20,
+      "full_ms": 393.171,
+      "graph": {
+        "stage": 7,
+        "states": 1523,
+        "edges": 4320,
+        "max_distance": 19,
+        "inputs": 23,
+        "absent": 30709,
+        "ends": 60,
+        "digest": "a5b0dfc8aa0eed29cf2473eeab8324fd896d75609c3f88ca8a5420d49c7ebb87"
+      },
+      "faults": [
+        {
+          "op": "S2",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "LOW",
+            "S2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s07_positive",
+            "test_steps.py::test_s07_negative"
+          ]
+        },
+        {
+          "op": "SUB1",
+          "affected": 54,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "W1",
+            "LOW",
+            "SUB1"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s07_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 78,
+        "nonempty": 65,
+        "bytes": 2160
+      },
+      "tests_source": {
+        "lines": 220,
+        "nonempty": 184,
+        "bytes": 8566
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 34708,
+      "input_tokens": 193168,
+      "cached_input_tokens": 190482,
+      "output_tokens": 1272,
+      "reasoning_output_tokens": 46,
+      "total_tokens": 194440,
+      "uncached_input_tokens": 2686,
+      "stage": 8,
+      "tests": 22,
+      "check_ms": 580.056,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 17,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 22,
+      "repeat_ms": 327.83,
+      "full_ran": 22,
+      "full_ms": 432.79,
+      "graph": {
+        "stage": 8,
+        "states": 1943,
+        "edges": 5160,
+        "max_distance": 21,
+        "inputs": 25,
+        "absent": 43415,
+        "ends": 120,
+        "digest": "f71f8500705fe402760bddeb213104f74b54dcbe7b89522e8677360e5267873b"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "REV2"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s08_negative"
+          ]
+        },
+        {
+          "op": "ANSWER",
+          "affected": 80,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "DISPUTE",
+            "ANSWER"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s08_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 85,
+        "nonempty": 71,
+        "bytes": 2414
+      },
+      "tests_source": {
+        "lines": 259,
+        "nonempty": 218,
+        "bytes": 10158
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 29666,
+      "input_tokens": 206188,
+      "cached_input_tokens": 203708,
+      "output_tokens": 997,
+      "reasoning_output_tokens": 18,
+      "total_tokens": 207185,
+      "uncached_input_tokens": 2480,
+      "stage": 9,
+      "tests": 24,
+      "check_ms": 651.528,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 19,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 24,
+      "repeat_ms": 335.666,
+      "full_ran": 24,
+      "full_ms": 404.194,
+      "graph": {
+        "stage": 9,
+        "states": 1943,
+        "edges": 5418,
+        "max_distance": 21,
+        "inputs": 26,
+        "absent": 45100,
+        "ends": 96,
+        "digest": "df7ee1e4f0fd6854c9efc8b1cb0792c69ca6ea334b58b60354682a358950bb7e"
+      },
+      "faults": [
+        {
+          "op": "ARCHIVE",
+          "affected": 324,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "ARCHIVE"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s09_negative"
+          ]
+        },
+        {
+          "op": "ARCHIVE",
+          "affected": 204,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "STOP",
+            "S2",
+            "ARCHIVE"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s09_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 89,
+        "nonempty": 75,
+        "bytes": 2555
+      },
+      "tests_source": {
+        "lines": 291,
+        "nonempty": 246,
+        "bytes": 11428
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 35779,
+      "input_tokens": 219552,
+      "cached_input_tokens": 216637,
+      "output_tokens": 1289,
+      "reasoning_output_tokens": 30,
+      "total_tokens": 220841,
+      "uncached_input_tokens": 2915,
+      "stage": 10,
+      "tests": 26,
+      "check_ms": 776.673,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 21,
+      "saved": 5,
+      "repeat_ran": 0,
+      "repeat_saved": 26,
+      "repeat_ms": 361.253,
+      "full_ran": 26,
+      "full_ms": 475.45,
+      "graph": {
+        "stage": 10,
+        "states": 3503,
+        "edges": 9810,
+        "max_distance": 23,
+        "inputs": 28,
+        "absent": 88274,
+        "ends": 192,
+        "digest": "c00996b254e7df359a1f55cc250fd74593ed467aa7205a26510a5594ef7e1556"
+      },
+      "faults": [
+        {
+          "op": "ASK",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ALERT",
+            "ASK"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s10_negative"
+          ]
+        },
+        {
+          "op": "ANSWER",
+          "affected": 180,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "ALERT",
+            "ANSWER"
+          ],
+          "failed_tests": [
+            "test_steps.py::test_s10_positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 99,
+        "nonempty": 84,
+        "bytes": 2877
+      },
+      "tests_source": {
+        "lines": 331,
+        "nonempty": 281,
+        "bytes": 13163
+      }
+    }
+  ],
+  "python_totals": {
+    "input_tokens": 1666219,
+    "cached_input_tokens": 1632618,
+    "uncached_input_tokens": 33601,
+    "output_tokens": 10803,
+    "total_tokens": 1677022,
+    "reasoning_output_tokens": 152,
+    "duration_ms": 318566,
+    "commands": 31,
+    "records": 51,
+    "checks": 10,
+    "failed_checks": 0,
+    "tests": 170,
+    "check_ms": 5485.559,
+    "ran": 120,
+    "saved": 50,
+    "repeat_ran": 0,
+    "repeat_saved": 170,
+    "repeat_ms": 3536.334,
+    "full_ran": 170,
+    "full_ms": 3857.875,
+    "faults": 20,
+    "detected": 20,
+    "different_verdicts": 0,
+    "ms_median": 31885.5
+  },
+  "blood": [
+    {
+      "records": 6,
+      "commands": 4,
+      "duration_ms": 37544,
+      "input_tokens": 137781,
+      "cached_input_tokens": 124420,
+      "output_tokens": 1156,
+      "reasoning_output_tokens": 36,
+      "total_tokens": 138937,
+      "uncached_input_tokens": 13361,
+      "stage": 1,
+      "tests": 8,
+      "check_ms": 1510.994,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 5,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 5,
+      "repeat_ms": 376.402,
+      "full_ran": 8,
+      "full_ms": 2341.056,
+      "graph": {
+        "stage": 1,
+        "states": 32,
+        "edges": 37,
+        "max_distance": 11,
+        "inputs": 13,
+        "absent": 379,
+        "ends": 3,
+        "digest": "1a3bac6e3c3510d19ee6b507cb9762acde1aa2172642fcf04b559f75d3f33b66"
+      },
+      "faults": [
+        {
+          "op": "SEE",
+          "affected": 5,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "SEE"
+          ],
+          "failed_tests": [
+            "app.s01 negative"
+          ]
+        },
+        {
+          "op": "FETCH",
+          "affected": 2,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH"
+          ],
+          "failed_tests": [
+            "app.s01 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 28,
+        "nonempty": 24,
+        "bytes": 796
+      },
+      "tests_source": {
+        "lines": 36,
+        "nonempty": 34,
+        "bytes": 1381
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 31661,
+      "input_tokens": 131968,
+      "cached_input_tokens": 129577,
+      "output_tokens": 1123,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 133091,
+      "uncached_input_tokens": 2391,
+      "stage": 2,
+      "tests": 10,
+      "check_ms": 1523.012,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 7,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 7,
+      "repeat_ms": 348.38,
+      "full_ran": 10,
+      "full_ms": 1425.146,
+      "graph": {
+        "stage": 2,
+        "states": 83,
+        "edges": 135,
+        "max_distance": 13,
+        "inputs": 15,
+        "absent": 1110,
+        "ends": 6,
+        "digest": "d2ecb9a8605f662c45d793722d7841af048e51e9a82d6be4527bd920d17dbadd"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "DISPUTE",
+            "REV2"
+          ],
+          "failed_tests": [
+            "app.s02 negative"
+          ]
+        },
+        {
+          "op": "SUB2",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "DISPUTE",
+            "SUB2"
+          ],
+          "failed_tests": [
+            "app.s02 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 41,
+        "nonempty": 37,
+        "bytes": 1156
+      },
+      "tests_source": {
+        "lines": 63,
+        "nonempty": 59,
+        "bytes": 2705
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 29267,
+      "input_tokens": 113335,
+      "cached_input_tokens": 111811,
+      "output_tokens": 1033,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 114368,
+      "uncached_input_tokens": 1524,
+      "stage": 3,
+      "tests": 12,
+      "check_ms": 1588.988,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 9,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 9,
+      "repeat_ms": 385.631,
+      "full_ran": 12,
+      "full_ms": 1545.916,
+      "graph": {
+        "stage": 3,
+        "states": 111,
+        "edges": 177,
+        "max_distance": 13,
+        "inputs": 16,
+        "absent": 1599,
+        "ends": 10,
+        "digest": "d38b066668813841c96c716528958c5877f6045d27d8cd0c363612e735b15617"
+      },
+      "faults": [
+        {
+          "op": "STOP",
+          "affected": 12,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "STOP"
+          ],
+          "failed_tests": [
+            "app.s03 negative"
+          ]
+        },
+        {
+          "op": "STOP",
+          "affected": 3,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "W1",
+            "STOP"
+          ],
+          "failed_tests": [
+            "app.s03 negative",
+            "app.s03 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 49,
+        "nonempty": 45,
+        "bytes": 1371
+      },
+      "tests_source": {
+        "lines": 90,
+        "nonempty": 84,
+        "bytes": 4106
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 28362,
+      "input_tokens": 119422,
+      "cached_input_tokens": 117877,
+      "output_tokens": 1044,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 120466,
+      "uncached_input_tokens": 1545,
+      "stage": 4,
+      "tests": 14,
+      "check_ms": 1644.127,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 11,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 11,
+      "repeat_ms": 375.666,
+      "full_ran": 14,
+      "full_ms": 1467.357,
+      "graph": {
+        "stage": 4,
+        "states": 313,
+        "edges": 695,
+        "max_distance": 15,
+        "inputs": 18,
+        "absent": 4939,
+        "ends": 20,
+        "digest": "dff3e3026eccb370400f82f7f72ccfd8f87326ddb1b32dbdbb11fb5191e4e768"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "REV2"
+          ],
+          "failed_tests": [
+            "app.s04 negative"
+          ]
+        },
+        {
+          "op": "SUB2",
+          "affected": 15,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "OFFER",
+            "SUB2"
+          ],
+          "failed_tests": [
+            "app.s04 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 61,
+        "nonempty": 57,
+        "bytes": 1702
+      },
+      "tests_source": {
+        "lines": 119,
+        "nonempty": 111,
+        "bytes": 5492
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 33634,
+      "input_tokens": 125913,
+      "cached_input_tokens": 124198,
+      "output_tokens": 1281,
+      "reasoning_output_tokens": 65,
+      "total_tokens": 127194,
+      "uncached_input_tokens": 1715,
+      "stage": 5,
+      "tests": 16,
+      "check_ms": 1532.437,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 13,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 13,
+      "repeat_ms": 394.693,
+      "full_ran": 16,
+      "full_ms": 1413.074,
+      "graph": {
+        "stage": 5,
+        "states": 505,
+        "edges": 1203,
+        "max_distance": 17,
+        "inputs": 20,
+        "absent": 8897,
+        "ends": 20,
+        "digest": "c7eeff1eeca6d4b43a6272c0bd865964a3e00dc3a5c4257f6a9fc695a9f18c49"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "TAKE",
+            "ENABLE",
+            "REV2"
+          ],
+          "failed_tests": [
+            "app.s05 negative"
+          ]
+        },
+        {
+          "op": "GO",
+          "affected": 15,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "TAKE",
+            "ENABLE",
+            "GO"
+          ],
+          "failed_tests": [
+            "app.s04 negative",
+            "app.s04 positive",
+            "app.s05 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 71,
+        "nonempty": 67,
+        "bytes": 1940
+      },
+      "tests_source": {
+        "lines": 152,
+        "nonempty": 142,
+        "bytes": 7067
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 26279,
+      "input_tokens": 132192,
+      "cached_input_tokens": 130771,
+      "output_tokens": 896,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 133088,
+      "uncached_input_tokens": 1421,
+      "stage": 6,
+      "tests": 18,
+      "check_ms": 1446.706,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 15,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 15,
+      "repeat_ms": 360.633,
+      "full_ran": 18,
+      "full_ms": 1379.15,
+      "graph": {
+        "stage": 6,
+        "states": 611,
+        "edges": 1467,
+        "max_distance": 17,
+        "inputs": 21,
+        "absent": 11364,
+        "ends": 30,
+        "digest": "427cbfbb03239af310f8d651adf7abf1cfda9fef4be79ff1ac63fbd2ad28bb14"
+      },
+      "faults": [
+        {
+          "op": "WITHDRAW",
+          "affected": 96,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "OFFER",
+            "TAKE",
+            "WITHDRAW"
+          ],
+          "failed_tests": [
+            "app.s06 negative"
+          ]
+        },
+        {
+          "op": "REV2",
+          "affected": 10,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "OFFER",
+            "WITHDRAW",
+            "REV2"
+          ],
+          "failed_tests": [
+            "app.s06 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 76,
+        "nonempty": 72,
+        "bytes": 2061
+      },
+      "tests_source": {
+        "lines": 178,
+        "nonempty": 166,
+        "bytes": 8493
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 32828,
+      "input_tokens": 174739,
+      "cached_input_tokens": 172302,
+      "output_tokens": 1148,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 175887,
+      "uncached_input_tokens": 2437,
+      "stage": 7,
+      "tests": 20,
+      "check_ms": 1602.802,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 17,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 17,
+      "repeat_ms": 365.69,
+      "full_ran": 20,
+      "full_ms": 1457.934,
+      "graph": {
+        "stage": 7,
+        "states": 1523,
+        "edges": 4320,
+        "max_distance": 19,
+        "inputs": 23,
+        "absent": 30709,
+        "ends": 60,
+        "digest": "a5b0dfc8aa0eed29cf2473eeab8324fd896d75609c3f88ca8a5420d49c7ebb87"
+      },
+      "faults": [
+        {
+          "op": "S2",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "LOW",
+            "S2"
+          ],
+          "failed_tests": [
+            "app.s07 negative"
+          ]
+        },
+        {
+          "op": "SUB1",
+          "affected": 54,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "W1",
+            "LOW",
+            "SUB1"
+          ],
+          "failed_tests": [
+            "app.s07 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 89,
+        "nonempty": 85,
+        "bytes": 2408
+      },
+      "tests_source": {
+        "lines": 208,
+        "nonempty": 194,
+        "bytes": 9870
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 36419,
+      "input_tokens": 148437,
+      "cached_input_tokens": 146519,
+      "output_tokens": 1423,
+      "reasoning_output_tokens": 13,
+      "total_tokens": 149860,
+      "uncached_input_tokens": 1918,
+      "stage": 8,
+      "tests": 22,
+      "check_ms": 1602.768,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 19,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 19,
+      "repeat_ms": 362.814,
+      "full_ran": 22,
+      "full_ms": 1546.666,
+      "graph": {
+        "stage": 8,
+        "states": 1943,
+        "edges": 5160,
+        "max_distance": 21,
+        "inputs": 25,
+        "absent": 43415,
+        "ends": 120,
+        "digest": "f71f8500705fe402760bddeb213104f74b54dcbe7b89522e8677360e5267873b"
+      },
+      "faults": [
+        {
+          "op": "REV2",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "REV2"
+          ],
+          "failed_tests": [
+            "app.s08 negative"
+          ]
+        },
+        {
+          "op": "ANSWER",
+          "affected": 80,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "DISPUTE",
+            "ANSWER"
+          ],
+          "failed_tests": [
+            "app.s08 negative",
+            "app.s08 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 103,
+        "nonempty": 98,
+        "bytes": 2763
+      },
+      "tests_source": {
+        "lines": 241,
+        "nonempty": 225,
+        "bytes": 11755
+      }
+    },
+    {
+      "records": 4,
+      "commands": 2,
+      "duration_ms": 26743,
+      "input_tokens": 155055,
+      "cached_input_tokens": 153645,
+      "output_tokens": 934,
+      "reasoning_output_tokens": 28,
+      "total_tokens": 155989,
+      "uncached_input_tokens": 1410,
+      "stage": 9,
+      "tests": 24,
+      "check_ms": 1510.369,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 21,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 21,
+      "repeat_ms": 352.446,
+      "full_ran": 24,
+      "full_ms": 1341.207,
+      "graph": {
+        "stage": 9,
+        "states": 1943,
+        "edges": 5418,
+        "max_distance": 21,
+        "inputs": 26,
+        "absent": 45100,
+        "ends": 96,
+        "digest": "df7ee1e4f0fd6854c9efc8b1cb0792c69ca6ea334b58b60354682a358950bb7e"
+      },
+      "faults": [
+        {
+          "op": "ARCHIVE",
+          "affected": 324,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "ARCHIVE"
+          ],
+          "failed_tests": [
+            "app.s09 negative"
+          ]
+        },
+        {
+          "op": "ARCHIVE",
+          "affected": 204,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "S1",
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "STOP",
+            "S2",
+            "ARCHIVE"
+          ],
+          "failed_tests": [
+            "app.s09 negative",
+            "app.s09 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 108,
+        "nonempty": 103,
+        "bytes": 2904
+      },
+      "tests_source": {
+        "lines": 269,
+        "nonempty": 251,
+        "bytes": 13089
+      }
+    },
+    {
+      "records": 5,
+      "commands": 3,
+      "duration_ms": 39616,
+      "input_tokens": 206588,
+      "cached_input_tokens": 202983,
+      "output_tokens": 1485,
+      "reasoning_output_tokens": 0,
+      "total_tokens": 208073,
+      "uncached_input_tokens": 3605,
+      "stage": 10,
+      "tests": 26,
+      "check_ms": 1716.342,
+      "checks": 1,
+      "failed_checks": 0,
+      "ran": 23,
+      "saved": 3,
+      "repeat_ran": 3,
+      "repeat_saved": 23,
+      "repeat_ms": 374.869,
+      "full_ran": 26,
+      "full_ms": 1646.055,
+      "graph": {
+        "stage": 10,
+        "states": 3503,
+        "edges": 9810,
+        "max_distance": 23,
+        "inputs": 28,
+        "absent": 88274,
+        "ends": 192,
+        "digest": "c00996b254e7df359a1f55cc250fd74593ed467aa7205a26510a5594ef7e1556"
+      },
+      "faults": [
+        {
+          "op": "ASK",
+          "affected": 60,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ALERT",
+            "ASK"
+          ],
+          "failed_tests": [
+            "app.s10 negative"
+          ]
+        },
+        {
+          "op": "ANSWER",
+          "affected": 180,
+          "detected": true,
+          "same": true,
+          "distinguishing_path": [
+            "CHANGE",
+            "FETCH",
+            "SEE",
+            "S2",
+            "W2",
+            "SUB2",
+            "ASK",
+            "ALERT",
+            "ANSWER"
+          ],
+          "failed_tests": [
+            "app.s10 positive"
+          ]
+        }
+      ],
+      "source": {
+        "lines": 120,
+        "nonempty": 115,
+        "bytes": 3261
+      },
+      "tests_source": {
+        "lines": 307,
+        "nonempty": 287,
+        "bytes": 15220
+      }
+    }
+  ],
+  "blood_totals": {
+    "input_tokens": 1445430,
+    "cached_input_tokens": 1414103,
+    "uncached_input_tokens": 31327,
+    "output_tokens": 11523,
+    "total_tokens": 1456953,
+    "reasoning_output_tokens": 142,
+    "duration_ms": 322353,
+    "commands": 25,
+    "records": 45,
+    "checks": 10,
+    "failed_checks": 0,
+    "tests": 170,
+    "check_ms": 15678.545,
+    "ran": 140,
+    "saved": 30,
+    "repeat_ran": 30,
+    "repeat_saved": 140,
+    "repeat_ms": 3697.224,
+    "full_ran": 170,
+    "full_ms": 15563.561,
+    "faults": 20,
+    "detected": 20,
+    "different_verdicts": 0,
+    "ms_median": 32244.5
+  }
+}

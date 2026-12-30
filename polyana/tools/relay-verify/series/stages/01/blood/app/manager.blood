@@ -1,0 +1,28 @@
+namespace app
+
+@derive(Copy, Eq, Hash)
+priv struct Desk {
+    base: State = State {},
+    d: u64 = 0,
+}
+
+priv fn operations() -> Vec<str> {
+    ["S1", "CHANGE", "FETCH", "SEE", "W1", "SUB1", "REV1", "S2", "W2", "SUB2", "COPY", "FAKE", "REV2"]
+}
+
+priv fn key(x: Desk) -> str { "${digits(x.base)}${x.d}" }
+
+priv fn change(x: Desk, op: str) -> Option<Desk> {
+    let y = x
+    if op == "FETCH" {
+        let b = x.base
+        if b.v != 2 || b.s != 0 || b.a == 2 || b.p != 0 || x.d != 0 { return .None }
+        y.d = 1
+        return .Some(y)
+    }
+    let .Some(a) = core_action(op) else { return .None }
+    if a == .See && x.d != 1 { return .None }
+    let reply = apply(mut y.base, true, a)
+    if a == .See && reply == "" { y.d = 0 }
+    if reply != "" || y == x { .None } else { .Some(y) }
+}
