@@ -237,7 +237,104 @@ def mark_humanoit(db, paths, note):
 DOLYA = Path("C:/Polyana/Dolya")
 
 
+
+# Pin just the approved private local/ root without publishing its path.
+LOCAL_ROOT_ID = "cf3804a4157a4920151b1898a13ee03b686273377b5b00e83f98ae85fd4a2aa6"
+
+
+def private_local(root):
+    name = root.as_posix().casefold().encode("utf-8")
+    return root.name.lower() == "local" and hashlib.sha256(name).hexdigest() == LOCAL_ROOT_ID
+
+
+def local_git(root):
+    import subprocess
+    repo = root.parent
+    check_path(root)
+    local_index(root)
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
+
+    def git(*args):
+        try:
+            return subprocess.check_output(
+                ["git", "--no-optional-locks", "-C", str(repo), *args],
+                env=env, stderr=subprocess.DEVNULL, timeout=15
+            ).decode("utf-8")
+        except (OSError, subprocess.SubprocessError) as e:
+            raise ValueError("Cannot verify ignored project data") from e
+
+    if Path(git("rev-parse", "--show-toplevel").strip()) != repo:
+        raise ValueError("Unexpected repository")
+    git("check-ignore", "--no-index", "--", "local/")
+    tracked = git("ls-files", "-z", "--cached", "--", "local/")
+    tracked += git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "local/")
+    return {repo / name for name in tracked.split("\0") if name}
+
+
+def local_index(root):
+    # Only inspect metadata here. The deletion path validator still rejects .git.
+    gitdir = root.parent / ".git"
+    index = gitdir / "index"
+    for node in (gitdir, index):
+        st = node.lstat()
+        if getattr(st, "st_file_attributes", 0) & 1024 or node.is_symlink():
+            raise ValueError("Unexpected Git metadata link")
+    if not stat.S_ISREG(st.st_mode):
+        raise ValueError("Cannot verify index")
+    return st
+
+
+def local_untracked(root, p, cache):
+    # Re-read Git on index replacement or modification, also between sweep passes.
+    st = local_index(root)
+    key = ("tracked", root, st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns)
+    if key not in cache:
+        cache[key] = local_git(root)
+    if p in cache[key]:
+        raise ValueError("Tracked file")
+    for parent in p.parents:
+        if parent == root.parent:
+            break
+        if os.path.lexists(parent / ".git"):
+            raise ValueError("Nested repository")
+
+
+def local_policy(root, p, kind, keep):
+    import re
+    rel = p.relative_to(root)
+    tokens = set(re.split(r"[\W_]+", rel.as_posix().casefold()))
+    if p == keep or tokens & {
+        "final", "finals", "approved", "original", "originals", "source", "sources",
+        "src", "input", "inputs", "user", "assets", "reference", "references",
+        "refs", "backup", "backups", "archive", "recovery", "gallery", "evidence",
+        "private", "release", "exports", "export", "weights", "models", "textures",
+        "photos", "photo", "node", "secret", "tokens", "credentials", "чистовик",
+        "исходники", "резерв", "архив", "эталон"
+    }:
+        raise ValueError("Protected local material")
+    ext = p.suffix.lower()
+    if (kind == "cache" and ext == ".pyc" and p.parent.name == "__pycache__"
+            and keep == p.parent.parent / (p.name.split(".")[0] + ".py")):
+        return
+    if not any(re.fullmatch(
+        r"(?:drafts?|scratch|temp|tmp|trials?|checks?|intermediate|черновики|пробы)\d*"
+        r"|[\w-]+-check-[0-9a-f]{8}", part.casefold()) for part in rel.parts[:-1]):
+        raise ValueError("Expected disposable subdirectory")
+    images = {".png", ".jpg", ".jpeg", ".webp"}
+    drafts = images | {".csv", ".log", ".txt"}
+    if kind == "draft" and ext in drafts:
+        return
+    if kind == "film" and ext in images and keep.suffix.lower() == ".mp4":
+        return
+    if (kind == "duplicate" and keep.suffix.lower() == ext
+            and ext in drafts | {".json", ".npy", ".npz"}):
+        return
+    raise ValueError("Unsupported local material")
+
+
 def project_scope(root):
+    if private_local(root):
+        return
     if (not root.is_relative_to(DOLYA) or ".." in root.parts
             or root.is_relative_to(DOLYA_QA)):
         raise ValueError("Invalid project root")
@@ -302,7 +399,12 @@ def project_snapshot(p, proof, cache):
     root, digest, kind, retained, expected = proof
     root, keep = Path(root), Path(retained)
     project_scope(root)
-    project_policy(root, p, kind, keep)
+    if private_local(root):
+        project_file(root, p)
+        local_untracked(root, p, cache)
+        local_policy(root, p, kind, keep)
+    else:
+        project_policy(root, p, kind, keep)
     if keep_stamp(root, keep, cache) != expected:
         raise ValueError("Retained file changed")
     actual = stamp(p, project=root)

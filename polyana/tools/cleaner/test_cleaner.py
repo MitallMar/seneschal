@@ -547,3 +547,86 @@ for mode in ("normal", "extra", "directory", "changed", "cancel", "missing", "re
     with tempfile.TemporaryDirectory() as tmp:
         test_copy_pair(Path(tmp).resolve(), mode)
 print("Whole copies OK")
+
+
+def test_private_local(home):
+    import subprocess
+    repo = home / "repo"
+    root = repo / "local"
+    repo.mkdir()
+    def git(*args):
+        subprocess.check_call(["git", "-C", str(repo), *args], stdout=subprocess.DEVNULL)
+    git("init", "--quiet")
+    (repo / ".gitignore").write_text("/local/\n")
+    git("add", ".gitignore")
+    archived = root / "temp/in-head.png"
+    archived.parent.mkdir(parents=True)
+    archived.write_bytes(b"test")
+    git("add", "-f", "local/temp/in-head.png")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--no-gpg-sign", "-qm", "fixture")
+    git("rm", "--cached", "-q", "local/temp/in-head.png")
+    c.HOME = home
+    c.ROOTS = []
+    c.LOCAL_ROOT_ID = c.hashlib.sha256(root.as_posix().casefold().encode()).hexdigest()
+    db = c.connect()
+    manifest = root / "batch.csv"
+
+    def put(name, data=b"test"):
+        p = root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+        return p
+
+    def submit(name, kind="draft", keep="final/result.png", check=False):
+        data = f"path,bytes,type,retained\n{name},4,{kind},{keep}\n".encode()
+        manifest.write_bytes(data)
+        return c.project_csv(None if check else db, root, manifest,
+                             c.hashlib.sha256(data).hexdigest(), "test")
+
+    try:
+        retained = put("final/result.png")
+        first = put("trial/drafts/a.png")
+        second = put("temp/b.png")
+        third = put("case-check-12345678/c.png")
+        put("trial/drafts/changing.png")
+        put("report/retained.png")
+        denied(c.mark, db, [first], "direct")
+        denied(c.mark, db, [root], "directory")
+        denied(c.project_scope, home / "other/local")
+        denied(c.project_scope, repo)
+        denied(submit, "../file.png")
+        denied(submit, "temp")
+        for bad in ("source/drafts/s.png", "temp/x.py", "temp/x.blend",
+                    "input/temp/raw.png", "drafts/final.png", "keep.png",
+                    "drafts/backup/test.csv", "temp/test.db", "drafts/tool.exe"):
+            put(bad)
+            denied(submit, bad)
+        put("drafts/different.png", b"diff")
+        denied(submit, "drafts/different.png", "duplicate")
+        put("temp/tracked.png")
+        git("add", "-f", "local/temp/tracked.png")
+        denied(submit, "temp/tracked.png")
+        denied(submit, "temp/in-head.png")
+        submit("trial/drafts/a.png", check=True)
+        assert not db.execute("SELECT * FROM files").fetchone()
+        with patch.object(c.time, "time", return_value=1000000):
+            submit("trial/drafts/a.png", "duplicate")
+            submit("temp/b.png")
+            submit("trial/drafts/changing.png", keep="report/retained.png")
+            c.cancel(db, submit("case-check-12345678/c.png"))
+        git("add", "-f", "local/temp/b.png")
+        put("report/retained.png", b"edit")
+        with patch.object(c.time, "time", return_value=1259199):
+            c.sweep(db)
+        assert first.exists()
+        with patch.object(c.time, "time", return_value=1259200):
+            c.sweep(db)
+        assert not first.exists() and retained.exists() and second.exists() and third.exists()
+        assert (root / "trial/drafts/changing.png").exists()
+    finally:
+        db.close()
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    test_private_local(Path(tmp).resolve())
+print("Private local CSV OK")
